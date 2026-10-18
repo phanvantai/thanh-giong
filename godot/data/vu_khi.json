@@ -1,0 +1,16 @@
+{
+  "_ghi_chu": "Vũ khí (docs/02 §6, docs/07 §5). Bản khởi tạo M0b do luồng A viết, mới có Lao Đồng; chủ file: luồng C. M0b: C đã đối chiếu 02 §6 + 04 §4 (khớp); dan.ban_kinh = 3 và dan.hinh = 0 (ô đầu của assets/dan/lao.png) giữ nguyên. M1–M3 thêm no_dong, riu_xeo, long_chau.",
+  "he_so_moi_cap": 0.08,
+  "vu_khi": [
+    {
+      "id": "lao_dong",
+      "he_so_st": 1.3,
+      "he_so_toc": 0.85,
+      "dan": { "loai": "thang", "toc": 220, "xuyen": 1, "ban_kinh": 3, "hinh": 0 },
+      "cap3": { "xuyen": 2 },
+      "cap5": { "chi_mang_them_st": 0.5 },
+      "mo_khoa": null,
+      "gia_nang": [600, 1200, 2200, 3500]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1). Bản khởi tạo M0b do luồng A viết, mới có chương 1 với 1 sơ đồ; chủ file: luồng G.",
+  "chuong": [
+    {
+      "id": 1,
+      "thu_tu_phong": ["chien_dau", "chien_dau", "chien_dau", "chien_dau", "mieu",
+                       "chien_dau", "chien_dau", "chien_dau", "chien_dau", "phu",
+                       "cho", "chien_dau", "chien_dau", "chien_dau", "mieu",
+                       "chien_dau", "chien_dau", "chien_dau", "tinh_anh", "trum"],
+      "so_dot": [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0],
+      "so_do_phong_1": "c1_01",
+      "so_do_chien_dau": ["c1_01"],
+      "so_do_mieu": "chung_mieu",
+      "so_do_cho": "chung_cho",
+      "so_do_phu": "c1_phu",
+      "so_do_trum": "c1_tru",
+      "trum_phu": "thuong_luong",
+      "trum": "ngu_tinh",
+      "quai": ["tom_binh"],
+      "nhac": "nh_c1",
+      "he_so_so": 1.0,
+      "tran_dan": 30,
+      "gai_st": 8,
+      "gai_chu_ky": 0.5,
+      "bang_mau": "c1"
+    }
+  ]
+}

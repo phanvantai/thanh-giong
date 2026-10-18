@@ -1,0 +1,65 @@
+{
+  "_ghi_chu": "Quái thường + quái phụ (docs/03 §2, 07 §5). Chủ file: luồng B. M0b mới có Tôm Binh; các quái sau thêm hàng theo _luoc_do. Số ở cột mau/cham/dan là phòng 1, trước nhân phòng/độ khó/Tinh Anh (Spawner nhân). Đổi số/AI làm lệch bản ghi phát lại → tools/phat_lai.gd -- --ghi-lai.",
+  "_luoc_do": {
+    "hang": {
+      "id": "chuỗi, tiếng Việt không dấu (bắt buộc)",
+      "chuong": "1..3 (bắt buộc)",
+      "hinh": "[rộng, cao] khung sprite px (bắt buộc)",
+      "hb": "bán kính hitbox px (bắt buộc)",
+      "mau": "máu phòng 1 (bắt buộc, > 0)",
+      "cham": "sát thương chạm phòng 1 (bắt buộc; > 15 thì toc ≤ 40 hoặc AI tắt contact_enabled ngoài đòn đã báo, 02 §5.1)",
+      "dan": "sát thương mỗi viên phòng 1, null nếu không bắn",
+      "toc": "tốc chạy px/s",
+      "gia": "điểm ngân sách cho một đơn vị hiện (1..4); null = quái phụ (không Tinh Anh, không rơi vỏ sò, không được rút vào đợt)",
+      "ai": "kiểu AI (chuỗi) hoặc mảng kiểu chạy lần lượt mỗi bước, file scripts/core/ai/<kiểu>.gd",
+      "bay": "bool — bay qua ~ và ^, không qua #",
+      "bay_dan": "[min, max] nếu hiện theo bầy (tùy chọn; gia tính cho cả bầy)",
+      "tham_so_ai": "{...} tham số của các kiểu AI trong `ai` (dùng chung một từ điển; khóa theo bảng kieu_ai dưới). Thiếu khóa thì dùng mặc định trong file AI"
+    },
+    "kieu_ai": {
+      "ban_thang": "khoang_cach [gần, xa] px, ngam s, toc_dan px/s, nghi s, ban_kinh_dan px, so_vien, cach_vien s (0 = xòe quạt cùng lúc), goc_quat độ, loai_dan 0|1, tam_ban px, hoi_dau [min,max] s, di_ngang 0..1, ra_don s, dai_vach_toi_da px, neo_ban/tam/khung (toạ độ khung, khớp assets/khung_hinh.json)",
+      "khien": "M1 (Cua Đá, M3 Yêu Binh) — dự kiến: he_so_vo, chu_ky, mo_vo, toc_dan, so_vien, huong_ban | cung_khien, toc_quay, tam_dam, bao_dam, dai_giao, st_giao",
+      "bay": "M1 (Sứa Lửa, M3 Dơi Đêm, M4 Ong) — dự kiến: bien_do, tan_so, kieu_bay (troi|ve_phia|vong_quanh), ban_kinh_vong, bat_lui",
+      "ban_toa": "M1 (Sứa Lửa, M4 Nấm Độc, Mộc Nhân) — dự kiến: chu_ky, bao_truoc, so_vien, toc_dan, loai_dan, vong_dam, st_vong, may_doc",
+      "huc": "M1 (Cá Kiếm) — dự kiến: bao_truoc, toc_huc, dai_huc, choang, nghi (phát Events.ENEMY_DASH lúc bắt đầu húc)",
+      "tach": "M1 (Ốc Mượn Hồn) — dự kiến: con, so_con",
+      "lao": "M1 (Ốc Con, M3 Cáo Lửa, M4 Ong, Mầm Gỗ) — dự kiến: rung, thoi_gian_lao, toc_lao, nghi, toc_nghi",
+      "don_tho": "M3 (Ma Trơi, M4 Rễ Quỷ) — dự kiến: chu_ky, mo_di, bao_truoc, ban_kinh, st, so_vien, goc_quat, toc_dan",
+      "nem_vong": "M4 (Khỉ Ném Quả) — dự kiến: chu_ky, bao_truoc, ban_kinh, st"
+    }
+  },
+  "quai": [
+    {
+      "id": "tom_binh",
+      "chuong": 1,
+      "hinh": [16, 16],
+      "hb": 6,
+      "mau": 30,
+      "cham": 8,
+      "dan": 8,
+      "toc": 30,
+      "gia": 1,
+      "ai": "ban_thang",
+      "bay": false,
+      "tham_so_ai": {
+        "khoang_cach": [64, 120],
+        "ngam": 0.5,
+        "toc_dan": 90,
+        "nghi": 2.0,
+        "ban_kinh_dan": 3,
+        "so_vien": 1,
+        "cach_vien": 0,
+        "goc_quat": 12,
+        "loai_dan": 0,
+        "tam_ban": 200,
+        "hoi_dau": [0.5, 1.5],
+        "di_ngang": 0.4,
+        "ra_don": 0.2,
+        "dai_vach_toi_da": 240,
+        "neo_ban": [14, 1],
+        "tam": [8, 9],
+        "khung": [16, 16]
+      }
+    }
+  ]
+}

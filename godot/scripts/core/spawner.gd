@@ -1,0 +1,220 @@
+class_name Spawner
+extends RefCounted
+## Rút đợt quái theo ngân sách phòng và đặt quái vào điểm hiện (docs/02 §8, docs/07 §6). Mọi số ở data/ngan_sach.json.
+## Chỉ dùng luồng RNG `spawn`. M0b: quái đơn (chưa có bầy nhiều con của chương 2–3 — đã có trường `bay_dan`, xem `spawn_unit`).
+
+
+## B(r) = floor(goc + moi_phong × r).
+static func budget(rules: RulesData, room: int) -> int:
+	return floori(rules.b("ngan_sach/goc", 5.0) + rules.b("ngan_sach/moi_phong", 0.5) * float(room))
+
+
+## Ngân sách từng đợt của phòng.
+static func wave_budgets(rules: RulesData, room: int, room_type: String, waves: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var total := budget(rules, room)
+	if waves <= 1:
+		out.append(total)
+		return out
+	var split: Array = rules.budget.get("chia_dot_tinh_anh" if room_type == "tinh_anh" else "chia_dot", [0.6, 0.4])
+	for i in waves:
+		var frac := float(split[i]) if i < split.size() else 0.0
+		out.append(maxi(1, roundi(total * frac)))
+	return out
+
+
+## Danh sách loại quái được phép cho sơ đồ: `quai_cho_phep` (rỗng = cả chương), chỉ quái có `gia` (không quái phụ).
+static func allowed_kinds(rules: RulesData, chapter_row: Dictionary, room_row: Dictionary) -> PackedStringArray:
+	var src: Array = room_row.get("quai_cho_phep", [])
+	if src.is_empty():
+		src = chapter_row.get("quai", [])
+	var out := PackedStringArray()
+	for k: Variant in src:
+		var id := str(k)
+		if rules.enemies.has(id) and (rules.enemies[id] as Dictionary).get("gia") != null:
+			out.append(id)
+	return out
+
+
+## Rút danh sách đơn vị hiện cho một đợt (tất định theo `rng`).
+static func plan_wave(rules: RulesData, kinds: PackedStringArray, room_row: Dictionary, wave_budget: int, rng: RandomNumberGenerator) -> PackedStringArray:
+	var base_w := rules.b("trong_so_quai_mac_dinh", 10.0)
+	var prio_mult := rules.b("uu_tien_he_so_mac_dinh", 3.0)
+	var prio: Dictionary = room_row.get("uu_tien", {})
+	var limits: Dictionary = room_row.get("gioi_han", {})
+	var counts := {}
+	var out := PackedStringArray()
+	var remaining := wave_budget
+	for _guard in 64:
+		var cand := PackedStringArray()
+		var weights := PackedFloat32Array()
+		for id in kinds:
+			var row: Dictionary = rules.enemies[id]
+			var cost := int(row.get("gia", 1))
+			if cost > remaining:
+				continue
+			if limits.has(id) and int(counts.get(id, 0)) >= int(limits[id]):
+				continue
+			var w := base_w
+			if prio.has(id):
+				var pr: Variant = prio[id]
+				w *= float((pr as Dictionary).get("trong_so", prio_mult)) if pr is Dictionary else prio_mult
+			cand.append(id)
+			weights.append(w)
+		if cand.is_empty():
+			break
+		var total := 0.0
+		for w in weights:
+			total += w
+		var roll := rng.randf() * total
+		var acc := 0.0
+		var pick := cand.size() - 1
+		for i in cand.size():
+			acc += weights[i]
+			if roll < acc:
+				pick = i
+				break
+		var id := cand[pick]
+		out.append(id)
+		counts[id] = int(counts.get(id, 0)) + 1
+		remaining -= int((rules.enemies[id] as Dictionary).get("gia", 1))
+	return out
+
+
+## Tỉ lệ Tinh Anh theo phòng và độ khó.
+static func elite_rate(rules: RulesData, room: int, difficulty: String) -> float:
+	var table: Dictionary = (rules.budget.get("tinh_anh", {}) as Dictionary).get("ti_le", {})
+	var rows: Array = table.get(difficulty, table.get("thuong", []))
+	for r: Variant in rows:
+		var a: Array = r
+		if room >= int(a[0]) and room <= int(a[1]):
+			return float(a[2])
+	return 0.0
+
+
+## Hệ số độ khó / lượt đầu cho máu và sát thương quái.
+static func difficulty_mults(rules: RulesData, state: RunState) -> Dictionary:
+	var dk: Dictionary = rules.budget.get("do_kho", {})
+	var cur: Dictionary = dk.get(state.difficulty, {})
+	var hp_m := float(cur.get("mau", 1.0))
+	var dmg_m := float(cur.get("st", 1.0))
+	var bullet_m := float(cur.get("toc_dan", 1.0))
+	if bool(state.rule_settings.get("luot_dau_tien", false)):
+		var first: Dictionary = dk.get("luot_dau", {})
+		hp_m *= float(first.get("mau", 1.0))
+		dmg_m *= float(first.get("st", 1.0))
+	return {"hp": hp_m, "dmg": dmg_m, "bullet_speed": bullet_m}
+
+
+## Tạo một quái với chỉ số đã nhân (phòng r, độ khó, Tinh Anh). Chưa thêm vào World.
+static func make_enemy(world: World, kind: String, p: Vector2, elite: bool, minion: bool = false) -> Enemy:
+	var rules := world.rules
+	var row: Dictionary = rules.enemies.get(kind, {})
+	var r := world.state.room_index
+	var mults := difficulty_mults(rules, world.state)
+	var ta: Dictionary = rules.budget.get("tinh_anh", {})
+	var e := Enemy.new()
+	e.uid = world.alloc_uid()
+	e.kind = kind
+	e.row = row
+	e.pos = p
+	e.radius = float(row.get("hb", 6))
+	e.flying = bool(row.get("bay", false))
+	e.minion = minion or row.get("gia") == null
+	e.elite = elite and not e.minion
+	var hp_v := Damage.enemy_hp_at(float(row.get("mau", 10)), r, rules.b("he_so_mau_moi_phong", 0.03)) * float(mults["hp"])
+	var dmg_scale := (1.0 + rules.b("he_so_st_moi_phong", 0.015) * float(r - 1)) * float(mults["dmg"])
+	var spd := float(row.get("toc", 0))
+	if e.elite:
+		hp_v *= float(ta.get("mau", 2.5))
+		dmg_scale *= float(ta.get("st", 1.3))
+		spd *= float(ta.get("toc", 1.1))
+	e.hp_max = maxf(1.0, roundf(hp_v))
+	e.hp = e.hp_max
+	e.contact_damage = float(row.get("cham", 0)) * dmg_scale
+	var dan: Variant = row.get("dan", 0)
+	e.bullet_damage = float(dan) * dmg_scale if dan != null else 0.0
+	e.speed = spd
+	e.spawn_steps = World.steps(rules.b("hien_quai/thoi_gian", 0.6))
+	var ai_kinds: Array = []
+	var ai_v: Variant = row.get("ai", "")
+	if ai_v is Array:
+		ai_kinds = ai_v
+	elif str(ai_v) != "":
+		ai_kinds = [str(ai_v)]
+	var params: Dictionary = row.get("tham_so_ai", {})
+	for k: Variant in ai_kinds:
+		e.ai.append(EnemyAI.create(str(k), params))
+	return e
+
+
+## Chọn điểm hiện cho một quái: đúng loại điểm, cách người chơi ≥ khoảng tối thiểu, chưa dùng trong đợt.
+static func pick_point(world: World, flying: bool, used: Array[Vector2i], preferred: String, rng: RandomNumberGenerator) -> Vector2i:
+	var g := world.grid
+	var pts: Array[Vector2i] = []
+	match preferred:
+		"b":
+			pts = g.spawn_air
+		"h":
+			pts = g.spawn_high
+		"s":
+			pts = g.spawn_ground
+		_:
+			pts = g.spawn_air if flying and not g.spawn_air.is_empty() else g.spawn_ground
+	if pts.is_empty():
+		pts = g.spawn_ground
+	var min_d := world.rules.b("hien_quai/cach_nguoi_choi_toi_thieu", 48.0)
+	var free: Array[Vector2i] = []
+	var far: Array[Vector2i] = []
+	for c in pts:
+		if Grid.cell_center(c).distance_to(world.player.pos) < min_d:
+			continue
+		far.append(c)
+		if not used.has(c):
+			free.append(c)
+	var choose: Array[Vector2i] = free if not free.is_empty() else far
+	if choose.is_empty():
+		return Vector2i(-1, -1)
+	return choose[rng.randi_range(0, choose.size() - 1)]
+
+
+## Hiện cả đợt. Trả số quái đã thêm.
+static func spawn_wave(world: World, units: PackedStringArray, room_row: Dictionary) -> int:
+	var rng := world.rng.spawn
+	var rate := elite_rate(world.rules, world.state.room_index, world.state.difficulty)
+	var room_type := str(world.room.room_type) if world.room != null else "chien_dau"
+	if room_type == "tinh_anh":
+		rate = maxf(rate, elite_rate(world.rules, 19, world.state.difficulty))
+	var prio: Dictionary = room_row.get("uu_tien", {})
+	var used: Array[Vector2i] = []
+	var cap := int(world.rules.b("toi_da_quai_song", 12.0))
+	var added := 0
+	for kind in units:
+		if world.alive_enemy_count(false) >= cap:
+			break
+		var row: Dictionary = world.rules.enemies[kind]
+		var preferred := ""
+		if prio.has(kind) and prio[kind] is Dictionary:
+			preferred = str((prio[kind] as Dictionary).get("diem", ""))
+		var c := pick_point(world, bool(row.get("bay", false)), used, preferred, rng)
+		if c.x < 0:
+			continue
+		used.append(c)
+		var elite := rng.randf() < rate
+		added += spawn_unit(world, kind, Grid.cell_center(c), elite)
+	return added
+
+
+## Một đơn vị hiện (một con, hoặc cả bầy nếu hàng có `bay_dan` [min, max]).
+static func spawn_unit(world: World, kind: String, p: Vector2, elite: bool) -> int:
+	var row: Dictionary = world.rules.enemies[kind]
+	var n := 1
+	var swarm: Variant = row.get("bay_dan")
+	if swarm is Array and (swarm as Array).size() >= 2:
+		n = world.rng.spawn.randi_range(int(swarm[0]), int(swarm[1]))
+	for i in n:
+		var offset := Vector2.ZERO
+		if n > 1:
+			offset = Vector2.RIGHT.rotated(TAU * float(i) / float(n)) * 6.0
+		world.add_enemy(make_enemy(world, kind, p + offset, elite))
+	return n

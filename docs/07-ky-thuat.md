@@ -108,14 +108,14 @@ giá trị ngoài khoảng, sơ đồ phòng sai (§6). JSON của Godot đọc 
 | `ky_nang.json` | 30 kỹ năng: `id, hanh, bac (thuong/quy/than), chong_toi_da, trong_so, trong_so_bot, mo_khoa (null hoặc id trùm), tham_so {...}` |
 | `song_ky.json` | 5 Song Kỹ: `id, cap [hanh_a, hanh_b], tham_so` |
 | `than_khi.json` | 5 Thần khí: `id, tham_so` |
-| `vu_khi.json` | 4 vũ khí: `id, he_so_st, he_so_toc, dan {toc, xuyen, ...}, cap3 {...}, cap5 {...}, mo_khoa, gia_nang [600,1200,2200,3500]` |
-| `nguoi_choi.json` | Chỉ số gốc 02 §4.1, Long Khí 02 §3, cần điều khiển 02 §2 |
-| `quai.json` | 17 quái (15 + 2 quái phụ): `id, chuong, hinh, hb, mau, cham, dan, toc, gia, ai, tham_so_ai {...}` |
+| `vu_khi.json` | `he_so_moi_cap` (0,08) + `vu_khi: [...]` 4 vũ khí: `id, he_so_st, he_so_toc, dan {loai, toc, xuyen, ban_kinh, hinh}, cap3 {...}, cap5 {...}, mo_khoa, gia_nang [600,1200,2200,3500]` |
+| `nguoi_choi.json` | Chỉ số gốc 02 §4.1 (`mau_toi_da, cong, toc_danh, toc_chay, chi_mang, st_chi_mang, hb_dan, hb_tuong, bat_tu_sau_trung, tran_giam_st, tang_toc, dung, dung_yen_de_danh, ra_tay, dem_ne, ne_noi_nghi, vu_khi_mac_dinh`), `long_khi {...}` 02 §3, `can_dieu_khien {...}` 02 §2.1/§2.3, `hoi_sinh {mau, bat_tu, so_lan_tra_phi}` 02 §10, `doi_the {mien_phi_goc, toi_da}` 02 §7.1, `the_hoi_mau` 02 §14 (khóa đầy đủ: `godot/API.md`) |
+| `quai.json` | `quai: [...]` 17 quái (15 + 2 quái phụ): `id, chuong, hinh, hb, mau, cham, dan, toc, gia` (null = quái phụ), `ai` (chuỗi hoặc mảng kiểu), `bay` (bool), `bay_dan` ([min, max] nếu hiện theo bầy), `tham_so_ai {...}` |
 | `trum/<id>.json` | Mỗi trùm: `mau, v_tb, nguong_pha [0.66, 0.33], manh [{id, loai: chinh\|dot\|duoi\|canh, hinh, hb, he_so_nhan (1 / 0.5), cham}], don {id: {bao_truoc, st, ...}}, chu_ky_pha [[...], ...], ac_mong_them` |
-| `chuong.json` | Mỗi chương: `thu_tu_phong` (20 loại), `so_do_phong_1` (id), `so_do_chien_dau` (12 id, gồm cả `so_do_phong_1`), `so_do_mieu` (`chung_mieu`), `so_do_cho` (`chung_cho`), `so_do_phu`, `so_do_trum`, `trum_phu`, `trum`, `quai`, `nhac`, `he_so_so`, `tran_dan`, `bang_mau` |
+| `chuong.json` | Mỗi chương: `thu_tu_phong` (20 loại), `so_do_phong_1` (id), `so_do_chien_dau` (12 id, gồm cả `so_do_phong_1`), `so_do_mieu` (`chung_mieu`), `so_do_cho` (`chung_cho`), `so_do_phu`, `so_do_trum`, `trum_phu`, `trum`, `quai`, `nhac`, `he_so_so`, `tran_dan`, `bang_mau`, `so_dot` (20 số: số đợt mỗi phòng), `gai_st`, `gai_chu_ky` |
 | `meo.json` | Mẹo màn Kết quả theo nguyên nhân chết (05 §4.8): `{nguyen_nhan: [khóa dịch, ...]}` |
 | `phong/<id>.json` | Sơ đồ phòng (§6) |
-| `ngan_sach.json` | `B(r)`, tỉ lệ chia đợt, tỉ lệ Tinh Anh, hệ số máu/sát thương theo phòng, độ khó (lượt đầu, Ác Mộng) |
+| `ngan_sach.json` | `ngan_sach {goc, moi_phong}` = B(r), `chia_dot`, `chia_dot_tinh_anh`, `dot2_khi_con_toi_da`, `dot2_sau_giay`, `trong_so_quai_mac_dinh`, `uu_tien_he_so_mac_dinh`, `he_so_mau_moi_phong`, `he_so_st_moi_phong`, `tinh_anh {mau, st, toc, ti_le {thuong, ac_mong: [[phòng_từ, phòng_đến, tỉ_lệ]]}}`, `do_kho {thuong, ac_mong, luot_dau}`, `tran_toc_dan`, `hien_quai {thoi_gian, cach_nguoi_choi_toi_thieu}`, `the_sau_khi_sach`, `toi_da_quai_song`, `so_phong` |
 | `kinh_te.json` | Thu nhập 04 §2, giá Chợ, giá ngọc (hồi sinh, đổi thẻ), rương ngày theo thứ, trần quảng cáo |
 | `mat_trong.json` | 28 ô: `id, vong, cap_toi_da, gia [..], tham_so` + điều kiện mở vòng |
 | `thanh_tuu.json`, `thu_tich.json` (có `nhan`), `trang_phuc.json`, `truyen.json` (8 tranh), `thu_thach.json` (10 luật) | |
@@ -210,8 +210,13 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   { "phien_ban_luat": 1, "seed": "<int64 dạng chuỗi>", "chuong": 1, "do_kho": "thuong", "thu_thach": null,
     "cai_dat_luat": { "hoa_rong_tu_dong": false, "luot_dau_tien": false },
     "ho_so": { "mat_trong": {...}, "vu_khi": {...}, "ky_nang_mo": [...] },
-    "input": [[step, mx, my, ult], ...],          // InputFrame nén: chỉ ghi bước có giá trị đổi
-    "decisions": [[step, "card", 1], ...],
+    "vu_khi_chon": "lao_dong",                    // vũ khí mang vào lượt
+    "go_loi": { "bat_tu": true },                 // chỉ kiểm thử (--bat-tu); nằm trong tiêu đề vì đổi luật
+    "dau_phong": "<var_to_str trạng thái đầu phòng>",  // chỉ khi lượt được tiếp tục từ bản lưu: phát lại bắt đầu từ đây
+    "tao_boi": { "cong_cu": "DemoPilot", "seed": "...", "giay": 150, "bat_tu": true },  // chỉ bản ghi sinh bằng phat_lai.gd --tao
+    "input": [[step, mx, my, ult], ...],          // InputFrame nén: chỉ ghi bước có giá trị đổi; mx, my = move × 256
+    "decisions": [[step, "card", 1], ...],        // step tuyệt đối; kể cả "quit" lúc đang chơi
+    "so_buoc": 9000,                              // bước cuối (phát lại chạy tới đây)
     "bam_cuoi": "<băm trạng thái cuối>" }
   ```
   Seed lưu dạng **chuỗi** (JSON của Godot làm mất `int` 64 bit). `tools/phat_lai.gd` chạy lại trọn lượt. Định dạng này dùng cho `tests/phat_lai/*.json`
@@ -253,7 +258,9 @@ trong `truyen.json`/`thu_tich.json` (chạy trong bước build release, không 
 
 ### 9.2. Tất định và phát lại
 `tests/phat_lai/*.json` (định dạng §7: tiêu đề lượt + `input` + `decisions` + băm trạng thái cuối). Test: chạy lại → băm phải khớp. Có ít nhất một bản ghi
-trọn lượt chương 1 (có chọn thẻ, đổi thẻ, Miếu, Chợ, hồi sinh). Đổi luật có chủ ý thì tăng `phien_ban_luat` và ghi lại bằng `tools/phat_lai.gd --ghi-lai`.
+trọn lượt chương 1 (có chọn thẻ, đổi thẻ, Miếu, Chợ, hồi sinh). Đổi luật có chủ ý thì tăng `phien_ban_luat` (`RunState.RULES_VERSION`) và ghi lại bằng
+`tools/phat_lai.gd --ghi-lai`: vì `input`/`decisions` theo bước tuyệt đối, bản ghi có `tao_boi` được **sinh lại** từ tham số đó dưới luật mới; bản ghi
+lượt thật (không `tao_boi`) chỉ chép băm mới khi phát lại vẫn không lỗi. Phát lại bản ghi khác `phien_ban_luat` hiện tại là lỗi.
 
 ### 9.3. Bot tự chơi
 - `BotInput` + `BotBrain`, quyết định 20 lần/giây: thử **16 hướng + đứng yên**, dự đoán vị trí mọi đạn (tuyến tính, đạn lái xấp xỉ) và vùng báo trước

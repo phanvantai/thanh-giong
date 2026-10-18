@@ -1,0 +1,157 @@
+class_name Profile
+extends RefCounted
+## Hồ sơ người chơi `user://ho_so.json` (docs/04 §8) — KHUNG M0b của luồng F: đủ khóa `save_version = 1`, đọc/ghi an toàn
+## (qua SaveIO.write_text_safe: .tmp → đổi tên, giữ .bak; đọc lỗi thì lấy .bak), cài đặt, phần hồ sơ đưa vào tiêu đề lượt.
+## M2 thêm: hàm chuyển đổi save_version, kinh tế, mở khóa, thành tựu (economy.gd, unlocks.gd, achievements.gd).
+## Lớp tĩnh nạp lười (test headless dùng được).
+
+const SAVE_VERSION := 1
+const FILE_NAME := "ho_so.json"
+
+static var _data: Dictionary = {}
+static var _loaded: bool = false
+
+
+## Hồ sơ trống (mẫu chuẩn sẽ là tests/ho_so/trong.json — luồng C/F).
+static func defaults() -> Dictionary:
+	return {
+		"save_version": SAVE_VERSION,
+		"vo_so": 0,
+		"ngoc_trai": 0,
+		"mat_trong": {},
+		"vu_khi": {"lao_dong": 1},
+		"chuong_thang": [],
+		"ac_mong_thang": [],
+		"ky_luc_phong": {"1": 0, "2": 0, "3": 0},
+		"trum_da_ha": [],
+		"trum_da_gap": [],
+		"ky_nang_mo": [],
+		"thu_tich": [],
+		"thu_tich_moi": [],
+		"thanh_tuu": {},
+		"dem": {"quai_ha": 0, "hoa_rong": 0, "thu_thach_thang": 0, "khong_xuoc_lien": 0},
+		"trang_phuc_co": [],
+		"trang_phuc_dung": "",
+		"so_luot": 0,
+		"huong_dan_xong": false,
+		"tranh_da_xem": [],
+		"goi_y_da_hien": [],
+		"doi_the_du_tru": 0,
+		"thu_thach": {"ngay_thuong": "", "ngay_phong10": ""},
+		"ruong_ngay": "",
+		"quang_cao_hom_nay": {"ngay": "", "so": 0},
+		"quyen_mua": [],
+		"cai_dat": {"nhac": 0.7, "hieu_ung": 0.9, "rung": true, "ban_kinh_can": 28, "an_can": false,
+			"hoa_rong_tu_dong": false, "hien_so": true, "rung_man": 1.0, "ngon_ngu": default_language()},
+	}
+
+
+## Ngôn ngữ mặc định "Theo máy" (05 §5): máy tiếng Việt → "vi", còn lại → "en". Ghi vào hồ sơ lúc tạo (04 §8: "vi" | "en"),
+## từ đó là lựa chọn của người chơi (màn Cài đặt M2 đổi được).
+static func default_language() -> String:
+	return language_for_locale(OS.get_locale_language())
+
+
+static func language_for_locale(lang: String) -> String:
+	return "vi" if lang.to_lower().begins_with("vi") else "en"
+
+
+static func path() -> String:
+	return SaveIO.base_dir.path_join(FILE_NAME)
+
+
+static func data() -> Dictionary:
+	if not _loaded:
+		load_profile()
+	return _data
+
+
+## Đọc hồ sơ (bản chính, rồi .bak); thiếu khóa thì bù mặc định.
+static func load_profile() -> Dictionary:
+	_loaded = true
+	_data = defaults()
+	for p: String in [path(), path() + ".bak"]:
+		if not FileAccess.file_exists(p):
+			continue
+		var js := JSON.new()
+		if js.parse(FileAccess.get_file_as_string(p)) != OK:
+			continue   # hỏng → thử .bak
+		var v: Variant = js.data
+		if v is Dictionary and not (v as Dictionary).is_empty():
+			_merge_defaults(v as Dictionary)
+			break
+	return _data
+
+
+static func _merge_defaults(src: Dictionary) -> void:
+	for k: String in src:
+		var dv: Variant = _data.get(k)
+		if dv is Dictionary and src[k] is Dictionary:
+			var merged: Dictionary = (dv as Dictionary).duplicate(true)
+			merged.merge(src[k] as Dictionary, true)
+			_data[k] = merged
+		else:
+			_data[k] = src[k]
+
+
+static func save() -> bool:
+	return SaveIO.write_text_safe(path(), JSON.stringify(data(), "\t"))
+
+
+## Nạp hồ sơ mẫu (cờ --ho-so=<file>, 07 §9.5; vd. res://tests/ho_so/trong.json): thay hồ sơ trong bộ nhớ (bù khóa thiếu bằng
+## mặc định, bỏ khóa chú thích "_...") rồi ghi vào thư mục lưu hiện tại — main.gd chỉ gọi khi đã chuyển SaveIO sang thư mục kiểm thử.
+static func load_sample(file: String) -> bool:
+	var js := JSON.new()
+	if not FileAccess.file_exists(file) or js.parse(FileAccess.get_file_as_string(file)) != OK or not (js.data is Dictionary):
+		return false
+	_data = defaults()
+	_loaded = true
+	var src := (js.data as Dictionary).duplicate(true)
+	for k: String in src.keys():
+		if k.begins_with("_"):
+			src.erase(k)
+	_merge_defaults(src)
+	save()
+	return true
+
+
+## Xóa hồ sơ (cờ --moi).
+static func reset() -> void:
+	for p: String in [path(), path() + ".bak", path() + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	_data = defaults()
+	_loaded = true
+
+
+static func setting(key: String, fallback: Variant = null) -> Variant:
+	return (data()["cai_dat"] as Dictionary).get(key, fallback)
+
+
+static func set_setting(key: String, value: Variant) -> void:
+	(data()["cai_dat"] as Dictionary)[key] = value
+	save()
+
+
+## Phần hồ sơ ảnh hưởng luật, đưa vào tiêu đề lượt (RunState.profile, docs/07 §7 `ho_so`).
+static func run_profile() -> Dictionary:
+	var d := data()
+	return {"mat_trong": (d["mat_trong"] as Dictionary).duplicate(true),
+		"vu_khi": (d["vu_khi"] as Dictionary).duplicate(true),
+		"ky_nang_mo": (d["ky_nang_mo"] as Array).duplicate(true)}
+
+
+## Ghi nhận một lượt kết thúc (M0b: đếm lượt, kỷ lục phòng).
+static func record_run_end(chapter: int, room: int, difficulty: String) -> void:
+	var d := data()
+	d["so_luot"] = int(d["so_luot"]) + 1
+	if difficulty == "thuong":
+		var rec: Dictionary = d["ky_luc_phong"]
+		rec[str(chapter)] = maxi(int(rec.get(str(chapter), 0)), room)
+	save()
+
+
+## Thả bộ đệm tĩnh (trước khi thoát / giữa các test).
+static func unload() -> void:
+	_data = {}
+	_loaded = false

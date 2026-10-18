@@ -1,0 +1,138 @@
+class_name RulesData
+extends RefCounted
+## Số liệu luật mà mô phỏng cần, đọc từ `res://data/` (docs/07 §5). Thuần (chỉ FileAccess, không Node) để test headless dùng được.
+## `DataDB` (luồng F, scripts/meta/) có thể bọc lớp này; mô phỏng chỉ nhận một RulesData.
+## Mỗi file JSON là object; danh sách hàng nằm dưới khóa trùng tên file (vd. "quai": [...]) hoặc là mảng gốc.
+
+const DATA_DIR := "res://data"
+
+var player: Dictionary = {}
+var weapons: Dictionary = {}       # id → hàng vu_khi.json
+var weapon_meta: Dictionary = {}   # phần ngoài danh sách (he_so_moi_cap...)
+var enemies: Dictionary = {}       # id → hàng quai.json
+var skills: Dictionary = {}        # id → hàng ky_nang.json
+var skill_order: PackedStringArray = PackedStringArray()  # thứ tự trong file (rút thẻ tất định)
+var budget: Dictionary = {}        # ngan_sach.json
+var chapters: Dictionary = {}      # int id → hàng chuong.json
+var rooms: Dictionary = {}         # id → sơ đồ (nạp lười)
+var errors: PackedStringArray = PackedStringArray()
+var data_dir: String = DATA_DIR
+
+static var _default: RulesData = null
+
+
+## Bản dùng chung, nạp một lần.
+static func get_default() -> RulesData:
+	if _default == null:
+		_default = load_dir(DATA_DIR)
+	return _default
+
+
+## Bỏ bản dùng chung (test đổi dữ liệu).
+static func reset_default() -> void:
+	_default = null
+
+
+static func load_dir(dir: String) -> RulesData:
+	var d := new()
+	d.data_dir = dir
+	d.player = d._read_obj("nguoi_choi.json")
+	var vk := d._read_obj("vu_khi.json")
+	for row: Dictionary in rows_of(vk, "vu_khi"):
+		d.weapons[str(row.get("id", ""))] = row
+	for k: String in vk:
+		if k != "vu_khi":
+			d.weapon_meta[k] = vk[k]
+	for row: Dictionary in rows_of(d._read_obj("quai.json"), "quai"):
+		d.enemies[str(row.get("id", ""))] = row
+	for row: Dictionary in rows_of(d._read_obj("ky_nang.json"), "ky_nang"):
+		var id := str(row.get("id", ""))
+		d.skills[id] = row
+		d.skill_order.append(id)
+	d.budget = d._read_obj("ngan_sach.json")
+	for row: Dictionary in rows_of(d._read_obj("chuong.json"), "chuong"):
+		d.chapters[int(row.get("id", 0))] = row
+	return d
+
+
+## Hàng của danh sách: mảng gốc hoặc object[key].
+static func rows_of(json: Variant, key: String) -> Array:
+	if json is Array:
+		return json
+	if json is Dictionary and (json as Dictionary).get(key) is Array:
+		return (json as Dictionary)[key]
+	return []
+
+
+static func read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var text := FileAccess.get_file_as_string(path)
+	var j := JSON.new()
+	if j.parse(text) != OK:
+		push_error("%s: JSON lỗi dòng %d: %s" % [path, j.get_error_line(), j.get_error_message()])
+		return null
+	return j.data
+
+
+func _read_obj(file_name: String) -> Dictionary:
+	var v: Variant = read_json(data_dir + "/" + file_name)
+	if v == null:
+		errors.append("thiếu hoặc lỗi %s/%s" % [data_dir, file_name])
+		return {}
+	if v is Dictionary:
+		return v
+	if v is Array:
+		return {file_name.get_basename(): v}
+	errors.append("%s không phải object" % file_name)
+	return {}
+
+
+func chapter(n: int) -> Dictionary:
+	return chapters.get(n, {})
+
+
+## Sơ đồ phòng `data/phong/<id>.json` (nạp lười, giữ đệm).
+func room(id: String) -> Dictionary:
+	if rooms.has(id):
+		return rooms[id]
+	var v: Variant = read_json("%s/phong/%s.json" % [data_dir, id])
+	var d: Dictionary = v if v is Dictionary else {}
+	if d.is_empty():
+		errors.append("thiếu sơ đồ phòng %s" % id)
+	rooms[id] = d
+	return d
+
+
+## Mọi id sơ đồ có trong data/phong/.
+func room_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	var dir := DirAccess.open(data_dir + "/phong")
+	if dir == null:
+		return out
+	for f in dir.get_files():
+		if f.ends_with(".json"):
+			out.append(f.get_basename())
+	out.sort()
+	return out
+
+
+## Đọc số trong Dictionary lồng nhau theo đường dẫn "a/b/c", không có thì trả mặc định.
+static func num(d: Dictionary, path: String, default_value: float) -> float:
+	var cur: Variant = d
+	for part in path.split("/"):
+		if cur is Dictionary and (cur as Dictionary).has(part):
+			cur = (cur as Dictionary)[part]
+		else:
+			return default_value
+	if cur is float or cur is int:
+		return float(cur)
+	return default_value
+
+
+func p(path: String, default_value: float) -> float:
+	return num(player, path, default_value)
+
+
+func b(path: String, default_value: float) -> float:
+	return num(budget, path, default_value)

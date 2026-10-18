@@ -1,0 +1,505 @@
+{
+ "phien_ban": 1,
+ "ghi_chu": "SINH RA bởi tools/sinh_am/tat_ca.py — không sửa tay. scripts/audio.gd đọc file này.",
+ "bus": {
+  "Nhac": {
+   "mac_dinh": 0.7
+  },
+  "HieuUng": {
+   "mac_dinh": 0.9
+  },
+  "GiaoDien": {
+   "mac_dinh": 0.9
+  }
+ },
+ "hieu_ung": {
+  "sfx_lao_nem": {
+   "tep": "hieu_ung/sfx_lao_nem.wav",
+   "mo_ta": "Vút ngắn (nhiễu dải quét xuống) — ném Lao Đồng",
+   "bus": "HieuUng",
+   "toi_da": 3,
+   "cach_ms": 40,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "attack_fired"
+   ],
+   "dai": 0.148
+  },
+  "sfx_trung_quai": {
+   "tep": "hieu_ung/sfx_trung_quai.wav",
+   "mo_ta": "Bịch + tách kim loại — đạn ta trúng quái",
+   "bus": "HieuUng",
+   "toi_da": 4,
+   "cach_ms": 35,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_hit"
+   ],
+   "dai": 0.25
+  },
+  "sfx_chi_mang": {
+   "tep": "hieu_ung/sfx_chi_mang.wav",
+   "mo_ta": "Keng cao — chí mạng",
+   "bus": "HieuUng",
+   "toi_da": 3,
+   "cach_ms": 50,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_hit"
+   ],
+   "dai": 1.1
+  },
+  "sfx_quai_chet": {
+   "tep": "hieu_ung/sfx_quai_chet.wav",
+   "mo_ta": "Bụp + nhiễu ngắn — hạ quái thường",
+   "bus": "HieuUng",
+   "toi_da": 4,
+   "cach_ms": 30,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_killed"
+   ],
+   "dai": 0.387
+  },
+  "sfx_trum_chet": {
+   "tep": "hieu_ung/sfx_trum_chet.wav",
+   "mo_ta": "Nổ lớn + cồng ngân — hạ trùm phụ (Thuồng Luồng) / trùm",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_killed"
+   ],
+   "cao_do_ly_do": "cồng G2/G3/D4 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi trùm",
+   "dai": 4.662
+  },
+  "sfx_tinh_anh_chet": {
+   "tep": "hieu_ung/sfx_tinh_anh_chet.wav",
+   "mo_ta": "Nổ lớn + chuông nhỏ — hạ Tinh Anh",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 0,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_killed"
+   ],
+   "dai": 2.058
+  },
+  "sfx_nguoi_trung": {
+   "tep": "hieu_ung/sfx_nguoi_trung.wav",
+   "mo_ta": "Thịch trầm + đàn bầu trượt xuống ngắn — Long Quân trúng đòn",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 80,
+   "cao_do": 0.02,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "player_hit"
+   ],
+   "cao_do_ly_do": "đàn bầu trượt từ G4 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; giữ ±2% để vẫn chống lặp",
+   "dai": 0.5
+  },
+  "sfx_ne": {
+   "tep": "hieu_ung/sfx_ne.wav",
+   "mo_ta": "Xẹt cao, rất ngắn — né sát (\"Né!\")",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 60,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "near_miss"
+   ],
+   "dai": 0.085
+  },
+  "sfx_hoa_rong": {
+   "tep": "hieu_ung/sfx_hoa_rong.wav",
+   "mo_ta": "Gầm: đàn bầu trượt xuống + sóng ào — kích hoạt Hóa Rồng",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "dragon_started"
+   ],
+   "cao_do_ly_do": "tiếng gầm đàn bầu A2/A3 trùng điệu nhạc chương; một lần mỗi Hóa Rồng, không cần chống lặp",
+   "dai": 2.4
+  },
+  "sfx_hoa_rong_ket": {
+   "tep": "hieu_ung/sfx_hoa_rong_ket.wav",
+   "mo_ta": "Sóng vỡ — hết Hóa Rồng",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "dragon_ended"
+   ],
+   "dai": 1.298
+  },
+  "sfx_long_khi_day": {
+   "tep": "hieu_ung/sfx_long_khi_day.wav",
+   "mo_ta": "Chuông ngũ cung đi lên 3 nốt — Long Khí đầy",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "long_khi_full"
+   ],
+   "cao_do_ly_do": "chuông G5–A5–C6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền",
+   "dai": 2.979
+  },
+  "sfx_nhat_so": {
+   "tep": "hieu_ung/sfx_nhat_so.wav",
+   "mo_ta": "Lách cách vỏ sò — nhặt vỏ sò",
+   "bus": "HieuUng",
+   "toi_da": 3,
+   "cach_ms": 30,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "pickup_collected"
+   ],
+   "dai": 0.079
+  },
+  "sfx_the_lat": {
+   "tep": "hieu_ung/sfx_the_lat.wav",
+   "mo_ta": "Lật thẻ (phát 3 lần cách 0,08 s)",
+   "bus": "GiaoDien",
+   "toi_da": 3,
+   "cach_ms": 40,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [],
+   "dai": 0.11
+  },
+  "sfx_the_hiem": {
+   "tep": "hieu_ung/sfx_the_hiem.wav",
+   "mo_ta": "Trống đồng \"tùng\" — thẻ Quý/Thần lật ra",
+   "bus": "GiaoDien",
+   "toi_da": 2,
+   "cach_ms": 0,
+   "cao_do": 0.02,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [],
+   "cao_do_ly_do": "trống đồng + chuông A5; giữ ±2%",
+   "dai": 2.799
+  },
+  "sfx_chon_the": {
+   "tep": "hieu_ung/sfx_chon_the.wav",
+   "mo_ta": "Mõ — chọn thẻ",
+   "bus": "GiaoDien",
+   "toi_da": 2,
+   "cach_ms": 0,
+   "cao_do": 0.02,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [],
+   "cao_do_ly_do": "mõ ở cao độ của bộ gõ trong nhạc; giữ ±2%",
+   "dai": 0.25
+  },
+  "sfx_cua_mo": {
+   "tep": "hieu_ung/sfx_cua_mo.wav",
+   "mo_ta": "Chiêng — sạch phòng, cửa đồng mở",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "door_opened"
+   ],
+   "cao_do_ly_do": "chiêng G3 + cồng G2 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi phòng",
+   "dai": 2.962
+  },
+  "sfx_quai_hien": {
+   "tep": "hieu_ung/sfx_quai_hien.wav",
+   "mo_ta": "Lấp lánh — quái hiện (vòng sáng 0,6 s)",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 120,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "enemy_spawn_started"
+   ],
+   "dai": 0.649
+  },
+  "sfx_dan_dich": {
+   "tep": "hieu_ung/sfx_dan_dich.wav",
+   "mo_ta": "\"Píu\" nhỏ, âm lượng thấp — quái bắn",
+   "bus": "HieuUng",
+   "toi_da": 3,
+   "cach_ms": 60,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "bullet_spawned"
+   ],
+   "dai": 0.09
+  },
+  "sfx_bao_truoc": {
+   "tep": "hieu_ung/sfx_bao_truoc.wav",
+   "mo_ta": "Tiếng cảnh báo ngắn — vạch/vòng báo trước xuất hiện",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 150,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [
+    "telegraph_started"
+   ],
+   "cao_do_ly_do": "hai xung A–E là tín hiệu cảnh báo phải nhận ra ngay; đổi cao độ làm mất tính nhất quán",
+   "dai": 0.17
+  },
+  "sfx_ui_cham": {
+   "tep": "hieu_ung/sfx_ui_cham.wav",
+   "mo_ta": "Mõ nhỏ — chạm nút",
+   "bus": "GiaoDien",
+   "toi_da": 2,
+   "cach_ms": 40,
+   "cao_do": 0.03,
+   "lap": false,
+   "nhom": "m1",
+   "su_kien": [],
+   "cao_do_ly_do": "mõ nhỏ giao diện; giữ ±3%",
+   "dai": 0.25
+  },
+  "sfx_huc": {
+   "tep": "hieu_ung/sfx_huc.wav",
+   "mo_ta": "Vút mạnh — quái húc (Cá Kiếm)",
+   "bus": "HieuUng",
+   "toi_da": 2,
+   "cach_ms": 100,
+   "cao_do": 0.05,
+   "lap": false,
+   "nhom": "m1_them",
+   "su_kien": [
+    "enemy_dash"
+   ],
+   "dai": 0.4
+  },
+  "sfx_hoi_mau": {
+   "tep": "hieu_ung/sfx_hoi_mau.wav",
+   "mo_ta": "Sáo đi lên nhẹ — hồi máu (Miếu, thẻ Hồi 15%)",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m1_them",
+   "su_kien": [
+    "player_healed"
+   ],
+   "cao_do_ly_do": "sáo C5–D5–F5–G5 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền",
+   "dai": 1.1
+  },
+  "sfx_trum_chuyen_pha": {
+   "tep": "hieu_ung/sfx_trum_chuyen_pha.wav",
+   "mo_ta": "Cồng lớn — trùm chuyển pha",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.0,
+   "lap": false,
+   "nhom": "m2",
+   "su_kien": [
+    "phase_changed"
+   ],
+   "cao_do_ly_do": "cồng A2/A3 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi pha",
+   "dai": 3.646
+  },
+  "sfx_trum_gam": {
+   "tep": "hieu_ung/sfx_trum_gam.wav",
+   "mo_ta": "Gầm (nhiễu + FM trầm) — trùm gầm (Ngư Tinh đòn C)",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.03,
+   "lap": false,
+   "nhom": "m2",
+   "su_kien": [
+    "boss_roar"
+   ],
+   "cao_do_ly_do": "gầm của trùm, một lần mỗi đòn; giữ ±3%",
+   "dai": 1.298
+  }
+ },
+ "nhac": {
+  "nh_c1": {
+   "tep": "nhac/nh_c1.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Biển Đông Dậy Sóng",
+   "nhip": 110.0,
+   "so_o": 36,
+   "dai": 78.545
+  },
+  "nh_trum": {
+   "tep": "nhac/nh_trum.ogg",
+   "lap": true,
+   "lop": {
+    "lop2": "nhac/nh_trum_lop2.ogg"
+   },
+   "ten": "Trừ Yêu",
+   "nhip": 132.0,
+   "so_o": 36,
+   "dai": 65.455
+  }
+ },
+ "su_kien": {
+  "attack_fired": [
+   {
+    "id": "sfx_lao_nem",
+    "khi": {}
+   }
+  ],
+  "enemy_hit": [
+   {
+    "id": "sfx_chi_mang",
+    "khi": {
+     "crit": true
+    }
+   },
+   {
+    "id": "sfx_trung_quai",
+    "khi": {}
+   }
+  ],
+  "enemy_killed": [
+   {
+    "id": "sfx_trum_chet",
+    "khi": {
+     "boss": true
+    }
+   },
+   {
+    "id": "sfx_tinh_anh_chet",
+    "khi": {
+     "elite": true
+    }
+   },
+   {
+    "id": "sfx_quai_chet",
+    "khi": {}
+   }
+  ],
+  "player_hit": [
+   {
+    "id": "sfx_nguoi_trung",
+    "khi": {}
+   }
+  ],
+  "near_miss": [
+   {
+    "id": "sfx_ne",
+    "khi": {}
+   }
+  ],
+  "dragon_started": [
+   {
+    "id": "sfx_hoa_rong",
+    "khi": {}
+   }
+  ],
+  "dragon_ended": [
+   {
+    "id": "sfx_hoa_rong_ket",
+    "khi": {}
+   }
+  ],
+  "long_khi_full": [
+   {
+    "id": "sfx_long_khi_day",
+    "khi": {}
+   }
+  ],
+  "pickup_collected": [
+   {
+    "id": "sfx_nhat_so",
+    "khi": {
+     "kind": "vo_so"
+    }
+   }
+  ],
+  "door_opened": [
+   {
+    "id": "sfx_cua_mo",
+    "khi": {}
+   }
+  ],
+  "enemy_spawn_started": [
+   {
+    "id": "sfx_quai_hien",
+    "khi": {}
+   }
+  ],
+  "bullet_spawned": [
+   {
+    "id": "sfx_dan_dich",
+    "khi": {
+     "side": "enemy"
+    }
+   }
+  ],
+  "telegraph_started": [
+   {
+    "id": "sfx_bao_truoc",
+    "khi": {}
+   }
+  ],
+  "enemy_dash": [
+   {
+    "id": "sfx_huc",
+    "khi": {}
+   }
+  ],
+  "player_healed": [
+   {
+    "id": "sfx_hoi_mau",
+    "khi": {}
+   }
+  ],
+  "phase_changed": [
+   {
+    "id": "sfx_trum_chuyen_pha",
+    "khi": {}
+   }
+  ],
+  "boss_roar": [
+   {
+    "id": "sfx_trum_gam",
+    "khi": {}
+   }
+  ]
+ }
+}

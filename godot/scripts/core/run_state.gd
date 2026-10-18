@@ -1,0 +1,164 @@
+class_name RunState
+extends RefCounted
+## Trạng thái bền của một lượt (docs/04 §8 `luot_choi.txt`): mọi thứ cần để dựng lại **đầu phòng** tất định.
+## Phần tạm thời trong phòng (vị trí, quái, đạn) không nằm ở đây.
+## `to_dict()` dùng khóa tiếng Việt không dấu (dữ liệu lưu); lưu bằng var_to_str (giữ int 64 bit cho seed, trạng thái RNG).
+
+const RULES_VERSION: int = 1
+
+# --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
+var rules_version: int = RULES_VERSION
+var seed_value: int = 0
+var chapter: int = 1
+var difficulty: String = "thuong"      # thuong | ac_mong
+var challenge: Variant = null          # null hoặc "YYYYMMDD" (thử thách ngày, M4)
+var rule_settings: Dictionary = {"hoa_rong_tu_dong": false, "luot_dau_tien": false}
+var profile: Dictionary = {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []}
+var weapon_id: String = "lao_dong"
+var debug: Dictionary = {}             # {"bat_tu": bool} — chỉ kiểm thử (--bat-tu); có trong tiêu đề vì đổi luật
+
+# --- Tiến trình trong lượt ---
+var room_index: int = 1
+var skills: Dictionary = {}            # id → số chồng
+var relics: Array = []                 # id Thần khí (M1)
+var hp: int = 0                        # 0 = chưa đặt (lấy máu tối đa)
+var hp_max: int = 0
+var long_khi: float = 0.0
+var shells: int = 0                    # vỏ sò nhặt trong lượt
+var rerolls_free: int = 1
+var reroll_paid_used: bool = false
+var rerolls_used: int = 0
+var revive_paid_used: bool = false
+var revive_free_used: bool = false     # Long Mạch Hộ Mệnh (M2)
+var market_bought: Array = []
+var recent_maps: Array = []            # sơ đồ chiến đấu gần đây (không trùng 5 cái gần nhất)
+var rng_state: Dictionary = {}         # trạng thái RngStreams ở đầu phòng
+var awaiting_revive: bool = false      # `cho_hoi_sinh` (04 §8)
+var step_index: int = 0                # bước mô phỏng ở đầu phòng
+var shots_fired: int = 0
+
+
+func weapon_level() -> int:
+	var vk: Dictionary = profile.get("vu_khi", {})
+	return int(vk.get(weapon_id, 1))
+
+
+func unlocked_skills() -> Array:
+	return profile.get("ky_nang_mo", [])
+
+
+## Tiêu đề lượt cho bản phát lại (docs/07 §7). Seed dạng chuỗi.
+func to_header() -> Dictionary:
+	return {
+		"phien_ban_luat": rules_version,
+		"seed": str(seed_value),
+		"chuong": chapter,
+		"do_kho": difficulty,
+		"thu_thach": challenge,
+		"cai_dat_luat": rule_settings.duplicate(true),
+		"ho_so": profile.duplicate(true),
+		"vu_khi_chon": weapon_id,
+		"go_loi": debug.duplicate(true),
+	}
+
+
+## Tạo trạng thái đầu lượt từ tiêu đề (bản phát lại hoặc màn chọn chương).
+static func from_header(h: Dictionary) -> RunState:
+	var s := new()
+	s.rules_version = int(h.get("phien_ban_luat", RULES_VERSION))
+	var sd: Variant = h.get("seed", "0")
+	s.seed_value = str(sd).to_int() if sd is String else int(sd)
+	s.chapter = int(h.get("chuong", 1))
+	s.difficulty = str(h.get("do_kho", "thuong"))
+	s.challenge = h.get("thu_thach", null)
+	var rs: Variant = h.get("cai_dat_luat", {})
+	if rs is Dictionary:
+		s.rule_settings.merge(rs as Dictionary, true)
+	var pf: Variant = h.get("ho_so", {})
+	if pf is Dictionary:
+		s.profile.merge((pf as Dictionary).duplicate(true), true)
+	s.weapon_id = str(h.get("vu_khi_chon", "lao_dong"))
+	var dbg: Variant = h.get("go_loi", {})
+	if dbg is Dictionary:
+		s.debug = (dbg as Dictionary).duplicate(true)
+	return s
+
+
+func to_dict() -> Dictionary:
+	return {
+		"phien_ban_luat": rules_version,
+		"seed": seed_value,
+		"chuong": chapter,
+		"do_kho": difficulty,
+		"thu_thach": challenge,
+		"cai_dat_luat": rule_settings.duplicate(true),
+		"ho_so": profile.duplicate(true),
+		"vu_khi_chon": weapon_id,
+		"go_loi": debug.duplicate(true),
+		"phong": room_index,
+		"ky_nang": skills.duplicate(),
+		"than_khi": relics.duplicate(),
+		"mau": hp,
+		"mau_toi_da": hp_max,
+		"long_khi": long_khi,
+		"long_khi_bit": float_bits(long_khi),  # bản chính xác: var_to_str làm lệch float 1 ulp → lệch băm khi tải lại
+		"vo_so": shells,
+		"doi_the_mien_phi": rerolls_free,
+		"doi_the_tra_phi_da_dung": reroll_paid_used,
+		"doi_the_da_dung": rerolls_used,
+		"hoi_sinh_tra_phi_da_dung": revive_paid_used,
+		"hoi_sinh_long_mach_da_dung": revive_free_used,
+		"cho_da_mua": market_bought.duplicate(),
+		"so_do_gan_day": recent_maps.duplicate(),
+		"rng": rng_state.duplicate(),
+		"cho_hoi_sinh": awaiting_revive,
+		"buoc": step_index,
+		"so_don": shots_fired,
+	}
+
+
+## Bit IEEE-754 của float (int64) — lưu float qua `var_to_str` không mất bit nào (Godot 4.7.2 in float lệch ~1 ulp với ~10% giá trị).
+static func float_bits(x: float) -> int:
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_double(0, x)
+	return b.decode_s64(0)
+
+
+static func bits_float(bits: int) -> float:
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_s64(0, bits)
+	return b.decode_double(0)
+
+
+static func from_dict(d: Dictionary) -> RunState:
+	var s := new()
+	s.rules_version = int(d.get("phien_ban_luat", RULES_VERSION))
+	s.seed_value = int(d.get("seed", 0))
+	s.chapter = int(d.get("chuong", 1))
+	s.difficulty = str(d.get("do_kho", "thuong"))
+	s.challenge = d.get("thu_thach", null)
+	s.rule_settings = (d.get("cai_dat_luat", {}) as Dictionary).duplicate(true)
+	s.profile = (d.get("ho_so", {}) as Dictionary).duplicate(true)
+	s.weapon_id = str(d.get("vu_khi_chon", "lao_dong"))
+	s.debug = (d.get("go_loi", {}) as Dictionary).duplicate(true)
+	s.room_index = int(d.get("phong", 1))
+	s.skills = (d.get("ky_nang", {}) as Dictionary).duplicate()
+	s.relics = (d.get("than_khi", []) as Array).duplicate()
+	s.hp = int(d.get("mau", 0))
+	s.hp_max = int(d.get("mau_toi_da", 0))
+	s.long_khi = bits_float(int(d["long_khi_bit"])) if d.has("long_khi_bit") else float(d.get("long_khi", 0.0))
+	s.shells = int(d.get("vo_so", 0))
+	s.rerolls_free = int(d.get("doi_the_mien_phi", 1))
+	s.reroll_paid_used = bool(d.get("doi_the_tra_phi_da_dung", false))
+	s.rerolls_used = int(d.get("doi_the_da_dung", 0))
+	s.revive_paid_used = bool(d.get("hoi_sinh_tra_phi_da_dung", false))
+	s.revive_free_used = bool(d.get("hoi_sinh_long_mach_da_dung", false))
+	s.market_bought = (d.get("cho_da_mua", []) as Array).duplicate()
+	s.recent_maps = (d.get("so_do_gan_day", []) as Array).duplicate()
+	s.rng_state = (d.get("rng", {}) as Dictionary).duplicate()
+	s.awaiting_revive = bool(d.get("cho_hoi_sinh", false))
+	s.step_index = int(d.get("buoc", 0))
+	s.shots_fired = int(d.get("so_don", 0))
+	return s

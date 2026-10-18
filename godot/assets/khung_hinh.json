@@ -1,0 +1,457 @@
+{
+ "dan/dan_dich_a.png": {
+  "khung": [
+   10,
+   10
+  ],
+  "cot": 2,
+  "hang": 3,
+  "co_theo_hang": [
+   6,
+   8,
+   10
+  ],
+  "tam": [
+   5,
+   5
+  ],
+  "hoat_canh": {
+   "nhap": [
+    0,
+    1
+   ]
+  },
+  "fps_goi_y": 6,
+  "ghi_chu": "hàng = cỡ (6, 8, 10 px), cột = khung nhấp; hình giữa ô 10×10"
+ },
+ "dan/dan_dich_b.png": {
+  "khung": [
+   10,
+   10
+  ],
+  "cot": 2,
+  "hang": 3,
+  "co_theo_hang": [
+   6,
+   8,
+   10
+  ],
+  "tam": [
+   5,
+   5
+  ],
+  "hoat_canh": {
+   "nhap": [
+    0,
+    1
+   ]
+  },
+  "fps_goi_y": 6,
+  "ghi_chu": "hàng = cỡ (6, 8, 10 px), cột = khung nhấp; hình giữa ô 10×10"
+ },
+ "dan/lao.png": {
+  "khung": [
+   12,
+   12
+  ],
+  "cot": 16,
+  "hang": 1,
+  "tam": [
+   6,
+   6
+  ],
+  "so_huong": 16,
+  "ghi_chu": "khung i = hướng i×22,5° (0 sang phải, tăng theo chiều kim đồng hồ màn hình)"
+ },
+ "fx/bong.png": {
+  "vung": [
+   [
+    0,
+    0,
+    10,
+    4
+   ],
+   [
+    10,
+    0,
+    16,
+    6
+   ],
+   [
+    26,
+    0,
+    32,
+    10
+   ],
+   [
+    58,
+    0,
+    64,
+    16
+   ]
+  ],
+  "co": [
+   [
+    10,
+    4
+   ],
+   [
+    16,
+    6
+   ],
+   [
+    32,
+    10
+   ],
+   [
+    64,
+    16
+   ]
+  ],
+  "alpha": 0.35,
+  "ghi_chu": "vung = [x, y, rộng, cao] từng cỡ; chọn cỡ ≈ bề ngang thân"
+ },
+ "nhan_vat/long_quan.png": {
+  "khung": [
+   24,
+   24
+  ],
+  "cot": 10,
+  "hang": 3,
+  "tam_hitbox": [
+   12,
+   14
+  ],
+  "ban_kinh_hitbox": 4,
+  "chan": [
+   12,
+   22
+  ],
+  "lat_ngang_cho_trai_phai": true,
+  "hoat_canh": {
+   "dung_xuong": [
+    0,
+    1
+   ],
+   "chay_xuong": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "nem_xuong": [
+    6,
+    7,
+    8
+   ],
+   "trung_xuong": [
+    9
+   ],
+   "dung_len": [
+    10,
+    11
+   ],
+   "chay_len": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "nem_len": [
+    16,
+    17,
+    18
+   ],
+   "trung_len": [
+    19
+   ],
+   "chet": [
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  "fps_goi_y": {
+   "dung": 2,
+   "chay": 10,
+   "nem": 16,
+   "chet": 6
+  },
+  "neo_tay": [
+   [
+    17,
+    16
+   ],
+   [
+    17,
+    17
+   ],
+   [
+    17,
+    15
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    17,
+    17
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    18,
+    8
+   ],
+   [
+    19,
+    17
+   ],
+   [
+    12,
+    17
+   ],
+   [
+    19,
+    15
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    17,
+    17
+   ],
+   [
+    17,
+    15
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    17,
+    17
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    19,
+    17
+   ],
+   [
+    17,
+    7
+   ],
+   [
+    12,
+    9
+   ],
+   [
+    19,
+    15
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "nhun": {
+   "dung": "ve_san",
+   "chay": "thu_tuc"
+  },
+  "nhun_ghi_chu": "06 §1: chạy KHÔNG vẽ sẵn nhún — view nhún 1 px theo nhịp chạy bằng code; đứng đã vẽ sẵn thở (khung đứng thứ hai — chỉ số 1, 11 — hạ thân 1 px) — không nhún thêm",
+  "ghi_chu": "chỉ số khung đánh theo hàng (cot 10); neo_tay = bàn tay phải (toạ độ trong khung) để ghép vũ khí"
+ },
+ "phong/so.png": {
+  "loai": "bmfont",
+  "fnt": "phong/so.fnt",
+  "o_cao": 10,
+  "base": 8,
+  "ky_tu": "0123456789+-/%×.!NĐnéộ "
+ },
+ "quai/c1_tom_binh.png": {
+  "khung": [
+   16,
+   16
+  ],
+  "cot": 3,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam": [
+   8,
+   9
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "di": 4
+  },
+  "neo_ban": [
+   14,
+   1
+  ],
+  "mau_hat": [
+   "san_ho",
+   "do_son"
+  ],
+  "ghi_chu": "khung 2 = ngắm: đầu cúi, càng giơ cao trên đỉnh đầu, kìm mở; neo_ban = mũi kìm ở khung 2 (nơi đạn sinh, trước khi lật: x_lật = 15 - x)"
+ },
+ "tiles/c1_tiles.png": {
+  "o": 16,
+  "cot": 8,
+  "hang": 5,
+  "san": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "chon_san": "bien_the = chon_san_bang[bam_o(x, y) % 8] với bam_o(x,y) = ((x*73856093) ^ (y*19349663)) & 0x7FFFFFFF",
+  "chon_san_bang": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   2,
+   3
+  ],
+  "nuoc": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "fps_nuoc": 6,
+  "tuong_goc": 8,
+  "tuong_mat_na": "chỉ số = 8 + (1 nếu Bắc là tường) + (2 nếu Đông) + (4 nếu Nam) + (8 nếu Tây); ngoài lưới và 'D' tính là tường",
+  "goc_trong": {
+   "DB": 24,
+   "DN": 25,
+   "TN": 26,
+   "TB": 27
+  },
+  "goc_trong_luat": "vẽ đè lên ô tường khi 2 láng giềng vuông góc là tường mà ô chéo giữa chúng không phải",
+  "gai": [
+   28,
+   29
+  ],
+  "fps_gai": 2,
+  "vien_ngoai": {
+   "ngang": 30,
+   "doc": 31,
+   "goc": 32,
+   "nen": 33
+  },
+  "bo_nuoc": {
+   "B": 34,
+   "D": 35,
+   "N": 36,
+   "T": 37
+  },
+  "bo_nuoc_luat": "lớp phủ lên ô nước, mỗi phía (Bắc/Đông/Nam/Tây) có láng giềng không phải nước thì vẽ ô tương ứng",
+  "ky_tu": {
+   ".": "san",
+   "~": "nuoc",
+   "#": "tuong",
+   "^": "gai",
+   "P": "san",
+   "s": "san",
+   "b": "san",
+   "h": "san",
+   "D": "tuong (cửa vẽ đè)",
+   "L": "san (lò rèn là vật thể)",
+   "T": "san (trống đồng là vật thể)"
+  }
+ },
+ "tiles/cua_dong.png": {
+  "khung": [
+   48,
+   24
+  ],
+  "cot": 4,
+  "hang": 1,
+  "hoat_canh": {
+   "dong": [
+    0
+   ],
+   "mo": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "da_mo": [
+    3
+   ]
+  },
+  "fps_goi_y": 10,
+  "dat": "đáy khung trùng đáy hàng tường 0 tại 3 ô 'D' (cửa nhô 8 px lên trên phòng)"
+ },
+ "tranh/t2_ba_khuc.png": {
+  "khung": [
+   256,
+   192
+  ],
+  "loi": "khac_go",
+  "ghi_chu": "mẫu duyệt M0b; phương án còn lại ở tools/out/t2_ba_khuc_<loi>.png"
+ },
+ "ui/khung_9.png": {
+  "khung": [
+   24,
+   24
+  ],
+  "cot": 3,
+  "hang": 1,
+  "le_9_slice": 8,
+  "bien_the": [
+   "dong",
+   "xanh_ngoc",
+   "vang"
+  ],
+  "axis_stretch": "TILE",
+  "ghi_chu": "ô i = biến thể i; NinePatchRect patch_margin 8 mọi phía, region_rect = ô"
+ },
+ "ui/num_can.png": {
+  "khung": [
+   10,
+   10
+  ],
+  "cot": 1,
+  "hang": 1,
+  "tam": [
+   5,
+   5
+  ],
+  "ghi_chu": "alpha 0,45 khi vẽ (05 §3); vòng gốc R vẽ bằng draw_arc"
+ }
+}

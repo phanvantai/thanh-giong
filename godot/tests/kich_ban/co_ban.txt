@@ -1,0 +1,63 @@
+# co_ban.txt — đi, đứng bắn, chọn thẻ, qua cửa (docs/07 §9.4, docs/02 §2.1–2.2). Luồng Q.
+# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 [--toc=4]
+# Giá trị mong đợi: tests/kich_ban/README.md. Tọa độ px logic màn 270 × 480; phòng lệch (7, 40); P của c1_01 = phòng (136, 392).
+
+# --- 1. Đầu phòng 1 ---
+kiem man_hinh            # phong
+kiem phong               # 1
+kiem mau                 # 100/100
+kiem vi_tri              # 136,392 (ô P)
+kiem trang_thai          # standing
+
+# --- 2. Đi: đặt ngón ở vùng chơi, kéo sang phải 20 px (≥ 0,6R = 16,8 px → tốc tối đa 72 px/s) ---
+giu 135 300
+keo 20 0 0.05
+cho 0.3
+kiem trang_thai          # moving
+nha
+cho 0.1
+kiem vi_tri              # 159,392 (≈ 0,35 s × 72 px/s trừ 0,06 s tăng tốc; dừng trong 0,04 s)
+kiem trang_thai          # standing / windup / attacking (đứng yên là tự đánh)
+
+# --- 3. Chạm ở dải HUD (y < 40) thì bị bỏ như chạm thật: không đi ---
+giu 135 20
+keo 0 20 0.2
+nha
+kiem vi_tri              # 159,392 — không đổi so với bước 2
+
+# --- 4. Đứng yên → tự đánh: 0,08 s đứng yên rồi 0,10 s ra tay ---
+cho 0.12
+kiem trang_thai          # windup (đang ra tay) hoặc attacking
+cho 1.0
+kiem so_quai             # ≥ 1 (đợt 1 chưa sạch)
+
+# --- 5. Đứng bắn tới sạch phòng → chọn thẻ ---
+cho_the
+kiem man_hinh            # chon_the
+anh co_ban_chon_the.png
+chon 1
+kiem man_hinh            # phong
+kiem ky_nang             # <id thẻ 1>:1 (đúng 1 kỹ năng)
+kiem so_quai             # 0
+
+# --- 6. Đi tới cửa (hàng 0, cột 6–8 → màn x 103–151): sang phải tới x ≈ 165 (lọt giữa đá hàng 12 [112–144] và đá hàng 8
+#        [176–208], bán kính va tường 5), lên sát tường trên, chéo trái-lên trượt dọc tường vào cửa ---
+giu 135 300
+keo 20 0 0.05
+cho 0.05
+nha
+cho 0.1
+kiem vi_tri              # 165,392
+giu 135 300
+keo 0 -20 0.05
+cho 5.6
+nha
+kiem vi_tri              # 165,21 (sát tường trên)
+giu 135 300
+keo -14 -14 0.05
+cho_phong
+nha
+kiem phong               # 2
+kiem vi_tri              # 136,392 (ô P của phòng 2)
+anh co_ban_phong_2.png
+thoat

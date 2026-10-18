@@ -1,0 +1,49 @@
+{
+  "_ghi_chu": "Chỉ số gốc Lạc Long Quân (docs/02 §4.1), Long Khí (§3), cần điều khiển (§2.1, §2.3). Bản khởi tạo M0b do luồng A viết; chủ file: luồng C (đã đối chiếu 02 §2.1–§4.3, §7.1, §10, §14 ở M0b — khớp).",
+  "mau_toi_da": 100,
+  "cong": 10,
+  "toc_danh": 1.2,
+  "toc_chay": 72,
+  "chi_mang": 0.05,
+  "st_chi_mang": 2.0,
+  "hb_dan": 4,
+  "hb_tuong": 5,
+  "bat_tu_sau_trung": 0.6,
+  "tran_giam_st": 0.6,
+  "tang_toc": 0.06,
+  "dung": 0.04,
+  "dung_yen_de_danh": 0.08,
+  "ra_tay": 0.10,
+  "dem_ne": 6,
+  "ne_noi_nghi": 0.5,
+  "vu_khi_mac_dinh": "lao_dong",
+  "long_khi": {
+    "toi_da": 100,
+    "moi_giay_danh": 3,
+    "moi_ne": 2,
+    "moi_tinh_anh": 4,
+    "vao_trum_toi_thieu": 50,
+    "hoa_rong_thoi_gian": 2.0,
+    "hoa_rong_toc": 170,
+    "bat_tu_sau_hoa_rong": 0.4
+  },
+  "can_dieu_khien": {
+    "ban_kinh": 28,
+    "ban_kinh_min": 24,
+    "ban_kinh_max": 40,
+    "vung_chet": 3,
+    "toc_toi_da_o": 0.6,
+    "hud_tren": 40,
+    "go_giu_toi_da": 0.15,
+    "go_xe_dich_toi_da": 6,
+    "dup_cach_toi_da": 0.25,
+    "dup_khoang_cach_toi_da": 24
+  },
+  "hoi_sinh": {
+    "mau": 0.5,
+    "bat_tu": 2.0,
+    "so_lan_tra_phi": 1
+  },
+  "doi_the": { "mien_phi_goc": 1, "toi_da": 4 },
+  "the_hoi_mau": 0.15
+}

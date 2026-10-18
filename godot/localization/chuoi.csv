@@ -1,0 +1,67 @@
+keys,vi,en
+ui.hud.phong,Phòng %d/%d,Room %d/%d
+ui.chon_the.tieu_de,Chọn kỹ năng,Choose a skill
+ui.chon_the.doi,Đổi (%d),Reroll (%d)
+ui.chon_the.doi_qc,Đổi (xem quảng cáo),Reroll (watch ad)
+ui.chon_the.doi_ngoc,Đổi (10 ngọc),Reroll (10 pearls)
+ui.chon_the.lan,Lần %d/%d,Stack %d/%d
+ui.tam_dung.tieu_de,Tạm dừng,Paused
+ui.tam_dung.tiep_tuc,Tiếp tục,Resume
+ui.tam_dung.bo_luot,Bỏ lượt,Abandon run
+ui.tam_dung.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon
+ui.hoi_sinh.tieu_de,Hồi sinh?,Revive?
+ui.hoi_sinh.qc,Xem quảng cáo · hồi 50%,Watch ad · 50% HP
+ui.hoi_sinh.ngoc,30 Ngọc,30 Pearls
+ui.hoi_sinh.thoi,Thôi,No thanks
+ui.ket_qua.thang,THẮNG,VICTORY
+ui.ket_qua.thua,THUA,DEFEAT
+ui.ket_qua.bo,BỎ LƯỢT,ABANDONED
+ui.ket_qua.phong,Chương %d · phòng %d,Chapter %d · room %d
+ui.ket_qua.bi_ha,Bị hạ bởi: %s,Defeated by: %s
+ui.ket_qua.choi_lai,Chơi lại,Play again
+ui.kiem_chu.tieu_de,Kiểm phông chữ (05 §8),Font check (05 §8)
+ui.kiem_chu.mau,"Thủy, Hỏa, Ngư Tinh, Mộc Tinh, Lạc Long Quân, Trừ Yêu, Đầm Xác Cáo","Thủy, Hỏa, Ngư Tinh, Mộc Tinh, Lạc Long Quân, Trừ Yêu, Đầm Xác Cáo"
+nguon.dan,đạn,bullet
+nguon.gai,gai,spikes
+nguon.cham,chạm thân,contact
+hanh.kim,Kim,Metal
+hanh.thuy,Thủy,Water
+hanh.moc,Mộc,Wood
+hanh.hoa,Hỏa,Fire
+hanh.tho,Thổ,Earth
+hanh.trung_tinh,Trung tính,Neutral
+bac.thuong,Thường,Common
+bac.quy,Quý,Rare
+bac.than,Thần,Divine
+quai.tom_binh.ten,Tôm Binh,Shrimp Soldier
+kn.tr_hoi_15.ten,Hồi 15% máu,Heal 15% HP
+kn.kim_da_tia.ten,Đa Tia,Multishot
+kn.kim_ban_cheo.ten,Bắn Chéo,Diagonal Shot
+kn.kim_ban_nguoc.ten,Bắn Ngược,Rear Shot
+kn.kim_xuyen_giap.ten,Xuyên Giáp,Armor Pierce
+kn.kim_lien_xa.ten,Liên Xạ,Double Volley
+kn.thuy_song_cham.ten,Sóng Chậm,Slowing Wave
+kn.thuy_ne_don.ten,Thủy Độn,Water Evasion
+kn.thuy_nay_tuong.ten,Nảy Tường,Wall Bounce
+kn.thuy_ran_nuoc.ten,Rắn Nước,Water Snake
+kn.thuy_nuoc_xoay.ten,Nước Xoáy,Whirlpool
+kn.moc_hoi_xuan.ten,Hồi Xuân,Spring Renewal
+kn.moc_mau_cay.ten,Máu Cây,Sap Vitality
+kn.moc_gai_doc.ten,Gai Độc,Poison Thorn
+kn.moc_hut_nhua.ten,Hút Nhựa,Sap Drain
+kn.moc_re_troi.ten,Rễ Trói,Binding Roots
+kn.hoa_lua_thieu.ten,Lửa Thiêu,Searing Fire
+kn.hoa_hoa_khi.ten,Hỏa Khí,Fire Spirit
+kn.hoa_sat_nung.ten,Sắt Nung,Red-Hot Iron
+kn.hoa_chim_lac.ten,Chim Lạc Lửa,Fire Lạc Bird
+kn.hoa_lua_lan.ten,Lửa Lan,Spreading Flame
+kn.tho_khien_dat.ten,Khiên Đất,Earth Shield
+kn.tho_da_dong.ten,Da Đồng,Bronze Skin
+kn.tho_nui_vung.ten,Núi Vững,Steady Mountain
+kn.tho_rua_vang.ten,Rùa Vàng,Golden Turtle
+kn.tho_rung_dat.ten,Rung Đất,Earthquake
+kn.tr_toc_danh.ten,Tốc Đánh,Attack Speed
+kn.tr_chi_mang.ten,Chí Mạng,Critical Strike
+kn.tr_buoc_nhanh.ten,Bước Nhanh,Swift Step
+kn.tr_hoi_rong.ten,Hơi Rồng,Dragon Breath
+kn.tr_tram_yeu.ten,Trảm Yêu,Demon Slayer

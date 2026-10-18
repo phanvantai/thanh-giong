@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cmpsq0ip2ve6v"
+
+[deps]
+
+files=["res://localization/chuoi.vi.translation", "res://localization/chuoi.en.translation"]
+
+source_file="res://localization/chuoi.csv"
+dest_files=["res://localization/chuoi.vi.translation", "res://localization/chuoi.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

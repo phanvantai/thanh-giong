@@ -1,0 +1,4 @@
+# Bộ đệm import của Godot (sinh lại bằng `GODOT --headless --path . --import`)
+.godot/
+# Bản xuất (APK/AAB/Xcode) — không commit
+export/
