@@ -1,0 +1,379 @@
+# 03 — Thế giới và nội dung
+
+## 1. Cốt truyện
+
+### 1.1. Mạch truyện
+
+Một mạch duy nhất: **Lạc Long Quân trừ ba yêu tinh** theo thứ tự Ngư Tinh → Hồ Tinh → Mộc Tinh, rồi dạy dân làm ăn và gặp Âu Cơ
+(móc nối sang bản 1.1 "Bọc trăm trứng"). Không đưa Thánh Gióng, Sơn Tinh – Thủy Tinh, An Dương Vương vào 1.0.
+
+Game là hành động: **không có hội thoại dài**. Truyện kể bằng **8 tranh** khắc gỗ (06 §5), mỗi tranh ≤ 40 chữ, chạm để sang, có nút Bỏ qua.
+Phần văn hóa sâu nằm trong **Thư Tịch** (04 §5) cho người tò mò.
+
+### 1.2. Nhãn nguồn
+
+Mỗi chi tiết truyện, mỗi trang Thư Tịch mang một nhãn (trường `nhan` trong dữ liệu):
+
+| Nhãn | Nghĩa | Hiển thị |
+|---|---|---|
+| `tuong_truyen` | Có trong truyền thuyết: *Lĩnh Nam chích quái* (LNCQ) hoặc bản kể phổ biến "Con Rồng cháu Tiên", **đã đối chiếu** | Chữ nhỏ *Tương truyền* |
+| `khao_co` | Hiện vật, văn hóa có thật theo khảo cổ (trống đồng, chim Lạc, đồ đồng Đông Sơn, ốc tiền); niên đại có thể muộn hơn thời truyền thuyết | Chữ nhỏ *Theo khảo cổ* |
+| `sang_tao` | Game tự thêm cho lối chơi (quái thường, Miếu, Ông Lão Chài, cơ chế đòn đánh...) | Chữ nhỏ *Sáng tạo của game* |
+| `chua_doi_chieu` | Bản nháp, luồng R chưa đối chiếu | Bản dev: chữ đỏ *Bản nháp*. **Build release lỗi** nếu còn mục mang nhãn này (test `kiem_du_lieu.gd --release`) |
+
+Nhãn hiển thị đọc theo **từng mục** trong dữ liệu (`truyen.json`, `thu_tich.json`), không in cố định.
+
+### 1.3. Tám tranh truyện
+
+Lời dưới đây là bản nháp. Agent đối chiếu (08 §2, luồng R) so với LNCQ — đặc biệt các chỗ có dấu ⚠ — rồi mới khóa chữ và dịch tiếng Anh.
+**Lịch**: t1–t2 đối chiếu xong **trước M2** (M2 hiện t1–t2 cho chủ dự án); t3–t8, 30 trang Thư Tịch và mô tả store xong **trước khi khóa lời ở M4**.
+
+**Nguồn, theo thứ tự ưu tiên**: (1) bản dịch in (Đinh Gia Khánh – Nguyễn Ngọc San, NXB Văn học) nếu chủ dự án cung cấp được bản chụp;
+(2) bản điện tử công khai của bản dịch LNCQ (ghi URL, tên người dịch, ngày truy cập; trích nguyên văn đoạn liên quan);
+(3) bản kể phổ biến trong sách giáo khoa / từ điển văn học (ghi nguồn). **Không tìm được nguồn cho một chi tiết** thì đổi nhãn sang `sang_tao`,
+viết lại lời theo hướng "dựa theo bản kể phổ biến" hoặc bỏ chi tiết đó — **không chặn M4**.
+
+Mọi tranh mang nhãn `chua_doi_chieu` trong dữ liệu cho tới khi luồng R ký; cột "Nhãn dự kiến" là nhãn sau khi đối chiếu đúng.
+
+| id | Lúc hiện | Tên | Lời (vi) | Nhãn dự kiến |
+|---|---|---|---|---|
+| `t1_len_bo` | Trước chương 1 (lần đầu) | Lên bờ | Tương truyền, Lạc Long Quân tên Sùng Lãm, con Kinh Dương Vương và Long Nữ, quen sống dưới nước. Ngoài Biển Đông có Ngư Tinh mình dài, nuốt thuyền ăn người. Long Quân lên bờ trừ yêu. | tuong_truyen |
+| `t2_ba_khuc` | Thắng chương 1 | Ba khúc | Long Quân nung đỏ khối sắt ném vào miệng Ngư Tinh, chém nó làm ba khúc. ⚠ Khúc đầu hóa núi Cẩu Đầu, thân trôi ra Mạn Cấu, da phủ lên đảo nay gọi Bạch Long Vĩ. | tuong_truyen (câu ⚠: theo kết quả đối chiếu; không xác nhận thì bỏ câu địa danh hoặc thay bằng địa danh đúng nguồn) |
+| `t3_hang_cao` | Trước chương 2 | Hang cáo | Phía tây thành Long Biên, cáo chín đuôi sống hơn nghìn năm trong hang đá, hóa người lẫn vào dân, bắt người đem đi. Dân kêu cứu, Long Quân lại lên đường. | tuong_truyen |
+| `t4_dam_xac_cao` | Thắng chương 2 | Đầm Xác Cáo | Long Quân dâng nước phá hang, diệt Hồ Tinh. Chỗ ấy thành đầm sâu, dân gọi là Đầm Xác Cáo; về sau là Hồ Tây giữa Hà Nội. | tuong_truyen |
+| `t5_cay_quy` | Trước chương 3 | Cây quỷ | ⚠ Trong rừng núi phía tây có cây chiên đàn cổ thụ nghìn năm hóa thành Mộc Tinh, hay hại người qua rừng. Rễ nó lan khắp nơi, cây con theo hầu. | tuong_truyen nếu nguồn xác nhận loại cây và nơi ở; không thì `sang_tao` |
+| `t6_chieng_trong` | Thắng chương 3 | Chiêng trống | ⚠ Long Quân cho quân đánh chiêng trống vang rừng. Mộc Tinh khiếp tiếng chiêng trống, bỏ chạy về phương tây nam. | tuong_truyen nếu nguồn xác nhận ai đuổi và bằng cách gì; không thì `sang_tao` |
+| `t7_day_dan` | Sau t6 | Dạy dân | Yêu đã trừ, Long Quân dạy dân trồng lúa, ăn ở có lễ nghĩa, rồi về thủy phủ. Ngài dặn: hễ có việc thì gọi, ta sẽ về. | tuong_truyen |
+| `t8_au_co` | Sau t7 | Gặp Âu Cơ | Một ngày, Long Quân gặp nàng Âu Cơ giữa núi rừng. Từ cuộc gặp ấy, giống Rồng – Tiên bắt đầu. *Còn tiếp: Bọc trăm trứng.* | tuong_truyen |
+
+Chương 3 **không** kết bằng sự tích địa danh: Mộc Tinh bị đuổi đi chứ không chết. Theo bản phổ biến (⚠ đối chiếu), nó chạy về tây nam thành yêu
+Xương Cuồng; chi tiết này chỉ đưa vào trang Thư Tịch "Mộc Tinh" như móc truyện, sau khi luồng R xác nhận. **Không** dùng câu "dân dựng đền thờ"
+(theo bản phổ biến, đền là nơi thờ chính con yêu bằng tế người, đặt câu đó vào kết thắng là đảo ngược tích).
+
+Lời kết (t7, t8) hiện sau t6 ở lần thắng chương 3 đầu tiên; xem lại được trong Thư Tịch.
+
+### 1.4. Nhân vật
+
+| Nhân vật | Vai | Hình | Nhãn |
+|---|---|---|---|
+| **Lạc Long Quân** | Người chơi duy nhất. Nòi rồng, sức mạnh nước (Hóa Rồng, Long Châu) | Tóc búi, áo lông vũ ngắn kiểu Đông Sơn, khố, vòng đồng; màu chủ đạo xanh ngọc + đồng | tuong_truyen (Hóa Rồng là `sang_tao` dựa trên nòi rồng) |
+| **Ông Lão Chài** | Người bán ở Chợ phiên, nói 1 câu mỗi lần ghé (8 câu xoay vòng) | Nón lá, lưới, lưng còng; bóng hình đơn giản | sang_tao |
+| **Thần Miếu** | Không hiện hình; Miếu là bàn thờ đá có khói hương, đèn | — | sang_tao |
+| **Âu Cơ** | Chỉ xuất hiện ở tranh t8 (bóng hình). Chơi được ở 1.1 | Áo lông chim, đứng trên đỉnh núi | tuong_truyen |
+
+Quy tắc hình ảnh tôn trọng: đền, miếu **không bao giờ bị phá** trong game (không có quái ở Miếu, không vỡ đồ thờ); **trống đồng là vật thể đặt
+trên giá, đánh bằng dùi, không bao giờ là ô sàn để giẫm lên** (§5.3); Hồ Tinh hóa người là bóng người mặc áo lông chim trắng kiểu Đông Sơn,
+tóc xõa, mặt để trống (bóng), lộ đuôi lửa cáo sau lưng — **không mặt nạ cáo**, **không gợi dục hóa**; Âu Cơ không gợi dục hóa.
+Mọi hình theo danh sách cấm ở 06 §4 (không mặt nạ cáo kiểu Nhật, không torii, không mái cong kiểu chùa Trung Hoa/Nhật).
+
+## 2. Quái thường: bảng chung
+
+Cột: **Hình** = khung sprite (px) · **HB** = bán kính hitbox (px) · **Máu**, **Chạm** (sát thương khi chạm thân) và **Đạn** (sát thương mỗi viên)
+ở phòng 1, trước nhân độ khó (02 §8) · **Tốc** = tốc chạy px/s · **Giá** = điểm ngân sách cho **một đơn vị hiện** (một con, hoặc cả bầy với quái
+theo bầy). "Ưu tiên" trong ghi chú sơ đồ = trọng số rút loại quái đó ×3 (07 §6). Mọi quái thường là *Sáng tạo của game*.
+Hành vi dùng 9 **kiểu AI** dùng lại (07 §8): `lao`, `huc`, `ban_thang`, `ban_toa`, `nem_vong`, `tach`, `bay`, `don_tho`, `khien`.
+
+### 2.1. Chương 1 — Biển Đông
+
+| id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `tom_binh` | Tôm Binh | 16×16 | 6 | 30 | 8 | 8 | 30 | 1 | `ban_thang` | Giữ khoảng cách 64–120 px. Ngắm 0,5 s (càng giơ, vạch mờ hướng bắn), bắn 1 viên 90 px/s, nghỉ 2,0 s |
+| `cua_da` | Cua Đá | 20×16 | 8 | 80 | 12 | 10 | 28 | 2 | `khien` | Đi ngang về phía người chơi. Vỏ cứng: nhận ×0,6 sát thương. Mỗi 4 s giơ càng 1 s (mất giáp), bắn 2 viên ra hai bên 80 px/s |
+| `sua_lua` | Sứa Lửa | 16×16 | 6 | 40 | 8 | 8 | 20 | 2 | `bay` + `ban_toa` | Bay qua nước/gai, trôi lượn sin. Mỗi 3,5 s sáng lên 0,6 s rồi nổ 8 viên tỏa tròn 70 px/s |
+| `ca_kiem` | Cá Kiếm | 24×12 | 6 | 45 | 15 | — | 40 | 2 | `huc` | Vạch đỏ 0,6 s chỉ hướng, húc 200 px/s dài 120 px (chạm 15). Đâm tường thì choáng 0,8 s. Nghỉ 1,5 s |
+| `oc_muon_hon` | Ốc Mượn Hồn | 16×16 | 7 | 50 | 10 | — | 24 | 2 | `tach` | Bò về phía người chơi. Chết thì vỡ vỏ thành 2 **Ốc Con** |
+| `oc_con` | Ốc Con (quái phụ) | 10×10 | 4 | 12 | 6 | — | 50 | — | `lao` | Lao thẳng vào người chơi; không rơi vỏ sò |
+
+### 2.2. Chương 2 — Long Biên (đêm)
+
+| id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `cao_lua` | Cáo Lửa | 16×12 | 6 | 55 | 14 | — | 140 | 2 (bầy) | `lao` | Hiện theo bầy 2–3 (giá tính cho cả bầy). Rung mình 0,45 s rồi phóng thẳng về người chơi 1,0 s; nghỉ 1,2 s đi chậm 40 px/s |
+| `ma_troi` | Ma Trơi | 12×16 | 5 | 50 | 10 | 12 | 0 | 2 | `don_tho` (dịch chuyển) | Mờ đi 0,5 s, vòng xanh báo chỗ mới 0,5 s, hiện ra, bắn quạt 3 viên ±15° 100 px/s; mỗi 3 s |
+| `doi_dem` | Dơi Đêm | 16×12 | 5 | 35 | 12 | — | 60 | 1 | `bay` | Bay sin về phía người chơi (biên độ 12 px); trúng đòn thì bật lùi 16 px |
+| `ho_ly` | Hồ Ly Ảo Ảnh | 16×16 | 6 | 70 | 10 | 14 | 35 | 3 | `ban_thang` | Giữ khoảng cách 80–140. Bắn 2 viên liên tiếp (cách 0,15 s) 100 px/s, nghỉ 2,2 s. Mỗi 6 s tạo 2 bóng giả (máu 1, không bắn) sống 4 s. **Bản thật có đốm lửa cáo nhấp 4 Hz ở chóp đuôi**, bóng giả không có. Bóng giả trúng đòn thì tan và nổ 3 viên lửa cáo (loại B) 60 px/s, 8 |
+| `yeu_binh` | Yêu Binh Khiên | 16×20 | 7 | 110 | 12 | — | 30 | 3 | `khien` | Khiên mặt trước (cung 120°) chặn đạn người chơi (trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy). Quay về người chơi 90°/s. Trong 40 px: vạch 0,5 s rồi đâm giáo dài 32 px, sát thương 20 |
+
+### 2.3. Chương 3 — Rừng Thiêng
+
+| id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `nam_doc` | Nấm Độc | 16×16 | 6 | 90 | 10 | 15 | 0 | 2 | `ban_toa` | Đứng yên. Mỗi 3 s phồng 0,5 s rồi phun 6 bào tử tỏa 80 px/s. Chết để lại **mây độc** bán kính 20 px trong 3 s (8 mỗi 0,5 s, màu tím xanh rõ) |
+| `re_quy` | Rễ Quỷ | 16×16 | 6 | 120 | 12 | 14 | 0 | 3 | `don_tho` | Chui xuống 1 s; vết nứt + vòng đỏ 0,7 s dưới chỗ người chơi; trồi lên bán kính 12 px sát thương 25; đứng trên mặt 2 s, bắn 1 viên 90 px/s |
+| `ong_vo_ve` | Ong Vò Vẽ | 10×10 | 4 | 25 | 10 | — | 80 | 3 (bầy) | `bay` + `lao` | Bầy 5 (giá tính cho cả bầy). Bay vòng quanh người chơi bán kính 60 trong 2 s, rồi từng con (cách 0,3 s) nháy 0,45 s và lao 120 px/s |
+| `khi_nem` | Khỉ Ném Quả | 16×16 | 6 | 100 | 10 | 22 | 50 | 2 | `nem_vong` | Nhảy giữa các điểm cao `h` của sơ đồ (chỉ hiện ở sơ đồ có ≥ 3 điểm `h`, 07 §6). Ném quả: vòng đỏ bán kính 16 px báo 0,9 s tại chỗ người chơi, quả rơi gây 22. Mỗi 2,5 s |
+| `moc_nhan` | Mộc Nhân | 24×24 | 9 | 300 | 18 | 15 | 22 | 4 | `lao` + `ban_toa` | Đi chậm về phía người chơi. Mỗi 4 s dậm đất: vòng đỏ bán kính 32 px 0,7 s → 28 sát thương trong vòng + 12 viên tỏa 70 px/s |
+| `mam_go` | Mầm Gỗ (quái phụ của Mộc Tinh) | 12×12 | 5 | 60 | 15 | — | 30 | — | `lao` | Đi về phía người chơi; không rơi vỏ sò |
+
+## 3. Chương 1 — Biển Đông
+
+**Bối cảnh**: bãi cát, rạn san hô, thuyền đắm, hang đá ngầm; trời sáng, nước xanh ngọc, bọt trắng. Bảng màu 06 §2.
+
+### 3.1. Sơ đồ phòng
+
+Mỗi sơ đồ là lưới chữ 16 × 26 (07 §6). Mặc định quái được phép = cả 5 quái của chương. Sơ đồ `c{n}_01` của mỗi chương là `so_do_phong_1`
+(luôn dùng cho phòng 1) và **vẫn nằm trong bể ngẫu nhiên** của các phòng sau (02 §1.1).
+
+**Sơ đồ dùng chung** (mọi chương, viền trang trí và tile theo chương):
+
+| id | Loại | Nội dung |
+|---|---|---|
+| `c0_huong_dan` | `huong_dan` | Phòng 0 "Bãi Biển" (05 §7.1): bãi cát, 1 tảng đá `#` giữa phòng để dạy "đứng sau đá chặn đạn", ≥ 4 điểm `s` |
+| `chung_mieu` | `mieu` | Miếu (phòng 5, 15): bàn thờ `M` giữa nửa trên, cửa `D`, không điểm hiện |
+| `chung_cho` | `cho` | Chợ phiên (phòng 11): thúng `C` và Ông Lão Chài, cửa `D`, không điểm hiện |
+
+| id | Tên | Địa hình | Ghi chú quái |
+|---|---|---|---|
+| `c1_01` | Bãi Cát | Trống, 4 tảng đá `#` rải | `so_do_phong_1` (dễ) |
+| `c1_02` | Rạn San Hô | 4 cụm san hô `#` 2×2 | |
+| `c1_03` | Thuyền Đắm | Thân thuyền `#` chéo giữa phòng | |
+| `c1_04` | Lạch Nước | Dải nước `~` ngang giữa, 2 cầu đá | Cá Kiếm không hiện trên cầu |
+| `c1_05` | Hang Ngầm | Tường hai bên, hành lang rộng 8 ô | Tối đa 1 Cá Kiếm |
+| `c1_06` | Bãi Nhím Biển | 10 ô gai `^` rải | |
+| `c1_07` | Vũng Triều | 4 vũng `~` 3×3 | |
+| `c1_08` | Cột Đá | Lưới cột `#` 3 × 4 | |
+| `c1_09` | Đầm Muối | Tường hình chữ U | |
+| `c1_10` | Bến Chài | Chòi, cọc lưới `#` | |
+| `c1_11` | Hai Hồ | 2 hồ `~` 4×8 hai bên | Sứa Lửa ưu tiên hiện trên hồ |
+| `c1_12` | Mê Cung San Hô | Nhiều `#` ziczac | Không quá 2 Cua Đá |
+| `c1_phu` | Hồ Thuồng Luồng | Hồ `~` 6 × 10 giữa phòng | Trùm phụ |
+| `c1_tru` | Cửa Biển | Hàng 1–8 là biển `~`, bờ đá hàng 9–24; 2 ô lò rèn `L` ở góc dưới; không có cửa (thắng là sang tranh) | Trùm |
+
+### 3.2. Trùm phụ — Thuồng Luồng (phòng 10)
+
+*Sáng tạo của game* (thuồng luồng là linh vật dân gian vùng sông nước). **Máu 1.200**. Ghép mảnh: đầu 24 × 24 + 7 đốt 16 × 16 + đuôi 16 × 16.
+Chỉ đầu nhận ×1; các đốt nhận ×0,5. Chu kỳ đòn: A → B → A → C, nghỉ 1,0 s giữa các đòn. **Ác Mộng**: A → B → D → A → C.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Bơi vòng | — (đạn chậm) | Bơi quanh mép hồ 3 s; đuôi thả 1 viên 60 px/s mỗi 0,5 s, sát thương 10 |
+| B. Lặn – trồi | Bóng đen 1,0 s, vòng đỏ 0,6 s cuối | Bóng đuổi tới chỗ người chơi; trồi lên bán kính 20 px sát thương 20 + vòng 10 viên 90 px/s (10) |
+| C. Quẫy đuôi | Hình quạt đỏ 90° bán kính 64 px, 0,7 s | Quét sát thương 22 |
+| Ác Mộng D | Vạch 0,6 s | Phun 3 tia nước thẳng 140 px/s, mỗi tia 5 viên nối nhau (12) |
+
+### 3.3. Trùm — Ngư Tinh (phòng 20)
+
+*Tương truyền*: cá thành tinh ở Biển Đông, mình dài, nuốt thuyền; Long Quân nung khối sắt ném vào miệng rồi chém làm ba khúc.
+**Máu 7.500** (§6); chuyển pha ở 66% (4.950) và 33% (2.475). Ghép mảnh: đầu 48 × 40 (miệng 3 khung: đóng, hé, há), 10 đốt thân 24 × 24 có chân rết
+(2 khung), đuôi 32 × 24. **Miệng** là điểm yếu ×3 khi đang há.
+
+**Pha 1 — "Ngư Tinh trồi lên"** (100–66%). Chu kỳ A → B → A → C.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Phun nước | Miệng hé sáng 0,6 s | 3 loạt cách 0,4 s, mỗi loạt 5 viên quạt 60°, 110 px/s, sát thương 12 |
+| B. Trườn lên bờ | Lặn 0,4 s; bóng đen đuổi người chơi 1,4 s (80 px/s); vòng đỏ bán kính 28 px 0,8 s | Trồi lên sát thương 25; đầu nằm trên bờ 2 s (cơ hội đánh đầu) rồi rút về biển |
+| C. Há miệng | Miệng đỏ rực + tiếng gầm 0,8 s | Há 2,5 s: hút người chơi về phía miệng 30 px/s; chạm miệng 30 sát thương |
+
+**Pha 2 — "Ngư Tinh nổi giận"** (66–33%). Chu kỳ A → D → B → E → C.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| D. Sóng quét | 1,0 s: cả sàn tô đỏ nhạt, **khe an toàn** rộng 32 px tô xanh | Sóng ngang quét từ trên xuống 120 px/s qua toàn sàn, sát thương 20; khe không bị trúng. Vị trí khe theo seed |
+| E. Gọi cá | Tiếng tù và 0,6 s | 2 Cá Kiếm hiện (vòng 0,6 s), tối đa 4 con sống |
+
+**Pha 3 — "Lò rèn đỏ lửa"** (< 33%). Chu kỳ A' → C' → B → F → C'. A' = A với 7 viên, loạt cách 0,3 s; C' = C há 3,0 s, hút 40 px/s.
+
+| Cơ chế / đòn | Chi tiết |
+|---|---|
+| **Khối Sắt Nung** | 2 lò rèn `L` ở hai góc dưới bật lửa. Người chơi đi qua lò (bán kính 10 px) → nhặt 1 khối (hiện trên đầu, mang tối đa 1; lò hồi 6 s). Khi đang mang, miệng đang há và có đường bắn thẳng → đòn đánh kế tiếp là **ném sắt nung** (200 px/s) thay đòn vũ khí. Trúng miệng: **240 sát thương cố định** + Ngư Tinh **Choáng 4 s** (mọi đòn trúng thân ×2 trong lúc choáng). Trượt (miệng khép trước khi tới): khối rơi, tan, phải lấy lại |
+| F. Vòng sóng | Mỗi lần trồi (B): thêm vòng 16 viên 90 px/s (12) |
+| Ác Mộng G. Chân rết | Chỉ ở pha 3, **gắn vào B**: lúc đầu nằm trên bờ, 10 đốt thân nháy 0,5 s rồi mỗi đốt bắn 1 viên thẳng xuống 70 px/s (12). Chu kỳ không đổi |
+
+Gợi ý lần đầu vào pha 3 (dải chữ 3 s): "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!". Không bắt buộc dùng sắt nung để thắng.
+**Chết**: thân vỡ thành ba khúc (đầu, thân, đuôi văng ba hướng), chậm thời gian 1,2 s → tranh `t2_ba_khuc`.
+
+## 4. Chương 2 — Long Biên, hang cáo
+
+**Bối cảnh**: đêm sương ở vùng Long Biên: đường làng, rừng tre, đầm sương, cửa hang và hang thạch nhũ; tím than, đỏ lửa cáo, xanh ma trơi.
+
+### 4.1. Sơ đồ phòng
+
+| id | Tên | Địa hình | Ghi chú quái |
+|---|---|---|---|
+| `c2_01` | Đường Làng Đêm | Hai hàng rào tre `#` ngắn | `so_do_phong_1` |
+| `c2_02` | Rừng Tre | Bụi tre `#` 1×2 rải dày | |
+| `c2_03` | Ruộng Bỏ Hoang | Bờ ruộng `#` thấp chia ô, ô nước `~` | |
+| `c2_04` | Cửa Hang | Tường đá hình phễu | |
+| `c2_05` | Hang Thạch Nhũ | Cột thạch nhũ `#` 1×1 dày | Không Yêu Binh |
+| `c2_06` | Đầm Sương | 3 đầm `~` | Dơi ưu tiên |
+| `c2_07` | Cầu Tre | Dải `~` dọc giữa, 3 cầu | |
+| `c2_08` | Lò Gạch Cũ | 2 lò `#` 3×3 | |
+| `c2_09` | Bãi Lau | Gai lau `^` thành vệt | |
+| `c2_10` | Hang Đá Vôi | Tường không đều | |
+| `c2_11` | Hai Ngả | Tường giữa chia 2 hành lang, nối ở trên và dưới | Không quá 2 Ma Trơi |
+| `c2_12` | Vực Đá | Vực `~` chữ thập | |
+| `c2_phu` | Hang Cáo Nhỏ | 4 cột đá | Trùm phụ |
+| `c2_tru` | Hang Hồ Tinh | Hang lớn 4 cột `#`; 2 mép trái/phải sẽ ngập ở pha 3; không có cửa | Trùm |
+
+### 4.2. Trùm phụ — Cáo Ba Đuôi (phòng 10)
+
+*Sáng tạo của game*. **Máu 1.700** (§6). Hình 32 × 32 + 3 đuôi (chuỗi 3 đốt 10 × 10 mỗi đuôi). Chu kỳ A → B → A → C (Ác Mộng: không đổi, D gắn vào B).
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Lửa cáo | Tụ lửa ở 3 đuôi 0,5 s | 3 quả lửa đuổi người chơi (quay 90°/s, 60 px/s, sống 4 s), mỗi quả 14 |
+| B. Vồ chéo | Vạch đỏ 0,6 s | Lao 220 px/s hết chiều phòng, 22; đâm tường choáng 1 s |
+| C. Phân thân | Khói 0,4 s | 1 bản giả 6 s (máu 1, không đánh, **không có lửa ở 3 chóp đuôi** như bản thật). Bản giả trúng đòn: tan, nổ 4 viên lửa cáo (loại B) chéo 60 px/s, 10 |
+| Ác Mộng D | Gắn vào B | Sau mỗi lần vồ: 8 viên tỏa tròn 90 px/s (12) |
+
+### 4.3. Trùm — Hồ Tinh chín đuôi (phòng 20)
+
+*Tương truyền*: cáo chín đuôi nghìn năm, hang đá phía tây thành Long Biên, hóa người bắt dân; Long Quân dâng nước phá hang.
+**Máu 8.000** (§6), thanh máu chia **9 đốt** (mỗi đốt ≈ 889). Hình: thân cáo 64 × 48 + **9 đuôi** (mỗi đuôi chuỗi 3 đốt 12 × 12). Mất một đốt máu →
+một đuôi rụng (bất tử 1 s, rung) và rơi thành 1 **Cáo Lửa** (tối đa 3 Cáo Lửa sống).
+
+**Pha 1 — đuôi 9→7, "Cáo già nghìn năm"**. Chu kỳ A → B → A → C.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Lửa cáo | Tụ lửa 0,6 s | 3 quả lửa đuổi (như trùm phụ), mỗi quả 16 |
+| B. Móng vuốt | Giơ vuốt 0,5 s | Quạt 5 viên 100 px/s, 15 |
+| C. Vồ | Vạch đỏ 0,6 s | Lao 230 px/s, 24 |
+
+**Pha 2 — đuôi 6→4, "Hóa người"**. Chu kỳ D → A → E → B.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| D. Ba bóng người | Khói 0,6 s | Hóa 3 bóng người áo lông chim trắng (§1.4) ở 3 chỗ cách nhau ≥ 96 px; **chỉ bản thật lộ đuôi lửa cáo sau lưng** (3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px, nhấp 3 Hz — đọc được trên nền đêm và Ác Mộng, kiểm bằng `kiem_doc_duoc.py`). Mỗi bản bắn quạt 3 viên 90 px/s (14) mỗi 1,5 s. Bản giả máu 1: trúng đòn thì tan và **nổ 4 viên lửa cáo** chậm 60 px/s (10) **và hồi cho Hồ Tinh 2% máu tối đa** (không vượt mức đốt hiện tại). Tự ngắm chọn bản gần nhất (02 §2.2), nên người chơi phải áp sát bản thật. Kéo dài 8 s hoặc tới khi bản thật trúng 3 đòn |
+| E. Mưa lửa | 6 vòng đỏ bán kính 14 px quanh người chơi, 0,8 s | Lửa rơi, 20 mỗi vòng |
+
+**Pha 3 — đuôi 3→1, "Long Quân dâng nước"**. Chu kỳ A → F → C → B.
+
+| Cơ chế / đòn | Chi tiết |
+|---|---|
+| **Nước dâng** | Bắt đầu pha: dải chữ "Long Quân dâng nước phá hang!". Mỗi 7 s, nước nông `,` lấn thêm 1 cột ô từ mỗi mép trái/phải, tối đa 3 cột mỗi bên (sàn khô còn 8/14 ≈ 57%). Trong nước nông: **người chơi chạy chậm 25% nhưng +20% tốc đánh**; Hồ Tinh trong nước chậm 40% và nhận +20% sát thương |
+| F. Bão lửa | Tụ lửa ở tâm 0,8 s; 2 nhánh xoắn, mỗi 0,15 s một viên, quay 90°/s trong 3 s (90 px/s, 14) |
+| Ác Mộng G | Bị động, mọi pha: mỗi đuôi rụng sinh 2 Cáo Lửa (tối đa 4). Chu kỳ không đổi |
+
+**Chết**: Hồ Tinh chìm xuống nước, hang sụp, nước tràn → tranh `t4_dam_xac_cao`.
+
+## 5. Chương 3 — Rừng Thiêng
+
+**Bối cảnh**: rừng già vùng núi phía tây (không gắn địa danh cụ thể cho tới khi luồng R xác nhận; ⚠ bản nháp cũ ghi "Phong Châu" chưa có nguồn),
+rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ, vàng nấm, đom đóm.
+
+### 5.1. Sơ đồ phòng
+
+| id | Tên | Địa hình | Ghi chú quái |
+|---|---|---|---|
+| `c3_01` | Bìa Rừng | Vài gốc cây `#` | `so_do_phong_1` |
+| `c3_02` | Rễ Khổng Lồ | Rễ `#` uốn dài | |
+| `c3_03` | Suối Rừng | Suối `~` chéo, 2 đá kê | |
+| `c3_04` | Bãi Nấm | Ít tường, rộng | Nấm Độc ưu tiên |
+| `c3_05` | Cây Đổ | Thân cây `#` ngang, 2 lối vòng | |
+| `c3_06` | Bụi Gai | Gai `^` thành cụm | |
+| `c3_07` | Ruộng Bậc Thang | Bờ `#` ngang so le | Khỉ ưu tiên |
+| `c3_08` | Rừng Trúc | Trúc `#` 1×1 dày | Không Mộc Nhân |
+| `c3_09` | Đầm Lá Mục | 3 vũng `~` + gai | |
+| `c3_10` | Vòng Cây Cổ | Vòng cây `#` có 4 lối | |
+| `c3_11` | Thác Nhỏ | Vực `~` ở trên, bờ đá | |
+| `c3_12` | Lối Rễ | Hành lang rễ ziczac | Không quá 1 Mộc Nhân |
+| `c3_phu` | Hang Rết | Đất trống, 6 tảng đá | Trùm phụ |
+| `c3_tru` | Gốc Cây Quỷ | Gốc Mộc Tinh ở giữa nửa trên; **4 trống đồng trên giá** `T` thành hình vuông cạnh 144 px ở nửa dưới (cột 3 và 12, hàng 12 và 21); không có cửa | Trùm |
+
+### 5.2. Trùm phụ — Rết Tinh (phòng 10)
+
+*Sáng tạo của game*. **Máu 2.100** (§6). Ghép mảnh: đầu 24 × 24 + 11 đốt 14 × 14 có chân. Đầu ×1, đốt ×0,5. Chu kỳ A → B → A → C (Ác Mộng: không đổi, D gắn vào A).
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Bò ziczac | 3 đốt cuối nháy 0,5 s trước mỗi lần rẽ | Bò quanh phòng 100 px/s 4 s; mỗi lần rẽ, 3 đốt cuối mỗi đốt bắn 2 viên ngang 90 px/s (14). Chạm đầu 14 |
+| B. Chui đất | Vết nứt chạy về người chơi 1,2 s, vòng đỏ 0,7 s | Trồi lên bán kính 20 px, 26 |
+| C. Phun độc | Đầu ngẩng 0,5 s | Quạt 5 viên 100 px/s (16) |
+| Ác Mộng D | Gắn vào A | Khi bò để lại vệt độc 1,5 s (8 mỗi 0,5 s), màu tím xanh như mây độc |
+
+### 5.3. Trùm — Mộc Tinh (phòng 20)
+
+*Tương truyền* (⚠ đối chiếu, xem §1.3): cây cổ thụ nghìn năm (theo bản phổ biến là cây chiên đàn) thành tinh, bị tiếng chiêng trống đuổi chạy về tây nam.
+**Máu 6.800** (§6); chuyển pha ở 66% và 33%. Ghép mảnh: thân 96 × 96 (mặt quỷ trên vỏ, 2 khung mắt), 2 cành tay (chuỗi 4 đốt 16 × 16), rễ 16 × 16 lặp.
+**Giáp vỏ cây**: nhận ×0,5 sát thương trừ khi đang phá giáp.
+
+**Cơ chế 4 trống đồng** (mọi pha):
+- 4 trống đồng **đặt trên giá** (ô `T`: vật thể chặn đi, không chặn đạn) thành hình vuông cạnh 144 px ở nửa dưới phòng (§5.1). Không phải ô sàn: không ai giẫm lên trống.
+- Người chơi tới gần (tâm cách tâm trống ≤ 18 px) → Long Quân **vung dùi đánh** (hoạt cảnh 0,15 s, không chặn di chuyển, không hủy hồi đòn).
+  Khi Hóa Rồng, đầu rồng chạm trống cũng đánh.
+- Trống sáng **18 s** (tiếng trống, bộ đếm "Trống 2/4" trên HUD). **Đủ 4 trống sáng cùng lúc** → Mộc Tinh **phá giáp 6 s** (nhận ×1,5) và Choáng 2 s đầu;
+  4 trống tắt, nghỉ 10 s mới đánh lại được.
+- Đi qua 4 trống theo 3 cạnh hình vuông ≈ 432 px ≈ 6 s ở tốc gốc 72 px/s, còn ≥ 12 s để né và bắn. Vệt rễ gai pha 3 không bao giờ phủ ô kề trống.
+- Ước tính phá giáp mỗi ≈ 28 s → V_tb ≈ (22 × 0,5 + 6 × 1,5) / 28 ≈ **0,71** (§6). Bot kiểm 02 §13.
+- Gợi ý lần đầu (dải chữ): "Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!".
+
+**Pha 1 — "Cây quỷ nghìn năm"** (100–66%). Đứng yên giữa nửa trên. Chu kỳ A → B → C → A.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Rễ trồi | 3 vạch nứt ngang hoặc dọc, 0,8 s | Rễ trồi dọc vạch rộng 12 px, 24 |
+| B. Mưa lá | Tán lá rung 0,6 s | 2 nhánh xoắn, 80 px/s, 4 s (không quá 60 viên trên màn), 14 |
+| C. Mọc cây con | Mầm nhú 0,6 s | 2 Mầm Gỗ, tối đa 4 |
+
+**Pha 2 — "Cành quỷ vươn"** (66–33%). Chu kỳ A → D → B' → C → D. B' = B với 3 nhánh.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| D. Cành quét | Dải đỏ cao 24 px ngang nửa phòng, 0,7 s | Cành tay quét ngang, 28 |
+
+**Pha 3 — "Mộc Tinh bỏ chạy"** (< 33%). Tự nhổ gốc (hoạt cảnh 1,5 s, bất tử), rồi **đuổi theo người chơi** 28 px/s (chạm 30), để lại vệt rễ
+(ô gai tạm 4 s). Giáp vẫn còn; 4 trống vẫn dùng được và làm nó Choáng 3 s. Chu kỳ A (rễ trồi theo vết chân) → B → A. **Ác Mộng**: A → B → E → A.
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| Ác Mộng E. Rễ trói | Vòng xanh lá bán kính 12 px dưới chân người chơi, 0,6 s | Trúng: người chơi bị Trói 0,6 s (không mất máu) |
+
+**Thua trận** (máu về 0): Mộc Tinh khiếp tiếng trống, bỏ chạy khỏi phòng qua góc dưới bên trái (tây nam), lá rụng theo vệt chạy — nó bị đuổi đi, không chết (§1.3) → tranh `t6_chieng_trong`, `t7_day_dan`, `t8_au_co`.
+
+## 6. Số liệu trùm tóm tắt
+
+Máu tính theo công thức 02 §11.1: `máu = DPS_hiệu_dụng × T_giữa × V_tb`, làm tròn tới 100.
+
+| Trùm | DPS hiệu dụng (02 §11.1) | T_giữa | V_tb (cơ chế) | Máu | Ác Mộng (×1,6) | Thời lượng mục tiêu | Đạn tối đa |
+|---|---|---|---|---|---|---|---|
+| Thuồng Luồng | 21 (ch1, phòng 10) | 60 s | 1,0 (ngắm đầu) | 1.200 | 1.920 | 45–75 s | 30 |
+| Ngư Tinh | 48 (ch1, phòng 20) | 120 s | ≈ 1,3 (miệng ×3, choáng ×2, sắt nung 240) | 7.500 | 12.000 | 90–150 s | 30 |
+| Cáo Ba Đuôi | 28 (ch2, phòng 10) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s | 45 |
+| Hồ Tinh | 64 (ch2, phòng 20) | 120 s | ≈ 1,05 (nước dâng ×1,2 ở pha 3) | 8.000 | 12.800 | 90–150 s | 45 |
+| Rết Tinh | 35 (ch3, phòng 10) | 60 s | 1,0 | 2.100 | 3.360 | 45–75 s | 60 |
+| Mộc Tinh | 80 (ch3, phòng 20) | 120 s | ≈ 0,71 (giáp ×0,5, phá giáp ×1,5) | 6.800 | 10.880 | 90–150 s | 60 |
+
+Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thời lượng; lệch thì sửa DPS ở 02 §11.1 rồi tính lại cột Máu.
+
+**Sát thương chạm thân** (trước nhân độ khó; luật 02 §5.1: > 15 thì mảnh đó phải ≤ 40 px/s hoặc chỉ gây chạm trong đòn đã báo):
+
+| Trùm | Mảnh chính | Đốt / đuôi / cành | Ghi chú |
+|---|---|---|---|
+| Thuồng Luồng | Đầu 12 | Đốt 8, đuôi 8 | Thân ở trong hồ `~`, chỉ chạm được khi người chơi sát mép; trồi lên (B) 20 là đòn đã báo |
+| Ngư Tinh | Đầu 14 (khi nằm trên bờ) | Đốt 10, đuôi 10 | Trồi lên (B) 25 và chạm miệng khi há (C) 30 là đòn đã báo; ngoài lúc đó miệng tính như đầu |
+| Cáo Ba Đuôi | Thân 12 | Đuôi 0 (không gây chạm) | Vồ (B) 22 là đòn đã báo |
+| Hồ Tinh | Thân 14 | Đuôi 0 | Vồ (C) 24 là đòn đã báo; bóng người (pha 2) chạm 0 |
+| Rết Tinh | Đầu 14 | Đốt 8 | Trồi lên (B) 26 là đòn đã báo |
+| Mộc Tinh | Thân 12 (pha 1–2, đứng yên); **30 ở pha 3** (đuổi 28 px/s ≤ 40) | Cành 0 ngoài đòn D (cành quét 28 là đòn đã báo); rễ trồi chỉ gây sát thương trong đòn A | Mầm Gỗ chạm 15 (bảng §2.3) |
+
+Lược đồ `data/trum/<id>.json` có `manh[].cham` cho từng mảnh (07 §5).
+
+## 7. Nguồn và chỗ sáng tạo
+
+Cột "Nhãn" là nhãn dự kiến sau đối chiếu; trong dữ liệu, **mọi dòng có ⚠ mang `chua_doi_chieu`** cho tới khi luồng R ký (§1.2).
+
+| Chi tiết | Nhãn | Nguồn / lý do |
+|---|---|---|
+| Lạc Long Quân (Sùng Lãm), con Kinh Dương Vương và Long Nữ, quen ở dưới nước | tuong_truyen | LNCQ, "Truyện Hồng Bàng" |
+| Long Quân diệt Ngư Tinh, Hồ Tinh, Mộc Tinh | tuong_truyen | Bản kể phổ biến "Con Rồng cháu Tiên"; LNCQ có các truyện riêng ⚠ |
+| Khối sắt nung ném vào miệng Ngư Tinh, chém ba khúc | tuong_truyen | LNCQ ⚠ (đối chiếu nguyên văn) |
+| Ba khúc thành địa danh (Cẩu Đầu, Mạn Cấu, Bạch Long Vĩ) | tuong_truyen | LNCQ ⚠ — **phải đối chiếu**, nếu bản chuẩn khác thì sửa lời t2 theo bản chuẩn |
+| Ngư Tinh có chân như rết | sang_tao (tạm) | Có đề xuất ghi là tích; chưa chắc → để `sang_tao` cho tới khi đối chiếu |
+| Cáo chín đuôi, hang đá tây Long Biên, hóa người bắt dân | tuong_truyen | LNCQ, "Truyện Hồ Tinh" |
+| Dâng nước phá hang, Đầm Xác Cáo → Hồ Tây | tuong_truyen | LNCQ, "Truyện Hồ Tinh" |
+| Mộc Tinh là cây (chiên đàn?) cổ thụ nghìn năm thành tinh | chua_doi_chieu | LNCQ, "Truyện Mộc Tinh" ⚠ — đối chiếu: **loại cây**, **nơi ở** (bản nháp cũ ghi "Phong Châu" — kinh đô Văn Lang, có sau thời Long Quân — chưa có nguồn; tạm dùng "rừng núi phía tây") |
+| Chiêng trống đuổi Mộc Tinh chạy về tây nam | chua_doi_chieu | ⚠ đối chiếu: **ai đuổi** (quân của Long Quân hay dân), **bằng cách gì**; không xác nhận thì giữ cơ chế trống, lời t6 nhãn `sang_tao` |
+| Kết cục: Mộc Tinh thành yêu Xương Cuồng, tiếp tục hại người, được thờ bằng tế người | chua_doi_chieu | ⚠ đối chiếu; nếu đúng thì chỉ đưa vào trang Thư Tịch "Mộc Tinh" (móc truyện), **không** đưa "dân dựng đền thờ" vào lời kết |
+| Long Quân dạy dân trồng trọt, dặn "có việc thì gọi" | tuong_truyen | LNCQ, "Truyện Hồng Bàng" |
+| 9 đốt máu = 9 đuôi; nước dâng làm hẹp sàn | sang_tao | Diễn cơ chế từ tích |
+| 4 trống đồng phá giáp; lò rèn | sang_tao | Diễn cơ chế từ tích |
+| Thuồng Luồng, Cáo Ba Đuôi, Rết Tinh; 15 quái thường | sang_tao | Linh vật/sinh vật dân gian, dựng cho lối chơi |
+| Miếu, Ông Lão Chài, Thần khí | sang_tao | |
+| Vũ khí đồ đồng (lao, nỏ, rìu lưỡi xéo), trống đồng, chim Lạc | khao_co | Văn hóa Đông Sơn (niên đại muộn hơn thời truyền thuyết; Thư Tịch ghi rõ là cảm hứng) |
+| Ốc tiền (vỏ ốc dùng làm vật trao đổi) | khao_co (⚠ đối chiếu) | Dùng ở nhiều vùng châu Á thời cổ; trang Thư Tịch chỉ viết điều có nguồn khảo cổ (04 §2) |
+
+Việc của agent đối chiếu (luồng R, 08 §2): lập `docs/nghien-cuu/doi-chieu-lncq.md` trích nguyên văn (nguồn theo thứ tự ưu tiên ở §1.3: bản in có số trang,
+hoặc bản điện tử có URL + người dịch) cho mỗi dòng ⚠, đề xuất lời sửa cho t1–t8, 30 trang Thư Tịch và mô tả store (01 §1). Dòng nào không tìm được
+nguồn thì đổi sang `sang_tao` và viết lại lời theo §1.3 — không chặn M4.
