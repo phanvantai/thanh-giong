@@ -5,7 +5,7 @@ extends RefCounted
 
 const CARD := "card"                # 0 / 1 / 2 (/ 3 với Bốn Phương)
 const REROLL := "reroll"            # "free" / "ad" / "gem"
-const SHRINE := "shrine"            # "heal" / "relic"            (M1)
+const SHRINE := "shrine"            # "heal" / "relic"  (World.awaiting_options = ["heal"] hoặc ["heal", id Thần khí])
 const MARKET := "market"            # id món / "leave"            (M2)
 const REVIVE := "revive"            # "ad" / "gem" / "no"
 const START_BONUS := "start_bonus"  # 0 / 1 / 2                   (M2)

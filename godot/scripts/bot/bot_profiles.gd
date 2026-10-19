@@ -5,11 +5,15 @@ extends RefCounted
 ## không ở data/ (07 §13.1 chỉ áp cho luật).
 ##
 ## Dùng: `var prof := BotProfiles.make("trung_binh")`; `BotProfiles.NAMES` = mọi mức.
-## M0b: `trung_binh` là mức chuẩn cân bằng (02 §13) đã chỉnh; `de`, `gioi`, `hoan_hao` dùng cùng bộ não với tham số của bảng 07 §9.3
-## (khung — chỉnh ở M1 khi có đủ quái/trùm).
-## `foresee` ("biết trước đạn sắp bắn", 07 §9.3) — Ở M0b CHƯA có nghĩa riêng: chỉ bỏ cổng trễ phản xạ (tương đương `reaction_s = 0`, mà
-## `hoan_hao` đã có) và `hoan_hao` đặt trọng số vạch ngắm mờ 1,0 (`trung_binh` cũng đọc vạch mờ, trọng số 0,6). Bot chưa biết gì về đòn
-## KHÔNG có báo trước. M1: thêm móc AI/trùm cho bot đọc trước đòn sắp ra (kèm test: `hoan_hao` né được đòn không báo trước, `trung_binh` thì không).
+## `trung_binh` là mức chuẩn cân bằng (02 §13); `de`, `gioi`, `hoan_hao` dùng cùng bộ não với tham số của bảng 07 §9.3.
+## M1: "gom quái" (`w_surround`: phạt đứng chỗ bị quái kẹp hai bên → giữ quái về một phía), chọn thẻ theo giá trị build (`card_greed`),
+## đổi thẻ khi cả ba thẻ kém (`reroll_below`).
+## `foresee` ("biết trước đạn sắp bắn", 07 §9.3): bỏ cổng trễ phản xạ, trọng số vạch ngắm mờ 1,0, và đọc móc tùy chọn của AI
+## `forecast(enemy, world, horizon) -> [{pos, vel, radius, t}]` (luồng B) — đạn sẽ sinh trong `horizon` giây tới (bot_brain.gd `_collect_forecast`).
+
+## Ghi đè tham số cho mọi mức tạo sau đó (công cụ chỉnh bot: `mo_phong.gd --bot-tham-so=k=v,...`). Chỉ để thử nghiệm cân bằng —
+## bản ghi phát lại không mang theo (phát lại trong cùng tiến trình vẫn khớp).
+static var tuning: Dictionary = {}
 
 const DEFAULT := "trung_binh"
 const NAMES: PackedStringArray = ["de", "trung_binh", "gioi", "hoan_hao"]
@@ -55,6 +59,17 @@ var w_path: float = 6.0           # thưởng đi theo đường BFS khi không 
 var w_telegraph: float = 1.0      # nhân phạt vùng báo trước cứng
 var w_telegraph_soft: float = 0.6 # nhân phạt vạch ngắm mờ (đạn sắp bay theo vạch)
 var telegraph_linger_s: float = 0.3  # vùng báo trước còn nguy hiểm sau khi hết giờ báo (đòn đánh xuống)
+var body_horizon: float = 0.3     # s: dự đoán thân quái (sát thương chạm) chỉ chừng này — đủ để bước tránh, không thả diều mãi
+var body_margin: float = 2.0      # px: lề "đi sát" với thân quái (nhỏ hơn đạn: thân chậm, đoán được)
+var body_fire_pad: float = 0.1   # s: đệm thêm sau lúc đạn rời tay khi co tầm dự đoán thân quái
+var dragon_exit_s: float = 0.5   # s cuối của Hóa Rồng: lái ra khỏi đám quái (0 = luôn thả cần cho lõi tự lao)
+
+# --- Mô hình lỗi người chơi (M1, C thêm — bảng 07 §9.3 chỉ có trễ/tầm nhìn/nhiễu) ---
+# "Lơ đãng": trung bình `lapse_rate` lần mỗi giây đang đánh, mỗi lần `lapse_s` giây không thấy mối nguy mới (người chơi nhìn quái/
+# thẻ/thanh máu, không theo dõi hết đạn). Chỉnh để bot `trung_binh` hồ sơ trống qua phòng 10 trong 45–65% lượt (08 §1 M1 (3)).
+var lapse_rate: float = 0.0
+var lapse_s: float = 0.0
+var lapse_freeze: bool = false    # true: trong lúc lơ đãng giữ nguyên thao tác cũ (không nghĩ lại), như người đang nhìn chỗ khác
 
 # --- Quyết định ngoài trận (07 §9.3) ---
 var heal_below: float = 0.5       # máu < 50%: chọn thẻ Hồi / Miếu hồi / Chợ mua hồi
@@ -62,6 +77,12 @@ var synergy_bonus: float = 0.2    # +20% trọng số mỗi kỹ năng cùng hà
 var dragon_min_enemies: int = 3   # Hóa Rồng khi ≥ 3 quái trong 96 px hoặc đang đánh trùm
 var dragon_radius: float = 96.0
 var revive: String = "no"         # "no" | "ad" | "gem" — chính sách bảng Hồi sinh? (mô phỏng cân bằng: "no")
+var card_greed: float = 2.0       # chọn thẻ: xác suất ∝ giá_trị^card_greed (1 = theo trọng số; lớn = gần như luôn lấy thẻ tốt nhất)
+var reroll_below: float = 0.7     # đổi thẻ miễn phí khi thẻ tốt nhất < hệ số này × giá trị TB của bể (0 = chỉ đổi khi toàn thẻ Hồi)
+
+# --- Gom quái (M1) ---
+var w_surround: float = 3.0       # phạt (tối đa) đứng chỗ quái tỏa quanh người (1 − |Σ hướng tới quái| / n)
+var crowd_radius: float = 140.0   # px: quái trong bán kính này mới tính
 
 
 ## Tạo mức theo tên. Tên lạ → mức mặc định (`trung_binh`) và `push_warning`.
@@ -78,14 +99,32 @@ static func make(level: String = DEFAULT) -> BotProfiles:
 	p.noise_deg = float(row[2])
 	p.foresee = bool(row[3])
 	match key:
+		"trung_binh":
+			p.lapse_rate = 0.9
+			p.lapse_s = 0.8
+			p.lapse_freeze = true
 		"de":
+			p.lapse_rate = 1.2
+			p.lapse_s = 1.0
+			p.lapse_freeze = true
 			p.safety_margin = 3.0
 			p.w_near = 6.0
+			p.w_surround = 0.0
+			p.card_greed = 1.0
+			p.reroll_below = 0.0
 		"gioi":
+			p.lapse_rate = 0.4
+			p.lapse_s = 0.5
+			p.lapse_freeze = true
 			p.safety_margin = 8.0
 		"hoan_hao":
 			p.safety_margin = 8.0
 			p.w_telegraph_soft = 1.0
+	for k: String in tuning:
+		if p.get(k) != null:
+			p.set(k, tuning[k])
+		else:
+			push_warning("BotProfiles.tuning: không có tham số '%s'" % k)
 	return p
 
 

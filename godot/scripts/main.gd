@@ -1,6 +1,7 @@
 extends Control
 ## Bộ điều hướng màn hình + cờ dòng lệnh (docs/07 §3.3, §9.4, §9.5). Một Control gốc thay cảnh con và xếp lớp phủ.
-## M0b: chỉ có lượt chơi (`scenes/run.tscn`) + màn kiểm phông chữ; Làng / Chọn chương / Khởi động là M2.
+## M1: lượt chơi (`scenes/run.tscn`: HUD, chọn thẻ, Miếu, Tạm dừng, Hồi sinh, Kết quả) + màn kiểm phông chữ + cảnh trưng bày
+## (`--canh=`, scripts/view/showcase.gd); Làng / Chọn chương / Khởi động / Cài đặt là M2.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -14,6 +15,9 @@ extends Control
 ##   --menu / --tiep-tuc  đi đường người chơi dù có cờ kiểm thử: có lượt đang lưu thì tiếp tục (kịch bản luu_giua_luot, chet_tat_app)
 ##   --kiem-chu           màn kiểm phông chữ (05 §8, tiêu chí M0b (6)): mẫu chữ có dấu ở 8 / 10 / 12 / 16 px
 ##   --ngon-ngu=vi|en
+##   --chuong=N, --phong=N, --ky-nang=a,b, --than-khi=x, --long-khi=N   (07 §9.5; go_loi trong tiêu đề → nằm trong bản phát lại)
+##   --het-sau=N          hết lát cắt sau phòng N (mặc định 10 ở M1 — docs/08 §1; 0 = chơi tiếp tới 20)
+##   --canh=<tên>         cảnh trưng bày cảm giác đánh / giao diện (tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua)
 ## Không có cờ kiểm thử nào và có lượt đang lưu → tiếp tục lượt (đầu phòng; chờ hồi sinh thì vào thẳng bảng Hồi sinh?).
 ## Có cờ kiểm thử (TEST_FLAGS, kể cả khi kèm --menu) → hồ sơ + lượt lưu nằm ở TEST_SAVE_DIR, không chạm user://ho_so.json /
 ## user://luot_choi.txt của người chơi thật (bot, ảnh chụp, kịch bản không làm tăng `so_luot` hay trừ ngọc thật). Hai lần chạy
@@ -22,7 +26,8 @@ extends Control
 
 const RUN_SCENE := "res://scenes/run.tscn"
 const BASE_SIZE := Vector2i(270, 480)
-const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so"]
+const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
+	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi"]
 const TEST_SAVE_DIR := "user://kiem_thu/"
 
 var args: Dictionary = {}
@@ -32,6 +37,7 @@ var hud: Hud
 var overlay: RunOverlay
 var script_input: ScriptInput
 var perf: PerfProbe
+var showcase: Showcase
 var _screen: String = ""            # "phong" (lượt) | "kiem_chu"
 var _font_check: Control
 var _quitting: bool = false
@@ -90,15 +96,8 @@ func _is_test_run() -> bool:
 	return false
 
 
-## Bản dịch: `localization/chuoi.csv` (Godot nhập thành chuoi.<ngôn ngữ>.translation). Nạp lúc chạy để không phải sửa
-## project.godot (luồng A thêm `internationalization/locale/translations` khi tiện — giao-viec.md).
+## Ngôn ngữ (bản dịch `localization/chuoi.csv` → chuoi.<ngôn ngữ>.translation, nạp qua project.godot › internationalization).
 func _load_translations(lang: String) -> void:
-	for loc: String in ["vi", "en"]:
-		var p := "res://localization/chuoi.%s.translation" % loc
-		if ResourceLoader.exists(p):
-			var tr_res := load(p) as Translation
-			if tr_res != null:
-				TranslationServer.add_translation(tr_res)
 	var l := lang if lang != "" else str(Profile.setting("ngon_ngu", Profile.default_language()))
 	if lang == "" and _is_test_run() and not args.has("ho-so"):
 		# Lần chạy kiểm thử không phụ thuộc ngôn ngữ máy (kịch bản bấm nút theo chữ tiếng Việt): mặc định vi, đổi bằng --ngon-ngu.
@@ -159,8 +158,23 @@ func _make_header() -> Dictionary:
 	st.profile = Profile.run_profile()
 	st.rule_settings = {"hoa_rong_tu_dong": bool(Profile.setting("hoa_rong_tu_dong", false)), "luot_dau_tien": false}
 	# --do-hieu-nang: cảnh đo phải sống suốt (chết → World chờ hồi sinh, đạn đứng im → số đo lạc quan).
+	var dbg := {}
 	if args.has("bat-tu") or args.has("do-hieu-nang"):
-		st.debug = {"bat_tu": true}
+		dbg["bat_tu"] = true
+	# Cờ 07 §9.5 → go_loi (API.md §6): vào thẳng phòng N, kỹ năng / Thần khí / Long Khí sẵn.
+	if args.has("phong"):
+		dbg["phong_dau"] = int(str(args["phong"]))
+	if args.has("ky-nang"):
+		dbg["ky_nang"] = str(args["ky-nang"])
+	if args.has("than-khi"):
+		dbg["than_khi"] = str(args["than-khi"])
+	if args.has("long-khi"):
+		dbg["long_khi"] = float(str(args["long-khi"]))
+	if args.has("chuong"):
+		st.chapter = int(str(args["chuong"]))
+	if args.has("canh"):
+		dbg.merge(Showcase.header_debug(str(args["canh"])), true)
+	st.debug = dbg
 	return st.to_header()
 
 
@@ -182,14 +196,12 @@ func _start_run(allow_resume: bool) -> void:
 	hud.joystick_view.hidden_by_setting = bool(Profile.setting("an_can", false))
 	hud.pause_pressed.connect(overlay.open_pause)
 	overlay.restart_requested.connect(func() -> void: _start_run(false))
+	overlay.slice_end_room = int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
 	run.speed = maxf(0.1, float(str(args.get("toc", "1"))))
 	if _is_test_run():
 		run.record_to_disk = args.has("kich-ban")
 	if args.has("tu-dong") or args.has("anh") or args.has("do-hieu-nang"):
 		run.save_enabled = false
-	var a := _audio()
-	if a != null:
-		a.call("set_nightmare", str(args.get("do-kho", "thuong")) == "ac_mong")
 	if allow_resume and SaveIO.has_run():
 		run.resume(SaveIO.load_run())
 	else:
@@ -203,12 +215,20 @@ func _start_run(allow_resume: bool) -> void:
 		perf.finished.connect(func(ok: bool) -> void:
 			if not args.has("anh"):
 				_quit(0 if ok else 1))
+	elif args.has("canh"):
+		showcase = Showcase.new()
+		showcase.rc = run
+		showcase.overlay = overlay
+		showcase.hud = hud
+		showcase.scene_name = str(args["canh"])
+		add_child(showcase)
+		showcase.setup_scene()
 	elif args.has("kich-ban"):
 		if script_input == null:
 			_attach_script(str(args["kich-ban"]))
 		else:
 			# "Chơi lại" giữa kịch bản: kịch bản đi tiếp trên lượt mới.
-			script_input.set("_wait_until", -1)
+			script_input.release()
 			run.override_source = script_input
 	elif args.has("tu-dong"):
 		run.override_source = _make_bot(str(args["tu-dong"]))
@@ -237,6 +257,9 @@ func _clear_run_scene() -> void:
 	if perf != null:
 		perf.queue_free()
 		perf = null
+	if showcase != null:
+		showcase.queue_free()
+		showcase = null
 
 
 func _make_bot(level: String) -> InputSource:
@@ -281,18 +304,15 @@ func _process(delta: float) -> void:
 
 ## `cho GIAY` của ScriptInput đếm theo bước mô phỏng; khi World không tiến bước (đang chọn thẻ, tạm dừng, hết lượt) thì lệnh
 ## `cho` sẽ chờ mãi. Có giao diện thì cho `cho` trôi theo thời gian thật × tốc (để chụp màn chọn thẻ sau khi thẻ lật xong).
-## TẠM: chạm vào biến nội bộ `_wait_until` — đã đề nghị luồng A thêm API công khai (giao-viec.md).
 func _idle_wait(delta: float) -> void:
-	var wu := int(script_input.get("_wait_until"))
-	var now := run.world.step_index
-	if wu <= now:
+	if script_input.waiting_steps(run.world) <= 0:
 		_idle_acc = 0.0
 		return
 	_idle_acc += delta * run.speed
 	var n := floori(_idle_acc * World.STEPS_PER_SECOND)
 	if n > 0:
 		_idle_acc -= float(n) / World.STEPS_PER_SECOND
-		script_input.set("_wait_until", maxi(now, wu - n))
+		script_input.idle_advance(run.world, n)
 
 
 func _finish_script() -> void:
@@ -309,16 +329,16 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 	match cmd:
 		"anh":
 			# Giữ kịch bản tới khi ảnh chụp xong (ảnh là khung vẽ cuối khung này) — lệnh sau `anh` không lọt vào ảnh.
-			script_input.set("_wait_until", 1 << 40)
+			script_input.hold()
 			await _capture(a[0] if a.size() > 0 else "kich_ban_dong_%d.png" % line)
-			if script_input != null and run != null and run.world != null:
-				script_input.set("_wait_until", run.world.step_index)
+			if script_input != null:
+				script_input.release()
 		"nut":
 			var text := a[0] if a.size() > 0 else ""
 			var b := find_button(text)
 			if b == null:
 				_script_error("LỖI kịch bản dòng %d: không thấy nút '%s'" % [line, text])
-			elif overlay != null and overlay.card_pick.card_index(b) >= 0:
+			elif overlay != null and (overlay.card_pick.card_index(b) >= 0 or overlay.shrine_pick.card_index(b) >= 0):
 				await _press_card(b, text, line)
 			else:
 				b.pressed.emit()
@@ -326,8 +346,14 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 			var muc := a[0] if a.size() > 0 else ""
 			print("KIỂM dòng %d: %s = %s" % [line, muc, check_value(muc)])
 		"chon":
-			if overlay == null or not overlay.card_pick.choose(int(a[0]) - 1 if a.size() > 0 else 0, true):
-				_script_errors.append("LỖI kịch bản dòng %d: chon khi không có màn chọn thẻ" % line)
+			var idx := int(a[0]) - 1 if a.size() > 0 else 0
+			var ok := false
+			if overlay != null and overlay.shrine_pick.visible:
+				ok = overlay.shrine_pick.choose_value(overlay.shrine_pick.value_at(idx), true)
+			elif overlay != null:
+				ok = overlay.card_pick.choose(idx, true)
+			if not ok:
+				_script_errors.append("LỖI kịch bản dòng %d: chon khi không có màn chọn thẻ / Miếu" % line)
 		"thoat":
 			_finish_script()
 
@@ -342,12 +368,6 @@ func check_value(muc: String) -> String:
 		"tien":
 			var d := Profile.data()
 			return "vo_so=%d,ngoc_trai=%d" % [int(d.get("vo_so", 0)), int(d.get("ngoc_trai", 0))]
-		"trum_pha":
-			if run != null and run.world != null:
-				for e in run.world.enemies:
-					if e.alive and e.boss:
-						return str(e.vars.get("pha", 1))
-			return "-"
 	if run == null or run.world == null:
 		return "?"
 	return ScriptInput.check_value(run.world, muc)
@@ -376,22 +396,32 @@ func press_button(text: String) -> bool:
 		return false
 	if overlay != null and overlay.card_pick.card_index(b) >= 0:
 		return overlay.card_pick.choose(overlay.card_pick.card_index(b))
+	if overlay != null and overlay.shrine_pick.card_index(b) >= 0:
+		return overlay.shrine_pick.choose_value(overlay.shrine_pick.value_at(overlay.shrine_pick.card_index(b)))
 	b.pressed.emit()
 	return true
 
 
-## `nut <tên thẻ>`: thẻ còn trong 0,3 s chống chạm nhầm thì giữ kịch bản tới khi hết (như người chờ thẻ lật xong) rồi chạm;
-## thẻ vẫn không nhận → lỗi kịch bản (không để kịch bản "qua" khi chưa chọn được thẻ).
+## `nut <tên thẻ>` (thẻ kỹ năng hoặc thẻ Miếu): thẻ còn trong 0,3 s chống chạm nhầm thì giữ kịch bản tới khi hết (như người chờ
+## thẻ lật xong) rồi chạm; thẻ vẫn không nhận → lỗi kịch bản (không để kịch bản "qua" khi chưa chọn được thẻ).
 func _press_card(b: Button, text: String, line: int) -> void:
 	var cp := overlay.card_pick
-	var wait := cp.time_until_ready()
+	var sp := overlay.shrine_pick
+	var shrine := sp.card_index(b) >= 0
+	var wait := sp.time_until_ready() if shrine else cp.time_until_ready()
 	if wait > 0.0 and script_input != null:
-		script_input.set("_wait_until", 1 << 40)   # TẠM: giữ kịch bản (đề nghị A thêm hold()/release(), giao-viec.md)
+		script_input.hold()
 		await get_tree().create_timer(wait + 0.02).timeout
-		if script_input != null and run != null and run.world != null:
-			script_input.set("_wait_until", run.world.step_index)
-	var idx := cp.card_index(b)
-	if idx < 0 or not cp.choose(idx):
+		if script_input != null:
+			script_input.release()
+	var ok := false
+	if shrine:
+		var si := sp.card_index(b)
+		ok = si >= 0 and sp.choose_value(sp.value_at(si))
+	else:
+		var idx := cp.card_index(b)
+		ok = idx >= 0 and cp.choose(idx)
+	if not ok:
 		_script_error("LỖI kịch bản dòng %d: nut '%s' — thẻ không nhận lựa chọn (màn chọn thẻ đã đóng hoặc còn chống chạm nhầm)" % [line, text])
 
 

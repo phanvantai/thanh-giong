@@ -10,6 +10,9 @@ extends RefCounted
 ##   while ...: var ev := w.step(frame)
 ##   if w.is_awaiting(): w.apply_decision(RunDecision.new(w.step_index, "card", 0))
 ##   Lưu đầu phòng: w.room_snapshot (Dictionary, var_to_str) → World.new().restore(snapshot)
+##
+## M1: Long Khí + Hóa Rồng (LongKhi, Chain), trùm ghép mảnh (Enemy.chain, một trùm = một mục tiêu), pha trùm, trạng thái (Status),
+## Thần khí (Relics, Miếu), vỏ sò rơi/nhặt (Pickups), rút thẻ theo bậc (Skills), đẩy lùi khi trúng đạn. API: godot/API.md.
 
 const DT: float = 1.0 / 60.0
 const STEPS_PER_SECOND: int = 60
@@ -29,11 +32,17 @@ var enemies: Array[Enemy] = []
 var player_bullets: BulletManager
 var enemy_bullets: BulletManager
 var telegraphs: Array[Telegraph] = []
+var pickups: Pickups                  # vỏ sò trên sàn / đang bay về (02 §1.2)
 var room: RoomRunner
-## Móc hiệu ứng kỹ năng (luồng C, scripts/core/skill_effects.gd). null nếu chưa có. Hàm (đều tùy chọn, tham số đầu là World):
-## on_pick(w, id), modify_stats(w, stats: Dictionary), on_fire(w, volley: Array[Dictionary]), on_hit(w, hit: Damage.Hit, enemy),
-## on_kill(w, enemy), on_damaged(w, hit) (đặt hit.blocked / hit.dodged), on_room_clear(w), tick(w).
+## Móc hiệu ứng kỹ năng + Thần khí (luồng C, scripts/core/skill_effects.gd). null nếu chưa có. Hàm (đều tùy chọn, tham số đầu là World):
+## on_pick(w, id), on_relic(w, id), modify_stats(w, stats: Dictionary), on_fire(w, volley: Array[Dictionary]), on_hit(w, hit: Damage.Hit, enemy),
+## on_kill(w, enemy), on_damaged(w, hit) (đặt hit.blocked / hit.dodged), on_room_start(w), on_room_clear(w), tick(w),
+## target_bonus(w, enemy, source) -> float (Σ% của M, 02 §11), dot_mult(w, enemy, source) -> float (T: Đuốc Rừng),
+## hash_parts(w) -> Array (trạng thái riêng của SkillEffects đưa vào băm). Danh sách đầy đủ: godot/API.md §1.
 var skill_effects: Object = null
+var boss_uid: int = 0                 # trùm / trùm phụ của phòng hiện tại (0 = không có) — HUD thanh máu trùm đọc `get_boss()`
+## id đòn của đạn địch (BulletManager.tag → chuỗi), 0 = "". Đặt lại mỗi phòng.
+var attack_ids: PackedStringArray = PackedStringArray([""])
 
 var step_index: int = 0
 var phase: int = Phase.PLAYING
@@ -50,6 +59,7 @@ var _events: Array[Dictionary] = []
 var _next_uid: int = 1
 var _next_telegraph_uid: int = 1
 var _pending_room_build: bool = false  # nạp từ lưu khi đang chờ hồi sinh: dựng phòng sau khi hồi sinh
+var _kind_by_uid: Dictionary = {}      # uid → kind (để "Bị hạ bởi" khi quái bắn đã chết); đặt lại mỗi phòng
 
 
 ## Đổi giây → số bước (làm tròn).
@@ -72,7 +82,39 @@ func start(header: Dictionary, p_rules: RulesData = null) -> void:
 	player.hp = player.hp_max
 	player.long_khi = 0.0
 	step_index = 0
+	_apply_debug_start()
 	_enter_room(0)
+
+
+## Cờ kiểm thử trong tiêu đề (`go_loi`, nằm trong bản phát lại): `phong_dau` (bắt đầu ở phòng N), `ky_nang` (mảng id hoặc "a,b"),
+## `than_khi` (mảng id hoặc "a,b"), `long_khi` (số). `bat_tu` xử lý ở damage_player.
+func _apply_debug_start() -> void:
+	var dbg := state.debug
+	if dbg.has("phong_dau"):
+		state.room_index = clampi(int(dbg["phong_dau"]), 1, int(rules.b("so_phong", 20.0)))
+	for id in _id_list(dbg.get("ky_nang", [])):
+		if rules.skills.has(id) or rules.twins.has(id):
+			skills.add(id)
+			if skill_effects != null and skill_effects.has_method("on_pick"):
+				skill_effects.call("on_pick", self, id)
+	state.skills = skills.to_dict()
+	_recompute_stats()
+	for id in _id_list(dbg.get("than_khi", [])):
+		gain_relic(id)
+	if dbg.has("long_khi"):
+		player.long_khi = clampf(float(dbg["long_khi"]), 0.0, float(player.stats.get("lk_max", 100.0)))
+	player.hp = player.hp_max
+
+
+static func _id_list(v: Variant) -> PackedStringArray:
+	var out := PackedStringArray()
+	if v is String:
+		for x in (v as String).split(",", false):
+			out.append(x.strip_edges())
+	elif v is Array or v is PackedStringArray:
+		for x: Variant in v:
+			out.append(str(x))
+	return out
 
 
 ## Tiếp tục từ trạng thái đầu phòng đã lưu (`room_snapshot`). Nếu `cho_hoi_sinh` thì vào thẳng chờ quyết định hồi sinh.
@@ -112,7 +154,9 @@ func _init_common() -> void:
 	player_bullets = BulletManager.new(PLAYER_BULLET_CAP)
 	enemy_bullets = BulletManager.new(ENEMY_BULLET_CAP)
 	telegraphs.clear()
+	pickups = Pickups.new()
 	room = RoomRunner.new()
+	boss_uid = 0
 	phase = Phase.PLAYING
 	awaiting_kind = ""
 	awaiting_options = null
@@ -127,7 +171,7 @@ func _init_common() -> void:
 	_recompute_stats()
 
 
-## Tính lại chỉ số người chơi từ data + vũ khí (+ kỹ năng qua SkillEffects.modify_stats).
+## Tính lại chỉ số người chơi từ data + vũ khí (+ kỹ năng/Thần khí qua SkillEffects.modify_stats).
 func _recompute_stats() -> void:
 	var w: Dictionary = rules.weapons.get(state.weapon_id, {})
 	var dan: Dictionary = w.get("dan", {})
@@ -164,6 +208,22 @@ func _recompute_stats() -> void:
 		"dragon_steps": steps(rules.p("long_khi/hoa_rong_thoi_gian", 2.0)),
 		"dragon_speed": rules.p("long_khi/hoa_rong_toc", 170.0),
 		"dragon_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_hoa_rong", 0.4)),
+		# Hóa Rồng đầy đủ (02 §3) — LongKhi đọc; kỹ năng/meta sửa được (Hơi Rồng, Rồng Lâu: dragon_steps).
+		"dragon_segments": int(rules.p("long_khi/hoa_rong_so_dot", 4.0)),
+		"dragon_gap": rules.p("long_khi/hoa_rong_khoang_dot", 10.0),
+		"dragon_radius": rules.p("long_khi/hoa_rong_ban_kinh", 14.0),
+		"dragon_coef": rules.p("long_khi/hoa_rong_he_so", 1.5),
+		"dragon_tick_steps": maxi(1, steps(rules.p("long_khi/hoa_rong_nhip", 0.25))),
+		"dragon_wave_radius": rules.p("long_khi/song_ban_kinh", 40.0),
+		"dragon_wave_coef": rules.p("long_khi/song_he_so", 3.0),
+		"dragon_clear_radius": rules.p("long_khi/xoa_dan_ban_kinh", 16.0),
+		"dragon_retarget": rules.p("long_khi/tu_lai_nhip", 0.3),
+		"dragon_cluster_radius": rules.p("long_khi/tu_lai_cum", 48.0),
+		"dragon_auto_radius": rules.p("long_khi/tu_dong_ban_kinh", 96.0),
+		"dragon_auto_count": int(rules.p("long_khi/tu_dong_so_quai", 3.0)),
+		# Cảm giác đánh (02 §12) + kinh tế trong lượt (04 §2.1).
+		"knockback": rules.p("day_lui", 3.0),
+		"shell_pct": 0.0,
 	}
 	if skill_effects != null and skill_effects.has_method("modify_stats"):
 		skill_effects.call("modify_stats", self, s)
@@ -191,12 +251,19 @@ func _enter_room(next_step: int) -> void:
 
 
 func _build_room() -> void:
+	if player.state == Player.State.DRAGON:
+		LongKhi.end_dragon(self, player, false)
 	enemies.clear()
 	player_bullets.clear()
 	player_bullets.next_id = 1
 	enemy_bullets.clear()
 	enemy_bullets.next_id = 1
 	telegraphs.clear()
+	pickups.clear()
+	pickups.next_id = 1
+	boss_uid = 0
+	attack_ids = PackedStringArray([""])
+	_kind_by_uid.clear()
 	_next_uid = 1
 	_next_telegraph_uid = 1
 	_pending_room_build = false
@@ -205,6 +272,8 @@ func _build_room() -> void:
 	awaiting_options = null
 	room = RoomRunner.new()
 	room.enter(self)
+	if skill_effects != null and skill_effects.has_method("on_room_start"):
+		skill_effects.call("on_room_start", self)
 
 
 func _exit_room() -> void:
@@ -215,6 +284,12 @@ func _exit_room() -> void:
 		_end_run("thang")
 		return
 	_enter_room(step_index)
+
+
+## Thắng lượt ngay (RoomRunner gọi sau khi hạ trùm chương).
+func win_run() -> void:
+	if phase != Phase.OVER:
+		_end_run("thang")
 
 
 func _end_run(p_result: String) -> void:
@@ -237,6 +312,32 @@ func is_over() -> bool:
 	return phase == Phase.OVER
 
 
+## Lượt nạp từ bản lưu lúc chờ hồi sinh: chưa dựng phòng (lưới trống) cho tới khi hồi sinh (view vẽ "nước dâng").
+func is_room_pending() -> bool:
+	return _pending_room_build
+
+
+## Trùm / trùm phụ đang ở phòng (còn trong mảng quái), null nếu không có.
+func get_boss() -> Enemy:
+	return find_enemy(boss_uid) if boss_uid != 0 else null
+
+
+func has_relic(id: String) -> bool:
+	return state.relics.has(id)
+
+
+## Nhận Thần khí (Miếu, cờ kiểm thử). Không chồng: đã có thì false.
+func gain_relic(id: String) -> bool:
+	if id == "" or state.relics.has(id):
+		return false
+	state.relics.append(id)
+	push_event(Events.RELIC_GAINED, {"id": id})
+	if skill_effects != null and skill_effects.has_method("on_relic"):
+		skill_effects.call("on_relic", self, id)
+	_recompute_stats()
+	return true
+
+
 ## Tiến 1 bước. Đang chờ quyết định hoặc đã hết lượt thì không làm gì (chỉ trả sự kiện còn đọng).
 func step(f: InputFrame) -> Array[Dictionary]:
 	if phase != Phase.PLAYING:
@@ -252,6 +353,7 @@ func step(f: InputFrame) -> Array[Dictionary]:
 	_contact_damage()
 	_spikes()
 	_remove_dead()
+	_tick_pickups()
 	if skill_effects != null and skill_effects.has_method("tick"):
 		skill_effects.call("tick", self)
 	var exit := false
@@ -286,11 +388,13 @@ func alloc_uid() -> int:
 
 func add_enemy(e: Enemy) -> void:
 	enemies.append(e)
+	_kind_by_uid[e.uid] = e.kind
 	for a in e.ai:
 		a.setup(e, self)
-	push_event(Events.ENEMY_SPAWN_STARTED, {"uid": e.uid, "kind": e.kind, "pos": e.pos, "elite": e.elite})
+	push_event(Events.ENEMY_SPAWN_STARTED, {"uid": e.uid, "kind": e.kind, "pos": e.pos, "elite": e.elite, "boss": e.boss})
 
 
+## AI quái: quái đang hiện chỉ đếm lùi; Choáng thì bỏ AI; trạng thái (Status) và bất tử đếm trước AI; chuỗi đốt kéo theo pos sau AI.
 func _tick_enemies() -> void:
 	var n := enemies.size()  # quái AI thêm trong bước này bắt đầu từ bước sau
 	for i in n:
@@ -304,20 +408,32 @@ func _tick_enemies() -> void:
 			if e.spawn_steps == 0:
 				push_event(Events.ENEMY_SPAWNED, {"uid": e.uid})
 			continue
-		for a in e.ai:
-			a.tick(e, self)
+		if e.invuln_steps > 0:
+			e.invuln_steps -= 1
+		var stunned := e.stun_steps > 0
+		Status.tick(self, e)
+		if not e.alive:
+			continue
+		if stunned:
+			e.anim = "stun"
+			e.vel = Vector2.ZERO
+		else:
+			for a in e.ai:
+				a.tick(e, self)
+		if e.chain != null and e.chain.auto_follow:
+			e.chain.move_head(e.pos)
 
 
-## Quái đẩy nhau nhẹ (tách tâm), không qua tường.
+## Quái đẩy nhau nhẹ (tách tâm), không qua tường. Trùm và quái ghép mảnh không bị đẩy.
 func _separate_enemies() -> void:
 	var n := enemies.size()
 	for i in n:
 		var a := enemies[i]
-		if not a.is_active() or a.boss:
+		if not a.is_active() or a.boss or a.chain != null:
 			continue
 		for j in range(i + 1, n):
 			var b := enemies[j]
-			if not b.is_active() or b.boss or a.flying != b.flying:
+			if not b.is_active() or b.boss or b.chain != null or a.flying != b.flying:
 				continue
 			var d := b.pos - a.pos
 			var min_d := a.radius + b.radius
@@ -387,7 +503,8 @@ func find_enemy(uid: int) -> Enemy:
 	return null
 
 
-## Mục tiêu tự ngắm (02 §2.2): quái gần nhất có đường bắn thẳng; không có thì quái gần nhất. Không tính quái đang hiện.
+## Mục tiêu tự ngắm (02 §2.2): quái gần nhất có đường bắn thẳng; không có thì quái gần nhất. Không tính quái đang hiện / đang ẩn.
+## Trùm ghép mảnh là một mục tiêu, điểm ngắm theo `Enemy.aim_point_from` (mảnh chính có đường bắn → đốt gần nhất có đường bắn → mảnh chính).
 func select_target(from: Vector2) -> Enemy:
 	var best_los: Enemy = null
 	var best_los_d := INF
@@ -396,7 +513,7 @@ func select_target(from: Vector2) -> Enemy:
 	for e in enemies:
 		if not e.is_targetable():
 			continue
-		var ap := e.aim_point()
+		var ap := e.aim_point_from(grid, from)
 		var d := from.distance_squared_to(ap)
 		if d < best_any_d:
 			best_any_d = d
@@ -417,7 +534,7 @@ func fire_player_volley() -> bool:
 		push_event(Events.ATTACK_CANCELLED, {"reason": "no_target"})
 		return false
 	var dir := player.facing
-	var d := t.aim_point() - player.pos
+	var d := t.aim_point_from(grid, player.pos) - player.pos
 	if d.length_squared() > 0.0001:
 		dir = d.normalized()
 	player.facing = dir
@@ -431,14 +548,47 @@ func fire_player_volley() -> bool:
 		var sdir: Vector2 = shot["dir"]
 		var off: Vector2 = shot.get("offset", Vector2.ZERO)
 		var k: float = shot.get("k", 1.0)
-		var i := player_bullets.spawn(player.pos + off, sdir * spd, s["bullet_radius"], float(s["w_dmg"]) * k,
-			int(shot.get("kind", s["bullet_kind"])), int(shot.get("pierce", s["bullet_pierce"])), int(shot.get("flags", 0)))
+		var i := player_bullets.spawn(player.pos + off, sdir * float(shot.get("speed", spd)), float(shot.get("radius", s["bullet_radius"])),
+			float(s["w_dmg"]) * k, int(shot.get("kind", s["bullet_kind"])), int(shot.get("pierce", s["bullet_pierce"])), int(shot.get("flags", 0)))
 		if i >= 0:
 			n += 1
+			_apply_shot_extras(player_bullets, i, shot)
 	push_event(Events.ATTACK_FIRED, {"count": n, "dir": dir})
 	if n > 0:
 		push_event(Events.BULLET_SPAWNED, {"side": "player", "count": n})
 	return true
+
+
+## Khóa tùy chọn của một tia (SkillEffects.on_fire): `speed`, `radius`, `kind`, `pierce`, `flags`, `bounce` (số lần nảy tường),
+## `bounce_k` (×0,9 mỗi lần nảy), `pierce_k` (× mỗi lần xuyên, Xuyên Giáp 0,7), `pierce_min` (sàn so với lúc bắn, 0,4).
+func _apply_shot_extras(bm: BulletManager, i: int, shot: Dictionary) -> void:
+	var nb := int(shot.get("bounce", 0))
+	if nb > 0:
+		bm.bounces[i] = nb
+		bm.flags[i] = bm.flags[i] | BulletManager.F_BOUNCE
+	bm.bounce_k[i] = float(shot.get("bounce_k", 1.0))
+	bm.pierce_k[i] = float(shot.get("pierce_k", 1.0))
+	bm.pierce_min[i] = float(shot.get("pierce_min", 0.0))
+
+
+## Bắn thêm đạn ta ngoài đòn chính (Liên Xạ, mảnh Giáp Đồng...): mỗi phần tử như `volley` của on_fire, thêm `pos` (gốc,
+## mặc định vị trí người chơi). Không gọi on_fire, không tính `shots_fired`. Trả số viên đã bắn.
+func fire_extra_bullets(shots: Array[Dictionary]) -> int:
+	var s := player.stats
+	var n := 0
+	for shot in shots:
+		var sdir: Vector2 = shot.get("dir", player.facing)
+		var origin: Vector2 = shot.get("pos", player.pos)
+		var off: Vector2 = shot.get("offset", Vector2.ZERO)
+		var i := player_bullets.spawn(origin + off, sdir * float(shot.get("speed", s["bullet_speed"])),
+			float(shot.get("radius", s["bullet_radius"])), float(s["w_dmg"]) * float(shot.get("k", 1.0)),
+			int(shot.get("kind", s["bullet_kind"])), int(shot.get("pierce", s["bullet_pierce"])), int(shot.get("flags", 0)))
+		if i >= 0:
+			n += 1
+			_apply_shot_extras(player_bullets, i, shot)
+	if n > 0:
+		push_event(Events.BULLET_SPAWNED, {"side": "player", "count": n})
+	return n
 
 
 func _collide_player_bullets() -> void:
@@ -447,17 +597,22 @@ func _collide_player_bullets() -> void:
 	while i >= 0:
 		var p := pb.pos[i]
 		if grid.blocks_bullet(Grid.cell_of(p)):
-			push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p})
-			pb.remove_at(i)
+			if pb.bounces[i] > 0:
+				_bounce_bullet(pb, i)
+				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "bounced": true})
+			else:
+				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p})
+				pb.remove_at(i)
 			i -= 1
 			continue
 		var r := pb.radius[i]
 		for e in enemies:
 			if not e.is_targetable() or pb.has_hit(i, e.uid):
 				continue
-			var rr := r + e.radius
-			if p.distance_squared_to(e.pos) > rr * rr:
+			var part := e.overlap(p, r)
+			if part < 0:
 				continue
+			e.last_hit_part = part
 			var blocked := false
 			for a in e.ai:
 				if a.blocks_bullet(e, self, p, pb.vel[i], pb.flags[i]):
@@ -465,31 +620,95 @@ func _collide_player_bullets() -> void:
 			if blocked:
 				pb.remove_at(i)
 				break
-			_bullet_hits_enemy(e, pb.damage[i], p)
+			_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i])
 			pb.add_hit(i, e.uid)
 			if pb.pierce[i] > 0:
 				pb.pierce[i] -= 1
+				pb.damage[i] = maxf(pb.base_damage[i] * pb.pierce_min[i], pb.damage[i] * pb.pierce_k[i])
 			else:
 				pb.remove_at(i)
 				break
 		i -= 1
 
 
-## Tia đạn ta trúng quái: ST = ATK × (W×K) × C × M × V.
-func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2) -> void:
+## Đạn ta chạm tường còn lượt nảy: lùi về vị trí trước, lật vận tốc theo trục vừa vào tường (góc: lật cả hai), ×bounce_k.
+func _bounce_bullet(pb: BulletManager, i: int) -> void:
+	var p := pb.pos[i]
+	var v := pb.vel[i]
+	var prev := p - v * DT
+	var bx := grid.blocks_bullet(Grid.cell_of(Vector2(p.x, prev.y)))
+	var by := grid.blocks_bullet(Grid.cell_of(Vector2(prev.x, p.y)))
+	if bx:
+		v.x = -v.x
+	if by:
+		v.y = -v.y
+	if not bx and not by:
+		v = -v
+	pb.pos[i] = prev
+	pb.vel[i] = v
+	pb.bounces[i] -= 1
+	pb.damage[i] *= pb.bounce_k[i]
+	if pb.bounces[i] <= 0:
+		pb.flags[i] = pb.flags[i] & ~BulletManager.F_BOUNCE
+
+
+## Tia đạn ta trúng quái: ST = ATK × (W×K) × C × M × V. Quái thường bị đẩy lùi `stats.knockback` px theo hướng đạn (trùm 0, 02 §12).
+func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2, part: int = 0, bullet_vel: Vector2 = Vector2.ZERO) -> void:
 	var s := player.stats
 	var crit := Damage.roll_crit(rng.combat, float(s["crit_chance"]))
 	var c := Damage.crit_factor(crit, float(s["crit_mult"]), float(s["crit_bonus"]))
-	var v := 1.0
+	var v := _target_factor(e, at, part)
+	var m := _target_bonus(e, "dan")
+	var raw := Damage.weapon_hit_raw(player.attack_value(), 1.0, wk, c, m, v)
+	var knock := Vector2.ZERO
+	var kb := float(s.get("knockback", 0.0))
+	if kb > 0.0 and not e.boss and e.chain == null and e.invuln_steps <= 0 and bullet_vel.length_squared() > 0.0001:
+		var old := e.pos
+		e.pos = grid.move_circle(e.pos, bullet_vel.normalized() * kb, e.radius, e.flying)
+		knock = e.pos - old
+	damage_enemy(e, raw, crit, "dan", at, part, knock)
+
+
+## Đòn không phải vũ khí (02 §11 bảng): `ATK × hệ_số × C × T × M × V`. `can_crit`: hộ vệ, mũi Mưa Bạc, sóng Trống Đồng... (true);
+## Hóa Rồng, Cháy, Độc, vùng (false). T (Cháy/Độc) lấy từ SkillEffects.dot_mult; M từ target_bonus; V theo mảnh + AI.
+## `part` = mảnh trúng (Enemy.overlap), -1 = không rõ (V mảnh = 1). Dùng cho kỹ năng (luồng C), Status, LongKhi.
+func damage_enemy_other(e: Enemy, coef: float, can_crit: bool, source: String, at: Vector2, part: int = -1) -> Damage.Hit:
+	if not e.is_active():
+		return null
+	var crit := false
+	var c := 1.0
+	if can_crit:
+		var s := player.stats
+		crit = Damage.roll_crit(rng.combat, float(s["crit_chance"]))
+		c = Damage.crit_factor(crit, float(s["crit_mult"]), float(s["crit_bonus"]))
+	var t := 1.0
+	if Status.is_dot(source) and skill_effects != null and skill_effects.has_method("dot_mult"):
+		t = float(skill_effects.call("dot_mult", self, e, source))
+	e.last_hit_part = part
+	var v := _target_factor(e, at, part)
+	var m := _target_bonus(e, source)
+	return damage_enemy(e, Damage.other_hit_raw(player.attack_value(), coef, c, t, m, v), crit, source, at, part)
+
+
+## V = hệ số mảnh × Π AI.damage_factor (02 §11).
+func _target_factor(e: Enemy, at: Vector2, part: int) -> float:
+	var v := e.part_factor(part)
 	for a in e.ai:
 		v *= a.damage_factor(e, self, at)
-	var raw := Damage.weapon_hit_raw(player.attack_value(), 1.0, wk, c, 0.0, v)
-	damage_enemy(e, raw, crit, "dan", at)
+	return v
 
 
-## Gây sát thương cho quái (mọi nguồn). Trả Hit (null nếu quái không nhận được).
-func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2) -> Damage.Hit:
-	if not e.is_active():
+## Σ% của M (theo mục tiêu): SkillEffects.target_bonus (Trảm Yêu, Rừng Ngập Mặn, Mặt Trống Trảm Tinh...). Không có móc → 0.
+func _target_bonus(e: Enemy, source: String) -> float:
+	if skill_effects != null and skill_effects.has_method("target_bonus"):
+		return float(skill_effects.call("target_bonus", self, e, source))
+	return 0.0
+
+
+## Gây sát thương cho quái (mọi nguồn; `raw` đã đủ hệ số). Trả Hit (null nếu quái không nhận: đang hiện, bất tử chuyển pha).
+## Trùm: máu qua ngưỡng pha thì dừng ở ngưỡng và đổi pha (bất tử 1,5 s, xóa đạn, PHASE_CHANGED).
+func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2, part: int = -1, knock: Vector2 = Vector2.ZERO) -> Damage.Hit:
+	if not e.is_active() or e.invuln_steps > 0:
 		return null
 	var hit := Damage.Hit.new()
 	hit.raw = raw
@@ -498,16 +717,51 @@ func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2)
 	hit.source = source
 	hit.target_uid = e.uid
 	hit.pos = at
+	hit.part = part
+	var hp_before := e.hp
 	e.hp -= hit.amount
-	e.hit_flash_steps = 2
-	push_event(Events.ENEMY_HIT, {"uid": e.uid, "amount": hit.amount, "crit": crit, "pos": at, "source": source})
+	if not Status.is_dot(source):
+		e.hit_flash_steps = 2
+	var crossed := false
+	if e.boss and e.alive and e.phase - 1 < e.phase_thresholds.size():
+		var th := roundf(e.phase_thresholds[e.phase - 1] * e.hp_max)
+		if e.hp <= th:
+			e.hp = maxf(1.0, th)
+			crossed = true
+	# Máu thật sự mất: sau khi kẹp ở ngưỡng pha, không tính phần thừa quá máu còn lại (đo DPS trùm, 02 §13).
+	hit.dealt = roundi(maxf(0.0, hp_before - maxf(0.0, e.hp)))
+	push_event(Events.ENEMY_HIT, {"uid": e.uid, "amount": hit.amount, "dealt": hit.dealt, "crit": crit, "pos": at, "source": source,
+		"part": part, "boss": e.boss, "knockback": knock})
 	for a in e.ai:
 		a.on_damaged(e, self, hit)
 	if skill_effects != null and skill_effects.has_method("on_hit"):
 		skill_effects.call("on_hit", self, hit, e)
+	if crossed and e.alive:
+		change_boss_phase(e)
 	if e.hp <= 0.0 and e.alive:
 		kill_enemy(e)
 	return hit
+
+
+## Trùm sang pha kế (02 §12): bất tử `bat_tu_chuyen_pha` (1,5 s), xóa đạn địch + báo trước của trùm, PHASE_CHANGED, AI.on_phase_changed.
+## World gọi khi máu qua `nguong_pha`; luồng B gọi thẳng được nếu pha đổi theo cơ chế riêng.
+func change_boss_phase(e: Enemy) -> void:
+	e.phase += 1
+	var inv := float(e.row.get("bat_tu_chuyen_pha", rules.b("trum/bat_tu_chuyen_pha", 1.5)))
+	e.invuln_steps = steps(inv)
+	var names: Array = e.row.get("ten_pha", [])
+	var nm := ""
+	if e.phase - 1 < names.size() and names[e.phase - 1] != null:
+		nm = str(names[e.phase - 1])
+	clear_enemy_bullets("pha")
+	var keep: Array[Telegraph] = []
+	for t in telegraphs:
+		if t.owner_uid != e.uid:
+			keep.append(t)
+	telegraphs = keep
+	push_event(Events.PHASE_CHANGED, {"uid": e.uid, "kind": e.kind, "phase": e.phase, "name": nm, "invuln": inv})
+	for a in e.ai:
+		a.on_phase_changed(e, self, e.phase)
 
 
 func kill_enemy(e: Enemy) -> void:
@@ -515,18 +769,125 @@ func kill_enemy(e: Enemy) -> void:
 	e.hp = 0.0
 	for a in e.ai:
 		a.on_death(e, self)
-	push_event(Events.ENEMY_KILLED, {"uid": e.uid, "kind": e.kind, "pos": e.pos, "elite": e.elite, "boss": e.boss})
+	push_event(Events.ENEMY_KILLED, {"uid": e.uid, "kind": e.kind, "pos": e.pos, "elite": e.elite, "boss": e.boss,
+		"sub_boss": e.sub_boss, "minion": e.minion})
+	if room != null:
+		room.last_kill_pos = e.pos
 	if e.elite:
 		player.add_long_khi(self, rules.p("long_khi/moi_tinh_anh", 4.0))
+	drop_shells(e.pos, shell_base_for(e))
+	if e.boss:
+		push_event(Events.BOSS_DEFEATED, {"uid": e.uid, "kind": e.kind, "sub_boss": e.sub_boss, "pos": e.pos})
 	if skill_effects != null and skill_effects.has_method("on_kill"):
 		skill_effects.call("on_kill", self, e)
 
 
-## AI bắn một viên đạn địch. `dmg` = enemy.bullet_damage (đã nhân phòng/độ khó/Tinh Anh). Trả -1 nếu chạm trần đạn.
-func spawn_enemy_bullet(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: int = 0, flag_bits: int = 0) -> int:
+## Quái tan, không tính là hạ (quái phụ khi trùm chết, 02 §14): không rơi, không Long Khí, không on_kill.
+func vanish_enemy(e: Enemy) -> void:
+	if not e.alive:
+		return
+	e.alive = false
+	push_event(Events.ENEMY_VANISHED, {"uid": e.uid, "kind": e.kind, "pos": e.pos})
+
+
+# =====================================================================================================
+# Vỏ sò (04 §2.1)
+# =====================================================================================================
+
+## Số vỏ sò gốc khi hạ `e` (trước hệ số): quái `gia` ≤ 2 → 1, ≥ 3 → 2; Tinh Anh +5; trùm phụ 25, trùm 60; quái phụ 0.
+## Bầy: chỉ con cuối cùng của bầy rơi (cho cả bầy). Số ở `kinh_te.json › vo_so_trong_luot` (luồng F), mặc định = 04 §2.1.
+func shell_base_for(e: Enemy) -> int:
+	var key := "vo_so_trong_luot/"
+	if e.boss:
+		if e.sub_boss:
+			return int(rules.econ(key + "trum_phu", 25.0))
+		return int(rules.econ(key + "trum", 60.0))
+	if e.minion:
+		return 0
+	if e.group != 0:
+		for o in enemies:
+			if o != e and o.alive and o.group == e.group:
+				return 0
+	var gia_v: Variant = e.row.get("gia", 1)
+	var gia := int(gia_v) if gia_v != null else 1
+	var n := 0
+	if gia >= int(rules.econ(key + "nguong_gia_cao", 3.0)):
+		n = int(rules.econ(key + "quai_gia_cao", 2.0))
+	else:
+		n = int(rules.econ(key + "quai", 1.0))
+	if e.elite:
+		n += int(rules.econ(key + "tinh_anh_them", 5.0))
+	return n
+
+
+## Rơi `base` vỏ sò (số gốc) tại `at` — một vật phẩm, lệch nhẹ tất định theo id để các đống không chồng khít.
+func drop_shells(at: Vector2, base: int) -> void:
+	if base <= 0:
+		return
+	var id := pickups.next_id
+	var p := at + Vector2.RIGHT.rotated(float(id) * 2.39996) * 4.0
+	p = Vector2(clampf(p.x, 20.0, Grid.W * Grid.TILE - 20.0), clampf(p.y, 20.0, Grid.H * Grid.TILE - 20.0))
+	pickups.spawn(Pickups.VO_SO, p, base)
+	push_event(Events.PICKUP_SPAWNED, {"id": id, "kind": Pickups.VO_SO, "pos": p, "amount": base})
+
+
+## Hệ số vỏ sò lúc nhặt: hệ số chương (`chuong.he_so_so`) × độ khó (`do_kho.<độ khó>.vo_so`, Ác Mộng ×1,5) × (1 + stats.shell_pct).
+func shell_mult() -> float:
+	var ch := float(rules.chapter(state.chapter).get("he_so_so", 1.0))
+	var dk: Dictionary = (rules.budget.get("do_kho", {}) as Dictionary).get(state.difficulty, {})
+	var diff := float(dk.get("vo_so", 1.5 if state.difficulty == "ac_mong" else 1.0))
+	return ch * diff * (1.0 + float(player.stats.get("shell_pct", 0.0)))
+
+
+## Mọi vỏ sò trên sàn bay về người chơi (sạch phòng / hạ trùm, 0,6 s).
+func attract_pickups() -> void:
+	var secs := rules.econ("vo_so_trong_luot/hut_giay", 0.6)
+	var n := pickups.attract_all(steps(secs))
+	if n > 0:
+		push_event(Events.PICKUPS_ATTRACTED, {"count": n, "seconds": secs})
+
+
+func _tick_pickups() -> void:
+	if pickups.count == 0 or player.state == Player.State.DEAD:
+		return
+	var done := pickups.tick(player.pos, rules.econ("vo_so_trong_luot/ban_kinh_nhat", 12.0))
+	if done.is_empty():
+		return
+	var before := state.shells
+	var mult := shell_mult()
+	var last_pos := player.pos
+	for k in range(done.size() - 1, -1, -1):
+		var i := done[k]
+		last_pos = pickups.pos[i]
+		state.shells_milli += roundi(float(pickups.amount[i]) * mult * 1000.0)
+		pickups.remove_at(i)
+	state.shells = floori(float(state.shells_milli) / 1000.0)
+	push_event(Events.PICKUP_COLLECTED, {"kind": Pickups.VO_SO, "amount": state.shells - before, "count": done.size(),
+		"pos": last_pos, "total": state.shells})
+
+
+# =====================================================================================================
+# Đạn địch, người chơi nhận đòn
+# =====================================================================================================
+
+## Chỉ số id đòn cho BulletManager.tag (0 = "").
+func attack_tag(attack_id: String) -> int:
+	if attack_id == "":
+		return 0
+	var i := attack_ids.find(attack_id)
+	if i < 0:
+		attack_ids.append(attack_id)
+		i = attack_ids.size() - 1
+	return i
+
+
+## AI bắn một viên đạn địch. `dmg` = enemy.bullet_damage (đã nhân phòng/độ khó/Tinh Anh; trùm: `don.st` × Spawner.boss_damage_scale).
+## `owner_uid` + `attack_id` (tùy chọn) cho "Bị hạ bởi: <quái> (<đòn>)" (05 §4.8). Trả -1 nếu chạm trần đạn.
+func spawn_enemy_bullet(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: int = 0, flag_bits: int = 0, owner_uid: int = 0,
+		attack_id: String = "") -> int:
 	if enemy_bullets.count >= enemy_bullet_cap:
 		return -1
-	var i := enemy_bullets.spawn(p, v, r, dmg, kind_id, 0, flag_bits)
+	var i := enemy_bullets.spawn(p, v, r, dmg, kind_id, 0, flag_bits, owner_uid, attack_tag(attack_id))
 	if i >= 0:
 		push_event(Events.BULLET_SPAWNED, {"side": "enemy", "count": 1})
 	return i
@@ -553,9 +914,9 @@ func add_telegraph(t: Telegraph) -> Telegraph:
 	return t
 
 
-func clear_enemy_bullets() -> void:
+func clear_enemy_bullets(reason: String = "") -> void:
 	if enemy_bullets.count > 0:
-		push_event(Events.BULLETS_CLEARED, {"side": "enemy", "count": enemy_bullets.count})
+		push_event(Events.BULLETS_CLEARED, {"side": "enemy", "count": enemy_bullets.count, "reason": reason})
 	enemy_bullets.clear()
 
 
@@ -578,7 +939,8 @@ func _collide_enemy_bullets() -> void:
 		var hit_r := hb + eb.radius[i]
 		var d2 := p.distance_squared_to(player.pos)
 		if d2 <= hit_r * hit_r:
-			if player.is_vulnerable() and damage_player(eb.damage[i], "dan", p):
+			var atk_id := attack_ids[eb.tag[i]] if eb.tag[i] < attack_ids.size() else ""
+			if player.is_vulnerable() and damage_player(eb.damage[i], "dan", p, eb.owner[i], atk_id):
 				eb.remove_at(i)
 				i -= 1
 				continue
@@ -606,11 +968,23 @@ func _contact_damage() -> void:
 		return
 	var hb: float = player.stats["hb_bullet"]
 	for e in enemies:
-		if not e.is_active() or not e.contact_enabled or e.contact_damage <= 0.0:
+		if not e.is_active() or not e.contact_enabled:
+			continue
+		if e.chain != null:
+			var ch := e.chain
+			for j in ch.size():
+				if ch.enabled[j] == 0 or ch.contact[j] <= 0.0:
+					continue
+				var rj := ch.radius[j] + hb
+				if ch.pos[j].distance_squared_to(player.pos) <= rj * rj:
+					if damage_player(ch.contact[j], "cham:" + e.kind, ch.pos[j], e.uid, "cham"):
+						return
+			continue
+		if e.contact_damage <= 0.0:
 			continue
 		var rr := e.radius + hb
 		if e.pos.distance_squared_to(player.pos) <= rr * rr:
-			if damage_player(e.contact_damage, "cham:" + e.kind, e.pos):
+			if damage_player(e.contact_damage, "cham:" + e.kind, e.pos, e.uid, "cham"):
 				return
 
 
@@ -634,7 +1008,8 @@ func _spikes() -> void:
 
 
 ## Người chơi nhận đòn (`raw` đã nhân phòng/độ khó/Tinh Anh). Trả true nếu thật sự mất máu.
-func damage_player(raw: float, source: String, at: Vector2) -> bool:
+## `owner_uid`, `attack_id`: quái/trùm và id đòn (AI ghi) → `player_hit.owner_kind`, `.attack` cho "Bị hạ bởi" (05 §4.8).
+func damage_player(raw: float, source: String, at: Vector2, owner_uid: int = 0, attack_id: String = "") -> bool:
 	if not player.is_vulnerable():
 		return false
 	if bool(state.debug.get("bat_tu", false)):
@@ -643,18 +1018,30 @@ func damage_player(raw: float, source: String, at: Vector2) -> bool:
 	hit.raw = raw
 	hit.source = source
 	hit.pos = at
+	hit.target_uid = 0
 	if skill_effects != null and skill_effects.has_method("on_damaged"):
 		skill_effects.call("on_damaged", self, hit)
 	if hit.blocked or hit.dodged:
+		push_event(Events.PLAYER_DODGED, {"source": source, "how": "block" if hit.blocked else "dodge", "pos": at})
 		return false
 	var s := player.stats
 	hit.amount = Damage.to_player(raw, 1.0, 1.0, float(s["reduce_pct"]), float(s["reduce_cap"]))
 	player.hp = maxi(0, player.hp - hit.amount)
 	player.invuln_steps = steps(float(s["invuln_after_hit"]))
-	push_event(Events.PLAYER_HIT, {"amount": hit.amount, "source": source, "pos": at, "hp": player.hp})
+	push_event(Events.PLAYER_HIT, {"amount": hit.amount, "source": source, "pos": at, "hp": player.hp,
+		"owner_kind": _owner_kind(owner_uid), "attack": attack_id})
 	if player.hp <= 0:
 		_on_player_died(source)
 	return true
+
+
+func _owner_kind(uid: int) -> String:
+	if uid == 0:
+		return ""
+	if _kind_by_uid.has(uid):
+		return str(_kind_by_uid[uid])
+	var e := find_enemy(uid)
+	return e.kind if e != null else ""
 
 
 func heal_player(amount: int) -> void:
@@ -691,17 +1078,46 @@ func _revive_options() -> PackedStringArray:
 # Quyết định
 # =====================================================================================================
 
-func _begin_decision(kind: String, options: Variant) -> void:
+func _begin_decision(kind: String, options: Variant, extra: Dictionary = {}) -> void:
 	phase = Phase.AWAITING_DECISION
 	awaiting_kind = kind
 	awaiting_options = options
-	push_event(Events.DECISION_NEEDED, {"kind": kind, "options": options})
+	var f := {"kind": kind, "options": options}
+	f.merge(extra)
+	push_event(Events.DECISION_NEEDED, f)
 
 
-## Mời chọn thẻ sau khi sạch phòng (RoomRunner gọi).
-func offer_cards() -> void:
-	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards)
-	_begin_decision(RunDecision.CARD, offer)
+## Mời chọn thẻ (RoomRunner gọi sau khi sạch phòng). `min_tier = "quy"`: trùm phụ (cả 3 thẻ Quý trở lên, 02 §1.1).
+## Đổi thẻ rút lại cùng luật (nhớ ở `room.card_min_tier`).
+func offer_cards(min_tier: String = "") -> void:
+	room.card_min_tier = min_tier
+	_offer_cards_now()
+
+
+func _offer_cards_now() -> void:
+	var opts := {"min_tier": room.card_min_tier,
+		"guarantee_quy": bool(state.rule_settings.get("luot_dau_tien", false)) and state.room_index == 2}
+	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, 3, opts)
+	var tiers := PackedStringArray()
+	var twins := PackedStringArray()
+	for id in offer:
+		tiers.append(Skills.tier_of(rules, id))
+		twins.append(Skills.completes_twin(rules, skills.stacks, id))
+	_begin_decision(RunDecision.CARD, offer, {"tiers": tiers, "twins": twins, "min_tier": room.card_min_tier})
+
+
+## Miếu (RoomRunner gọi khi người chơi tới bàn thờ / chạm cửa mà chưa dâng hương): "Hồi 40% máu" hoặc 1 Thần khí ngẫu nhiên chưa có
+## (luồng `cards`). options = ["heal"] hoặc ["heal", <id Thần khí>]; quyết định `shrine` = "heal" | "relic".
+func begin_shrine() -> void:
+	var relic := Relics.draw(rules, state.relics, rng.cards)
+	var opts := PackedStringArray(["heal"])
+	if relic != "":
+		opts.append(relic)
+	_begin_decision(RunDecision.SHRINE, opts, {"heal_amount": shrine_heal_amount(), "relic": relic})
+
+
+func shrine_heal_amount() -> int:
+	return roundi(float(player.hp_max) * rules.p("mieu/hoi_mau", 0.4))
 
 
 ## Áp một quyết định. Chỉ nhận quyết định hợp lệ với trạng thái chờ hiện tại (sai: trả false, `strict` thì push_error).
@@ -726,6 +1142,8 @@ func apply_decision(d: RunDecision) -> bool:
 			return _apply_reroll(d)
 		RunDecision.REVIVE:
 			return _apply_revive(d)
+		RunDecision.SHRINE:
+			return _apply_shrine(d)
 	return _reject("loại quyết định chưa hỗ trợ ở trạng thái '%s': %s" % [awaiting_kind, d.kind])
 
 
@@ -752,7 +1170,7 @@ func _apply_card(d: RunDecision) -> bool:
 		if skill_effects != null and skill_effects.has_method("on_pick"):
 			skill_effects.call("on_pick", self, id)
 		_recompute_stats()
-		push_event(Events.SKILL_TAKEN, {"id": id, "stacks": n})
+		push_event(Events.SKILL_TAKEN, {"id": id, "stacks": n, "tier": Skills.tier_of(rules, id)})
 	room.card_taken = true
 	phase = Phase.PLAYING
 	awaiting_kind = ""
@@ -781,7 +1199,36 @@ func _apply_reroll(d: RunDecision) -> bool:
 			return _reject("giá trị reroll sai: %s" % str(d.value))
 	state.rerolls_used += 1
 	push_event(Events.DECISION_APPLIED, {"kind": d.kind, "value": d.value})
-	_begin_decision(RunDecision.CARD, Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards))
+	_offer_cards_now()
+	return true
+
+
+func _apply_shrine(d: RunDecision) -> bool:
+	if awaiting_kind != RunDecision.SHRINE:
+		return _reject("không đang ở Miếu")
+	var opts: PackedStringArray = awaiting_options
+	match str(d.value):
+		"heal":
+			push_event(Events.DECISION_APPLIED, {"kind": d.kind, "value": d.value})
+			heal_player(shrine_heal_amount())
+		"relic":
+			if opts.size() < 2:
+				# Hết Thần khí: Miếu chỉ có ["heal"]. strict (test, phát lại) → từ chối để lỗi bot/UI lộ ra.
+				# Ngoài strict: dự phòng hồi máu cho lượt khỏi kẹt, có cảnh báo; DECISION_APPLIED ghi giá trị đã áp ("heal").
+				if strict:
+					return _reject("Miếu hết Thần khí (options = %s): chỉ nhận \"heal\"" % str(opts))
+				push_warning("World: quyết định Miếu \"relic\" khi options chỉ có [\"heal\"] → áp hồi máu (bên chọn phải xem awaiting_options)")
+				push_event(Events.DECISION_APPLIED, {"kind": d.kind, "value": "heal", "requested": d.value})
+				heal_player(shrine_heal_amount())
+			else:
+				push_event(Events.DECISION_APPLIED, {"kind": d.kind, "value": d.value})
+				gain_relic(opts[1])
+		_:
+			return _reject("giá trị shrine sai: %s" % str(d.value))
+	room.shrine_used = true
+	phase = Phase.PLAYING
+	awaiting_kind = ""
+	awaiting_options = null
 	return true
 
 
@@ -814,7 +1261,7 @@ func _apply_revive(d: RunDecision) -> bool:
 		player.state = Player.State.STANDING
 		player.hp = hp_back
 		player.invuln_steps = steps(RulesData.num(rules.player, "hoi_sinh/bat_tu", 2.0))
-		clear_enemy_bullets()
+		clear_enemy_bullets("hoi_sinh")
 		phase = Phase.PLAYING
 		awaiting_kind = ""
 		awaiting_options = null
@@ -830,7 +1277,7 @@ func _apply_revive(d: RunDecision) -> bool:
 func state_hash() -> String:
 	var parts: Array = [step_index, phase, awaiting_kind, var_to_str(awaiting_options), result,
 		state.to_dict(), skills.stacks, player.hash_parts(), grid.door_open, grid.cells, room.hash_parts(),
-		rng.rule_state(), _next_uid, _next_telegraph_uid]
+		rng.rule_state(), _next_uid, _next_telegraph_uid, boss_uid, pickups.hash_parts()]
 	for e in enemies:
 		parts.append(e.hash_parts())
 		for a in e.ai:
@@ -840,6 +1287,8 @@ func state_hash() -> String:
 	parts.append(enemy_bullets.hash_parts())
 	for t in telegraphs:
 		parts.append(t.hash_parts())
+	if skill_effects != null and skill_effects.has_method("hash_parts"):
+		parts.append(canonical(skill_effects.call("hash_parts", self)))
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(var_to_bytes(canonical(parts)))

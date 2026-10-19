@@ -620,3 +620,557 @@ Lối tranh: giữ chốt **khắc gỗ**.
 
 ### → Luồng B / D — ghi nhận cho M1
 - Ở ảnh 50% (`phong_cao_50.png`), đạn Tôm Binh 6 px chỉ còn chấm 1–2 px. Đưa vào phiếu "Đọc được" cuối M1 (cỡ đạn hoặc quầng sáng đậm hơn).
+
+## Từ luồng G (Phòng) — M1, 18/10/2026
+
+Đã có: 8 sơ đồ chiến đấu `c1_01`–`c1_08` (Bãi Cát, Rạn San Hô, Thuyền Đắm, Lạch Nước, Hang Ngầm, Bãi Nhím Biển, Vũng Triều, Cột Đá — 03 §3.1;
+`c1_09`–`c1_12` để M2), `chung_mieu` (phòng 5), `c1_phu` (Hồ Thuồng Luồng, phòng 10), `c0_huong_dan` (khung; luồng chạy phòng 0 là M2).
+`data/chuong.json`: `so_do_chien_dau` 8 id, `quai` đủ 5 quái chương 1, khóa mới **`quai_tu_phong`** (phòng đầu tiên mỗi loại được rút:
+`tom_binh` 1, `oc_muon_hon` 2, `ca_kiem` 3, `cua_da` 4, `sua_lua` 6 — giới thiệu từng quái một; phòng 1 chỉ Tôm Binh). Ngân sách B(r) và tỉ lệ
+Tinh Anh vẫn ở `ngan_sach.json` (C) — không chép. `tests/test_phong.gd`: 6 test (luật 07 §6 cho mọi sơ đồ, ghi chú riêng 03 §3.1, chuong.json
+phòng 1–10, không trùng 5 sơ đồ chiến đấu gần nhất qua World thật 40 seed, `pick_map` thuần, `gioi_han` tính cả phòng).
+
+**Sau review chéo (18/10):** số `quai_tu_phong` là **đề xuất của G** (docs chưa cho số) — test chỉ kiểm cấu trúc (khóa là quái của chương, phòng
+chiến đấu 1–9), đã bỏ luật "phòng 1 chỉ quái giá 1" khỏi test. Test "5 gần nhất" nay đi cả 20 phòng bằng `World._exit_room` (gồm Miếu, trùm phụ,
+Chợ/trùm chạy tạm) và kiểm `recent_maps` = đúng 5 sơ đồ chiến đấu đã hiện gần nhất, Miếu/trùm phụ thật không đẩy gì vào. `test_ghi_chu_rieng`
+thêm hình c1_01 (4 tảng), c1_02 (4 khối 2×2), c1_03 (thân chéo đều), c1_07 (4 vũng 3×3 rời), c1_08 (12 cột 2×2, lưới 3 × 4), hành lang c1_05 mọi
+hàng 1–20. Luật mới cho mọi sơ đồ: điểm `s`/`b` không nằm trong hốc (≥ 3 ô kề thông). Sơ đồ: c1_05 dời 5 điểm `s` ra khỏi hốc một ô; vùng vào
+phòng (hàng 19–21) có vật chắn ở c1_03 (ván (12,21)), c1_04 (đá (4,21), (11,21)), c1_06 (gai (8,18) → (5,20)); các sơ đồ khác ghi rõ trong
+`_ghi_chu` là trống có chủ ý. Đổi lưới c1_03/04/05/06 làm lệch băm phát lại nếu bản ghi đi qua các sơ đồ này (xem mục A.5).
+
+### → Luồng A (RoomRunner / Spawner / Grid)
+1. **`quai_tu_phong`** — **chỉ cài sau khi trưởng nhóm chốt 07 §5** (khóa và số là đề xuất của G, xem mục Trưởng nhóm). Khi đã chốt: `Spawner.allowed_kinds` cần lọc `int(ch.quai_tu_phong.get(id, 1)) <= state.room_index` (thêm tham số phòng). Chưa lọc thì
+   khi B thêm 4 quái vào `quai.json`, phòng 1 rút cả Cua Đá / Sứa Lửa và `test_core.gd::test_room_flow` ("B(1) = 5 Tôm Binh") hỏng;
+   `test_wave_two` ("đợt 1 = 7") hỏng ngay cả khi đã lọc (phòng 12 có quái giá 2) — sửa số mong đợi theo giá.
+2. (Đã thấy trong bản A đang sửa, chưa commit — giữ nguyên) `recent_maps` chỉ append ở `_enter_combat`; Miếu/trùm phụ dùng
+   `so_do_mieu` / `so_do_phu` qua `_special_rows`. Lưu ý: phòng `phu` chạy tạm (`placeholder`, chưa có `data/trum/thuong_luong.json`) đang rút
+   sơ đồ chiến đấu và đẩy vào `recent_maps` — hết tạm thì hết. Giờ đã có `chung_mieu`, `c1_phu` nên không còn dùng `fallback_rows` cho M1.
+3. **`b`/`B` giữa nước**: `Grid.from_rows` đổi mọi ký tự điểm thành `FLOOR`. `c1_phu` có `B` ở (7, 12) giữa hồ → một ô cát giữa hồ (view vẽ sàn,
+   AI coi là bờ). Đề nghị: `b`/`B` mà cả 4 ô kề là `~` (hoặc ký tự điểm) → `DEEP`. `test_phong.gd` đã miễn các ô này khỏi luật "bao kín".
+4. `c1_phu`: không điểm hiện quái thường; cửa D đóng suốt trận, mở khi trùm phụ chết (03 §3.1, 07 §6 `phu`).
+5. Đã chạy `tools/phat_lai.gd -- --ghi-lai` vì bể sơ đồ đổi 1 → 8: `tests/phat_lai/m0b_c1.json` băm mới `df104566…` (3 lần khớp, lúc đó
+   `run_tests.gd` 0 lỗi). Sau đó A nâng `RULES_VERSION` lên 2 (đang sửa) → `test_replay_files` và `test_save_load_room_start` lại lệch —
+   không do sơ đồ; A chạy `--ghi-lai` khi xong luật M1. (Lúc review chéo, trước khi G sửa gì, `test_replay_files` đã lệch băm sẵn — do luật
+   đang dở; sau đó G đổi lưới c1_03/04/05/06 — A gộp vào lần `--ghi-lai` cuối M1.)
+6. **`gioi_han` tính cho cả phòng**, không theo từng đợt: 03 §3.1 "c1_05 tối đa 1 Cá Kiếm" là cho phòng. Hiện `Spawner.plan_wave` đếm `counts` mới
+   mỗi đợt → phòng 2 đợt (12–19, M2) trên c1_05 có 2 Cá Kiếm (G thử với `ca_kiem` giá 1 chèn tạm: 46/50 lần rút c1_05 ở phòng 12 vượt). Đề nghị
+   `plan_wave(..., prior_counts)` hoặc RoomRunner giữ `counts` qua các đợt. `test_phong.gd::test_gioi_han_tinh_ca_phong` đã có sẵn (hiện chưa có
+   tác dụng vì `quai.json` chưa có `ca_kiem`) — **B thêm `ca_kiem` trước khi A sửa thì test này hỏng**.
+
+### → Luồng B (quái, trùm)
+- Thuồng Luồng (`c1_phu`): hồ `~` cột 5–10, hàng 8–17 (px x 80–176, y 128–288), `B` (7, 12) = px (120, 200). Bờ đi được quanh hồ:
+  cột 1–4 và 11–14, hàng 1–7 và 18–24. 4 tảng đá (2,4), (13,4), (2,21), (13,21) để người chơi nấp đòn A. "Bơi quanh mép hồ" = các ô `~` kề ô không phải `~`.
+- Id quái dùng: `tom_binh, oc_muon_hon, ca_kiem, cua_da, sua_lua` (03 §2.1). `c1_05` `gioi_han: {"ca_kiem": 1}`; `c1_04` không có điểm `s` trên cầu.
+  Điểm `b` đều trên sàn (Sứa Lửa hiện ở đó rồi bay qua `~`/`^`). Test kiểm hình tròn hb lớn nhất (đọc `quai.json`, mặc định 8 = Cua Đá) vừa ô điểm hiện,
+  và điểm `s`/`b` không nằm trong hốc một ô (≥ 3 ô kề thông).
+- Thêm `ca_kiem` vào `quai.json` cùng lúc hoặc sau khi A sửa `gioi_han` tính cả phòng (mục A.6) — trước đó `test_phong.gd::test_gioi_han_tinh_ca_phong` hỏng.
+
+### → Luồng D (hình) / F (view)
+- `world_view.gd` vẽ `M` (bàn thờ), `C`, `L`, `T` như sàn (nhánh mặc định). `chung_mieu` có bàn thờ `M` 2×2 ở cột 7–8, hàng 7–8, 2 cột đèn `#`
+  (5,6), (10,6) — cần hình bàn thờ đá có khói hương, đèn (03 §1.4; không phá, không có quái). Hồ 6×10 (`c1_phu`), 4 vũng 3×3 (`c1_07`), lạch + cầu
+  (`c1_04`), 10 gai (`c1_06`), thân thuyền chéo (`c1_03`) dùng tile có sẵn — nên chụp duyệt khi bản chạy có hình ổn (lúc G kiểm, `Chain` / `LongKhi`
+  đang dở nên `main.gd` không biên dịch, chưa chụp được).
+- **Cầu đá `c1_04` (sửa ghi chú trên: chưa có tile cầu).** Ô cầu là `.` nên đang vẽ như cát — ảnh seed 4 phòng 4 chỉ thấy hai khe hở. Cần D: tile cầu đá
+  (ván/đá lát, có mép) theo bảng màu c1; F (`world_view.gd`): ô `.` (hoặc điểm) mà trên cùng hàng có `~` ở cả bên trái và bên phải của dải
+  không-`~` chứa nó → vẽ tile cầu. c1_04 hiện: cột 3–4 và 11–12, hàng 11–13. Nếu muốn khai báo tường minh thay vì suy ra, G đề nghị khóa tùy chọn
+  `"trang_tri": {"cau": [[x, y], ...]}` trong sơ đồ — đổi lược đồ thì A/trưởng nhóm duyệt 07 §6 trước, G thêm dữ liệu sau.
+
+### → Luồng C (bot, cân bằng)
+- (Cũ, trước khi có `chung_mieu`) 30 lượt `trung_binh` seed 1–30 trên 8 sơ đồ: 0 KẸT, 0 LỖI. **Hiện tại** `mo_phong --lan=20 --seed=1 --kiem-phat-lai`:
+  **20/20 LỖI ở phòng 5** — `quyết định bị từ chối (shrine): Miếu không còn Thần khí` (phát lại vẫn khớp). Không do sơ đồ: từ khi Miếu chạy thật
+  (`chung_mieu`), `bot_brain.gd:539` luôn chọn `"relic"` khi máu đủ, kể cả khi `awaiting_options` không có Thần khí (`than_khi.json` chưa có).
+  Sửa ở bot (C): chọn `"heal"` khi `awaiting_options.size() < 2` như `demo_pilot.gd:52`; và/hoặc thêm `than_khi.json`. A cân nhắc: Miếu không có
+  Thần khí thì chỉ đưa lựa chọn hồi máu (hoặc tự hồi) thay vì để bot/UI chọn được nhánh bị từ chối.
+- `quai_tu_phong` (nếu trưởng nhóm chốt) làm phòng 1–5 dễ hơn bể đủ 5 quái — tính vào cân bằng M1.
+
+### → Trưởng nhóm (tài liệu)
+- 07 §5 `chuong.json`: chốt hay bỏ khóa đề xuất `quai_tu_phong` ({id: phòng đầu tiên}, vắng = 1). Số hiện có (`tom_binh` 1, `oc_muon_hon` 2,
+  `ca_kiem` 3, `cua_da` 4, `sua_lua` 6) và luật "phòng 1 chỉ quái giá 1" (diễn giải ghi chú "dễ" của c1_01) là **đề xuất của G**, docs chưa có —
+  chưa đưa vào test; A chỉ cài lọc sau khi chốt. 03 §3.1: ghi M1 dùng `c1_01`–`c1_08`. 03 §3.1 / 07 §6: `gioi_han` là giới hạn cả phòng (mọi đợt).
+
+## Từ luồng E (Âm thanh) — M1, 18/10/2026
+
+Đã có: 20 hiệu ứng `m1` + 13 `m1_them` (Cá Kiếm húc, hồi máu, Thuồng Luồng gầm/lặn/trồi/quẫy đuôi, thân rồng trúng quái, Lửa Lan,
+Miếu, kỹ năng Quý/Thần + Thần khí, Trống Đồng, cận chết) + `nh_c1`, `nh_trum` (2 lớp); danh sách + số đo: `godot/assets/am/README.md`.
+**`scripts/audio.gd` (AmThanh) nay tự nghe mọi `RunController` vào cây cảnh** (`SceneTree.node_added` → `events_emitted`), bổ sung trường từ
+`rc.world` (kind/boss/elite + `hp_ratio` của quái, `manh` từ `part` + `enemy.chain.role`, `soft`/`owner_kind` của báo trước, `bac` của kỹ năng,
+`hp_max`), tự đổi nhạc theo `room_type` (`phu`/`trum` → `nh_trum`; `mieu`/`cho` chưa có `nh_lang` → nhạc chương −6 dB), lớp 2 khi trùm < 30%,
+Ác Mộng theo `state.difficulty`, tim đập khi máu ≤ 25% (tắt khi > 32%), nhạc tắt dần khi chết / phát lại khi hồi sinh, nhạc nhường chỗ
+khi tiếng lớn phát (trùm chết −8 dB 3 s, Hóa Rồng −5 dB...), ưu tiên kênh 0–3 (píu đạn không cướp kênh trúng đòn), trần 8 tiếng mới mỗi khung,
+đổi cao độ không lặp lại lần trước, cao độ vỏ sò leo dần khi nhặt liên tiếp. Đòn trùm không có sự kiện riêng thì **tự suy**: báo trước (không
+`soft`) hết giờ mà chủ còn sống = đòn vừa ra (`telegraph_ended`, luật cho Thuồng Luồng: `quat` → quẫy đuôi, `vong` → trồi, `vach` → phun).
+Test: `tests/test_am_thanh.gd` (12 test) + `tests/cay_am_thanh.gd` (tiến trình con, có gắn RunController thật + DemoPilot).
+
+### → Luồng F (`scripts/view/world_view.gd`, `scripts/ui/card_pick.gd`, `scripts/main.gd`)
+1. **Bỏ** ba chỗ nối âm trong `world_view.gd` (nay AmThanh tự làm và là nơi DUY NHẤT điều khiển nhạc trong lượt): `a.call("play_sim_event", e)`
+   trong `_on_events`, `a.call("play_music", id)` trong `_on_room_music`, `a.call("set_boss_layer", on)` trong `_update_boss_music`. Từ review
+   chéo M1, khi đã gắn RunController cả ba lệnh gọi từ ngoài đều **bị bỏ** (đếm `AmThanh.stats.bo_goi_tay`) — để lại không sai tiếng nhưng là
+   code chết; đừng dựa vào chúng để đổi nhạc (vd. ép nh_lang/nhạc chương ở Miếu sẽ không có tác dụng — đổi `NHAC_THEO_PHONG` qua E). `main.gd`
+   `set_nightmare(--do-kho)` cũng thừa (AmThanh đọc `rc.world.state.difficulty` ở mỗi `room_started`), giữ hay bỏ đều được.
+2. `card_pick.gd::_flip_sound`: thay `sfx_the_lat` + `sfx_the_hiem` bằng **`AmThanh.play_card_flip(bac)`** (`"thuong"|"quy"|"than"`): Quý lật +
+   chuông ngọc nhỏ `sfx_the_quy` (**không** trống đồng), Thần lật + trống đồng `sfx_the_hiem` (02 §12: trống đồng chỉ cho Thần). Đừng phát
+   `sfx_the_hiem` cho thẻ Quý như mục M0b F.2 cũ. Giữ `sfx_chon_the` khi chạm chọn; lớp theo bậc (`sfx_ky_nang_quy` / `sfx_ky_nang_than`) tự phát khi
+   `skill_taken` tới — F không gọi. Thần khí ở Miếu: tự phát `sfx_ky_nang_than` theo `relic_gained`; nút "Hồi 40%": `player_healed` → `sfx_hoi_mau`.
+3. Bảng Miếu/các nút: vẫn `UiKit.ui_sound(self)` (`sfx_ui_cham`). Đổi thẻ: phát lại `play_card_flip(bac)` cho 3 thẻ mới như lúc lật.
+4. Cài đặt (M2): `AmThanh.set_music_volume(x)` / `set_sfx_volume(x)` không đổi. Dải dB thực = thanh + trộn bus (`tron_db`: Nhạc −2, Giao diện −2).
+
+### → Luồng A (`scripts/core/events.gd`, `godot/API.md`)
+1. ~~Thêm hằng~~ **XONG** (A đã thêm cả ba; E đã bỏ khỏi `SU_KIEN_DE_NGHI` và sinh lại `danh_sach.json`). Từ review chéo M1:
+   `test_tra_su_kien` chỉ **in nhắc** (không tính lỗi) khi một sự kiện đề nghị đã có hằng, và `tools/sinh_am/tat_ca.py` tự bỏ loại đã có hằng
+   (đọc `events.gd`) — A thêm hằng E nhờ sẽ không làm đỏ suite của A. Ba hằng đã nhờ:
+   - `ENEMY_ACTION := "enemy_action"` — `uid, kind, action`: hành động có tiếng của AI không có báo trước (B dùng: Thuồng Luồng `lan` lúc bắt đầu
+     lặn — đòn B chỉ có bóng đen, không có báo trước ở đoạn đầu; `troi`, `quay_duoi`, `phun` nếu muốn chính xác hơn phần tự suy).
+   - `PLAYER_DODGED := "player_dodged"` — `source`: Thủy Độn né hẳn đòn ("Độn!"), hiện `damage_player` trả false không phát gì khi `hit.dodged`.
+   - `SKILL_PROC := "skill_proc"` — `id, pos`: kỹ năng/Thần khí kích hoạt theo nhịp (C phát qua `world.push_event`): `tk_trong_dong` (sóng 6 s) →
+     `sfx_trong_danh`, `tk_chieng_dong` (chiêng 10 s) → chiêng nhỏ.
+2. Hợp đồng chuỗi mà luật âm khớp (đổi thì báo E): `enemy_hit.source` `"dan"`, `"hoa_rong"`, `"song_rong"`, `"chay"`, `"doc"`, id kỹ năng
+   (`thuy_ran_nuoc`, `hoa_chim_lac`, `thuy_nuoc_xoay`, `hoa_lua_lan`); `enemy_hit.part` = chỉ số trong `enemy.chain.role` (vai `"dot"`/`"duoi"` →
+   tiếng trúng đục/trầm hơn đầu); `room_started.room_type`; `skill_taken.tier`; `pickup_collected.kind = "vo_so"`; `dragon_wave`; `boss_appeared`.
+3. `API.md` §6 (RunController): thêm một dòng "AmThanh (luồng E) tự gắn mọi RunController vào cây cảnh và nghe `events_emitted`; view không
+   chuyển sự kiện cho âm thanh". §3: thêm `RELIC_GAINED`, `DRAGON_WAVE`, `BOSS_APPEARED`... nếu chưa có (E đã dùng).
+
+### → Luồng B (Thuồng Luồng `data/trum/`, `scripts/core/boss/`; Cá Kiếm, Ốc Mượn Hồn)
+1. Âm đòn Thuồng Luồng dựa vào báo trước: B = vòng đỏ `vong` (0,6 s cuối) **hết giờ đúng lúc trồi**; C = quạt `quat` hết giờ đúng lúc quét;
+   D (Ác Mộng) = vạch `vach` hết giờ lúc phun. Báo trước của trùm **không** đặt `soft = true` (soft = im, chỉ cho vạch ngắm của quái thường).
+   Có `ENEMY_ACTION` (mục A.1) thì phát `{"uid", "kind", "action": "lan"}` lúc bắt đầu lặn (bóng đen) — các `action` khác tùy chọn; khi một trùm đã
+   phát `enemy_action` thì AmThanh thôi suy đòn từ báo trước của trùm đó (không phát đôi).
+2. Xuất hiện: `boss_appeared` (lõi) → gầm `sfx_trum_gam` (một lần, chặn đôi 0,8 s). `BOSS_ROAR` dành cho đòn có tiếng gầm (Ngư Tinh C, M2).
+3. Cá Kiếm: `ENEMY_DASH` lúc bắt đầu húc → `sfx_huc`. Ốc Mượn Hồn: `kind = "oc_muon_hon"` → tiếng vỡ vỏ trầm hơn khi chết.
+
+### → Luồng C (`skill_effects.gd`)
+- Sát thương kỹ năng gọi `damage_enemy_other(..., source = id kỹ năng)` như events.gd ghi (luật âm: Rắn Nước nhỏ/cao, Chim Lạc, Lửa Lan nổ
+  `sfx_no_toa`; xoáy nước / Cháy / Độc nhịp 0,5 s **im** để không thành tiếng ồn). Khi có `SKILL_PROC` (mục A.1): phát lúc Trống Đồng / Chiêng Đồng
+  kích hoạt. Thủy Độn: cần `PLAYER_DODGED` (A) — hiện không có tiếng "Độn!".
+
+### → Luồng Q (chơi thử M1, phiếu 07 §9.7)
+Chấm thêm trên loa MacBook (và điện thoại nếu có): (a) Thuồng Luồng: gầm khi xuất hiện, tiếng trồi lên trùng lúc vòng đỏ nổ, quẫy đuôi trùng lúc
+quạt quét — lệch nhịp thì báo E (kèm seed); (b) Hóa Rồng: gầm → tiếng nước quất mỗi lần thân rồng chạm → sóng vỡ; (c) máu ≤ 25%: tim đập có
+nghe được trên nhạc, có gây khó chịu khi kéo dài không; (d) thẻ Quý/Thần có khác hẳn thẻ Thường; (e) Miếu yên hơn phòng đánh; (f) sạch phòng có
+12+ vỏ sò: chuỗi lách cách leo cao dần, không rè. Vạch ngắm mờ của Tôm Binh cố ý **không** kêu (chỉ báo trước thật mới kêu).
+
+### → Trưởng nhóm (tài liệu)
+1. 06 §7.3 có 42 id; M1 thêm 8 id ngoài danh sách (đề nghị ghi vào bảng): `sfx_nuoc_lan` (Thuồng Luồng lặn), `sfx_nuoc_troi` (trồi), `sfx_rong_trung`
+   (thân rồng trúng quái), `sfx_mieu` (vào Miếu), `sfx_ky_nang_quy`, `sfx_ky_nang_than` (nhận kỹ năng theo bậc / Thần khí), `sfx_can_chet` (tim đập, lặp),
+   `sfx_the_quy` (chuông ngọc nhỏ khi lật thẻ Quý).
+   Dùng sớm 3 id của danh sách: `sfx_song_quet` (Thuồng Luồng quẫy đuôi), `sfx_no_toa` (Lửa Lan), `sfx_trong_danh` (Thần khí Trống Đồng).
+2. 03 §3.2 không nói Thuồng Luồng gầm: E cho gầm **lúc xuất hiện** và một tiếng gầm ngắn trong tiếng trồi lên (đòn B) — không có đòn mới.
+3. 06 §7.4 đề nghị thêm: "Trộn: bus Nhạc −2 dB, Giao diện −2 dB so với thanh âm lượng; nhạc nhường chỗ cho tiếng lớn; ưu tiên kênh; cận chết ≤ 25%
+   máu: tim đập + nhạc −3 dB". 02 §12 "Thần viền vàng + tiếng trống đồng": sau review chéo E làm đúng chữ — trống đồng **chỉ** cho Thần; Quý có
+   chuông ngọc nhỏ riêng (`sfx_the_quy`) để vẫn khác thẻ Thường. Đề nghị 02 §12 ghi thêm "Quý + chuông ngọc nhỏ".
+
+## Từ luồng D (Hình) — M1, 18/10/2026
+
+Hình M1 đã có (danh sách + cỡ: `godot/assets/README.md` mục "M1"; số liệu khung, neo, mảnh, chỉ số: `godot/assets/khung_hinh.json`).
+Sinh lại: `python3 tools/sinh_hinh/tat_ca.py` (tất định, đã chạy 2 lần cùng băm; `kiem_mau.py` ĐẠT; `tools/out/tong_hop.png` đã sinh lại — mục D.1 lượt 3 của Q).
+Shader: `godot/shaders/tinh_anh.gdshader`, `godot/shaders/chop_trang.gdshader` (đã thử render GL Compatibility: viền vàng + hào quang, chớp trắng giữ alpha).
+Test: `tests/test_hinh.gd` 13 test, đạt.
+
+### → Luồng F (view/ui)
+1. **Quái**: `quai/c1_{cua_da,sua_lua,ca_kiem,oc_muon_hon,oc_con}.png` khớp `_info_for("c1_" + kind)` sẵn có; hoạt cảnh `di` / `ra_don` như Tôm Binh
+   (Ốc Con chỉ `di`). Cá Kiếm: dùng `ra_don` suốt lúc báo trước + lúc húc. Sứa Lửa `bay: true` (có thể vẽ cao hơn bóng 3–4 px).
+   Mọi quái có `mau_hat_hex` (hex sẵn) — bỏ được bảng tên → hex trong `WorldView.PALETTE` (mục D.3 cũ).
+2. **Thuồng Luồng / rồng nước** (`trum/thuong_luong.png`, `nhan_vat/rong_nuoc.png`): mỗi mảnh 16 hướng xoay sẵn, KHÔNG dùng `rotation`.
+   Cột = `posmod(roundi(atan2(dy, dx) / (TAU / 16)), 16)` với (dx, dy) = vector từ mảnh tới mảnh phía trước (đầu: hướng bơi). Vẽ đuôi → đốt → đầu.
+   Vùng từng mảnh: `manh.<ten>.{x, y, khung, so_khung}`. Thuồng Luồng: `dau_ha` lúc trồi (đòn B) và quẫy (C), lặn → ẩn chuỗi, vẽ `fx/bong_lan.png`
+   ở vị trí bóng + `fx/song_nuoc.png` lúc lặn/trồi. Rồng: `dau_gam` 0,3 s đầu và lúc sóng kết thúc; thả `fx/vet_nuoc.png` ở đuôi mỗi ~0,05 s;
+   bỏ tô `#7CF2C8` tạm cho Long Quân khi `DRAGON`.
+3. **Lao cầm tay** `nhan_vat/vu_khi_tay.png` (hàng 0 = lao_dong; cột 0 cầm, 1 ném): đặt sao cho `neo_cam[cột]` trùng `neo_tay[khung]` của
+   Long Quân, lật cùng nhân vật; khung đứng/chạy/trúng → cột 0, khung ném 0 → cột 1, khung ném 1–2 → ẩn.
+4. **Shader**: thay `FLASH_SHADER` bằng `preload("res://shaders/chop_trang.gdshader")`. Tinh Anh: một ShaderMaterial `tinh_anh.gdshader`
+   dùng chung, mỗi sprite đặt `set_instance_shader_parameter("khung_px", Vector2(w, h))` (cỡ MỘT khung, để không lấy mẫu sang khung bên) và
+   khi trúng đòn `("chop", 1.0)` 2 khung hình rồi `0.0` (đừng đổi sang material chớp, sẽ mất viền vàng). Tuỳ chọn `("pha", ...)` lệch nhịp.
+5. **Hiệu ứng ↔ sự kiện** (gợi ý): `enemy_hit` → `fx/trung.png` tại điểm trúng · `enemy_killed` → `fx/chet.png` + hạt `mau_hat_hex`
+   (Tinh Anh: `fx/no.png` ×1; trùm phụ: ×2) · Lửa Lan nổ → `fx/no.png` cỡ thật (bán kính 24) · `pickup_collected` vỏ sò → `fx/nhat.png`;
+   vỏ sò trên sàn = `vat_pham/vo_so.png` · `long_khi_full` → `fx/long_khi.png` lặp quanh `tam_hitbox`, alpha 0,7 · `dragon_started/ended` →
+   `fx/song_nuoc.png` · `enemy_spawn_started` → `fx/bao_truoc.png` `vong_hien` · Telegraph húc → `mui_huc` ở đầu vạch (xoay theo `dir`) ·
+   đòn > 15 sát thương → `cham_than` trên đầu quái (tuỳ chọn, bổ trợ vạch/vòng vẽ bằng code).
+6. **Màn chọn thẻ**: `ui/the_ky_nang.png` 3 hàng 220 × 72 (Thường/Quý/Thần) vẽ đúng cỡ 05 §4.5 — đặt biểu tượng 32 × 32 tại `o_bieu_tuong`
+   [10, 20], biểu tượng hành 12 × 12 tại `o_hanh` [198, 8], chữ trong `vung_chu` [52, 9, 144, 54]. Biểu tượng: `ui/bieu_tuong_ky_nang.png`,
+   ô = `chi_so[id]` (40 ô, thứ tự cố định); hành: `ui/bieu_tuong_hanh.png` theo `thu_tu`. Tiêu đề: `ui/bang_tieu_de.png` (9-slice 16/8).
+   Viền vàng nhấp 2 Hz tạm của F cho thẻ Thần: giữ hay bỏ tuỳ F (khung Thần mới đã khác hẳn).
+   Miếu: thẻ "Hồi 40% máu" dùng biểu tượng `fx/the_hoi_mau.png` + khung Thường; thẻ Thần khí dùng khung hàng 2 (Thần, vàng).
+7. **HUD**: vỏ sò `ui/tien.png` ô 0; rồng nhỏ cạnh "×2" `ui/hud.png` ô 0; biểu tượng chương 1 ô 1; nút ≡ `ui/nut_nho.png` ô 1 (mục D.2 cũ).
+8. **Miếu** (`loai = "mieu"`): mọi ô sàn vẽ `san_mieu` (tile 38–41, `chon_san_mieu_bang`); `vat_the/mieu.png` phủ đúng khối 2 × 2 ô `M`
+   (nhang nhấp 2 fps, khói hương là hạt bốc từ `neo_khoi`); ô `#` đứng riêng (không láng giềng tường) vẽ `vat_the/den_da.png`
+   (đáy trùng đáy ô, nhô 8 px; lửa 4 fps, `neo_lua`). Luật ghi ở `khung_hinh.json` › `tiles/c1_tiles.png` › `san_mieu_luat`.
+9. `c1_phu`: ô `B` giữa hồ — nếu view coi `B` là sàn sẽ ra một ô cát giữa hồ (thấy khi D dựng thử). Vẽ `B` theo loại ô thật của Grid (nước).
+
+### → Luồng B (quái, trùm)
+1. Neo (toạ độ khung, vẽ nhìn phải; lật: x = w − 1 − x): Cua Đá `neo_ban_ds` [[2, 2], [17, 2]] (2 mũi kìm khung 2), `tam` [10, 9];
+   Sứa Lửa `neo_ban` [8, 6], `tam` [8, 8]; Cá Kiếm `tam` [12, 6]; Ốc Mượn Hồn `tam` [8, 9]; Ốc Con `tam` [5, 6]. Nếu chép vào `quai.json`
+   như Tôm Binh thì đọc từ `khung_hinh.json`.
+2. **Cỡ đạn** (cổng "đọc được" M1): ảnh dựng thử thu 50% — đạn 6 px (bán kính 3) còn chấm tím sẫm khó thấy trên cát, đạn 8 px vẫn hồng rõ.
+   Đề nghị `ban_kinh_dan = 4` (sprite 8 px) cho mọi đạn quái M1 và Thuồng Luồng; giữ 6 px chỉ cho đạn phụ dày đặc nếu có.
+3. Thuồng Luồng: gợi ý `khoang_dot_goi_y` (đầu–đốt 12, đốt–đốt 9 px) và `ban_kinh_goi_y` (đầu 9, đốt 6, đuôi 5) trong json; số ở 03 §6 ưu tiên hơn.
+
+### → Luồng C (kỹ năng)
+- Tài liệu chỉ ghi "Miếu phòng 5 (2 Thần khí)" mà không nói hai cái nào. D đã vẽ biểu tượng **`tk_trong_dong`, `tk_vay_rong`** (ô 35, 36).
+  Nếu C chọn cặp khác cho M1 → ghi lại đây, D thêm (mỗi biểu tượng một hàm trong `tools/sinh_hinh/ui_icon.py`).
+
+### → Luồng A
+- (Ghi nhận) `run_tests.gd` lúc D chạy: 1 lỗi duy nhất là `tests/test_core_m1.gd` không biên dịch ("for iterator variable 'id'/'key' has no
+  static type", dòng 60, 785) — file đang làm của luồng khác, không phải của D.
+
+### → Trưởng nhóm / agent mỹ thuật
+- Rồng Hóa Rồng theo đúng cỡ 06 §3.1 (đầu 16, thân 12, 4 đốt) ở cỡ thật trông nhỏ hơn Thuồng Luồng nhiều. Nếu muốn "khoảnh khắc rồng" hoành
+  tráng hơn cho ảnh store: tăng lên đầu 24, thân 16 (chỉ sửa tham số trong `rong_nuoc.py`, test tự kiểm lọt khung) — cần sửa 06 §3.1 trước.
+- Biểu tượng "Hồi máu" cố ý không có dấu thập (tránh giống biểu tượng Chữ thập đỏ).
+
+## Từ luồng A (Lõi mô phỏng) — M1, 18/10/2026
+
+Đã có (hợp đồng đầy đủ: **`godot/API.md`** §1–§14, cập nhật M1): Long Khí + Hóa Rồng đầy đủ (`scripts/core/long_khi.gd`: thân rồng 4 đốt,
+chạm 150% ATK mỗi 0,25 s mỗi quái, sóng 300% bán kính 40, xóa đạn 16 px, tự lao về chỗ đông quái, tự Hóa Rồng theo cài đặt, vào phòng trùm ≥ 50),
+`Chain` (`chain.gd`), trùm phụ / trùm trong `RoomRunner` (`Spawner.make_boss`, cửa đóng tới khi trùm chết, `boss_appeared`, pha theo `nguong_pha`
++ bất tử 1,5 s + `phase_changed`, quái phụ tan, hồi 20%, thẻ ≥ Quý, phòng 20 thắng lượt), Miếu (`chung_mieu`) + khung Thần khí (`relics.gd`),
+vỏ sò rơi/nhặt/bay về (`pickups.gd`), trạng thái Chậm/Cháy/Độc/Trói/Choáng (`status.gd`), rút thẻ theo bậc Thường/Quý/Thần + Song Kỹ + đổi thẻ giữ luật,
+Tinh Anh (hệ số + 5 sò + 4 Long Khí), đẩy lùi 3 px, nảy tường / xuyên có giảm cho đạn ta, `damage_enemy_other`, sự kiện mới (API.md §3).
+`RunState.RULES_VERSION` = 2; đã `phat_lai.gd -- --ghi-lai`: `m0b_c1.json` băm `279ed94a…`, bản ghi mới `m1_c1.json` (420 s, qua Miếu 5 + 15, 9 lần Hóa Rồng)
+băm `0d6606c6…`, 3 lần khớp. `run_tests.gd`: 180 test, 15.789 kiểm tra, **0 lỗi** (lúc A chạy). Test mới: `tests/test_core_m1.gd` (31 test).
+`mo_phong.gd -- --lan=6 --seed=1 --kiem-phat-lai`: 6/6 chạy hết 20 phòng, phát lại khớp. `do_hieu_nang.gd`: TB 344 µs, p99 466 µs — ĐẠT.
+
+### → Luồng B (quái, trùm)
+1. **Trùm**: tạo `data/trum/thuong_luong.json` (07 §5; thêm tùy chọn `ten_pha` [khóa dịch theo pha], `bat_tu_chuyen_pha`, `manh[].khoang`) và
+   `scripts/core/boss/thuong_luong.gd` (`extends EnemyAI`, hoặc BossBase `extends EnemyAI`) — lõi nạp bằng `EnemyAI.create_boss(id, row)`, `params` = cả hàng.
+   Có data là phòng 10 hết chạy tạm (`room.placeholder`) → chạy `tools/phat_lai.gd -- --ghi-lai` (m1_c1 đi qua phòng 10).
+   Lõi đã làm: `boss/sub_boss`, máu × độ khó (không nhân phòng), `radius/contact_damage` từ mảnh `chinh`, hiện ở `B`, vòng sáng 0,6 s, cửa,
+   Long Khí ≥ 50, `boss_appeared`, **đổi pha theo `nguong_pha`** (máu dừng ở ngưỡng, bất tử, xóa đạn + báo trước của trùm, `ai.on_phase_changed`)
+   → BossBase **đừng** tự đếm ngưỡng (sẽ đổi pha hai lần); pha theo cơ chế riêng thì gọi `world.change_boss_phase(e)`.
+2. **Ghép mảnh**: trong `setup`: `enemy.chain = Chain.from_parts(params["manh"], enemy.pos, <hướng đuôi>, Spawner.boss_damage_scale(world))`, rồi chỉ
+   đi `enemy.pos` (đầu) — World kéo các đốt theo vết sau `tick`. Lặn: `enemy.targetable = false` + `enemy.chain.set_all_enabled(false)` (không bị ngắm,
+   đạn đi xuyên, không chạm thân); trồi: bật lại. `damage_factor` đọc `enemy.last_hit_part`. Sát thương đòn: `don.st × Spawner.boss_damage_scale(world)`;
+   đạn: `world.spawn_enemy_bullet(..., owner_uid = enemy.uid, attack_id = "<id đòn>")`; đòn vùng: `world.damage_player(raw, "<id đòn>", pos, enemy.uid, "<id đòn>")`
+   → "Bị hạ bởi" (05 §4.8). Báo trước của trùm **không** `soft`.
+3. Ô `B` (7, 12) của `c1_phu` nay là `DEEP` (đề nghị G): trùm không bay bị `Enemy.move` (`flying = false`) chặn trong nước — Thuồng Luồng nên gán thẳng
+   `enemy.pos` theo đường bơi, hoặc `enemy.flying = true`.
+4. **Trạng thái** (đề nghị B mục 4 M0b, API.md §12): đã có trên `Enemy`. Nhân tốc chạy với `enemy.speed_mult()`, nhịp hồi/ngắm/bắn với `enemy.tempo_mult()`;
+   Choáng: World không gọi `tick` (`anim = "stun"`); Trói/Choáng: `Enemy.move` không dời. Cần sửa `ban_thang.gd` + AI M1 (Chậm của Sóng Chậm là kỹ năng M1).
+5. Quái do trùm gọi: `Spawner.make_enemy(world, kind, pos, false, true)` + `world.add_enemy(e)` — trùm chết thì lõi cho tan (`enemy_vanished`), không rơi sò.
+6. Đẩy lùi 3 px khi trúng đạn ta (quái thường, không trùm/chuỗi): lõi dời `enemy.pos` bằng `move_circle` **trước** `on_damaged` — AI có lưu vị trí neo thì đọc lại `enemy.pos`.
+7. Tinh Anh: lõi đã nhân máu ×2,5 / st ×1,3 / tốc ×1,1; AI thêm viên (`AIKit.elite_extra_fan`, `tinh_anh.them_vien_toa`). Hành động có tiếng không báo trước:
+   `world.push_event(Events.ENEMY_ACTION, {"uid", "kind", "action"})` (đề nghị E).
+
+### → Luồng C (kỹ năng, cân bằng, bot)
+1. Khóa data lõi đang đọc với **mặc định = tài liệu** (bảng API.md §14) — đề nghị C ghi vào file của C (số bằng mặc định → không lệch phát lại):
+   `nguoi_choi.json`: `long_khi {hoa_rong_so_dot 4, hoa_rong_khoang_dot 10, hoa_rong_ban_kinh 14, hoa_rong_he_so 1.5, hoa_rong_nhip 0.25, song_ban_kinh 40,
+   song_he_so 3.0, xoa_dan_ban_kinh 16, tu_lai_nhip 0.3, tu_lai_cum 48, tu_dong_ban_kinh 96, tu_dong_so_quai 3}`, `day_lui: 3`, `mieu {hoi_mau 0.4, ban_kinh 24}`,
+   `trum_phu_hoi_mau: 0.2`; `ngan_sach.json`: `trang_thai {tran_cham 0.5, tran_cham_trum 0.25, troi_trum_toi_da 0.3, troi_noi_nghi 3, chay_chu_ky 0.5,
+   doc_chu_ky 1}`, `do_kho.thuong.vo_so 1`, `do_kho.ac_mong.vo_so 1.5`, `trum {bat_tu_chuyen_pha 1.5, thang_sau_giay 1.5}`; `ky_nang.json` khóa gốc
+   `ti_le_bac {thuong 0.62, quy 0.30, than 0.08}` (trả lời đề nghị M0b mục C.4: A đọc `ky_nang.json` trước, không có thì `ngan_sach.json`).
+2. `than_khi.json` (`than_khi: [{id, trong_so?, tham_so}]`) và `song_ky.json` (`song_ky: [{id, cap [hanh_a, hanh_b], trong_so?, tham_so}]`) là file tùy chọn:
+   thiếu thì Miếu chỉ có "Hồi 40%" (quyết định `relic` khi hết Thần khí = hồi máu, bot không kẹt) và không có thẻ Thần. M1 cần ≥ 2 Thần khí.
+3. `skill_effects.gd`: móc mới `on_relic(w, id)`, `on_room_start(w)`, `target_bonus(w, e, source) -> float` (M), `dot_mult(w, e, source) -> float` (T),
+   `hash_parts(w) -> Array` (trạng thái riêng vào băm); gây sát thương: `world.damage_enemy_other(e, coef, can_crit, "<id kỹ năng>", at, part)`; trạng thái:
+   `Status.apply_slow/burn/poison/root/stun`; đạn thêm: `world.fire_extra_bullets(shots)`; khóa tia trong `volley`: `bounce, bounce_k` (Nảy Tường),
+   `pierce, pierce_k, pierce_min` (Xuyên Giáp), `speed, radius`. Chỉ số: `stats.lk_mult` + **`stats.dragon_steps += World.steps(0.5)`** mỗi lần Hơi Rồng
+   (lõi không tự cộng), `stats.shell_pct` (Ngọc Biển Đông), `stats.knockback`. Hiệu ứng Thần khí viết ở skill_effects (relics.gd chỉ khung rút + `params`).
+4. Giới hạn bể M1 (15 kỹ năng Kim/Thủy/Hỏa): `trong_so: 0` → kỹ năng không bao giờ ra (`Skills.pool` bỏ). Với 3 hành đó chỉ Song Kỹ Kim–Thủy đủ được.
+5. Bot: Miếu cửa mở sẵn; chạm cửa mà chưa dâng hương thì mở bảng → BotBrain hiện tại qua được (6/6 lượt chạy hết 20 phòng). Muốn tới bàn thờ:
+   `world.room.goal_point(world)`. Trùm: `world.get_boss()`. Thẻ: `decision_needed.tiers / twins`. Rồng tự lao khi cần thả → `_dragon_dir` bỏ được.
+6. `tools/phat_lai.gd -- --ghi-lai` đã có nhánh `tao_boi.cong_cu = "BotInput"` (gọi `BotSim.run(header, bot, World.steps(giay), hoi_sinh, true)["ban_ghi"]`).
+7. API.md §5 đã thêm dòng `BotInput` / `BotSim` (đề nghị C.1 M0b); 07 §5 đã thêm `tinh_anh.them_vien_quat/them_vien_toa` (đề nghị C.2).
+
+### → Luồng F (giao diện, view, main)
+1. **Miếu**: `rc.decision_requested("shrine", options)` — options `["heal"]` hoặc `["heal", <id Thần khí>]`, sự kiện có `heal_amount`, `relic` → bảng 2 thẻ
+   (05 §4.6) → `rc.submit_decision("shrine", "heal" | "relic")`. `run_overlay.gd` (dòng ~44) đang coi mọi `awaiting_kind` khác `card` là "hoi_sinh" — sửa.
+   Phím 1/2 ở Miếu đã chạy (KeyboardInput) để thử trên Mac khi chưa có bảng.
+2. **Thanh máu trùm**: `w.get_boss()` (`hp/hp_max`, `phase_thresholds` vạch 66/33%, `kind`, `sub_boss`), hiện từ `boss_appeared`, ẩn khi chết; tên pha:
+   `phase_changed.name` (khóa dịch, B điền `ten_pha`) → dải chữ 2,5 s.
+3. **Vẽ**: thân rồng `w.player.dragon_chain.pos[i]` (4 đốt, đầu = `player.pos`) khi `state == DRAGON`; sóng `dragon_wave {pos, radius}`; vỏ sò `w.pickups`
+   (`count, pos[i], amount[i], flying(i)`) — hiện chưa vẽ; trùm ghép mảnh `enemy.chain.pos/role/enabled`; trạng thái quái (`slow_steps, burn_steps,
+   poison_steps, root_steps, stun_steps`, `status_applied`); Tinh Anh `enemy.elite`; `enemy_vanished` (tan, không hạt chết).
+4. **Cảm giác đánh**: `enemy_hit.knockback` (lõi đã dời quái — view không dời thêm); `boss_defeated` (Juice đang dùng `enemy_killed.boss` cho chậm thời gian —
+   giữ một chỗ); `dragon_started` → tối màn 30% 0,1 s + rung máy 30 ms; `player_dodged` → "Độn!".
+5. `main.gd`: bỏ các chỗ **TẠM** `_wait_until` → `script_input.hold()` / `release()`, `idle_advance(world, n)`, `waiting_steps(world)`; bỏ nhánh TẠM
+   `_pending_room_build` → `w.is_room_pending()`; `project.godot` đã có `[internationalization] locale/translations` (vi, en) + `fallback="vi"` → `_load_translations`
+   bỏ được. Cờ 07 §9.5: `--phong=N --ky-nang=a,b --than-khi=x` → `RunState.debug = {"phong_dau": N, "ky_nang": "a,b", "than_khi": "x"}` (+ `bat_tu`), `--chuong=` → `chapter`.
+6. `player_hit.owner_kind / attack` cho "Bị hạ bởi: Cá Kiếm (húc)" (đề nghị F.5 M0b) — có khi AI truyền `owner_uid / attack_id`; chạm thân luôn có.
+7. `kiem` mới (`ScriptInput.check_value`): `than_khi, loai_phong, trum_mau, trum_pha, vat_pham`.
+
+### → Luồng E (âm thanh)
+- Đã thêm hằng `ENEMY_ACTION`, `PLAYER_DODGED` (`source, how: dodge|block, pos`), `SKILL_PROC`; chuỗi khớp đúng mục E.A.2 (`enemy_hit.source/part`,
+  `room_started.room_type`, `skill_taken.tier`, `pickup_collected.kind = "vo_so"`, `dragon_wave`, `boss_appeared`). `pickup_collected` **gộp mọi vỏ sò nhặt trong một
+  bước** (`count`). API.md §6 đã ghi "AmThanh tự gắn mọi RunController".
+
+### → Luồng G (phòng)
+1. `quai_tu_phong`: đã lọc ở `Spawner.allowed_kinds(rules, chuong, so_do, phong)` (RoomRunner truyền phòng); sơ đồ có `quai_cho_phep` toàn quái chưa tới lượt thì
+   lấy bể chương đã lọc (không ra phòng trống). `test_room_flow` / `test_wave_two` nay so **tổng `gia`** với ngân sách.
+2. Điểm `b` / `B` giữa nước → `DEEP` (`Grid._water_point`: 4 ô kề là `~` hoặc ký tự điểm, có ít nhất một `~`).
+3. Miếu: tới cách một ô `M` ≤ 24 px; cửa mở sẵn. `c1_tru` (phòng 20) chưa có → sơ đồ dự phòng `RoomRunner.fallback_rows("trum")` tới M2.
+
+### → Luồng Q (kiểm thử)
+- Kịch bản dùng được: `cho_mieu`, `chon 1|2` ở Miếu; `kiem than_khi / loai_phong / trum_mau / trum_pha / vat_pham`; vào thẳng phòng N khi F nối cờ `--phong=`.
+- Bản ghi mới `tests/phat_lai/m1_c1.json`. Phòng 10 trong bản ghi đang chạy tạm cho tới khi B thêm Thuồng Luồng.
+
+### → Trưởng thiết kế (chỗ tài liệu chưa nói, A đang hiểu — đề nghị ghi vào 02)
+1. 02 §3 "rồng nước 4 đốt": đốt cách nhau 10 px theo vết đường đi, mỗi đốt hitbox 14 px; "chỗ đông quái nhất" = điểm ngắm của quái có nhiều quái khác trong 48 px nhất
+   (hòa: gần rồng nhất); thả cần mà hết quái thì rồng đứng yên.
+2. Miếu (02 §1.1, 05 §4.6): cửa mở sẵn; tới gần bàn thờ (24 px) **hoặc** chạm cửa mà chưa chọn thì mở bảng — không bỏ lỡ lần Miếu. Hết Thần khí: chỉ còn hồi máu.
+3. Trùm qua ngưỡng pha: máu **dừng ở ngưỡng** (một đòn to không bỏ qua pha). Trùm chương chết → 1,5 s sau thắng lượt (chậm thời gian + vỡ ba khúc).
+4. Vỏ sò (04 §2.1): mỗi lần rơi là một đống; bán kính nhặt 12 px; "+10 sạch phòng" rơi ở chỗ con cuối chết rồi bay về cùng các đống khác.
+5. Bậc thẻ hết thẻ: Quý → Thường, Thường → Quý, Thần → Quý → Thường; sau trùm phụ mà hết Quý thì ra thẻ Thường (không bù "Hồi 15%" khi còn kỹ năng).
+
+### Từ luồng A — sau review chéo M1 (18/10/2026)
+**→ Luồng C** (bot, cân bằng, `ngan_sach.json`)
+1. **Miếu**: `BotBrain` (`scripts/bot/bot_brain.gd` ~dòng 539) gửi `"relic"` mà không xem `world.awaiting_options`. Nay World `strict` **từ chối** `"relic"` khi
+   options chỉ có `["heal"]`; ngoài strict vẫn áp hồi máu nhưng `push_warning` + `decision_applied {value "heal", requested "relic"}`. Sửa: chỉ chọn `"relic"`
+   khi `(world.awaiting_options as PackedStringArray).size() >= 2` (như `DemoPilot`).
+2. **Đo DPS trùm** (02 §13): dùng `enemy_hit.dealt` (máu thật mất, sau kẹp ngưỡng pha, không tính phần thừa khi chết) thay cho `amount` (số nổi). Có cả `Damage.Hit.dealt`.
+3. `ngan_sach.json`: thay `"the_sau_khi_sach": 1.0` bằng `"the_sau_khi_hut": 0.4` (02 §1.2: thẻ lật 0,4 s sau khi hút vỏ sò xong). Lõi nay tính độ trễ thẻ =
+   `kinh_te.vo_so_trong_luot.hut_giay` + `the_sau_khi_hut` (mặc định 0,4); khóa cũ không còn được đọc (07 §5 đã sửa). Diễn biến không đổi (0,6 + 0,4 = 1,0 s).
+
+**→ Luồng F** (view): số nổi vẫn là `enemy_hit.amount`; muốn số khớp máu mất ở đòn qua ngưỡng pha thì đọc `dealt`. Bảng Miếu chỉ cho bấm Thần khí khi options có 2 phần tử
+(ScriptInput `chon 2` khi hết Thần khí nay báo lỗi kịch bản).
+
+**→ Luồng B**: `Chain.move_head` nay ghi vết đúng cả khi đầu đi chậm (< 0,5 px/bước) — trùm trườn/nhích chậm vẫn bám góc rẽ. Không đổi API.
+
+## Từ luồng D (Hình) — sửa sau review chéo M1, 18/10/2026
+
+Đã sửa trong luồng D (sinh lại bằng `python3 tools/sinh_hinh/tat_ca.py`, 2 lần cùng băm; `kiem_mau.py` ĐẠT; `test_hinh.gd` 16 test đạt):
+đạn địch cỡ 6 px vẽ lại (lõi 4 × 4, viền tối chỉ cung dưới-phải; cỡ 8 viền tối nửa dưới-phải) — `dan.py` tự kiểm thu 50% trên cát/biển/ngọc/xám
+vẫn còn màu lõi; `tinh_anh.gdshader` tự nới quad 2 px mỗi phía (hào quang đủ 4 phía kể cả Cá Kiếm chạm 4 mép khung); `mieu.png`, `den_da.png`
+xuống ≤ 8 màu/khung; chim Lạc của thẻ Thần ra khỏi `vung_chu` (sao trên/dưới thu 9 × 9); biểu tượng Thủy-Quý nền tối hơn + vòng tối 1 px;
+`tk_vay_rong` đặt thẳng lên nền vàng hoa hòe; rồng nước thân sáng (bọt/trắng ngà) + bờm vây ngọc + sừng dày; ảnh dựng thử trận
+`tools/out/xem_phong_c1_phu.png` (Thuồng Luồng + rồng + 6 quái + đạn 6/8/10 px, cỡ thật / ×2 / thu 50%) do `tools/sinh_hinh/xem_tran.py` sinh.
+
+### → Luồng F (`scripts/view/world_view.gd`)
+1. **Tinh Anh**: `tinh_anh.gdshader` nay nới quad trong `vertex()` dựa vào `VERTEX_ID` + dấu của `VERTEX` → yêu cầu **gốc Sprite2D nằm trong khung**
+   (đúng với cách WorldView đang đặt: `centered = false`, `offset = -tam`). Không dùng shader này với `region_enabled` hay AtlasTexture. Cách gắn
+   khác giữ nguyên (mục D.F.4 ở trên: `khung_px`, `chop`, `pha`). Đã thử render GL Compatibility: thường + `flip_h`, hào quang đủ 4 phía, không lệch hình.
+2. **Rồng**: nhắc lại mục D.F.2 — bỏ `_player.modulate = Color("#7CF2C8")` khi `DRAGON`. Rồng mới tách Thuồng Luồng bằng độ sáng (thân trắng ngà/bọt);
+   nhân modulate xanh bạc hà làm thân sáng ngả màu ngọc, kéo hai con lại gần nhau.
+
+### → Luồng B (`data/quai.json`, Thuồng Luồng)
+- Sửa mục D.B.2: sprite đạn 6 px nay **tự đạt** 02 §12 mục 6 (thu 50% vẫn ra hồng/xanh chanh trên cát và nước). `ban_kinh_dan = 3` dùng được;
+  đổi lên 4 hay không là quyết định cân bằng của B, không còn là điều kiện đọc được.
+
+### → Trưởng nhóm (tài liệu)
+- Rồng Hóa Rồng vẫn theo cỡ 06 §3.1 (đầu 16, thân 12): ở cỡ thật đầu rồng ~13 × 12 px, nhỏ hơn bán kính chạm 14 px (02 §3) — quái trúng đòn khi
+  chưa thấy chạm. D đã tăng tương phản; đổi cỡ (đầu 24, thân 16) cần sửa 06 §3.1 trước (như đề nghị cũ của D). Hoặc giảm bán kính chạm 02 §3 về ~10 px.
+- 06 §1 "≤ 8 màu" đã đạt cho mọi vật thể M1 (bàn thờ 32 × 32 cũng ≤ 8), không cần nới lên 12. `test_hinh.gd::test_so_mau_moi_sprite` kiểm từng khung.
+
+## Từ luồng B (Quái và trùm) — M1, 18/10/2026
+
+Đã có: 5 quái chương 1 + Ốc Con (03 §2.1) trong `data/quai.json` (`tom_binh, cua_da, sua_lua, ca_kiem, oc_muon_hon, oc_con`; neo khung chép từ
+`khung_hinh.json`), 6 kiểu AI dùng lại ở `scripts/core/ai/` (`ban_thang` ShooterAI, `khien` ShellAI, `bay` FlyAI, `ban_toa` BurstAI, `huc` ChargeAI,
+`tach` SplitAI, `lao` RushAI — `nem_vong`, `don_tho` là M3/M4), `AIKit` thêm tìm đường (`chase_dir/chase_step`: thấy thẳng → đi thẳng, bị
+chặn → trường BFS 8 hướng tới ô người chơi; bộ đệm là hàm thuần của lưới, không vào băm), `walk_clear`, `walk_ray_length`, `tempo_ticks`
+(Chậm), `fan_telegraph`, `in_ring/in_fan`. Trùm: `scripts/core/boss/boss_base.gd` (BossBase: chu kỳ đòn theo `chu_ky_pha`, nghỉ giữa đòn,
+`ac_mong_them` — chu kỳ/đòn thêm/`gan_vao`/`bi_dong`, hủy đòn khi lõi đổi pha) + `thuong_luong.gd` + `data/trum/thuong_luong.json`
+(A/B/C, Ác Mộng D). Mọi AI tôn trọng Chậm/Trói/Choáng (tốc × `speed_mult`, hồi × `tempo_mult`; thời gian báo trước theo bước thật).
+Test mới: `tests/test_ai_quai.gd` (19), `tests/test_ai_dieu_huong.gd` (4: không kẹt — 5 quái đuổi × 8 sơ đồ × 3 điểm × 2 đích = 240 lượt;
+đạn không sinh sau tường, không lọt khe chéo, không nằm trong ô chặn — 8 sơ đồ + c1_phu), `tests/test_trum.gd` (14: số liệu 03 §3.2, luật báo
+trước 3 mức trên **dữ liệu mọi trùm** và **lúc chạy**, chu kỳ Thường/Ác Mộng, từng đòn, tất định, lưu/tải đầu phòng 10).
+Đã chạy `tools/phat_lai.gd -- --ghi-lai`: `m0b_c1.json` `a685b54b…`, `m1_c1.json` `49dcac98…` (qua Thuồng Luồng thật), 3 lần khớp.
+`run_tests.gd`: 257 test / 17.830 kiểm tra, **6 lỗi — đều ở `test_phong.gd::test_gioi_han_tinh_ca_phong`** (mục A.1 dưới, file của A).
+`mo_phong.gd -- --lan=30 --seed=1 --bot=trung_binh --kiem-phat-lai`: 30/30 chạy hết, **0 KẸT, 0 LỖI**, phát lại khớp cả 30; Thuồng Luồng
+hạ trung vị 45,7 s. Bot `hoan_hao` 20 seed vào thẳng phòng 10: Thường và Ác Mộng đều 0 lần trúng, 0 lần chết (M1 tiêu chí 4).
+
+### → Luồng A (lõi)
+1. **Đỏ duy nhất của suite**: `test_phong::test_gioi_han_tinh_ca_phong` (luồng G báo trước ở mục G→A.6) — nay `quai.json` có `ca_kiem` nên
+   phòng 12 (2 đợt) trên `c1_05` rút được 2 Cá Kiếm (6/300 seed). `Spawner.plan_wave` đếm `gioi_han` lại từ 0 mỗi đợt. Đề nghị: thêm tham số
+   `prior: Dictionary = {}` cho `plan_wave` (khởi `counts = prior.duplicate()`), `RoomRunner` giữ `wave_counts` (đặt lại ở `_enter_combat`,
+   cộng sau mỗi `plan_wave`, vào `hash_parts`). Chỉ ảnh hưởng phòng ≥ 12 (M2), không đổi bản ghi M1.
+2. `API.md` §2 thêm: kiểu AI M1 (`ShellAI.is_open()`, `ChargeAI.mode` NGAM/HUC, `BurstAI`, `FlyAI`, `SplitAI`, `RushAI`), `BossBase`
+   (`current`, `attack_steps`, `cycle_for(pha)`) + `ThuongLuongAI` (`submerged`, `home`, `stage`, `ring_min/ring_max`), `AIKit.chase_dir /
+   chase_step / walk_clear / fan_telegraph`. Đề nghị A đưa `Telegraph.fan(...)` (và `band`) vào `telegraph.gd` — B đang dựng quạt bằng
+   `AIKit.fan_telegraph` (trường giống bot đọc: `angle` = nửa góc, `length` = bán kính).
+3. Cá Kiếm tự choáng khi đâm tường bằng `enemy.stun_steps = 48` (lõi bỏ AI, `anim = "stun"`) — không qua `Status.apply_stun` nên không phát
+   `status_applied`. Nếu muốn HUD/âm báo "choáng" thì A cho một hàm `Status.self_stun(...)` (không tính nội nghỉ), B đổi sang gọi.
+4. Thêm `class_name` mới → phải chạy `GODOT --headless --path . --import` trước `run_tests.gd` (nếu không: "Could not find base class BossBase"
+   và cả `FxView`/`ChainView`/`ShrinePick` của F). Nên ghi một dòng vào `TESTING.md` (Q) / `run_tests.gd` (A).
+5. AI đổi diễn biến có chủ ý (6 quái mới, Tôm Binh tìm đường khi bị che + Chậm) — B **không** tăng `RULES_VERSION` (file A); bản ghi đã sinh lại.
+
+### → Luồng C (bot, cân bằng)
+1. Báo trước bot đọc được: Cua Đá 2 vạch **soft** nằm ngang từ 2 mũi kìm (0,5 s); Sứa Lửa vòng **soft** quanh thân 0,6 s rồi 8 viên tỏa
+   (Tinh Anh 12); Cá Kiếm vạch đỏ **không soft**, dài đúng quãng húc + thân, 0,6 s; Thuồng Luồng: B vòng r 20 (0,6 s, ở chỗ bóng — `enemy.pos`
+   khi `targetable = false`), C quạt (`kind "quat"`, gốc ở **đuôi**, nửa góc 45°, r 64, 0,7 s), D 3 vạch (Ác Mộng). Bóng lặn 0,4 s đầu của B
+   chưa có báo trước (bóng = `get_boss().pos`, không gây sát thương).
+2. Cân bằng (30 lượt `trung_binh` hồ sơ trống, seed 1–30): **qua phòng 10: 100%** (mục tiêu M1 45–65%), trúng TB 2,1 lần/lượt; Thuồng Luồng
+   hạ trung vị 45,7 s (mục tiêu 45–75 ✓), DPS hiệu dụng trung vị 26,3 (bảng 02 §11.1: 21). Nguồn trúng nhiều nhất: Ốc Con chạm, A của Thuồng
+   Luồng. Số quái đúng 03 §2.1 — chỉnh độ khó qua bot/ngân sách/`quai_tu_phong` hoặc đề nghị trưởng thiết kế đổi số.
+3. `tach.gd` có `tran_thuc_the` 16 (02 §5.7, tổng quái sống kể cả quái phụ) trong `tham_so_ai`; nếu C muốn đặt ở `ngan_sach.json` thì báo B đọc.
+
+### → Luồng F (view, HUD)
+1. `anim`: Cua Đá `windup` suốt lúc giơ càng tới phát bắn rồi `attack` tới hạ càng (cả 1 s là khung 2; `ShellAI.is_open()` = mất giáp);
+   Sứa Lửa `windup` 0,6 s (sáng lên); Cá Kiếm `windup` (vạch) → `attack` (húc) → `stun`; Ốc Mượn Hồn `attack` khi sát người chơi (vươn càng);
+   Ốc Con `walk`. Hướng: Cua Đá/Sứa `facing` chỉ ±x (lật); Cá Kiếm `facing` = hướng húc (xoay sprite tùy F).
+2. Thuồng Luồng lặn: `enemy.targetable = false` và mọi `chain.enabled = 0` → ẩn chuỗi, vẽ `fx/bong_lan.png` ở `enemy.pos`; trồi: `anim
+   "attack"` 0,2 s (khung `dau_ha`). Báo trước: vòng (B), **quạt** (C), 3 vạch (D). **Thanh máu**: Thuồng Luồng không pha — `phase_thresholds`
+   rỗng → đừng vẽ vạch 66/33% (ảnh chụp phòng 10 hiện đang chia 3 đoạn).
+3. "Bị hạ bởi" (`player_hit.attack`): `boi_vong`, `lan_troi`, `quay_duoi`, `phun_nuoc` (Thuồng Luồng), `ban` (Tôm Binh, Cua Đá), `no_toa`
+   (Sứa Lửa), `cham` (chạm thân, cả Cá Kiếm húc) — cần khóa dịch.
+
+### → Luồng E (âm thanh)
+- Thuồng Luồng phát `enemy_action`: `lan` (bắt đầu B, và lần lặn về mép sau khi nổi 0,6 s), `troi` (đúng bước vòng hết giờ), `quay_duoi` (đúng
+  bước quạt hết giờ), `phun` (D) → AmThanh thôi suy từ báo trước cho trùm này (như E thiết kế). Cá Kiếm: `enemy_dash` lúc bắt đầu húc.
+
+### → Luồng D (hình)
+- Thuồng Luồng dùng đúng gợi ý của D: HB đầu 9 / đốt 6 / đuôi 5, khoảng đầu–đốt 12, đốt–đốt 9 (tổng 75 px). Đạn trùm bán kính 4 (8 px);
+  đạn quái thường giữ 3 (6 px). Cua Đá đạn ra từ `neo_ban_ds` hai bên (không lật theo hướng).
+
+### → Luồng Q (kiểm thử, chơi thử)
+- Lọc: `-- --loc=test_ai_` (quái, tìm đường) và `-- --loc=test_trum`. Xem trận: `GODOT --path . -- --phong=10 --bat-tu --tu-dong` (thêm
+  `--do-kho=ac_mong` cho đòn D). Phiếu chơi thử: Cá Kiếm vạch đỏ có đủ đọc không; Cua Đá giơ càng 1 s có thấy là cửa sổ đánh; B Thuồng Luồng
+  — bóng lặn 0,4 s rồi vòng đỏ 0,6 s có kịp né (bot `hoan_hao` né 100%).
+
+### → Trưởng thiết kế (chỗ tài liệu chưa nói, B đang hiểu — đề nghị ghi vào 03 §2.1 / §3.2)
+1. Cua Đá: 2 viên bay **ngang** trái/phải từ hai kìm, bắn ở 0,5 s của lần giơ càng 1 s (có vạch mờ), đứng yên cả lúc giơ càng; bò về phía
+   người chơi theo đường tìm được. Tinh Anh: mỗi bên 2 viên (một viên vẫn nằm ngang).
+2. Sứa Lửa: trôi 20 px/s về phía người chơi, thôi tiến khi còn 40 px, lượn sin ±8 px 0,5 Hz; đứng yên lúc sáng; vòng 8 viên xoay nửa khe mỗi lần nổ.
+3. Cá Kiếm: chỉ húc khi người chơi ≤ 120 px và có đường bắn; đâm tường, nước sâu hay cửa đóng đều choáng 0,8 s; nghỉ 1,5 s tính từ lúc húc xong
+   (vừa nghỉ vừa tiến lại); hồi lần đầu 0,5–1,5 s.
+4. Ốc Mượn Hồn: 2 Ốc Con hiện cách xác 6 px, có vòng sáng 0,6 s như mọi quái (02 §5.5) dù sát người chơi; không tách thêm khi đã đủ 16 quái sống.
+5. Thuồng Luồng (03 §3.2 không cho số): bơi 80 px/s theo vòng mép hồ chiều kim đồng hồ; A đuôi bắn **nhắm người chơi**; B bóng lao 260 px/s
+   trong 0,4 s rồi **đứng yên** dưới vòng đỏ 0,6 s; trồi xong nổi 0,6 s (cơ hội đánh đầu), lặn, về mép gần nhất 200 px/s; vòng 10 viên chừa
+   khe hướng về người chơi; C lướt mép 160 px/s tối đa 1,2 s để **đuôi** tới chỗ mép gần người chơi rồi quạt từ đuôi; D 3 tia ±20°, mỗi tia 5 viên
+   cách 0,08 s. Chậm làm chậm bơi/nghỉ, không kéo dài báo trước.
+
+## Từ luồng F (Giao diện và cảm giác đánh) — M1, 18/10/2026
+
+Đã có (chỉ `scripts/view/`, `scripts/ui/`, `scripts/main.gd`, `localization/`, `data/meo.json`, test F):
+- **Cảm giác đánh 02 §12** — `juice.gd` rung theo **mức** (NHẸ 1 px chí mạng · VỪA 2 px Tinh Anh/trùm phụ chết, Hóa Rồng · MẠNH 3 px trúng đòn, sóng rồng ·
+  TRÙM 4 px chuyển pha/trùm chết), khựng 40/60 ms (trần 100 ms/s của RunController), chậm 0,25× 1,2 s theo `boss_defeated`, rung máy 15/30/40 ms,
+  tối màn 30% đầu Hóa Rồng, viền đỏ khi trúng, **đỏ viền cận chết** (máu ≤ 25%, nhấp nhịp tim), chớp trắng màn khi trùm chết; Cài đặt Rung màn 0 → không rung.
+  `world_view.gd`: chớp trắng `chop_trang.gdshader`, **Tinh Anh `tinh_anh.gdshader`** (instance `khung_px`/`chop`/`pha`), quái bẹp 0,08 s khi trúng,
+  sao trúng đòn vẽ bằng code + `fx/trung.png`, số sát thương (trắng / vàng ×1,5 chí mạng / cam Cháy / lá Độc) — **sửa lỗi M0b lần 3**: không còn
+  tối thành ô đen (tối tối đa 70%, tắt bằng thu nhỏ về tâm), "Né!", "Độn!", khói `fx/chet.png` + 6–10 hạt `mau_hat_hex`, Tinh Anh `fx/no.png`, trùm
+  2 nổ + 40 hạt + vòng sóng, hạt dùng chung trần **300**, vòng hiện quái `vong_hien`, dấu trạng thái (Cháy/Độc/Chậm/Trói/Choáng — vẽ bằng code tới khi
+  có `fx/dau_trang_thai.png`), vỏ sò trên sàn + bay về + lấp lánh `fx/nhat.png`, lao cầm tay `vu_khi_tay.png`, người chớp trắng 60 ms khi trúng,
+  Miếu (sân gạch, `mieu.png`, `den_da.png`, khói hương), vòng Long Khí đầy `fx/long_khi.png`.
+  `chain_view.gd`: **rồng Hóa Rồng** (`rong_nuoc.png` 16 hướng, `dau_gam` 0,3 s đầu + lúc sóng, quầng nước = vùng chạm 14 px, vệt `vet_nuoc`,
+  sóng `song_nuoc`, sóng cuối 3 vòng + hạt) và **trùm ghép mảnh** (`trum/<kind>.png`, lặn → `bong_lan`, sóng loang lúc lặn/trồi, chớp khi trúng/chuyển pha).
+  `telegraph_view.gd`: 0,1 s cuối "chốt" (đầy 75%, viền trắng ngà), mũi tên `mui_huc` ở đầu vạch cứng, dấu "!" `cham_than` trên chủ đòn > 15 / trùm,
+  vạch ngắm mềm thành nét đứt 1 px (nhiều Tôm Binh cùng ngắm không còn là rừng dải trắng).
+- **HUD 05 §3**: máu (vệt máu nhạt dần, nhấp khi ≤ 25%), Long Khí (đầy: rồng nhỏ `ui/hud.png` + "×2" + vòng quanh người; chạm đúp sớm: thanh rung
+  0,15 s; đang rồng: thanh = thời gian rồng còn lại), "Phòng N/20" + biểu tượng chương + "Biển Đông", vỏ sò `ui/tien.png` (nảy khi nhặt), nút ≡
+  `ui/nut_nho.png`, **thanh máu trùm** trên hàng tường 0 (tên, vệt máu, vạch ngưỡng pha thật, chớp khi bất tử chuyển pha), **dải thông báo** (tên trùm
+  24 px, tên pha, Thần khí / Song Kỹ vừa nhận, gợi ý lần đầu Hóa Rồng / Miếu — mỗi lượt một lần).
+- **Màn chọn thẻ** (`card_pick.gd`): `the_ky_nang.png` theo bậc, biểu tượng 32 × 32 (chưa vẽ → chữ tắt), biểu tượng hành, tên, mô tả 1–2 dòng
+  (dài thì 8 px), chân thẻ bậc · "Lần 2/3" · "→ Song Kỹ: X", dải tiêu đề `bang_tieu_de.png`, lật 0,08 s có nảy, `AmThanh.play_card_flip(bac)`.
+- **Màn Miếu** (`shrine_pick.gd`, mới): "Hồi 40% máu" (`the_hoi_mau.png`) / Thần khí (khung Thần), chống chạm nhầm, chỉ bấm Thần khí khi options có 2.
+- **Tạm dừng**: lưới kỹ năng + Thần khí (chạm xem tên, số chồng, mô tả), 6 chỉ số, Tiếp tục, Bỏ lượt (2 lần chạm).
+- **Kết quả tối thiểu**: THẮNG/THUA/BỎ LƯỢT hoặc **"QUA PHÒNG 10"** (hết lát cắt M1), phòng, thời gian, quái hạ, vỏ sò chạy số, "Bị hạ bởi: <quái>
+  (<đòn>)" + mẹo theo nguyên nhân (`data/meo.json`, vi/en). Vỏ sò nhặt trong lượt cộng vào `ho_so.vo_so` (thưởng đường xa/thắng: M2).
+- `main.gd`: bỏ hết chỗ TẠM (`ScriptInput.hold/release/idle_advance/waiting_steps`, `World.is_room_pending`, bản dịch qua project.godot), bỏ gọi âm
+  thanh tay; cờ `--phong= --ky-nang= --than-khi= --chuong= --long-khi=` (go_loi), `--het-sau=N` (mặc định 10; 0 = chơi tới 20), `--canh=<tên>`
+  (cảnh trưng bày `scripts/view/showcase.gd`: `tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua`).
+- Khóa dịch: mô tả 30 kỹ năng + thẻ Hồi 15%, tên/mô tả 5 Song Kỹ (`sk.<id>.*`) + 5 Thần khí (`tk.<id>.*`), tên 7 quái, tên đòn (`don.<id>`), chữ Miếu /
+  Tạm dừng / Kết quả / gợi ý. Test: `tests/test_giao_dien_m1.gd` (10 test) + `test_giao_dien.gd` (16). `--loc=test_giao_dien`: 26 test, 0 lỗi.
+  `--do-hieu-nang`: khung TB 1,9 ms, p99 5,5 ms, draw call ≤ 23 — vẫn ĐẠT.
+
+### → Luồng A (lõi)
+1. Đỏ hiện tại của suite không thuộc F: `test_core_replay` (m0b_c1/m1_c1 lệch sau thay đổi data/AI mới nhất của B/C — cần `phat_lai.gd -- --ghi-lai`
+   lần nữa) và `test_phong::test_gioi_han_tinh_ca_phong` (mục B→A.1).
+2. Hết lát cắt M1 dùng `RunDecision("quit", "abandon")` khi vào phòng 11 → bản ghi/`run_finished` là `"bo"`; F tự hiện "QUA PHÒNG 10". Nếu A muốn
+   kết quả riêng (vd. `result = "het_lat_cat"`) thì báo F.
+3. Kết quả lấy thời gian = `world.step_index / 60` (lượt tiếp tục từ bản lưu đếm từ bước đầu phòng đã lưu — đúng ý "thời gian lượt").
+
+### → Luồng B (quái, trùm)
+1. "Bị hạ bởi": Cá Kiếm húc hiện "Cá Kiếm (chạm thân)" vì `attack = "cham"`; 05 §4.8 muốn "Cá Kiếm (húc)" → khi chạm trong lúc húc đặt `attack = "huc"`
+   (khóa `don.huc` đã có). Đã có khóa `don.ban, no_toa, boi_vong, lan_troi, quay_duoi, phun_nuoc, phun, cham, huc`.
+2. Tên pha (`ten_pha`) dùng khóa nào thì liệt kê ở đây — F thêm vào `chuoi.csv` (chưa có khóa: dải chữ hiện "<Tên trùm> nổi giận!"). Đề nghị `pha.<id>.<n>`.
+3. Thanh máu trùm: đã bỏ vạch 66/33% khi `phase_thresholds` rỗng (mục B→F.2).
+
+### → Luồng C (kỹ năng, cân bằng, bot)
+1. Bể thẻ M1 đang ra cả `tr_*` (Bước Nhanh, Hơi Rồng, Tốc Đánh...) — D chưa vẽ biểu tượng nên thẻ hiện chữ tắt. Nếu M1 chỉ 15 Kim/Thủy/Hỏa (08 §1)
+   thì đặt `trong_so: 0` cho Mộc/Thổ/Trung tính; nếu giữ thì nhờ D vẽ 5 ô `tr_*`.
+2. Mô tả kỹ năng hiện ghi số tài liệu. Khi `tham_so` có khóa, F đổi chuỗi sang `{khoa}` (UiKit.skill_desc đã `format(tham_so)`) — C liệt kê tên khóa.
+3. `--tu-dong` có hình dừng ở phòng 10 (hết lát cắt); muốn xem tới 20 thêm `--het-sau=0`. `mo_phong.gd`/BotSim không bị ảnh hưởng.
+
+### → Luồng D (hình)
+1. `fx/trung.png` nhỏ và màu đồng, gần như không thấy trên cát → F vẽ thêm sao 4 tia trắng ngà (vàng khi chí mạng) viền tối bằng code. Đề nghị bản
+   12 × 12 sáng hơn (lõi trắng ngà + viền tối 1 px).
+2. `fx/bong_lan.png` trên cát trông như vệt khói xám (bóng Thuồng Luồng đuổi lên bờ) — đề nghị tối hơn / ngả xanh chàm, mép rõ.
+3. Biểu tượng `tr_*` (mục C.1) và `fx/dau_trang_thai.png` (06 §3.9; F đang vẽ dấu bằng code). Tile cầu `c1_04` (mục G→D/F) — F chờ hình.
+4. Rồng Hóa Rồng 16 px: F thêm quầng nước đúng bán kính chạm 14 px nên đọc được vùng đánh; vẫn nhỏ so với Thuồng Luồng (đề nghị cũ của D về 06 §3.1).
+
+### → Luồng E (âm thanh)
+- Đã bỏ mọi lệnh gọi âm tay trong view/main (mục E→F.1); lật thẻ = `AmThanh.play_card_flip(bac)`; bảng Miếu lật thẻ `play_card_flip("thuong"/"than")`.
+
+### → Luồng Q (kiểm thử)
+1. `chon_the_nut.txt` nay **lỗi**: "Hút Nhựa" (Mộc) không còn trong bể thẻ seed 5 (data của C) → đổi tên thẻ trong kịch bản (hoặc `chon 1`).
+2. Mới: `kiem man_hinh` = `mieu` khi bảng Miếu mở; GUI: `chon 1|2` ở Miếu, `nut <tên Thần khí>` / `nut Hồi 40% máu`. Cờ mới ở mục F trên.
+3. Quay khung hình: `GODOT --path . --always-on-top --write-movie <dir>/f.png --fixed-fps 30 -- --canh=rong --cho=4 --anh=<x>.png`.
+4. Có `class_name` mới (FxView, ChainView, ShrinePick, Showcase) → `--import` trước `run_tests.gd` lần đầu.
+5. Phiếu "đã tay" M1 nên chấm thêm: đỏ viền cận chết có thấy không; "!" và mũi tên đầu vạch Cá Kiếm; vạch "chốt" trắng 0,1 s; Hóa Rồng (quầng,
+   sóng cuối, thanh thời gian rồng); trùm phụ chết (chậm 1,2 s + nổ + chớp trắng); số sát thương không còn ô đen.
+
+### → Trưởng nhóm (tài liệu)
+1. 05 §3 "dấu vạch ở 66% và 33% cho trùm khác": F vẽ vạch theo **ngưỡng pha thật**; trùm một pha (Thuồng Luồng) không vạch. Đề nghị sửa câu này.
+2. 05 §7.3 gợi ý "mỗi gợi ý hiện 1 lần": M1 làm **mỗi lượt một lần** (nhớ theo hồ sơ cần thêm khóa `goi_y_da_xem` vào `Profile.defaults()` +
+   `tests/ho_so/trong.json` — làm ở M2 cùng Tạm dừng › Gợi ý).
+3. Hết lát cắt M1 ở phòng 10 là quyết định của F theo 08 §1 (M1 = phòng 1–10); bỏ ở M2 (`SLICE_END_DEFAULT = 0`).
+
+## Từ luồng C (Kỹ năng, cân bằng, bot) — M1, 18/10/2026
+
+Đã có: `scripts/core/skill_effects.gd` (`class_name SkillEffects`: 15 kỹ năng Kim/Thủy/Hỏa + 5 trung tính, 2 Thần khí `tk_trong_dong`,
+`tk_vay_rong`, đặc tính cấp 3/5 vũ khí), `data/ky_nang.json` (đủ `tham_so` 30 kỹ năng; **Mộc/Thổ `trong_so = 0` ở M1**), `data/than_khi.json`
+(2 Thần khí), `data/vu_khi.json` (Lao Đồng đủ), `data/ngan_sach.json` + `data/nguoi_choi.json` (thêm khóa lõi API.md §14, số = mặc định),
+bot M1 (`scripts/bot/`: gom quái, né báo trước + vạch húc, thân quái/đốt trùm, đường đi né gai, thẻ theo giá trị build + đổi thẻ, Miếu xem
+`awaiting_options`, rồng lái ra khỏi bầy cuối Hóa Rồng, móc `forecast` cho `hoan_hao`, mô hình lỗi "lơ đãng"), `tools/mo_phong.gd` (qua phòng 10,
+trùm, nguồn đòn, máu theo phòng, theo kỹ năng; `--dung-phong`, `--luyen-trum`, `--phong/--ky-nang/--than-khi`, `--bot-tham-so`),
+`tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py`, `tests/test_ky_nang.gd` (20 test), `tests/test_bot.gd` (21 test).
+Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đạt** (57,3% / 300 lượt), (4) **đạt** (20/20 seed, 0 lần trúng).
+Đã chạy `tools/phat_lai.gd -- --ghi-lai` (số kỹ năng đổi): `m1_c1.json` băm `8be1328d…`, 3 lần khớp; `run_tests.gd` lúc C chạy: 257 test,
+6 lỗi — đều là `test_phong.gd::test_gioi_han_tinh_ca_phong` (mục G → A.6, không phải C).
+
+### → Luồng A (lõi, API.md)
+1. API.md §1 nên thêm: `SkillEffects` có `class_name`; cờ đạn ta của C trong `BulletManager.flags`: `F_XUYEN_GIAP = 1 << 5`, `F_SAT_NUNG = 1 << 6`,
+   `F_LIEN_XA = 1 << 7` (đề nghị ghi chú "bit 5–7 dành cho luồng C" ở `bullet_manager.gd`); `skill_effects.visuals(w)` cho view (mục F).
+2. `on_hit(w, hit, e)` không biết viên đạn nào → C tìm lại viên theo vị trí (`SkillEffects.bullet_flags_at(w, hit.pos)`, viên vẫn còn trong mảng lúc
+   gọi). Chạy đúng, nhưng nếu A đổi thứ tự (xóa viên trước `damage_enemy`) sẽ hỏng Sắt Nung. Đề nghị thêm `Damage.Hit.flags` (cờ viên) — khi có,
+   C đổi sang đọc `hit.flags`.
+3. `BotSim.run(..., stop_room = 0)` (tham số thứ 8, mới). Bản ghi bot có `tao_boi.dung_phong` khi sinh bằng `--dung-phong` / `--luyen-trum` →
+   nhánh `--ghi-lai` của `phat_lai.gd` nên truyền `int(tao_boi.get("dung_phong", 0))` làm `stop_room` (hiện `tests/phat_lai/` chưa có bản ghi bot nên chưa cần).
+4. Số kỹ năng đổi (mục Trưởng thiết kế 1) là đổi luật có chủ ý: C đã `--ghi-lai`; tăng `RunState.RULES_VERSION` hay không là quyết định của A.
+5. Lao Đồng cấp 5 "đòn chí mạng +50%": C cộng vào `stats.crit_bonus` → áp cả chí mạng của hộ vệ (Rắn Nước, Chim Lạc). Muốn đúng chữ "đòn"
+   (chỉ vũ khí) thì cần khóa `stats.crit_bonus_weapon` mà `_bullet_hits_enemy` cộng thêm — M1 vũ khí cấp 1 nên chưa ảnh hưởng.
+
+### → Luồng B (quái, trùm)
+1. **Cua Đá — Xuyên Giáp "xuyên vỏ Cua Đá"** (02 §7.2): `ai/khien.gd::damage_factor` đang luôn trả `shell_factor` khi không giơ càng. Đề nghị:
+   trả 1,0 khi `world.skills.has("kim_xuyen_giap")` (đòn nào của người chơi cũng vậy — `damage_factor` không biết nguồn). Yêu Binh (M3):
+   `blocks_bullet` đọc `bullet_flags & SkillEffects.F_XUYEN_GIAP`.
+2. (Tùy chọn) móc `forecast(enemy, world, horizon) -> Array[{pos, vel, radius, t}]` trên AI quái/trùm: đạn sẽ sinh trong `horizon` giây tới — bot
+   `hoan_hao` đọc để "biết trước đạn sắp bắn" (07 §9.3). Không có thì `hoan_hao` chỉ dựa vào báo trước; Thuồng Luồng vẫn đạt 20/20 seed, 0 lần trúng.
+3. Ngư Tinh (M2) "ném trúng sắt nung": tia sắt nung có cờ `SkillEffects.F_SAT_NUNG`; trong `on_damaged` đọc bằng
+   `SkillEffects.bullet_flags_at(world, hit.pos)` (hoặc `hit.flags` nếu A thêm).
+4. Ghi nhận (không cần sửa): `thuong_luong:boi_vong` là đòn hạ bot `trung_binh` nhiều nhất (68/128 lần chết, ≈ 2,8 lần trúng/trận); `hoan_hao`
+   né hết → công bằng. Nếu agent chơi thử chấm "đọc được" thấp ở trận này thì xem lại báo trước của đòn đó trước.
+5. Sóng Chậm (Chậm 20/35%) và Trống Đồng (đẩy lùi 16 px) đã chạy thật ở M1 — AI cần nhân `speed_mult()` / `tempo_mult()` (API.md §12).
+
+### → Luồng F (view, UI)
+1. Hộ vệ / vùng để vẽ: `rc.world.skill_effects.visuals(w) -> Array[Dictionary]` mỗi khung: `{id: "thuy_ran_nuoc", pos}` (1–2 rắn, bán kính 26 quanh
+   người), `{id: "hoa_chim_lac", pos, lao: bool}`, `{id: "thuy_nuoc_xoay", pos, radius, left}`, `{id: "tk_trong_dong" | "hoa_lua_lan", pos, radius, left}`
+   (vòng nổ vừa xảy ra ≈ 0,2–0,3 s). Sự kiện `skill_proc {id, pos, radius?}`: `tk_trong_dong`, `hoa_lua_lan`, `thuy_nuoc_xoay`, `hoa_sat_nung` (lúc ném).
+2. Vảy Rồng Mẹ đổi `player.hp_max` (+20, hồi luôn 20) — HUD đọc lại `hp_max` sau `relic_gained`. Thủy Độn: `player_dodged {how: "dodge"}` → "Độn!".
+3. Mô tả thẻ (05 §9) đọc `tham_so` — 4 số đã khác 02 §7.2 (mục Trưởng thiết kế 1). Mộc/Thổ không ra thẻ ở M1.
+4. `--tu-dong=trung_binh` nay có "lơ đãng" (đứng đờ ≈ 0,8 s, ≈ 0,9 lần/giây) — để quay video/demo đẹp dùng `--tu-dong=gioi`.
+
+### → Luồng E (âm thanh)
+- Nguồn `enemy_hit.source` của C: `thuy_ran_nuoc`, `hoa_chim_lac`, `thuy_nuoc_xoay` (nhịp 0,5 s — nên im như Cháy), `hoa_lua_lan` (nổ), `tk_trong_dong`
+  (sóng trống); `skill_proc.id` như mục F.1 (Trống Đồng → `sfx_trong_danh`).
+
+### → Luồng D (hình)
+- M1 dùng đúng 2 Thần khí D đã vẽ (`tk_trong_dong`, `tk_vay_rong`). Hộ vệ cần hình (nếu chưa có): rắn nước nhỏ (~8 px), chim Lạc lửa (~10 px,
+  khung lao), xoáy nước (bán kính 18), vòng sóng trống (bán kính 64), nổ Lửa Lan (bán kính 24 — dùng `fx/no.png` như D đã gợi ý).
+
+### → Luồng Q (kiểm thử, `godot/TESTING.md`)
+- Tiêu chí M1 (3): `../tools/mo_phong_song_song.sh 7 --lan=300 --bot=trung_binh --ho-so=res://tests/ho_so/trong.json --dung-phong=11`
+  → dòng "qua phòng 10: X% (M1: 45–65%)" (C đo 57,3%). Một tiến trình: `-s res://tools/mo_phong.gd -- --lan=100 --bot=trung_binh --dung-phong=11`.
+- Tiêu chí M1 (4): `-s res://tools/mo_phong.gd -- --lan=20 --seed=1 --bot=hoan_hao --luyen-trum` → "Trùm thuong_luong: 20 trận, hạ 20", không dòng "thua".
+- Tiêu chí M1 (2) "100 lượt bot không SCRIPT ERROR": lệnh trên in số `SCRIPT ERROR` ra stderr (gộp từ nhật ký từng tiến trình); C: 0 / 300 lượt + 28 lượt trọn chương.
+- Kết quả `KẸT` với `--luyen-trum --do-kho=ac_mong` = trận quá 180 s (máu trùm ×1,6), không phải lỗi.
+
+### → Trưởng thiết kế (đề nghị ghi vào 02 / 07)
+1. **02 §7.2 — số chỉnh bằng bot** (300 lượt, xem báo cáo): Đa Tia ×0,85 → **×0,75**/lần; Liên Xạ loạt thêm 75% → **45%**; Chim Lạc Lửa 120% → **80%** ATK;
+   Thủy Độn 8% / 15% → **12% / 22%**. Lý do: ba kỹ năng nhân DPS áp đảo (+20–40 điểm % tỉ lệ qua phòng 10), DPS hiệu dụng phòng 10 từ 24,9 về 20,0
+   (bảng 02 §11.1: 21). Ví dụ 02 §11 (phòng 20) tính lại theo số mới.
+2. **07 §9.3 — mô hình lỗi "lơ đãng"** (C thêm): bot đứng đờ `lapse_s` giây (không thấy mối nguy mới, giữ nguyên tay), trung bình `lapse_rate` lần/giây
+   khi đang đánh: `de` 1,2 × 1,0 s · `trung_binh` 0,9 × 0,8 s · `gioi` 0,4 × 0,5 s · `hoan_hao` 0. Không có nó thì `trung_binh` (trễ 0,2 s, nhìn trước
+   0,5 s, nhiễu ±12°) né gần hoàn hảo: 100% qua phòng 10, ≈ 8 máu mất/10 phòng — không giống người chơi trung bình. Thời gian trùm/DPS đo được khớp bảng.
+3. **02 §13 thời gian phòng**: phòng chiến đấu 1–9 trung vị **14,5 s** (mục tiêu 25–45 s). Ngân sách B(r) = 5 + 0,5r cho ít quái; phòng 12–19 (2 đợt)
+   sẽ dài hơn nhưng khó lên tới 25 s. Đo lại ở M2 (cả lượt 20 phòng); nếu nâng B(r) thì `test_core.gd` (luồng A) đang ghi cứng B(1)=5, B(9)=9.
+4. Cách hiểu C đang dùng (02 chưa nói): "Trúng gây Chậm/Cháy" chỉ tính tia vũ khí (cả loạt Liên Xạ), không tính hộ vệ/Cháy; loạt Liên Xạ của đòn
+   sắt nung không ×2,5; Chim Lạc gây Cháy 18%/2 s; Rắn Nước bán kính chạm 6 px, nội nghỉ 0,4 s tính riêng mỗi rắn; Vảy Rồng "+20 máu tối đa" hồi luôn
+   20; Trống Đồng chỉ nổ khi phòng còn quái (đếm lại từ đầu mỗi phòng); Nước Xoáy không hút trùm; Lửa Lan chỉ nổ khi quái đã Cháy từ trước đòn kết liễu.
+5. Kỹ năng còn lệch > ±15 điểm (300 lượt, sai số ≈ ±8): Liên Xạ +19,9, Bắn Chéo +16,0 — đo lại bằng 500 lượt ở M2 rồi chỉnh tiếp.

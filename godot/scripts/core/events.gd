@@ -6,45 +6,63 @@ extends RefCounted
 ## Thêm loại sự kiện: thêm hằng ở đây + dòng trong godot/API.md.
 
 # --- Phòng, lượt ---
-const ROOM_STARTED := "room_started"          # room: int, map_id: String, room_type: String
+const ROOM_STARTED := "room_started"          # room: int, map_id: String, room_type: String ("chien_dau"|"tinh_anh"|"mieu"|"phu"|"trum"|"cho"), placeholder: bool
 const WAVE_SPAWNED := "wave_spawned"          # wave: int (1/2), count: int
-const ROOM_CLEARED := "room_cleared"          # room: int
+const ROOM_CLEARED := "room_cleared"          # room: int, room_type: String ("khoảnh khắc thở" 02 §1.2: vỏ sò bay về, nhạc giảm)
 const DOOR_OPENED := "door_opened"            # cells: Array[Vector2i]
 const ROOM_EXITED := "room_exited"            # room: int
 const RUN_ENDED := "run_ended"                # result: "thang" | "thua" | "bo", room: int
-const DECISION_NEEDED := "decision_needed"    # kind: String, options: Variant (vd. card → PackedStringArray id thẻ)
-const DECISION_APPLIED := "decision_applied"  # kind: String, value: Variant
-const SKILL_TAKEN := "skill_taken"            # id: String, stacks: int
+const DECISION_NEEDED := "decision_needed"    # kind: String, options: Variant (card → PackedStringArray id thẻ; shrine → ["heal", id Thần khí?]);
+                                              #   card thêm: tiers: PackedStringArray (bậc từng thẻ: thuong|quy|than|""), twins: PackedStringArray
+                                              #   (Song Kỹ sẽ đủ nếu lấy thẻ đó, "" nếu không), min_tier: String; shrine thêm: heal_amount: int, relic: String
+const DECISION_APPLIED := "decision_applied"  # kind: String, value: Variant (giá trị đã áp), requested?: Variant (chỉ khi World áp khác giá trị gửi: Miếu "relic" hết Thần khí, ngoài strict)
+const SKILL_TAKEN := "skill_taken"            # id: String, stacks: int, tier: String
+const RELIC_GAINED := "relic_gained"          # id: String (Thần khí — Miếu)
+const SKILL_PROC := "skill_proc"              # id: String, pos: Vector2 (kỹ năng / Thần khí kích hoạt theo nhịp — SkillEffects phát: Trống Đồng, Chiêng Đồng...)
 
 # --- Người chơi ---
 const ATTACK_WINDUP := "attack_windup"        # target: int (uid quái), dir: Vector2
-const ATTACK_CANCELLED := "attack_cancelled"  # reason: "move" (di chuyển trong lúc ra tay) | "no_target" (mục tiêu chết, không còn quái để chọn)
+const ATTACK_CANCELLED := "attack_cancelled"  # reason: "move" (di chuyển trong lúc ra tay) | "no_target" (mục tiêu chết, không còn quái để chọn) | "dragon"
 const ATTACK_FIRED := "attack_fired"          # count: int (số tia), dir: Vector2
-const PLAYER_HIT := "player_hit"              # amount: int, source: String ("dan" | "cham" | "gai" | id đòn), pos: Vector2, hp: int
+const PLAYER_HIT := "player_hit"              # amount: int, source: String ("dan" | "cham:<kind>" | "gai" | id đòn), pos: Vector2, hp: int,
+                                              #   owner_kind: String (quái/trùm gây đòn, "" nếu không rõ), attack: String (id đòn nếu AI ghi)
+const PLAYER_DODGED := "player_dodged"        # source: String, how: "dodge" (Thủy Độn — "Độn!") | "block" (khiên chặn trọn), pos: Vector2
 const PLAYER_HEALED := "player_healed"        # amount: int, hp: int
 const PLAYER_DIED := "player_died"            # source: String
 const PLAYER_REVIVED := "player_revived"      # how: "ad" | "gem" | "long_mach" (RunController ghi lại bản lưu đầu phòng)
 const NEAR_MISS := "near_miss"                # pos: Vector2 (vị trí viên đạn)
 const LONG_KHI_FULL := "long_khi_full"
 const ULTIMATE_DENIED := "ultimate_denied"    # (chạm đúp khi Long Khí chưa đầy → UI rung thanh 0,15 s)
-const DRAGON_STARTED := "dragon_started"
-const DRAGON_ENDED := "dragon_ended"
+const DRAGON_STARTED := "dragon_started"      # pos: Vector2, seconds: float (màn tối 30% 0,1 s + gầm, 02 §12)
+const DRAGON_ENDED := "dragon_ended"          # pos: Vector2, wave: bool (false = bị cắt khi chuyển phòng)
+const DRAGON_WAVE := "dragon_wave"            # pos: Vector2, radius: float (sóng nước cuối Hóa Rồng)
 
 # --- Quái ---
 const ENEMY_SPAWN_STARTED := "enemy_spawn_started"  # uid: int, kind: String, pos: Vector2, elite: bool (vòng sáng 0,6 s)
 const ENEMY_SPAWNED := "enemy_spawned"              # uid: int (hết vòng sáng, bắt đầu đánh/nhận đòn)
-const ENEMY_HIT := "enemy_hit"                      # uid: int, amount: int, crit: bool, pos: Vector2, source: String
-const ENEMY_KILLED := "enemy_killed"                # uid: int, kind: String, pos: Vector2, elite: bool, boss: bool
+const ENEMY_HIT := "enemy_hit"                      # uid: int, amount: int (số nổi), dealt: int (máu thật mất: sau kẹp ngưỡng pha, trừ phần thừa khi chết — đo DPS dùng cái này), crit: bool, pos: Vector2, source: String ("dan"|"hoa_rong"|"song_rong"|"chay"|"doc"|id kỹ năng),
+                                                    #   part: int (mảnh trúng: chỉ số trong enemy.chain; 0 = thân quái thường, -1 = không rõ), boss: bool, knockback: Vector2 (px đã đẩy lùi, 02 §12)
+const ENEMY_KILLED := "enemy_killed"                # uid: int, kind: String, pos: Vector2, elite: bool, boss: bool, sub_boss: bool, minion: bool
+const ENEMY_VANISHED := "enemy_vanished"            # uid: int, kind: String, pos: Vector2 (quái phụ tan khi trùm chết — không rơi, không tính hạ)
+const STATUS_APPLIED := "status_applied"            # uid: int, status: "cham"|"chay"|"doc"|"troi"|"choang", seconds: float (lần đầu dính, view tô màu)
+const BOSS_APPEARED := "boss_appeared"              # uid: int, kind: String, sub_boss: bool, hp_max: float, thresholds: PackedFloat32Array (HUD thanh máu trùm)
+const BOSS_DEFEATED := "boss_defeated"              # uid: int, kind: String, sub_boss: bool, pos: Vector2 (sau enemy_killed; chậm thời gian 0,25× 1,2 s)
 const ENEMY_DASH := "enemy_dash"                    # uid: int, kind: String (bắt đầu húc — Cá Kiếm; AI phát, M1)
+const ENEMY_ACTION := "enemy_action"                # uid: int, kind: String, action: String (hành động có tiếng không có báo trước — vd. Thuồng Luồng
+                                                    #   "lan" lúc bắt đầu lặn, "troi", "quay_duoi", "phun"; AI phát)
 const BOSS_ROAR := "boss_roar"                      # uid: int (đòn có tiếng gầm; AI trùm phát, M1)
 const TELEGRAPH_STARTED := "telegraph_started"      # uid: int (telegraph), kind: String, owner: int
-const PHASE_CHANGED := "phase_changed"              # uid: int, phase: int (trùm, M1+)
+const PHASE_CHANGED := "phase_changed"              # uid: int, kind: String, phase: int (2, 3…), name: String (khóa dịch tên pha, "" nếu không có),
+                                                    #   invuln: float (giây bất tử chuyển pha) — kèm bullets_cleared
 
 # --- Đạn, vật phẩm ---
 const BULLET_SPAWNED := "bullet_spawned"      # side: "enemy" | "player", count: int (gộp theo loạt)
 const BULLET_BLOCKED := "bullet_blocked"      # side: String, pos: Vector2 (đạn chạm tường — hướng dẫn "đứng sau đá")
-const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int
-const PICKUP_COLLECTED := "pickup_collected"  # kind: String, amount: int (M1+)
+const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int, reason?: "hoa_rong" | "pha" | "sach_phong" | "hoi_sinh"
+const PICKUP_SPAWNED := "pickup_spawned"      # id: int, kind: "vo_so", pos: Vector2, amount: int (số gốc)
+const PICKUPS_ATTRACTED := "pickups_attracted"  # count: int, seconds: float (mọi vỏ sò bay về người chơi)
+const PICKUP_COLLECTED := "pickup_collected"  # kind: "vo_so", amount: int (vỏ sò cộng thêm trên HUD, đã nhân hệ số), count: int (số vật phẩm gộp
+                                              #   trong bước), pos: Vector2, total: int (vỏ sò trong lượt sau khi nhặt)
 
 
 static func make(type: String, fields: Dictionary = {}) -> Dictionary:

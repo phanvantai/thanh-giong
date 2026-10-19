@@ -9,6 +9,7 @@ extends RefCounted
 ## Trạng thái riêng của AI để trong biến thành viên của đối tượng AI (mỗi quái một đối tượng) hoặc `enemy.vars`.
 
 const AI_DIR := "res://scripts/core/ai/"
+const BOSS_DIR := "res://scripts/core/boss/"
 
 static var _script_cache: Dictionary = {}
 
@@ -40,6 +41,11 @@ func damage_factor(_enemy: Enemy, _world: World, _hit_pos: Vector2) -> float:
 	return 1.0
 
 
+## Trùm: máu vừa qua ngưỡng pha (World đã đặt `enemy.phase`, bất tử chuyển pha `enemy.invuln_steps`, xóa đạn, phát PHASE_CHANGED).
+func on_phase_changed(_enemy: Enemy, _world: World, _phase: int) -> void:
+	pass
+
+
 ## Đạn người chơi có bị chặn hẳn không (khiên Yêu Binh). `bullet_flags` để AI biết đạn xuyên giáp/nảy (M1).
 func blocks_bullet(_enemy: Enemy, _world: World, _bullet_pos: Vector2, _bullet_vel: Vector2, _bullet_flags: int) -> bool:
 	return false
@@ -47,14 +53,24 @@ func blocks_bullet(_enemy: Enemy, _world: World, _bullet_pos: Vector2, _bullet_v
 
 ## Tạo AI theo tên kiểu. Không có file → lớp nền.
 static func create(kind_name: String, p_params: Dictionary) -> EnemyAI:
+	return _create_from(AI_DIR, kind_name, p_params)
+
+
+## AI trùm `scripts/core/boss/<id>.gd` (luồng B). Không có file → lớp nền (trùm đứng yên, chỉ có sát thương chạm).
+static func create_boss(boss_id: String, p_params: Dictionary) -> EnemyAI:
+	return _create_from(BOSS_DIR, boss_id, p_params)
+
+
+static func _create_from(dir: String, kind_name: String, p_params: Dictionary) -> EnemyAI:
 	var script: GDScript = null
-	if _script_cache.has(kind_name):
-		script = _script_cache[kind_name]
+	var key := dir + kind_name
+	if _script_cache.has(key):
+		script = _script_cache[key]
 	else:
-		var path := AI_DIR + kind_name + ".gd"
+		var path := dir + kind_name + ".gd"
 		if ResourceLoader.exists(path):
 			script = load(path) as GDScript
-		_script_cache[kind_name] = script
+		_script_cache[key] = script
 	var ai: EnemyAI = null
 	if script != null and script.can_instantiate():
 		ai = script.new() as EnemyAI

@@ -1,6 +1,7 @@
 class_name KeyboardInput
 extends InputSource
-## Bàn phím kiểm thử trên máy tính (docs/02 §2.4): WASD/mũi tên đi 8 hướng tốc tối đa, Space Hóa Rồng, 1/2/3 chọn thẻ.
+## Bàn phím kiểm thử trên máy tính (docs/02 §2.4): WASD/mũi tên đi 8 hướng tốc tối đa, Space Hóa Rồng, 1/2/3 chọn thẻ
+## (Miếu: 1 = Hồi máu, 2 = Thần khí).
 ## Esc (tạm dừng) và F12 (chụp ảnh) do RunController/main xử lý. Phím nhấn được chốt lại trong `handle_event()`
 ## để không lỡ khi một khung chạy 0 hoặc nhiều bước mô phỏng.
 
@@ -34,6 +35,16 @@ func poll_decision(world: World) -> RunDecision:
 		return null
 	var c := _card_latch
 	_card_latch = -1
-	if world.is_awaiting() and world.awaiting_kind == RunDecision.CARD:
-		return RunDecision.new(world.step_index, RunDecision.CARD, c)
+	if not world.is_awaiting():
+		return null
+	match world.awaiting_kind:
+		RunDecision.CARD:
+			return RunDecision.new(world.step_index, RunDecision.CARD, c)
+		RunDecision.SHRINE:
+			# Miếu: 1 = Hồi máu, 2 = Thần khí (nếu còn).
+			var opts: PackedStringArray = world.awaiting_options
+			if c == 0:
+				return RunDecision.new(world.step_index, RunDecision.SHRINE, "heal")
+			if c == 1 and opts.size() > 1:
+				return RunDecision.new(world.step_index, RunDecision.SHRINE, "relic")
 	return null

@@ -5,9 +5,13 @@ extends InputSource
 ## nút ≡ — RunController chép từ `rc.touch` mỗi bước) vào JoystickLogic thật → kiểm được cả luật chạm đúp lẫn vùng chạm 02 §2.1.
 ##
 ## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`,
-## `cho_the`, `cho_phong`, `cho_ket_qua` (hết giờ 120 s mô phỏng thì báo lỗi), `chon N` (N từ 1; khi `handle_decisions`).
+## `cho_the`, `cho_mieu`, `cho_phong`, `cho_ket_qua` (hết giờ 120 s mô phỏng thì báo lỗi), `chon N` (N từ 1; khi `handle_decisions`;
+## ở Miếu: 1 = Hồi máu, 2 = Thần khí).
 ## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, và `chon` khi `handle_decisions = false`) phát tín hiệu
 ## `host_command` cho main.gd (luồng F). Không ai nghe (headless): `kiem` tự in giá trị lõi, `thoat` kết thúc, `anh`/`nut` ghi cảnh báo.
+##
+## API cho giao diện (main.gd): `hold()` / `release()` — giữ kịch bản (chụp ảnh bất đồng bộ, chờ chống chạm nhầm); `idle_advance(n)`
+## — World đứng (chọn thẻ, tạm dừng, hết lượt) mà kịch bản đang `cho GIAY`: trôi `n` bước theo thời gian thật; `waiting_steps(world)`.
 ##
 ## Thứ tự gọi mỗi bước (RunController): `next_frame(world)` trước `world.step()`; khi World chờ quyết định: `poll_decision(world)`.
 
@@ -38,6 +42,31 @@ var _wait_room_serial: int = 0
 var _finger_down: bool = false
 var _finger_pos: Vector2 = Vector2.ZERO
 var _pending_decision: RunDecision = null
+var _held: bool = false
+
+
+## Giữ kịch bản (không chạy lệnh kế) tới khi `release()`.
+func hold() -> void:
+	_held = true
+
+
+func release() -> void:
+	_held = false
+
+
+func is_held() -> bool:
+	return _held
+
+
+## Số bước `cho GIAY` còn phải chờ (0 nếu không chờ theo thời gian).
+func waiting_steps(world: World) -> int:
+	return maxi(0, _wait_until - world.step_index) if _wait_until >= 0 else 0
+
+
+## World không tiến bước (đang chọn thẻ / tạm dừng / hết lượt) mà kịch bản đang `cho GIAY`: cho thời gian chờ trôi `n` bước.
+func idle_advance(world: World, n: int) -> void:
+	if _wait_until >= 0 and n > 0:
+		_wait_until = maxi(world.step_index, _wait_until - n)
 
 
 func _init(text: String = "", cfg: Dictionary = {}) -> void:
@@ -133,7 +162,7 @@ func update(world: World) -> void:
 
 
 func _blocked(world: World) -> bool:
-	if _pending_decision != null:
+	if _held or _pending_decision != null:
 		return true
 	if _wait_until >= 0:
 		if world.step_index < _wait_until:
@@ -145,6 +174,8 @@ func _blocked(world: World) -> bool:
 	match _wait_kind:
 		"the":
 			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.CARD
+		"mieu":
+			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.SHRINE
 		"phong":
 			ok = world.room_serial != _wait_room_serial
 		"ket_qua":
@@ -218,8 +249,8 @@ func _exec(c: Dictionary, world: World) -> void:
 			if not _need(args, 1, line):
 				return
 			_wait_until = now + World.steps(args[0].to_float())
-		"cho_the", "cho_phong", "cho_ket_qua":
-			_wait_kind = {"cho_the": "the", "cho_phong": "phong", "cho_ket_qua": "ket_qua"}[cmd]
+		"cho_the", "cho_mieu", "cho_phong", "cho_ket_qua":
+			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_phong": "phong", "cho_ket_qua": "ket_qua"}[cmd]
 			_wait_start = now
 			_wait_line = line
 			_wait_room_serial = world.room_serial
@@ -228,6 +259,16 @@ func _exec(c: Dictionary, world: World) -> void:
 				return
 			if not handle_decisions:
 				host_command.emit(cmd, args, line)
+				return
+			if world.is_awaiting() and world.awaiting_kind == RunDecision.SHRINE:
+				var k := args[0].to_int()
+				if k != 1 and k != 2:
+					_error(line, "Miếu chỉ có chon 1 (hồi máu) / chon 2 (Thần khí)")
+					return
+				if k == 2 and (world.awaiting_options as PackedStringArray).size() < 2:
+					_error(line, "Miếu hết Thần khí: chỉ còn chon 1 (hồi máu)")
+					return
+				_pending_decision = RunDecision.new(now, RunDecision.SHRINE, "heal" if k == 1 else "relic")
 				return
 			if not (world.is_awaiting() and world.awaiting_kind == RunDecision.CARD):
 				_error(line, "chon khi không có màn chọn thẻ")
@@ -280,6 +321,18 @@ static func check_value(world: World, muc: String) -> String:
 			return str(world.enemy_bullets.count)
 		"trang_thai":
 			return world.player.state_name()
+		"than_khi":
+			return ",".join(PackedStringArray(world.state.relics))
+		"loai_phong":
+			return world.room.room_type
+		"trum_mau":
+			var b := world.get_boss()
+			return "%d/%d" % [ceili(b.hp), roundi(b.hp_max)] if b != null else "-"
+		"trum_pha":
+			var b2 := world.get_boss()
+			return str(b2.phase) if b2 != null else "-"
+		"vat_pham":
+			return str(world.pickups.count)
 	return "?"
 
 

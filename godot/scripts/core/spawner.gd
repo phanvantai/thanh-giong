@@ -1,7 +1,7 @@
 class_name Spawner
 extends RefCounted
 ## Rút đợt quái theo ngân sách phòng và đặt quái vào điểm hiện (docs/02 §8, docs/07 §6). Mọi số ở data/ngan_sach.json.
-## Chỉ dùng luồng RNG `spawn`. M0b: quái đơn (chưa có bầy nhiều con của chương 2–3 — đã có trường `bay_dan`, xem `spawn_unit`).
+## Chỉ dùng luồng RNG `spawn`. Bầy (`bay_dan`) chung một `group` (rơi vỏ sò một lần ở con cuối). Trùm: `make_boss` (data/trum/<id>.json).
 
 
 ## B(r) = floor(goc + moi_phong × r).
@@ -24,15 +24,23 @@ static func wave_budgets(rules: RulesData, room: int, room_type: String, waves: 
 
 
 ## Danh sách loại quái được phép cho sơ đồ: `quai_cho_phep` (rỗng = cả chương), chỉ quái có `gia` (không quái phụ).
-static func allowed_kinds(rules: RulesData, chapter_row: Dictionary, room_row: Dictionary) -> PackedStringArray:
+## `room` > 0: lọc theo `chuong.quai_tu_phong` ({id: phòng đầu tiên được rút}, vắng = 1) — giới thiệu từng quái một (luồng G).
+static func allowed_kinds(rules: RulesData, chapter_row: Dictionary, room_row: Dictionary, room: int = 0) -> PackedStringArray:
 	var src: Array = room_row.get("quai_cho_phep", [])
 	if src.is_empty():
 		src = chapter_row.get("quai", [])
+	var from_room: Dictionary = chapter_row.get("quai_tu_phong", {}) if chapter_row.get("quai_tu_phong") is Dictionary else {}
 	var out := PackedStringArray()
 	for k: Variant in src:
 		var id := str(k)
-		if rules.enemies.has(id) and (rules.enemies[id] as Dictionary).get("gia") != null:
-			out.append(id)
+		if not rules.enemies.has(id) or (rules.enemies[id] as Dictionary).get("gia") == null:
+			continue
+		if room > 0 and int(from_room.get(id, 1)) > room:
+			continue
+		out.append(id)
+	if out.is_empty() and room > 0 and not (room_row.get("quai_cho_phep", []) as Array).is_empty():
+		# Sơ đồ chỉ cho quái chưa tới lượt giới thiệu → dùng bể chương (đã lọc theo phòng) thay vì phòng trống.
+		return allowed_kinds(rules, chapter_row, {}, room)
 	return out
 
 
@@ -148,6 +156,48 @@ static func make_enemy(world: World, kind: String, p: Vector2, elite: bool, mini
 	return e
 
 
+## Hệ số sát thương của trùm (độ khó × lượt đầu; **không** nhân theo phòng — 03 §6). AI trùm nhân `don.st` với số này.
+static func boss_damage_scale(world: World) -> float:
+	return float(difficulty_mults(world.rules, world.state)["dmg"])
+
+
+## Tạo trùm phụ / trùm từ `data/trum/<id>.json` (docs/07 §5). Máu = `mau` × độ khó (Ác Mộng ×1,6, lượt đầu ×0,8), không nhân phòng.
+## AI: `res://scripts/core/boss/<id>.gd` (luồng B, `extends EnemyAI` hoặc BossBase), tham số = cả hàng dữ liệu. Thân tròn bán kính
+## = `hb` của mảnh chính (hoặc `hb` gốc); trùm ghép mảnh thì AI tự tạo `enemy.chain` trong `setup` (Chain.from_parts). Ngưỡng pha
+## `nguong_pha` → `enemy.phase_thresholds` (World đổi pha). Trả null nếu chưa có dữ liệu trùm.
+static func make_boss(world: World, id: String, p: Vector2, is_sub: bool) -> Enemy:
+	var row := world.rules.boss(id)
+	if row.is_empty():
+		return null
+	var mults := difficulty_mults(world.rules, world.state)
+	var e := Enemy.new()
+	e.uid = world.alloc_uid()
+	e.kind = id
+	e.row = row
+	e.pos = p
+	e.boss = true
+	e.sub_boss = is_sub
+	var main_part: Dictionary = {}
+	for m: Variant in row.get("manh", []):
+		if m is Dictionary and str((m as Dictionary).get("loai", "")) == "chinh":
+			main_part = m
+			break
+	e.radius = float(main_part.get("hb", row.get("hb", 12)))
+	e.hp_max = maxf(1.0, roundf(float(row.get("mau", 1000)) * float(mults["hp"])))
+	e.hp = e.hp_max
+	e.contact_damage = float(main_part.get("cham", row.get("cham", 0))) * float(mults["dmg"])
+	e.bullet_damage = 0.0
+	e.speed = float(row.get("toc", 0))
+	e.flying = bool(row.get("bay", false))
+	e.spawn_steps = World.steps(world.rules.b("hien_quai/thoi_gian", 0.6))
+	var th := PackedFloat32Array()
+	for v: Variant in row.get("nguong_pha", []):
+		th.append(float(v))
+	e.phase_thresholds = th
+	e.ai.append(EnemyAI.create_boss(id, row))
+	return e
+
+
 ## Chọn điểm hiện cho một quái: đúng loại điểm, cách người chơi ≥ khoảng tối thiểu, chưa dùng trong đợt.
 static func pick_point(world: World, flying: bool, used: Array[Vector2i], preferred: String, rng: RandomNumberGenerator) -> Vector2i:
 	var g := world.grid
@@ -212,9 +262,15 @@ static func spawn_unit(world: World, kind: String, p: Vector2, elite: bool) -> i
 	var swarm: Variant = row.get("bay_dan")
 	if swarm is Array and (swarm as Array).size() >= 2:
 		n = world.rng.spawn.randi_range(int(swarm[0]), int(swarm[1]))
+	var group := 0
 	for i in n:
 		var offset := Vector2.ZERO
 		if n > 1:
 			offset = Vector2.RIGHT.rotated(TAU * float(i) / float(n)) * 6.0
-		world.add_enemy(make_enemy(world, kind, p + offset, elite))
+		var e := make_enemy(world, kind, p + offset, elite)
+		if n > 1:
+			if group == 0:
+				group = e.uid
+			e.group = group
+		world.add_enemy(e)
 	return n

@@ -25,9 +25,14 @@ import fx  # noqa: E402
 import hoa_van  # noqa: E402
 import nhan_vat  # noqa: E402
 import quai  # noqa: E402
+import rong_nuoc  # noqa: E402
 import tiles  # noqa: E402
 import tranh  # noqa: E402
+import trum  # noqa: E402
 import ui  # noqa: E402
+import vat_the  # noqa: E402
+import vu_khi  # noqa: E402
+import xem_tran  # noqa: E402
 
 
 def main() -> int:
@@ -38,13 +43,19 @@ def main() -> int:
     nhom = [
         ("Hoa văn Đông Sơn (hoa_van.py)", hoa_van.mau_thu(), "hoa_van"),
         ("Nhân vật (nhan_vat.py)", nhan_vat.sinh(), "nhan_vat"),
-        ("Quái (quai.py)", quai.sinh(), "quai"),
+        ("Lao Đồng cầm tay (vu_khi.py)", vu_khi.sinh(), "vu_khi"),
+        ("Rồng nước — Hóa Rồng (rong_nuoc.py)", rong_nuoc.sinh(), "rong_nuoc"),
+        ("Quái chương 1 (quai.py, quai_c1.py)", quai.sinh(), "quai"),
+        ("Trùm phụ Thuồng Luồng (trum.py)", trum.sinh(), "trum"),
         ("Đạn (dan.py)", dan.sinh(), "dan"),
-        ("Tile chương 1 + cửa đồng (tiles.py)", tiles.sinh(), "tiles"),
-        ("Bóng đổ (fx.py)", fx.sinh(), "fx"),
-        ("Giao diện (ui.py)", ui.sinh(), "ui"),
+        ("Tile chương 1 + cửa đồng + sàn Miếu (tiles.py)", tiles.sinh(), "tiles"),
+        ("Đạo cụ Miếu (vat_the.py)", vat_the.sinh(), "vat_the"),
+        ("Hiệu ứng (fx.py, fx_m1.py)", fx.sinh(), "fx"),
+        ("Giao diện + biểu tượng (ui.py, ui_icon.py)", ui.sinh(), "ui"),
         ("Tranh truyện (tranh.py)", tranh.sinh(), "tranh"),
     ]
+    # dựng thử trận c1_phu (đọc hình vừa sinh) → tools/out/xem_phong_c1_phu.png
+    nhom.append(("Dựng thử trận trùm phụ c1_phu: cỡ thật / ×2 / thu 50% (xem_tran.py)", xem_tran.sinh(), "tran"))
     chung.ghi_khung_json()
     # phông số (script riêng ở tools/)
     r = subprocess.run([sys.executable, os.path.join(chung.DIR_TOOLS, "sinh_phong_so.py")],

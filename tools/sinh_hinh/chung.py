@@ -251,6 +251,41 @@ def doan_day_mask(w: int, h: int, diem: Sequence[tuple[float, float]], day: floa
     return np.array(img) > 0
 
 
+def do_sang_khoi(mask: np.ndarray, sigma: float = 1.0) -> np.ndarray:
+    """Độ sáng theo pháp tuyến của một khối (ánh sáng từ trên-trái, 06 §1): > 0 mặt hướng về nguồn
+    sáng (mép trên-trái), < 0 mặt khuất (mép dưới-phải), ≈ 0 lòng khối. Chuẩn hoá về [-1, 1]."""
+    from scipy.ndimage import gaussian_filter
+    g = gaussian_filter(mask.astype(np.float64), sigma, mode="constant")
+    gy, gx = np.gradient(g)
+    s = (gx + gy) / math.sqrt(2.0)
+    m = float(np.abs(s[mask]).max()) if mask.any() else 1.0
+    return s / max(m, 1e-9)
+
+
+def to_khoi(a: np.ndarray, mask: np.ndarray, toi: Mau, giua: Mau, sang: Mau,
+            sigma: float = 1.0, nguong: float = 0.3, nguong_toi: float | None = None,
+            bong: Mau | None = None, nguong_bong: float = 0.8) -> np.ndarray:
+    """Tô khối `mask` lên `a` bằng 3 bậc (tối, giữa, sáng) + tuỳ chọn điểm bóng — không gradient,
+    không dithering (06 §1). Trả mảng độ sáng để nơi gọi thêm chi tiết."""
+    s = do_sang_khoi(mask, sigma)
+    nt = nguong if nguong_toi is None else nguong_toi
+    a[mask] = giua
+    a[mask & (s > nguong)] = sang
+    a[mask & (s < -nt)] = toi
+    if bong is not None:
+        a[mask & (s > nguong_bong)] = bong
+    return s
+
+
+def elip(w: int, h: int, cx: float, cy: float, rx: float, ry: float, goc: float = 0.0) -> np.ndarray:
+    """Mặt nạ elip xoay `goc` radian (tâm theo toạ độ pixel thực, tâm pixel = +0,5)."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+    c, s = math.cos(goc), math.sin(goc)
+    u, v = dx * c + dy * s, -dx * s + dy * c
+    return (u / rx) ** 2 + (v / ry) ** 2 <= 1.0
+
+
 # ---------------------------------------------------------------------------
 # Ngẫu nhiên tất định
 # ---------------------------------------------------------------------------
@@ -347,6 +382,8 @@ def anh_tong_hop(tieu_de: str, muc: Sequence[tuple], k: int = 4,
     # Xếp hàng
     # mỗi mục: (tên, ảnh) hoặc (tên, ảnh, hệ số phóng riêng)
     muc = [(m[0], m[1], m[2] if len(m) > 2 else k) for m in muc]
+    # mục rộng hơn tờ (vd. 16 hướng × 24 px × 4 = 1536 px) thì nới tờ, không cắt mất hướng cuối
+    rong_toi_da = max([rong_toi_da] + [a.shape[1] * kk + 2 * le for _, a, kk in muc])
     vi_tri: list[tuple[int, int]] = []
     x, y, cao_hang = le, le + 34, 0
     for ten, a, kk in muc:

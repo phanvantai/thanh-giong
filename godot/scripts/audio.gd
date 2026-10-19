@@ -1,17 +1,24 @@
 class_name AudioDirector
 extends Node
-## Autoload "AmThanh" (07 §3.2, 06 §7.4): phát nhạc và hiệu ứng theo id.
+## Autoload "AmThanh" (07 §3.2, 06 §7.4): phát nhạc và hiệu ứng theo id, tự nối sự kiện mô phỏng → âm thanh.
 ##
-## Mọi âm và siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, lớp nhạc, sự kiện gợi ý) đọc từ
-## res://assets/am/danh_sach.json — file SINH RA bởi tools/sinh_am/tat_ca.py. Thêm âm = thêm vào script Python,
-## không sửa file này.
+## Mọi âm và siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, ưu tiên, nhạc nhường, lớp nhạc, luật sự
+## kiện, nhạc theo phòng, thẻ theo bậc, cận chết) đọc từ res://assets/am/danh_sach.json — file SINH RA bởi
+## tools/sinh_am/tat_ca.py. Thêm âm / đổi luật = sửa script Python, không sửa file này.
 ##
-## Ba bus: Nhac / HieuUng / GiaoDien (tạo lúc chạy nếu project chưa khai trong default_bus_layout.tres).
-## Gọi từ lớp view/ui: AmThanh.play("sfx_trung_quai"), AmThanh.play_sim_event(e) (e = sự kiện từ World.step()),
-## AmThanh.play_music("nh_c1"), AmThanh.set_boss_layer(true), AmThanh.duck_music(true), AmThanh.set_nightmare(true),
-## AmThanh.shutdown() (trước quit()).
+## **Nối sự kiện**: mọi `RunController` vào cây cảnh được tự gắn (`SceneTree.node_added`) — AmThanh nghe
+## `events_emitted`, bổ sung trường đọc từ `rc.world` (kind/boss/elite của quái, `soft`/chủ của báo trước, `bac` của kỹ
+## năng, máu tối đa...) rồi tra bảng `su_kien`; tự đổi nhạc theo loại phòng (`nh_trum` ở trùm phụ/trùm), bật lớp 2 khi trùm
+## < 30% máu, Ác Mộng theo `state.difficulty`, nhạc giảm khi sạch phòng, tim đập khi cận chết, suy "đòn vừa ra" khi báo
+## trước của trùm hết giờ. Lớp view KHÔNG cần chuyển sự kiện hay điều khiển nhạc: khi đã gắn RunController, gọi từ ngoài
+## `play_sim_event`, `play_music`, `set_boss_layer` đều bị bỏ (đếm ở `stats.bo_goi_tay`) — AmThanh là nơi DUY NHẤT điều
+## khiển nhạc trong lượt (không phát đôi, view không ép nhạc phòng ngược lại AmThanh).
+##
+## Gọi từ lớp ui: AmThanh.play("sfx_ui_cham"), AmThanh.play_card_flip(bac), AmThanh.set_music_volume(x),
+## AmThanh.set_sfx_volume(x), AmThanh.shutdown() (trước quit()). Khi KHÔNG có RunController (vd. Làng ở M2, test):
+## play_music, set_boss_layer, duck_music, set_nightmare.
 ## Code chạy được cả khi không có autoload (test headless -s): dùng AudioDirector.sfx(id) / AudioDirector.sim_event(e).
-## core/ KHÔNG gọi file này (07 §13.2) — mô phỏng phát sự kiện, view nghe sự kiện rồi gọi âm.
+## core/ KHÔNG gọi file này (07 §13.2) — mô phỏng phát sự kiện, âm thanh chỉ đọc sự kiện + trạng thái World.
 
 const MANIFEST_PATH := "res://assets/am/danh_sach.json"
 const ASSET_ROOT := "res://assets/am/"
@@ -26,14 +33,23 @@ const SFX_VOICES := 16          # kênh cho bus HieuUng
 const UI_VOICES := 6            # kênh cho bus GiaoDien
 const DEFAULT_MAX_SAME := 4     # 06 §7.4: mặc định 4 tiếng cùng id
 const DEFAULT_PITCH_JITTER := 0.05
+const DEFAULT_PRIORITY := 1
+const PRIORITY_ALWAYS := 2      # tiếng ưu tiên ≥ 2 không bị trần số tiếng mới mỗi khung
+const MAX_STARTS_PER_FRAME := 8 # 12 quái chết cùng khung → không nổ 12 tiếng chồng pha (tiếng quan trọng vẫn qua)
 const SILENT_DB := -60.0
 const MUSIC_FADE := 0.8         # giây trộn chéo khi đổi bản
 const DUCK_DB := -6.0           # sạch phòng: nhạc giảm 6 dB trong 2 s (02 §1.2, 06 §7.4)
 const DUCK_TIME := 2.0
 const LAYER_FADE := 0.6         # bật/tắt lớp 2 nhạc trùm
+const BOSS_LAYER_RATIO := 0.3   # lớp 2 nhạc trùm khi trùm < 30% máu (06 §7.2)
+const YIELD_ATTACK := 0.05      # nhạc nhường chỗ: lùi xuống trong 50 ms
+const YIELD_RELEASE := 0.6      # rồi trả lại trong 0,6 s
 const NIGHTMARE_PITCH := 0.9438743  # 2^(-1/12): Ác Mộng hạ 1 nửa cung (06 §7.2)
 const NIGHTMARE_CUTOFF_HZ := 3200.0
 const LIMITER_CEILING_DB := -0.5
+## Sự kiện AmThanh tự suy (không phải Events.*): báo trước hết giờ mà chủ còn sống = đòn vừa ra.
+const SYNTH_TELEGRAPH_ENDED := "telegraph_ended"
+const SYNTHETIC_EVENTS: Array[String] = ["telegraph_ended"]
 
 ## Một "khe" nhạc: lớp chính + các lớp phụ phát đồng bộ (cùng độ dài, bắt đầu cùng khung).
 class MusicSlot:
@@ -52,14 +68,25 @@ class MusicSlot:
 var _manifest: Dictionary = {}
 var _sfx: Dictionary = {}          # id -> siêu dữ liệu
 var _music_meta: Dictionary = {}   # id -> siêu dữ liệu
-var _events: Dictionary = {}       # tên sự kiện -> id hiệu ứng
+var _events: Dictionary = {}       # tên sự kiện -> mảng luật {id, khi, db?, cao_do?}
+var _music_map: Dictionary = {}    # loại phòng -> id nhạc
+var _music_default: String = "nh_c1"
+var _quiet_rooms: Array = []       # loại phòng yên (Miếu, Chợ) khi chưa có nhạc riêng → nhạc chương giảm 6 dB
+var _card_tiers: Dictionary = {}   # bậc -> [[id, dB, cao độ], ...]
+var _low_hp_cfg: Dictionary = {}
+var _bus_trim: Dictionary = {}     # bus -> dB cộng thêm (trộn giữa các bus)
 var _cache: Dictionary = {}        # đường dẫn -> AudioStream (hoặc null nếu thiếu)
 var _warned: Dictionary = {}
 
 var _pools: Dictionary = {}        # bus -> Array[AudioStreamPlayer]
 var _voice_ids: Dictionary = {}    # bus -> PackedStringArray (id đang phát ở từng kênh)
 var _voice_started: Dictionary = {}  # bus -> PackedInt64Array (thời điểm bắt đầu, ms)
+var _voice_prio: Dictionary = {}   # bus -> PackedInt32Array (ưu tiên của tiếng đang phát)
 var _last_played_ms: Dictionary = {}  # id -> ms
+var _last_jitter: Dictionary = {}  # id -> độ lệch cao độ lần trước (không lặp lại gần đúng)
+var _chain_state: Dictionary = {}  # id -> [số lần liên tiếp, ms lần cuối] (cao độ leo dần, vd. vỏ sò)
+var _frame_id: int = -1
+var _starts_in_frame: int = 0
 
 var _slots: Array[MusicSlot] = []
 var _cur_slot: int = 0
@@ -67,10 +94,27 @@ var _boss_layer_on: bool = false
 var _nightmare: bool = false
 var _duck_db: float = 0.0
 var _duck_tween: Tween
+var _yield_db: float = 0.0         # nhạc nhường chỗ cho tiếng lớn (trùm chết, Hóa Rồng...)
+var _yield_tween: Tween
+var _yield_target: float = 0.0     # mức đang giữ của lần nhường hiện tại
+var _yield_hold_end: float = 0.0   # mốc hết giữ (giây, theo get_total_elapsed_time của _yield_tween)
+var _low_hp_db: float = 0.0        # cận chết: nhạc lùi thêm
+var _low_hp_tween: Tween
+var _low_hp_on: bool = false
+var _low_hp_handle: int = 0
 var _bus_linear: Dictionary = {&"Nhac": 0.7, &"HieuUng": 0.9, &"GiaoDien": 0.9}  # mặc định 05 §5
 var _loops: Dictionary = {}        # handle -> AudioStreamPlayer
 var _next_loop_handle: int = 1
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+# --- nối RunController ---
+var _rc: RunController = null
+var _room_music: String = ""       # bản của phòng hiện tại (phát lại sau hồi sinh)
+var _pending_tele: Dictionary = {} # uid báo trước -> sự kiện telegraph_ended dựng sẵn (chờ hết giờ)
+var _action_owners: Dictionary = {}  # uid quái đã tự phát enemy_action → không suy đòn từ báo trước nữa (không phát đôi)
+
+## Đếm cho test / gỡ lỗi: sự kiện đã xử lý, tiếng đã phát, tiếng bị bỏ vì trần mỗi khung / hết kênh ưu tiên.
+var stats: Dictionary = {"su_kien": 0, "phat": 0, "bo_tran_khung": 0, "bo_uu_tien": 0, "bo_goi_tay": 0}
 
 
 # ---------------------------------------------------------------------------
@@ -114,6 +158,8 @@ func _ready() -> void:
 		_slots.append(slot)
 	for b: StringName in BUSES:
 		_apply_bus_volume(b)
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
 
 
 func reload_manifest() -> void:
@@ -121,11 +167,17 @@ func reload_manifest() -> void:
 	_sfx = _manifest.get("hieu_ung", {}) as Dictionary
 	_music_meta = _manifest.get("nhac", {}) as Dictionary
 	_events = _manifest.get("su_kien", {}) as Dictionary
+	_music_map = _manifest.get("nhac_theo_phong", {}) as Dictionary
+	_music_default = str(_manifest.get("nhac_mac_dinh", "nh_c1"))
+	_quiet_rooms = _manifest.get("phong_yen", []) as Array
+	_card_tiers = _manifest.get("the_theo_bac", {}) as Dictionary
+	_low_hp_cfg = _manifest.get("can_chet", {}) as Dictionary
 	var bus_cfg: Dictionary = _manifest.get("bus", {}) as Dictionary
 	for b: StringName in BUSES:
 		var cfg: Dictionary = bus_cfg.get(String(b), {}) as Dictionary
 		if cfg.has("mac_dinh"):
 			_bus_linear[b] = float(cfg["mac_dinh"])
+		_bus_trim[b] = float(cfg.get("tron_db", 0.0))
 
 
 static func load_manifest(path: String) -> Dictionary:
@@ -154,6 +206,13 @@ static func validate_manifest(m: Dictionary) -> PackedStringArray:
 			errs.append("%s: bus '%s' không hợp lệ" % [id, e.get("bus", "")])
 		if int(e.get("toi_da", 0)) < 1:
 			errs.append("%s: toi_da < 1" % id)
+		var prio: int = int(e.get("uu_tien", DEFAULT_PRIORITY))
+		if prio < 0 or prio > 3:
+			errs.append("%s: uu_tien %d ngoài 0..3" % [id, prio])
+		if e.has("nhuong_nhac"):
+			var y: Dictionary = e["nhuong_nhac"] as Dictionary
+			if float(y.get("db", 0.0)) >= 0.0 or float(y.get("giay", 0.0)) <= 0.0:
+				errs.append("%s: nhuong_nhac cần db < 0, giay > 0" % id)
 		if not ResourceLoader.exists(ASSET_ROOT + str(e.get("tep", ""))):
 			errs.append("%s: thiếu %s" % [id, e.get("tep", "")])
 	for id: String in music_meta:
@@ -168,10 +227,48 @@ static func validate_manifest(m: Dictionary) -> PackedStringArray:
 	var events: Dictionary = m.get("su_kien", {}) as Dictionary
 	for ev: String in events:
 		for r: Variant in events[ev] as Array:
-			var sid: String = str((r as Dictionary).get("id", ""))
-			if not sfx_meta.has(sid):
+			var rule: Dictionary = r as Dictionary
+			var sid: String = str(rule.get("id", ""))
+			# id rỗng = luật im lặng (khớp thì không phát gì)
+			if not sid.is_empty() and not sfx_meta.has(sid):
 				errs.append("sự kiện %s trỏ tới id không có: %s" % [ev, sid])
+			if not rule.get("khi", {}) is Dictionary:
+				errs.append("sự kiện %s: 'khi' phải là từ điển" % ev)
+			if rule.has("cao_do") and float(rule["cao_do"]) <= 0.0:
+				errs.append("sự kiện %s → %s: cao_do phải > 0" % [ev, sid])
+	var tiers: Dictionary = m.get("the_theo_bac", {}) as Dictionary
+	for bac: String in tiers:
+		for x: Variant in tiers[bac] as Array:
+			var sid: String = str((x as Array)[0]) if x is Array and not (x as Array).is_empty() else ""
+			if not sfx_meta.has(sid):
+				errs.append("the_theo_bac.%s trỏ tới id không có: %s" % [bac, sid])
+	var lh: Dictionary = m.get("can_chet", {}) as Dictionary
+	if not lh.is_empty():
+		var lid: String = str(lh.get("id", ""))
+		if not sfx_meta.has(lid) or not bool((sfx_meta.get(lid, {}) as Dictionary).get("lap", false)):
+			errs.append("can_chet: '%s' phải là hiệu ứng lặp (lap = true)" % lid)
+		if float(lh.get("vao", 0.0)) >= float(lh.get("ra", 0.0)):
+			errs.append("can_chet: ngưỡng vào phải < ngưỡng ra (trễ chống bật tắt)")
+	var dflt: String = str(m.get("nhac_mac_dinh", ""))
+	if not dflt.is_empty() and not music_meta.has(dflt):
+		errs.append("nhac_mac_dinh '%s' không có" % dflt)
 	return errs
+
+
+## Loại sự kiện hợp lệ cho bảng luật: hằng của Events (luồng A) + sự kiện AmThanh tự suy + sự kiện đã đề nghị luồng A
+## (`su_kien_de_nghi` — luật nằm sẵn, phát khi sự kiện thật tới).
+static func known_event_types(m: Dictionary) -> Dictionary:
+	var known: Dictionary = {}
+	var consts: Dictionary = (Events as Script).get_script_constant_map()
+	for k: String in consts:
+		if consts[k] is String:
+			known[consts[k]] = "events"
+	for s: String in SYNTHETIC_EVENTS:
+		known[s] = "tu_suy"
+	for s: String in (m.get("su_kien_de_nghi", {}) as Dictionary):
+		if not known.has(s):
+			known[s] = "de_nghi"
+	return known
 
 
 func _ensure_buses() -> void:
@@ -210,13 +307,16 @@ func _build_pools() -> void:
 		var pool: Array[AudioStreamPlayer] = []
 		var ids: PackedStringArray = []
 		var started: PackedInt64Array = []
+		var prios: PackedInt32Array = []
 		for i: int in count:
 			pool.append(_new_player(bus))
 			ids.append("")
 			started.append(0)
+			prios.append(0)
 		_pools[bus] = pool
 		_voice_ids[bus] = ids
 		_voice_started[bus] = started
+		_voice_prio[bus] = prios
 
 
 func _new_player(bus: StringName) -> AudioStreamPlayer:
@@ -240,6 +340,68 @@ func _warn_once(key: String, msg: String) -> void:
 
 
 # ---------------------------------------------------------------------------
+# Nối RunController (nghe sự kiện mô phỏng)
+# ---------------------------------------------------------------------------
+func _on_node_added(n: Node) -> void:
+	if n is RunController and n != _rc:
+		attach_run(n as RunController)
+
+
+## Gắn một RunController: nghe `events_emitted`, đọc `rc.world` để bổ sung trường. Tự gọi khi RC vào cây cảnh;
+## gọi tay được (test, RC ngoài cây). Gắn RC mới thì nhả RC cũ.
+func attach_run(rc: RunController) -> void:
+	if rc == _rc:
+		return
+	detach_run()
+	_rc = rc
+	if not rc.events_emitted.is_connected(_on_rc_events):
+		rc.events_emitted.connect(_on_rc_events)
+	if not rc.tree_exiting.is_connected(_on_rc_exiting):
+		rc.tree_exiting.connect(_on_rc_exiting)
+	if rc.world != null:
+		_sync_from_world(rc.world)
+
+
+func detach_run() -> void:
+	if _rc != null and is_instance_valid(_rc):
+		if _rc.events_emitted.is_connected(_on_rc_events):
+			_rc.events_emitted.disconnect(_on_rc_events)
+		if _rc.tree_exiting.is_connected(_on_rc_exiting):
+			_rc.tree_exiting.disconnect(_on_rc_exiting)
+	_rc = null
+	_pending_tele.clear()
+	_action_owners.clear()
+	_set_low_hp(false)
+
+
+func is_attached() -> bool:
+	return _rc != null and is_instance_valid(_rc)
+
+
+func _on_rc_exiting() -> void:
+	detach_run()
+
+
+func _world() -> World:
+	return _rc.world if is_attached() else null
+
+
+func _on_rc_events(events: Array[Dictionary]) -> void:
+	var w: World = _world()
+	for e: Dictionary in events:
+		handle_run_event(e, w)
+
+
+## Gắn vào giữa lượt (RC đã có World): nhạc phòng hiện tại, Ác Mộng, cận chết.
+func _sync_from_world(w: World) -> void:
+	set_nightmare(w.state.difficulty == "ac_mong")
+	if w.room != null:
+		_enter_room_music(w.room.room_type, w)
+	if w.player != null and w.player.hp_max > 0:
+		_update_low_hp(float(w.player.hp) / float(w.player.hp_max))
+
+
+# ---------------------------------------------------------------------------
 # Hiệu ứng
 # ---------------------------------------------------------------------------
 func has_sound(id: String) -> bool:
@@ -247,7 +409,7 @@ func has_sound(id: String) -> bool:
 
 
 ## Phát hiệu ứng theo id. `volume_db` cộng thêm; `pitch` nhân thêm (đã có đổi cao độ ngẫu nhiên theo danh sách).
-## Trả false nếu id không có / bị chặn bởi khoảng tối thiểu.
+## Trả false nếu id không có / bị chặn bởi khoảng tối thiểu / trần số tiếng mới mỗi khung / hết kênh ưu tiên thấp hơn.
 func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	if not _sfx.has(id):
 		_warn_once(id, "AmThanh: không có hiệu ứng '%s'" % id)
@@ -256,6 +418,14 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	var now: int = Time.get_ticks_msec()
 	var gap: int = int(meta.get("cach_ms", 0))
 	if gap > 0 and _last_played_ms.has(id) and now - int(_last_played_ms[id]) < gap:
+		return false
+	var prio: int = int(meta.get("uu_tien", DEFAULT_PRIORITY))
+	var frame: int = Engine.get_process_frames()
+	if frame != _frame_id:
+		_frame_id = frame
+		_starts_in_frame = 0
+	if _starts_in_frame >= MAX_STARTS_PER_FRAME and prio < PRIORITY_ALWAYS:
+		stats["bo_tran_khung"] = int(stats["bo_tran_khung"]) + 1
 		return false
 	var stream: AudioStream = _load(str(meta.get("tep", "")))
 	if stream == null:
@@ -268,38 +438,61 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	pool.assign(_pools[bus] as Array)
 	var ids: PackedStringArray = _voice_ids[bus]
 	var started: PackedInt64Array = _voice_started[bus]
+	var prios: PackedInt32Array = _voice_prio[bus]
 	var busy: Array[bool] = []
 	for p: AudioStreamPlayer in pool:
 		busy.append(p.playing)
-	var v: int = pick_voice(ids, busy, started, id, int(meta.get("toi_da", DEFAULT_MAX_SAME)))
-	var player: AudioStreamPlayer = pool[v]
+	var v: int = pick_voice(ids, busy, started, id, int(meta.get("toi_da", DEFAULT_MAX_SAME)), prios, prio)
+	if v < 0:
+		stats["bo_uu_tien"] = int(stats["bo_uu_tien"]) + 1
+		return false
+	# cao độ: chuỗi leo dần (vỏ sò) × đổi ngẫu nhiên không lặp lại gần đúng lần trước
+	var chain_mul: float = 1.0
+	if meta.has("chuoi"):
+		var cfg: Dictionary = meta["chuoi"] as Dictionary
+		var st: Array = _chain_state.get(id, [-1, -1000000]) as Array
+		var n: int = chain_count(int(st[0]), int(st[1]), now, int(cfg.get("ngat_ms", 350)))
+		_chain_state[id] = [n, now]
+		chain_mul = chain_pitch(n, float(cfg.get("buoc", 0.0)), int(cfg.get("toi_da", 0)))
 	var jitter: float = float(meta.get("cao_do", DEFAULT_PITCH_JITTER))
+	var r: float = pick_jitter(_rng, jitter, float(_last_jitter.get(id, 0.0)))
+	_last_jitter[id] = r
+	var player: AudioStreamPlayer = pool[v]
 	player.stop()
 	player.stream = stream
 	player.volume_db = volume_db
-	player.pitch_scale = maxf(0.05, pitch * (1.0 + _rng.randf_range(-jitter, jitter)))
+	player.pitch_scale = maxf(0.05, pitch * chain_mul * (1.0 + r))
 	player.play()
 	ids[v] = id
 	started[v] = now
+	prios[v] = prio
 	_voice_ids[bus] = ids
 	_voice_started[bus] = started
+	_voice_prio[bus] = prios
 	_last_played_ms[id] = now
+	_starts_in_frame += 1
+	stats["phat"] = int(stats["phat"]) + 1
+	if meta.has("nhuong_nhac"):
+		var y: Dictionary = meta["nhuong_nhac"] as Dictionary
+		yield_music(float(y.get("db", 0.0)), float(y.get("giay", 0.0)))
 	return true
 
 
-## Nhận một sự kiện mô phỏng (Dictionary của Events.make: {"type": ..., trường...}) và phát âm tương ứng theo bảng
-## "su_kien" của danh_sach.json (luật đầu tiên có mọi trường điều kiện khớp thắng). Thêm: sạch phòng → nhạc giảm 6 dB,
-## vào phòng mới → nhạc trả lại. Lớp view gọi hàm này cho mọi sự kiện World.step() trả về.
+## Lật một thẻ kỹ năng theo bậc ("thuong" | "quy" | "than"; 02 §12): lật + chuông ngọc nhỏ (Quý) / trống đồng (Thần).
+func play_card_flip(bac: String) -> void:
+	var lst: Array = _card_tiers.get(bac, _card_tiers.get("thuong", [["sfx_the_lat", 0.0, 1.0]])) as Array
+	for x: Variant in lst:
+		var a: Array = x as Array
+		play(str(a[0]), float(a[1]) if a.size() > 1 else 0.0, float(a[2]) if a.size() > 2 else 1.0)
+
+
+## Nhận một sự kiện mô phỏng gọi tay (view cũ, test). Khi đã gắn RunController, AmThanh tự nghe sự kiện → gọi tay bị
+## bỏ (trả false) để không phát đôi.
 func play_sim_event(e: Dictionary) -> bool:
-	var type: String = str(e.get("type", ""))
-	if type == "room_cleared":
-		duck_music(true)
-	elif type == "room_started":
-		duck_music(false, 0.5)
-	var id: String = match_event(_events, e)
-	if id.is_empty():
+	if is_attached():
+		stats["bo_goi_tay"] = int(stats["bo_goi_tay"]) + 1
 		return false
-	return play(id)
+	return handle_run_event(e, null)
 
 
 ## Phát âm theo tên loại sự kiện (không có trường điều kiện).
@@ -307,8 +500,218 @@ func play_event(event_type: String) -> bool:
 	return play_sim_event({"type": event_type})
 
 
-## Tra bảng sự kiện (thuần, test được): trả id hiệu ứng hoặc "" nếu không luật nào khớp.
+## Xử lý một sự kiện (Dictionary của Events.make): bổ sung trường từ World (nếu có), cập nhật trạng thái nhạc / cận chết /
+## báo trước đang chờ, rồi phát âm theo luật đầu tiên khớp trong bảng `su_kien`. Trả true nếu có tiếng phát.
+func handle_run_event(e: Dictionary, w: World) -> bool:
+	stats["su_kien"] = int(stats["su_kien"]) + 1
+	var ev: Dictionary = enrich_event(e, w)
+	_track_state(ev, w)
+	return _play_rule(ev)
+
+
+func _play_rule(ev: Dictionary) -> bool:
+	var rule: Dictionary = match_rule(_events, ev)
+	var id: String = str(rule.get("id", ""))
+	if id.is_empty():
+		return false
+	return play(id, float(rule.get("db", 0.0)), float(rule.get("cao_do", 1.0)))
+
+
+## Trạng thái theo sự kiện: nhạc theo phòng, giảm nhạc sạch phòng, lớp 2 trùm, cận chết, báo trước đang chờ.
+func _track_state(ev: Dictionary, w: World) -> void:
+	match str(ev.get("type", "")):
+		"room_started":
+			_pending_tele.clear()
+			_action_owners.clear()
+			if w != null:
+				set_nightmare(w.state.difficulty == "ac_mong")
+			var rt: String = str(ev.get("room_type", ""))
+			if rt.is_empty():
+				duck_music(false, 0.5)
+			else:
+				_enter_room_music(rt, w)
+			if w != null and w.player != null and w.player.hp_max > 0:
+				_update_low_hp(float(w.player.hp) / float(w.player.hp_max))
+		"room_cleared":
+			duck_music(true)
+		"telegraph_started":
+			if w != null and not bool(ev.get("soft", false)):
+				var syn: Dictionary = {"type": SYNTH_TELEGRAPH_ENDED, "uid": ev.get("uid", 0), "kind": ev.get("kind", ""),
+					"owner": ev.get("owner", 0), "owner_kind": ev.get("owner_kind", ""), "owner_boss": ev.get("owner_boss", false)}
+				# chỉ theo dõi báo trước có luật âm cho lúc ra đòn (vd. Thuồng Luồng quẫy đuôi) — còn lại không tốn gì
+				if not str(match_rule(_events, syn).get("id", "")).is_empty():
+					_pending_tele[int(ev.get("uid", 0))] = syn
+		"enemy_action":
+			_action_owners[int(ev.get("uid", 0))] = true
+		"phase_changed":
+			# World xóa báo trước của trùm khi chuyển pha (chủ vẫn sống) — không phải đòn vừa ra → bỏ, không suy tiếng đòn
+			drop_owner_telegraphs(_pending_tele, int(ev.get("uid", 0)))
+		"enemy_hit":
+			if bool(ev.get("boss", false)) and ev.has("hp_ratio"):
+				var ratio: float = float(ev["hp_ratio"])
+				_set_boss_layer(ratio > 0.0 and ratio < BOSS_LAYER_RATIO)
+		"enemy_killed":
+			if bool(ev.get("boss", false)):
+				_set_boss_layer(false)
+		"player_hit", "player_healed", "player_revived":
+			var hp_max: float = float(ev.get("hp_max", 0))
+			if ev.has("hp") and hp_max > 0.0:
+				_update_low_hp(float(ev["hp"]) / hp_max)
+			if str(ev["type"]) == "player_revived" and not _room_music.is_empty():
+				_play_music(_room_music)
+		"player_died":
+			_set_low_hp(false)
+			stop_music(1.5)
+		"run_ended":
+			_set_low_hp(false)
+			stop_music(2.0)
+
+
+func _enter_room_music(room_type: String, w: World) -> void:
+	var chapter_music: String = _music_default
+	if w != null and w.rules != null:
+		chapter_music = str(w.rules.chapter(w.state.chapter).get("nhac", _music_default))
+	var pick: Array = music_for_room(_music_map, _music_meta, room_type, chapter_music, _quiet_rooms)
+	_room_music = str(pick[0])
+	_set_boss_layer(false)
+	_play_music(_room_music)
+	if bool(pick[1]):
+		duck_music(true, 1.0)
+	else:
+		duck_music(false, 0.5)
+
+
+## Nhạc cho một loại phòng (thuần, test được): [id, yên]. Loại phòng có bản riêng (trùm phụ/trùm → nh_trum) và bản đó
+## có file thì dùng; không thì nhạc chương, và phòng "yên" (Miếu, Chợ khi chưa có nh_lang) báo yên = true → giảm 6 dB.
+static func music_for_room(map: Dictionary, music_meta: Dictionary, room_type: String, chapter_music: String,
+		quiet: Array) -> Array:
+	var id: String = str(map.get(room_type, ""))
+	if not id.is_empty() and music_meta.has(id):
+		return [id, false]
+	return [chapter_music, quiet.has(room_type)]
+
+
+## Bổ sung trường đọc từ World cho bảng luật (thuần, test được; không sửa `e`):
+## quái (enemy_hit, enemy_spawn_started, enemy_dash, enemy_action, boss_roar, phase_changed, status_applied):
+##   kind, boss, elite (nếu sự kiện chưa có) + hp_ratio khi là trùm;
+## telegraph_started: soft, owner_kind, owner_boss; skill_taken: bac, than_khi; player_hit/healed/revived: hp, hp_max.
+static func enrich_event(e: Dictionary, w: World) -> Dictionary:
+	if w == null:
+		return e
+	var add: Dictionary = {}
+	match str(e.get("type", "")):
+		"enemy_hit", "enemy_spawn_started", "enemy_dash", "enemy_action", "boss_roar", "phase_changed", "status_applied":
+			var en: Enemy = w.find_enemy(int(e.get("uid", -1)))
+			if en != null:
+				if not e.has("kind"):
+					add["kind"] = en.kind
+				if not e.has("boss"):
+					add["boss"] = en.boss
+				if not e.has("elite"):
+					add["elite"] = en.elite
+				if en.boss and en.hp_max > 0.0:
+					add["hp_ratio"] = en.hp / en.hp_max
+				# trùm ghép mảnh: chỉ số mảnh trúng (`part`) → vai của mảnh ("chinh" | "dot" | "duoi"...) cho luật âm
+				if e.has("part") and not e.has("manh"):
+					var roles: Variant = _chain_roles(en)
+					var part_i: int = int(e["part"])
+					if roles is PackedStringArray and part_i >= 0 and part_i < (roles as PackedStringArray).size():
+						add["manh"] = (roles as PackedStringArray)[part_i]
+		"telegraph_started":
+			var uid: int = int(e.get("uid", -1))
+			for tg: Telegraph in w.telegraphs:
+				if tg.uid == uid:
+					add["soft"] = tg.soft
+					break
+			var owner: Enemy = w.find_enemy(int(e.get("owner", -1)))
+			if owner != null:
+				add["owner_kind"] = owner.kind
+				add["owner_boss"] = owner.boss
+		"skill_taken":
+			var id: String = str(e.get("id", ""))
+			var row: Dictionary = w.rules.skills.get(id, {}) as Dictionary if w.rules != null else {}
+			if id.begins_with("tk_"):
+				add["than_khi"] = true
+				add["bac"] = "than"
+			elif not str(e.get("tier", "")).is_empty():
+				add["bac"] = str(e["tier"])   # lõi M1 gửi sẵn bậc (Skills.tier_of; Song Kỹ = "than")
+			elif id.begins_with("sk_"):
+				add["bac"] = "than"   # Song Kỹ bậc Thần (02 §7.4)
+			elif row.has("bac"):
+				add["bac"] = str(row["bac"])
+		"player_hit", "player_healed", "player_revived":
+			if w.player != null:
+				add["hp_max"] = w.player.hp_max
+				if not e.has("hp"):
+					add["hp"] = w.player.hp
+	if add.is_empty():
+		return e
+	var out: Dictionary = e.duplicate()
+	for k: String in add:
+		if not out.has(k):
+			out[k] = add[k]
+	return out
+
+
+## Vai các mảnh của trùm ghép mảnh (`enemy.chain.role`), null nếu quái không có chuỗi. Đọc động để file âm không
+## phụ thuộc chặt vào lớp Chain (luồng A).
+static func _chain_roles(en: Object) -> Variant:
+	var ch: Variant = en.get("chain")
+	if ch is Object and ch != null:
+		return (ch as Object).get("role")
+	return null
+
+
+## Bỏ khỏi `pending` mọi báo trước của chủ `owner` (thuần, test được) — dùng khi trùm chuyển pha: World xóa báo trước
+## của trùm còn sống, nếu không bỏ thì _process tưởng đòn vừa ra và phát nhầm tiếng đòn.
+static func drop_owner_telegraphs(pending: Dictionary, owner: int) -> void:
+	for uid: Variant in pending.keys():
+		if int((pending[uid] as Dictionary).get("owner", 0)) == owner:
+			pending.erase(uid)
+
+
+## Báo trước đã hết (thuần, test được): lấy khỏi `pending` mọi uid không còn trong `live`; trả sự kiện telegraph_ended
+## cho những cái mà chủ còn sống (đòn ra thật) và chủ chưa tự phát enemy_action (tránh phát đôi).
+static func ended_telegraphs(pending: Dictionary, live: Dictionary, alive_owners: Dictionary,
+		action_owners: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for uid: Variant in pending.keys():
+		if live.has(uid):
+			continue
+		var syn: Dictionary = pending[uid] as Dictionary
+		pending.erase(uid)
+		var owner: int = int(syn.get("owner", 0))
+		if alive_owners.has(owner) and not action_owners.has(owner):
+			out.append(syn)
+	return out
+
+
+func _process(_delta: float) -> void:
+	if _pending_tele.is_empty():
+		return
+	var w: World = _world()
+	if w == null:
+		_pending_tele.clear()
+		return
+	var live: Dictionary = {}
+	for tg: Telegraph in w.telegraphs:
+		live[tg.uid] = true
+	var alive: Dictionary = {}
+	for en: Enemy in w.enemies:
+		if en.alive:
+			alive[en.uid] = true
+	for syn: Dictionary in ended_telegraphs(_pending_tele, live, alive, _action_owners):
+		stats["su_kien"] = int(stats["su_kien"]) + 1
+		_play_rule(syn)
+
+
+## Tra bảng sự kiện (thuần, test được): trả id hiệu ứng hoặc "" nếu không luật nào khớp (hoặc khớp luật im lặng).
 static func match_event(table: Dictionary, e: Dictionary) -> String:
+	return str(match_rule(table, e).get("id", ""))
+
+
+## Như match_event nhưng trả cả luật ({id, khi, db?, cao_do?}); {} nếu không khớp.
+static func match_rule(table: Dictionary, e: Dictionary) -> Dictionary:
 	var rules: Array = table.get(str(e.get("type", "")), []) as Array
 	for r: Variant in rules:
 		var rule: Dictionary = r as Dictionary
@@ -319,8 +722,8 @@ static func match_event(table: Dictionary, e: Dictionary) -> String:
 				ok = false
 				break
 		if ok:
-			return str(rule.get("id", ""))
-	return ""
+			return rule
+	return {}
 
 
 ## So giá trị điều kiện của luật với trường sự kiện (thuần, test được). JSON đọc mọi số thành float còn sự kiện
@@ -338,10 +741,11 @@ static func values_equal(a: Variant, b: Variant) -> bool:
 	return str(a) == str(b)
 
 
-## Chọn kênh (thuần, test được): đủ `max_same` tiếng cùng id → cướp kênh cũ nhất của id đó;
-## không thì kênh rảnh đầu tiên; hết kênh rảnh → cướp kênh cũ nhất.
+## Chọn kênh (thuần, test được): đủ `max_same` tiếng cùng id → cướp kênh cũ nhất của id đó; không thì kênh rảnh đầu
+## tiên; hết kênh rảnh → cướp kênh có ưu tiên thấp nhất (≤ `prio`), cũ nhất trong số đó; mọi kênh đều ưu tiên cao hơn →
+## −1 (bỏ tiếng mới — trúng đòn/trùm chết không bao giờ bị píu đạn cướp). `prios` rỗng: cướp kênh cũ nhất bất kỳ.
 static func pick_voice(ids: PackedStringArray, busy: Array[bool], started: PackedInt64Array, id: String,
-		max_same: int) -> int:
+		max_same: int, prios: PackedInt32Array = PackedInt32Array(), prio: int = DEFAULT_PRIORITY) -> int:
 	var same: int = 0
 	var oldest_same: int = -1
 	var oldest_any: int = 0
@@ -360,10 +764,43 @@ static func pick_voice(ids: PackedStringArray, busy: Array[bool], started: Packe
 		return oldest_same
 	if free >= 0:
 		return free
-	return oldest_any
+	if prios.size() != ids.size():
+		return oldest_any
+	var best: int = -1
+	for i: int in ids.size():
+		if prios[i] > prio:
+			continue
+		if best < 0 or prios[i] < prios[best] or (prios[i] == prios[best] and started[i] < started[best]):
+			best = i
+	return best
 
 
-## Phát lặp (cho âm "lặp" của mốc sau: rìu xoay, ong, nước dâng). Trả handle để dừng.
+## Chuỗi cao độ (thuần): số lần liên tiếp mới — phát trong `ngat_ms` kể từ lần trước thì +1, không thì về 0.
+static func chain_count(prev_count: int, last_ms: int, now_ms: int, ngat_ms: int) -> int:
+	if prev_count >= 0 and now_ms - last_ms <= ngat_ms:
+		return prev_count + 1
+	return 0
+
+
+## Hệ số cao độ của lần thứ `count` trong chuỗi (thuần): 1 + bước × min(count, tối đa).
+static func chain_pitch(count: int, step: float, max_steps: int) -> float:
+	return 1.0 + step * float(clampi(count, 0, maxi(max_steps, 0)))
+
+
+## Đổi cao độ ngẫu nhiên trong ±`jitter` mà không rơi sát lần trước (thuần với rng truyền vào): cách lần trước
+## ≥ 30% biên độ để hai tiếng liền nhau nghe khác nhau.
+static func pick_jitter(rng: RandomNumberGenerator, jitter: float, last: float) -> float:
+	if jitter <= 0.0:
+		return 0.0
+	var r: float = rng.randf_range(-jitter, jitter)
+	for i: int in 3:
+		if absf(r - last) >= jitter * 0.3:
+			return r
+		r = rng.randf_range(-jitter, jitter)
+	return clampf(-last if absf(last) >= jitter * 0.15 else last + jitter * 0.5, -jitter, jitter)
+
+
+## Phát lặp (cận chết; mốc sau: rìu xoay, ong, nước dâng). Trả handle để dừng.
 func play_loop(id: String, volume_db: float = 0.0) -> int:
 	if not _sfx.has(id):
 		_warn_once(id, "AmThanh: không có hiệu ứng '%s'" % id)
@@ -398,12 +835,65 @@ func stop_loop(handle: int, fade: float = 0.1) -> void:
 	tw.tween_callback(p.queue_free)
 
 
+func is_loop_playing(handle: int) -> bool:
+	return _loops.has(handle) and (_loops[handle] as AudioStreamPlayer).playing
+
+
 func stop_all_sfx() -> void:
 	for bus: StringName in _pools:
 		for p: AudioStreamPlayer in _pools[bus] as Array:
 			p.stop()
 	for h: int in _loops.keys():
 		stop_loop(h, 0.01)
+	_low_hp_handle = 0
+	_low_hp_on = false
+	# trả mức lùi nhạc của cận chết ngay (nếu không, bus Nhạc kẹt −3 dB: lần _set_low_hp(false) sau thoát sớm)
+	if _low_hp_tween != null:
+		_low_hp_tween.kill()
+		_low_hp_tween = null
+	_set_low_hp_db(0.0)
+
+
+# ---------------------------------------------------------------------------
+# Cận chết (máu ≤ 25%: tim đập lặp, nhạc lùi; ra khi > 32% — trễ để không bật tắt quanh ngưỡng)
+# ---------------------------------------------------------------------------
+## Trạng thái cận chết mới (thuần, test được). Máu ≤ 0 (chết) → tắt.
+static func low_hp_state(on: bool, ratio: float, enter: float, leave: float) -> bool:
+	if ratio <= 0.0:
+		return false
+	return ratio <= leave if on else ratio <= enter
+
+
+func _update_low_hp(ratio: float) -> void:
+	if _low_hp_cfg.is_empty():
+		return
+	_set_low_hp(low_hp_state(_low_hp_on, ratio, float(_low_hp_cfg.get("vao", 0.25)), float(_low_hp_cfg.get("ra", 0.32))))
+
+
+func _set_low_hp(on: bool) -> void:
+	if on == _low_hp_on:
+		return
+	_low_hp_on = on
+	if on:
+		_low_hp_handle = play_loop(str(_low_hp_cfg.get("id", "sfx_can_chet")), float(_low_hp_cfg.get("db", -5.0)))
+	elif _low_hp_handle != 0:
+		stop_loop(_low_hp_handle, 0.4)
+		_low_hp_handle = 0
+	if not is_inside_tree():
+		return
+	if _low_hp_tween != null:
+		_low_hp_tween.kill()
+	_low_hp_tween = create_tween()
+	_low_hp_tween.tween_method(_set_low_hp_db, _low_hp_db, float(_low_hp_cfg.get("nhac_db", -3.0)) if on else 0.0, 0.5)
+
+
+func _set_low_hp_db(v: float) -> void:
+	_low_hp_db = v
+	_apply_bus_volume(BUS_MUSIC)
+
+
+func is_low_hp() -> bool:
+	return _low_hp_on
 
 
 # ---------------------------------------------------------------------------
@@ -417,7 +907,22 @@ func current_music() -> String:
 
 ## Phát bản nhạc lặp theo id (trộn chéo `fade` giây). Cùng bản đang phát thì để nguyên.
 ## Lớp phụ (nh_trum: "lop2") bắt đầu cùng khung với lớp chính, ở mức câm, bật bằng set_boss_layer(true).
+## Gọi từ ngoài khi đã gắn RunController → bỏ (AmThanh tự chọn nhạc theo phòng; xem đầu file).
 func play_music(id: String, fade: float = MUSIC_FADE) -> void:
+	if _skip_external_music():
+		return
+	_play_music(id, fade)
+
+
+## Đã gắn RunController thì nhạc trong lượt do AmThanh điều khiển: lệnh nhạc gọi từ ngoài bị bỏ (đếm `bo_goi_tay`).
+func _skip_external_music() -> bool:
+	if not is_attached():
+		return false
+	stats["bo_goi_tay"] = int(stats["bo_goi_tay"]) + 1
+	return true
+
+
+func _play_music(id: String, fade: float = MUSIC_FADE) -> void:
 	if _slots.is_empty():
 		return
 	var cur: MusicSlot = _slots[_cur_slot]
@@ -502,8 +1007,15 @@ func _load_music(rel: String, loop: bool) -> AudioStream:
 	return s
 
 
-## Lớp 2 của nhạc trùm (trống dồn gấp đôi) — bật khi trùm < 30% máu (06 §7.2).
+## Lớp 2 của nhạc trùm (trống dồn gấp đôi) — bật khi trùm < 30% máu (06 §7.2). Tự gọi theo enemy_hit của trùm.
+## Gọi từ ngoài khi đã gắn RunController → bỏ (như play_music).
 func set_boss_layer(on: bool, fade: float = LAYER_FADE) -> void:
+	if _skip_external_music():
+		return
+	_set_boss_layer(on, fade)
+
+
+func _set_boss_layer(on: bool, fade: float = LAYER_FADE) -> void:
 	if _slots.is_empty() or _boss_layer_on == on:
 		return
 	_boss_layer_on = on
@@ -533,6 +1045,49 @@ func duck_music(on: bool, time: float = DUCK_TIME) -> void:
 
 func _set_duck_db(v: float) -> void:
 	_duck_db = v
+	_apply_bus_volume(BUS_MUSIC)
+
+
+## Nhạc nhường chỗ (trộn bus): lùi `db` (< 0) trong 50 ms, giữ `hold` giây, trả lại trong 0,6 s. Hai tiếng lớn chồng
+## nhau thì giữ mức sâu hơn và đến mốc hết giữ muộn hơn (yield_plan). Tự gọi khi phát hiệu ứng có `nhuong_nhac` (trùm
+## chết, Hóa Rồng, trúng đòn...).
+func yield_music(db: float, hold: float) -> void:
+	if db >= 0.0 or hold <= 0.0 or not is_inside_tree():
+		return
+	# đang giữ (chưa tới đoạn trả lại): mức đang giữ + phần giữ còn lại, đo theo thời gian của chính tween
+	var cur_db: float = _yield_db
+	var remain: float = 0.0
+	if _yield_tween != null and _yield_tween.is_valid() and _yield_tween.is_running():
+		var left: float = _yield_hold_end - _yield_tween.get_total_elapsed_time()
+		if left > 0.0:
+			cur_db = _yield_target
+			remain = left
+	var plan: Array = yield_plan(cur_db, remain, db, hold)
+	if plan.is_empty():
+		return
+	var target: float = float(plan[0])
+	var hold_s: float = float(plan[1])
+	if _yield_tween != null:
+		_yield_tween.kill()
+	_yield_target = target
+	_yield_hold_end = YIELD_ATTACK + hold_s
+	_yield_tween = create_tween()
+	_yield_tween.tween_method(_set_yield_db, _yield_db, target, YIELD_ATTACK)
+	_yield_tween.tween_interval(hold_s)
+	_yield_tween.tween_method(_set_yield_db, target, 0.0, YIELD_RELEASE)
+
+
+## Kế hoạch nhường nhạc khi có tiếng lớn mới (thuần, test được). `cur_db` = mức đang giữ (hoặc mức hiện tại nếu đang
+## trả lại / không nhường), `remain` = giây giữ còn lại (0 nếu không giữ). Trả [] = bỏ qua (tiếng mới nông hơn hoặc bằng
+## và hết giữ không muộn hơn) — giữ nguyên; còn lại [mức = min(cũ, mới), giữ = max(còn lại, mới)].
+static func yield_plan(cur_db: float, remain: float, db: float, hold: float) -> Array:
+	if db >= cur_db and hold <= remain:
+		return []
+	return [minf(cur_db, db), maxf(remain, hold)]
+
+
+func _set_yield_db(v: float) -> void:
+	_yield_db = v
 	_apply_bus_volume(BUS_MUSIC)
 
 
@@ -576,23 +1131,31 @@ func set_sfx_volume(linear: float) -> void:
 	set_bus_volume(BUS_UI, linear)
 
 
+## dB thực của một bus = thanh âm lượng + trộn giữa các bus (`tron_db`) + (nhạc) giảm sạch phòng + nhường + cận chết.
+func bus_target_db(bus: StringName) -> float:
+	var lin: float = float(_bus_linear.get(bus, 1.0))
+	var v: float = linear_to_db(maxf(lin, 0.001)) + float(_bus_trim.get(bus, 0.0))
+	if bus == BUS_MUSIC:
+		v += _duck_db + _yield_db + _low_hp_db
+	return v
+
+
 func _apply_bus_volume(bus: StringName) -> void:
 	var i: int = AudioServer.get_bus_index(bus)
 	if i < 0:
 		return
 	var lin: float = float(_bus_linear.get(bus, 1.0))
 	AudioServer.set_bus_mute(i, lin <= 0.001)
-	var v: float = linear_to_db(maxf(lin, 0.001))
-	if bus == BUS_MUSIC:
-		v += _duck_db
-	AudioServer.set_bus_volume_db(i, v)
+	AudioServer.set_bus_volume_db(i, bus_target_db(bus))
 
 
 ## Dừng mọi âm và nhả mọi stream — gọi ngay trước `get_tree().quit()` (main.gd, nút Thoát, run_tests/--tu-dong) thì
 ## Godot không in "ObjectDB instances were leaked" / "resources still in use" vì OGG/WAV đang phát (đã kiểm với
 ## CoreAudio). Đóng cửa sổ (NOTIFICATION_WM_CLOSE_REQUEST) tự gọi. Riêng driver âm Dummy (`--headless`) không trộn
 ## âm nên playback đã phát không bao giờ được thu hồi: hai dòng đó vẫn in, vô hại (hành vi engine).
-## Gọi xong vẫn dùng lại được (play/play_music nạp lại stream).
+## Có cửa sổ (CoreAudio): luồng trộn âm cần ~1–2 khung để nhả playback — chờ ≥ 0,1 s (hoặc 2 khung) sau `shutdown()`
+## rồi mới `quit()` (main.gd đã làm vậy); quit cùng khung khi WAV đang phát vẫn có thể in hai dòng trên.
+## Gọi xong vẫn dùng lại được (play/play_music nạp lại stream; RunController vẫn gắn).
 func shutdown() -> void:
 	_release_all(false)
 
@@ -608,11 +1171,20 @@ func _notification(what: int) -> void:
 
 
 ## Dừng mọi âm, nhả stream, hủy tween. `final`: còn cắt luôn các khe nhạc (vòng tham chiếu khe ↔ tween ↔ lambda)
-## — chỉ dùng khi node rời cây.
+## và nhả RunController — chỉ dùng khi node rời cây.
 func _release_all(final: bool) -> void:
-	if _duck_tween != null:
-		_duck_tween.kill()
-		_duck_tween = null
+	for tw: Variant in [_duck_tween, _yield_tween, _low_hp_tween]:
+		if tw != null:
+			(tw as Tween).kill()
+	_duck_tween = null
+	_yield_tween = null
+	_low_hp_tween = null
+	_yield_db = 0.0
+	_low_hp_db = 0.0
+	_low_hp_on = false
+	_low_hp_handle = 0
+	_pending_tele.clear()
+	_chain_state.clear()
 	for slot: MusicSlot in _slots:
 		if slot.tween != null:
 			slot.tween.kill()
@@ -625,6 +1197,10 @@ func _release_all(final: bool) -> void:
 			slot.layers.clear()
 	if final:
 		_slots.clear()
+		detach_run()
+		var tree: SceneTree = get_tree()
+		if tree != null and tree.node_added.is_connected(_on_node_added):
+			tree.node_added.disconnect(_on_node_added)
 	_boss_layer_on = false
 	for bus: StringName in _pools:
 		for p: AudioStreamPlayer in _pools[bus] as Array:

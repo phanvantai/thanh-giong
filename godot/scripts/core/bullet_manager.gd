@@ -8,8 +8,8 @@ extends RefCounted
 ## Cờ (bit) trong `flags`.
 const F_NEAR := 1        # đạn địch đang trong vùng "Né!" quanh người chơi
 const F_NEAR_DONE := 2   # đã tính "Né!" (hoặc đã trúng) — không tính lại
-const F_HOMING := 4      # đạn lái (Long Châu, lửa cáo) — M1
-const F_BOUNCE := 8      # còn lượt nảy tường — M1
+const F_HOMING := 4      # đạn lái (Long Châu, lửa cáo) — M2+ (chưa lái trong lõi)
+const F_BOUNCE := 8      # đạn ta nảy tường (`bounces` > 0) — World bật khi spawn có bounces
 
 var capacity: int = 0
 var count: int = 0
@@ -18,13 +18,21 @@ var next_id: int = 1
 var pos: PackedVector2Array = PackedVector2Array()
 var vel: PackedVector2Array = PackedVector2Array()
 var radius: PackedFloat32Array = PackedFloat32Array()
-var damage: PackedFloat32Array = PackedFloat32Array()  # đạn địch: sát thương trước giảm; đạn ta: hệ số W×K
+## Hệ số / sát thương dùng float64 (M1): float32 làm 13 × 0,5 thành 6,4999… → làm tròn sai (02 §11 "làm tròn").
+var damage: PackedFloat64Array = PackedFloat64Array()  # đạn địch: sát thương trước giảm; đạn ta: hệ số W×K
 var age: PackedFloat32Array = PackedFloat32Array()
 var flags: PackedInt32Array = PackedInt32Array()
 var kind: PackedInt32Array = PackedInt32Array()        # loại hình/màu cho view (đạn địch 0 = loại A hồng, 1 = loại B xanh chanh)
 var pierce: PackedInt32Array = PackedInt32Array()      # số lần xuyên còn lại
 var ids: PackedInt32Array = PackedInt32Array()         # id viên (duy nhất trong phòng)
-var hit_lists: Array[PackedInt32Array] = []            # tập `da_trung` (uid thực thể đã trúng)
+var hit_lists: Array[PackedInt32Array] = []            # tập `da_trung` (uid thực thể đã trúng; trùm ghép mảnh = một uid)
+var owner: PackedInt32Array = PackedInt32Array()       # đạn địch: uid quái bắn (0 = không rõ) — "Bị hạ bởi" (05 §4.8)
+var tag: PackedInt32Array = PackedInt32Array()         # đạn địch: chỉ số id đòn trong World.attack_ids (0 = không ghi)
+var bounces: PackedInt32Array = PackedInt32Array()     # đạn ta: số lần nảy tường còn lại (Nảy Tường)
+var bounce_k: PackedFloat64Array = PackedFloat64Array()   # hệ số sát thương mỗi lần nảy (×0,9)
+var pierce_k: PackedFloat64Array = PackedFloat64Array()   # hệ số sát thương mỗi lần xuyên (Xuyên Giáp ×0,7; mặc định 1)
+var pierce_min: PackedFloat64Array = PackedFloat64Array() # sàn hệ số so với lúc bắn (Xuyên Giáp 0,4)
+var base_damage: PackedFloat64Array = PackedFloat64Array()  # `damage` lúc bắn (để tính sàn)
 
 
 func _init(cap: int = 256) -> void:
@@ -38,13 +46,21 @@ func _init(cap: int = 256) -> void:
 	kind.resize(cap)
 	pierce.resize(cap)
 	ids.resize(cap)
+	owner.resize(cap)
+	tag.resize(cap)
+	bounces.resize(cap)
+	bounce_k.resize(cap)
+	pierce_k.resize(cap)
+	pierce_min.resize(cap)
+	base_damage.resize(cap)
 	hit_lists.resize(cap)
 	for i in cap:
 		hit_lists[i] = PackedInt32Array()
 
 
 ## Thêm một viên. Trả chỉ số ô, hoặc -1 nếu đã đầy (đạn mới bị bỏ).
-func spawn(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: int = 0, pierce_count: int = 0, flag_bits: int = 0) -> int:
+func spawn(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: int = 0, pierce_count: int = 0, flag_bits: int = 0,
+		owner_uid: int = 0, tag_id: int = 0) -> int:
 	if count >= capacity:
 		return -1
 	var i := count
@@ -58,6 +74,13 @@ func spawn(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: int = 0, pierc
 	pierce[i] = pierce_count
 	ids[i] = next_id
 	next_id += 1
+	owner[i] = owner_uid
+	tag[i] = tag_id
+	bounces[i] = 0
+	bounce_k[i] = 1.0
+	pierce_k[i] = 1.0
+	pierce_min[i] = 0.0
+	base_damage[i] = dmg
 	hit_lists[i] = PackedInt32Array()
 	count += 1
 	return i
@@ -76,6 +99,13 @@ func remove_at(i: int) -> void:
 		kind[i] = kind[last]
 		pierce[i] = pierce[last]
 		ids[i] = ids[last]
+		owner[i] = owner[last]
+		tag[i] = tag[last]
+		bounces[i] = bounces[last]
+		bounce_k[i] = bounce_k[last]
+		pierce_k[i] = pierce_k[last]
+		pierce_min[i] = pierce_min[last]
+		base_damage[i] = base_damage[last]
 		hit_lists[i] = hit_lists[last]
 	hit_lists[last] = PackedInt32Array()
 	count = last
@@ -87,7 +117,7 @@ func clear() -> void:
 	count = 0
 
 
-## Di chuyển mọi viên một bước (đạn thẳng; đạn lái/nảy thêm ở M1).
+## Di chuyển mọi viên một bước (đạn thẳng; nảy tường do World xử lý lúc va tường; đạn lái M2+).
 func advance(dt: float) -> void:
 	for i in count:
 		pos[i] += vel[i] * dt
@@ -108,4 +138,5 @@ func add_hit(i: int, uid: int) -> void:
 func hash_parts() -> Array:
 	return [count, next_id, pos.slice(0, count), vel.slice(0, count), radius.slice(0, count), damage.slice(0, count),
 		age.slice(0, count), flags.slice(0, count), kind.slice(0, count), pierce.slice(0, count), ids.slice(0, count),
-		hit_lists.slice(0, count)]
+		hit_lists.slice(0, count), owner.slice(0, count), tag.slice(0, count), bounces.slice(0, count), bounce_k.slice(0, count),
+		pierce_k.slice(0, count), pierce_min.slice(0, count), base_damage.slice(0, count)]

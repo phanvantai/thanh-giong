@@ -42,6 +42,23 @@ def seed_cua(id_: str) -> int:
     return zlib.crc32(id_.encode("utf-8"))
 
 
+def hang_su_kien() -> set[str]:
+    """Giá trị mọi hằng `const X := "..."` trong godot/scripts/core/events.gd (hợp đồng sự kiện của luồng A)."""
+    import re
+    duong = os.path.join(GOC, "godot", "scripts", "core", "events.gd")
+    try:
+        with open(duong, encoding="utf-8") as f:
+            return set(re.findall(r'^const\s+[A-Z0-9_]+\s*:?=\s*"([^"]+)"', f.read(), re.M))
+    except OSError:
+        return set()
+
+
+def su_kien_de_nghi_con_lai() -> dict[str, str]:
+    """SU_KIEN_DE_NGHI trừ những loại luồng A đã thêm hằng — sinh lại là tự gọn, không cần sửa tay hieu_ung.py."""
+    co = hang_su_kien()
+    return {k: v for k, v in hu.SU_KIEN_DE_NGHI.items() if k not in co}
+
+
 def ma_hoa_ogg(wav: str, ogg: str, id_: str) -> None:
     subprocess.run(["oggenc", "-Q", "-q", "4", "--serial", str(seed_cua(id_) & 0x7FFFFFFF),
                     "-c", f"TITLE={id_}", "-o", ogg, wav], check=True)
@@ -53,7 +70,11 @@ def sinh_hieu_ung(chon: set[str] | None) -> dict:
     for h in hu.DANH_SACH:
         rel = f"hieu_ung/{h.id}.wav"
         muc = {"tep": rel, "mo_ta": h.mo_ta, "bus": h.bus, "toi_da": h.toi_da, "cach_ms": h.cach_ms,
-               "cao_do": h.cao_do, "lap": h.lap, "nhom": h.nhom, "su_kien": list(h.su_kien)}
+               "cao_do": h.cao_do, "lap": h.lap, "nhom": h.nhom, "uu_tien": h.uu_tien, "su_kien": list(h.su_kien)}
+        if h.nhuong_nhac is not None:
+            muc["nhuong_nhac"] = {"db": h.nhuong_nhac[0], "giay": h.nhuong_nhac[1]}
+        if h.chuoi is not None:
+            muc["chuoi"] = dict(h.chuoi)
         if h.id in hu.CAO_DO_LY_DO:
             muc["cao_do_ly_do"] = hu.CAO_DO_LY_DO[h.id]
         if chon is None or h.id in chon:
@@ -133,21 +154,42 @@ def _doc_danh_sach() -> dict:
 
 def ghi_danh_sach(ds_hu: dict, ds_nh: dict) -> dict:
     # sự kiện → danh sách luật (có điều kiện đứng trước, luật đầu tiên khớp thắng)
+    # luật im lặng (id rỗng) đứng trước luật thường có cùng số điều kiện (sắp xếp ổn định)
     su_kien: dict[str, list] = {}
+    for loai, khi in hu.LUAT_IM:
+        su_kien.setdefault(loai, []).append({"id": "", "khi": khi})
     for id_, m in ds_hu.items():
-        for loai, khi in m.get("su_kien", []):
-            su_kien.setdefault(loai, []).append({"id": id_, "khi": khi})
+        for luat in m.get("su_kien", []):
+            loai, khi = luat[0], luat[1]
+            r = {"id": id_, "khi": khi}
+            if len(luat) > 2:
+                r.update(luat[2])
+            su_kien.setdefault(loai, []).append(r)
+    # thứ tự (luật đầu tiên khớp thắng): luật im lặng → luật theo nguồn sát thương (`source`: rồng, rắn nước, Cháy...)
+    # → còn lại theo số điều kiện giảm dần; cùng hạng giữ thứ tự khai báo. Nhờ vậy nhịp Cháy trên trùm vẫn im, thân
+    # rồng trúng trùm vẫn ra tiếng rồng (không bị luật "trúng trùm" nuốt).
     for loai in su_kien:
-        su_kien[loai].sort(key=lambda r: -len(r["khi"]))
+        su_kien[loai].sort(key=lambda r: (0 if r["id"] == "" else 1, 0 if "source" in r["khi"] else 1, -len(r["khi"])))
     for m in ds_hu.values():
-        m["su_kien"] = [loai for loai, _ in m.get("su_kien", [])]
+        loai_sk: list[str] = []
+        for luat in m.get("su_kien", []):
+            if luat[0] not in loai_sk:
+                loai_sk.append(luat[0])
+        m["su_kien"] = loai_sk
     ds = {
-        "phien_ban": 1,
+        "phien_ban": 2,
         "ghi_chu": "SINH RA bởi tools/sinh_am/tat_ca.py — không sửa tay. scripts/audio.gd đọc file này.",
-        "bus": {"Nhac": {"mac_dinh": 0.7}, "HieuUng": {"mac_dinh": 0.9}, "GiaoDien": {"mac_dinh": 0.9}},
+        "bus": hu.BUS,
         "hieu_ung": ds_hu,
         "nhac": ds_nh,
         "su_kien": su_kien,
+        "su_kien_de_nghi": su_kien_de_nghi_con_lai(),
+        "su_kien_tu_suy": hu.SU_KIEN_TU_SUY,
+        "nhac_theo_phong": hu.NHAC_THEO_PHONG,
+        "nhac_mac_dinh": hu.NHAC_MAC_DINH,
+        "phong_yen": hu.PHONG_YEN,
+        "the_theo_bac": hu.THE_THEO_BAC,
+        "can_chet": hu.CAN_CHET,
     }
     with open(os.path.join(AM, "danh_sach.json"), "w", encoding="utf-8") as f:
         json.dump(ds, f, ensure_ascii=False, indent=1, sort_keys=False)
@@ -164,10 +206,12 @@ def ghi_readme(ds: dict) -> None:
     d.append("**SINH RA bằng code** — không sửa tay. Nguồn: `tools/sinh_am/` (06 §7). Chạy lại:\n")
     d.append("```bash\npython3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ games/lac-long-quan/)\n"
              "python3 tools/sinh_am/kiem_am.py     # chỉ kiểm: đỉnh, RMS, LUFS, clipping, chỗ nối lặp\n```\n")
-    d.append("Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) — `AmThanh.play(\"sfx_trung_quai\")`, `AmThanh.play_sim_event(e)`, "
-             "`AmThanh.play_music(\"nh_c1\")`, `AmThanh.set_boss_layer(true)`, `AmThanh.duck_music(true)`, "
-             "`AmThanh.set_nightmare(true)`. Siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, "
-             "sự kiện gợi ý) ở `danh_sach.json`.\n")
+    d.append("Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) **tự nghe** mọi `RunController` vào cây cảnh "
+             "(`events_emitted`): hiệu ứng theo sự kiện, đổi nhạc theo loại phòng, lớp 2 nhạc trùm, Ác Mộng, cận chết — "
+             "lớp view không cần chuyển sự kiện. Lớp ui gọi `AmThanh.play(\"sfx_ui_cham\")`, "
+             "`AmThanh.play_card_flip(bac)`; Cài đặt gọi `AmThanh.set_music_volume(x)` / `set_sfx_volume(x)`; thoát gọi "
+             "`AmThanh.shutdown()`. Siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, ưu tiên, sự kiện) ở "
+             "`danh_sach.json`.\n")
     d.append("## Nhạc (OGG Vorbis q4, 44,1 kHz mono, lặp liền mạch)\n")
     d.append("| id | Tên | Nhịp | Ô nhịp | Dài (s) | LUFS | Đỉnh thật (dBTP) | KB | Nối lặp |")
     d.append("|---|---|---|---|---|---|---|---|---|")
@@ -189,29 +233,58 @@ def ghi_readme(ds: dict) -> None:
     d.append(f"Lớp 2 của `nh_trum` lọc cao {nhac.LOC_CAO_LOP['lop2']:.0f} Hz, nén đỉnh mềm và dồn phách/mõ/trống cơm \"tình\" (1–4 kHz) để vẫn nghe rõ trên loa "
              "điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).\n")
     d.append("## Hiệu ứng (WAV 16-bit, 44,1 kHz mono)\n")
-    d.append("Nhóm `m1` = 20 hiệu ứng ưu tiên của M1; `m1_them` = cần cho nội dung M1 (Cá Kiếm húc, Miếu hồi máu). "
-             "Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó khi lớp view "
-             "chuyển sự kiện vào `AmThanh.play_sim_event(e)` (điều kiện xem `su_kien` trong danh_sach.json). "
-             "Âm giao diện (thẻ, nút) do lớp ui gọi `AmThanh.play(id)`.\n")
-    d.append("| id | Mô tả | Nhóm | Bus | Tối đa | Cách (ms) | Dài (s) | Đỉnh (dBFS) | RMS (dB) | Tụt loa nhỏ (dB) | Sự kiện |")
-    d.append("|---|---|---|---|---|---|---|---|---|---|---|")
+    d.append("Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho nội dung M1 (Cá Kiếm húc, hồi máu, "
+             "Thuồng Luồng, Hóa Rồng, Miếu, kỹ năng theo bậc, Lửa Lan, cận chết). "
+             "Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó (điều kiện, "
+             "biến thể âm lượng/cao độ: `su_kien` trong danh_sach.json). *Ưu tiên* 0–3: hết kênh thì cướp kênh ưu tiên "
+             "thấp nhất; ≥ 2 không bị trần 8 tiếng mới mỗi khung.\n")
+    d.append("| id | Mô tả | Nhóm | Bus | Tối đa | Cách (ms) | Ưu tiên | Dài (s) | Đỉnh (dBFS) | RMS (dB) | Tụt loa nhỏ (dB) | Sự kiện |")
+    d.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for id_, m in ds["hieu_ung"].items():
         r = do.get(id_, {})
-        d.append(f"| `{id_}` | {m['mo_ta']} | {m['nhom']} | {m['bus']} | {m['toi_da']} | {m['cach_ms']} | "
+        d.append(f"| `{id_}` | {m['mo_ta']} | {m['nhom']} | {m['bus']} | {m['toi_da']} | {m['cach_ms']} | {m['uu_tien']} | "
                  f"{r.get('dai', 0):.2f} | {r.get('dinh_db', 0):.1f} | {r.get('rms_db', 0):.1f} | "
                  f"{r.get('tut_loa_nho_db', 0):.1f} | "
                  f"{', '.join(m.get('su_kien', []))} |")
     d.append("\nNhóm `m2` = sinh sẵn cho Ngư Tinh (M2), chưa dùng ở M1. Trùm phụ (Thuồng Luồng) và trùm chết → "
              "`sfx_trum_chet` (sự kiện `enemy_killed` có `boss = true`); Tinh Anh chết → `sfx_tinh_anh_chet`.\n")
+    d.append("### Sự kiện chưa có hằng (đề nghị luồng A) và sự kiện tự suy\n")
+    for loai, mo in ds["su_kien_de_nghi"].items():
+        d.append(f"- `{loai}` — {mo} *(chờ hằng trong events.gd; luật đã sẵn)*")
+    if not ds["su_kien_de_nghi"]:
+        d.append("- *(không còn sự kiện chờ hằng — mọi loại luật âm dùng đã có trong events.gd)*")
+    for loai, mo in ds["su_kien_tu_suy"].items():
+        d.append(f"- `{loai}` — {mo} *(audio.gd tự suy từ `world.telegraphs`)*")
+    d.append("\nLuật im lặng (khớp thì không phát, đứng trước luật chung): " + ", ".join(
+        f"`{loai}` {json.dumps(khi, ensure_ascii=False)}" for loai, khi in hu.LUAT_IM) + ".\n")
+    d.append("### Trộn âm (06 §7.4)\n")
+    d.append("- Bus (dB cộng vào thanh âm lượng): " + ", ".join(
+        f"`{b}` mặc định {c['mac_dinh']:.0%} {c['tron_db']:+.0f} dB" for b, c in ds["bus"].items()) + ".")
+    d.append("- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): " + ", ".join(
+        f"`{i}` {m['nhuong_nhac']['db']:+.0f} dB {m['nhuong_nhac']['giay']:g} s" for i, m in ds["hieu_ung"].items()
+        if "nhuong_nhac" in m) + ". Sạch phòng −6 dB trong 2 s; Miếu/Chợ (chưa có `nh_lang`) giữ nhạc chương −6 dB.")
+    cc = ds["can_chet"]
+    d.append(f"- Cận chết: máu ≤ {cc['vao']:.0%} bật `{cc['id']}` lặp ({cc['db']:+.0f} dB), nhạc {cc['nhac_db']:+.0f} dB; "
+             f"tắt khi máu > {cc['ra']:.0%}, chết, hết lượt.")
+    d.append("- Nhạc theo phòng: " + ", ".join(f"`{k}` → `{v}`" for k, v in ds["nhac_theo_phong"].items()) +
+             f"; còn lại nhạc chương (`chuong.json` → `nhac`, mặc định `{ds['nhac_mac_dinh']}`). Chết: nhạc tắt dần; "
+             "hồi sinh: phát lại. Trùm < 30% máu: lớp 2.")
+    d.append("- Thẻ theo bậc (`AmThanh.play_card_flip(bac)`): " + "; ".join(
+        f"{b}: " + " + ".join(f"`{x[0]}` {x[1]:+.0f} dB" for x in lst) for b, lst in ds["the_theo_bac"].items()) +
+             ". Nhận kỹ năng Quý/Thần (sự kiện `skill_taken`): thêm `sfx_ky_nang_quy` / `sfx_ky_nang_than`.")
+    d.append("- Mỗi id đổi cao độ ngẫu nhiên ±`cao_do` và không lặp lại gần đúng cao độ lần trước; tối đa 8 tiếng mới "
+             "mỗi khung (tiếng ưu tiên ≥ 2 luôn được phát).\n")
     d.append("**Loa nhỏ**: mỗi hiệu ứng đo độ to ngắn hạn (cửa sổ 100 ms, trọng số K) ở dải đầy đủ và sau lọc thông cao "
              "400 Hz bậc 4 (giả lập loa điện thoại); `kiem_am.py` báo lỗi nếu tụt quá 6 dB. Cột *Tụt loa nhỏ* dưới đây.\n")
     d.append("### Ngoại lệ đổi cao độ (06 §7.4 quy định ±5%)\n")
     for id_, m in ds["hieu_ung"].items():
         if "cao_do_ly_do" in m:
             d.append(f"- `{id_}` ±{m['cao_do'] * 100:.0f}% — {m['cao_do_ly_do']}")
-    d.append("\nCòn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, "
-             "`sfx_no_toa`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_song_quet`, `sfx_sat_nung_nhat`, "
-             "`sfx_sat_nung_trung`, `sfx_trong_danh`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, "
+    d.append("\nId mới ngoài danh sách 42 của 06 §7.3 (đề nghị thêm vào tài liệu): `sfx_nuoc_lan`, `sfx_nuoc_troi`, "
+             "`sfx_rong_trung`, `sfx_mieu`, `sfx_ky_nang_quy`, `sfx_ky_nang_than`, `sfx_can_chet`.\n")
+    d.append("Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, "
+             "`sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, "
+             "`sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, "
              "`sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_lang`, `nh_c2`, `nh_c3`, `nh_ket`, `st_thang`, `st_thua`.\n")
     tong_hu = sum(r["kb"] for r in ket_qua if r["loai"] == "hieu_ung")
     tong_nh = sum(r["kb"] for r in ket_qua if r["loai"] == "nhac")

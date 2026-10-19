@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1). Bản khởi tạo M0b do luồng A viết, mới có chương 1 với 1 sơ đồ; chủ file: luồng G.",
+  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1, docs/03 §3.1). Chủ file: luồng G. M1: chương 1 phòng 1–10 — 8 sơ đồ chiến đấu c1_01–c1_08 (12 sơ đồ đủ ở M2), Miếu chung_mieu, trùm phụ c1_phu; chung_cho / c1_tru (phòng 11, 20) là M2. Ngân sách B(r) và tỉ lệ Tinh Anh theo phòng nằm ở ngan_sach.json (luồng C), không chép lại ở đây. quai_tu_phong: phòng đầu tiên mỗi loại quái được rút (giới thiệu dần từng quái; khóa và số là đề xuất của luồng G, docs chưa cho — chờ trưởng nhóm chốt 07 §5, sau đó Spawner mới lọc theo khóa này; xem bao-cao/giao-viec.md).",
   "chuong": [
     {
       "id": 1,
@@ -9,14 +9,15 @@
                        "chien_dau", "chien_dau", "chien_dau", "tinh_anh", "trum"],
       "so_dot": [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0],
       "so_do_phong_1": "c1_01",
-      "so_do_chien_dau": ["c1_01"],
+      "so_do_chien_dau": ["c1_01", "c1_02", "c1_03", "c1_04", "c1_05", "c1_06", "c1_07", "c1_08"],
       "so_do_mieu": "chung_mieu",
       "so_do_cho": "chung_cho",
       "so_do_phu": "c1_phu",
       "so_do_trum": "c1_tru",
       "trum_phu": "thuong_luong",
       "trum": "ngu_tinh",
-      "quai": ["tom_binh"],
+      "quai": ["tom_binh", "oc_muon_hon", "ca_kiem", "cua_da", "sua_lua"],
+      "quai_tu_phong": { "tom_binh": 1, "oc_muon_hon": 2, "ca_kiem": 3, "cua_da": 4, "sua_lua": 6 },
       "nhac": "nh_c1",
       "he_so_so": 1.0,
       "tran_dan": 30,

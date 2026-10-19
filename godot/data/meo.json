@@ -1,0 +1,31 @@
+{
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng.",
+  "vach_do": {
+    "vi": ["Vạch đỏ là đòn sắp tới — chạy khỏi vạch!", "Vạch đỏ sáng trắng là đòn ra ngay — né trước lúc đó."],
+    "en": ["A red line is an attack about to land — get off the line!", "When the red marker flashes white, the hit lands — move before that."]
+  },
+  "dan": {
+    "vi": ["Đứng sau đá để chặn đạn.", "Đạn hồng và xanh chanh là đạn địch — kéo ngang để lách giữa hai viên."],
+    "en": ["Stand behind rocks to block bullets.", "Pink and lime shots are enemy bullets — slide sideways between them."]
+  },
+  "cham": {
+    "vi": ["Giữ khoảng cách, quái chạm vào cũng mất máu.", "Đừng đứng sát quái — thả tay ở xa để tự đánh."],
+    "en": ["Keep your distance — touching enemies hurts.", "Don't hug enemies — let go from afar to auto-attack."]
+  },
+  "gai": {
+    "vi": ["Ô gai và mây độc gây sát thương liên tục."],
+    "en": ["Spikes and poison clouds hurt as long as you stand on them."]
+  },
+  "trum": {
+    "thuong_luong": {
+      "vi": ["Bóng đen dưới nước là Thuồng Luồng sắp trồi — chạy khỏi vòng đỏ.", "Quạt đỏ là đuôi quẫy — đứng sau đá hoặc ra xa 64 px."],
+      "en": ["A dark shadow in the water means the River Wyrm is about to surface — leave the red ring.", "The red fan is a tail sweep — hide behind a rock or stay 64 px away."],
+      "don": {
+        "boi_vong": {"vi": ["Khi Thuồng Luồng bơi vòng, đuôi nhả đạn chậm — nấp sau một trong bốn tảng đá."], "en": ["While the River Wyrm circles, its tail drops slow shots — hide behind one of the four rocks."]},
+        "lan_troi": {"vi": ["Bóng đen đuổi theo rồi dừng dưới vòng đỏ — chạy khỏi vòng, rồi né vòng đạn tỏa qua khe hở."], "en": ["The shadow chases you, then stops under a red ring — leave the ring, then slip through the gap in the bullet ring."]},
+        "quay_duoi": {"vi": ["Quạt đỏ là đuôi quẫy — ra xa 64 px hoặc đứng sau đá."], "en": ["The red fan is a tail sweep — stay 64 px away or behind a rock."]},
+        "phun_nuoc": {"vi": ["Ba vạch đỏ là ba tia nước — đứng giữa hai vạch."], "en": ["Three red lines are three water jets — stand between two of them."]}
+      }
+    }
+  }
+}

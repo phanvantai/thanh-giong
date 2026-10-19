@@ -490,7 +490,11 @@ func test_so_noi_khong_chong_khong_alpha(t: Object) -> bool:
 		var c := WorldView.popup_tint(k)
 		t.eq(c.a, 1.0, "popup_tint(%.2f).a = 1" % k)
 		t.check(is_equal_approx(c.r, c.g) and is_equal_approx(c.g, c.b), "popup_tint(%.2f) xám đều" % k)
-	t.check(WorldView.popup_tint(1.0).r < 0.5 and WorldView.popup_tint(0.5).r == 1.0, "tối dần ở cuối, đầu giữ nguyên")
+	t.check(WorldView.popup_tint(1.0).r < 1.0 and WorldView.popup_tint(0.5).r == 1.0, "tối nhẹ ở cuối, đầu giữ nguyên")
+	# Báo cáo M0b lần 3 (`z_muon_toi.png`): số sắp tắt không được thành ô gần đen che quái → không tối dưới 70%, tắt bằng thu nhỏ.
+	for k: float in [0.8, 0.9, 0.99, 1.0]:
+		t.check(WorldView.popup_tint(k).r >= WorldView.POPUP_MIN_TINT - 0.001, "popup_tint(%.2f) không tối dưới 70%%" % k)
+	t.check(WorldView.popup_scale(0.5) == 1.0 and WorldView.popup_scale(1.0) < 0.5, "tắt bằng thu nhỏ về tâm")
 	var rc := _make_run(t)
 	if rc == null:
 		t.check(false, "dựng được run.tscn")

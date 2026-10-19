@@ -8,8 +8,9 @@ extends SceneTree
 ##        # sinh bản ghi mới bằng DemoPilot (đi, đứng bắn, đổi thẻ 1 lần, chọn thẻ, đi BFS tới cửa); tham số lưu ở khóa `tao_boi`
 ##
 ## `--ghi-lai`:
-##   - Bản ghi có `tao_boi` (sinh bằng --tao, mọi tests/phat_lai/*.json): **sinh lại** bằng DemoPilot từ đúng tham số đó dưới luật
-##     hiện tại (input/decisions ghi theo bước tuyệt đối nên đổi luật là đổi diễn biến — không thể chỉ chép băm), rồi phát lại 3 lần.
+##   - Bản ghi có `tao_boi` (sinh bằng --tao, mọi tests/phat_lai/*.json): **sinh lại** từ đúng tham số đó dưới luật hiện tại —
+##     `cong_cu = "DemoPilot"` bằng DemoPilot.generate, `"BotInput"` (mo_phong.gd --ghi, luồng C) bằng BotSim.run — (input/decisions ghi
+##     theo bước tuyệt đối nên đổi luật là đổi diễn biến — không thể chỉ chép băm), rồi phát lại 3 lần.
 ##   - Bản ghi không có `tao_boi` (lượt chơi thật, user://phat_lai/): đặt phien_ban_luat = RunState.RULES_VERSION; nếu phát lại
 ##     không lỗi và 3 lần cùng băm thì chép bam_cuoi mới (đổi băm mà không đổi diễn biến); có lỗi thì từ chối.
 ## Đổi luật có chủ ý thì tăng `RunState.RULES_VERSION` (scripts/core/run_state.gd) rồi chạy --ghi-lai (07 §9.2).
@@ -87,8 +88,10 @@ func _rewrite(path: String, times: int) -> int:
 		printerr("Không đọc được ", path)
 		return 1
 	var gen: Variant = rec.get("tao_boi", null)
+	if gen is Dictionary and str((gen as Dictionary).get("cong_cu", "")) == "BotInput":
+		return _regen_bot(path, rec, gen, times)
 	if gen is Dictionary and str((gen as Dictionary).get("cong_cu", "")) != "DemoPilot":
-		printerr("%s: tao_boi.cong_cu = '%s' chưa hỗ trợ sinh lại (chỉ DemoPilot)" % [path.get_file(), str((gen as Dictionary).get("cong_cu"))])
+		printerr("%s: tao_boi.cong_cu = '%s' chưa hỗ trợ sinh lại (DemoPilot, BotInput)" % [path.get_file(), str((gen as Dictionary).get("cong_cu"))])
 		return 1
 	if gen is Dictionary:
 		var g: Dictionary = gen
@@ -108,6 +111,29 @@ func _rewrite(path: String, times: int) -> int:
 	var err := RunRecorder.save_json(rec, ProjectSettings.globalize_path(path))
 	print("  Đã ghi lại bam_cuoi = %s, phien_ban_luat = %d (%s)" % [rec["bam_cuoi"], RunState.RULES_VERSION, error_string(err)])
 	return 0 if err == OK else 1
+
+
+## Bản ghi do bot sinh (`mo_phong.gd --ghi`, tao_boi.cong_cu = "BotInput"): chạy lại BotSim với đúng tiêu đề + mức bot + số giây.
+func _regen_bot(path: String, rec: Dictionary, g: Dictionary, times: int) -> int:
+	var bs: GDScript = load("res://scripts/bot/bot_sim.gd") as GDScript
+	if bs == null:
+		printerr("%s: không nạp được scripts/bot/bot_sim.gd (luồng C)" % path.get_file())
+		return 1
+	var h := RunRecorder.header_of(rec)
+	h["phien_ban_luat"] = RunState.RULES_VERSION
+	print("%s: sinh lại bằng BotInput (bot %s, seed %s, %s s)" % [path.get_file(), str(g.get("bot")), str(g.get("seed")), str(g.get("giay"))])
+	var r: Dictionary = bs.call("run", h, str(g.get("bot", "trung_binh")), World.steps(float(str(g.get("giay", "120")))),
+		str(g.get("hoi_sinh", "no")), true)
+	if not r.has("ban_ghi"):
+		printerr("  BotSim.run không trả ban_ghi")
+		return 1
+	var data: Dictionary = r["ban_ghi"]
+	data["tao_boi"] = g.duplicate(true)
+	var err := RunRecorder.save_json(data, ProjectSettings.globalize_path(path))
+	if err != OK:
+		printerr("  ghi lỗi: ", error_string(err))
+		return 1
+	return int(_replay(RunRecorder.load_json(path), path, times)["code"])
 
 
 ## Sinh bản ghi bằng DemoPilot dưới luật hiện tại (DemoPilot.generate); tham số sinh ở `tao_boi` để --ghi-lai sinh lại được.

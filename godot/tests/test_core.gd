@@ -7,7 +7,7 @@ extends RefCounted
 
 static func header(seed_v: int, extra: Dictionary = {}) -> Dictionary:
 	var h := {
-		"phien_ban_luat": 1, "seed": str(seed_v), "chuong": 1, "do_kho": "thuong", "thu_thach": null,
+		"phien_ban_luat": RunState.RULES_VERSION, "seed": str(seed_v), "chuong": 1, "do_kho": "thuong", "thu_thach": null,
 		"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false},
 		"ho_so": {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []},
 		"vu_khi_chon": "lao_dong", "go_loi": {},
@@ -51,6 +51,21 @@ static func dummy(w: World, p: Vector2, hp: float) -> Enemy:
 	e.hp = hp
 	w.enemies.append(e)
 	return e
+
+
+## Tổng `gia` của các đơn vị hiện đang có (bầy tính một lần) — so với ngân sách phòng (02 §8), không phụ thuộc loại quái.
+static func spent_budget(w: World) -> int:
+	var seen := {}
+	var n := 0
+	for e in w.enemies:
+		if e.minion or not e.alive:
+			continue
+		if e.group != 0:
+			if seen.has(e.group):
+				continue
+			seen[e.group] = true
+		n += int(e.row.get("gia", 1))
+	return n
 
 
 static func count_type(events: Array[Dictionary], type: String) -> int:
@@ -493,7 +508,7 @@ func test_room_flow(t: Object) -> bool:
 	var ev := w.take_events()
 	t.eq(count_type(ev, Events.ROOM_STARTED), 1, "ROOM_STARTED")
 	t.eq(w.room.map_id, "c1_01", "phòng 1 dùng so_do_phong_1")
-	t.eq(w.enemies.size(), Spawner.budget(w.rules, 1), "B(1) = 5 Tôm Binh (giá 1)")
+	t.eq(spent_budget(w), Spawner.budget(w.rules, 1), "B(1) = 5 điểm ngân sách (phòng 1: chỉ Tôm Binh giá 1 theo quai_tu_phong)")
 	for e in w.enemies:
 		t.check(e.spawn_steps == 36, "vòng sáng 0,6 s")
 		t.check(e.pos.distance_to(w.player.pos) >= 48.0, "không hiện trong 48 px")
@@ -537,7 +552,7 @@ func test_room_flow(t: Object) -> bool:
 	t.check(entered, "chạm cửa là sang phòng")
 	t.eq(w.state.room_index, 2, "phòng 2")
 	t.eq(w.player.pos, Grid.cell_center(w.grid.player_start), "đứng ở P")
-	t.eq(w.enemies.size(), Spawner.budget(w.rules, 2), "B(2) = 6")
+	t.eq(spent_budget(w), Spawner.budget(w.rules, 2), "B(2) = 6 điểm ngân sách")
 	t.eq(w.room_snapshot.get("phong"), 2, "đã chụp trạng thái đầu phòng 2")
 	t.eq((w.room_snapshot.get("ky_nang") as Dictionary).size(), 1, "trạng thái đầu phòng có kỹ năng")
 	return true
@@ -624,7 +639,7 @@ func test_skill_draw(t: Object) -> bool:
 				locked += 1
 	t.eq(locked, 0, "kỹ năng chưa mở khóa không ra")
 	t.check(not seen.has("kim_ban_nguoc"), "đã đủ chồng không ra")
-	t.eq(seen.size(), 23, "đủ 23 kỹ năng còn lại xuất hiện")
+	t.eq(seen.size(), Skills.pool(rules, {"kim_ban_nguoc": 1}, []).size(), "mọi kỹ năng còn trong bể đều xuất hiện (M0b: 23)")
 	var owned := {}
 	for id in Skills.pool(rules, {}, []):
 		owned[id] = 99
@@ -664,8 +679,7 @@ func test_wave_two(t: Object) -> bool:
 	w._enter_room(w.step_index)
 	w.take_events()
 	t.eq(w.room.waves_total, 2, "phòng 12 có 2 đợt")
-	var first := w.enemies.size()
-	t.eq(first, 7, "đợt 1 = 60% của B(12) = 11")
+	t.eq(spent_budget(w), 7, "đợt 1 = 60% của B(12) = 11 → 7 điểm ngân sách")
 	var waves := 0
 	for i in 60 * 11:
 		waves += count_type(w.step(idle()), Events.WAVE_SPAWNED)

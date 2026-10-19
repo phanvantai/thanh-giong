@@ -7,7 +7,8 @@ extends SceneTree
 ## Phần 1 — cảnh xấu nhất: 12 quái + 256 đạn địch (bơm lại mỗi bước) + đạn ta; in thời gian bước trung bình / p99 (µs).
 ##   Mục tiêu: bước ≤ 0,5 ms trên Mac M1 (07 §10).
 ## Phần 2 — mô phỏng N phút bằng DemoPilot (bất tử, hết lượt thì chơi lượt mới); mục tiêu 10 phút < 20 s (08 M0b (3)).
-## Phần khung hình có vẽ (MultiMesh, p99 < 16,7 ms) cần WorldView của luồng F — chưa có ở đây.
+## Phần khung hình có vẽ (MultiMesh, p99 < 16,7 ms): `GODOT --path . --always-on-top -- --do-hieu-nang` (main.gd + scripts/view/perf_probe.gd,
+## luồng F; cần cửa sổ, không chạy --headless).
 
 
 func _init() -> void:

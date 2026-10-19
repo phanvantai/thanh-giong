@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Hiệu ứng dùng chung (06 §1, §3.9). M0b: bóng đổ.
+"""Hiệu ứng dùng chung (06 §1, §3.9, §6). M0b: bóng đổ. M1: hiệu ứng đánh (fx_m1.py) — xem cuối file.
 
 fx/bong.png: 4 elip đen alpha 35% xếp ngang, cạnh trên thẳng hàng y = 0:
     cỡ 10×4 ở x 0 · 16×6 ở x 10 · 32×10 ở x 26 · 64×16 ở x 58  (ảnh 122 × 16).
@@ -37,7 +37,8 @@ def sinh() -> list[tuple]:
     chung.luu(a, "fx/bong.png")
     chung.dang_ky("fx/bong.png", **info)
     from bang_mau import M
-    return [("bong.png (4 cỡ)", a, 6), ("trên cát ×2", chung.tren_nen(a, M("cat")), 2)]
+    import fx_m1
+    return [("bong.png (4 cỡ)", a, 6), ("trên cát ×2", chung.tren_nen(a, M("cat")), 2)] + fx_m1.sinh()
 
 
 if __name__ == "__main__":

@@ -26,6 +26,10 @@ var spawn_air: Array[Vector2i] = []
 var spawn_high: Array[Vector2i] = []
 var boss_points: Array[Vector2i] = []
 var door_cells: Array[Vector2i] = []
+var shrine_cells: Array[Vector2i] = []   # `M` bàn thờ Miếu
+var market_cells: Array[Vector2i] = []   # `C` thúng Chợ phiên
+var forge_cells: Array[Vector2i] = []    # `L` lò rèn (Ngư Tinh pha 3)
+var drum_cells: Array[Vector2i] = []     # `T` trống đồng trên giá (Mộc Tinh)
 var errors: PackedStringArray = PackedStringArray()
 
 
@@ -65,9 +69,49 @@ static func from_rows(rows: Array) -> Grid:
 					g.boss_points.append(c)
 				"D":
 					g.door_cells.append(c)
+				"M":
+					g.shrine_cells.append(c)
+				"C":
+					g.market_cells.append(c)
+				"L":
+					g.forge_cells.append(c)
+				"T":
+					g.drum_cells.append(c)
 	if player_count != 1:
 		g.errors.append("cần đúng 1 ô P, có %d" % player_count)
+	# Điểm bay `b` / điểm trùm `B` nằm giữa nước (cả 4 ô kề là `~` hoặc ký tự điểm) là ô nước sâu, không phải một ô cát giữa hồ.
+	for c: Vector2i in g.spawn_air + g.boss_points:
+		if _water_point(rows, c):
+			g.cells[c.y * W + c.x] = DEEP
 	return g
+
+
+static func _water_point(rows: Array, c: Vector2i) -> bool:
+	var points := "bBsh"
+	var water := 0
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n := c + d
+		if n.y < 0 or n.y >= rows.size():
+			return false
+		var row := str(rows[n.y])
+		if n.x < 0 or n.x >= row.length():
+			return false
+		var ch := row[n.x]
+		if ch == "~":
+			water += 1
+		elif not points.contains(ch):
+			return false
+	return water > 0
+
+
+## Tâm trung bình của một nhóm ô (bàn thờ nhiều ô...). Vector2.INF nếu rỗng.
+static func cells_center(list: Array[Vector2i]) -> Vector2:
+	if list.is_empty():
+		return Vector2.INF
+	var s := Vector2.ZERO
+	for c in list:
+		s += cell_center(c)
+	return s / float(list.size())
 
 
 func tile(c: Vector2i) -> int:

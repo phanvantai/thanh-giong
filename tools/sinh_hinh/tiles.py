@@ -16,6 +16,8 @@ tiles/c1_tiles.png: 8 cột × 5 hàng ô 16 × 16. Chỉ số ô (đánh theo h
          32 góc, 33 nền lấp — lặp chu kỳ 16 px
   34–37  mép nước (lớp phủ, nền trong suốt): Bắc, Đông, Nam, Tây — vẽ đè lên ô nước ở phía
          có láng giềng không phải nước
+  38–41  sàn Miếu (M1): sân gạch thẻ lát so le, 4 biến thể (chọn như sàn cát:
+         CHON_SAN_MIEU[bam_o(x, y) % 8]). Dùng cho MỌI ô sàn của phòng loai = "mieu" (cả ô P)
 Chương 1: cát sáng, đá ghềnh xám, nước biển xanh, nhím biển tím than.
 """
 from __future__ import annotations
@@ -64,6 +66,34 @@ def _san(bien_the: int) -> np.ndarray:
         for (x, y) in ((3, 10), (10, 4), (12, 12)):
             chung.ve_ascii(a, x, y, ["gg.", "ggS", ".SS"], {"g": M("xam_sang"), "S": M("cat_toi")})
     return a
+
+
+def _san_mieu(bien_the: int) -> np.ndarray:
+    """Sân gạch (sân đình, sân miếu): gạch thẻ 16 × 8 lát so le (hàng dưới lệch 8 px), mạch vữa nâu,
+    mép sáng trên mỗi viên, hạt thưa. Biến thể: 0 trơn · 1 rêu ở mạch · 2 viên nứt · 3 sứt góc.
+    Lặp liền ô theo cả hai chiều (mạch dọc ở x = 0 / x = 8)."""
+    a = chung.moi(T, T, M("da_toi"))
+    hat = _nhieu_lap(310 + bien_the, 0.05)
+    a[hat] = M("da_nguoi")
+    for y0, x_mach in ((0, (0,)), (8, (8,))):
+        a[y0 + 7, :] = M("go")                 # mạch ngang
+        a[y0, :] = M("da_nguoi")               # mép sáng trên viên
+        for x in x_mach:
+            a[y0:y0 + 8, x] = M("go")          # mạch dọc
+            a[y0:y0 + 7, (x + 1) % T] = np.where(True, a[y0:y0 + 7, (x + 1) % T], 0)
+    if bien_the == 1:
+        for x, y in ((3, 7), (4, 7), (8, 11), (12, 15), (13, 15)):
+            a[y, x] = M("gi_dong")
+    elif bien_the == 2:
+        for x, y in ((10, 1), (11, 2), (11, 3), (12, 4), (13, 5)):
+            a[y, x] = M("go")
+    elif bien_the == 3:
+        for x, y in ((9, 8), (10, 8), (9, 9)):
+            a[y, x] = M("go")
+    return a
+
+
+CHON_SAN_MIEU = [0, 0, 0, 1, 0, 0, 2, 3]
 
 
 # --- nước ------------------------------------------------------------------
@@ -366,6 +396,7 @@ def tao_c1_tiles() -> tuple[np.ndarray, dict]:
     o += [_gai(i) for i in range(2)]
     o += [_vien_trang_tri(i) for i in range(4)]
     o += [_bo_nuoc(h) for h in ("B", "D", "N", "T")]
+    o += [_san_mieu(i) for i in range(4)]
     to = chung.luoi(o, COT, T, T)
     info = {
         "o": T, "cot": COT, "hang": to.shape[0] // T,
@@ -381,6 +412,10 @@ def tao_c1_tiles() -> tuple[np.ndarray, dict]:
         "vien_ngoai": {"ngang": 30, "doc": 31, "goc": 32, "nen": 33},
         "bo_nuoc": {"B": 34, "D": 35, "N": 36, "T": 37},
         "bo_nuoc_luat": "lớp phủ lên ô nước, mỗi phía (Bắc/Đông/Nam/Tây) có láng giềng không phải nước thì vẽ ô tương ứng",
+        "san_mieu": [38, 39, 40, 41],
+        "chon_san_mieu_bang": CHON_SAN_MIEU,
+        "san_mieu_luat": "phòng loai = 'mieu': mọi ô sàn (., P, ô dưới vật thể M) vẽ san_mieu[chon_san_mieu_bang[bam_o(x, y) % 8]] thay sàn cát; "
+                         "ô '#' đứng riêng (mặt nạ 0, không láng giềng tường) vẽ vat_the/den_da.png thay ô tường",
         "ky_tu": {".": "san", "~": "nuoc", "#": "tuong", "^": "gai",
                   "P": "san", "s": "san", "b": "san", "h": "san", "D": "tuong (cửa vẽ đè)", "L": "san (lò rèn là vật thể)",
                   "T": "san (trống đồng là vật thể)"},
@@ -422,7 +457,7 @@ PHONG_MAU = [
 ]
 
 
-def ve_phong(luoi: list[str], to: np.ndarray, khung: int = 0) -> np.ndarray:
+def ve_phong(luoi: list[str], to: np.ndarray, khung: int = 0, mieu: bool = False) -> np.ndarray:
     """Dựng ảnh phòng từ sơ đồ theo đúng luật trong khung_hinh.json (để soát mắt)."""
     hang, cot = len(luoi), len(luoi[0])
     img = chung.moi(cot * T, hang * T)
@@ -453,6 +488,8 @@ def ve_phong(luoi: list[str], to: np.ndarray, khung: int = 0) -> np.ndarray:
                         chung.chong(img, o_tile(i), x * T, y * T)
             elif ch == "^":
                 chung.chong(img, o_tile(28 + (khung // 2) % 2), x * T, y * T)
+            elif mieu:
+                chung.chong(img, o_tile(38 + CHON_SAN_MIEU[chung.bam_o(x, y) % 8]), x * T, y * T)
             else:
                 chung.chong(img, o_tile(CHON_SAN[chung.bam_o(x, y) % 8]), x * T, y * T)
     return img
@@ -475,7 +512,7 @@ def sinh() -> list[tuple]:
     chung.chong(phong_cua, phong, 0, 8)
     chung.chong(phong_cua, cua[:, 0:48], x_d, 0)
     chung.luu_out(phong_cua, "xem_phong_c1.png")
-    return [("c1_tiles.png (8×5 ô 16)", to, 4), ("cua_dong.png (4 khung 48×24)", cua, 4),
+    return [(f"c1_tiles.png ({COT}×{to.shape[0] // T} ô {T})", to, 4), ("cua_dong.png (4 khung 48×24)", cua, 4),
             ("phòng mẫu cỡ thật", phong_cua, 1), ("phòng mẫu ×2", phong_cua, 2)]
 
 

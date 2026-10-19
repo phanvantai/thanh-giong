@@ -158,6 +158,9 @@ func test_chi_so_khung_nam_trong_to(t: Object) -> bool:
 		for diem: String in ["tam", "tam_hitbox", "chan", "neo_ban"]:
 			if e.has(diem):
 				t.check(_trong(e[diem], w, h), "%s: %s %s nằm ngoài khung %d×%d" % [rel, diem, str(e[diem]), w, h])
+		if e.has("neo_ban_ds"):
+			for p: Variant in e["neo_ban_ds"] as Array:
+				t.check(_trong(p, w, h), "%s: neo_ban_ds %s ngoài khung" % [rel, str(p)])
 		if e.has("neo_tay"):
 			var neo: Array = e["neo_tay"] as Array
 			t.eq(neo.size(), dung, "%s: neo_tay đủ mỗi khung dùng một điểm" % rel)
@@ -173,7 +176,7 @@ func test_chi_so_o_tile_nam_trong_to(t: Object) -> bool:
 		return true
 	var n: int = _so_o(e)
 	var ds: Array[int] = []
-	for khoa: String in ["san", "nuoc", "gai"]:
+	for khoa: String in ["san", "nuoc", "gai", "san_mieu"]:
 		for i: Variant in e[khoa] as Array:
 			ds.append(int(i))
 	for khoa: String in ["goc_trong", "vien_ngoai", "bo_nuoc"]:
@@ -211,4 +214,286 @@ func test_vung_bong_nam_trong_anh(t: Object) -> bool:
 				"bong vung %d %s ngoài ảnh %d×%d" % [i, str(r), tex.get_width(), tex.get_height()])
 		if i < co.size():
 			t.eq(r.size, Vector2i(int((co[i] as Array)[0]), int((co[i] as Array)[1])), "bong vung %d khớp cỡ" % i)
+	return true
+
+
+# --- M1 (luồng D) -----------------------------------------------------------------------------
+
+## 06 §3.3: 5 quái chương 1 + Ốc Con, đúng cỡ khung, đủ hoạt cảnh đi (+ ra đòn trừ Ốc Con), vẽ nhìn phải, có màu hạt.
+const QUAI_M1: Dictionary = {
+	"quai/c1_tom_binh.png": [16, 16, 3], "quai/c1_cua_da.png": [20, 16, 3], "quai/c1_sua_lua.png": [16, 16, 3],
+	"quai/c1_ca_kiem.png": [24, 12, 3], "quai/c1_oc_muon_hon.png": [16, 16, 3], "quai/c1_oc_con.png": [10, 10, 2],
+}
+
+
+func test_quai_chuong_1_du(t: Object) -> bool:
+	var k: Dictionary = _khung()
+	for rel: String in QUAI_M1:
+		var e: Dictionary = k.get(rel, {}) as Dictionary
+		t.check(not e.is_empty(), "thiếu %s trong khung_hinh.json" % rel)
+		if e.is_empty():
+			continue
+		var c: Array = QUAI_M1[rel] as Array
+		t.eq(int((e["khung"] as Array)[0]), int(c[0]), "%s: rộng khung (06 §3.3)" % rel)
+		t.eq(int((e["khung"] as Array)[1]), int(c[1]), "%s: cao khung (06 §3.3)" % rel)
+		t.eq(int(e["cot"]), int(c[2]), "%s: số khung" % rel)
+		# cỡ PNG thật = khung × cột / hàng (đọc file gốc, không tin khung_hinh.json)
+		var img: Image = _anh(rel)
+		t.check(img != null, "không đọc được %s" % rel)
+		if img != null:
+			t.eq(img.get_size(), Vector2i(int(c[0]) * int(e["cot"]), int(c[1]) * int(e.get("hang", 1))), "%s: cỡ PNG" % rel)
+		var hc: Dictionary = e.get("hoat_canh", {}) as Dictionary
+		t.eq((hc.get("di", []) as Array).size(), 2, "%s: 2 khung đi" % rel)
+		if int(c[2]) == 3:
+			t.eq((hc.get("ra_don", []) as Array).size(), 1, "%s: 1 khung ra đòn" % rel)
+		t.eq(str(e.get("huong_ve", "")), "phai", "%s: vẽ nhìn phải" % rel)
+		t.eq((e.get("mau_hat", []) as Array).size(), 2, "%s: 2 màu hạt khi chết" % rel)
+		t.eq((e.get("mau_hat_hex", []) as Array).size(), 2, "%s: mau_hat_hex" % rel)
+	return true
+
+
+## Mảnh chuỗi (Thuồng Luồng, rồng nước): mỗi mảnh 16 hướng, vùng nằm trong ảnh, cỡ đúng 06 §3.1/§3.4.
+func _kiem_manh(t: Object, rel: String, can: Dictionary) -> void:
+	var e: Dictionary = _khung().get(rel, {}) as Dictionary
+	t.check(not e.is_empty(), "thiếu %s" % rel)
+	var img: Image = _anh(rel)
+	t.check(img != null, "không đọc được %s" % rel)
+	if e.is_empty() or img == null:
+		return
+	var manh: Dictionary = e["manh"] as Dictionary
+	for ten: String in can:
+		t.check(manh.has(ten), "%s thiếu mảnh %s" % [rel, ten])
+		if not manh.has(ten):
+			continue
+		var m: Dictionary = manh[ten] as Dictionary
+		var kh: Array = m["khung"] as Array
+		t.eq(Vector2i(int(kh[0]), int(kh[1])), can[ten] as Vector2i, "%s %s: cỡ mảnh" % [rel, ten])
+		t.eq(int(m["so_khung"]), 16, "%s %s: 16 hướng" % [rel, ten])
+		var r := Rect2i(int(m["x"]), int(m["y"]), int(kh[0]) * int(m["so_khung"]), int(kh[1]))
+		t.check(Rect2i(0, 0, img.get_width(), img.get_height()).encloses(r), "%s %s: vùng %s ngoài ảnh" % [rel, ten, str(r)])
+		# mỗi hướng có hình, và không chạm mép khung (viền không bị cắt)
+		for i: int in int(m["so_khung"]):
+			var o: Image = img.get_region(Rect2i(r.position.x + i * int(kh[0]), r.position.y, int(kh[0]), int(kh[1])))
+			t.check(not o.is_invisible(), "%s %s hướng %d rỗng" % [rel, ten, i])
+			var mep := false
+			for x: int in o.get_width():
+				mep = mep or o.get_pixel(x, 0).a > 0.0 or o.get_pixel(x, o.get_height() - 1).a > 0.0
+			for y: int in o.get_height():
+				mep = mep or o.get_pixel(0, y).a > 0.0 or o.get_pixel(o.get_width() - 1, y).a > 0.0
+			t.check(not mep, "%s %s hướng %d chạm mép khung" % [rel, ten, i])
+
+
+func test_thuong_luong_va_rong_nuoc(t: Object) -> bool:
+	_kiem_manh(t, "trum/thuong_luong.png", {"dau_ngam": Vector2i(24, 24), "dau_ha": Vector2i(24, 24),
+		"dot": Vector2i(16, 16), "duoi": Vector2i(16, 16)})
+	_kiem_manh(t, "nhan_vat/rong_nuoc.png", {"dau_ngam": Vector2i(16, 16), "dau_gam": Vector2i(16, 16),
+		"than": Vector2i(12, 12), "duoi": Vector2i(12, 12)})
+	return true
+
+
+## Biểu tượng kỹ năng: 40 ô theo thứ tự cố định; M1 có đủ 15 Kim/Thủy/Hỏa + 2 Thần khí và ô đó không rỗng.
+func test_bieu_tuong_ky_nang(t: Object) -> bool:
+	var e: Dictionary = _khung().get("ui/bieu_tuong_ky_nang.png", {}) as Dictionary
+	t.check(not e.is_empty(), "thiếu ui/bieu_tuong_ky_nang.png")
+	var img: Image = _anh("ui/bieu_tuong_ky_nang.png")
+	if e.is_empty() or img == null:
+		return true
+	var chi: Dictionary = e["chi_so"] as Dictionary
+	t.eq(chi.size(), 40, "40 ô biểu tượng (06 §3.6)")
+	var du_lieu: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ky_nang.json"))
+	if du_lieu is Dictionary:
+		for kn: Variant in (du_lieu as Dictionary).get("ky_nang", []) as Array:
+			t.check(chi.has(str((kn as Dictionary)["id"])), "ky_nang.json có %s mà bảng biểu tượng không có" % (kn as Dictionary)["id"])
+	var da_ve: Array = e["da_ve"] as Array
+	var dem_m1: int = 0
+	var dem_tk: int = 0
+	for id: Variant in da_ve:
+		var s: String = str(id)
+		if s.begins_with("kim_") or s.begins_with("thuy_") or s.begins_with("hoa_"):
+			dem_m1 += 1
+		if s.begins_with("tk_"):
+			dem_tk += 1
+		var i: int = int(chi[s])
+		var o: Image = img.get_region(Rect2i((i % 8) * 32, (i / 8) * 32, 32, 32))
+		t.check(not o.is_invisible(), "biểu tượng %s (ô %d) rỗng" % [s, i])
+	t.eq(dem_m1, 15, "M1: 15 biểu tượng Kim/Thủy/Hỏa")
+	t.eq(dem_tk, 2, "M1: đúng 2 Thần khí cho Miếu phòng 5 (08 §1)")
+	# ô chưa vẽ (M2+) phải trong suốt — không lẫn hình dở
+	for id: Variant in chi:
+		if not da_ve.has(id):
+			var i: int = int(chi[id])
+			t.check(img.get_region(Rect2i((i % 8) * 32, (i / 8) * 32, 32, 32)).is_invisible(), "ô %s (chưa vẽ) không trong suốt" % str(id))
+	return true
+
+
+## Thẻ kỹ năng 220 × 72 × 3 bậc; ô biểu tượng, ô hành, vùng chữ nằm trong thẻ và không đè nhau.
+func test_the_ky_nang(t: Object) -> bool:
+	var e: Dictionary = _khung().get("ui/the_ky_nang.png", {}) as Dictionary
+	t.check(not e.is_empty(), "thiếu ui/the_ky_nang.png")
+	if e.is_empty():
+		return true
+	t.eq((e["bien_the"] as Array).size(), 3, "3 bậc thẻ")
+	var the := Rect2i(0, 0, 220, 72)
+	var bt: Array = e["o_bieu_tuong"] as Array
+	var hn: Array = e["o_hanh"] as Array
+	var vc: Array = e["vung_chu"] as Array
+	var r_bt := Rect2i(int(bt[0]), int(bt[1]), int(bt[2]), int(bt[3]))
+	var r_hn := Rect2i(int(hn[0]), int(hn[1]), int(hn[2]), int(hn[3]))
+	var r_vc := Rect2i(int(vc[0]), int(vc[1]), int(vc[2]), int(vc[3]))
+	for r: Rect2i in [r_bt, r_hn, r_vc]:
+		t.check(the.encloses(r), "vùng %s ngoài thẻ" % str(r))
+	t.check(not r_bt.intersects(r_vc), "ổ biểu tượng đè vùng chữ")
+	t.check(not r_hn.intersects(r_vc), "biểu tượng hành đè vùng chữ")
+	# trong vung_chu mọi pixel đúng màu lòng thẻ (không hoa văn dưới chữ 10 px), ở cả 3 bậc
+	var img: Image = _anh("ui/the_ky_nang.png")
+	t.check(img != null, "không đọc được ui/the_ky_nang.png")
+	if img == null:
+		return true
+	for hang: int in 3:
+		var nen: Color = img.get_pixel(r_vc.position.x, hang * 72 + r_vc.position.y)
+		var lech: int = 0
+		for y: int in r_vc.size.y:
+			for x: int in r_vc.size.x:
+				if img.get_pixel(r_vc.position.x + x, hang * 72 + r_vc.position.y + y) != nen:
+					lech += 1
+		t.eq(lech, 0, "thẻ %s: %d pixel trang trí nằm trong vung_chu" % [str((e["bien_the"] as Array)[hang]), lech])
+	return true
+
+
+## Shader của luồng D nạp được và khai đủ tham số view dùng (06 §2).
+func test_shader(t: Object) -> bool:
+	var ta: Shader = load("res://shaders/tinh_anh.gdshader") as Shader
+	t.check(ta != null, "không nạp được shaders/tinh_anh.gdshader")
+	var ct: Shader = load("res://shaders/chop_trang.gdshader") as Shader
+	t.check(ct != null, "không nạp được shaders/chop_trang.gdshader")
+	if ta != null:
+		var code: String = ta.code
+		for khoa: String in ["instance uniform vec2 khung_px", "instance uniform float chop", "tan_so = 2.0", "0.87843, 0.66275, 0.22745"]:
+			t.check(code.find(khoa) >= 0, "tinh_anh.gdshader thiếu '%s'" % khoa)
+	# Biên dịch thật: kể cả renderer giả (--headless) cũng chạy ShaderLanguage; shader lỗi → danh sách uniform rỗng.
+	for cap: Array in [[ta, ["mau_vien", "mau_toi", "tan_so", "vien_toi_thieu", "hao_quang", "muc_chop"]], [ct, ["muc", "mau"]]]:
+		var sh: Shader = cap[0] as Shader
+		if sh == null:
+			continue
+		var ten: PackedStringArray = []
+		for u: Dictionary in sh.get_shader_uniform_list():
+			ten.append(str(u["name"]))
+		for can: String in cap[1] as Array:
+			t.check(ten.has(can), "%s: không biên dịch được hoặc thiếu uniform '%s' (có: %s)" % [sh.resource_path, can, str(ten)])
+	return true
+
+
+## 06 §2: hào quang Tinh Anh 1–2 px phải có ở CẢ 4 phía hình bóng. Mô phỏng đúng thuật toán của tinh_anh.gdshader
+## (quad nới NOI px mỗi phía, pixel trong suốt cách pixel đặc cùng khung ≤ 2 px theo Chebyshev) trên khung 0 của mỗi quái M1.
+func test_hao_quang_tinh_anh_du_4_phia(t: Object) -> bool:
+	var sh: Shader = load("res://shaders/tinh_anh.gdshader") as Shader
+	if sh == null:
+		return true
+	var re := RegEx.create_from_string("const float NOI = ([0-9.]+)")
+	var m: RegExMatch = re.search(sh.code)
+	t.check(m != null, "tinh_anh.gdshader thiếu 'const float NOI'")
+	var noi: int = int(float(m.get_string(1))) if m != null else 0
+	for rel: String in QUAI_M1:
+		var img: Image = _anh(rel)
+		if img == null:
+			continue
+		var c: Array = QUAI_M1[rel] as Array
+		var w: int = int(c[0])
+		var h: int = int(c[1])
+		var dac := func(x: int, y: int) -> bool:
+			return x >= 0 and y >= 0 and x < w and y < h and img.get_pixel(x, y).a > 0.5
+		var x0: int = w
+		var x1: int = -1
+		var y0: int = h
+		var y1: int = -1
+		for y: int in h:
+			for x: int in w:
+				if dac.call(x, y):
+					x0 = mini(x0, x)
+					x1 = maxi(x1, x)
+					y0 = mini(y0, y)
+					y1 = maxi(y1, y)
+		var phia: Dictionary = {"trái": 0, "phải": 0, "trên": 0, "dưới": 0}
+		for y: int in range(-noi, h + noi):
+			for x: int in range(-noi, w + noi):
+				if dac.call(x, y):
+					continue
+				var gan := false
+				for dy: int in range(-2, 3):
+					for dx: int in range(-2, 3):
+						gan = gan or dac.call(x + dx, y + dy)
+				if not gan:
+					continue
+				if x < x0:
+					phia["trái"] += 1
+				if x > x1:
+					phia["phải"] += 1
+				if y < y0:
+					phia["trên"] += 1
+				if y > y1:
+					phia["dưới"] += 1
+		for p: String in phia:
+			t.check(int(phia[p]) >= 4, "%s Tinh Anh: hào quang phía %s chỉ %d pixel (quad chưa nới đủ, NOI = %d)" % [rel, p, int(phia[p]), noi])
+	return true
+
+
+## 06 §1: mỗi sprite ≤ 8 màu (trùm ≤ 12) — đếm từng khung (hoặc từng mảnh chuỗi) trên PNG thật.
+const THU_MUC_8_MAU: PackedStringArray = ["quai/", "nhan_vat/", "vat_the/", "vat_pham/"]
+
+
+func _dem_mau(o: Image) -> int:
+	var mau: Dictionary = {}
+	for y: int in o.get_height():
+		for x: int in o.get_width():
+			var px: Color = o.get_pixel(x, y)
+			if px.a8 > 0:
+				mau[Color(px.r, px.g, px.b).to_rgba32()] = true
+	return mau.size()
+
+
+func test_so_mau_moi_sprite(t: Object) -> bool:
+	var k: Dictionary = _khung()
+	for rel: String in k:
+		var tran: int = 0
+		if rel.begins_with("trum/"):
+			tran = 12
+		for tm: String in THU_MUC_8_MAU:
+			if rel.begins_with(tm):
+				tran = 8
+		if tran == 0:
+			continue
+		var img: Image = _anh(rel)
+		if img == null:
+			continue
+		var e: Dictionary = k[rel] as Dictionary
+		var vung: Array[Rect2i] = []
+		if e.has("khung"):
+			var kh: Array = e["khung"] as Array
+			for j: int in int(e.get("hang", 1)):
+				for i: int in int(e.get("cot", 1)):
+					vung.append(Rect2i(i * int(kh[0]), j * int(kh[1]), int(kh[0]), int(kh[1])))
+		elif e.has("manh"):
+			for ten: String in e["manh"] as Dictionary:
+				var mh: Dictionary = (e["manh"] as Dictionary)[ten] as Dictionary
+				var kh: Array = mh["khung"] as Array
+				for i: int in int(mh["so_khung"]):
+					vung.append(Rect2i(int(mh["x"]) + i * int(kh[0]), int(mh["y"]), int(kh[0]), int(kh[1])))
+		for r: Rect2i in vung:
+			var n: int = _dem_mau(img.get_region(r))
+			t.check(n <= tran, "%s khung %s: %d màu (> %d, 06 §1)" % [rel, str(r.position), n, tran])
+	return true
+
+
+## 02 §12 mục 6: đạn địch cỡ 6 px có lõi 4 × 4 (≥ 12 pixel màu lõi) để thu 50% vẫn ra màu lõi (tools/sinh_hinh/dan.py tự kiểm ΔE).
+func test_dan_6px_loi_du_lon(t: Object) -> bool:
+	for p: Array in [["dan/dan_dich_a.png", "FF3C8E"], ["dan/dan_dich_b.png", "B8FF2E"]]:
+		var img: Image = _anh(str(p[0]))
+		if img == null:
+			continue
+		var dem: int = 0
+		for y: int in 10:
+			for x: int in 10:
+				if img.get_pixel(x, y).to_html(false).to_upper() == str(p[1]):
+					dem += 1
+		t.check(dem >= 12, "%s cỡ 6: lõi chỉ %d pixel (cần ≥ 12)" % [str(p[0]), dem])
 	return true

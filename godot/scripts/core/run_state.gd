@@ -4,7 +4,8 @@ extends RefCounted
 ## Phần tạm thời trong phòng (vị trí, quái, đạn) không nằm ở đây.
 ## `to_dict()` dùng khóa tiếng Việt không dấu (dữ liệu lưu); lưu bằng var_to_str (giữ int 64 bit cho seed, trạng thái RNG).
 
-const RULES_VERSION: int = 1
+## 1 = M0b. 2 = M1 (Hóa Rồng đầy đủ, vỏ sò rơi/nhặt, Miếu, trùm phụ, rút thẻ theo bậc, đẩy lùi khi trúng đạn, trạng thái).
+const RULES_VERSION: int = 2
 
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
@@ -20,11 +21,12 @@ var debug: Dictionary = {}             # {"bat_tu": bool} — chỉ kiểm thử
 # --- Tiến trình trong lượt ---
 var room_index: int = 1
 var skills: Dictionary = {}            # id → số chồng
-var relics: Array = []                 # id Thần khí (M1)
+var relics: Array = []                 # id Thần khí (không chồng)
 var hp: int = 0                        # 0 = chưa đặt (lấy máu tối đa)
 var hp_max: int = 0
 var long_khi: float = 0.0
-var shells: int = 0                    # vỏ sò nhặt trong lượt
+var shells: int = 0                    # vỏ sò nhặt trong lượt (HUD) = floor(shells_milli / 1000)
+var shells_milli: int = 0              # vỏ sò × 1000 (giữ phần lẻ của hệ số chương 1,4 / 1,8, Ác Mộng 1,5 — số nguyên để lưu chính xác)
 var rerolls_free: int = 1
 var reroll_paid_used: bool = false
 var rerolls_used: int = 0
@@ -103,6 +105,7 @@ func to_dict() -> Dictionary:
 		"long_khi": long_khi,
 		"long_khi_bit": float_bits(long_khi),  # bản chính xác: var_to_str làm lệch float 1 ulp → lệch băm khi tải lại
 		"vo_so": shells,
+		"vo_so_phan_nghin": shells_milli,
 		"doi_the_mien_phi": rerolls_free,
 		"doi_the_tra_phi_da_dung": reroll_paid_used,
 		"doi_the_da_dung": rerolls_used,
@@ -150,6 +153,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.hp_max = int(d.get("mau_toi_da", 0))
 	s.long_khi = bits_float(int(d["long_khi_bit"])) if d.has("long_khi_bit") else float(d.get("long_khi", 0.0))
 	s.shells = int(d.get("vo_so", 0))
+	s.shells_milli = int(d.get("vo_so_phan_nghin", s.shells * 1000))
 	s.rerolls_free = int(d.get("doi_the_mien_phi", 1))
 	s.reroll_paid_used = bool(d.get("doi_the_tra_phi_da_dung", false))
 	s.rerolls_used = int(d.get("doi_the_da_dung", 0))

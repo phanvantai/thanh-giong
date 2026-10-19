@@ -7,7 +7,7 @@ python3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ games/lac-long-quan/)
 python3 tools/sinh_am/kiem_am.py     # chỉ kiểm: đỉnh, RMS, LUFS, clipping, chỗ nối lặp
 ```
 
-Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) — `AmThanh.play("sfx_trung_quai")`, `AmThanh.play_sim_event(e)`, `AmThanh.play_music("nh_c1")`, `AmThanh.set_boss_layer(true)`, `AmThanh.duck_music(true)`, `AmThanh.set_nightmare(true)`. Siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, sự kiện gợi ý) ở `danh_sach.json`.
+Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) **tự nghe** mọi `RunController` vào cây cảnh (`events_emitted`): hiệu ứng theo sự kiện, đổi nhạc theo loại phòng, lớp 2 nhạc trùm, Ác Mộng, cận chết — lớp view không cần chuyển sự kiện. Lớp ui gọi `AmThanh.play("sfx_ui_cham")`, `AmThanh.play_card_flip(bac)`; Cài đặt gọi `AmThanh.set_music_volume(x)` / `set_sfx_volume(x)`; thoát gọi `AmThanh.shutdown()`. Siêu dữ liệu (bus, số tiếng tối đa, khoảng tối thiểu, đổi cao độ, ưu tiên, sự kiện) ở `danh_sach.json`.
 
 ## Nhạc (OGG Vorbis q4, 44,1 kHz mono, lặp liền mạch)
 
@@ -23,36 +23,63 @@ Lớp 2 của `nh_trum` lọc cao 200 Hz, nén đỉnh mềm và dồn phách/m�
 
 ## Hiệu ứng (WAV 16-bit, 44,1 kHz mono)
 
-Nhóm `m1` = 20 hiệu ứng ưu tiên của M1; `m1_them` = cần cho nội dung M1 (Cá Kiếm húc, Miếu hồi máu). Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó khi lớp view chuyển sự kiện vào `AmThanh.play_sim_event(e)` (điều kiện xem `su_kien` trong danh_sach.json). Âm giao diện (thẻ, nút) do lớp ui gọi `AmThanh.play(id)`.
+Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho nội dung M1 (Cá Kiếm húc, hồi máu, Thuồng Luồng, Hóa Rồng, Miếu, kỹ năng theo bậc, Lửa Lan, cận chết). Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó (điều kiện, biến thể âm lượng/cao độ: `su_kien` trong danh_sach.json). *Ưu tiên* 0–3: hết kênh thì cướp kênh ưu tiên thấp nhất; ≥ 2 không bị trần 8 tiếng mới mỗi khung.
 
-| id | Mô tả | Nhóm | Bus | Tối đa | Cách (ms) | Dài (s) | Đỉnh (dBFS) | RMS (dB) | Tụt loa nhỏ (dB) | Sự kiện |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_lao_nem` | Vút ngắn (nhiễu dải quét xuống) — ném Lao Đồng | m1 | HieuUng | 3 | 40 | 0.15 | -10.2 | -22.5 | 0.0 | attack_fired |
-| `sfx_trung_quai` | Bịch + tách kim loại — đạn ta trúng quái | m1 | HieuUng | 4 | 35 | 0.25 | -6.1 | -24.7 | 2.3 | enemy_hit |
-| `sfx_chi_mang` | Keng cao — chí mạng | m1 | HieuUng | 3 | 50 | 1.10 | -5.1 | -24.9 | 0.1 | enemy_hit |
-| `sfx_quai_chet` | Bụp + nhiễu ngắn — hạ quái thường | m1 | HieuUng | 4 | 30 | 0.39 | -5.0 | -25.0 | 3.1 | enemy_killed |
-| `sfx_trum_chet` | Nổ lớn + cồng ngân — hạ trùm phụ (Thuồng Luồng) / trùm | m1 | HieuUng | 1 | 0 | 4.66 | -3.0 | -20.1 | 3.0 | enemy_killed |
-| `sfx_tinh_anh_chet` | Nổ lớn + chuông nhỏ — hạ Tinh Anh | m1 | HieuUng | 2 | 0 | 2.06 | -3.5 | -23.3 | 2.9 | enemy_killed |
-| `sfx_nguoi_trung` | Thịch trầm + đàn bầu trượt xuống ngắn — Long Quân trúng đòn | m1 | HieuUng | 2 | 80 | 0.50 | -3.0 | -15.3 | 3.6 | player_hit |
-| `sfx_ne` | Xẹt cao, rất ngắn — né sát ("Né!") | m1 | HieuUng | 2 | 60 | 0.09 | -10.4 | -22.3 | 0.0 | near_miss |
-| `sfx_hoa_rong` | Gầm: đàn bầu trượt xuống + sóng ào — kích hoạt Hóa Rồng | m1 | HieuUng | 1 | 0 | 2.40 | -3.0 | -15.9 | 4.6 | dragon_started |
-| `sfx_hoa_rong_ket` | Sóng vỡ — hết Hóa Rồng | m1 | HieuUng | 1 | 0 | 1.30 | -4.0 | -22.2 | 0.1 | dragon_ended |
-| `sfx_long_khi_day` | Chuông ngũ cung đi lên 3 nốt — Long Khí đầy | m1 | HieuUng | 1 | 0 | 2.98 | -5.0 | -23.4 | 0.0 | long_khi_full |
-| `sfx_nhat_so` | Lách cách vỏ sò — nhặt vỏ sò | m1 | HieuUng | 3 | 30 | 0.08 | -10.5 | -27.4 | 0.0 | pickup_collected |
-| `sfx_the_lat` | Lật thẻ (phát 3 lần cách 0,08 s) | m1 | GiaoDien | 3 | 40 | 0.11 | -9.1 | -24.9 | 1.0 |  |
-| `sfx_the_hiem` | Trống đồng "tùng" — thẻ Quý/Thần lật ra | m1 | GiaoDien | 2 | 0 | 2.80 | -3.0 | -21.9 | 4.4 |  |
-| `sfx_chon_the` | Mõ — chọn thẻ | m1 | GiaoDien | 2 | 0 | 0.25 | -5.0 | -23.3 | 0.3 |  |
-| `sfx_cua_mo` | Chiêng — sạch phòng, cửa đồng mở | m1 | HieuUng | 1 | 0 | 2.96 | -4.0 | -18.6 | 2.2 | door_opened |
-| `sfx_quai_hien` | Lấp lánh — quái hiện (vòng sáng 0,6 s) | m1 | HieuUng | 2 | 120 | 0.65 | -11.2 | -23.1 | 0.0 | enemy_spawn_started |
-| `sfx_dan_dich` | "Píu" nhỏ, âm lượng thấp — quái bắn | m1 | HieuUng | 3 | 60 | 0.09 | -15.0 | -25.2 | 0.0 | bullet_spawned |
-| `sfx_bao_truoc` | Tiếng cảnh báo ngắn — vạch/vòng báo trước xuất hiện | m1 | HieuUng | 2 | 150 | 0.17 | -8.0 | -17.9 | 0.0 | telegraph_started |
-| `sfx_ui_cham` | Mõ nhỏ — chạm nút | m1 | GiaoDien | 2 | 40 | 0.25 | -10.0 | -28.4 | 0.0 |  |
-| `sfx_huc` | Vút mạnh — quái húc (Cá Kiếm) | m1_them | HieuUng | 2 | 100 | 0.40 | -5.4 | -19.3 | 0.3 | enemy_dash |
-| `sfx_hoi_mau` | Sáo đi lên nhẹ — hồi máu (Miếu, thẻ Hồi 15%) | m1_them | HieuUng | 1 | 0 | 1.10 | -6.0 | -15.0 | 0.0 | player_healed |
-| `sfx_trum_chuyen_pha` | Cồng lớn — trùm chuyển pha | m2 | HieuUng | 1 | 0 | 3.65 | -3.0 | -22.5 | 4.2 | phase_changed |
-| `sfx_trum_gam` | Gầm (nhiễu + FM trầm) — trùm gầm (Ngư Tinh đòn C) | m2 | HieuUng | 1 | 0 | 1.30 | -3.0 | -12.0 | 5.2 | boss_roar |
+| id | Mô tả | Nhóm | Bus | Tối đa | Cách (ms) | Ưu tiên | Dài (s) | Đỉnh (dBFS) | RMS (dB) | Tụt loa nhỏ (dB) | Sự kiện |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `sfx_lao_nem` | Vút ngắn (nhiễu dải quét xuống) — ném Lao Đồng | m1 | HieuUng | 3 | 40 | 0 | 0.15 | -10.2 | -22.5 | 0.0 | attack_fired |
+| `sfx_trung_quai` | Bịch + tách kim loại — đạn ta trúng quái | m1 | HieuUng | 4 | 35 | 1 | 0.25 | -6.1 | -24.7 | 2.3 | enemy_hit |
+| `sfx_chi_mang` | Keng cao — chí mạng | m1 | HieuUng | 3 | 50 | 2 | 1.10 | -5.1 | -24.9 | 0.1 | enemy_hit |
+| `sfx_quai_chet` | Bụp + nhiễu ngắn — hạ quái thường | m1 | HieuUng | 4 | 30 | 1 | 0.39 | -5.0 | -25.0 | 3.1 | enemy_killed |
+| `sfx_trum_chet` | Nổ lớn + cồng ngân — hạ trùm phụ (Thuồng Luồng) / trùm | m1 | HieuUng | 1 | 0 | 3 | 4.66 | -3.0 | -20.1 | 3.0 | enemy_killed |
+| `sfx_tinh_anh_chet` | Nổ lớn + chuông nhỏ — hạ Tinh Anh | m1 | HieuUng | 2 | 0 | 2 | 2.06 | -3.5 | -23.3 | 2.9 | enemy_killed |
+| `sfx_nguoi_trung` | Thịch trầm + đàn bầu trượt xuống ngắn — Long Quân trúng đòn | m1 | HieuUng | 2 | 80 | 3 | 0.50 | -3.0 | -15.3 | 3.6 | player_hit |
+| `sfx_ne` | Xẹt cao, rất ngắn — né sát ("Né!") | m1 | HieuUng | 2 | 60 | 1 | 0.09 | -10.4 | -22.3 | 0.0 | near_miss, player_dodged |
+| `sfx_hoa_rong` | Gầm: đàn bầu trượt xuống + sóng ào — kích hoạt Hóa Rồng | m1 | HieuUng | 1 | 0 | 3 | 2.40 | -3.0 | -15.9 | 4.6 | dragon_started |
+| `sfx_hoa_rong_ket` | Sóng vỡ — hết Hóa Rồng (sóng nước bán kính 40) | m1 | HieuUng | 1 | 0 | 2 | 1.30 | -4.0 | -22.2 | 0.1 | dragon_wave |
+| `sfx_long_khi_day` | Chuông ngũ cung đi lên 3 nốt — Long Khí đầy | m1 | HieuUng | 1 | 0 | 2 | 2.98 | -5.0 | -23.4 | 0.0 | long_khi_full |
+| `sfx_nhat_so` | Lách cách vỏ sò — nhặt vỏ sò | m1 | HieuUng | 3 | 30 | 0 | 0.08 | -10.5 | -27.4 | 0.0 | pickup_collected |
+| `sfx_the_lat` | Lật thẻ (phát 3 lần cách 0,08 s) | m1 | GiaoDien | 3 | 40 | 1 | 0.11 | -9.1 | -24.9 | 1.0 |  |
+| `sfx_the_hiem` | Trống đồng "tùng" — thẻ Thần lật ra (02 §12: chỉ Thần có trống đồng) | m1 | GiaoDien | 2 | 0 | 1 | 2.80 | -3.0 | -21.9 | 4.4 |  |
+| `sfx_the_quy` | Chuông ngọc nhỏ — thẻ Quý lật ra (không trống đồng: 02 §12 dành trống đồng cho Thần) | m1_them | GiaoDien | 3 | 40 | 1 | 1.65 | -8.0 | -25.2 | 0.0 |  |
+| `sfx_chon_the` | Mõ — chọn thẻ | m1 | GiaoDien | 2 | 0 | 1 | 0.25 | -5.0 | -23.3 | 0.3 |  |
+| `sfx_cua_mo` | Chiêng — sạch phòng, cửa đồng mở; tiếng chiêng của Thần khí Chiêng Đồng | m1 | HieuUng | 1 | 0 | 2 | 2.96 | -4.0 | -18.6 | 2.2 | door_opened, skill_proc |
+| `sfx_quai_hien` | Lấp lánh — quái hiện (vòng sáng 0,6 s) | m1 | HieuUng | 2 | 120 | 0 | 0.65 | -11.2 | -23.1 | 0.0 | enemy_spawn_started |
+| `sfx_dan_dich` | "Píu" nhỏ, âm lượng thấp — quái bắn | m1 | HieuUng | 3 | 60 | 0 | 0.09 | -15.0 | -25.2 | 0.0 | bullet_spawned |
+| `sfx_bao_truoc` | Tiếng cảnh báo ngắn — vạch/vòng báo trước xuất hiện | m1 | HieuUng | 2 | 150 | 2 | 0.17 | -8.0 | -17.9 | 0.0 | telegraph_started |
+| `sfx_ui_cham` | Mõ nhỏ — chạm nút | m1 | GiaoDien | 2 | 40 | 1 | 0.25 | -10.0 | -28.4 | 0.0 |  |
+| `sfx_huc` | Vút mạnh — quái húc (Cá Kiếm) | m1_them | HieuUng | 2 | 100 | 1 | 0.40 | -5.4 | -19.3 | 0.3 | enemy_dash |
+| `sfx_hoi_mau` | Sáo đi lên nhẹ — hồi máu (Miếu, thẻ Hồi 15%) | m1_them | HieuUng | 1 | 400 | 2 | 1.10 | -6.0 | -15.0 | 0.0 | player_healed |
+| `sfx_song_quet` | Sóng ào ngang — Thuồng Luồng quẫy đuôi (đòn C), phun tia nước (Ác Mộng D) | m1_them | HieuUng | 1 | 200 | 2 | 0.95 | -4.0 | -20.9 | 0.5 | enemy_action, telegraph_ended |
+| `sfx_nuoc_lan` | Tõm + bọt sủi — Thuồng Luồng lặn xuống (đầu đòn B) | m1_them | HieuUng | 1 | 300 | 2 | 0.61 | -6.0 | -22.9 | 5.7 | enemy_action |
+| `sfx_nuoc_troi` | Ầm nước tung + gầm ngắn — Thuồng Luồng trồi lên (đòn B) | m1_them | HieuUng | 1 | 300 | 3 | 1.40 | -3.1 | -19.4 | 2.6 | enemy_action, telegraph_ended |
+| `sfx_rong_trung` | Nước quất + bịch — thân rồng (Hóa Rồng) trúng quái, sóng nước kết thúc | m1_them | HieuUng | 3 | 70 | 1 | 0.22 | -8.1 | -25.0 | 2.4 | enemy_hit |
+| `sfx_no_toa` | Nổ bụp lan — Lửa Lan (quái đang Cháy chết thì nổ) | m1_them | HieuUng | 2 | 80 | 1 | 0.60 | -5.0 | -23.9 | 2.9 | skill_proc, enemy_hit |
+| `sfx_mieu` | Chuông đồng ngân + gió hương — vào Miếu (phòng 5, 15) | m1_them | HieuUng | 1 | 0 | 2 | 3.53 | -6.5 | -23.3 | 0.3 | room_started |
+| `sfx_ky_nang_quy` | Chuông ngọc 2 nốt — nhận kỹ năng bậc Quý | m1_them | GiaoDien | 1 | 0 | 2 | 2.47 | -7.0 | -24.7 | 0.0 | skill_taken |
+| `sfx_ky_nang_than` | Trống đồng + chuông ngũ cung đi lên — nhận kỹ năng bậc Thần / Song Kỹ / Thần khí | m1_them | GiaoDien | 1 | 0 | 3 | 3.90 | -3.0 | -21.6 | 0.5 | skill_taken, relic_gained |
+| `sfx_trong_danh` | Trống đồng "tùng" vang — Thần khí Trống Đồng (sóng âm mỗi 6 s); Mộc Tinh (M4) | m1_them | HieuUng | 2 | 150 | 2 | 2.20 | -4.0 | -21.8 | 4.7 | skill_proc |
+| `sfx_can_chet` | Tim đập "thịch-thịch" lặp — cận chết (máu ≤ 25%) | m1_them | HieuUng | 1 | 0 | 3 | 0.72 | -6.0 | -27.7 | 4.6 |  |
+| `sfx_trum_chuyen_pha` | Cồng lớn — trùm chuyển pha | m2 | HieuUng | 1 | 0 | 3 | 3.65 | -3.0 | -22.5 | 4.2 | phase_changed |
+| `sfx_trum_gam` | Gầm (nhiễu + FM trầm) — trùm xuất hiện (Thuồng Luồng, Ngư Tinh), đòn có tiếng gầm | m1_them | HieuUng | 1 | 800 | 3 | 1.30 | -3.0 | -12.0 | 5.2 | boss_roar, boss_appeared, enemy_spawn_started |
 
 Nhóm `m2` = sinh sẵn cho Ngư Tinh (M2), chưa dùng ở M1. Trùm phụ (Thuồng Luồng) và trùm chết → `sfx_trum_chet` (sự kiện `enemy_killed` có `boss = true`); Tinh Anh chết → `sfx_tinh_anh_chet`.
+
+### Sự kiện chưa có hằng (đề nghị luồng A) và sự kiện tự suy
+
+- *(không còn sự kiện chờ hằng — mọi loại luật âm dùng đã có trong events.gd)*
+- `telegraph_ended` — uid, kind, owner, owner_kind, owner_boss — vạch/vòng/quạt hết giờ, chủ còn sống *(audio.gd tự suy từ `world.telegraphs`)*
+
+Luật im lặng (khớp thì không phát, đứng trước luật chung): `enemy_hit` {"source": "chay"}, `enemy_hit` {"source": "doc"}, `enemy_hit` {"source": "thuy_nuoc_xoay"}, `telegraph_started` {"soft": true}.
+
+### Trộn âm (06 §7.4)
+
+- Bus (dB cộng vào thanh âm lượng): `Nhac` mặc định 70% -2 dB, `HieuUng` mặc định 90% +0 dB, `GiaoDien` mặc định 90% -2 dB.
+- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): `sfx_trum_chet` -8 dB 3 s, `sfx_tinh_anh_chet` -3 dB 1 s, `sfx_nguoi_trung` -3 dB 0.3 s, `sfx_hoa_rong` -5 dB 1.6 s, `sfx_nuoc_troi` -3 dB 0.8 s, `sfx_ky_nang_than` -4 dB 1.4 s, `sfx_trum_chuyen_pha` -4 dB 1.5 s, `sfx_trum_gam` -5 dB 1.2 s. Sạch phòng −6 dB trong 2 s; Miếu/Chợ (chưa có `nh_lang`) giữ nhạc chương −6 dB.
+- Cận chết: máu ≤ 25% bật `sfx_can_chet` lặp (-5 dB), nhạc -3 dB; tắt khi máu > 32%, chết, hết lượt.
+- Nhạc theo phòng: `phu` → `nh_trum`, `trum` → `nh_trum`, `mieu` → `nh_lang`, `cho` → `nh_lang`; còn lại nhạc chương (`chuong.json` → `nhac`, mặc định `nh_c1`). Chết: nhạc tắt dần; hồi sinh: phát lại. Trùm < 30% máu: lớp 2.
+- Thẻ theo bậc (`AmThanh.play_card_flip(bac)`): thuong: `sfx_the_lat` +0 dB; quy: `sfx_the_lat` +0 dB + `sfx_the_quy` +0 dB; than: `sfx_the_lat` +0 dB + `sfx_the_hiem` +0 dB. Nhận kỹ năng Quý/Thần (sự kiện `skill_taken`): thêm `sfx_ky_nang_quy` / `sfx_ky_nang_than`.
+- Mỗi id đổi cao độ ngẫu nhiên ±`cao_do` và không lặp lại gần đúng cao độ lần trước; tối đa 8 tiếng mới mỗi khung (tiếng ưu tiên ≥ 2 luôn được phát).
 
 **Loa nhỏ**: mỗi hiệu ứng đo độ to ngắn hạn (cửa sổ 100 ms, trọng số K) ở dải đầy đủ và sau lọc thông cao 400 Hz bậc 4 (giả lập loa điện thoại); `kiem_am.py` báo lỗi nếu tụt quá 6 dB. Cột *Tụt loa nhỏ* dưới đây.
 
@@ -63,14 +90,23 @@ Nhóm `m2` = sinh sẵn cho Ngư Tinh (M2), chưa dùng ở M1. Trùm phụ (Thu
 - `sfx_hoa_rong` ±0% — tiếng gầm đàn bầu A2/A3 trùng điệu nhạc chương; một lần mỗi Hóa Rồng, không cần chống lặp
 - `sfx_long_khi_day` ±0% — chuông G5–A5–C6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền
 - `sfx_the_hiem` ±2% — trống đồng + chuông A5; giữ ±2%
+- `sfx_the_quy` ±2% — chuông A5–E6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; giữ ±2%
 - `sfx_chon_the` ±2% — mõ ở cao độ của bộ gõ trong nhạc; giữ ±2%
 - `sfx_cua_mo` ±0% — chiêng G3 + cồng G2 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi phòng
 - `sfx_bao_truoc` ±0% — hai xung A–E là tín hiệu cảnh báo phải nhận ra ngay; đổi cao độ làm mất tính nhất quán
 - `sfx_ui_cham` ±3% — mõ nhỏ giao diện; giữ ±3%
 - `sfx_hoi_mau` ±0% — sáo C5–D5–F5–G5 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền
+- `sfx_nuoc_troi` ±3% — đòn trùm một lần mỗi chu kỳ, có tiếng gầm; giữ ±3%
+- `sfx_mieu` ±0% — chuông C5/G5/C6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi Miếu
+- `sfx_ky_nang_quy` ±0% — chuông A5–D6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền
+- `sfx_ky_nang_than` ±0% — trống đồng + chuông G5–A5–C6–D6 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền
+- `sfx_trong_danh` ±2% — trống đồng — cao độ thân trống trùng bộ gõ trong nhạc; giữ ±2%
+- `sfx_can_chet` ±0% — nhịp tim lặp liên tục — đổi cao độ mỗi lần bật nghe như đổi người; giữ nguyên
 - `sfx_trum_chuyen_pha` ±0% — cồng A2/A3 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi pha
 - `sfx_trum_gam` ±3% — gầm của trùm, một lần mỗi đòn; giữ ±3%
 
-Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_no_toa`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_song_quet`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_trong_danh`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_lang`, `nh_c2`, `nh_c3`, `nh_ket`, `st_thang`, `st_thua`.
+Id mới ngoài danh sách 42 của 06 §7.3 (đề nghị thêm vào tài liệu): `sfx_nuoc_lan`, `sfx_nuoc_troi`, `sfx_rong_trung`, `sfx_mieu`, `sfx_ky_nang_quy`, `sfx_ky_nang_than`, `sfx_can_chet`.
 
-Dung lượng: hiệu ứng 2.50 MB / 6 MB · nhạc 1.63 MB / 12 MB. Kiểm: 0 lỗi.
+Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_lang`, `nh_c2`, `nh_c3`, `nh_ket`, `st_thang`, `st_thua`.
+
+Dung lượng: hiệu ứng 4.03 MB / 6 MB · nhạc 1.63 MB / 12 MB. Kiểm: 0 lỗi.

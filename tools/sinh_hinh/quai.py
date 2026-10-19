@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Quái thường (06 §3.3, 03 §2). M0b: Tôm Binh.
+"""Quái thường (06 §3.3, 03 §2). M0b: Tôm Binh. M1: 4 quái chương 1 còn lại + Ốc Con (quai_c1.py).
 
 Quái vẽ một hướng (nhìn sang PHẢI), lật ngang khi đi sang trái.
 Chết: không có khung — nổ hạt theo `mau_hat` (2 màu chính) ghi trong khung_hinh.json.
@@ -173,11 +173,19 @@ def tao_tom_binh() -> tuple[np.ndarray, dict]:
     return to, info
 
 
+def _them_hex(info: dict) -> dict:
+    """mau_hat_hex: bảng tên màu → hex (luồng F đề nghị, khỏi chép bảng màu sang view)."""
+    from bang_mau import _TAT_CA
+    info["mau_hat_hex"] = [_TAT_CA[t] for t in info.get("mau_hat", [])]
+    return info
+
+
 def sinh() -> list[tuple]:
     to, info = tao_tom_binh()
     rel = "quai/c1_tom_binh.png"
     chung.luu(to, rel)
-    chung.dang_ky(rel, **info)
+    chung.dang_ky(rel, **_them_hex(info))
+    muc_m1 = _sinh_m1()
     n = chung.dem_mau(to)
     assert n <= 8, f"c1_tom_binh dùng {n} màu"
     # so khung đi 0 với khung ngắm 2 trên cát (phải phân biệt được ở ×1 và ×2)
@@ -194,7 +202,40 @@ def sinh() -> list[tuple]:
             ("đi 0 | ngắm 2 trên cát ×1", so_cat, 1),
             ("đi 0 | ngắm 2 trên cát ×2", so_cat, 2),
             ("đi 0 | ngắm 2 trên biển ×2", chung.tren_nen(so, M("bien_sau")), 2),
-            ("neo_ban (chấm trắng)", neo, 8)]
+            ("neo_ban (chấm trắng)", neo, 8)] + muc_m1
+
+
+def _sinh_m1() -> list[tuple]:
+    """5 quái M1 (quai_c1.py): lưu, đăng ký, kiểm ≤ 8 màu, tờ xem cỡ thật/×2 trên cát và nước + hình bóng."""
+    import quai_c1
+    muc: list[tuple] = []
+    to_tat_ca = [("c1_tom_binh", tao_tom_binh()[0])]
+    for rel, ham in quai_c1.TAT_CA:
+        to, info = ham()
+        chung.luu(to, rel)
+        chung.dang_ky(rel, **_them_hex(info))
+        n = chung.dem_mau(to)
+        assert n <= 8, f"{rel} dùng {n} màu (> 8)"
+        w, h = info["khung"]
+        assert to.shape[1] == w * info["cot"] and to.shape[0] == h, rel
+        muc.append((f"{rel.split('/')[1]} ({info['cot']} khung {w}×{h})", to, 8))
+        to_tat_ca.append((rel.split("/")[1][:-4], to))
+    # hàng đủ 6 quái chương 1: cỡ thật, ×2 trên cát, trên nước; và hình bóng đen (phân biệt bằng dáng)
+    W = sum(t.shape[1] + 6 for _, t in to_tat_ca)
+    hang = chung.moi(W, 18)
+    bong = chung.moi(W, 18)
+    x = 0
+    for _, t in to_tat_ca:
+        chung.chong(hang, t, x, 1)
+        b = t.copy()
+        b[b[:, :, 3] > 0] = M("den_than")
+        chung.chong(bong, b, x, 1)
+        x += t.shape[1] + 6
+    muc += [("6 quái chương 1 — cỡ thật trên cát", chung.tren_nen(hang, M("cat")), 1),
+            ("×2 trên cát", chung.tren_nen(hang, M("cat")), 2),
+            ("×2 trên nước", chung.tren_nen(hang, M("bien")), 2),
+            ("hình bóng (chỉ dáng) ×2", chung.tren_nen(bong, M("giay_diep")), 2)]
+    return muc
 
 
 if __name__ == "__main__":

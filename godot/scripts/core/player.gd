@@ -2,7 +2,8 @@ class_name Player
 extends RefCounted
 ## Lạc Long Quân trong mô phỏng (docs/02 §2.2, §4.1; docs/07 §8). Đi/dừng có tăng tốc 0,06 s và dừng 0,04 s,
 ## thả tay 0,08 s thì tự đánh, mỗi đòn 0,10 s ra tay (di chuyển thì hủy, không tốn hồi đòn), hồi đòn chạy cả khi chạy.
-## Mọi số lấy từ data/nguoi_choi.json + vu_khi.json qua `World.rules`; chỉ số dẫn xuất ở `stats` (kỹ năng sửa qua SkillEffects, M1).
+## Mọi số lấy từ data/nguoi_choi.json + vu_khi.json qua `World.rules`; chỉ số dẫn xuất ở `stats` (kỹ năng sửa qua SkillEffects).
+## Hóa Rồng (02 §3): logic ở `LongKhi` (scripts/core/long_khi.gd); thân rồng là `dragon_chain` (Chain 4 đốt, view vẽ).
 
 enum State { STANDING, MOVING, WINDUP, ATTACKING, DRAGON, DEAD }
 
@@ -26,9 +27,17 @@ var spike_steps: int = 0        # số bước đứng liên tục trên gai
 var target_uid: int = 0         # mục tiêu của đòn đang ra tay
 var shots_fired: int = 0        # số đòn chính đã bắn trong lượt (Sắt Nung "mỗi đòn thứ 4", M1)
 
+# --- Hóa Rồng (LongKhi) ---
+var dragon_chain: Chain = null  # thân rồng nước (đốt 0 = đầu = pos); null khi không hóa
+var dragon_hits: Dictionary = {}  # uid quái → số bước tới lần chạm kế (150% ATK mỗi 0,25 s mỗi quái)
+var dragon_retarget: int = 0    # bước tới lần tính lại "chỗ đông quái nhất" (0,3 s)
+var dragon_goal: Vector2 = Vector2.ZERO
+var dragon_has_goal: bool = false
+
 ## Chỉ số dẫn xuất (tính lại khi đổi kỹ năng/vũ khí). Khóa: atk_base, atk_flat, atk_pct, weapon_level, level_coef,
 ## w_dmg, attack_speed, move_speed, crit_chance, crit_mult, crit_bonus, reduce_pct, reduce_cap, lk_mult,
-## hb_bullet, hb_wall, invuln_after_hit, near_pad, bullet_speed, bullet_radius, bullet_pierce, bullet_kind.
+## hb_bullet, hb_wall, invuln_after_hit, near_pad, bullet_speed, bullet_radius, bullet_pierce, bullet_kind, knockback,
+## shell_pct, Hóa Rồng: dragon_* (xem World._recompute_stats). Danh sách đầy đủ: godot/API.md §1.
 var stats: Dictionary = {}
 
 
@@ -69,7 +78,7 @@ func tick(world: World, f: InputFrame) -> void:
 		_tick_attack(world, move)
 		if is_attacking_state() and world.has_live_enemies():
 			add_long_khi(world, float(stats["lk_per_s"]) * World.DT)
-	if f.ultimate:
+	if f.ultimate or LongKhi.wants_auto(world):
 		_try_ultimate(world)
 
 
@@ -130,38 +139,27 @@ func _tick_attack(world: World, move: Vector2) -> void:
 				cooldown = 0.0  # mục tiêu chết và hết quái: hủy đòn như khi di chuyển (không tốn hồi đòn, không tính đòn)
 
 
-## Hóa Rồng (02 §3) — M0b: chỉ khung trạng thái (bất tử, chạy nhanh, không bắn). Thân rồng/sát thương/sóng ở M1 (Chain).
+## Hóa Rồng (02 §3): thân rồng, chạm quái, xóa đạn, sóng nước — LongKhi.tick_dragon.
 func _tick_dragon(world: World, move: Vector2) -> void:
-	var speed: float = stats["dragon_speed"]
-	vel = move * speed
-	pos = world.grid.move_circle(pos, vel * World.DT, stats.get("hb_wall", 5.0), false)
-	if move != Vector2.ZERO:
-		facing = move.normalized()
-	dragon_steps -= 1
-	if dragon_steps <= 0:
-		state = State.STANDING
-		stand_steps = 0
-		invuln_steps = maxi(invuln_steps, int(stats["dragon_invuln_steps"]))
-		world.push_event(Events.DRAGON_ENDED)
+	LongKhi.tick_dragon(world, self, move)
 
 
 func _try_ultimate(world: World) -> void:
 	if state == State.DRAGON or state == State.DEAD:
 		return
-	if long_khi < float(stats["lk_max"]):
+	if not LongKhi.is_full(self):
 		world.push_event(Events.ULTIMATE_DENIED)
 		return
-	long_khi = 0.0
-	state = State.DRAGON
-	windup_steps = 0
-	dragon_steps = int(stats["dragon_steps"])
-	world.push_event(Events.DRAGON_STARTED)
+	if state == State.WINDUP:
+		world.push_event(Events.ATTACK_CANCELLED, {"reason": "dragon"})
+		cooldown = 0.0
+	LongKhi.start_dragon(world, self)
 
 
-## Cộng Long Khí (nhân `(1 + Σ%nhanh)` = stats.lk_mult). Đầy thì báo một lần.
+## Cộng Long Khí (nhân `(1 + Σ%nhanh)` = stats.lk_mult). Đầy thì báo một lần. Không tích khi đang Hóa Rồng / đã chết (02 §14).
 func add_long_khi(world: World, amount: float) -> void:
 	var cap: float = stats["lk_max"]
-	if long_khi >= cap:
+	if long_khi >= cap or state == State.DRAGON or state == State.DEAD:
 		return
 	long_khi = minf(cap, long_khi + amount * float(stats.get("lk_mult", 1.0)))
 	if long_khi >= cap:
@@ -183,8 +181,14 @@ func reset_for_room(start: Vector2) -> void:
 	near_miss_cd_steps = 0
 	spike_steps = 0
 	target_uid = 0
+	dragon_chain = null
+	dragon_hits = {}
+	dragon_retarget = 0
+	dragon_has_goal = false
 
 
 func hash_parts() -> Array:
 	return [pos, vel, state, hp, hp_max, long_khi, stand_steps, windup_steps, cooldown, invuln_steps,
-		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired]
+		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired, facing, target_uid,
+		dragon_chain.hash_parts() if dragon_chain != null else null, World.canonical(dragon_hits), dragon_retarget,
+		dragon_goal, dragon_has_goal]

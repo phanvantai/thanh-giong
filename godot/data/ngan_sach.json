@@ -1,8 +1,17 @@
 {
-  "_ghi_chu": "Ngân sách phòng, hệ số theo phòng, độ khó (docs/02 §8, §9, §11). Bản khởi tạo M0b do luồng A viết; chủ file: luồng C.",
-  "ngan_sach": { "goc": 5, "moi_phong": 0.5 },
-  "chia_dot": [0.6, 0.4],
-  "chia_dot_tinh_anh": [1.0, 1.0],
+  "_ghi_chu": "Ngân sách phòng, hệ số theo phòng, độ khó, trạng thái, trùm (docs/02 §4.4, §8, §9, §11, §12; docs/07 §5). Chủ file: luồng C. M1: thêm the_sau_khi_hut (thay the_sau_khi_sach), do_kho.*.vo_so, trang_thai, trum — số = mặc định lõi (API.md §14).",
+  "ngan_sach": {
+    "goc": 5,
+    "moi_phong": 0.5
+  },
+  "chia_dot": [
+    0.6,
+    0.4
+  ],
+  "chia_dot_tinh_anh": [
+    1.0,
+    1.0
+  ],
   "dot2_khi_con_toi_da": 2,
   "dot2_sau_giay": 10.0,
   "trong_so_quai_mac_dinh": 10,
@@ -10,21 +19,99 @@
   "he_so_mau_moi_phong": 0.03,
   "he_so_st_moi_phong": 0.015,
   "tinh_anh": {
-    "mau": 2.5, "st": 1.3, "toc": 1.1,
-    "them_vien_quat": 1, "them_vien_toa": 4,
+    "mau": 2.5,
+    "st": 1.3,
+    "toc": 1.1,
+    "them_vien_quat": 1,
+    "them_vien_toa": 4,
     "ti_le": {
-      "thuong":  [[1, 4, 0.0], [6, 9, 0.08], [12, 18, 0.15], [19, 19, 0.5]],
-      "ac_mong": [[1, 4, 0.1], [6, 9, 0.18], [12, 18, 0.25], [19, 19, 0.6]]
+      "thuong": [
+        [
+          1,
+          4,
+          0.0
+        ],
+        [
+          6,
+          9,
+          0.08
+        ],
+        [
+          12,
+          18,
+          0.15
+        ],
+        [
+          19,
+          19,
+          0.5
+        ]
+      ],
+      "ac_mong": [
+        [
+          1,
+          4,
+          0.1
+        ],
+        [
+          6,
+          9,
+          0.18
+        ],
+        [
+          12,
+          18,
+          0.25
+        ],
+        [
+          19,
+          19,
+          0.6
+        ]
+      ]
     }
   },
   "do_kho": {
-    "thuong":  { "mau": 1.0, "st": 1.0, "toc_dan": 1.0 },
-    "ac_mong": { "mau": 1.6, "st": 1.25, "toc_dan": 1.2 },
-    "luot_dau": { "mau": 0.8, "st": 0.8 }
+    "thuong": {
+      "mau": 1.0,
+      "st": 1.0,
+      "toc_dan": 1.0,
+      "vo_so": 1.0
+    },
+    "ac_mong": {
+      "mau": 1.6,
+      "st": 1.25,
+      "toc_dan": 1.2,
+      "vo_so": 1.5
+    },
+    "luot_dau": {
+      "mau": 0.8,
+      "st": 0.8
+    }
   },
-  "tran_toc_dan": { "quai": 110, "trum": 140, "quai_ac_mong": 130, "trum_ac_mong": 160 },
+  "tran_toc_dan": {
+    "quai": 110,
+    "trum": 140,
+    "quai_ac_mong": 130,
+    "trum_ac_mong": 160
+  },
   "so_phong": 20,
-  "hien_quai": { "thoi_gian": 0.6, "cach_nguoi_choi_toi_thieu": 48 },
-  "the_sau_khi_sach": 1.0,
-  "toi_da_quai_song": 12
+  "hien_quai": {
+    "thoi_gian": 0.6,
+    "cach_nguoi_choi_toi_thieu": 48
+  },
+  "toi_da_quai_song": 12,
+  "the_sau_khi_hut": 0.4,
+  "trang_thai": {
+    "tran_cham": 0.5,
+    "tran_cham_trum": 0.25,
+    "troi_trum_toi_da": 0.3,
+    "troi_noi_nghi": 3,
+    "chay_chu_ky": 0.5,
+    "doc_chu_ky": 1
+  },
+  "trum": {
+    "bat_tu_chuyen_pha": 1.5,
+    "thang_sau_giay": 1.5
+  }
 }

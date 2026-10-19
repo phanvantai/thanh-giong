@@ -15,9 +15,13 @@ extends RefCounted
 ##   - Cắt bớt việc (lựa chọn giữ nguyên, trừ khác nhỏ do bộ đệm đường bắn theo ô `los_cache` nay được lấp theo thứ tự khác): mối nguy chia theo mẫu thời gian (chỉ giữ mối tới gần được đĩa người chơi đi tới trong khoảng
 ##     đó) và lọc theo hộp bao quỹ đạo từng hướng; một hướng thôi chấm khi −nguy hiểm + thưởng tối đa còn lại đã thua điểm tốt nhất.
 ##     Ngân sách: test_bot::test_bot_think_budget (60 đạn + 12 quái).
-##   - Sạch phòng: theo BFS tới cửa. Hóa Rồng: Long Khí đầy và ≥ 3 quái trong 96 px (hoặc có trùm); khi là rồng thì lao vào quái.
-## Quyết định (`decide`): thẻ theo `trong_so_bot` + thưởng cùng hành, máu < 50% thì lấy thẻ Hồi; Hồi sinh theo `profile.revive`;
-## Miếu: hồi nếu máu < 50% còn lại Thần khí; Chợ: rời (M2 thêm mua); Hành Trang: thẻ 0.
+##   - Gom quái (M1): phạt vị trí bị quái kẹp hai bên (`w_surround`) → bot giữ quái về một phía (dễ né, đạn xuyên trúng nhiều con).
+##   - Báo trước: vòng/vạch/quạt/dải trong khung giờ đánh xuống (+ vạch húc còn nguy hiểm tới hết đường húc); mức `foresee` đọc thêm
+##     `forecast` của AI (đạn sắp bắn, không cần báo trước).
+##   - Sạch phòng: theo BFS tới cửa / bàn thờ. Hóa Rồng: Long Khí đầy và ≥ 3 quái trong 96 px (hoặc có trùm); khi là rồng thì thả cần
+##     (lõi tự lao về chỗ đông quái nhất).
+## Quyết định (`decide`): thẻ theo `card_value` (trong_so_bot × cùng hành × cộng hưởng), máu < 50% thì lấy thẻ Hồi; đổi thẻ khi cả ba kém;
+## Hồi sinh theo `profile.revive`; Miếu: hồi nếu máu < 50% hoặc Miếu hết Thần khí, còn lại Thần khí; Chợ: rời (M2 thêm mua); Hành Trang: thẻ 0.
 
 var profile: BotProfiles
 var rng: RandomNumberGenerator
@@ -33,6 +37,8 @@ var _tp: PackedVector2Array = PackedVector2Array()
 var _tv: PackedVector2Array = PackedVector2Array()
 var _tr: PackedFloat32Array = PackedFloat32Array()
 var _tl: PackedFloat32Array = PackedFloat32Array()
+var _tm: PackedFloat32Array = PackedFloat32Array()   # lề "đi sát" riêng từng mối nguy (đạn: safety_margin, thân quái: body_margin)
+var _ts: PackedFloat32Array = PackedFloat32Array()   # thời điểm mối nguy bắt đầu có (0 = đã có; > 0 = đạn sắp bắn, chỉ mức `foresee`)
 var _tn: int = 0
 # Hộp bao quỹ đạo từng mối nguy trong tầm nhìn trước, nới thêm bán kính gộp + `safety_margin`: [minx, miny, maxx, maxy] × _tn.
 var _tbox: PackedFloat32Array = PackedFloat32Array()
@@ -48,6 +54,12 @@ var _k_dt: float = 0.1
 var _tels: Array[Telegraph] = []
 var _tel_win: PackedVector2Array = PackedVector2Array()
 var _tel_w: PackedFloat32Array = PackedFloat32Array()
+var _crowd: PackedVector2Array = PackedVector2Array()
+# Lơ đãng (mô hình lỗi người chơi, `profile.lapse_rate`): từ bước `_lapse_from` tới `_lapse_until` bot không thấy mối nguy MỚI
+# (đạn/báo trước sinh sau lúc bắt đầu lơ đãng), vẫn thấy mối nguy đã biết.
+var _lapse_from: int = -1
+var _lapse_until: int = -1
+var _last_frame: InputFrame = null
 
 
 func _init(p_profile: BotProfiles = null, seed_v: int = 0) -> void:
@@ -73,15 +85,47 @@ func think(world: World) -> InputFrame:
 	if p.state == Player.State.DRAGON:
 		return InputFrame.new(_dragon_dir(world))
 	var ult := _want_ultimate(world)
+	_update_lapse(world)
+	if profile.lapse_freeze and _last_frame != null and world.step_index < _lapse_until and world.step_index != _lapse_from \
+			and not world.room.cleared:
+		return InputFrame.new(_last_frame.move)   # đang lơ đãng: tay giữ nguyên
 	if world.room.cleared:
 		last_dir = Vector2.ZERO
-		if world.grid.door_open and not world.grid.door_cells.is_empty():
-			var goal: Vector2i = world.grid.door_cells[int(world.grid.door_cells.size() / 2.0)]
-			return InputFrame.new(_noisy(_path_dir(world, goal)), ult)
+		# Bàn thờ khi Miếu chưa dâng hương, cửa khi cửa mở (RoomRunner.goal_point).
+		var gp := world.room.goal_point(world)
+		if gp.is_finite():
+			var gc := Grid.cell_of(gp)
+			if world.grid.blocks_walk(gc):   # bàn thờ chặn đi: tới ô trống kề (ưu tiên phía dưới)
+				for d: Vector2i in [Vector2i(0, 1), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(0, -1)]:
+					if not world.grid.blocks_walk(gc + d):
+						gc = gc + d
+						break
+			return InputFrame.new(_noisy(_path_dir(world, gc)), ult)
 		return InputFrame.new(Vector2.ZERO, ult)
 	var dir := _choose_dir(world)
 	last_dir = dir
-	return InputFrame.new(_noisy(dir), ult)
+	_last_frame = InputFrame.new(_noisy(dir), ult)
+	return _last_frame
+
+
+## Mô hình lỗi "lơ đãng" (07 §9.3 không có — C thêm ở M1 để bot `trung_binh` giống người chơi trung bình, không né hoàn hảo):
+## mỗi lần nghĩ khi đang đánh, xác suất `lapse_rate × thời_gian_giữa_hai_lần_nghĩ` bắt đầu một quãng `lapse_s` giây không thấy mối nguy mới.
+func _update_lapse(world: World) -> void:
+	var prof := profile
+	if prof.lapse_rate <= 0.0 or prof.lapse_s <= 0.0 or world.step_index < _lapse_until:
+		return
+	if world.room.cleared or not world.has_live_enemies():
+		return
+	if rng.randf() < prof.lapse_rate * float(maxi(1, prof.think_every_steps)) * World.DT:
+		_lapse_from = world.step_index
+		_lapse_until = world.step_index + World.steps(prof.lapse_s)
+
+
+## Giây "mù" thêm vào trễ phản xạ: đang lơ đãng thì mối nguy sinh sau lúc bắt đầu lơ đãng chưa được thấy.
+func _blind_s(world: World) -> float:
+	if world.step_index >= _lapse_until or _lapse_from < 0:
+		return 0.0
+	return float(world.step_index - _lapse_from) * World.DT
 
 
 func _choose_dir(world: World) -> Vector2:
@@ -91,6 +135,7 @@ func _choose_dir(world: World) -> Vector2:
 	_collect_threats(world)
 	var target := world.select_target(p.pos)
 	var nearest := _nearest_enemy(world, p.pos)
+	_collect_crowd(world, p.pos)
 	var los_now := target != null and g.line_of_sight(p.pos, target.aim_point())
 	var path_dir := Vector2.ZERO
 	if target != null and not los_now:
@@ -174,9 +219,10 @@ func _choose_dir(world: World) -> Vector2:
 		if not open_area and _near_wall(g, pos, hbw + prof.wall_clearance):
 			score -= prof.w_wall
 		# Gai: phạt khi đi qua ô gai khác hoặc cuối tầm vẫn trên gai (đang đứng trên gai thì hướng nào ra khỏi gai kịp sẽ không bị phạt).
-		# M1: `_path_dir` dùng BFS của Grid không né gai — cho đường đi tính gai là chi phí cao khi sơ đồ c1_* có gai.
 		if on_spike or g.tile(Grid.cell_of(pos)) == Grid.SPIKE:
 			score -= prof.w_spike
+		if prof.w_surround > 0.0 and _crowd.size() >= 2:
+			score -= prof.w_surround * _surround(pos)
 		if nearest != null:
 			var nd := pos.distance_to(nearest.pos)
 			if nd < prof.keep_min:
@@ -215,6 +261,30 @@ func _choose_dir(world: World) -> Vector2:
 	return Vector2.ZERO if best_i == n_dirs else _dirs[best_i]
 
 
+## Quái đang hoạt động trong `crowd_radius` quanh người chơi (cho phạt "bị kẹp").
+func _collect_crowd(world: World, from: Vector2) -> void:
+	_crowd.resize(0)
+	var r2 := profile.crowd_radius * profile.crowd_radius
+	for e in world.enemies:
+		if e.is_active() and e.pos.distance_squared_to(from) <= r2:
+			_crowd.append(e.pos)
+
+
+## "Gom quái" (giữ quái về một phía): 0 = mọi quái cùng một hướng nhìn từ `at`, 1 = quái tỏa đều quanh (bị kẹp).
+## = 1 − |Σ vectơ đơn vị tới quái| / n.
+func _surround(at: Vector2) -> float:
+	var sum := Vector2.ZERO
+	var n := 0
+	for q in _crowd:
+		var d := q - at
+		if d.length_squared() > 1.0:
+			sum += d.normalized()
+			n += 1
+	if n < 2:
+		return 0.0
+	return 1.0 - sum.length() / float(n)
+
+
 ## Một mẫu quỹ đạo gần đúng (rẻ hơn Grid.move_circle): đi thẳng nếu điểm trước mặt (mép hitbox) còn trống, không thì thử trượt
 ## theo từng trục, không được thì đứng lại. Chỉ để chấm điểm — chuyển động thật do World làm.
 static func _walk(g: Grid, pos: Vector2, v: Vector2, r: float) -> Vector2:
@@ -248,6 +318,7 @@ static func _near_wall(g: Grid, p: Vector2, r: float) -> bool:
 func _segment_danger(k: int, a: Vector2, b: Vector2, t0: float, t1: float, hb: float) -> float:
 	var prof := profile
 	var margin := prof.safety_margin
+	var tm := _tm
 	var w_hit := prof.w_hit
 	var w_near := prof.w_near
 	var danger := 0.0
@@ -256,6 +327,7 @@ func _segment_danger(k: int, a: Vector2, b: Vector2, t0: float, t1: float, hb: f
 	var tv := _tv
 	var tr := _tr
 	var tl := _tl
+	var ts := _ts
 	var idx := _k_idx
 	var in_box := _in_box
 	var ab := b - a
@@ -264,7 +336,7 @@ func _segment_danger(k: int, a: Vector2, b: Vector2, t0: float, t1: float, hb: f
 		if in_box[i] == 0:
 			continue
 		var life := tl[i]
-		if t0 >= life:
+		if t0 >= life or t1 <= ts[i]:
 			continue
 		var te := minf(t1, life)
 		var c0 := tp[i] + tv[i] * t0
@@ -280,8 +352,8 @@ func _segment_danger(k: int, a: Vector2, b: Vector2, t0: float, t1: float, hb: f
 		var clr := (r0 + dr * s).length() - tr[i]
 		if clr < 0.0:
 			danger += w_hit
-		elif clr < margin:
-			var q := 1.0 - clr / margin
+		elif clr < tm[i]:
+			var q := 1.0 - clr / tm[i]
 			danger += w_near * q * q
 	for j in _tels.size():
 		var win := _tel_win[j]
@@ -309,11 +381,14 @@ func _collect_threats(world: World) -> void:
 	_tv.resize(0)
 	_tr.resize(0)
 	_tl.resize(0)
+	_ts.resize(0)
+	_tm.resize(0)
 	_tbox.resize(0)
 	var eb := world.enemy_bullets
+	var see_after := prof.reaction_s + _blind_s(world)
 	for i in eb.count:
-		if not prof.foresee and eb.age[i] < prof.reaction_s:
-			continue  # chưa kịp thấy (trễ phản xạ)
+		if not prof.foresee and eb.age[i] < see_after:
+			continue  # chưa kịp thấy (trễ phản xạ; đang lơ đãng thì viên mới chưa thấy)
 		var bp := eb.pos[i]
 		var bv := eb.vel[i]
 		var rr := hb + eb.radius[i]
@@ -323,21 +398,39 @@ func _collect_threats(world: World) -> void:
 		if q.distance_squared_to(p.pos) > reach * reach:
 			continue
 		_push_threat(bp, bv, rr, _bullet_life(g, bp, bv, horizon))
+	# Thân quái: chỉ dự đoán `body_horizon` giây (quái thường chậm hơn người — đứng bắn một đòn rồi bước đi kịp; dự đoán cả tầm nhìn
+	# thì bot thả diều mãi quái đuổi theo như Ốc Con mà không bao giờ đứng lại bắn). Trùm ghép mảnh: từng đốt có sát thương chạm.
+	# Đã đứng / đang ra tay thì tầm dự đoán thân quái co lại theo thời gian còn tới lúc đạn rời tay (+ đệm) → bot đứng nốt đòn rồi mới chạy.
+	var bh := minf(horizon, minf(prof.body_horizon, _time_to_fire(p) + prof.body_fire_pad))
 	for e in world.enemies:
-		if not e.is_active() or not e.contact_enabled or e.contact_damage <= 0.0:
+		if not e.is_active() or not e.contact_enabled:
+			continue
+		if e.chain != null:
+			var ch := e.chain
+			for j in ch.size():
+				if ch.enabled[j] == 0 or ch.contact[j] <= 0.0:
+					continue
+				var rj := hb + ch.radius[j]
+				var reach_j := (e.vel.length() + speed) * horizon + rj + prof.safety_margin + 4.0
+				if ch.pos[j].distance_squared_to(p.pos) <= reach_j * reach_j:
+					_push_threat(ch.pos[j], e.vel, rj, bh, 0.0, prof.body_margin)
+			continue
+		if e.contact_damage <= 0.0:
 			continue
 		var rr := hb + e.radius
 		var reach := (e.vel.length() + speed) * horizon + rr + prof.safety_margin + 4.0
 		if e.pos.distance_squared_to(p.pos) > reach * reach:
 			continue
-		_push_threat(e.pos, e.vel, rr, INF)
+		_push_threat(e.pos, e.vel, rr, bh, 0.0, prof.body_margin)
+	if prof.foresee:
+		_collect_forecast(world, p, hb, horizon, speed)
 	_bucket_threats(p.pos, speed)
 	_tels.clear()
 	_tel_win.resize(0)
 	_tel_w.resize(0)
 	for t in world.telegraphs:
 		var elapsed := t.time_total - t.time_left
-		if not prof.foresee and elapsed < prof.reaction_s:
+		if not prof.foresee and elapsed < see_after:
 			continue
 		var start := t.time_left - 0.05
 		if start > horizon:
@@ -345,16 +438,36 @@ func _collect_threats(world: World) -> void:
 		var linger := prof.telegraph_linger_s
 		if t.soft and t.kind == Telegraph.LINE:
 			linger = maxf(linger, t.length / 110.0)  # đạn bay dọc vạch ngắm sau khi hết giờ ngắm
+		elif t.kind == Telegraph.LINE:
+			linger = maxf(linger, t.length / 200.0)  # húc dọc vạch (Cá Kiếm 120 px ở 200 px/s): vạch còn nguy hiểm tới hết đường húc
 		_tels.append(t)
 		_tel_win.append(Vector2(start, t.time_left + linger))
 		_tel_w.append(prof.w_telegraph_soft if t.soft else prof.w_telegraph)
 
 
-func _push_threat(pos: Vector2, vel: Vector2, r: float, life: float) -> void:
+## `start` > 0: mối nguy chỉ có từ giây `start` (đạn sắp bắn); `pos` khi đó là vị trí ngoại suy về t = 0 (pos_sinh − vel × start).
+## Giây còn lại tới khi đòn chính rời tay nếu đứng yên từ giờ (02 §2.2: đứng 0,08 s → ra tay 0,10 s; hồi đòn vẫn chạy khi chạy).
+static func _time_to_fire(p: Player) -> float:
+	var stand := int(p.stats.get("stand_steps", 5))
+	var windup := int(p.stats.get("windup_steps", 6))
+	match p.state:
+		Player.State.WINDUP:
+			return float(p.windup_steps) * World.DT
+		Player.State.ATTACKING:
+			return maxf(p.cooldown, 0.0) + float(windup) * World.DT
+		Player.State.STANDING:
+			return maxf(float(maxi(0, stand - p.stand_steps)) * World.DT, p.cooldown) + float(windup) * World.DT
+	return maxf(float(stand) * World.DT, p.cooldown) + float(windup) * World.DT
+
+
+## `margin` < 0: lề đi sát = `safety_margin`.
+func _push_threat(pos: Vector2, vel: Vector2, r: float, life: float, start: float = 0.0, margin: float = -1.0) -> void:
+	_tm.append(maxf(0.01, margin if margin >= 0.0 else profile.safety_margin))
 	_tp.append(pos)
 	_tv.append(vel)
 	_tr.append(r)
 	_tl.append(life)
+	_ts.append(start)
 	var e := pos + vel * minf(life, profile.lookahead_s)
 	var m := r + profile.safety_margin + 0.5
 	_tbox.append(minf(pos.x, e.x) - m)
@@ -362,6 +475,37 @@ func _push_threat(pos: Vector2, vel: Vector2, r: float, life: float) -> void:
 	_tbox.append(maxf(pos.x, e.x) + m)
 	_tbox.append(maxf(pos.y, e.y) + m)
 	_tn += 1
+
+
+## "Biết trước đạn sắp bắn" (07 §9.3, mức `foresee`): AI quái/trùm có hàm tùy chọn `forecast(enemy, world, horizon) -> Array` (luồng B)
+## trả các viên sẽ sinh trong `horizon` giây tới: `{pos, vel, radius, t}` (t = số giây tới lúc sinh). Không có hàm thì mức này chỉ dựa vào
+## báo trước + không trễ phản xạ như các mức khác.
+func _collect_forecast(world: World, p: Player, hb: float, horizon: float, speed: float) -> void:
+	var g := world.grid
+	for e in world.enemies:
+		if not e.alive:
+			continue
+		for a in e.ai:
+			if not a.has_method("forecast"):
+				continue
+			var list: Variant = a.call("forecast", e, world, horizon)
+			if not (list is Array):
+				continue
+			for f: Variant in list:
+				if not (f is Dictionary):
+					continue
+				var d: Dictionary = f
+				var t0 := maxf(0.0, float(d.get("t", 0.0)))
+				if t0 > horizon:
+					continue
+				var bp: Vector2 = d.get("pos", e.pos)
+				var bv: Vector2 = d.get("vel", Vector2.ZERO)
+				var rr := hb + float(d.get("radius", 3.0))
+				var reach := speed * horizon + rr + profile.safety_margin + 2.0
+				var q := Geometry2D.get_closest_point_to_segment(p.pos, bp, bp + bv * (horizon - t0))
+				if q.distance_squared_to(p.pos) > reach * reach:
+					continue
+				_push_threat(bp - bv * t0, bv, rr, t0 + _bullet_life(g, bp, bv, horizon - t0), t0)
 
 
 ## Đánh dấu `_in_box` các mối nguy có hộp bao chạm hộp [x0, x1] × [y0, y1] (quỹ đạo của người chơi theo một hướng).
@@ -387,7 +531,7 @@ func _bucket_threats(origin: Vector2, speed: float) -> void:
 		var t1 := t0 + _k_dt
 		for i in _tn:
 			var life := _tl[i]
-			if t0 >= life:
+			if t0 >= life or t1 <= _ts[i]:
 				continue
 			var c0 := _tp[i] + _tv[i] * t0
 			var c1 := _tp[i] + _tv[i] * minf(t1, life)
@@ -466,18 +610,80 @@ func _nearest_enemy(world: World, from: Vector2) -> Enemy:
 func _path_dir(world: World, goal: Vector2i) -> Vector2:
 	var g := world.grid
 	var pos := world.player.pos
-	var path := g.find_path(Grid.cell_of(pos), goal)
+	var path := _safe_path(g, Grid.cell_of(pos), goal)
 	var target := Grid.cell_center(goal)
 	if path.size() >= 3:
-		# Nhìn xa hai ô nếu thẳng đường được, đỡ đi zíc zắc theo tâm ô.
+		# Nhìn xa hai ô nếu thẳng đường được (và không cắt qua gai), đỡ đi zíc zắc theo tâm ô.
 		var far := Grid.cell_center(path[2])
-		target = far if g.line_of_sight(pos, far) and not g.circle_blocked(pos.lerp(far, 0.5), 5.0) else Grid.cell_center(path[1])
+		var mid := pos.lerp(far, 0.5)
+		target = far if g.line_of_sight(pos, far) and not g.circle_blocked(mid, 5.0) and g.tile(Grid.cell_of(mid)) != Grid.SPIKE \
+			else Grid.cell_center(path[1])
 	elif path.size() == 2:
 		target = Grid.cell_center(path[1])
 	var d := target - pos
 	if d.length() < 0.5:
 		return Vector2.UP
 	return d.normalized()
+
+
+## BFS né gai (02 §4.2: gai 8 sát thương mỗi 0,5 s): ô `^` coi như chặn trừ ô đích; không có đường thì dùng `Grid.find_path` thường.
+static func _safe_path(g: Grid, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if from.x < 0 or from.y < 0 or from.x >= Grid.W or from.y >= Grid.H or g.blocks_walk(to):
+		return g.find_path(from, to)
+	var prev := PackedInt32Array()
+	prev.resize(Grid.W * Grid.H)
+	prev.fill(-2)
+	var start := from.y * Grid.W + from.x
+	var goal := to.y * Grid.W + to.x
+	prev[start] = -1
+	var queue := PackedInt32Array([start])
+	var head := 0
+	var dirs: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		if cur == goal:
+			break
+		var c := Vector2i(cur % Grid.W, cur / Grid.W)
+		for d in dirs:
+			var n := c + d
+			if n.x < 0 or n.y < 0 or n.x >= Grid.W or n.y >= Grid.H:
+				continue
+			var ni := n.y * Grid.W + n.x
+			if prev[ni] != -2 or g.blocks_walk(n) or (g.tile(n) == Grid.SPIKE and ni != goal):
+				continue
+			prev[ni] = cur
+			queue.append(ni)
+	if prev[goal] == -2:
+		return g.find_path(from, to)
+	var k := goal
+	while k != -1:
+		out.push_front(Vector2i(k % Grid.W, k / Grid.W))
+		k = prev[k]
+	return out
+
+
+## Đang là rồng: thả cần (lõi tự lao về chỗ đông quái nhất, LongKhi.densest_point) cho tới `dragon_exit_s` giây cuối; lúc đó lái ra khỏi
+## đám quái (ngược trọng tâm quái trong `crowd_radius`) để hết rồng (+0,4 s bất tử) không đứng giữa bầy ăn sát thương chạm.
+func _dragon_dir(world: World) -> Vector2:
+	var p := world.player
+	if float(p.dragon_steps) * World.DT > profile.dragon_exit_s:
+		return Vector2.ZERO
+	var away := Vector2.ZERO
+	var r2 := profile.crowd_radius * profile.crowd_radius
+	for e in world.enemies:
+		if not e.is_active():
+			continue
+		var d := p.pos - e.pos
+		var l2 := d.length_squared()
+		if l2 <= r2 and l2 > 0.01:
+			away += d / l2   # gần thì đẩy mạnh hơn
+	if away == Vector2.ZERO:
+		return Vector2.ZERO
+	# Tránh lao vào tường: thêm lực kéo về giữa phòng.
+	var center := Vector2(Grid.W * Grid.TILE * 0.5, Grid.H * Grid.TILE * 0.5)
+	return (away.normalized() + (center - p.pos).normalized() * 0.35).normalized()
 
 
 func _noisy(d: Vector2) -> Vector2:
@@ -502,20 +708,6 @@ func _want_ultimate(world: World) -> bool:
 	return near >= profile.dragon_min_enemies
 
 
-## Đang là rồng (bất tử): lao về trọng tâm quái đang hiện.
-func _dragon_dir(world: World) -> Vector2:
-	var sum := Vector2.ZERO
-	var n := 0
-	for e in world.enemies:
-		if e.is_active():
-			sum += e.pos
-			n += 1
-	if n == 0:
-		return Vector2.ZERO
-	var d := sum / float(n) - world.player.pos
-	return d.normalized() if d.length() > 4.0 else Vector2.ZERO
-
-
 # =====================================================================================================
 # Quyết định ngoài trận (RunDecision)
 # =====================================================================================================
@@ -536,7 +728,10 @@ func decide(world: World) -> RunDecision:
 				v = "no"
 			return RunDecision.new(s, RunDecision.REVIVE, v)
 		RunDecision.SHRINE:
-			return RunDecision.new(s, RunDecision.SHRINE, "heal" if _hp_ratio(world) < profile.heal_below else "relic")
+			# Thần khí chỉ khi Miếu còn Thần khí (options có 2 phần tử) — hết thì World strict từ chối "relic".
+			var sopts: Variant = world.awaiting_options
+			var has_relic := sopts is PackedStringArray and (sopts as PackedStringArray).size() >= 2
+			return RunDecision.new(s, RunDecision.SHRINE, "relic" if has_relic and _hp_ratio(world) >= profile.heal_below else "heal")
 		RunDecision.MARKET:
 			return RunDecision.new(s, RunDecision.MARKET, "leave")  # M2: mua hồi máu nếu máu < 50%, còn lại mua kỹ năng
 		RunDecision.START_BONUS:
@@ -544,7 +739,9 @@ func decide(world: World) -> RunDecision:
 	return null
 
 
-## Chỉ số thẻ bot chọn: máu < 50% và có thẻ Hồi → Hồi; không thì rút theo `trong_so_bot` × (1 + thưởng mỗi kỹ năng cùng hành đã có).
+## Chỉ số thẻ bot chọn (07 §9.3): máu < 50% và có thẻ Hồi → Hồi; không thì rút ngẫu nhiên theo **giá trị thẻ** (`card_value`) mũ
+## `profile.card_greed` (de 1 = gần như theo `trong_so_bot`; trung_binh/hoan_hao 2 = nghiêng về thẻ hợp build hơn, vẫn ngẫu nhiên để mọi
+## kỹ năng đều được thử — 02 §13 đo tỉ lệ thắng theo kỹ năng).
 func choose_card(world: World, opts: PackedStringArray) -> int:
 	if opts.is_empty():
 		return 0
@@ -552,19 +749,10 @@ func choose_card(world: World, opts: PackedStringArray) -> int:
 	var heal_i := opts.find(Skills.HEAL_CARD)
 	if low and heal_i >= 0:
 		return heal_i
-	var owned_hanh := {}
-	for id: String in world.skills.stacks:
-		var row: Dictionary = world.rules.skills.get(id, {})
-		var h := str(row.get("hanh", ""))
-		owned_hanh[h] = int(owned_hanh.get(h, 0)) + int(world.skills.stacks[id])
 	var weights := PackedFloat32Array()
 	var total := 0.0
 	for id in opts:
-		var w := 0.0
-		if id != Skills.HEAL_CARD:
-			var row: Dictionary = world.rules.skills.get(id, {})
-			w = maxf(0.0, float(row.get("trong_so_bot", row.get("trong_so", 10))))
-			w *= 1.0 + profile.synergy_bonus * float(owned_hanh.get(str(row.get("hanh", "")), 0))
+		var w := pow(card_value(world, id), profile.card_greed) if id != Skills.HEAL_CARD else 0.0
 		weights.append(w)
 		total += w
 	if total <= 0.0:
@@ -578,18 +766,61 @@ func choose_card(world: World, opts: PackedStringArray) -> int:
 	return weights.size() - 1
 
 
-## Đổi thẻ miễn phí khi cả ba ô chỉ là thẻ Hồi mà máu còn nhiều (M1: thêm luật đổi theo điểm thẻ).
+## Giá trị một thẻ với build hiện tại: `trong_so_bot` × (1 + thưởng cùng hành mỗi chồng, tối đa 3) × cộng hưởng đã biết
+## (Lửa Lan cần nguồn Cháy, Liên Xạ/Bắn Chéo nhân số tia của Đa Tia, Thủy Độn quý hơn khi máu thấp). Đây là mô hình người chơi của bot,
+## không phải luật game.
+func card_value(world: World, id: String) -> float:
+	if id == Skills.HEAL_CARD:
+		return 0.0
+	var rules := world.rules
+	var row: Dictionary = rules.skills.get(id, rules.twins.get(id, {}))
+	var v := maxf(0.0, float(row.get("trong_so_bot", row.get("trong_so", 10))))
+	var st := world.skills.stacks
+	var h := str(row.get("hanh", ""))
+	var same := 0
+	if h != "" and h != "trung_tinh":
+		for k: String in st:
+			if Skills.element_of(rules, k) == h:
+				same += int(st[k])
+	v *= 1.0 + profile.synergy_bonus * float(mini(same, 3))
+	match id:
+		"hoa_lua_lan":
+			if not (st.has("hoa_lua_thieu") or st.has("hoa_chim_lac") or st.has("hoa_sat_nung")):
+				v *= 0.5
+		"kim_lien_xa", "kim_ban_cheo":
+			if st.has("kim_da_tia"):
+				v *= 1.2
+		"thuy_ne_don":
+			v *= 1.0 + 0.5 * (1.0 - _hp_ratio(world))
+	return v
+
+
+## Đổi thẻ miễn phí: cả ba ô là thẻ Hồi mà máu còn nhiều, hoặc (mức có `reroll_below` > 0) thẻ tốt nhất kém hơn
+## `reroll_below` × giá trị trung bình của bể còn lại. Lượt trả phí (quảng cáo/ngọc) bot không dùng.
 func _should_reroll(world: World, opts: PackedStringArray) -> bool:
 	if world.state.rerolls_free <= 0:
 		return false
 	if world.state.rerolls_used >= int(RulesData.num(world.rules.player, "doi_the/toi_da", 4.0)):
 		return false
-	if _hp_ratio(world) < profile.heal_below:
+	if _hp_ratio(world) < profile.heal_below and opts.has(Skills.HEAL_CARD):
 		return false
+	var all_heal := true
+	var best := 0.0
 	for id in opts:
 		if id != Skills.HEAL_CARD:
-			return false
-	return true
+			all_heal = false
+			best = maxf(best, card_value(world, id))
+	if all_heal:
+		return _hp_ratio(world) >= profile.heal_below
+	if profile.reroll_below <= 0.0:
+		return false
+	var pool := Skills.pool(world.rules, world.skills.stacks, world.state.unlocked_skills())
+	if pool.size() <= 3:
+		return false
+	var sum := 0.0
+	for id in pool:
+		sum += card_value(world, id)
+	return best < profile.reroll_below * sum / float(pool.size())
 
 
 func _hp_ratio(world: World) -> float:

@@ -3,8 +3,10 @@
 """Đạn (06 §3.2). M0b: đạn địch A/B (cho Tôm Binh và cảnh thử 256 đạn) + lao đồng của người chơi.
 
 dan/dan_dich_a.png, dan/dan_dich_b.png — ô 10 × 10, 2 cột (khung nhấp) × 3 hàng (cỡ 6, 8, 10),
-    hình đặt GIỮA ô (tâm đạn = tâm ô (5, 5)). Lớp từ ngoài vào: viền sáng hồng ngà 1 px,
-    viền tối den_than 1 px, lõi màu dành riêng. Màu đạn địch KHÔNG dùng ở nơi khác (kiem_mau.py).
+    hình đặt GIỮA ô (tâm đạn = tâm ô (5, 5)). Cỡ 10: lớp từ ngoài vào viền sáng hồng ngà 1 px,
+    viền tối den_than 1 px, lõi màu dành riêng. Cỡ 8: như cỡ 10 nhưng vòng tối chỉ ở nửa dưới-phải. Cỡ 6 (bán kính 3) vẽ riêng: viền sáng 1 px, lõi 4 × 4, viền tối CHỈ ở
+    cung dưới-phải của vành (bóng theo ánh sáng trên-trái) — vòng tối đủ 1 px quanh lõi 2 × 2 thì thu 50% (02 §12 mục 6)
+    nuốt mất màu lõi, viên đạn chỉ còn chấm tím xám đục. Màu đạn địch KHÔNG dùng ở nơi khác (kiem_mau.py).
 dan/lao.png — 16 khung 12 × 12 xoay sẵn, khung i hướng i × 22,5° (0 = sang phải, chiều kim
     đồng hồ trên màn hình vì trục y hướng xuống). Lao đồng: cán đồng xỉn, mũi đồng bóng.
 """
@@ -29,12 +31,21 @@ def _dan_tron(co: int, loi: str, nhap: int) -> np.ndarray:
     yy, xx = np.mgrid[0:O_DAN, 0:O_DAN]
     d = np.sqrt((xx + 0.5 - c) ** 2 + (yy + 0.5 - c) ** 2)
     ngoai = d <= r + 0.15
-    toi = d <= r - 0.85
-    loi_m = d <= r - 1.85
     if co == 6:
-        loi_m = d <= r - 1.6           # lõi 2 × 2 → hơi tròn hơn
-    a[ngoai] = M("dan_vien")
-    a[toi] = M("den_than")
+        # cỡ nhỏ nhất: lõi 4 × 4 (= mọi pixel trong vành), viền tối chỉ ở cung dưới-phải của vành sáng
+        loi_m = d <= r - 0.85
+        vanh = ngoai & ~loi_m
+        duoi_phai = (xx + 0.5 - c) + (yy + 0.5 - c) > 1.0
+        a[ngoai] = M("dan_vien")
+        a[vanh & duoi_phai] = M("den_than")
+    else:
+        toi = d <= r - 0.85
+        loi_m = d <= r - 1.85
+        if co == 8:
+            # cỡ 8: vòng tối chỉ nửa dưới-phải, nửa trên-trái nhường cho lõi (thu 50% vẫn ra hồng/xanh chanh rõ)
+            loi_m = loi_m | (toi & ((xx + 0.5 - c) + (yy + 0.5 - c) <= 0.0))
+        a[ngoai] = M("dan_vien")
+        a[toi] = M("den_than")
     a[loi_m] = M(loi)
     if nhap == 1:
         # khung nhấp: chấm sáng trên-trái của lõi
@@ -45,6 +56,33 @@ def _dan_tron(co: int, loi: str, nhap: int) -> np.ndarray:
             a[y0, x0 + 1] = M("dan_vien")
             a[y0 + 1, x0] = M("dan_vien")
     return a
+
+
+def thu_nua(a: np.ndarray) -> np.ndarray:
+    """Thu 50% bằng song tuyến (như ảnh chụp trận thu nhỏ, 02 §12 mục 6 / 07 §9.5) để soát mắt độ đọc được."""
+    from PIL import Image
+    img = Image.fromarray(a, "RGBA")
+    return np.array(img.resize((max(1, a.shape[1] // 2), max(1, a.shape[0] // 2)), Image.BILINEAR))
+
+
+def kiem_thu_nua(to: np.ndarray, loi: str, nguong: float = 12.0) -> None:
+    """Tự kiểm 02 §12 mục 6: mỗi cỡ đạn đặt trên cát / biển sâu (2 pha lệch 0 và 1 px), thu 50% song tuyến —
+    phải còn ít nhất một pixel gần màu lõi (CIEDE2000 ≤ `nguong`), tức vẫn nhận ra là đạn hồng / xanh chanh."""
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from kiem_mau import de
+    from PIL import Image
+    for hang, co in enumerate(CO_DAN):
+        o = to[hang * O_DAN:(hang + 1) * O_DAN, 0:O_DAN]
+        for nen in ("cat", "bien_sau", "ngoc", "xam_toi"):
+            for lech in (0, 1):
+                b = chung.moi(20, 20, M(nen))
+                chung.chong_pha(b, o, 4 + lech, 4 + lech)
+                for loc in (Image.BILINEAR, Image.BOX):
+                    s = np.array(Image.fromarray(b, "RGBA").convert("RGB").resize((10, 10), loc)).reshape(-1, 3)
+                    gan = min(de(tuple(int(v) for v in p), M(loi)[:3]) for p in s)
+                    assert gan <= nguong, f"đạn {loi} cỡ {co} trên {nen} thu 50%: lõi mất màu (ΔE {gan:.1f} > {nguong})"
 
 
 def tao_dan_dich(loi: str) -> np.ndarray:
@@ -111,14 +149,16 @@ def sinh() -> list[tuple]:
     muc: list[tuple] = []
     for ten, loi in (("dan_dich_a", "dan_a_loi"), ("dan_dich_b", "dan_b_loi")):
         to = tao_dan_dich(loi)
+        kiem_thu_nua(to, loi)
         rel = f"dan/{ten}.png"
         chung.luu(to, rel)
         chung.dang_ky(rel, khung=[O_DAN, O_DAN], cot=2, hang=3, co_theo_hang=list(CO_DAN),
                       tam=[5, 5], hoat_canh={"nhap": [0, 1]}, fps_goi_y=6,
                       ghi_chu="hàng = cỡ (6, 8, 10 px), cột = khung nhấp; hình giữa ô 10×10")
         muc.append((f"{ten}.png", to, 8))
-        muc.append((f"{ten} trên cát / biển sâu", np.concatenate(
-            [chung.tren_nen(to, M("cat"), 2), chung.tren_nen(to, M("bien_sau"), 2)], axis=1), 2))
+        tren = np.concatenate([chung.tren_nen(to, M("cat"), 2), chung.tren_nen(to, M("bien_sau"), 2)], axis=1)
+        muc.append((f"{ten} trên cát / biển sâu", tren, 2))
+        muc.append(("thu 50% (song tuyến) ×4", thu_nua(tren), 4))
     to = tao_lao()
     chung.luu(to, "dan/lao.png")
     chung.dang_ky("dan/lao.png", khung=[12, 12], cot=16, hang=1, tam=[6, 6], so_huong=16,

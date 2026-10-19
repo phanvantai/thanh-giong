@@ -97,6 +97,11 @@ screenshot={
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/chuoi.vi.translation", "res://localization/chuoi.en.translation")
+locale/fallback="vi"
+
 [physics]
 
 common/physics_ticks_per_second=60

@@ -7,14 +7,16 @@ extends RefCounted
 ## Một lần gây sát thương (cho sự kiện và số nổi).
 class Hit:
 	extends RefCounted
-	var amount: int = 0          # sát thương cuối (đã làm tròn)
+	var amount: int = 0          # sát thương cuối (đã làm tròn) — số nổi trên màn
+	var dealt: int = 0           # máu quái thật sự mất (sau kẹp ngưỡng pha trùm, không tính phần thừa khi chết); 0 với người chơi
 	var raw: float = 0.0         # trước làm tròn
 	var crit: bool = false
-	var source: String = ""      # "dan", "cham", "gai", "hoa_rong", id kỹ năng...
+	var source: String = ""      # "dan", "cham:<kind>", "gai", "hoa_rong", "song_rong", "chay", "doc", id kỹ năng...
 	var target_uid: int = 0      # 0 = người chơi
 	var pos: Vector2 = Vector2.ZERO
-	var blocked: bool = false    # khiên chặn trọn (M1)
-	var dodged: bool = false     # Thủy Độn (M1)
+	var blocked: bool = false    # khiên chặn trọn (SkillEffects.on_damaged đặt)
+	var dodged: bool = false     # Thủy Độn (SkillEffects.on_damaged đặt)
+	var part: int = -1           # mảnh trúng của trùm ghép mảnh (Enemy.overlap); -1 = không rõ / người chơi
 
 	func _to_string() -> String:
 		return "Hit(%d%s, %s)" % [amount, " crit" if crit else "", source]

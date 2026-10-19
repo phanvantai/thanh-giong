@@ -3,6 +3,8 @@ extends RefCounted
 ## Số liệu luật mà mô phỏng cần, đọc từ `res://data/` (docs/07 §5). Thuần (chỉ FileAccess, không Node) để test headless dùng được.
 ## `DataDB` (luồng F, scripts/meta/) có thể bọc lớp này; mô phỏng chỉ nhận một RulesData.
 ## Mỗi file JSON là object; danh sách hàng nằm dưới khóa trùng tên file (vd. "quai": [...]) hoặc là mảng gốc.
+## File bắt buộc (thiếu là lỗi trong `errors`): nguoi_choi, vu_khi, quai, ky_nang, ngan_sach, chuong.
+## File tùy chọn (luồng khác thêm dần, thiếu thì bảng rỗng + mặc định trong code = số tài liệu): than_khi, song_ky, kinh_te, trum/<id>.
 
 const DATA_DIR := "res://data"
 
@@ -12,6 +14,13 @@ var weapon_meta: Dictionary = {}   # phần ngoài danh sách (he_so_moi_cap...)
 var enemies: Dictionary = {}       # id → hàng quai.json
 var skills: Dictionary = {}        # id → hàng ky_nang.json
 var skill_order: PackedStringArray = PackedStringArray()  # thứ tự trong file (rút thẻ tất định)
+var skill_meta: Dictionary = {}    # phần ngoài danh sách của ky_nang.json (ti_le_bac...)
+var twins: Dictionary = {}         # id → hàng song_ky.json (Song Kỹ, bậc Thần)
+var twin_order: PackedStringArray = PackedStringArray()
+var relics: Dictionary = {}        # id → hàng than_khi.json
+var relic_order: PackedStringArray = PackedStringArray()
+var economy: Dictionary = {}       # kinh_te.json (vỏ sò trong lượt, giá Chợ...) — luồng F
+var bosses: Dictionary = {}        # id → data/trum/<id>.json (nạp lười; {} nếu không có)
 var budget: Dictionary = {}        # ngan_sach.json
 var chapters: Dictionary = {}      # int id → hàng chuong.json
 var rooms: Dictionary = {}         # id → sơ đồ (nạp lười)
@@ -45,10 +54,23 @@ static func load_dir(dir: String) -> RulesData:
 			d.weapon_meta[k] = vk[k]
 	for row: Dictionary in rows_of(d._read_obj("quai.json"), "quai"):
 		d.enemies[str(row.get("id", ""))] = row
-	for row: Dictionary in rows_of(d._read_obj("ky_nang.json"), "ky_nang"):
+	var kn := d._read_obj("ky_nang.json")
+	for row: Dictionary in rows_of(kn, "ky_nang"):
 		var id := str(row.get("id", ""))
 		d.skills[id] = row
 		d.skill_order.append(id)
+	for k: String in kn:
+		if k != "ky_nang":
+			d.skill_meta[k] = kn[k]
+	for row: Dictionary in rows_of(d._read_optional("song_ky.json"), "song_ky"):
+		var id := str(row.get("id", ""))
+		d.twins[id] = row
+		d.twin_order.append(id)
+	for row: Dictionary in rows_of(d._read_optional("than_khi.json"), "than_khi"):
+		var id := str(row.get("id", ""))
+		d.relics[id] = row
+		d.relic_order.append(id)
+	d.economy = d._read_optional("kinh_te.json")
 	d.budget = d._read_obj("ngan_sach.json")
 	for row: Dictionary in rows_of(d._read_obj("chuong.json"), "chuong"):
 		d.chapters[int(row.get("id", 0))] = row
@@ -88,6 +110,20 @@ func _read_obj(file_name: String) -> Dictionary:
 	return {}
 
 
+## File tùy chọn: thiếu thì {} (không ghi lỗi); có mà hỏng thì ghi lỗi.
+func _read_optional(file_name: String) -> Dictionary:
+	var path := data_dir + "/" + file_name
+	if not FileAccess.file_exists(path):
+		return {}
+	var v: Variant = read_json(path)
+	if v is Dictionary:
+		return v
+	if v is Array:
+		return {file_name.get_basename(): v}
+	errors.append("lỗi %s" % path)
+	return {}
+
+
 func chapter(n: int) -> Dictionary:
 	return chapters.get(n, {})
 
@@ -102,6 +138,34 @@ func room(id: String) -> Dictionary:
 		errors.append("thiếu sơ đồ phòng %s" % id)
 	rooms[id] = d
 	return d
+
+
+## Có sơ đồ `id` không (không ghi lỗi — RoomRunner dùng để chọn sơ đồ dự phòng khi luồng G chưa thêm).
+func has_room(id: String) -> bool:
+	if rooms.has(id):
+		return not (rooms[id] as Dictionary).is_empty()
+	return id != "" and FileAccess.file_exists("%s/phong/%s.json" % [data_dir, id])
+
+
+## Dữ liệu trùm `data/trum/<id>.json` (luồng B, docs/07 §5); {} nếu chưa có (không ghi lỗi — phòng trùm chạy tạm như phòng chiến đấu).
+func boss(id: String) -> Dictionary:
+	if bosses.has(id):
+		return bosses[id]
+	var d: Dictionary = {}
+	var path := "%s/trum/%s.json" % [data_dir, id]
+	if id != "" and FileAccess.file_exists(path):
+		var v: Variant = read_json(path)
+		if v is Dictionary:
+			d = v
+		else:
+			errors.append("lỗi %s" % path)
+	bosses[id] = d
+	return d
+
+
+## Đọc số trong kinh_te.json theo đường dẫn.
+func econ(path: String, default_value: float) -> float:
+	return num(economy, path, default_value)
 
 
 ## Mọi id sơ đồ có trong data/phong/.

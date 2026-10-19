@@ -10,6 +10,7 @@ extends EnemyAI
 ##          Tinh Anh thêm `tinh_anh/them_vien_quat` viên (mặc định 1) vào mỗi phát, xòe quạt (02 §8). Bắn xong → MOVE, hồi = `nghi` giây.
 ##          Quạt số viên chẵn: một viên **đúng đường ngắm**, viên lệch dồn về bên `fan_side`, đổi bên sau mỗi loạt (AIKit.fan_dirs) —
 ##          quạt đối xứng chừa khe giữa rộng hơn 2 × (HB người chơi + bán kính đạn) ở 64–120 px, đứng yên lại không trúng.
+## Chậm/Trói (02 §4.4, M1): tốc đi × `enemy.speed_mult()`, hồi giữa hai phát đếm theo `enemy.tempo_mult()`; ngắm (vạch) theo bước thật.
 ## Thời gian tính bằng số bước (World.steps). RNG duy nhất: `world.rng.ai` (hồi lần đầu `hoi_dau`, chiều đi ngang ban đầu; bên
 ## quạt ban đầu lấy theo chiều đi ngang, không rút thêm).
 ## Vạch ngắm sống (ngam + ½ bước) giây: World trừ DT ngay trong bước tạo vạch, nên vạch còn tới hết bước ngay trước khi bắn và mất
@@ -57,6 +58,7 @@ var fan_side: int = 1            # bên dồn viên lệch của quạt chẵn (
 var attack_anim_steps: int = 0
 var los: bool = false            # đường bắn tới người chơi (bộ đệm)
 var los_steps: int = 0           # bước còn lại tới lần kiểm đường bắn kế
+var tempo_acc: float = 0.0       # bộ tích nhịp hồi khi bị Chậm (AIKit.tempo_ticks)
 
 # Tham số đã đọc (từ dữ liệu, không đổi sau setup)
 var near: float = 64.0
@@ -123,8 +125,11 @@ func tick(enemy: Enemy, world: World) -> void:
 # ---------------------------------------------------------------- MOVE
 
 func _tick_move(enemy: Enemy, world: World) -> void:
+	# Chậm (02 §4.4): hồi giữa hai phát đếm theo tempo_mult(); không Chậm → đúng 1 bước mỗi bước (diễn biến như trước).
+	var tk := AIKit.tempo_ticks(enemy, tempo_acc)
+	tempo_acc = tk[1]
 	if timer > 0:
-		timer -= 1
+		timer -= int(tk[0])
 	var target := world.player.pos
 	var to_p := target - enemy.pos
 	var dist := to_p.length()
@@ -138,16 +143,22 @@ func _tick_move(enemy: Enemy, world: World) -> void:
 		_begin_aim(enemy, world)
 		return
 	var moved := Vector2.ZERO
+	var spd := enemy.speed * enemy.speed_mult()  # Chậm / Trói (02 §4.4)
 	if dist < near:
 		# Lùi ra; kẹt tường thì lùi chéo / đi ngang.
 		var away := -dir_p
-		moved = AIKit.move_first_free(enemy, world, [away, (away + side).normalized(), (away - side).normalized(), side, -side], enemy.speed)
+		moved = AIKit.move_first_free(enemy, world, [away, (away + side).normalized(), (away - side).normalized(), side, -side], spd)
 	elif dist > far or not los:
-		# Tiến lại (không có đường bắn thì vừa tiến vừa vòng sang ngang để ló ra sau đá).
-		var fwd := dir_p if los else (dir_p + side).normalized()
-		moved = AIKit.move_first_free(enemy, world, [fwd, (dir_p + side).normalized(), side, (dir_p - side).normalized(), -side], enemy.speed)
+		# Tiến lại. Không có đường bắn: đi theo đường tìm được quanh đá/hồ (AIKit.chase_dir — trường BFS khi bị chặn), không thì vòng
+		# sang ngang để ló ra sau đá.
+		var fwd := dir_p
+		if not los:
+			fwd = AIKit.chase_dir(world.grid, enemy.pos, target, enemy.flying, false, enemy.radius)
+			if fwd == Vector2.ZERO:
+				fwd = (dir_p + side).normalized()
+		moved = AIKit.move_first_free(enemy, world, [fwd, (dir_p + side).normalized(), side, (dir_p - side).normalized(), -side], spd)
 	elif strafe_frac > 0.0:
-		moved = AIKit.move_first_free(enemy, world, [side], enemy.speed * strafe_frac)
+		moved = AIKit.move_first_free(enemy, world, [side], spd * strafe_frac)
 	else:
 		enemy.vel = Vector2.ZERO
 	# Đi ngang mà kẹt (hoặc phải chọn hướng ngang ngược) → đổi chiều lần sau.
@@ -219,7 +230,7 @@ func _fire_once(enemy: Enemy, world: World) -> void:
 	attack_anim_steps = attack_anim_len
 	var spd := world.enemy_bullet_speed(bullet_speed, enemy.boss)
 	for dv in AIKit.fan_dirs(aim_dir, _fan_count(enemy, world), fan_spacing, fan_side):
-		world.spawn_enemy_bullet(muzzle, dv * spd, bullet_radius, enemy.bullet_damage, bullet_kind)
+		world.spawn_enemy_bullet(muzzle, dv * spd, bullet_radius, enemy.bullet_damage, bullet_kind, 0, enemy.uid, "ban")
 
 
 ## Hướng mặt khi ngắm: gần `dir` nhưng x cùng dấu với bên mũi kìm đã chọn. Người chơi gần như thẳng trên/dưới thì hướng từ mũi
@@ -238,4 +249,4 @@ func _fan_count(enemy: Enemy, world: World) -> int:
 
 
 func hash_parts() -> Array:
-	return [mode, timer, shots_left, aim_dir, muzzle, strafe_sign, fan_side, attack_anim_steps, los, los_steps]
+	return [mode, timer, shots_left, aim_dir, muzzle, strafe_sign, fan_side, attack_anim_steps, los, los_steps, tempo_acc]
