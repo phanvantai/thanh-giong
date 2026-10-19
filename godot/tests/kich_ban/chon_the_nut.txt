@@ -1,8 +1,8 @@
 # chon_the_nut.txt — chọn thẻ bằng chạm nút trên giao diện (chống chạm nhầm 0,3 s), do luồng F đề xuất. Luồng Q.
-# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/chon_the_nut.txt --seed=5 --bat-tu --toc=4
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chon_the_nut.txt --seed=5 --bat-tu --toc=4
 cho_the
 kiem man_hinh        # chon_the
-nut Hút Nhựa
+nut Sóng Chậm
 kiem man_hinh        # phong
-kiem ky_nang         # moc_hut_nhua:1
+kiem ky_nang         # thuy_song_cham:1 (seed 5 phòng 1: Chí Mạng / Sóng Chậm / Bắn Chéo; Mộc không ra thẻ ở M1)
 thoat

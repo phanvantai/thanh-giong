@@ -1,0 +1,133 @@
+# nc2_l1_thuong_luong_b.txt — (bản b: như bản a, cuối bấm "Thôi" ở Hồi sinh để xem màn Kết quả) người chơi 2, lượt 1: trận Thuồng Luồng (c1_phu) như người mới, KHÔNG bất tử.
+# Chạy (trong godot/): tools/pixel3.sh chay --kich-ban=<file này> --seed=5 --phong=10 --long-khi=60
+# Người mới: đứng bắn, lắc trái/phải đoán né, bấm đúp liên tục khi nghĩ là đầy (chưa đầy thì thanh rung, không tiêu).
+
+kiem phong
+kiem mau
+kiem long_khi
+cho 1.0
+anh nc2_tlb_dau.png
+cho 2.0
+anh nc2_tlb_3s.png
+kiem mau
+# vòng 1
+giu 135 300
+keo -20 0 0.05
+cho 0.5
+nha
+cho 1.5
+giu 135 300
+keo 20 0 0.05
+cho 0.5
+nha
+cho 1.5
+anh nc2_tlb_7s.png
+kiem mau
+kiem long_khi
+cham_dup 135 300
+cho 0.3
+kiem trang_thai
+anh nc2_tlb_cham_dup_1.png
+# vòng 2: lên phía trên một chút rồi xuống
+giu 135 300
+keo 0 -20 0.05
+cho 0.6
+nha
+cho 1.5
+giu 135 300
+keo 0 20 0.05
+cho 0.6
+nha
+cho 1.5
+kiem mau
+kiem long_khi
+cham_dup 135 300
+cho 0.3
+kiem trang_thai
+anh nc2_tlb_cham_dup_2.png
+cho 0.7
+anh nc2_tlb_rong_1s.png
+# vòng 3
+giu 135 300
+keo -20 0 0.05
+cho 0.7
+nha
+cho 1.5
+giu 135 300
+keo 20 0 0.05
+cho 0.7
+nha
+cho 1.5
+anh nc2_tlb_17s.png
+kiem mau
+kiem long_khi
+cham_dup 135 300
+cho 0.3
+kiem trang_thai
+# vòng 4
+giu 135 300
+keo 20 0 0.05
+cho 0.5
+nha
+cho 2.0
+giu 135 300
+keo -20 0 0.05
+cho 0.5
+nha
+cho 2.0
+anh nc2_tlb_23s.png
+kiem mau
+kiem so_quai
+kiem long_khi
+cham_dup 135 300
+cho 0.3
+kiem trang_thai
+# vòng 5
+giu 135 300
+keo -20 0 0.05
+cho 0.6
+nha
+cho 2.0
+giu 135 300
+keo 20 0 0.05
+cho 0.6
+nha
+cho 2.0
+anh nc2_tlb_29s.png
+kiem mau
+kiem so_quai
+kiem long_khi
+cham_dup 135 300
+cho 0.3
+kiem trang_thai
+# vòng 6
+giu 135 300
+keo 0 -20 0.05
+cho 0.5
+nha
+cho 2.0
+giu 135 300
+keo 0 20 0.05
+cho 0.5
+nha
+cho 2.0
+anh nc2_tlb_35s.png
+kiem mau
+kiem so_quai
+kiem man_hinh
+cho 4.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+anh nc2_tlb_40s.png
+cho 6.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+anh nc2_tlb_46s.png
+kiem man_hinh
+nut Thôi
+cho 1.5
+kiem man_hinh
+anh nc2_tlb_ket_qua.png
+thoat

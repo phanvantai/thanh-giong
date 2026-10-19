@@ -7,7 +7,10 @@ Dùng:
 
 Bảng: số lượt, kết quả, tỉ lệ thắng, tỉ lệ qua phòng 10 (tiêu chí M1 (3): 45–65%), phòng chết trung vị, thời gian phòng sạch trung vị,
 trùm (tỉ lệ hạ, thời gian hạ trung vị, DPS hiệu dụng trung vị), nguồn đòn trúng / kết liễu, máu mất theo phòng, theo kỹ năng
-(tỉ lệ qua phòng 10 khi build lúc vào phòng 10 có kỹ năng, lệch so với trung bình — 02 §13: trong ±15 điểm %).
+(tỉ lệ qua phòng 10 khi build lúc vào phòng 10 có kỹ năng, lệch so với trung bình — 02 §13: trong ±15 điểm %; thêm cột
+"có − không" chỉ trong lượt vào được phòng 10, bỏ thiên lệch sống sót),
+theo sơ đồ (số phòng, giây sạch trung vị, máu mất TB, tỉ lệ chết; THIET_KE_MAN §7.3: mỗi sơ đồ trong ±30% trung vị bể),
+quái kẹt (% quái thường từng kẹt ≥ 3 s, BotSim._sample_stuck).
 Chỉ dùng thư viện chuẩn. Mã thoát 0; 1 nếu không đọc được file nào; 2 nếu các file khác cấu hình (bot/chương/độ khó/luật).
 """
 import json
@@ -39,6 +42,10 @@ def summarize(runs):
     wins = pass10 = 0
     deaths, room_times = [], []
     hit_by, killed_by, dmg_room, bosses, skill_runs, skill_pass = {}, {}, {}, {}, {}, {}
+    maps = {}
+    met = stuck = 0
+    stuck_s = 0.0
+    jars = {k: 0 for k in ("vo_dau_no", "vo_dau_ta_no", "vo_dau_quai_no", "vo_dau_trung_quai", "vo_dau_trung_ta", "vo_dau_no_cum")}
     for r in runs:
         res = r.get("ket_qua", "")
         out["ket_qua"][res] = out["ket_qua"].get(res, 0) + 1
@@ -63,17 +70,50 @@ def summarize(runs):
             if b.get("thang"):
                 bs["ha"] += 1
                 bs["giay_ha"].append(float(b.get("giay", 0)))
+        for k in jars:
+            jars[k] += int(r.get(k, 0))
+        met += int(r.get("quai_gap", 0))
+        stuck += int(r.get("quai_ket", 0))
+        stuck_s += float(r.get("giay_ket", 0.0))
+        for m in r.get("phong_so_do", []):
+            if m.get("loai") != "chien_dau":
+                continue
+            ms = maps.setdefault(m["so_do"], {"phong": 0, "giay": [], "giay_diem": [], "mat_mau": 0, "chet": 0, "chi_phong_1": True})
+            ms["phong"] += 1
+            if int(m.get("phong", 0)) != 1:
+                ms["chi_phong_1"] = False
+            ms["mat_mau"] += int(m.get("mat_mau", 0))
+            ms["chet"] += 1 if m.get("chet") else 0
+            if float(m.get("giay", -1)) >= 0:
+                ms["giay"].append(float(m["giay"]))
+                if int(m.get("ngan_sach", 0)) > 0:
+                    ms["giay_diem"].append(float(m["giay"]) / int(m["ngan_sach"]))
         for sid in r.get("ky_nang_den_10", {}):
             skill_runs[sid] = skill_runs.get(sid, 0) + 1
             skill_pass[sid] = skill_pass.get(sid, 0) + (1 if passed else 0)
     rate10 = pass10 / max(1, n)
+    # Lệch "có / không" chỉ trong các lượt VÀO được phòng 10 (cùng số lần chọn thẻ ≈ 8): bỏ thiên lệch sống sót của cột 02 §13 (lượt chết
+    # sớm có ít kỹ năng hơn nên kỹ năng nào cũng "có lợi") — còn lại là tác dụng thật lên trận Thuồng Luồng.
+    reach = [r for r in runs if int(r.get("phong", 0)) >= 10 or bool(r.get("qua_10", False))]
+    with_without = {}
+    for sid in skill_runs:
+        a = [bool(r.get("qua_10", False)) for r in reach if sid in r.get("ky_nang_den_10", {})]
+        b = [bool(r.get("qua_10", False)) for r in reach if sid not in r.get("ky_nang_den_10", {})]
+        if a and b:
+            with_without[sid] = {"co": len(a), "khong": len(b), "lech_diem": (sum(a) / len(a) - sum(b) / len(b)) * 100.0}
     out.update({
         "ti_le_thang": wins / max(1, n), "ti_le_qua_10": rate10, "phong_chet_trung_vi": median(deaths),
         "giay_phong_trung_vi": median(room_times), "trung_boi": hit_by, "chet_boi": killed_by, "mat_mau_phong": dmg_room,
         "trum": {k: {"tran": v["tran"], "ha": v["ha"], "ti_le_ha": v["ha"] / max(1, v["tran"]), "giay_ha_trung_vi": median(v["giay_ha"]),
                      "dps_trung_vi": median(v["dps"]), "trung_tb": v["trung"] / max(1, v["tran"])} for k, v in bosses.items()},
-        "theo_ky_nang": {k: {"so_luot": c, "ti_le_qua_10": skill_pass[k] / c, "lech_diem": (skill_pass[k] / c - rate10) * 100.0}
+        "theo_ky_nang": {k: {"so_luot": c, "ti_le_qua_10": skill_pass[k] / c, "lech_diem": (skill_pass[k] / c - rate10) * 100.0,
+                             "co_khong_den_10": with_without.get(k, {})}
                          for k, c in skill_runs.items()},
+        "theo_so_do": {k: {"so_phong": v["phong"], "giay_trung_vi": median(v["giay"]),
+                           "giay_moi_diem_trung_vi": median(v["giay_diem"]), "chi_phong_1": v["chi_phong_1"], "mat_mau_tb": v["mat_mau"] / max(1, v["phong"]),
+                           "ti_le_chet": v["chet"] / max(1, v["phong"])} for k, v in maps.items()},
+        "quai_gap": met, "quai_ket": stuck, "ti_le_quai_ket": stuck / max(1, met), "giay_ket": stuck_s,
+        "vo_dau": jars,
     })
     return out
 
@@ -94,11 +134,36 @@ def show(s):
     if s["mat_mau_phong"]:
         n = max(1, s["so_luot"])
         print("Máu mất TB theo phòng:", " ".join(f"{k}:{v / n:.1f}" for k, v in sorted(s["mat_mau_phong"].items(), key=lambda x: int(x[0]))))
+    if s.get("theo_so_do"):
+        # ±30% trung vị bể (giây sạch); sơ đồ chỉ dùng cho phòng 1 (B(1) = 5) không vào bể, so theo giây mỗi điểm ngân sách — như mo_phong.gd.
+        pool_rows = [v for v in s["theo_so_do"].values() if not v.get("chi_phong_1")]
+        pool = median([v["giay_trung_vi"] for v in pool_rows if v["giay_trung_vi"] > 0])
+        pool_pt = median([v.get("giay_moi_diem_trung_vi", 0) for v in pool_rows if v.get("giay_moi_diem_trung_vi", 0) > 0])
+        print(f"Theo sơ đồ (phòng chiến đấu; trung vị bể {pool:.1f} s = {pool_pt:.2f} s/điểm ngân sách — THIET_KE_MAN §7.3: "
+              f"mỗi sơ đồ ±30%; sơ đồ chỉ phòng 1 so theo s/điểm):")
+        for k, v in sorted(s["theo_so_do"].items()):
+            pt = v.get("giay_moi_diem_trung_vi", 0)
+            p1 = bool(v.get("chi_phong_1"))
+            if p1 and pool_pt > 0 and pt > 0:
+                off = abs(pt / pool_pt - 1) > 0.3
+            else:
+                off = pool > 0 and abs(v["giay_trung_vi"] / pool - 1) > 0.3
+            flag = "  ← lệch quá 30%" if off and v["so_phong"] >= 20 else ""
+            print(f"  {k:<12} {v['so_phong']:5d} phòng · sạch {v['giay_trung_vi']:5.1f} s ({pt:4.2f} s/điểm){' [chỉ phòng 1]' if p1 else ''} · "
+                  f"−{v['mat_mau_tb']:4.1f} máu · chết {v['ti_le_chet'] * 100:4.1f}%{flag}")
+    print(f"Quái kẹt (≥ 3 s đứng yên, không đường bắn / không áp sát): {s.get('quai_ket', 0)}/{s.get('quai_gap', 0)} "
+          f"= {s.get('ti_le_quai_ket', 0) * 100:.2f}% · tổng {s.get('giay_ket', 0):.0f} s")
+    vd = s.get("vo_dau", {})
+    if vd.get("vo_dau_no", 0):
+        print(f"Vò dầu rái: nổ {vd['vo_dau_no']} lần (đạn ta làm vỡ {vd['vo_dau_ta_no']}, đạn quái {vd['vo_dau_quai_no']}) · "
+              f"quái trúng {vd['vo_dau_trung_quai']} lượt · nổ trúng ≥ 2 quái {vd['vo_dau_no_cum']} lần · nổ trúng người chơi {vd['vo_dau_trung_ta']} lần")
     if s["theo_ky_nang"]:
-        print("Theo kỹ năng (tỉ lệ qua phòng 10 khi có · lệch, điểm % — 02 §13: ±15):")
+        print("Theo kỹ năng (tỉ lệ qua phòng 10 khi có · lệch, điểm % — 02 §13: ±15 · [có − không, chỉ lượt vào được phòng 10]):")
         for k, v in sorted(s["theo_ky_nang"].items(), key=lambda x: -x[1]["lech_diem"]):
             flag = "  ← lệch quá 15" if abs(v["lech_diem"]) > 15 and v["so_luot"] >= 20 else ""
-            print(f"  {k:<16} {v['so_luot']:4d} lượt · {v['ti_le_qua_10'] * 100:5.1f}% · {v['lech_diem']:+5.1f}{flag}")
+            ck = v.get("co_khong_den_10") or {}
+            extra = f" · [{ck['lech_diem']:+5.1f}]" if ck else ""
+            print(f"  {k:<16} {v['so_luot']:4d} lượt · {v['ti_le_qua_10'] * 100:5.1f}% · {v['lech_diem']:+5.1f}{extra}{flag}")
 
 
 def main(argv):

@@ -1,5 +1,6 @@
 ; Engine configuration file.
 ; Godot 4.7.2 — "Lạc Long Quân: Trừ Yêu". Thiết lập theo docs/07-ky-thuat.md §4. Chủ file: luồng A (docs/08 §2).
+; Hiển thị HD Khắc gỗ & Mực (docs/06 §0.3): scale fractional, lọc Linear + mipmap, tắt snap 2D. Mô phỏng vẫn 270 × 480 logic.
 
 config_version=5
 
@@ -26,15 +27,24 @@ gdscript/warnings/untyped_declaration=2
 
 [display]
 
+; Luật chủ dự án 19/10: KHÔNG có cửa sổ game trên Mac. Mọi lần chạy Godot trên macOS (kể cả quên --headless) đều dùng
+; display server headless từ đầu nên không có cửa sổ nào kịp chớp lên. Android/iOS không có thẻ "macos" nên không ảnh hưởng.
+; Chỉ chủ dự án được mở có cửa sổ: thêm `--display-driver macos --audio-driver CoreAudio` (và LLQ_CHO_CUA_SO_MAC=1, xem main.gd).
+display_server/driver.macos="headless"
 window/size/viewport_width=270
 window/size/viewport_height=480
 window/size/window_width_override=540
 window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/stretch/scale_mode="integer"
+window/stretch/scale_mode="fractional"
 window/handheld/orientation=1
 window/vsync/vsync_mode=1
+
+[audio]
+
+; Đi cùng display server headless ở trên: trên Mac không phát tiếng (chạy headless song song không kêu trên loa máy).
+driver/driver.macos="Dummy"
 
 [input]
 
@@ -110,7 +120,8 @@ common/physics_ticks_per_second=60
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=0
-2d/snap/snap_2d_transforms_to_pixel=true
-2d/snap/snap_2d_vertices_to_pixel=true
+textures/canvas_textures/default_texture_filter=3
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=false
+2d/snap/snap_2d_vertices_to_pixel=false
 environment/defaults/default_clear_color=Color(0.11764706, 0.101960786, 0.08627451, 1)

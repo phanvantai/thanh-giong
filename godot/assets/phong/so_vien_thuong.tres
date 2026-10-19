@@ -1,0 +1,13 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://assets/phong/so_vien.ttf" id="1_so"]
+
+[resource]
+font = ExtResource("1_so")
+font_size = 12
+font_color = Color(0.9804, 0.9569, 0.8941, 1)
+outline_size = 3
+outline_color = Color(0.1098, 0.0941, 0.0784, 1)
+shadow_size = 0
+shadow_color = Color(0.1098, 0.0941, 0.0784, 0.6)
+shadow_offset = Vector2(1, 1)

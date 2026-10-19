@@ -1,0 +1,45 @@
+# mieu_dia.txt — vùng dâng hương của Miếu (A 20/10: `nguoi_choi.mieu.ban_kinh` 54 px quanh tâm bàn thờ, đứng trên đĩa là mở; Pixel 3 lượt 3
+# §4 số 7). Kiểm: dừng NGOÀI vòng (≈ 60 px) thì chưa mở; bước vào vòng thì mở; chọn xong đi ra rồi quay lại không mở lần hai. Luồng Q, M1 lượt 4.
+# Chạy: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/mieu_dia.txt --seed=5 --bat-tu --phong=5 --toc=4
+#       (xem hình: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/mieu_dia.txt --seed=5 --bat-tu --phong=5)
+# Sơ đồ chung_mieu: bàn thờ M cột 8–9, hàng 6–7 (px phòng 128–160, 96–128) → tâm (144, 112); P (8, 24) = (136, 392).
+# Đi thẳng lên ở x = 136: vào vòng 54 px khi y ≤ ≈ 165. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào Miếu ---
+cho 0.5
+kiem loai_phong          # mieu
+kiem man_hinh            # phong
+
+# --- 2. Đi lên, dừng ngoài vòng (cách tâm ≈ 60 px) → chưa mở ---
+giu 135 400
+keo 0 -30 0.1
+cho 2.95
+nha
+cho 0.4
+kiem vi_tri              # ≈ 136,17x
+kiem man_hinh            # phong (chưa mở)
+
+# --- 3. Bước tiếp vào vòng → màn Miếu tự hiện ---
+giu 135 400
+keo 0 -30 0.1
+cho_mieu
+nha
+kiem man_hinh            # mieu
+kiem vi_tri              # y ≈ 165 (mép vòng 54 px)
+anh mieu_dia_mo.png
+chon 1                   # hồi máu
+cho 0.2
+kiem man_hinh            # phong
+kiem than_khi            # (trống: đã chọn hồi máu)
+
+# --- 4. Lùi xuống 0,6 s rồi quay lên lại vào vòng → KHÔNG mở lần hai ---
+giu 135 300
+keo 0 30 0.1
+cho 0.6
+keo 0 -60 0.1          # keo tính từ chỗ ngón đang ở (+30) → −30 = đi lên
+cho 0.7
+nha
+cho 0.3
+kiem vi_tri              # trong vòng lại
+kiem man_hinh            # phong (Miếu đã dùng)
+thoat

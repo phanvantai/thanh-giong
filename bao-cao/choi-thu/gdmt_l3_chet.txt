@@ -1,0 +1,29 @@
+# gdmt_l3_chet.txt — giám đốc mỹ thuật, M1 lượt 3 (19/10/2026, Pixel 3 thật): Hóa Rồng ở Thuồng Luồng rồi đứng yên tới chết, KHÔNG bất tử.
+# Mục đích: chấm "công bằng khi chết" (docs/07 §9.7) trên bản lượt 3 — bảng Hồi sinh, màn THUA có nói đúng nguyên nhân không,
+# lúc trúng đòn có còn thấy người chơi không (trùm đè lên người chơi = lỗi chặn C1 lượt 2). Quay video suốt lượt (pixel3.sh quay).
+# Không chụp "anh" trước khi chết (lệnh anh giữ khung 2–3 s trên máy).
+# Chạy: tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5 --phong=10 --long-khi=95
+cho 2.5
+kiem long_khi
+cham_dup 135 300
+cho 0.1
+kiem trang_thai
+giu 135 300
+keo 0 -30 0.1
+cho 0.6
+keo 30 -30 0.1
+cho 0.6
+keo 30 30 0.1
+cho 0.6
+nha
+kiem trang_thai
+cho 15.0
+kiem mau
+cho_ket_qua
+kiem man_hinh
+anh gdmt_l3_hoi_sinh.png
+nut Thôi
+cho 2.0
+kiem man_hinh
+anh gdmt_l3_thua.png
+thoat

@@ -49,6 +49,37 @@ static func line(p_pos: Vector2, p_dir: Vector2, p_length: float, p_width: float
 	return t
 
 
+## Quạt: đỉnh `p_pos`, hướng `p_dir`, **nửa góc** `half_angle` (rad), bán kính `p_length` (`radius` = `length`; quạt đòn của quái/trùm dùng hàm này).
+static func fan(p_pos: Vector2, p_dir: Vector2, half_angle: float, p_length: float, seconds: float, owner: int, dmg: float = 0.0) -> Telegraph:
+	var t := new()
+	t.kind = FAN
+	t.pos = p_pos
+	t.dir = p_dir.normalized() if p_dir.length_squared() > 0.0001 else Vector2.DOWN
+	t.angle = half_angle
+	t.length = p_length
+	t.radius = p_length
+	t.time_total = seconds
+	t.time_left = seconds
+	t.owner_uid = owner
+	t.damage = dmg
+	return t
+
+
+## Dải chữ nhật: tâm `p_pos`, trục dài theo `p_dir`, dài `p_length` × rộng `p_width`.
+static func band(p_pos: Vector2, p_dir: Vector2, p_length: float, p_width: float, seconds: float, owner: int, dmg: float = 0.0) -> Telegraph:
+	var t := new()
+	t.kind = BAND
+	t.pos = p_pos
+	t.dir = p_dir.normalized() if p_dir.length_squared() > 0.0001 else Vector2.RIGHT
+	t.length = p_length
+	t.width = p_width
+	t.time_total = seconds
+	t.time_left = seconds
+	t.owner_uid = owner
+	t.damage = dmg
+	return t
+
+
 ## Tỉ lệ đã trôi 0..1 (view dùng cho độ đậm).
 func progress() -> float:
 	if time_total <= 0.0:

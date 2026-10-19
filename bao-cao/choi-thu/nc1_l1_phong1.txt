@@ -1,0 +1,50 @@
+# nc1_l1_phong1.txt — người chơi 1, lượt 1: chơi phòng 1 như người (chạy né, dừng bắn, chọn thẻ, ra cửa).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://../bao-cao/choi-thu/nc1_l1_phong1.txt --seed=5
+# Tọa độ màn 270 × 480; phòng lệch (7, 40). P c1_01 = phòng (136, 392).
+
+cho 0.4
+kiem vi_tri
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/k1_dau.png
+# đứng bắn 1,5 s
+cho 1.5
+kiem so_quai
+# né trái
+giu 135 300
+keo -20 0 0.05
+cho 0.5
+nha
+cho 1.2
+kiem mau
+# né phải-lên
+giu 135 300
+keo 18 -10 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/k1_giua.png
+# né trái-xuống
+giu 135 300
+keo -18 10 0.05
+cho 0.5
+nha
+cho 1.5
+kiem mau
+kiem so_quai
+giu 135 300
+keo 20 0 0.05
+cho 0.4
+nha
+cho 2.0
+kiem mau
+kiem so_quai
+cho_the
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/k1_the.png
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/k1_the2.png
+chon 2
+kiem ky_nang
+kiem vi_tri
+kiem mau
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/k1_sach.png
+thoat

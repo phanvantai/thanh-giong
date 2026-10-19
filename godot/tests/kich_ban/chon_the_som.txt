@@ -1,0 +1,15 @@
+# chon_the_som.txt — bấm Đổi thẻ NGAY khi màn chọn thẻ vừa hiện (thẻ còn đang lật), rồi chọn NGAY khi 3 thẻ mới còn đang lật.
+# Lỗi Q→F lượt 1: bấm sớm thì Đổi thẻ bị bỏ im lặng. F sửa (`main._press_reroll` chờ World nhận, không nhận thì `LỖI kịch bản`).
+# Luồng Q, M1 lượt 2 (19/10). Cùng bể thẻ với chon_the_doi.txt (seed 5 phòng 1).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chon_the_som.txt --seed=5 --bat-tu [--toc=4]
+#       hoặc headless trên Mac: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/chon_the_som.txt --seed=5 --bat-tu
+# Giá trị mong đợi: tests/kich_ban/README.md.
+cho_the
+kiem man_hinh            # chon_the
+nut Đổi thẻ              # không chờ thẻ lật — phải được World nhận (không có dòng LỖI)
+kiem man_hinh            # chon_the
+chon 3                   # chọn ngay, thẻ mới còn lật
+cho 0.2
+kiem man_hinh            # phong
+kiem ky_nang             # hoa_chim_lac:1 (bộ thẻ sau đổi); kim_ban_cheo:1 = Đổi thẻ không ăn
+thoat

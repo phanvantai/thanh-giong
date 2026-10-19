@@ -5,8 +5,10 @@ extends InputSource
 ## nút ≡ — RunController chép từ `rc.touch` mỗi bước) vào JoystickLogic thật → kiểm được cả luật chạm đúp lẫn vùng chạm 02 §2.1.
 ##
 ## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`,
-## `cho_the`, `cho_mieu`, `cho_phong`, `cho_ket_qua` (hết giờ 120 s mô phỏng thì báo lỗi), `chon N` (N từ 1; khi `handle_decisions`;
-## ở Miếu: 1 = Hồi máu, 2 = Thần khí).
+## `cho_the`, `cho_mieu`, `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua` (hết giờ 120 s thì báo lỗi — đếm cả lúc World đứng chờ quyết định:
+## mỗi lần hỏi mà bước không tiến tính 1 bước), `chon N` (N từ 1; khi `handle_decisions`; ở Miếu: 1 = Hồi máu, 2 = Thần khí),
+## `chon_hoi_sinh khong|qc|ngoc` (màn Hồi sinh: "no" / "ad" / "gem"). Đang `cho_the` / `cho_mieu` / `cho_phong` mà người chơi chết
+## (World chờ Hồi sinh) thì báo lỗi ngay — kịch bản phải tự `cho_hoi_sinh` + `chon_hoi_sinh` nếu muốn đi qua cái chết.
 ## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, và `chon` khi `handle_decisions = false`) phát tín hiệu
 ## `host_command` cho main.gd (luồng F). Không ai nghe (headless): `kiem` tự in giá trị lõi, `thoat` kết thúc, `anh`/`nut` ghi cảnh báo.
 ##
@@ -39,6 +41,8 @@ var _wait_kind: String = ""
 var _wait_start: int = 0
 var _wait_line: int = 0
 var _wait_room_serial: int = 0
+var _wait_idle: int = 0                 # số lần hỏi mà World không tiến bước (đang chờ quyết định / tạm dừng) — cộng vào hết giờ
+var _wait_last_step: int = -1
 var _finger_down: bool = false
 var _finger_pos: Vector2 = Vector2.ZERO
 var _pending_decision: RunDecision = null
@@ -178,6 +182,8 @@ func _blocked(world: World) -> bool:
 			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.SHRINE
 		"phong":
 			ok = world.room_serial != _wait_room_serial
+		"hoi_sinh":
+			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE
 		"ket_qua":
 			ok = world.is_over() or (world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE)
 	if ok:
@@ -187,7 +193,14 @@ func _blocked(world: World) -> bool:
 		_error(_wait_line, "lượt đã kết thúc khi đang chờ %s" % _wait_kind)
 		_wait_kind = ""
 		return false
-	if float(world.step_index - _wait_start) / World.STEPS_PER_SECOND > WAIT_TIMEOUT_S:
+	if world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE:
+		_error(_wait_line, "người chơi chết (màn Hồi sinh) khi đang chờ %s — dùng cho_hoi_sinh / chon_hoi_sinh" % _wait_kind)
+		_wait_kind = ""
+		return false
+	if world.step_index == _wait_last_step:
+		_wait_idle += 1
+	_wait_last_step = world.step_index
+	if float(world.step_index - _wait_start + _wait_idle) / World.STEPS_PER_SECOND > WAIT_TIMEOUT_S:
 		_error(_wait_line, "hết giờ %d s khi chờ %s" % [int(WAIT_TIMEOUT_S), _wait_kind])
 		_wait_kind = ""
 		return false
@@ -249,11 +262,28 @@ func _exec(c: Dictionary, world: World) -> void:
 			if not _need(args, 1, line):
 				return
 			_wait_until = now + World.steps(args[0].to_float())
-		"cho_the", "cho_mieu", "cho_phong", "cho_ket_qua":
-			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_phong": "phong", "cho_ket_qua": "ket_qua"}[cmd]
+		"cho_the", "cho_mieu", "cho_phong", "cho_hoi_sinh", "cho_ket_qua":
+			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_phong": "phong", "cho_hoi_sinh": "hoi_sinh",
+				"cho_ket_qua": "ket_qua"}[cmd]
 			_wait_start = now
 			_wait_line = line
 			_wait_room_serial = world.room_serial
+			_wait_idle = 0
+			_wait_last_step = now
+		"chon_hoi_sinh":
+			if not _need(args, 1, line):
+				return
+			var v: String = {"khong": "no", "no": "no", "qc": "ad", "ad": "ad", "ngoc": "gem", "gem": "gem"}.get(args[0], "")
+			if v == "":
+				_error(line, "chon_hoi_sinh chỉ nhận khong | qc | ngoc")
+				return
+			if not handle_decisions:
+				host_command.emit(cmd, PackedStringArray([v]), line)
+				return
+			if not (world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE):
+				_error(line, "chon_hoi_sinh khi không có màn Hồi sinh")
+				return
+			_pending_decision = RunDecision.new(now, RunDecision.REVIVE, v)
 		"chon":
 			if not _need(args, 1, line):
 				return
@@ -325,6 +355,9 @@ static func check_value(world: World, muc: String) -> String:
 			return ",".join(PackedStringArray(world.state.relics))
 		"loai_phong":
 			return world.room.room_type
+		"so_do":
+			# id sơ đồ phòng đang đứng (vd. c1_03) — kịch bản headless biết đang ở phòng nào khi bể sơ đồ đổi (chơi thử 19/10 N3).
+			return world.room.map_id if world.room.map_id != "" else "-"
 		"trum_mau":
 			var b := world.get_boss()
 			return "%d/%d" % [ceili(b.hp), roundi(b.hp_max)] if b != null else "-"
@@ -333,7 +366,40 @@ static func check_value(world: World, muc: String) -> String:
 			return str(b2.phase) if b2 != null else "-"
 		"vat_pham":
 			return str(world.pickups.count)
+		"vat_the":
+			return _props_summary(world)
+		"vo_dau":
+			return _oil_jars(world)
 	return "?"
+
+
+## `kiem vat_the`: "vo:N vo_dau:N chay:N" — vò sành còn nguyên, vò dầu còn nguyên, vò dầu đang cháy âm ỉ (sắp nổ).
+static func _props_summary(world: World) -> String:
+	var g := world.grid
+	var crates := 0
+	var oil := 0
+	for c in g.prop_cells:
+		if not world.props.is_aim_target(g, c):
+			continue
+		match g.tile(c):
+			Grid.CRATE:
+				crates += 1
+			Grid.OIL_JAR:
+				oil += 1
+	return "vo:%d vo_dau:%d chay:%d" % [crates, oil, world.props.fuse_order.size()]
+
+
+## `kiem vo_dau`: từng vò dầu theo thứ tự đọc lưới, "cột,hàng:máu" (còn nguyên) hoặc "cột,hàng:chay" (đang cháy); "-" nếu không có.
+static func _oil_jars(world: World) -> String:
+	var g := world.grid
+	var parts := PackedStringArray()
+	for c in g.prop_cells:
+		var i := c.y * Grid.W + c.x
+		if g.tile(c) == Grid.OIL_JAR and world.props.hp[i] > 0:
+			parts.append("%d,%d:%d" % [c.x, c.y, int(world.props.hp[i])])
+		elif world.props.fuse[i] > 0:
+			parts.append("%d,%d:chay" % [c.x, c.y])
+	return " ".join(parts) if not parts.is_empty() else "-"
 
 
 func _schedule(at: int, type: String, p: Vector2) -> void:

@@ -1,37 +1,74 @@
 {
-  "_ghi_chu": "Hang Ngầm (docs/03 §3.1): tường hai bên, hành lang rộng 8 ô (cột 4–11) với vài hốc đá một ô (chỉ trang trí, không đặt điểm hiện trong hốc — quái hb 8 khít hốc); cửa hang mở rộng ở 4 hàng cuối. Tối đa 1 Cá Kiếm. Chủ file: luồng G.",
+  "_ghi_chu": "Hang Ngầm (gốc c1_m5, THIET_KE_MAN §5.5). Chủ file: luồng G. Tối đa 1 Cá Kiếm cả phòng (03 §3.1). Thêm 2 vũng nước nông ở sảnh dưới (loại chặn một nửa, §3.3). Nhím biển '^' (mở phòng 6) ở bốn góc miệng eo, eo giữa vẫn sạch 6 ô; 2 vò dầu rái so le trong eo (5,9), (10,10), sát vách — eo còn 5 ô, quái dồn qua eo thì nổ trúng cả cụm (review chéo lượt 2: vò dầu chỉ có ở 1/9 sơ đồ): quái lao dồn qua eo dễ dính gai, và giữ sơ đồ trong bể từ phòng 6 như §5.5 ('bể 6–9'). Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm. Sửa 19/10 tối (bot lượt 1: 608 lần nổ, 0 lần trúng người chơi — 'bẫy hai phía' chưa có mặt 'phía mình'): vò dầu thứ 3 (5, 20) sát mép phải vũng nước nông trái sảnh dưới: đứng trong vũng ăn +20% tốc đánh thì vò là chỗ nấp trước mặt, nhưng đạn quái từ sảnh trên bắn vỡ nó ngay cạnh người đang bị nước làm chậm 25% (từ ô vũng sát vò phải chạy 16 px trong 0,6 s ở 54 px/s — kịp nếu thấy vòng đỏ ngay). Sửa 19/10 22:15 (chơi thử M1 lượt 2: chín phòng đầu không dạy né vòng đỏ dưới đất trước Thuồng Luồng): sơ đồ dạy vòng đỏ của phòng 6–9 — uu_tien cua_da ×2 + gioi_han cua_da 1 (kẹp có vòng đỏ 0,5 s quanh cua, đứng trong vòng thì −12) cùng vò dầu (vòng đỏ 0,6 s). c1_04 và c1_05 đều có, bể 6–9 rút 4/5 nên ít nhất một trong hai luôn hiện. Đo 160 lượt trung_binh / 100 de (Tinh Anh 6–9 = 33% của C): ×3 không giới hạn biến hai sơ đồ dạy thành phòng chết nhiều nhất (de chết 27–32%), nên hạ ×2 và tối đa 1 Cua Đá (2 con thì bot de vẫn chết 30% vì kẹp) — bài học là vòng đỏ, không phải bức tường. Sửa 19/10 23:30 (chơi thử M1 lượt 3, người chơi 2 + bot: de chết 26% ở mỗi sơ đồ c1_04/05/06 — quái có đường bắn thẳng tới P, quanh chỗ xuất phát không có gì để nấp): măng đá (8–9, 20) trước P và mỏm vách (11–12, 19) bên phải, bỏ 2 điểm s ở hàng 18 (cách P 6 ô, nhìn thẳng P); điểm hiện nhìn thẳng P 6/12 → 1/10, ô quanh P có chỗ nấp 15/44 → 23/42. mo_phong de 100 lượt seed 101: chết 22,6% → 20,4%, máu mất 23,3 → 19,9.",
   "id": "c1_05",
   "chuong": 1,
   "loai": "chien_dau",
+  "ten": "Hang Ngầm",
+  "cap": 2,
+  "khuon": "dong_ho_cat",
+  "yeu_to": [
+    ",",
+    "^",
+    "x"
+  ],
+  "san": "hang",
+  "toi": 0.55,
+  "mot_cau": {
+    "hinh_bong": "Đồng hồ cát: sảnh rộng – eo 6 ô – sảnh rộng, vách đá lởm chởm, hai vũng nước ngầm ở chân vách hai sảnh.",
+    "co_che": "Sảnh dưới an toàn → eo hẹp căng thẳng → sảnh trên có cửa; quái đi bộ dồn qua eo nên kỹ năng xuyên và nảy phát huy, hai vò dầu rái so le trong eo nổ trúng cả cụm, nhím biển ở bốn góc miệng eo đâm quái lao lệch đường; vũng nước nông ở sảnh dưới đổi tốc lấy tốc đánh.",
+    "diem_nhan": "Cột thạch nhũ lớn trên eo, ba tia nắng xuyên khe đá rọi đúng eo; phòng tối duy nhất chương 1."
+  },
+  "diem_nhan": [
+    {
+      "loai": "thach_nhu",
+      "x": 6,
+      "y": 6,
+      "w": 4,
+      "h": 2,
+      "chinh": true
+    },
+    {
+      "loai": "tia_sang",
+      "x": 5,
+      "y": 8,
+      "w": 6,
+      "h": 4
+    }
+  ],
   "luoi": [
-    "######DDD#######",
-    "####........####",
-    "####..s..s..####",
-    "####........####",
-    "###.s.......####",
-    "####...b....####",
-    "####.......s.###",
-    "####........####",
-    "####.s....s.####",
-    "####........####",
-    "###.s..b....####",
-    "####........####",
-    "####.......s.###",
-    "####..s..s..####",
-    "####........####",
-    "####...b....####",
-    "###.s.......####",
-    "####........####",
-    "####..s...s.####",
-    "####........####",
-    "####........####",
+    "###DDD##########",
+    "###..........###",
+    "##..s.....s...##",
+    "#~.....b......~#",
+    "#~.s........s.~#",
+    "#~............~#",
+    "##....####....##",
+    "###...####...###",
+    "####^......^####",
+    "#####x.s...#####",
+    "#####.....x#####",
+    "####^......^####",
+    "###..........###",
+    "##.s.......b..##",
+    "#......##......#",
     "#..............#",
-    "#..............#",
+    "#.s..........s.#",
+    "##............##",
+    "###..........###",
+    "###........#####",
+    "#~~,,x..##..,~~#",
+    "#~~,,.......,~~#",
+    "#~~.........,~~#",
     "#..............#",
     "#.......P......#",
     "################"
   ],
   "quai_cho_phep": [],
-  "gioi_han": {"ca_kiem": 1},
-  "uu_tien": {}
+  "gioi_han": {
+    "ca_kiem": 1,
+    "cua_da": 1
+  },
+  "uu_tien": {
+    "cua_da": 2
+  }
 }

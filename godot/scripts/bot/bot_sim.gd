@@ -14,6 +14,16 @@ extends RefCounted
 ## M1 thêm: qua_10 (bool: đã ra khỏi phòng 10 / thắng), ky_nang_den_10 {id: chồng} (build lúc vào phòng 10 — hoặc lúc chết nếu chết trước),
 ## than_khi [id...], mat_mau_phong {"phòng": máu mất}, trung_boi {"<quái>:<đòn>": số lần trúng}, chet_boi ("<quái>:<đòn>" lần chết cuối),
 ## trum [{phong, kind, phu, giay (từ lúc hiện tới khi hạ / chết), dealt (máu trùm thật mất), dps, thang, trung, mat_mau, hoa_rong}].
+## 19/10 thêm: phong_so_do [{phong, so_do, loai, giay (tới lúc sạch; −1 nếu chưa sạch), mat_mau, chet}] (02 §13 / THIET_KE_MAN §7.3: số liệu
+## theo sơ đồ), quai_gap (số quái thường đã hoạt động), quai_ket (số quái đó từng KẸT), giay_ket (tổng giây kẹt) — xem `_sample_stuck`;
+## vò dầu rái (THIET_KE_MAN §3.4): vo_dau_no (số lần nổ), vo_dau_ta_no / vo_dau_quai_no (đòn làm vỡ của đạn ta / đạn quái),
+## vo_dau_trung_quai (tổng lượt quái trúng nổ), vo_dau_no_cum (lần nổ trúng ≥ 2 quái), vo_dau_trung_ta (số lần nổ trúng người chơi).
+
+## Quái kẹt (THIET_KE_MAN §7.3): lấy mẫu vị trí mỗi STUCK_SAMPLE bước; quái coi là kẹt khi trong STUCK_WINDOW_S giây gần nhất dời
+## < STUCK_MOVE_PX, không bị Choáng/Trói, cách người chơi xa hơn thân + 24 px, và không phải "quái bắn đang có đường bắn" (đứng bắn là cố ý).
+const STUCK_SAMPLE := 30
+const STUCK_WINDOW_S := 3.0
+const STUCK_MOVE_PX := 6.0
 
 ## Phòng không sạch sau ngần này giây → coi là kẹt (bot không tới được quái / cửa) và dừng lượt.
 const DEFAULT_ROOM_CAP_S := 180.0
@@ -117,8 +127,10 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 		"trung": 0, "mat_mau": 0, "ne": 0, "ha_quai": 0, "don": 0, "hoa_rong": 0, "ky_nang": [], "the_hoi": 0, "doi_the": 0,
 		"nguyen_nhan": "", "hoi_sinh": 0, "chet_vi": [], "phong_giay": [], "mau_cuoi": 0, "loi": [],
 		"qua_10": false, "ky_nang_den_10": {}, "than_khi": [], "mat_mau_phong": {}, "trung_boi": {}, "chet_boi": "", "trum": [],
+		"phong_so_do": [], "quai_gap": 0, "quai_ket": 0, "giay_ket": 0.0,
+		"vo_dau_no": 0, "vo_dau_ta_no": 0, "vo_dau_quai_no": 0, "vo_dau_trung_quai": 0, "vo_dau_trung_ta": 0, "vo_dau_no_cum": 0,
 	}
-	var ctx := {"room_start": 0, "room": w.state.room_index, "boss": {}}
+	var ctx := {"room_start": 0, "room": w.state.room_index, "boss": {}, "map": {}, "stuck": {}}
 	if w.state.room_index >= 10:
 		r["ky_nang_den_10"] = w.skills.to_dict()
 	_absorb(r, ctx, w.take_events(), w)
@@ -158,11 +170,15 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 		if rec != null:
 			rec.record_input(w.step_index, f)
 		_absorb(r, ctx, w.step(f), w)
+		if w.step_index % STUCK_SAMPLE == 0:
+			_sample_stuck(r, ctx, w)
 		n += 1
 	if r["ket_qua"] == "":
 		r["ket_qua"] = "loi"
 		(r["loi"] as Array).append("vượt vòng lặp bảo vệ")
 	_close_boss(r, ctx, w, false)
+	_close_map(r, ctx)
+	r["giay_ket"] = snappedf(float(r["giay_ket"]), 0.1)
 	r["phong"] = w.state.room_index
 	r["buoc"] = w.step_index
 	r["giay"] = float(w.step_index) * World.DT
@@ -188,12 +204,17 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 		match str(e["type"]):
 			Events.ROOM_STARTED:
 				_close_boss(r, ctx, w, false)
+				_close_map(r, ctx)
 				ctx["room_start"] = w.step_index
 				ctx["room"] = int(e["room"])
+				_open_map(r, ctx, w, str(e.get("map_id", "")), str(e.get("room_type", "")))
 				if int(e["room"]) == 10 and w != null:
 					r["ky_nang_den_10"] = w.skills.to_dict()
 			Events.ROOM_CLEARED:
 				(r["phong_giay"] as Array).append([int(e["room"]), snappedf(float(w.step_index - int(ctx["room_start"])) * World.DT, 0.01)])
+				var mc: Dictionary = ctx.get("map", {})
+				if not mc.is_empty() and float(mc["giay"]) < 0.0:
+					mc["giay"] = snappedf(float(w.step_index - int(ctx["room_start"])) * World.DT, 0.01)
 			Events.BOSS_APPEARED:
 				ctx["boss"] = {"phong": int(ctx.get("room", 0)), "kind": str(e.get("kind", "")), "phu": bool(e.get("sub_boss", false)),
 					"uid": int(e.get("uid", 0)), "start": w.step_index if w != null else 0, "dealt": 0, "trung": 0, "mat_mau": 0, "hoa_rong": 0}
@@ -211,6 +232,9 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 				var room_key := str(ctx.get("room", 0))
 				var mp: Dictionary = r["mat_mau_phong"]
 				mp[room_key] = int(mp.get(room_key, 0)) + int(e["amount"])
+				var mh: Dictionary = ctx.get("map", {})
+				if not mh.is_empty():
+					mh["mat_mau"] = int(mh["mat_mau"]) + int(e["amount"])
 				var by := _hit_key(e)
 				var tb: Dictionary = r["trung_boi"]
 				tb[by] = int(tb.get(by, 0)) + 1
@@ -220,6 +244,9 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 					b["mat_mau"] = int(b["mat_mau"]) + int(e["amount"])
 				ctx["last_hit"] = by
 			Events.PLAYER_DIED:
+				var md: Dictionary = ctx.get("map", {})
+				if not md.is_empty():
+					md["chet"] = true
 				r["nguyen_nhan"] = str(e["source"])
 				r["chet_boi"] = str(ctx.get("last_hit", e["source"]))
 				(r["chet_vi"] as Array).append(str(e["source"]))
@@ -238,6 +265,17 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 				var b: Dictionary = ctx.get("boss", {})
 				if not b.is_empty():
 					b["hoa_rong"] = int(b["hoa_rong"]) + 1
+			Events.PROP_HIT:
+				if str(e.get("kind", "")) == "vo_dau" and int(e.get("hp", 1)) <= 0:
+					var vk := "vo_dau_ta_no" if str(e.get("side", "")) == "player" else "vo_dau_quai_no"
+					r[vk] = int(r.get(vk, 0)) + 1
+			Events.PROP_EXPLODED:
+				r["vo_dau_no"] = int(r.get("vo_dau_no", 0)) + 1
+				r["vo_dau_trung_quai"] = int(r.get("vo_dau_trung_quai", 0)) + int(e.get("hits", 0))
+				if int(e.get("hits", 0)) >= 2:
+					r["vo_dau_no_cum"] = int(r.get("vo_dau_no_cum", 0)) + 1
+				if bool(e.get("hit_player", false)):
+					r["vo_dau_trung_ta"] = int(r.get("vo_dau_trung_ta", 0)) + 1
 			Events.SKILL_TAKEN:
 				(r["ky_nang"] as Array).append(str(e["id"]))
 			Events.DECISION_APPLIED:
@@ -265,3 +303,59 @@ static func _close_boss(r: Dictionary, ctx: Dictionary, w: World, won: bool) -> 
 		"dealt": int(b["dealt"]), "dps": snappedf(float(b["dealt"]) / maxf(0.01, secs), 0.01), "thang": won, "trung": b["trung"],
 		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"]})
 	ctx["boss"] = {}
+
+
+## Mở bản ghi theo sơ đồ cho phòng vừa vào (id/loại lấy từ sự kiện room_started, thiếu thì đọc `w.room`).
+static func _open_map(_r: Dictionary, ctx: Dictionary, w: World, map_id: String = "", room_type: String = "") -> void:
+	if w == null or w.room == null:
+		return
+	# ngan_sach = B(r) của phòng (02 §8): phòng 1 luôn chỉ 5 điểm quái nên so sơ đồ theo "giây mỗi điểm ngân sách", không theo giây thô.
+	ctx["map"] = {"phong": w.state.room_index, "so_do": map_id if map_id != "" else w.room.map_id,
+		"loai": room_type if room_type != "" else w.room.room_type, "giay": -1.0, "mat_mau": 0, "chet": false,
+		"ngan_sach": Spawner.budget(w.rules, w.state.room_index)}
+	ctx["stuck"] = {}
+
+
+static func _close_map(r: Dictionary, ctx: Dictionary) -> void:
+	var m: Dictionary = ctx.get("map", {})
+	if m.is_empty():
+		return
+	(r["phong_so_do"] as Array).append(m)
+	ctx["map"] = {}
+
+
+## Lấy mẫu vị trí quái thường đang hoạt động (không trùm) để đếm quái kẹt — chỉ đọc World.
+static func _sample_stuck(r: Dictionary, ctx: Dictionary, w: World) -> void:
+	if w.room == null or w.room.cleared or w.player.state == Player.State.DEAD:
+		return
+	var st: Dictionary = ctx["stuck"]
+	var win := maxi(2, roundi(STUCK_WINDOW_S * float(World.STEPS_PER_SECOND) / float(STUCK_SAMPLE)))
+	var pp := w.player.pos
+	for e in w.enemies:
+		if not e.is_active() or e.boss or e.speed <= 0.0:
+			continue
+		if not st.has(e.uid):
+			st[e.uid] = {"hist": PackedVector2Array(), "ket": false}
+			r["quai_gap"] = int(r["quai_gap"]) + 1
+		var rec: Dictionary = st[e.uid]
+		if e.is_stunned() or e.is_rooted():
+			rec["hist"] = PackedVector2Array()
+			continue
+		var hist: PackedVector2Array = rec["hist"]
+		hist.append(e.pos)
+		if hist.size() > win + 1:
+			hist.remove_at(0)
+		rec["hist"] = hist
+		if hist.size() <= win:
+			continue
+		var moved := 0.0
+		for q in hist:
+			moved = maxf(moved, q.distance_to(hist[0]))
+		if moved >= STUCK_MOVE_PX or pp.distance_to(e.pos) <= e.radius + 24.0:
+			continue
+		if e.bullet_damage > 0.0 and w.grid.line_of_sight(e.pos, pp):
+			continue   # quái bắn đứng bắn khi có đường bắn là cố ý, không phải kẹt
+		r["giay_ket"] = float(r["giay_ket"]) + float(STUCK_SAMPLE) * World.DT
+		if not bool(rec["ket"]):
+			rec["ket"] = true
+			r["quai_ket"] = int(r["quai_ket"]) + 1

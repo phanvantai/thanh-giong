@@ -173,7 +173,7 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 	var ev := w.step(InputFrame.new(Vector2.ZERO, true))
 	var st := first_of(ev, Events.DRAGON_STARTED)
 	t.check(not st.is_empty(), "DRAGON_STARTED")
-	t.near(float(st.get("seconds", 0.0)), 2.0, 0.001, "thời lượng 2,0 s")
+	t.near(float(st.get("seconds", 0.0)), 3.0, 0.001, "thời lượng 3,0 s (chơi thử M1 lượt 2: 2,0 s thiếu cao trào)")
 	t.check(p.dragon_chain != null and p.dragon_chain.size() == 4, "thân rồng 4 đốt")
 	# Bước đầu: rồng đã chạy một lần (bước kích hoạt), các bước sau đứng yên để đo nhịp.
 	var hits_near := 0
@@ -201,10 +201,10 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 					wave_hits[int(e2["uid"])] = int(e2["amount"])
 			t.eq(int(wave_hits.get(near.uid, 0)), 30, "sóng 300% ATK (10 × 3) lên quái gần")
 			t.check(not wave_hits.has(far.uid), "quái xa 200 px không trúng sóng")
-			t.eq(p.invuln_steps, 24, "+0,4 s bất tử sau Hóa Rồng")
+			t.eq(p.invuln_steps, 60, "+1,0 s bất tử sau Hóa Rồng (02 §3, chơi thử M1 lượt 1)")
 			break
 	t.eq(amounts.keys(), [15], "chạm thân: 150% ATK = 15, không chí mạng")
-	t.check(hits_near >= 7 and hits_near <= 9, "mỗi 0,25 s một lần mỗi quái trong 2 s (%d lần)" % hits_near)
+	t.check(hits_near >= 11 and hits_near <= 13, "mỗi 0,25 s một lần mỗi quái trong 3 s (%d lần)" % hits_near)
 	t.eq(bullets_cleared, 1, "xóa đạn trong 16 px quanh đầu (viên cách 60 px còn)")
 	t.check(mid.hp < mid.hp_max, "quái 36 px bị sóng/thân trúng")
 	t.eq(far.hp, far.hp_max, "quái xa 200 px không bị gì (rồng tự lao vào cụm gần nhất, không lao sang quái lẻ)")
@@ -657,12 +657,13 @@ func test_dragon_vs_chain_boss(t: Object) -> bool:
 			break
 	t.check(ended, "Hóa Rồng kết thúc")
 	t.check(multi_touch, "có lúc nhiều đốt rồng chạm trùm cùng lúc (test có nghĩa)")
-	t.check(hit_steps.size() >= 7 and hit_steps.size() <= 9, "mỗi 0,25 s một đòn trong 2 s (%d)" % hit_steps.size())
+	t.check(hit_steps.size() >= 11 and hit_steps.size() <= 13, "mỗi 0,25 s một đòn trong 3 s (%d)" % hit_steps.size())
 	for k in range(1, hit_steps.size()):
 		t.eq(hit_steps[k] - hit_steps[k - 1], 15, "nhịp đòn Hóa Rồng lên trùm = 15 bước")
 	t.check(ok_part, "part = mảnh mà đốt rồng đầu tiên (đầu trước) chạm")
 	t.check(ok_amount, "sát thương = 150% ATK × V của mảnh chạm")
-	t.check(not parts_seen.has(0) and parts_seen.has(1), "mảnh chính tắt → đầu rồng chạm đốt 1 (V ×0,5)")
+	t.check(not parts_seen.has(0) and not parts_seen.is_empty(),
+		"mảnh chính tắt → rồng lao tới mảnh bật gần nhất, chạm đốt (V ×0,5) (%s)" % str(parts_seen.keys()))
 	# Sau hóa: không trượt thêm theo đà rồng.
 	var at := p.pos
 	w.step(idle())
@@ -776,7 +777,7 @@ func test_elite_scaling(t: Object) -> bool:
 	t.check(not mi.elite, "quái phụ không bao giờ là Tinh Anh")
 	var rules := RulesData.get_default()
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.08, 0.0001, "phòng 6–9 Thường 8%")
+	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.2, 0.0001, "phòng 7 Thường 20% (02 §8, bậc thang 10/20/45% của C 20/10; trước 30%)")
 	t.near(Spawner.elite_rate(rules, 19, "thuong"), 0.5, 0.0001, "phòng 19: 50%")
 	t.near(Spawner.elite_rate(rules, 3, "ac_mong"), 0.1, 0.0001, "Ác Mộng phòng 1–4: 10%")
 	return true
@@ -954,6 +955,8 @@ func test_script_input_hold_idle_and_shrine(t: Object) -> bool:
 	t.check(w2.apply_decision(d), "World nhận")
 	t.eq(ScriptInput.check_value(w2, "than_khi"), w2.state.relics[0], "kiem than_khi")
 	t.eq(ScriptInput.check_value(w2, "loai_phong"), "mieu", "kiem loai_phong")
+	t.eq(ScriptInput.check_value(w2, "so_do"), w2.room.map_id if w2.room.map_id != "" else "-", "kiem so_do = id sơ đồ phòng")
+	t.check(ScriptInput.check_value(w2, "so_do") != "?", "kiem so_do có trong check_value")
 	return true
 
 
@@ -1016,3 +1019,398 @@ func test_m1_determinism_with_save_restore(t: Object) -> bool:
 	t.eq(b.state_hash(), a.state_hash(), "phòng trùm phụ: lưu → tải → cùng băm")
 	return true
 
+
+## `door_opened.next_map` (gợi ý nạp trước nền HD cho view, `RoomRunner.predict_next_map`) phải trùng sơ đồ thật của phòng kế;
+## việc đoán chạy trên bản sao RNG nên không đổi diễn biến (bản ghi phát lại giữ nguyên). Bot giỏi + bất tử đi phòng 1 → 11, 3 seed.
+func test_door_opened_next_map_dung_so_do_phong_ke(t: Object) -> bool:
+	for sd: int in [3, 7, 21]:
+		var w := World.new()
+		w.start(BotSim.make_header({"seed": sd, "bat_tu": true}))
+		var bot := BotInput.for_world(w, "gioi")
+		var predicted := ""
+		var checked := 0
+		for _i in 60 * 400:
+			if w.is_over() or w.state.room_index >= 11:
+				break
+			if w.is_awaiting():
+				w.apply_decision(bot.poll_decision(w))
+				continue
+			for e: Dictionary in w.step(bot.next_frame(w)):
+				var ty := str(e.get("type", ""))
+				if ty == Events.DOOR_OPENED:
+					predicted = str(e.get("next_map", ""))
+				elif ty == Events.ROOM_STARTED and int(e.get("room", 0)) > 1:
+					t.eq(str(e.get("map_id", "")), predicted,
+						"seed %d phòng %d: next_map lúc cửa mở = sơ đồ thật" % [sd, int(e.get("room", 0))])
+					checked += 1
+		t.check(checked >= 9, "seed %d: kiểm ≥ 9 lần sang phòng (được %d)" % [sd, checked])
+	return true
+
+
+## Báo cáo bot 19/10 §3 lỗi 1: rồng bay trên nước sâu `~` (chỉ tường / vò chặn) → tới được trùm giữa hồ; hết rồng trên nước thì Long Quân
+## đáp vào ô đi được gần nhất (không cửa), DRAGON_ENDED báo `landed`, `head`.
+func test_dragon_over_deep_water_and_lands(t: Object) -> bool:
+	var w := sandbox()
+	var T: GDScript = load(CORE)
+	var rows: Array = T.call("open_rows")
+	for y in range(8, 18):
+		rows[y] = "#....~~~~~~....#"
+	w.grid = Grid.from_rows(rows)
+	w.nav.invalidate()
+	var p := w.player
+	var lake := dummy(w, Grid.cell_center(Vector2i(7, 12)), 100000.0)
+	p.pos = Grid.cell_center(Vector2i(7, 20))
+	p.long_khi = 100.0
+	w.step(InputFrame.new(Vector2.ZERO, true))
+	t.eq(p.state, Player.State.DRAGON, "hóa rồng")
+	var dragon_hits := 0
+	var ended := {}
+	for i in 200:
+		var ev := w.step(idle())
+		for e in ev:
+			if e["type"] == Events.ENEMY_HIT and int(e["uid"]) == lake.uid and e["source"] == LongKhi.SRC_DRAGON:
+				dragon_hits += 1
+		if count_type(ev, Events.DRAGON_ENDED) > 0:
+			ended = first_of(ev, Events.DRAGON_ENDED)
+			break
+	t.check(dragon_hits >= 5, "rồng lao vào quái giữa hồ, chạm nhiều lần (%d)" % dragon_hits)
+	t.check(not ended.is_empty(), "rồng hết")
+	var head: Vector2 = ended.get("head", Vector2.ZERO)
+	t.eq(w.grid.tile(Grid.cell_of(head)), Grid.DEEP, "đầu rồng hết trên nước sâu")
+	t.check(bool(ended.get("landed", false)), "landed = true")
+	t.check(not w.grid.circle_blocked(p.pos, float(p.stats["hb_wall"]), false), "Long Quân đứng được (không kẹt trong nước)")
+	t.check(p.pos.distance_to(head) <= 3.5 * Grid.TILE, "đáp bờ gần nhất (%.0f px)" % p.pos.distance_to(head))
+	t.eq(ended.get("pos", Vector2.ZERO), p.pos, "DRAGON_ENDED.pos = chỗ đáp")
+	# Hết rồng trên sàn: không dời.
+	p.pos = Grid.cell_center(Vector2i(2, 20))
+	t.check(not LongKhi.land_player(w, p), "trên sàn: không dời")
+	return true
+
+
+## Báo cáo chơi thử 19/10 (A + Q): `cho_the` / `cho_phong` không treo khi người chơi chết; `cho_hoi_sinh` + `chon_hoi_sinh`; hết giờ đếm cả
+## lúc World đứng chờ quyết định.
+func test_script_input_revive_and_idle_timeout(t: Object) -> bool:
+	var w := sandbox()
+	w.strict = true
+	w.player.hp = 1
+	var si := ScriptInput.new("cho_phong\ncho_hoi_sinh\nchon_hoi_sinh khong")
+	si.update(w)
+	w.damage_player(50.0, "dan", w.player.pos)
+	w.take_events()
+	t.check(w.is_awaiting() and w.awaiting_kind == RunDecision.REVIVE, "chết → chờ Hồi sinh")
+	var d := si.poll_decision(w)
+	t.check(si.errors.size() == 1 and "Hồi sinh" in si.errors[0], "cho_phong gặp màn Hồi sinh → báo lỗi ngay (%s)" % str(si.errors))
+	t.check(d != null and d.kind == RunDecision.REVIVE and str(d.value) == "no", "cho_hoi_sinh → chon_hoi_sinh khong = revive no")
+	t.check(d != null and w.apply_decision(d), "World nhận")
+	t.check(w.is_over(), "bỏ hồi sinh → hết lượt")
+	var w2 := sandbox()
+	w2.player.hp = 1
+	w2.damage_player(50.0, "dan", w2.player.pos)
+	var s2 := ScriptInput.new("chon_hoi_sinh ngoc")
+	var d2 := s2.poll_decision(w2)
+	t.check(d2 != null and str(d2.value) == "gem", "chon_hoi_sinh ngoc = gem")
+	var s3 := ScriptInput.new("chon_hoi_sinh co")
+	s3.poll_decision(w2)
+	t.eq(s3.errors.size(), 1, "giá trị lạ → lỗi")
+	# Hết giờ khi World đứng chờ thẻ mà kịch bản chờ phòng (không bước nào chạy): đếm theo số lần hỏi.
+	var w3 := sandbox()
+	w3.offer_cards()
+	var s4 := ScriptInput.new("cho_phong")
+	for i in int(ScriptInput.WAIT_TIMEOUT_S * World.STEPS_PER_SECOND) + 5:
+		s4.poll_decision(w3)
+		if not s4.errors.is_empty():
+			break
+	t.check(s4.errors.size() == 1 and "hết giờ" in s4.errors[0], "cho_phong khi World đứng chờ thẻ → hết giờ 120 s (%s)" % str(s4.errors))
+	return true
+
+
+## Báo cáo chơi thử 19/10: kịch bản bị giữ (`anh`) thì RunController không chạy bước (tất định dù khung vẽ đứng); chốt chống đứng hình
+## báo khi World PLAYING mà không tiến bước > 2 s và gỡ khựng hình kẹt.
+func test_run_controller_hold_and_stall_watch(t: Object) -> bool:
+	var rc := RunController.new()
+	rc.save_enabled = false
+	rc.record_to_disk = false
+	rc.start_new(header(4, {"go_loi": {"bat_tu": true}}))
+	var si := ScriptInput.new("cho 30")
+	rc.override_source = si
+	rc.advance(0.1)
+	var s0 := rc.world.step_index
+	si.hold()
+	var ran := 0
+	for i in 30:
+		ran += rc.advance(1.0 / 60.0)
+	t.eq(ran, 0, "giữ kịch bản: không chạy bước")
+	t.eq(rc.world.step_index, s0, "World đứng yên suốt lúc giữ")
+	t.eq(rc.stall_reports, 0, "đang giữ không tính là đứng hình")
+	si.release()
+	t.check(rc.advance(1.0 / 60.0) >= 1, "nhả: chạy tiếp")
+	# Khựng hình kẹt (giả lập): World PLAYING không tiến bước → sau 2 s báo + gỡ.
+	rc.set("_hitstop_left", 1000.0)
+	var s1 := rc.world.step_index
+	for i in 150:
+		rc.advance(1.0 / 60.0)
+	t.eq(rc.stall_reports, 1, "báo đứng hình một lần")
+	t.check(rc.world.step_index > s1, "gỡ khựng hình kẹt → World chạy tiếp")
+	rc.free()
+	return true
+
+
+## Chơi thử 19/10 T7: không lặp sơ đồ khi bể còn sơ đồ chưa gặp trong 8 phòng gần nhất; bể cạn thì lùi về "không trùng 5 gần nhất".
+func test_pick_map_prefers_unseen(t: Object) -> bool:
+	var r := RulesData.load_dir(RulesData.DATA_DIR)
+	var ch: Dictionary = r.chapter(1).duplicate(true)
+	ch["yeu_to_tu_phong"] = {}
+	ch["so_do_chien_dau"] = ["a", "b", "c", "d", "e", "f", "g"]
+	r.chapters[1] = ch
+	var st := RunState.new()
+	st.chapter = 1
+	st.room_index = 9
+	var rng := RandomNumberGenerator.new()
+	st.recent_maps = ["a", "b", "c", "d", "e", "f"]
+	for i in 10:
+		rng.seed = i
+		t.eq(RoomRunner.pick_map(r, st, rng), "g", "còn 1 sơ đồ chưa gặp trong 8 gần nhất → rút nó")
+	st.recent_maps = ["a", "b", "c", "d", "e", "f", "g"]
+	var got := {}
+	for i in 30:
+		rng.seed = i
+		got[RoomRunner.pick_map(r, st, rng)] = true
+	t.check(got.keys().all(func(m: Variant) -> bool: return m in ["a", "b"]), "bể cạn → lùi về không trùng 5 gần nhất (%s)" % str(got.keys()))
+	return true
+
+
+
+## Chơi thử M1 lượt 2 (K2, người chơi 1 + 2): hết rồng thì Long Quân đáp sát mép hồ / mỏm đá đúng chỗ Thuồng Luồng trồi. Phòng có trùm:
+## chỗ đáp cách mép ô `~` và mọi mảnh trùm ≥ `long_khi.dap_cach_trum` (48 px), kéo về ô đi được gần nhất. Không trùm: giữ luật cũ.
+func test_dragon_lands_away_from_boss_lake(t: Object) -> bool:
+	var w := sandbox()
+	var T: GDScript = load(CORE)
+	var rows: Array = T.call("open_rows")
+	for y in range(6, 14):
+		rows[y] = "#.....~~~~.....#"
+	w.grid = Grid.from_rows(rows)
+	w.nav.invalidate()
+	var p := w.player
+	var need := float(p.stats["dragon_land_clear"])
+	t.near(need, 48.0, 0.001, "dap_cach_trum = 48 px")
+	var shore := Grid.cell_center(Vector2i(5, 10))   # ô sàn ngay sát mép hồ trái
+	# Không có trùm: đứng được thì giữ nguyên.
+	p.pos = shore
+	t.check(not LongKhi.land_player(w, p), "không trùm: sát mép hồ vẫn đứng được → không dời")
+	# Có trùm (đầu nằm ở mép hồ, chuỗi 3 đốt dọc mép).
+	var boss := dummy(w, Grid.cell_center(Vector2i(6, 10)), 100000.0)
+	boss.boss = true
+	boss.chain = Chain.make(3, boss.pos, Vector2.DOWN, 12.0, 10.0, 0.5, 0.0)
+	w.boss_uid = boss.uid
+	p.pos = shore
+	t.check(LongKhi.land_player(w, p), "có trùm: sát mép hồ → dời")
+	t.check(not w.grid.circle_blocked(p.pos, float(p.stats["hb_wall"]), false), "chỗ đáp đứng được")
+	var min_deep := INF
+	for cy in Grid.H:
+		for cx in Grid.W:
+			if w.grid.tile(Vector2i(cx, cy)) == Grid.DEEP:
+				var r := Rect2(cx * Grid.TILE, cy * Grid.TILE, Grid.TILE, Grid.TILE)
+				var dx := maxf(maxf(r.position.x - p.pos.x, p.pos.x - r.end.x), 0.0)
+				var dy := maxf(maxf(r.position.y - p.pos.y, p.pos.y - r.end.y), 0.0)
+				min_deep = minf(min_deep, sqrt(dx * dx + dy * dy))
+	t.check(min_deep >= need, "cách mép nước sâu ≥ 48 px (%.0f)" % min_deep)
+	for i in boss.chain.size():
+		t.check(p.pos.distance_to(boss.chain.pos[i]) - boss.chain.radius[i] >= need, "cách mảnh trùm %d ≥ 48 px" % i)
+	t.check(p.pos.distance_to(shore) <= 64.0, "kéo về ô gần nhất thỏa điều kiện (%.0f px)" % p.pos.distance_to(shore))
+	# Đã đủ xa: giữ nguyên.
+	var keep := p.pos
+	t.check(not LongKhi.land_player(w, p), "đã cách ≥ 48 px → không dời")
+	t.eq(p.pos, keep, "giữ nguyên chỗ")
+	# Qua Hóa Rồng thật: hết rồng trên mép hồ → DRAGON_ENDED.pos = chỗ đáp an toàn.
+	p.pos = shore
+	p.long_khi = 100.0
+	w.step(InputFrame.new(Vector2.ZERO, true))
+	t.eq(p.state, Player.State.DRAGON, "hóa rồng")
+	var ended := {}
+	for i in 400:
+		p.pos = shore   # giữ đầu rồng ở mép hồ tới lúc hết
+		var ev := w.step(idle())
+		if count_type(ev, Events.DRAGON_ENDED) > 0:
+			ended = first_of(ev, Events.DRAGON_ENDED)
+			break
+	t.check(not ended.is_empty(), "rồng hết")
+	t.check(bool(ended.get("landed", false)), "landed = true")
+	t.check(p.pos.distance_to(boss.pos) - boss.radius >= need, "đáp xa đầu trùm ≥ 48 px")
+	return true
+
+
+## Chơi thử M1 lượt 2 (T1, người chơi 1): trồi −20 rồi vòng đạn −8 trong < 1 s. Trúng đòn ≥ `nguong_trung_nang` (15) → bất tử
+## `bat_tu_sau_trung_nang` (1,0 s) thay 0,6 s, đủ để vòng đạn tỏa từ cùng chỗ vượt qua người (90 px/s so với chạy 72 px/s).
+func test_heavy_hit_longer_invuln(t: Object) -> bool:
+	var w := sandbox()
+	var p := w.player
+	t.check(w.damage_player(8.0, "dan", p.pos), "trúng nhẹ")
+	t.eq(p.invuln_steps, 36, "đòn 8: bất tử 0,6 s")
+	p.invuln_steps = 0
+	t.check(w.damage_player(20.0, "lan_troi", p.pos), "trúng nặng")
+	t.eq(p.invuln_steps, 60, "đòn 20 (≥ 15): bất tử 1,0 s")
+	p.invuln_steps = 0
+	t.check(w.damage_player(15.0, "x", p.pos), "trúng đúng ngưỡng")
+	t.eq(p.invuln_steps, 60, "đòn 15: bất tử 1,0 s")
+	return true
+
+
+## Pixel 3 lượt 2: khựng vào phòng 10 do biên dịch `boss/thuong_luong.gd` trên luồng chính. `EnemyAI.prefetch` xin nạp nền mọi script AI
+## quái + trùm của data; `create_boss` / `create` lấy được script thật (không rơi về lớp nền); `clear_cache` lấy nốt lượt treo.
+func test_ai_prefetch(t: Object) -> bool:
+	EnemyAI.clear_cache()
+	var r := RulesData.get_default()
+	var n := EnemyAI.prefetch(r)
+	t.check(n >= 2, "xin nạp nền ≥ 2 script (%d)" % n)
+	t.eq(EnemyAI.prefetch(r), 0, "gọi lại: không xin trùng")
+	var boss_ai := EnemyAI.create_boss("thuong_luong", r.boss("thuong_luong"))
+	t.check(boss_ai is ThuongLuongAI, "create_boss sau prefetch: ThuongLuongAI")
+	var ai := EnemyAI.create("ban_thang", {})
+	t.check(ai.get_script() != EnemyAI, "create sau prefetch: script AI thật")
+	EnemyAI.clear_cache()
+	return true
+
+
+## Chơi thử M1 lượt 3 (C2, Pixel 3 + người chơi 1): hạ Thuồng Luồng ở phòng 10 thì lõi dựng phòng 11 làm nền Kết quả và hồi máu 88 → 100.
+## `cai_dat_luat.het_sau = 10` (main.gd `--het-sau`, mặc định M1): trùm phụ chết → vỏ sò vẫn bay về, KHÔNG hồi máu, KHÔNG mời thẻ, KHÔNG mở
+## cửa, ~1,5 s sau là hết lượt `het_lat_cat` ở phòng 10 (không ROOM_STARTED phòng 11). Không có khóa → luật cũ (hồi máu + thẻ + cửa).
+func test_het_lat_cat_dung_o_phong_trum(t: Object) -> bool:
+	var rules := custom_rules()
+	var w := world_at(10, rules, {}, {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false, "het_sau": 10}})
+	w.take_events()
+	t.check(w.is_slice_end_room(), "phòng 10 là phòng cuối lát cắt")
+	var b := w.get_boss()
+	w.player.hp = 88
+	kill_now(w, b)
+	var ev := w.step(idle())
+	t.check(not first_of(ev, Events.ROOM_CLEARED).is_empty(), "trùm chết vẫn là sạch phòng")
+	t.check(not first_of(ev, Events.PICKUPS_ATTRACTED).is_empty(), "vỏ sò vẫn bay về")
+	t.eq(count_type(ev, Events.DOOR_OPENED), 0, "không mở cửa")
+	t.check(not w.grid.door_open, "cửa vẫn đóng")
+	t.eq(w.player.hp, 88, "không hồi 20% máu trùm phụ")
+	var ended := {}
+	var started_11 := false
+	var asked := false
+	var at := -1
+	for i in 200:
+		for e: Dictionary in w.step(idle()):
+			if e["type"] == Events.RUN_ENDED:
+				ended = e
+				at = i
+			elif e["type"] == Events.ROOM_STARTED:
+				started_11 = true
+			elif e["type"] == Events.DECISION_NEEDED:
+				asked = true
+		if w.is_over():
+			break
+	t.check(w.is_over(), "hết lượt")
+	t.eq(w.result, World.RESULT_SLICE, "kết quả het_lat_cat")
+	t.eq(str(ended.get("result", "")), World.RESULT_SLICE, "RUN_ENDED result het_lat_cat")
+	t.eq(int(ended.get("room", 0)), 10, "RUN_ENDED room 10")
+	t.check(at >= 85 and at <= 95, "hết lượt ~1,5 s sau khi hạ trùm (bước %d) — khoảnh khắc trùm gục" % at)
+	t.check(not started_11, "không dựng phòng 11")
+	t.check(not asked, "không mời chọn thẻ")
+	t.eq(w.state.room_index, 10, "vẫn ở phòng 10")
+	t.eq(w.player.hp, 88, "máu giữ nguyên tới Kết quả")
+	# Không có khóa het_sau: luật cũ.
+	var w2 := world_at(10, rules)
+	t.check(not w2.is_slice_end_room(), "không có het_sau → không phải phòng cuối")
+	w2.player.hp = 50
+	kill_now(w2, w2.get_boss())
+	w2.step(idle())
+	t.eq(w2.player.hp, 70, "không có het_sau: vẫn hồi 20%")
+	t.check(w2.grid.door_open, "không có het_sau: mở cửa")
+	return true
+
+
+## Lát cắt hết ở phòng chiến đấu (`--het-sau=2`): sạch phòng → không thẻ, không cửa, vỏ sò bay về xong là `het_lat_cat` ở phòng 2.
+## Phòng cuối là Miếu (`--het-sau=5`): dâng hương xong đi cửa → hết lượt, không dựng phòng 6. `het_sau ≥ so_phong` → bỏ qua (thắng như cũ).
+func test_het_lat_cat_phong_thuong_va_mieu(t: Object) -> bool:
+	var rules := custom_rules()
+	var cfg := {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false, "het_sau": 2}}
+	var w := world_at(2, rules, {"bat_tu": true}, cfg)
+	w.take_events()
+	w.room.wave_index = w.room.waves_total
+	for e in w.enemies:
+		if e.alive:
+			kill_now(w, e)
+	var asked := false
+	var doors := 0
+	for i in 300:
+		for e in w.enemies:
+			if e.alive:
+				kill_now(w, e)   # quái tách (Ốc) đẻ con khi chết: hạ tiếp
+		for e: Dictionary in w.step(idle()):
+			if e["type"] == Events.DECISION_NEEDED:
+				asked = true
+			elif e["type"] == Events.DOOR_OPENED:
+				doors += 1
+		if w.is_over():
+			break
+	t.eq(w.result, World.RESULT_SLICE, "phòng 2 cuối lát cắt: het_lat_cat")
+	t.eq(w.state.room_index, 2, "phòng 2")
+	t.check(not asked and doors == 0, "không thẻ, không mở cửa")
+	cfg["cai_dat_luat"]["het_sau"] = 5
+	var m := world_at(5, rules, {}, cfg)
+	m.take_events()
+	m.player.pos = m.room.shrine_pos + Vector2(0, 40)
+	m.step(idle())
+	t.eq(m.awaiting_kind, RunDecision.SHRINE, "Miếu cuối lát cắt vẫn dâng hương")
+	m.apply_decision(RunDecision.new(m.step_index, RunDecision.SHRINE, "heal"))
+	m.player.pos = Grid.cell_center(m.grid.door_cells[1]) + Vector2(0, 4)
+	for i in 30:
+		m.step(InputFrame.new(Vector2.UP))
+		if m.is_over():
+			break
+	t.eq(m.result, World.RESULT_SLICE, "đi cửa Miếu cuối lát cắt: het_lat_cat")
+	t.eq(m.state.room_index, 5, "không dựng phòng 6")
+	cfg["cai_dat_luat"]["het_sau"] = 20
+	var z := world_at(10, rules, {}, cfg)
+	t.check(not z.is_slice_end_room(), "het_sau = so_phong: không cắt")
+	return true
+
+
+## Pixel 3 lượt 3 §4 số 7: kéo lên bàn thờ rồi nhả ngón → đứng trên mặt trống đồng (cách ô M gần nhất 24–48 px) mà Miếu không mở.
+## Vùng dâng hương = `mieu.ban_kinh` (54 px) quanh TÂM khối M — mép mặt trống đồng nướng (r 56). Đứng yên (không input) trong vùng là mở.
+func test_mieu_mo_khi_dung_tren_dia(t: Object) -> bool:
+	var rules := RulesData.get_default()
+	var w := world_at(5, rules)
+	w.take_events()
+	var c := w.room.shrine_pos
+	t.near(RoomRunner.shrine_radius(w), 54.0, 0.001, "mieu.ban_kinh = 54 px")
+	w.player.pos = c + Vector2(0, 58)
+	w.step(idle())
+	t.check(not w.is_awaiting(), "ngoài mặt trống (58 px): chưa mở")
+	for off: Vector2 in [Vector2(0, 50), Vector2(-36, 36), Vector2(40, 30)]:
+		var w2 := world_at(5, rules)
+		w2.player.pos = w2.room.shrine_pos + off
+		w2.step(idle())
+		t.eq(w2.awaiting_kind, RunDecision.SHRINE, "đứng yên trên mặt trống %s → mở Miếu" % str(off))
+	return true
+
+
+## Cửa phòng 9 mở → DOOR_OPENED.next_boss = "thuong_luong" (view nạp trước hình trùm; Pixel 3 lượt 3 khựng vào phòng 10 147,8 ms).
+func test_door_opened_next_boss(t: Object) -> bool:
+	var rules := RulesData.get_default()
+	var w := world_at(9, rules, {"bat_tu": true})
+	t.eq(RoomRunner.predict_next_boss(w), str(rules.chapter(1).get("trum_phu", "")), "phòng 9 → trùm phụ phòng 10")
+	var w8 := world_at(8, rules, {"bat_tu": true})
+	t.eq(RoomRunner.predict_next_boss(w8), "", "phòng 8 → phòng 9 không có trùm")
+	w.take_events()
+	w.room.wave_index = w.room.waves_total
+	for e in w.enemies:
+		if e.alive:
+			kill_now(w, e)
+	var nb := "?"
+	for i in 300:
+		for e in w.enemies:
+			if e.alive:
+				kill_now(w, e)
+		var d := first_of(w.step(idle()), Events.DOOR_OPENED)
+		if not d.is_empty():
+			nb = str(d.get("next_boss", "?"))
+			break
+	t.eq(nb, "thuong_luong", "door_opened.next_boss")
+	var cut := world_at(10, rules, {}, {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false, "het_sau": 10}})
+	t.eq(RoomRunner.predict_next_map(cut), "", "phòng cuối lát cắt: không đoán sơ đồ kế")
+	return true

@@ -10,7 +10,10 @@ extends Node
 ## `events_emitted`, bổ sung trường đọc từ `rc.world` (kind/boss/elite của quái, `soft`/chủ của báo trước, `bac` của kỹ
 ## năng, máu tối đa...) rồi tra bảng `su_kien`; tự đổi nhạc theo loại phòng (`nh_trum` ở trùm phụ/trùm), bật lớp 2 khi trùm
 ## < 30% máu, Ác Mộng theo `state.difficulty`, nhạc giảm khi sạch phòng, tim đập khi cận chết, suy "đòn vừa ra" khi báo
-## trước của trùm hết giờ. Lớp view KHÔNG cần chuyển sự kiện hay điều khiển nhạc: khi đã gắn RunController, gọi từ ngoài
+## trước của trùm hết giờ, suy tiếng lội nước nông (SYNTHETIC_EVENTS). Quái húc đâm cọc/đá/mép nước sâu: AI tự phát
+## `enemy_action` "dam" + `tile` (huc.gd) — luật nằm trong danh sách. Vật tương tác
+## (`prop_*`, `tide_changed`, `clam_*`) là sự kiện thường của lõi — luật nằm trong danh sách. Tiếng kèm (`kem`, vd. nhũ vàng
+## của Hóa Rồng / kỹ năng Thần) phát cùng khung, CÙNG BUS với tiếng chính (theo thanh âm lượng của tiếng chính). Lớp view KHÔNG cần chuyển sự kiện hay điều khiển nhạc: khi đã gắn RunController, gọi từ ngoài
 ## `play_sim_event`, `play_music`, `set_boss_layer` đều bị bỏ (đếm ở `stats.bo_goi_tay`) — AmThanh là nơi DUY NHẤT điều
 ## khiển nhạc trong lượt (không phát đôi, view không ép nhạc phòng ngược lại AmThanh).
 ##
@@ -47,9 +50,15 @@ const YIELD_RELEASE := 0.6      # rồi trả lại trong 0,6 s
 const NIGHTMARE_PITCH := 0.9438743  # 2^(-1/12): Ác Mộng hạ 1 nửa cung (06 §7.2)
 const NIGHTMARE_CUTOFF_HZ := 3200.0
 const LIMITER_CEILING_DB := -0.5
-## Sự kiện AmThanh tự suy (không phải Events.*): báo trước hết giờ mà chủ còn sống = đòn vừa ra.
+## Sự kiện AmThanh tự suy (không phải Events.*), đọc trạng thái World mỗi khung:
+## - `telegraph_ended`: báo trước hết giờ mà chủ còn sống = đòn vừa ra;
+## - `player_waded` (vao, tile): Long Quân đi trong ô nước nông / bãi triều đang dâng — mỗi `loi_nuoc.buoc_px` px một bước.
 const SYNTH_TELEGRAPH_ENDED := "telegraph_ended"
-const SYNTHETIC_EVENTS: Array[String] = ["telegraph_ended"]
+const SYNTH_PLAYER_WADED := "player_waded"
+const SYNTHETIC_EVENTS: Array[String] = ["telegraph_ended", "player_waded"]
+const WADE_STEP_PX := 20.0      # mặc định khi danh sách không có `loi_nuoc.buoc_px`
+const WADE_JUMP_PX := 24.0      # dời quá chừng này trong một khung (đổi phòng, hồi sinh) → không tính là bước lội
+const WADE_MIN_MOVE_PX := 0.5   # bước đầu xuống nước chỉ kêu khi đang đi (triều dâng dưới chân đứng yên: im)
 
 ## Một "khe" nhạc: lớp chính + các lớp phụ phát đồng bộ (cùng độ dài, bắt đầu cùng khung).
 class MusicSlot:
@@ -112,9 +121,17 @@ var _rc: RunController = null
 var _room_music: String = ""       # bản của phòng hiện tại (phát lại sau hồi sinh)
 var _pending_tele: Dictionary = {} # uid báo trước -> sự kiện telegraph_ended dựng sẵn (chờ hết giờ)
 var _action_owners: Dictionary = {}  # uid quái đã tự phát enemy_action → không suy đòn từ báo trước nữa (không phát đôi)
+var _wade_on: bool = false         # Long Quân đang đứng trong nước nông (khung trước)
+var _wade_acc: float = 0.0         # px đã đi trong nước kể từ bước lội trước
+var _wade_last: Vector2 = Vector2.INF
+var _wade_step_px: float = WADE_STEP_PX
+var _in_kem: bool = false          # đang phát tiếng kèm (tiếng kèm không kéo kèm tiếp)
 
 ## Đếm cho test / gỡ lỗi: sự kiện đã xử lý, tiếng đã phát, tiếng bị bỏ vì trần mỗi khung / hết kênh ưu tiên.
-var stats: Dictionary = {"su_kien": 0, "phat": 0, "bo_tran_khung": 0, "bo_uu_tien": 0, "bo_goi_tay": 0}
+var stats: Dictionary = {"su_kien": 0, "phat": 0, "bo_tran_khung": 0, "bo_uu_tien": 0, "bo_goi_tay": 0, "bo_dang_thoat": 0}
+## Đã `shutdown(true)` (sắp quit): mọi lệnh phát sau đó bị bỏ (đếm `bo_dang_thoat`). Tween/hẹn giờ của giao diện (lật thẻ của màn
+## chọn thẻ, rung nút...) vẫn chạy trong 0,2 s chờ quit — một tiếng phát ở đây thì playback không kịp nhả → rò rỉ lúc thoát.
+var _quitting: bool = false
 
 
 # ---------------------------------------------------------------------------
@@ -172,6 +189,7 @@ func reload_manifest() -> void:
 	_quiet_rooms = _manifest.get("phong_yen", []) as Array
 	_card_tiers = _manifest.get("the_theo_bac", {}) as Dictionary
 	_low_hp_cfg = _manifest.get("can_chet", {}) as Dictionary
+	_wade_step_px = maxf(1.0, float((_manifest.get("loi_nuoc", {}) as Dictionary).get("buoc_px", WADE_STEP_PX)))
 	var bus_cfg: Dictionary = _manifest.get("bus", {}) as Dictionary
 	for b: StringName in BUSES:
 		var cfg: Dictionary = bus_cfg.get(String(b), {}) as Dictionary
@@ -215,6 +233,10 @@ static func validate_manifest(m: Dictionary) -> PackedStringArray:
 				errs.append("%s: nhuong_nhac cần db < 0, giay > 0" % id)
 		if not ResourceLoader.exists(ASSET_ROOT + str(e.get("tep", ""))):
 			errs.append("%s: thiếu %s" % [id, e.get("tep", "")])
+		for k: Variant in e.get("kem", []) as Array:
+			var kid: String = str((k as Array)[0]) if k is Array and not (k as Array).is_empty() else ""
+			if not sfx_meta.has(kid) or kid == id:
+				errs.append("%s: tiếng kèm '%s' không có (hoặc kèm chính nó)" % [id, kid])
 	for id: String in music_meta:
 		var e: Dictionary = music_meta[id] as Dictionary
 		var files: Array[String] = [str(e.get("tep", ""))]
@@ -371,6 +393,7 @@ func detach_run() -> void:
 	_rc = null
 	_pending_tele.clear()
 	_action_owners.clear()
+	_reset_wade()
 	_set_low_hp(false)
 
 
@@ -409,8 +432,12 @@ func has_sound(id: String) -> bool:
 
 
 ## Phát hiệu ứng theo id. `volume_db` cộng thêm; `pitch` nhân thêm (đã có đổi cao độ ngẫu nhiên theo danh sách).
+## `bus_override` (khác rỗng): phát ở bus này thay bus của danh sách — tiếng kèm theo bus tiếng chính, lật thẻ ở GiaoDien.
 ## Trả false nếu id không có / bị chặn bởi khoảng tối thiểu / trần số tiếng mới mỗi khung / hết kênh ưu tiên thấp hơn.
-func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
+func play(id: String, volume_db: float = 0.0, pitch: float = 1.0, bus_override: StringName = &"") -> bool:
+	if _quitting:
+		stats["bo_dang_thoat"] = int(stats["bo_dang_thoat"]) + 1
+		return false
 	if not _sfx.has(id):
 		_warn_once(id, "AmThanh: không có hiệu ứng '%s'" % id)
 		return false
@@ -431,7 +458,7 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	if stream == null:
 		_warn_once("tep:" + id, "AmThanh: thiếu file của '%s'" % id)
 		return false
-	var bus: StringName = StringName(str(meta.get("bus", BUS_SFX)))
+	var bus: StringName = bus_override if bus_override != &"" else StringName(str(meta.get("bus", BUS_SFX)))
 	if not _pools.has(bus):
 		bus = BUS_SFX
 	var pool: Array[AudioStreamPlayer] = []
@@ -475,15 +502,25 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> bool:
 	if meta.has("nhuong_nhac"):
 		var y: Dictionary = meta["nhuong_nhac"] as Dictionary
 		yield_music(float(y.get("db", 0.0)), float(y.get("giay", 0.0)))
+	if meta.has("kem") and not _in_kem:
+		# tiếng kèm (vd. nhũ vàng của Hóa Rồng): cùng khung, CÙNG BUS với tiếng chính (một thanh âm lượng điều khiển cả
+		# hai lớp), âm lượng theo tiếng chính + dB riêng, cao độ riêng
+		_in_kem = true
+		for k: Variant in meta["kem"] as Array:
+			var a: Array = k as Array
+			if not a.is_empty():
+				play(str(a[0]), volume_db + (float(a[1]) if a.size() > 1 else 0.0), float(a[2]) if a.size() > 2 else 1.0, bus)
+		_in_kem = false
 	return true
 
 
 ## Lật một thẻ kỹ năng theo bậc ("thuong" | "quy" | "than"; 02 §12): lật + chuông ngọc nhỏ (Quý) / trống đồng (Thần).
+## Mọi lớp (kể cả nhũ vàng của thẻ Thần, vốn ở bus HieuUng) phát ở bus GiaoDien — theo thanh âm lượng Giao diện.
 func play_card_flip(bac: String) -> void:
 	var lst: Array = _card_tiers.get(bac, _card_tiers.get("thuong", [["sfx_the_lat", 0.0, 1.0]])) as Array
 	for x: Variant in lst:
 		var a: Array = x as Array
-		play(str(a[0]), float(a[1]) if a.size() > 1 else 0.0, float(a[2]) if a.size() > 2 else 1.0)
+		play(str(a[0]), float(a[1]) if a.size() > 1 else 0.0, float(a[2]) if a.size() > 2 else 1.0, BUS_UI)
 
 
 ## Nhận một sự kiện mô phỏng gọi tay (view cũ, test). Khi đã gắn RunController, AmThanh tự nghe sự kiện → gọi tay bị
@@ -523,6 +560,7 @@ func _track_state(ev: Dictionary, w: World) -> void:
 		"room_started":
 			_pending_tele.clear()
 			_action_owners.clear()
+			_reset_wade()
 			if w != null:
 				set_nightmare(w.state.difficulty == "ac_mong")
 			var rt: String = str(ev.get("room_type", ""))
@@ -561,6 +599,7 @@ func _track_state(ev: Dictionary, w: World) -> void:
 				_play_music(_room_music)
 		"player_died":
 			_set_low_hp(false)
+			_reset_wade()
 			stop_music(1.5)
 		"run_ended":
 			_set_low_hp(false)
@@ -686,12 +725,55 @@ static func ended_telegraphs(pending: Dictionary, live: Dictionary, alive_owners
 	return out
 
 
-func _process(_delta: float) -> void:
-	if _pending_tele.is_empty():
+## Bước lội nước (thuần, test được): [loại, px tích lũy mới]. Loại 0 = im, 1 = bước lội, 2 = bước đầu xuống nước.
+## `was_in` / `in_water`: khung trước / khung này trong ô nước nông; `moved`: px dời trong khung; `step_px`: px mỗi bước.
+static func wade_step(was_in: bool, in_water: bool, acc: float, moved: float, step_px: float) -> Array:
+	if not in_water:
+		return [0, 0.0]
+	if not was_in:
+		return [2 if moved >= WADE_MIN_MOVE_PX else 0, 0.0]
+	var a: float = acc + maxf(moved, 0.0)
+	if a >= step_px:
+		return [1, minf(a - step_px, step_px * 0.5)]
+	return [0, a]
+
+
+func _reset_wade() -> void:
+	_wade_on = false
+	_wade_acc = 0.0
+	_wade_last = Vector2.INF
+
+
+## Lội nước nông (`,`, `t` đang dâng): đọc ô dưới chân Long Quân mỗi khung → `player_waded`. Hóa Rồng (rồng lướt) / chết: im.
+func _tick_wading(w: World) -> void:
+	var p: Player = w.player
+	if p == null or w.grid == null or p.state == Player.State.DEAD or p.state == Player.State.DRAGON:
+		_reset_wade()
 		return
+	var moved: float = 0.0
+	if _wade_last != Vector2.INF:
+		moved = p.pos.distance_to(_wade_last)
+		if moved > WADE_JUMP_PX:
+			moved = 0.0
+	_wade_last = p.pos
+	var c: Vector2i = Grid.cell_of(p.pos)
+	var in_water: bool = w.grid.is_shallow(c)
+	var r: Array = wade_step(_wade_on, in_water, _wade_acc, moved, _wade_step_px)
+	_wade_on = in_water
+	_wade_acc = float(r[1])
+	if int(r[0]) != 0:
+		stats["su_kien"] = int(stats["su_kien"]) + 1
+		_play_rule({"type": SYNTH_PLAYER_WADED, "vao": int(r[0]) == 2, "tile": Grid.TILE_NAMES[w.grid.tile(c)]})
+
+
+func _process(_delta: float) -> void:
 	var w: World = _world()
 	if w == null:
 		_pending_tele.clear()
+		_reset_wade()
+		return
+	_tick_wading(w)
+	if _pending_tele.is_empty():
 		return
 	var live: Dictionary = {}
 	for tg: Telegraph in w.telegraphs:
@@ -802,6 +884,9 @@ static func pick_jitter(rng: RandomNumberGenerator, jitter: float, last: float) 
 
 ## Phát lặp (cận chết; mốc sau: rìu xoay, ong, nước dâng). Trả handle để dừng.
 func play_loop(id: String, volume_db: float = 0.0) -> int:
+	if _quitting:
+		stats["bo_dang_thoat"] = int(stats["bo_dang_thoat"]) + 1
+		return 0
 	if not _sfx.has(id):
 		_warn_once(id, "AmThanh: không có hiệu ứng '%s'" % id)
 		return 0
@@ -923,7 +1008,7 @@ func _skip_external_music() -> bool:
 
 
 func _play_music(id: String, fade: float = MUSIC_FADE) -> void:
-	if _slots.is_empty():
+	if _slots.is_empty() or _quitting:
 		return
 	var cur: MusicSlot = _slots[_cur_slot]
 	if cur.id == id and cur.base.playing:
@@ -1151,13 +1236,21 @@ func _apply_bus_volume(bus: StringName) -> void:
 
 ## Dừng mọi âm và nhả mọi stream — gọi ngay trước `get_tree().quit()` (main.gd, nút Thoát, run_tests/--tu-dong) thì
 ## Godot không in "ObjectDB instances were leaked" / "resources still in use" vì OGG/WAV đang phát (đã kiểm với
-## CoreAudio). Đóng cửa sổ (NOTIFICATION_WM_CLOSE_REQUEST) tự gọi. Riêng driver âm Dummy (`--headless`) không trộn
-## âm nên playback đã phát không bao giờ được thu hồi: hai dòng đó vẫn in, vô hại (hành vi engine).
-## Có cửa sổ (CoreAudio): luồng trộn âm cần ~1–2 khung để nhả playback — chờ ≥ 0,1 s (hoặc 2 khung) sau `shutdown()`
-## rồi mới `quit()` (main.gd đã làm vậy); quit cùng khung khi WAV đang phát vẫn có thể in hai dòng trên.
-## Gọi xong vẫn dùng lại được (play/play_music nạp lại stream; RunController vẫn gắn).
-func shutdown() -> void:
+## CoreAudio và driver Dummy của `--headless`). Đóng cửa sổ (NOTIFICATION_WM_CLOSE_REQUEST) tự gọi.
+## Luồng trộn âm cần vài khối trộn để nhả playback — chờ ≥ 0,1 s THẬT sau `shutdown()` rồi mới `quit()` (main.gd đã làm vậy).
+## Đếm khung là không đủ: `--headless` không chờ vsync, 2 khung < 1 ms. Quit cùng khung khi WAV đang phát vẫn in hai dòng trên.
+## `for_quit = false`: gọi xong vẫn dùng lại được (play/play_music nạp lại stream; RunController vẫn gắn).
+## `for_quit = true` (main.gd ngay trước quit): còn chặn MỌI lệnh phát sau đó — tween lật thẻ / tiếng nút còn chạy trong lúc chờ
+## quit không mở playback mới (bot lượt 3: `chon_the_som --toc=4` rò `sfx_the_lat` / `sfx_the_quy` 3/4 lần). Không mở lại được.
+func shutdown(for_quit: bool = false) -> void:
+	if for_quit:
+		_quitting = true
 	_release_all(false)
+
+
+## Đã `shutdown(true)` — sắp thoát, không phát gì nữa (test).
+func is_quitting() -> bool:
+	return _quitting
 
 
 func _exit_tree() -> void:
@@ -1185,6 +1278,8 @@ func _release_all(final: bool) -> void:
 	_low_hp_handle = 0
 	_pending_tele.clear()
 	_chain_state.clear()
+	_reset_wade()
+	_in_kem = false
 	for slot: MusicSlot in _slots:
 		if slot.tween != null:
 			slot.tween.kill()

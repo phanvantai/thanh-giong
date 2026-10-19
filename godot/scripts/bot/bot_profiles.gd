@@ -26,6 +26,16 @@ const TABLE := {
 	"hoan_hao": [0.0, 1.0, 0.0, true],
 }
 
+## Mô hình "lơ đãng" của từng mức: [lapse_rate (lần/giây đang đánh), lapse_s (giây), lapse_freeze]. KHÓA (test_bot.gd ›
+## test_bot_profiles_table): 07 §9.3 chưa có cột này — C đề nghị trưởng thiết kế ghi vào bảng (giao-viec 19/10). Từ đây độ khó chỉnh bằng
+## luật / ngân sách (data), KHÔNG chỉnh bot để kéo tiêu chí M1 (3) về 45–65%; đổi số ở đây phải đổi cả 07 §9.3 và test cùng lúc.
+const LAPSE := {
+	"de": [1.2, 1.0, true],
+	"trung_binh": [1.1, 0.8, true],   # 19/10: 0,9 → 1,1 sau khi kỹ năng về đúng số 02 §7.2 (bảng đo ở bao-cao/2026-10-19-m1-can-bang.md)
+	"gioi": [0.4, 0.5, true],
+	"hoan_hao": [0.0, 0.0, false],
+}
+
 var name: String = DEFAULT
 
 # --- Cảm nhận (07 §9.3) ---
@@ -66,7 +76,7 @@ var dragon_exit_s: float = 0.5   # s cuối của Hóa Rồng: lái ra khỏi đ
 
 # --- Mô hình lỗi người chơi (M1, C thêm — bảng 07 §9.3 chỉ có trễ/tầm nhìn/nhiễu) ---
 # "Lơ đãng": trung bình `lapse_rate` lần mỗi giây đang đánh, mỗi lần `lapse_s` giây không thấy mối nguy mới (người chơi nhìn quái/
-# thẻ/thanh máu, không theo dõi hết đạn). Chỉnh để bot `trung_binh` hồ sơ trống qua phòng 10 trong 45–65% lượt (08 §1 M1 (3)).
+# thẻ/thanh máu, không theo dõi hết đạn). Số mỗi mức ở hằng LAPSE (đã khóa, xem chú thích ở đó).
 var lapse_rate: float = 0.0
 var lapse_s: float = 0.0
 var lapse_freeze: bool = false    # true: trong lúc lơ đãng giữ nguyên thao tác cũ (không nghĩ lại), như người đang nhìn chỗ khác
@@ -84,6 +94,22 @@ var reroll_below: float = 0.7     # đổi thẻ miễn phí khi thẻ tốt nh�
 var w_surround: float = 3.0       # phạt (tối đa) đứng chỗ quái tỏa quanh người (1 − |Σ hướng tới quái| / n)
 var crowd_radius: float = 140.0   # px: quái trong bán kính này mới tính
 
+# --- Vật tương tác (M1, THIET_KE_MAN §3.4; luồng A: Grid.OIL_JAR / NET / is_shallow) ---
+# Vò dầu rái "chín": ≥ `jar_min_enemies` quái đang hoạt động trong `jar_blast_r` quanh vò. Tự ngắm (lõi) nhắm vò trước quái khi người
+# chơi ở ngoài 40 px và có đường bắn → bot chỉ cần ĐỨNG ĐÚNG CHỖ: thưởng `w_jar` cho chỗ có đường bắn tới vò, cách vò ≥ `jar_safe_r`.
+var use_jars: bool = true
+var w_jar: float = 7.0
+var jar_min_enemies: int = 2
+var jar_blast_r: float = 28.0     # bán kính nổ (THIET_KE_MAN §3.4)
+var jar_safe_r: float = 48.0      # đứng cách vò ít nhất ngần này (luật tự ngắm 40 px + lề)
+var jar_range: float = 200.0      # xa hơn thì không tính (đạn bay lâu, quái kịp rời vò)
+var w_jar_lure: float = 4.0       # dụ quái: chưa có vò chín thì thưởng chỗ đứng mà vò nằm giữa người và trọng tâm quái đi bộ đang đuổi
+var jar_lure_max: float = 110.0   # (quái vòng qua vò — vò chặn đi — nên đi sát vò, thành cụm trong tầm nổ)
+var w_jar_near: float = 3.0      # phạt đứng trong bán kính nổ + lề của BẤT KỲ vò dầu nào còn nguyên (đạn quái có thể làm nổ)
+var w_slow: float = 1.5           # phạt dừng trên lưới chài (chậm 40%, không có lợi gì)
+var slow_net: float = 0.6         # hệ số tốc khi dự đoán quỹ đạo trên lưới / nước nông (THIET_KE_MAN §3.4)
+var slow_shallow: float = 0.75
+
 
 ## Tạo mức theo tên. Tên lạ → mức mặc định (`trung_binh`) và `push_warning`.
 static func make(level: String = DEFAULT) -> BotProfiles:
@@ -98,24 +124,19 @@ static func make(level: String = DEFAULT) -> BotProfiles:
 	p.lookahead_s = float(row[1])
 	p.noise_deg = float(row[2])
 	p.foresee = bool(row[3])
+	var lapse: Array = LAPSE[key]
+	p.lapse_rate = float(lapse[0])
+	p.lapse_s = float(lapse[1])
+	p.lapse_freeze = bool(lapse[2])
 	match key:
-		"trung_binh":
-			p.lapse_rate = 0.9
-			p.lapse_s = 0.8
-			p.lapse_freeze = true
 		"de":
-			p.lapse_rate = 1.2
-			p.lapse_s = 1.0
-			p.lapse_freeze = true
 			p.safety_margin = 3.0
 			p.w_near = 6.0
 			p.w_surround = 0.0
+			p.use_jars = false   # người mới chưa biết dụ quái vào vò dầu
 			p.card_greed = 1.0
 			p.reroll_below = 0.0
 		"gioi":
-			p.lapse_rate = 0.4
-			p.lapse_s = 0.5
-			p.lapse_freeze = true
 			p.safety_margin = 8.0
 		"hoan_hao":
 			p.safety_margin = 8.0

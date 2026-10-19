@@ -1,0 +1,61 @@
+# nc2_l3_nguoi_moi.txt — người chơi 2 (mới chơi mobile), lượt 3: một phòng giữa chương, KHÔNG bất tử.
+# Dùng cho phòng 4 hoặc 6 (bot `de` chết 26 % ở c1_04 / c1_05 / c1_06 trong mo_phong 19/10 tối).
+# Chạy trên Pixel 3 (KHÔNG chạy Godot có cửa sổ trên Mac):
+#   LLQ_P3=nguoi-choi-2 tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=21 --phong=6
+#   (quay song song: LLQ_P3=nguoi-choi-2 tools/pixel3.sh quay 60 x.mp4)
+# Kiểm số headless trên Mac: GODOT --headless --path godot -- --kich-ban=<file> --seed=21 --phong=6 --toc=4
+# Người mới: đứng bắn lâu, thỉnh thoảng thấy đạn thì chạy ngang một nhịp, không biết né vòng đỏ, không biết chạm đúp.
+
+kiem phong
+kiem so_quai
+kiem mau
+cho 1.0
+# đứng bắn như người mới
+cho 4.0
+kiem mau
+kiem so_quai
+# thấy đạn, chạy sang phải một nhịp
+giu 135 400
+keo 22 0 0.05
+cho 0.7
+nha
+cho 3.0
+kiem mau
+kiem so_quai
+# chạy sang trái
+giu 135 400
+keo -22 0 0.05
+cho 1.0
+nha
+cho 3.0
+kiem mau
+kiem so_quai
+kiem vi_tri
+# lên phía trên một chút
+giu 135 400
+keo 0 -20 0.05
+cho 0.8
+nha
+cho 4.0
+kiem mau
+kiem so_quai
+# lắc trái phải
+giu 135 400
+keo 22 0 0.05
+cho 0.5
+nha
+cho 2.0
+giu 135 400
+keo -22 0 0.05
+cho 0.5
+nha
+cho 4.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+cho 5.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+anh nc2_l3_cuoi.png
+thoat

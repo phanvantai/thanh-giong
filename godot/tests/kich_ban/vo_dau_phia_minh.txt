@@ -1,0 +1,40 @@
+# vo_dau_phia_minh.txt — vò dầu rái "nổ cả hai phe" (THIET_KE_MAN §3.4): người chơi đứng sát vò, vò bị bắn vỡ → nổ trúng người chơi −14.
+# Luồng Q, M1 lượt 2 (19/10), chỉnh giờ lượt 3. KHÔNG --bat-tu (bất tử thì không đo được −14).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/vo_dau_phia_minh.txt --seed=5 --phong=3 [--toc=4]
+#       hoặc headless trên Mac: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/vo_dau_phia_minh.txt --seed=5 --phong=3
+# Seed 5 phòng 3 = c1_03; vò (3,13) tâm (56,216). Người chơi đứng ở (56,239), cách tâm vò 23 px (< 28 + hb 4 → trong vòng nổ;
+# ≤ 24 px → Tôm Binh có thể nhắm vò, `ban_thang.gd` `ban_vo`). Tự ngắm KHÔNG chọn vò khi người chơi trong 40 px
+# (`tu_ngam.vo_dau_cach_nguoi_choi`). Kịch bản không đọc được phe bắn vỡ (sự kiện `prop_hit.side` không có `kiem`): có thể là đạn quái
+# nhắm vò, hoặc đạn ta bay qua ô vò khi tự ngắm quái phía sau. Điều kịch bản khóa: đứng trong vòng thì nổ trúng mình −14.
+# Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Đi chéo lên trái tới ≈ (45,328), rồi lên thẳng tới ≈ (56,239) dưới vò (3,13) ---
+cho 0.2
+kiem so_do               # c1_03
+giu 135 400
+keo -24.2 -17.7 0.05
+cho 1.55
+nha
+cho 0.1
+giu 135 400
+keo 2.1 -17.2 0.05
+cho 1.21
+nha
+kiem vi_tri              # 55,240 (sát vò, trong vòng nổ)
+
+# --- 2. Đứng yên; vò cạnh người bị bắn vỡ (Q lượt 3: G 19/10 22:50 dời điểm hiện + Tôm Binh `hoi_dau` [1,0; 2,0] → vò ăn đòn muộn hơn ≈ 2 s) ---
+cho 0.25
+kiem mau                 # 100/100
+cho 4.05
+kiem vo_dau              # 11,6:2 3,13:1 11,18:2 (ăn 1 đòn; vò thứ 3 (11,18) của G)
+kiem mau                 # 84/100 (2 viên Tôm Binh −8, không phải nổ)
+cho 0.4
+kiem vo_dau              # 11,6:2 3,13:chay 11,18:2
+kiem mau                 # 84/100 (chưa nổ)
+anh vo_dau_minh_chay.png # vòng đỏ 28 px quanh vò, người chơi đứng trong vòng
+cho 0.6
+kiem vo_dau              # 11,6:2 11,18:2 (đã nổ)
+kiem mau                 # 70/100 (nổ trúng người chơi −14)
+kiem vi_tri              # 56,239 (đứng yên suốt)
+anh vo_dau_minh_sau_no.png
+thoat

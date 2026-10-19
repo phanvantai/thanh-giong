@@ -1,0 +1,42 @@
+# nc2_l1_mieu.txt — người chơi 2, lượt 1: Miếu phòng 5 (chung_mieu). Không bất tử.
+# Chạy (trong godot/): tools/pixel3.sh chay --kich-ban=<file này> --seed=8 --phong=5
+# P (8, 24) → bàn thờ M cột 8–9 hàng 6–7: đi thẳng lên 3,9 s (lần a đi 3,3 s, dừng ở y 153 — hình đã chạm bàn thờ mà chưa vào bán kính 24 px, không có gì xảy ra); chọn Thần khí; vòng trái bàn thờ lên cửa.
+
+kiem man_hinh
+kiem phong
+kiem vi_tri
+cho 0.8
+anh nc2_mieu_dau.png
+giu 135 300
+keo 0 -20 0.05
+cho 3.9
+nha
+cho 0.3
+kiem vi_tri
+anh nc2_mieu_ban_tho.png
+cho_mieu
+cho 0.6
+anh nc2_mieu_chon.png
+chon 2
+cho 0.8
+anh nc2_mieu_than_khi.png
+kiem vi_tri
+# vòng trái bàn thờ rồi lên cửa
+giu 135 300
+keo 0 20 0.05
+cho 0.5
+nha
+giu 135 300
+keo -20 0 0.05
+cho 0.18
+nha
+cho 0.1
+kiem vi_tri
+giu 135 300
+keo 0 -20 0.05
+cho_phong
+nha
+kiem phong
+cho 0.6
+anh nc2_mieu_sau.png
+thoat

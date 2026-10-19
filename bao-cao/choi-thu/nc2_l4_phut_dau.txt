@@ -1,0 +1,73 @@
+# nc2_l4_phut_dau.txt — người chơi 2 (mới chơi mobile), lượt 4: PHÚT ĐẦU của một lượt thật, KHÔNG bất tử, KHÔNG --phong.
+# Phòng 1 → chọn thẻ → đi qua cửa → phòng 2 kiểu người mới (đứng bắn, lắc ngang) → chọn thẻ.
+# Chạy trên Pixel 3 (KHÔNG chạy Godot có cửa sổ trên Mac):
+#   LLQ_P3=nguoi-choi-2 tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5
+# Kiểm số headless trên Mac: GODOT --headless --path godot -- --kich-ban=<file> --seed=5 --toc=4
+# Đường tới cửa phòng 1 chép từ tests/kich_ban/co_ban.txt (sơ đồ c1_01, seed 5).
+
+kiem phong
+kiem mau
+kiem so_quai
+# --- Phòng 1: người mới đứng yên bắn, thấy đạn thì lắc ngang một nhịp ---
+cho 3.0
+kiem mau
+giu 135 300
+keo 22 0 0.05
+cho 0.5
+nha
+cho 2.5
+kiem mau
+kiem so_quai
+anh nc2_l4_p1_giua.png
+cho_the
+kiem man_hinh
+kiem mau
+anh nc2_l4_p1_chon_the.png
+chon 2
+kiem ky_nang
+# --- Đi tới cửa như co_ban (x 165 rồi lên sát tường, chéo trái-lên) ---
+giu 135 300
+keo 20 0 0.05
+cho 0.05
+nha
+cho 0.1
+kiem vi_tri
+giu 135 300
+keo 0 -20 0.05
+cho 5.6
+nha
+kiem vi_tri
+giu 135 300
+keo -14 -14 0.05
+cho_phong
+nha
+kiem phong
+kiem mau
+kiem so_quai
+anh nc2_l4_p2_vao.png
+# --- Phòng 2: đứng bắn, lắc trái phải ---
+cho 3.0
+kiem mau
+giu 135 300
+keo -22 0 0.05
+cho 0.6
+nha
+cho 3.0
+kiem mau
+kiem so_quai
+anh nc2_l4_p2_giua.png
+giu 135 300
+keo 22 0 0.05
+cho 0.6
+nha
+cho 4.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+anh nc2_l4_p2_sau.png
+cho 6.0
+kiem mau
+kiem so_quai
+kiem man_hinh
+anh nc2_l4_p2_cuoi.png
+thoat

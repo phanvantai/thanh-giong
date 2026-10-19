@@ -35,6 +35,10 @@ Có `FAIL` thì **không build**, báo lại nguyên văn các dòng `FAIL`. Lú
 
 ## 4. Chạy trên máy tính
 
+> **CẤM chạy Godot có cửa sổ trên Mac** (không `GODOT --path .` trần, không `--always-on-top`, không `--write-movie`) — chủ dự án
+> đã phàn nàn 19/10 ("sao tao vẫn thấy chạy game trên máy mac??"). Trên Mac chỉ `--headless`. Mọi việc cần hình / chạm / quay khung:
+> Pixel 3 qua `tools/pixel3.sh` (`giu <tên>` → `chay <cờ>` / `quay` / `anh` / `lay_anh` → `tha <tên>`, TESTING.md §5).
+
 ```bash
 GODOT --path .                                   # cửa sổ 540 × 960 (viewport 270 × 480, phóng nguyên ×2)
 GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5
@@ -61,6 +65,26 @@ Chưa đặt (chờ file của luồng khác): `run/main_scene` trỏ `res://sce
 (luồng F — khi có file thì thêm `internationalization/locale/translations`), ảnh màn khởi động.
 
 ## 6. Android / iOS
+
+### 6.1. Bản debug chơi thử trên Pixel 3 (có từ 19/10)
+
+`export_presets.cfg` có preset **"Android"**: debug, `arm64-v8a`, không Gradle (template `android_debug.apk` dựng sẵn), package
+`com.example.laclongquan` (docs/07 §12), dọc (theo `handheld/orientation`), immersive, quyền rung. `include_filter="*.json, tests/kich_ban/*.txt"`
+(dữ liệu JSON đọc bằng FileAccess + kịch bản chạm), `exclude_filter="tests/*.gd, tools/*"`. Android bắt buộc
+`rendering/textures/vram_compression/import_etc2_astc=true` trong `project.godot` (không có thì export báo lỗi; ảnh hiện đều lossless nên không phải import lại).
+
+```bash
+tools/pixel3.sh choi [cờ...]     # = build + cai + chay — một lệnh cho agent chơi thử (serial 89NX0C3U2, đổi bằng ADB_SERIAL=)
+tools/pixel3.sh build            # GODOT --headless --export-debug "Android" export/android/lac_long_quan_debug.apk (~20–65 s; 19/10 21:57: debug 65,0 MB, release 63,2 MB — `ls -l`, không dùng `du`: du báo 62–98 M lệch; engine nén 25,5 MB, nền phòng WebP 15,2 MB)
+tools/pixel3.sh cai              # adb install -r --no-incremental
+```
+Ký bằng `~/.android/debug.keystore` (alias `androiddebugkey`, mật khẩu `android`; script tạo nếu chưa có) qua biến môi trường
+`GODOT_ANDROID_KEYSTORE_DEBUG_*` — không ghi mật khẩu vào repo. SDK / JDK lấy từ editor settings (`~/Library/Android/sdk`, JBR của Android Studio).
+**Cờ thử trên điện thoại**: bản debug trên điện thoại đọc thêm cờ từ `user://co_thu.txt` (`scripts/co_thu.gd`, gọi ở chỗ `main.gd` đọc
+`OS.get_cmdline_user_args`); `pixel3.sh chay <cờ>` ghi file qua `adb shell run-as`. Bản release và máy tính bỏ qua file này.
+Hướng dẫn đủ (kịch bản chạm, chạm tay qua adb, quay video, log, đo hiệu năng): `../bao-cao/choi-thu/PIXEL3.md`.
+
+### 6.2. Phát hành
 
 Làm ở M5–M6 (docs/07 §12, docs/08). Luồng M thêm `export_presets.cfg` và các bước ở đây, theo khuôn `games/quang-trung/godot/BUILD.md`.
 Ghi chú sẵn: package tạm `com.example.laclongquan`; min SDK 24; `arm64-v8a` + `armeabi-v7a`; iOS simulator trên máy M1 cần tự build

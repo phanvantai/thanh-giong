@@ -1,0 +1,16 @@
+# gdmt_l2_nuoc.txt — giám đốc mỹ thuật, M1 lượt 2 (19/10/2026, Pixel 3): ảnh 100% phòng nước nông, đi vào vũng nước nông bên trái.
+# Xem: nước nông đã nướng vào nền như bờ hồ chưa (lỗi C3 lượt 1), lúc lội có báo chậm không, Long Quân đọc được trên nước không.
+# Chạy: tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=2 --bat-tu --phong=4
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/nuoc_0.png
+giu 136 420
+keo -40 -40 0.2
+cho 1.4
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/nuoc_1.png
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/nuoc_2.png
+nha
+cho 0.5
+kiem vi_tri
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/nuoc_3.png
+thoat

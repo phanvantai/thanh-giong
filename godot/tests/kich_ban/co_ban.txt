@@ -1,5 +1,5 @@
 # co_ban.txt — đi, đứng bắn, chọn thẻ, qua cửa (docs/07 §9.4, docs/02 §2.1–2.2). Luồng Q.
-# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 [--toc=4]
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 [--toc=4]
 # Giá trị mong đợi: tests/kich_ban/README.md. Tọa độ px logic màn 270 × 480; phòng lệch (7, 40); P của c1_01 = phòng (136, 392).
 
 # --- 1. Đầu phòng 1 ---

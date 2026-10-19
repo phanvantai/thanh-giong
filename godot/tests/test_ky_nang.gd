@@ -29,7 +29,7 @@ static func arena(skills: Array = [], relics: Array = [], seed_v: int = 1, extra
 	return w
 
 
-## Tham số kỹ năng trong data (số cân bằng có thể đã chỉnh khác 02 §7.2 — xem _ghi_chu của ky_nang.json).
+## Tham số kỹ năng trong data. Data phải khớp 02 §7.2 — test_so_chot_02 ghim số tài liệu (test hiệu ứng chỉ kiểm cơ chế).
 static func tp(id: String, key: String) -> float:
 	return float((RulesData.get_default().skills[id] as Dictionary)["tham_so"][key])
 
@@ -101,6 +101,99 @@ func test_ky_nang_data_m1(t: Object) -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- số chốt của tài liệu
+
+## Số chốt docs/02 §7.2 (kỹ năng M1; cân bằng 19/10 tối — bot lượt 1 rồi lượt 2, xem giao-viec), §7.5 (Thần khí M1), §6 (Lao Đồng) — GHI CỨNG ở đây, không đọc từ data.
+## Các test hiệu ứng bên dưới đọc số từ data (tp(...)) để kiểm cơ chế; test này giữ cho data khớp tài liệu.
+## Trưởng thiết kế đổi 02 thì sửa hằng ở đây CÙNG LÚC với data/ky_nang.json, than_khi.json, vu_khi.json.
+## Số C tự đặt (02 chưa nói: thuy_ran_nuoc.ban_kinh_cham, hoa_chim_lac Cháy/ban_kinh_bay/toc_lao, hoa_sat_nung Cháy...) không ghim ở đây.
+## Mỗi hàng: [bậc, chồng tối đa, {khóa tham_so: số 02}].
+const CHOT_02_KY_NANG := {
+	"kim_da_tia": ["thuong", 3, {"them_tia": 1, "he_so_st": 0.65, "khoang_cach": 6}],
+	"kim_ban_cheo": ["thuong", 2, {"goc": [30, 60], "he_so_st": 0.7}],
+	"kim_ban_nguoc": ["thuong", 1, {"he_so_st": 1.2}],
+	"kim_xuyen_giap": ["quy", 1, {"he_so_moi_lan": 0.7, "toi_thieu": 0.4, "xuyen_khien": true}],
+	"kim_lien_xa": ["quy", 2, {"tre": 0.12, "he_so_st": 0.25}],
+	"thuy_song_cham": ["thuong", 2, {"cham": [0.2, 0.35], "giay": 1.5}],
+	"thuy_ne_don": ["thuong", 2, {"ti_le": [0.22, 0.35]}],
+	"thuy_nay_tuong": ["quy", 2, {"so_lan": [2, 3], "he_so_moi_lan": 1.0}],
+	"thuy_ran_nuoc": ["quy", 2, {"ban_kinh": 26, "chu_ky": 1.6, "he_so": 0.7, "noi_nghi": 0.4}],
+	"thuy_nuoc_xoay": ["quy", 1, {"ban_kinh": 18, "giay": 1.5, "hut": 20, "he_so": 0.3, "nhip": 0.5}],
+	"hoa_lua_thieu": ["thuong", 2, {"he_so": [0.24, 0.34], "giay": 2.0}],
+	"hoa_hoa_khi": ["thuong", 4, {"cong": 0.12}],
+	"hoa_sat_nung": ["quy", 1, {"moi": 4, "he_so_st": 2.5}],
+	"hoa_chim_lac": ["quy", 2, {"nhip": 1.6, "tam": 120, "he_so": 0.5}],
+	"hoa_lua_lan": ["quy", 1, {"ban_kinh": 24, "he_so": 0.8}],
+	"tr_toc_danh": ["thuong", 4, {"toc_danh": 0.15}],
+	"tr_chi_mang": ["thuong", 3, {"ti_le": 0.1, "st": 0.25}],
+	"tr_buoc_nhanh": ["thuong", 2, {"toc_chay": 0.15}],
+	"tr_hoi_rong": ["thuong", 2, {"nhanh": 0.4, "them_giay": 0.5}],
+	"tr_tram_yeu": ["quy", 1, {"nguong": 0.15, "nguong_trum": 0.3, "them_trum": 0.12}],
+}
+const CHOT_02_THAN_KHI := {
+	"tk_trong_dong": {"nhip": 6.0, "ban_kinh": 64, "he_so": 2.0, "day_lui": 16, "xoa_dan": 32},
+	"tk_vay_rong": {"giam": 0.2, "mau_toi_da": 20},
+}
+## 02 §6 Lao Đồng: ×1,3 sát thương, ×0,85 tốc đánh, 220 px/s, xuyên 1; cấp 3 xuyên 2; cấp 5 chí mạng +50%; +8%/cấp.
+const CHOT_02_LAO_DONG := {"he_so_st": 1.3, "he_so_toc": 0.85, "dan.toc": 220, "dan.xuyen": 1, "cap3.xuyen": 2, "cap5.chi_mang_them_st": 0.5}
+const CHOT_02_MOI_CAP := 0.08
+
+
+## So một giá trị data với số chốt (số / mảng số / bool).
+static func _khop(t: Object, got: Variant, want: Variant, msg: String) -> void:
+	if want is Array:
+		t.check(got is Array and (got as Array).size() == (want as Array).size(), msg + " (mảng %s, data %s)" % [str(want), str(got)])
+		if got is Array and (got as Array).size() == (want as Array).size():
+			for i in (want as Array).size():
+				t.near(float(got[i]), float(want[i]), 0.00001, msg + "[%d]" % i)
+	elif want is bool:
+		t.eq(got, want, msg)
+	else:
+		t.check(got != null, msg + " (thiếu khóa)")
+		if got != null:
+			t.near(float(got), float(want), 0.00001, msg)
+
+
+static func _lay(row: Dictionary, path: String) -> Variant:
+	var cur: Variant = row
+	for k in path.split("."):
+		if not (cur is Dictionary) or not (cur as Dictionary).has(k):
+			return null
+		cur = cur[k]
+	return cur
+
+
+func test_so_chot_02(t: Object) -> bool:
+	var rules := RulesData.get_default()
+	for id: String in CHOT_02_KY_NANG:
+		var want: Array = CHOT_02_KY_NANG[id]
+		t.check(rules.skills.has(id), "có kỹ năng " + id)
+		if not rules.skills.has(id):
+			continue
+		var row: Dictionary = rules.skills[id]
+		t.eq(str(row.get("bac", "")), str(want[0]), "%s: bậc (02 §7.2)" % id)
+		t.eq(int(row.get("chong_toi_da", 0)), int(want[1]), "%s: chồng tối đa (02 §7.2)" % id)
+		var tp_row: Dictionary = row.get("tham_so", {})
+		var keys: Dictionary = want[2]
+		for k: String in keys:
+			_khop(t, tp_row.get(k), keys[k], "%s.%s (02 §7.2)" % [id, k])
+	for id: String in CHOT_02_THAN_KHI:
+		t.check(rules.relics.has(id), "có Thần khí " + id)
+		if not rules.relics.has(id):
+			continue
+		var tp_row: Dictionary = (rules.relics[id] as Dictionary).get("tham_so", {})
+		var keys: Dictionary = CHOT_02_THAN_KHI[id]
+		for k: String in keys:
+			_khop(t, tp_row.get(k), keys[k], "%s.%s (02 §7.5)" % [id, k])
+	t.check(rules.weapons.has("lao_dong"), "có Lao Đồng")
+	if rules.weapons.has("lao_dong"):
+		var w: Dictionary = rules.weapons["lao_dong"]
+		for k: String in CHOT_02_LAO_DONG:
+			_khop(t, _lay(w, k), CHOT_02_LAO_DONG[k], "lao_dong.%s (02 §6)" % k)
+	_khop(t, rules.weapon_meta.get("he_so_moi_cap"), CHOT_02_MOI_CAP, "vu_khi.he_so_moi_cap +8%/cấp (02 §6)")
+	return true
+
+
 # ---------------------------------------------------------------- chỉ số
 
 func test_stat_skills(t: Object) -> bool:
@@ -112,12 +205,12 @@ func test_stat_skills(t: Object) -> bool:
 	w = arena(["tr_toc_danh", "tr_toc_danh"])
 	t.near(float(w.player.stats["attack_speed"]), 1.2 * 0.85 * 1.3, 0.0001, "Tốc Đánh ×2: 1,2 × 0,85 × 1,30 = 1,326 đòn/s")
 	w = arena(["tr_buoc_nhanh"])
-	t.near(float(w.player.stats["move_speed"]), 72.0 * 1.12, 0.0001, "Bước Nhanh +12%")
+	t.near(float(w.player.stats["move_speed"]), 72.0 * 1.15, 0.0001, "Bước Nhanh +15%")
 	w = arena(["tr_chi_mang"], [], 1, {}, false)
-	t.near(float(w.player.stats["crit_chance"]), 0.13, 0.0001, "Chí Mạng: 5% + 8%")
-	t.near(float(w.player.stats["crit_bonus"]), 0.2, 0.0001, "Chí Mạng: +20% sát thương chí mạng")
+	t.near(float(w.player.stats["crit_chance"]), 0.15, 0.0001, "Chí Mạng: 5% + 10%")
+	t.near(float(w.player.stats["crit_bonus"]), 0.25, 0.0001, "Chí Mạng: +25% sát thương chí mạng")
 	w = arena(["tr_hoi_rong", "tr_hoi_rong"])
-	t.near(float(w.player.stats["lk_mult"]), 1.6, 0.0001, "Hơi Rồng ×2: Long Khí ×1,6")
+	t.near(float(w.player.stats["lk_mult"]), 1.8, 0.0001, "Hơi Rồng ×2: Long Khí ×1,8")
 	t.eq(int(w.player.stats["dragon_steps"]), int(s0["dragon_steps"]) + 60, "Hơi Rồng ×2: Hóa Rồng +1,0 s")
 	return true
 
@@ -187,7 +280,7 @@ func test_ban_cheo_va_ban_nguoc(t: Object) -> bool:
 	for i in shots:
 		var ang := rad_to_deg(Vector2.UP.angle_to(w.player_bullets.vel[i]))
 		angles.append(absi(roundi(ang)))
-		var expect := 1.3 * tp("kim_da_tia", "he_so_st") * (0.7 if absi(roundi(ang)) in [30, 60] else 1.0)
+		var expect := 1.3 * tp("kim_da_tia", "he_so_st") * (0.7 if absi(roundi(ang)) in [30, 60] else (1.2 if absi(roundi(ang)) == 180 else 1.0))
 		t.near(w.player_bullets.damage[i], expect, 0.0001, "hệ số tia góc %d°" % roundi(ang))
 	angles.sort()
 	t.eq(angles, [0, 0, 30, 30, 60, 60, 180], "±30°, ±60°, sau lưng")
@@ -229,7 +322,7 @@ func test_lien_xa(t: Object) -> bool:
 		if counts.size() == n:
 			t.eq(int(counts[0]), World.steps(0.12), "loạt thêm sau 0,12 s")
 			for k: float in ks:
-				t.near(k, 1.3 * tp("kim_lien_xa", "he_so_st"), 0.0001, "loạt thêm × he_so_st (02 §7.2: 75%; data)")
+				t.near(k, 1.3 * tp("kim_lien_xa", "he_so_st"), 0.0001, "loạt thêm × he_so_st (02 §7.2: 25%; data)")
 	return true
 
 
@@ -242,7 +335,7 @@ func test_nay_tuong(t: Object) -> bool:
 		dummy(w, w.player.pos + Vector2(0, -150))
 		var shots := volley(w)
 		t.eq(w.player_bullets.bounces[shots[0]], 2 if n == 1 else 3, "Nảy Tường ×%d: nảy %d lần" % [n, 2 if n == 1 else 3])
-		t.near(w.player_bullets.bounce_k[shots[0]], 0.9, 0.0001, "mỗi lần nảy ×0,9")
+		t.near(w.player_bullets.bounce_k[shots[0]], 1.0, 0.0001, "mỗi lần nảy ×1,0 (không giảm)")
 	return true
 
 
@@ -255,14 +348,14 @@ func test_song_cham_va_lua_thieu(t: Object) -> bool:
 	steps_n(w, 15, InputFrame.new(Vector2(1, 0)))
 	t.near(e.slow, 0.2, 0.0001, "Sóng Chậm ×1: Chậm 20%")
 	t.check(e.slow_steps > 60, "Chậm 1,5 s")
-	t.near(e.burn_coef, 0.18, 0.0001, "Lửa Thiêu ×1: Cháy 18% ATK / 0,5 s")
+	t.near(e.burn_coef, 0.24, 0.0001, "Lửa Thiêu ×1: Cháy 24% ATK / 0,5 s")
 	t.check(e.burn_steps > 90, "Cháy 2 s")
 	w = arena(["thuy_song_cham", "thuy_song_cham", "hoa_lua_thieu", "hoa_lua_thieu"])
 	e = dummy(w, w.player.pos + Vector2(0, -40))
 	volley(w)
 	steps_n(w, 15, InputFrame.new(Vector2(1, 0)))
 	t.near(e.slow, 0.35, 0.0001, "Sóng Chậm ×2: 35%")
-	t.near(e.burn_coef, 0.26, 0.0001, "Lửa Thiêu ×2: 26%")
+	t.near(e.burn_coef, 0.34, 0.0001, "Lửa Thiêu ×2: 34%")
 	# Hộ vệ trúng không gây Sóng Chậm (chỉ tia vũ khí).
 	w = arena(["thuy_song_cham"])
 	e = dummy(w, w.player.pos + Vector2(0, -40))
@@ -306,7 +399,7 @@ func test_ran_nuoc(t: Object) -> bool:
 			one = int(x["amount"])
 			if not bool(x["crit"]):
 				break
-	t.eq(one, roundi(10.0 * 0.45), "45% ATK mỗi lần chạm (không chí mạng)")
+	t.eq(one, roundi(10.0 * 0.7), "70% ATK mỗi lần chạm (không chí mạng)")
 	t.check(se.call("snake_pos", w, 0).distance_to(w.player.pos) > 25.9, "rắn ở bán kính 26 px")
 	t.check(se.call("snake_pos", w, 1).distance_to(se.call("snake_pos", w, 0)) > 51.0, "rắn thứ hai đối xứng")
 	# Nội nghỉ 0,4 s: quái to luôn chạm rắn chỉ nhận 1 lần mỗi 0,4 s.
@@ -375,6 +468,25 @@ func test_sat_nung(t: Object) -> bool:
 	steps_n(w, 15, InputFrame.new(Vector2(1, 0)))
 	t.check(e.burn_steps > 0, "sắt nung gây Cháy")
 	t.eq(int(e.hp_max - e.hp), roundi(10.0 * 1.3 * 2.5), "sát thương sắt nung 33")
+	# Loạt Liên Xạ của đòn sắt nung: chia lại ×2,5 (75% đòn thường) và bỏ cờ F_SAT_NUNG (skill_effects.gd › on_fire).
+	w = arena(["hoa_sat_nung", "kim_lien_xa"])
+	dummy(w, w.player.pos + Vector2(0, -200))
+	w.player.shots_fired = 3
+	var main := volley(w)
+	t.check((w.player_bullets.flags[main[0]] & SE.F_SAT_NUNG) != 0, "đòn thứ 4 là sắt nung")
+	t.near(w.player_bullets.damage[main[0]], 1.3 * 2.5, 0.0001, "loạt chính ×2,5")
+	var got := -1
+	for s in World.steps(0.12) + 1:
+		var before := w.player_bullets.count
+		w.step(InputFrame.new(Vector2(1, 0)))
+		if w.player_bullets.count > before:
+			got = w.player_bullets.count - 1
+			break
+	t.check(got >= 0, "có loạt Liên Xạ sau 0,12 s")
+	if got >= 0:
+		t.near(w.player_bullets.damage[got], 1.3 * tp("kim_lien_xa", "he_so_st"), 0.0001, "viên Liên Xạ = 1,3 × 0,75 (không ×2,5)")
+		t.eq(w.player_bullets.flags[got] & SE.F_SAT_NUNG, 0, "viên Liên Xạ không mang cờ F_SAT_NUNG")
+		t.check((w.player_bullets.flags[got] & SE.F_LIEN_XA) != 0, "viên Liên Xạ mang cờ F_LIEN_XA")
 	return true
 
 

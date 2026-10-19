@@ -1,0 +1,36 @@
+# mieu.txt — Miếu phòng 5 (docs/02 §9, API §10): cửa mở sẵn, không quái; tới bàn thờ → màn Miếu; chọn Thần khí; đi tiếp sang phòng 6. Luồng Q, M1 lượt 1.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/mieu.txt --seed=5 --bat-tu --phong=5 [--toc=4]
+# Sơ đồ chung_mieu: bàn thờ M ở cột 8–9, hàng 6–7 (px 128–160, 96–128); P (8, 24); cửa hàng 0 cột 7–9. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào Miếu: không quái, chưa có Thần khí ---
+cho 0.5
+kiem loai_phong          # mieu
+kiem so_quai             # 0
+kiem than_khi            # (trống)
+kiem man_hinh            # phong
+
+# --- 2. Đi thẳng lên bàn thờ (≈ 3,5 s ở 72 px/s) → màn Miếu tự hiện ---
+giu 135 400
+keo 0 -30 0.1
+cho_mieu
+nha
+kiem man_hinh            # mieu
+anh mieu_chon.png
+chon 2                   # Thần khí (chon 1 = hồi máu)
+cho 0.2
+kiem man_hinh            # phong
+kiem than_khi            # id Thần khí (seed 5)
+
+# --- 3. Bàn thờ chặn lối thẳng: sang phải ra cột 10 rồi chếch lên trái vào cửa (mở sẵn) → phòng 6 ---
+kiem vi_tri
+giu 135 300
+keo 30 0 0.1
+cho 0.45
+keo -40 -30 0.1
+cho_phong
+nha
+cho 0.5
+kiem phong               # 6
+kiem loai_phong          # chien_dau
+kiem than_khi            # giữ Thần khí qua phòng
+thoat

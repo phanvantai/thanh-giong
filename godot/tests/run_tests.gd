@@ -4,6 +4,8 @@ extends SceneTree
 ## (để phát hiện test dừng giữa chừng vì lỗi script). `t` là đối tượng này: t.check(cond, msg), t.eq(a, b, msg), t.near(a, b, eps, msg).
 ## Lọc: thêm `-- --loc=<chuỗi>` để chỉ chạy file/hàm có chứa chuỗi đó.
 ## In "N test, M kiểm tra, K lỗi", mã thoát 0 khi K = 0.
+## Có `class_name` mới (vd. NavField, Props, BossBase, FxView) mà chưa `--import` thì file dùng nó báo "Could not find base class / type" →
+## chạy `GODOT --headless --path . --import` một lần rồi chạy lại.
 
 var failures: PackedStringArray = PackedStringArray()
 var checks: int = 0

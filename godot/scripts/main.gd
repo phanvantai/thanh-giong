@@ -7,16 +7,20 @@ extends Control
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
 ##   --do-kho=thuong|ac_mong, --vu-khi=<id>, --bat-tu (go_loi, đổi luật → nằm trong tiêu đề), --toc=N (tua ×N)
 ##   --kich-ban=<file>    kịch bản chạm (07 §9.4; res:// hoặc đường dẫn tuyệt đối); xong kịch bản thì thoát (mã 1 nếu có lỗi kịch bản)
-##   --tu-dong[=mức]      máy tự chơi: BotInput của luồng C nếu có (`scripts/input/bot_input.gd`), không thì DemoPilot
+##   --tu-dong[=mức]      máy tự chơi: BotInput của luồng C nếu có (`scripts/input/bot_input.gd`), không thì DemoPilot; kèm
+##                        --write-movie (hoặc --thoat-sau-ket-qua) thì thoát 3 s sau màn Kết quả
 ##   --anh=<file.png> --cho=<giây>   chụp màn hình sau <giây> (mặc định 1,5) rồi thoát; tên tương đối → user://anh/, "/..." tuyệt đối
 ##   --moi                xóa hồ sơ + lượt đang lưu trước khi chạy (lần chạy kiểm thử: chỉ xóa thư mục kiểm thử)
 ##   --ho-so=<file.json>  nạp hồ sơ mẫu (vd. res://tests/ho_so/trong.json) vào thư mục kiểm thử (07 §9.5)
-##   --do-hieu-nang [--khung=N]      cảnh 256 đạn + 12 quái có vẽ (bất tử), in p99 thời gian khung (PerfProbe) rồi thoát
+##   --do-hieu-nang [--khung=N] [--rong]   cảnh 256 đạn + 12 quái có vẽ (bất tử), in p99 thời gian khung (PerfProbe) rồi thoát;
+##                        --rong: người chơi Hóa Rồng liên tục suốt lúc đo (Pixel 3 lượt 0: draw call 139–160 khi Hóa Rồng)
 ##   --menu / --tiep-tuc  đi đường người chơi dù có cờ kiểm thử: có lượt đang lưu thì tiếp tục (kịch bản luu_giua_luot, chet_tat_app)
 ##   --kiem-chu           màn kiểm phông chữ (05 §8, tiêu chí M0b (6)): mẫu chữ có dấu ở 8 / 10 / 12 / 16 px
 ##   --ngon-ngu=vi|en
 ##   --chuong=N, --phong=N, --ky-nang=a,b, --than-khi=x, --long-khi=N   (07 §9.5; go_loi trong tiêu đề → nằm trong bản phát lại)
 ##   --het-sau=N          hết lát cắt sau phòng N (mặc định 10 ở M1 — docs/08 §1; 0 = chơi tiếp tới 20)
+##   --dem-an-toan=N      giả lập đệm vùng an toàn trên N px logic (tai thỏ / đảo động, như mockup 24) khi chạy trên Mac
+##   --giay=0             tắt lượt nhân giấy toàn màn (so ảnh / chế độ tiết kiệm pin)
 ##   --canh=<tên>         cảnh trưng bày cảm giác đánh / giao diện (tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua)
 ## Không có cờ kiểm thử nào và có lượt đang lưu → tiếp tục lượt (đầu phòng; chờ hồi sinh thì vào thẳng bảng Hồi sinh?).
 ## Có cờ kiểm thử (TEST_FLAGS, kể cả khi kèm --menu) → hồ sơ + lượt lưu nằm ở TEST_SAVE_DIR, không chạm user://ho_so.json /
@@ -29,6 +33,8 @@ const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
 	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi"]
 const TEST_SAVE_DIR := "user://kiem_thu/"
+const MAC_WINDOW_MSG := "LỖI: CẤM chạy game có cửa sổ trên Mac (luật chủ dự án 19/10). Trên Mac chỉ chạy --headless " \
+	+ "(run_tests, phat_lai, mo_phong, bot). Muốn xem / chơi / chụp / quay: godot/tools/pixel3.sh (bao-cao/choi-thu/PIXEL3.md)."
 
 var args: Dictionary = {}
 var run: RunController
@@ -46,11 +52,28 @@ var _safe_top: float = 0.0
 var _idle_acc: float = 0.0
 
 
+## true = phải thoát ngay: macOS + có cửa sổ (không phải --headless). Agent cứ chạy `GODOT --path .` / `--always-on-top` /
+## `--write-movie` / nút Play của editor là cửa sổ bật lên trước mặt chủ dự án — game tự đóng lại (mã 4) thay vì chạy.
+## `LLQ_CHO_CUA_SO_MAC=1` chỉ dành cho chủ dự án tự mở trên máy mình; agent KHÔNG được đặt biến này.
+static func cam_cua_so_mac(os_name: String, display_server: String, cho_phep: String) -> bool:
+	return os_name == "macOS" and display_server != "headless" and cho_phep != "1"
+
+
 func _ready() -> void:
+	# LUẬT CHỦ DỰ ÁN 19/10: không chạy game có cửa sổ trên Mac (chỉ --headless; xem/chơi thì dùng Pixel 3, tools/pixel3.sh).
+	if cam_cua_so_mac(OS.get_name(), DisplayServer.get_name(), OS.get_environment("LLQ_CHO_CUA_SO_MAC")):
+		printerr(MAC_WINDOW_MSG)
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		set_process_unhandled_key_input(false)
+		set_physics_process(false)
+		get_tree().quit(4)
+		return
 	get_tree().quit_on_go_back = false
 	# Đóng cửa sổ cũng đi qua _quit (nhả âm thanh, chờ 0,1 s) — không thì rò AudioStreamPlaybackWAV khi thoát.
 	get_tree().auto_accept_quit = false
-	args = parse_args(OS.get_cmdline_user_args())
+	args = parse_args(CoThu.gop(OS.get_cmdline_user_args()))   # + user://co_thu.txt ở bản debug trên điện thoại (scripts/co_thu.gd)
 	if _is_test_run():
 		SaveIO.base_dir = TEST_SAVE_DIR   # trước mọi lần đọc Profile
 		Profile.unload()
@@ -105,22 +128,25 @@ func _load_translations(lang: String) -> void:
 	TranslationServer.set_locale(l)
 
 
-## Phóng nguyên số nhưng dùng hết màn (05 §1): s = floor(min(rộng/270, cao/480)), vùng logic = màn / s.
-## (Chế độ integer có sẵn để lại viền đen trên máy dài — báo cáo kiểm thử quang-trung 13/10/2026.)
+## Phóng LẺ dùng hết màn (06 §0.3, giao-viec A → F.1): s = min(rộng/270, cao/480) không làm tròn, vùng logic = màn / s (≥ 270 × 480;
+## máy dài hơn thì thêm chiều cao, máy tính bảng thêm chiều rộng — aspect expand). Canvas vẽ ở độ phân giải máy: texture HD ×4 sắc nét.
 func _apply_pixel_scale() -> void:
 	var win := get_window()
 	var screen := win.size
 	if screen.x <= 0 or screen.y <= 0:
 		return
-	var s := maxi(1, mini(screen.x / BASE_SIZE.x, screen.y / BASE_SIZE.y))
+	var s := minf(float(screen.x) / BASE_SIZE.x, float(screen.y) / BASE_SIZE.y)
+	s = maxf(s, 0.01)
 	win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	win.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-	win.content_scale_size = Vector2i(screen.x / s, screen.y / s)
+	win.content_scale_size = Vector2i(roundi(screen.x / s), roundi(screen.y / s))
 
 
 ## Đệm vùng an toàn trên (px logic) — chỉ trên điện thoại (trên Mac vùng an toàn là của màn chứ không phải cửa sổ).
 func _read_safe_top() -> float:
+	if args.has("dem-an-toan"):
+		return maxf(0.0, float(str(args["dem-an-toan"])))
 	if not OS.has_feature("mobile"):
 		return 0.0
 	var safe := DisplayServer.get_display_safe_area()
@@ -156,7 +182,15 @@ func _make_header() -> Dictionary:
 	st.difficulty = str(args.get("do-kho", "thuong"))
 	st.weapon_id = str(args.get("vu-khi", "lao_dong"))
 	st.profile = Profile.run_profile()
-	st.rule_settings = {"hoa_rong_tu_dong": bool(Profile.setting("hoa_rong_tu_dong", false)), "luot_dau_tien": false}
+	# Lượt đầu tiên đời người chơi (02 §8 bảng độ khó, §7.1): quái −20% máu/sát thương, phòng 2 có thẻ Quý. Lượt kiểm thử chỉ bật khi có
+	# cờ --luot-dau (giữ kịch bản/ảnh cũ tất định với hồ sơ trống); bot mô phỏng không bật (02 §13 "không tính giảm lượt đầu").
+	var first_run := int(Profile.data().get("so_luot", 0)) == 0 and (args.has("luot-dau") or not _is_test_run())
+	st.rule_settings = {"hoa_rong_tu_dong": bool(Profile.setting("hoa_rong_tu_dong", false)), "luot_dau_tien": first_run}
+	# Hết lát cắt M1 trong LÕI (A, chơi thử lượt 3 C2): hạ Thuồng Luồng ở phòng 10 là hết lượt `het_lat_cat` — không dựng phòng 11, không
+	# hồi máu trùm phụ / mời thẻ. 0 = chơi tiếp tới 20 (không ghi khóa → tiêu đề như cũ).
+	var slice_end := int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
+	if slice_end > 0:
+		st.rule_settings["het_sau"] = slice_end
 	# --do-hieu-nang: cảnh đo phải sống suốt (chết → World chờ hồi sinh, đạn đứng im → số đo lạc quan).
 	var dbg := {}
 	if args.has("bat-tu") or args.has("do-hieu-nang"):
@@ -190,13 +224,16 @@ func _start_run(allow_resume: bool) -> void:
 	world_view.show_numbers = bool(Profile.setting("hien_so", true))
 	world_view.juice.shake_scale = float(Profile.setting("rung_man", 1.0))
 	world_view.juice.vibrate_enabled = bool(Profile.setting("rung", true))
+	world_view.paper_enabled = bool(Profile.setting("giay", true)) and str(args.get("giay", "1")) != "0"
 	hud.safe_top = _safe_top
+	overlay.safe_top = _safe_top
 	run.touch.joystick.set_radius(float(Profile.setting("ban_kinh_can", 28)))
 	wire_touch(run, hud, _safe_top)
 	hud.joystick_view.hidden_by_setting = bool(Profile.setting("an_can", false))
 	hud.pause_pressed.connect(overlay.open_pause)
 	overlay.restart_requested.connect(func() -> void: _start_run(false))
 	overlay.slice_end_room = int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
+	hud.room_total = overlay.slice_end_room   # chơi thử N4: bản M1 hết ở phòng 10 → "Phòng x/10", không "x/20"
 	run.speed = maxf(0.1, float(str(args.get("toc", "1"))))
 	if _is_test_run():
 		run.record_to_disk = args.has("kich-ban")
@@ -210,6 +247,9 @@ func _start_run(allow_resume: bool) -> void:
 		perf = PerfProbe.new()
 		perf.rc = run
 		perf.frames_to_measure = int(str(args.get("khung", "600")))
+		if args.has("an"):
+			perf.hide_layers = str(args["an"]).split(",", false)
+		perf.dragon = args.has("rong")
 		add_child(perf)
 		perf.setup_scene()
 		perf.finished.connect(func(ok: bool) -> void:
@@ -232,6 +272,9 @@ func _start_run(allow_resume: bool) -> void:
 			run.override_source = script_input
 	elif args.has("tu-dong"):
 		run.override_source = _make_bot(str(args["tu-dong"]))
+		if Engine.get_write_movie_path() != "" or args.has("thoat-sau-ket-qua"):
+			# Bot + quay khung (--write-movie): Kết quả hiện 3 s rồi thoát — không để Movie Maker ghi mãi (chơi thử 19/10: 6 GB).
+			run.run_finished.connect(func(_r: String, _rec: Dictionary) -> void: _quit_after_results(), CONNECT_ONE_SHOT)
 
 
 ## Vùng nhận chạm của lượt (02 §2.1): bỏ dải HUD (40 px + đệm an toàn) và ô nút ≡. Ô nút luôn ở `excluded_rects[0]`;
@@ -340,6 +383,8 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 				_script_error("LỖI kịch bản dòng %d: không thấy nút '%s'" % [line, text])
 			elif overlay != null and (overlay.card_pick.card_index(b) >= 0 or overlay.shrine_pick.card_index(b) >= 0):
 				await _press_card(b, text, line)
+			elif overlay != null and b == overlay.card_pick.reroll_button():
+				await _press_reroll(b, text, line)
 			else:
 				b.pressed.emit()
 		"kiem":
@@ -425,6 +470,24 @@ func _press_card(b: Button, text: String, line: int) -> void:
 		_script_error("LỖI kịch bản dòng %d: nut '%s' — thẻ không nhận lựa chọn (màn chọn thẻ đã đóng hoặc còn chống chạm nhầm)" % [line, text])
 
 
+## `nut Đổi thẻ`: chạm như người (thẻ còn lật thì CardPick giữ lượt chạm, đổi ngay khi lật xong), giữ kịch bản tới khi World nhận
+## reroll — dòng sau thấy bộ thẻ MỚI ở mọi `--toc`. Không đổi được (hết lượt, World từ chối) → lỗi kịch bản, không "qua" im lặng.
+func _press_reroll(b: Button, text: String, line: int) -> void:
+	var cp := overlay.card_pick
+	var used := run.world.state.rerolls_used if run != null and run.world != null else -1
+	if script_input != null:
+		script_input.hold()
+	b.pressed.emit()
+	var left := cp.reroll_wait() + 0.5
+	while cp.reroll_pending() and left > 0.0 and not _quitting:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	if script_input != null:
+		script_input.release()
+	if run == null or run.world == null or run.world.state.rerolls_used != used + 1:
+		_script_error("LỖI kịch bản dòng %d: nut '%s' — World không nhận đổi thẻ (đã dùng %d lượt)" % [line, text, used])
+
+
 # =====================================================================================================
 # Ảnh chụp, thoát
 # =====================================================================================================
@@ -437,6 +500,11 @@ func _screenshot_then_quit(name: String, wait: float) -> void:
 
 ## Chụp màn hình vào user://anh/<tên> (hoặc đường dẫn tuyệt đối) + <tên>.json vị trí đạn địch theo px ảnh (kiem_doc_duoc.py, 07 §9.5).
 func _capture(name: String) -> void:
+	# --headless (Mac): không có khung vẽ, frame_post_draw không bao giờ tới → kịch bản treo vô hạn. Bỏ qua ảnh, cảnh báo, chạy tiếp
+	# để phần `kiem` của mọi kịch bản chạy được trên Mac mà không mở cửa sổ (Q 19/10).
+	if DisplayServer.get_name() == "headless":
+		push_warning("anh '%s': bỏ qua dưới --headless (không có khung vẽ)" % name)
+		return
 	var path := name
 	if not name.begins_with("/"):
 		DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/anh")
@@ -462,18 +530,30 @@ func _capture(name: String) -> void:
 	print("Đã chụp: ", path)
 
 
+func _quit_after_results() -> void:
+	await get_tree().create_timer(3.0).timeout
+	_quit(0)
+
+
 func _quit(code: int) -> void:
 	if _quitting:
 		return
 	_quitting = true
 	var a := _audio()
+	set_process(false)
+	if run != null:
+		run.set_process(false)
 	if a != null and a.has_method("shutdown"):
-		a.call("shutdown")   # nhả nhạc OGG trước khi thoát (ghi chú luồng E)
-		# Luồng trộn âm còn giữ AudioStreamPlayback của hiệu ứng vừa dừng tới lần trộn sau: chờ ~0,1 s rồi mới thoát,
-		# nếu không Godot in "ObjectDB instances were leaked" / "resources still in use" (đã thấy với sfx_trung_quai.wav).
-		set_process(false)
-		if run != null:
-			run.set_process(false)
+		# Thoát từ lệnh `thoat` của kịch bản chạy NGAY TRONG `run.advance()`: bước mô phỏng còn lại của khung này vẫn phát sự kiện (đòn
+		# trúng → sfx_trung_quai), tween lật thẻ còn gọi âm. Nên: ngắt AmThanh khỏi RunController, dừng hết, chờ, dừng LẦN NỮA rồi chờ
+		# luồng trộn nhả AudioStreamPlayback — không thì "ObjectDB instances were leaked" / "resources still in use"
+		# (bot lượt 2: chon_the_som, hoa_rong_hoi_rong).
+		if a.has_method("detach_run"):
+			a.call("detach_run")
+		# `true`: AmThanh chặn mọi lệnh phát sau đó (tween lật thẻ còn chạy trong lúc chờ — bot lượt 3, sửa bởi E)
+		a.call("shutdown", true)   # nhả nhạc OGG trước khi thoát (ghi chú luồng E)
+		await get_tree().create_timer(0.1).timeout
+		a.call("shutdown", true)
 		await get_tree().create_timer(0.1).timeout
 	_release_static()
 	get_tree().quit(code)
@@ -537,10 +617,10 @@ func _show_font_check() -> void:
 	box.size = Vector2(get_viewport_rect().size.x - 16, 0)
 	box.add_theme_constant_override("separation", 6)
 	_font_check.add_child(box)
-	box.add_child(UiKit.label(tr("ui.kiem_chu.tieu_de"), 12, UiKit.C_DONG_BONG, true))
+	box.add_child(UiKit.label(tr("ui.kiem_chu.tieu_de"), 12, UiKit.NGHE_NHAT, true))
 	var sample := tr("ui.kiem_chu.mau")
 	for spec: Array in [[8, false], [10, false], [8, true], [10, true], [12, true], [16, true]]:
-		var tag := UiKit.label("%d px%s" % [spec[0], " đậm" if spec[1] else ""], 8, UiKit.C_XAM_SANG)
+		var tag := UiKit.label("%d px%s" % [spec[0], " đậm" if spec[1] else ""], 8, UiKit.GIAY_TOI)
 		box.add_child(tag)
 		var l := UiKit.label(sample, int(spec[0]), UiKit.C_GIAY, bool(spec[1]))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -549,6 +629,6 @@ func _show_font_check() -> void:
 	box.add_child(UiKit.label("Phông số:", 8, UiKit.C_XAM_SANG))
 	var nums := HBoxContainer.new()
 	nums.add_theme_constant_override("separation", 10)
-	for spec: Array in [["0123456789", UiKit.C_TRANG_NGA], ["+-/%×.", UiKit.C_TRANG_NGA], ["72/120", UiKit.C_VANG], ["Né!", UiKit.C_NGOC], ["Độn!", UiKit.C_NGOC]]:
-		nums.add_child(UiKit.number_label(str(spec[0]), spec[1]))
+	for spec: Array in [["0123456789", "thuong"], ["+-/%×.", "thuong"], ["142", "chi_mang"], ["Né!", "vang"], ["Độn!", "vang"], ["72/120", "hud"]]:
+		nums.add_child(UiKit.number_label(str(spec[0]), UiKit.TRANG, str(spec[1])))
 	box.add_child(nums)

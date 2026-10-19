@@ -1,12 +1,19 @@
 extends RefCounted
-## Test phòng (luồng G): mọi sơ đồ data/phong/*.json đúng luật docs/07 §6 (kích thước, viền, P, flood-fill, điểm hiện, luật theo `loai`),
-## data/chuong.json khớp docs/02 §1.1 + 03 §3.1 cho phòng 1–10 chương 1 (M1), luật "không trùng 5 sơ đồ chiến đấu gần nhất" (02 §1.1)
-## chạy qua World/RoomRunner thật.
+## Test phòng (luồng G): mọi sơ đồ data/phong/*.json đúng luật docs/07 §6 (kích thước, viền, P, flood-fill, điểm hiện, luật theo `loai`)
+## và luật thiết kế màn mới (bao-cao/phong-cach/thiet-ke-man/THIET_KE_MAN.md §3, §6, §7 — docs/06 §0.3): không ngõ cụt, không khe 1 ô,
+## quái to (hb 8) đi được, bãi né 5 × 5, vùng vào phòng sạch, có vật che, ≤ 3 loại vật tương tác, phần lấp 20–45%, cửa lệch, điểm nhấn
+## 8–12 ô, hình bóng các phòng khác nhau. data/chuong.json khớp docs/02 §1.1 + 03 §3.1 cho phòng 1–10 chương 1 (M1), mốc mở yếu tố;
+## luật "không trùng 5 sơ đồ chiến đấu gần nhất" (02 §1.1) chạy qua World/RoomRunner thật.
 ## Quy ước tests/run_tests.gd: hàm test_*(t) gọi t.check / t.eq, trả true ở cuối.
 
 const LOAI: PackedStringArray = ["chien_dau", "phu", "trum", "mieu", "cho", "huong_dan"]
-const KY_TU: String = ".#~,^PDsbhLTMCB"
-## Quái chương 1 theo docs/03 §2.1 (id → giá). Chép từ tài liệu, không đọc quai.json (luồng B đang thêm quái song song).
+## Ký tự lưới 07 §6 + vật tương tác THIET_KE_MAN §3.4 / §6 (`o x | n t z`).
+const KY_TU: String = ".#~,^PDsbhLTMCBox|ntz"
+## Vật tương tác (tối đa 3 loại mỗi phòng, THIET_KE_MAN §3.1): vò, vò dầu, cọc, lưới, bãi triều, sò, nước nông, gai.
+const VAT_TUONG_TAC: String = "ox|ntz,^"
+## Bảy khuôn hình dạng phòng (THIET_KE_MAN §3.2).
+const KHUON: PackedStringArray = ["bai_mo", "vet_cheo", "pheu_coc", "song_cau", "dong_ho_cat", "vong_dao", "loi_nuoc"]
+## Quái chương 1 theo docs/03 §2.1 (id → giá). Chép từ tài liệu (quai.json có thì đọc giá ở đó).
 const QUAI_C1: Dictionary = {"tom_binh": 1, "cua_da": 2, "sua_lua": 2, "ca_kiem": 2, "oc_muon_hon": 2}
 ## Mọi quái thường có trong docs/03 §2 (cho `quai_cho_phep` / `gioi_han` / `uu_tien` của chương 2–3 sau này).
 const QUAI_DOCS: PackedStringArray = [
@@ -22,6 +29,34 @@ const DIEM_CACH_P_TOI_THIEU: float = 48.0
 const HB_TOI_DA_MAC_DINH: float = 8.0      # Cua Đá (03 §2.1), lớn nhất chương 1
 const SO_DO_CHIEN_DAU_M1: int = 6           # docs/08 §1: ≥ 6 sơ đồ c1_* ở M1
 const GAN_DAY: int = 5                      # không trùng 5 sơ đồ chiến đấu gần nhất
+## THIET_KE_MAN §2, §3.5, §3.6, §7 (bắt buộc và chỉ báo dùng làm luật cho sơ đồ của luồng G).
+const LAP_TOI_THIEU: float = 0.20           # phần lấp (ô chặn đi bộ, gồm viền) — hình bóng đọc được ở 64 px
+const LAP_TOI_DA: float = 0.45
+## Phòng trùm phụ: hồ là sàn đấu chiếm ≥ 1/3 lòng phòng (chơi thử M1 lượt 1, người chơi 1 T4) — viền 80 ô + hồ 112 ô đã 46%; nước sâu không
+## che hình bóng (đạn bay qua, sóng in sáng) nên trần phần lấp của `phu` nới tới 55%.
+const LAP_TOI_DA_PHU: float = 0.55
+## Phần lấp trong lòng: ô chặn đi bộ (#, ~, vò, cọc, sò…) trong 14 × 24 ô bỏ hàng/cột viền, trên 336. Viền + cửa một mình đã là 19% toàn lưới
+## nên LAP_TOI_THIEU gần như không lọc gì; hình bóng chỉ nhận ra ở 64 px khi lòng phòng có khối (review chéo 19/10: c1_09 cũ 6%).
+const LAP_TRONG_TOI_THIEU: float = 0.08
+## Phần cảnh: ô chặn đi bộ + nước nông / lưới / bãi triều trên cả lưới (chơi thử M1 lượt 1, giám đốc mỹ thuật C1 'bỏ hộp cát', 19/10).
+const PHAN_CANH_TOI_THIEU: float = 0.375     # ≥ 156/416 ô (Miếu 158)
+## Điểm nhấn chính vẽ chồng lên ô chặn của nó (THIET_KE_MAN §3.5): ô sàn trống (., s, b, P còn là sàn) trong hình chữ nhật ≤ 20%.
+## Miễn các loại vẽ phẳng trên chỗ đi được (cầu đá, am Miếu): phần sàn chỉ trang trí thấp, không viền ("có viền = có luật").
+const DIEM_NHAN_SAN_TOI_DA: float = 0.20
+const DIEM_NHAN_TREN_SAN: PackedStringArray = ["cau_da", "am_da"]
+## Bẫy hai phía (vò dầu, gai, bãi triều) không bao giờ ở lối duy nhất tới cửa (§3.6): coi các ô này là chặn mà P vẫn tới được dưới cửa.
+const BAY_HAI_PHIA: String = "x^t"
+## Sơ đồ gốc mà THIET_KE_MAN §5 chỉ cho vào "bể 6–9 và 12–18" (m3, m5, m6): không được rút ở phòng 2–4.
+const CHI_TU_PHONG_6: PackedStringArray = ["c1_09", "c1_05", "c1_02"]
+const CHE_CHAN_TOI_THIEU: float = 0.25      # tỉ lệ ô đi được có vật chặn đạn trong 2 ô
+const CHE_CHAN_TOI_DA: float = 0.80
+const THAY_P_TOI_DA: float = 0.75           # tỉ lệ điểm hiện nhìn thẳng thấy P lúc vào phòng
+const SAN_CHAM_TOI_DA: float = 0.35         # nước nông + lưới + bãi triều trên số ô đi được
+const DIEM_NHAN_O: Vector2i = Vector2i(8, 12)   # điểm nhấn chính chiếm 8–12 ô (06 §0.3)
+const HINH_BONG_KHAC_TOI_THIEU: int = 30    # hai sơ đồ của một chương khác nhau ≥ 30 ô chặn (≈ 7% lưới)
+const VO_TOI_DA: int = 4
+const VO_DAU_TOI_DA: int = 3
+const VO_DAU_CACH_P: float = 4.0            # ô
 const DIR4: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
 
@@ -56,7 +91,12 @@ func _o_co(rows: Array, ch: String) -> Array[Vector2i]:
 	return out
 
 
-## Flood-fill 4 hướng từ `from` theo luật đi của Grid (cửa đóng). Trả mảng W × H, 1 = tới được.
+func _trong_luoi(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < Grid.W and c.y < Grid.H
+
+
+## Flood-fill 4 hướng từ `from` theo luật đi của Grid (cửa theo `g.door_open`). Trả mảng W × H, 1 = tới được.
+## Vật phá được (vò, vò dầu, sò) chặn như còn nguyên — trường hợp xấu nhất (THIET_KE_MAN §3.6.1).
 func _lan(g: Grid, from: Vector2i, flying: bool) -> PackedByteArray:
 	var seen := PackedByteArray()
 	seen.resize(Grid.W * Grid.H)
@@ -70,7 +110,7 @@ func _lan(g: Grid, from: Vector2i, flying: bool) -> PackedByteArray:
 		head += 1
 		for d in DIR4:
 			var n := c + d
-			if n.x < 0 or n.y < 0 or n.x >= Grid.W or n.y >= Grid.H:
+			if not _trong_luoi(n):
 				continue
 			if seen[n.y * Grid.W + n.x] == 1 or g.blocks_walk(n, flying):
 				continue
@@ -80,7 +120,7 @@ func _lan(g: Grid, from: Vector2i, flying: bool) -> PackedByteArray:
 
 
 func _toi(seen: PackedByteArray, c: Vector2i) -> bool:
-	if c.x < 0 or c.y < 0 or c.x >= Grid.W or c.y >= Grid.H:
+	if not _trong_luoi(c):
 		return false
 	return seen[c.y * Grid.W + c.x] == 1
 
@@ -91,16 +131,6 @@ func _ke_toi(seen: PackedByteArray, c: Vector2i) -> bool:
 		if _toi(seen, c + d):
 			return true
 	return false
-
-
-## Điểm `b`/`B` đặt giữa nước (mọi ô kề là `~` hoặc điểm khác): Grid coi là sàn nhưng không ai đi bộ tới — không tính "ô bị bao kín".
-func _diem_giua_nuoc(rows: Array, c: Vector2i) -> bool:
-	if not _ky_tu(rows, c) in ["b", "B"]:
-		return false
-	for d in DIR4:
-		if not _ky_tu(rows, c + d) in ["~", "b", "B"]:
-			return false
-	return true
 
 
 ## Các khối liền (4 hướng) của ký tự ch. `bo_vien`: bỏ khối chạm viền (tường bao). Mỗi khối là mảng ô.
@@ -121,7 +151,7 @@ func _khoi(rows: Array, ch: String, bo_vien: bool) -> Array:
 				cham_vien = true
 			for d in DIR4:
 				var n := c + d
-				if not seen.has(n) and _ky_tu(rows, n) == ch and n.x >= 0 and n.y >= 0 and n.x < Grid.W and n.y < Grid.H:
+				if not seen.has(n) and _trong_luoi(n) and _ky_tu(rows, n) == ch:
 					seen[n] = true
 					khoi.append(n)
 		if not (bo_vien and cham_vien):
@@ -139,16 +169,6 @@ func _bao(khoi: Array) -> Rect2i:
 	return Rect2i(a, b - a + Vector2i.ONE)
 
 
-## Kiểm: đúng `so` khối ch rời (bỏ tường bao), khối nào cũng kín đặc hình chữ nhật `co`.
-func _kiem_khoi_vuong(t: Object, id: String, ch: String, so: int, co: Vector2i) -> Array:
-	var ds := _khoi(_rules().room(id).get("luoi", []), ch, ch == "#")
-	t.eq(ds.size(), so, "%s: %d khối '%s' rời (có %d)" % [id, so, ch, ds.size()])
-	for k: Array in ds:
-		var r := _bao(k)
-		t.check(r.size == co and k.size() == co.x * co.y, "%s: khối '%s' ở %s là %d×%d đặc (có %s, %d ô)" % [id, ch, str(r.position), co.x, co.y, str(r.size), k.size()])
-	return ds
-
-
 func _hb_toi_da() -> float:
 	var r := HB_TOI_DA_MAC_DINH
 	for id: String in QUAI_C1:
@@ -164,6 +184,43 @@ func _gia(id: String) -> int:
 	if not row.is_empty() and row.get("gia") != null:
 		return int(row["gia"])
 	return int(QUAI_C1.get(id, 1))
+
+
+## Mặt nạ hình bóng: 1 = ô chặn đi bộ (cửa đóng, vật còn nguyên, điểm `b`/`B` giữa nước là nước). Đây là thứ còn lại khi thu nhỏ 64 px.
+func _mat_na(g: Grid) -> PackedByteArray:
+	var m := PackedByteArray()
+	m.resize(Grid.W * Grid.H)
+	var mo := g.door_open
+	g.door_open = false
+	for y in Grid.H:
+		for x in Grid.W:
+			m[y * Grid.W + x] = 1 if g.blocks_walk(Vector2i(x, y), false) else 0
+	g.door_open = mo
+	return m
+
+
+## Loại vật tương tác có trong lưới (chuỗi ký tự đã sắp).
+func _vat_co(rows: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in VAT_TUONG_TAC.length():
+		var ch := VAT_TUONG_TAC[i]
+		if not _o_co(rows, ch).is_empty():
+			out.append(ch)
+	out.sort()
+	return out
+
+
+## Sơ đồ của chương 1 theo luật thiết kế màn mới (bể chiến đấu + Miếu + trùm phụ).
+func _so_do_thiet_ke_moi() -> PackedStringArray:
+	var ch := _rules().chapter(1)
+	var out := PackedStringArray()
+	for v: Variant in ch.get("so_do_chien_dau", []):
+		out.append(str(v))
+	for k: String in ["so_do_mieu", "so_do_phu"]:
+		var id := str(ch.get(k, ""))
+		if id != "" and _co_file(id) and not out.has(id):
+			out.append(id)
+	return out
 
 
 # ---------------------------------------------------------------- Mọi sơ đồ (07 §6)
@@ -194,21 +251,21 @@ func _kiem_so_do(t: Object, id: String, m: Dictionary) -> void:
 	for y in Grid.H:
 		var row := str(rows[y])
 		for x in Grid.W:
-			t.check(KY_TU.contains(row[x]), "%s: ký tự '%s' ở (%d,%d) có trong 07 §6" % [id, row[x], x, y])
-	# Viền là # trừ cửa D (cửa chỉ ở hàng 0).
-	var vien_sai := 0
+			t.check(KY_TU.contains(row[x]), "%s: ký tự '%s' ở (%d,%d) có trong 07 §6 / THIET_KE_MAN §6" % [id, row[x], x, y])
+	# Viền là # hoặc ~ (biển mở, THIET_KE_MAN §2.1); cửa D chỉ ở hàng 0. Đạn bay qua ~ ở viền thì tan ở mép lưới (ngoài lưới = tường).
+	var vien_sai: Array[Vector2i] = []
 	for y in Grid.H:
 		for x in Grid.W:
 			if x != 0 and y != 0 and x != Grid.W - 1 and y != Grid.H - 1:
 				continue
 			var ch := _ky_tu(rows, Vector2i(x, y))
-			if ch == "#" or (ch == "D" and y == 0):
+			if ch == "#" or ch == "~" or (ch == "D" and y == 0):
 				continue
-			vien_sai += 1
-	t.eq(vien_sai, 0, "%s: viền là # (trừ D ở hàng 0)" % id)
+			vien_sai.append(Vector2i(x, y))
+	t.eq(vien_sai.size(), 0, "%s: viền là # / ~ (D ở hàng 0): ô sai %s" % [id, str(vien_sai.slice(0, 4))])
 	for c in _o_co(rows, "D"):
 		t.eq(c.y, 0, "%s: cửa D ở hàng 0 (ô %s)" % [id, str(c)])
-	# Flood-fill đi bộ từ P (cửa đóng): mọi ô đi được đều tới được, không ô nào bị bao kín.
+	# Flood-fill đi bộ từ P (cửa đóng, vật còn nguyên): mọi ô đi được đều tới được, không ô nào bị bao kín.
 	g.door_open = false
 	var p := g.player_start
 	var di := _lan(g, p, false)
@@ -217,7 +274,7 @@ func _kiem_so_do(t: Object, id: String, m: Dictionary) -> void:
 	for y in Grid.H:
 		for x in Grid.W:
 			var c := Vector2i(x, y)
-			if g.blocks_walk(c, false) or _toi(di, c) or _diem_giua_nuoc(rows, c):
+			if g.blocks_walk(c, false) or _toi(di, c):
 				continue
 			kin.append(c)
 	t.eq(kin.size(), 0, "%s: không ô đi được nào bị bao kín (%s)" % [id, str(kin.slice(0, 6))])
@@ -228,19 +285,19 @@ func _kiem_so_do(t: Object, id: String, m: Dictionary) -> void:
 		var khoi := _o_co(rows, ch)
 		if not khoi.is_empty():
 			t.check(khoi.any(func(o: Vector2i) -> bool: return _ke_toi(di, o)), "%s: tới được ô kề %s" % [id, ch])
-	# Điểm hiện: không trong tường, tới được, cách P ≥ 48 px, hình tròn quái lớn nhất đứng vừa.
+	# Điểm hiện: không trong tường, tới được (BFS đi bộ cho s/h, bay cho b), cách P ≥ 48 px, hình tròn quái lớn nhất đứng vừa.
 	var hb := _hb_toi_da()
 	var tam_p := Grid.cell_center(p)
 	for c in g.spawn_ground:
 		t.check(_toi(di, c), "%s: điểm s %s đi bộ tới được từ P" % [id, str(c)])
 		t.check(not g.circle_blocked(Grid.cell_center(c), hb, false), "%s: điểm s %s không chạm tường (hb %.0f)" % [id, str(c), hb])
+		t.eq(g.tile(c), Grid.FLOOR, "%s: điểm s %s trên sàn (không trên gai / nước / vật)" % [id, str(c)])
 	for c in g.spawn_air:
 		t.check(_toi(bay, c), "%s: điểm b %s bay tới được từ P" % [id, str(c)])
 		t.check(not g.circle_blocked(Grid.cell_center(c), hb, true), "%s: điểm b %s không chạm tường" % [id, str(c)])
 	for c in g.spawn_high:
 		t.check(_toi(di, c), "%s: điểm h %s tới được" % [id, str(c)])
-	# Không đặt điểm s/b trong hốc: ≥ 3 ô kề (4 hướng) thông theo kiểu di chuyển. circle_blocked dùng "<" nên quái hb 8 vừa khít hốc
-	# một ô vẫn qua kiểm ở trên, nhưng hình đè tường và quái hiện ra quay mặt vào tường.
+	# Không đặt điểm s/b trong hốc: ≥ 3 ô kề (4 hướng) thông theo kiểu di chuyển.
 	for pair: Array in [[g.spawn_ground, false, "s"], [g.spawn_air, true, "b"]]:
 		for c: Vector2i in pair[0]:
 			var thong := 0
@@ -255,6 +312,8 @@ func _kiem_so_do(t: Object, id: String, m: Dictionary) -> void:
 	for c in diem:
 		t.check(Grid.cell_center(c).distance_to(tam_p) >= DIEM_CACH_P_TOI_THIEU,
 			"%s: điểm hiện %s cách P ≥ 48 px (%.0f)" % [id, str(c), Grid.cell_center(c).distance_to(tam_p)])
+	# Không ngõ cụt, không khe rộng 1 ô (THIET_KE_MAN §3.6.2) — mọi loại phòng. Cửa coi như mở; hàng 0 bỏ qua.
+	_kiem_goc_chet(t, id, g)
 	# Dữ liệu quái của sơ đồ.
 	var cho_phep: Array = m.get("quai_cho_phep", [])
 	for q: Variant in cho_phep:
@@ -274,6 +333,32 @@ func _kiem_so_do(t: Object, id: String, m: Dictionary) -> void:
 	_kiem_theo_loai(t, id, loai, m, rows, g, di)
 
 
+## Ngõ cụt = ô đi được chỉ có ≤ 1 ô kề đi được (hàng > 1); khe 1 ô = ô đi được bị chặn cả trái–phải hoặc cả trên–dưới (hàng > 0).
+func _kiem_goc_chet(t: Object, id: String, g: Grid) -> void:
+	var mo := g.door_open
+	g.door_open = true
+	var cut: Array[Vector2i] = []
+	var khe: Array[Vector2i] = []
+	for y in range(1, Grid.H):
+		for x in Grid.W:
+			var c := Vector2i(x, y)
+			if g.blocks_walk(c, false):
+				continue
+			var thong := 0
+			for d in DIR4:
+				if not g.blocks_walk(c + d, false):
+					thong += 1
+			if thong <= 1 and y > 1:
+				cut.append(c)
+			var ngang := g.blocks_walk(c + Vector2i(-1, 0), false) and g.blocks_walk(c + Vector2i(1, 0), false)
+			var doc := g.blocks_walk(c + Vector2i(0, -1), false) and g.blocks_walk(c + Vector2i(0, 1), false)
+			if ngang or doc:
+				khe.append(c)
+	g.door_open = mo
+	t.eq(cut.size(), 0, "%s: không ngõ cụt (%s)" % [id, str(cut.slice(0, 4))])
+	t.eq(khe.size(), 0, "%s: không khe rộng 1 ô (%s)" % [id, str(khe.slice(0, 4))])
+
+
 func _kiem_theo_loai(t: Object, id: String, loai: String, m: Dictionary, rows: Array, g: Grid, di: PackedByteArray) -> void:
 	var cua := _o_co(rows, "D")
 	var so_diem := g.spawn_ground.size() + g.spawn_air.size()
@@ -288,6 +373,7 @@ func _kiem_theo_loai(t: Object, id: String, loai: String, m: Dictionary, rows: A
 				t.check(g.spawn_high.size() >= 3, "%s: có Khỉ Ném Quả thì ≥ 3 điểm h (có %d)" % [id, g.spawn_high.size()])
 			if _la_so_do_phong_1(id):
 				t.eq(_o_co(rows, "^").size(), 0, "%s: so_do_phong_1 không có gai" % id)
+				t.eq(_o_co(rows, "x").size(), 0, "%s: so_do_phong_1 không có vò dầu" % id)
 			# Đủ chỗ né: ≥ 50% ô bên trong đi bộ được.
 			var trong := 0
 			for y in range(1, Grid.H - 1):
@@ -295,6 +381,7 @@ func _kiem_theo_loai(t: Object, id: String, loai: String, m: Dictionary, rows: A
 					if not g.blocks_walk(Vector2i(x, y), false):
 						trong += 1
 			t.check(trong * 2 >= (Grid.W - 2) * (Grid.H - 2), "%s: ≥ 50%% sàn đi được (%d/%d)" % [id, trong, (Grid.W - 2) * (Grid.H - 2)])
+			_kiem_chien_dau_thiet_ke(t, id, rows, g, di)
 		"phu":
 			t.check(not g.boss_points.is_empty(), "%s: có điểm trùm B" % id)
 			t.eq(so_diem, 0, "%s: phòng trùm phụ không có điểm hiện quái thường" % id)
@@ -312,6 +399,7 @@ func _kiem_theo_loai(t: Object, id: String, loai: String, m: Dictionary, rows: A
 			t.check(not _o_co(rows, "M").is_empty(), "%s: có bàn thờ M" % id)
 			t.eq(so_diem + g.spawn_high.size(), 0, "%s: Miếu không có điểm hiện (không có quái ở Miếu, 03 §1.4)" % id)
 			t.check(_o_co(rows, "M").any(func(c: Vector2i) -> bool: return c.y <= Grid.H / 2), "%s: bàn thờ ở nửa trên" % id)
+			t.eq(_vat_co(rows).size(), 0, "%s: Miếu không có vật tương tác / phá được (03 §1.4)" % id)
 		"cho":
 			t.check(not _o_co(rows, "C").is_empty(), "%s: có thúng C" % id)
 			t.eq(so_diem + g.spawn_high.size(), 0, "%s: Chợ không có điểm hiện" % id)
@@ -322,6 +410,135 @@ func _kiem_theo_loai(t: Object, id: String, loai: String, m: Dictionary, rows: A
 				if c.x >= 4 and c.x <= Grid.W - 5 and c.y >= 6 and c.y <= Grid.H - 7:
 					giua = true
 			t.check(giua, "%s: có khối # giữa phòng (dạy chặn đạn, 05 §7.1)" % id)
+
+
+## Luật bắt buộc của phòng chiến đấu theo THIET_KE_MAN §3.3–§3.6 (port từ kiem_phong.py) + số vật theo §3.4.
+func _kiem_chien_dau_thiet_ke(t: Object, id: String, rows: Array, g: Grid, di: PackedByteArray) -> void:
+	var p := g.player_start
+	# Quái to (Cua Đá hb 8) đi được: mọi điểm s nối tới P qua các ô thuộc ít nhất một khối 2 × 2 đi được.
+	var to := PackedByteArray()
+	to.resize(Grid.W * Grid.H)
+	for y in Grid.H - 1:
+		for x in Grid.W - 1:
+			var ok := true
+			for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				if g.blocks_walk(Vector2i(x, y) + o, false):
+					ok = false
+			if ok:
+				for o: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+					to[(y + o.y) * Grid.W + x + o.x] = 1
+	var lan_to := PackedByteArray()
+	lan_to.resize(Grid.W * Grid.H)
+	if to[p.y * Grid.W + p.x] == 1:
+		lan_to[p.y * Grid.W + p.x] = 1
+		var q: Array[Vector2i] = [p]
+		var head := 0
+		while head < q.size():
+			var c := q[head]
+			head += 1
+			for d in DIR4:
+				var n := c + d
+				if _trong_luoi(n) and to[n.y * Grid.W + n.x] == 1 and lan_to[n.y * Grid.W + n.x] == 0:
+					lan_to[n.y * Grid.W + n.x] = 1
+					q.append(n)
+	for c in g.spawn_ground:
+		t.check(_toi(lan_to, c), "%s: điểm s %s có lối rộng ≥ 2 ô tới P (quái to hb 8)" % [id, str(c)])
+	# Bãi né: ≥ 1 khối 5 × 5 toàn sàn sạch (không gai, không chậm, không vật) ở nửa trận (hàng < 19).
+	var bai_ne := 0
+	for y in range(1, 19 - 4):
+		for x in range(1, Grid.W - 5):
+			var sach := true
+			for j in 5:
+				for i in 5:
+					if g.tile(Vector2i(x + i, y + j)) != Grid.FLOOR:
+						sach = false
+			if sach:
+				bai_ne += 1
+	t.check(bai_ne >= 1, "%s: có bãi né 5 × 5 sạch ở hàng < 19 (có %d)" % [id, bai_ne])
+	# Vùng vào phòng: 5 × 3 quanh P (P ở hàng giữa dưới cùng) toàn sàn sạch; vò dầu cách P ≥ 4 ô.
+	var vung_sai: Array[Vector2i] = []
+	for y in range(p.y - 2, p.y + 1):
+		for x in range(p.x - 2, p.x + 3):
+			if g.tile(Vector2i(x, y)) != Grid.FLOOR:
+				vung_sai.append(Vector2i(x, y))
+	t.eq(vung_sai.size(), 0, "%s: vùng vào phòng 5 × 3 quanh P sạch (%s)" % [id, str(vung_sai)])
+	var vo_dau := _o_co(rows, "x")
+	for c in vo_dau:
+		t.check(Vector2(c).distance_to(Vector2(p)) >= VO_DAU_CACH_P, "%s: vò dầu %s cách P ≥ 4 ô" % [id, str(c)])
+	t.check(vo_dau.size() <= VO_DAU_TOI_DA, "%s: ≤ %d vò dầu (có %d)" % [id, VO_DAU_TOI_DA, vo_dau.size()])
+	t.check(_o_co(rows, "o").size() <= VO_TOI_DA, "%s: ≤ %d vò (có %d)" % [id, VO_TOI_DA, _o_co(rows, "o").size()])
+	# Có vật che (§3.3): ≥ 1 loại chặn đạn bên trong phòng, che chắn 25–80%; ≥ 1 loại "chặn một nửa" (~ | , n t).
+	var chan_dan := false
+	var nua := false
+	for y in range(1, Grid.H - 1):
+		for x in range(1, Grid.W - 1):
+			var c := Vector2i(x, y)
+			if g.blocks_bullet(c):
+				chan_dan = true
+	for y in Grid.H:
+		for x in Grid.W:
+			if g.tile(Vector2i(x, y)) in [Grid.DEEP, Grid.STAKE, Grid.SHALLOW, Grid.NET, Grid.TIDE]:
+				nua = true
+	t.check(chan_dan, "%s: có vật chặn đạn bên trong phòng" % id)
+	t.check(nua, "%s: có loại chặn một nửa (~ | , n t)" % id)
+	var di_duoc := 0
+	var co_che := 0
+	var cham := 0
+	for y in Grid.H:
+		for x in Grid.W:
+			var c := Vector2i(x, y)
+			if not _toi(di, c):
+				continue
+			di_duoc += 1
+			if g.tile(c) in [Grid.SHALLOW, Grid.NET, Grid.TIDE]:
+				cham += 1
+			var gan := false
+			for j in range(-2, 3):
+				for i in range(-2, 3):
+					var n := c + Vector2i(i, j)
+					if n.x >= 1 and n.y >= 1 and n.x <= Grid.W - 2 and n.y <= Grid.H - 2 and g.blocks_bullet(n):
+						gan = true
+			if gan:
+				co_che += 1
+	var che := float(co_che) / maxf(1.0, float(di_duoc))
+	t.check(che >= CHE_CHAN_TOI_THIEU and che <= CHE_CHAN_TOI_DA, "%s: che chắn %.0f%% (25–80%%)" % [id, che * 100.0])
+	t.check(float(cham) <= SAN_CHAM_TOI_DA * float(di_duoc), "%s: sàn làm chậm %d/%d ≤ 35%%" % [id, cham, di_duoc])
+	# Điểm hiện nhìn thẳng thấy P lúc vào phòng ≤ 75% (§3.6.6).
+	var tam_p := Grid.cell_center(p)
+	var diem: Array[Vector2i] = []
+	diem.append_array(g.spawn_ground)
+	diem.append_array(g.spawn_air)
+	var thay := 0
+	for c in diem:
+		if g.line_of_sight(Grid.cell_center(c), tam_p):
+			thay += 1
+	t.check(float(thay) <= THAY_P_TOI_DA * float(diem.size()), "%s: %d/%d điểm hiện nhìn thẳng thấy P lúc vào (≤ 75%%)" % [id, thay, diem.size()])
+	# Không khe chéo giữa hai vật chặn đạn chỉ chạm góc (§3.3; test_ai_dieu_huong bắt đạn lọt khe chéo): đặt vò / đá liền cạnh hoặc cách ≥ 1 ô.
+	for y in range(1, Grid.H - 2):
+		for x in range(1, Grid.W - 2):
+			var a := Vector2i(x, y)
+			for cheo: Array in [[a, a + Vector2i(1, 1), a + Vector2i(1, 0), a + Vector2i(0, 1)], [a + Vector2i(1, 0), a + Vector2i(0, 1), a, a + Vector2i(1, 1)]]:
+				if g.blocks_bullet(cheo[0]) and g.blocks_bullet(cheo[1]) and not g.blocks_bullet(cheo[2]) and not g.blocks_bullet(cheo[3]):
+					t.check(false, "%s: khe chéo giữa hai vật chặn đạn %s – %s" % [id, str(cheo[0]), str(cheo[1])])
+	# Bẫy hai phía không ở lối duy nhất tới cửa (§3.6): coi vò dầu, gai, bãi triều là chặn mà P vẫn tới được ô ngay dưới cửa.
+	var kho := PackedByteArray()
+	kho.resize(Grid.W * Grid.H)
+	kho[p.y * Grid.W + p.x] = 1
+	var hang: Array[Vector2i] = [p]
+	var dau := 0
+	while dau < hang.size():
+		var c := hang[dau]
+		dau += 1
+		for d in DIR4:
+			var n := c + d
+			if _trong_luoi(n) and kho[n.y * Grid.W + n.x] == 0 and not g.blocks_walk(n, false) and not BAY_HAI_PHIA.contains(_ky_tu(rows, n)):
+				kho[n.y * Grid.W + n.x] = 1
+				hang.append(n)
+	var toi_cua := false
+	for c in _o_co(rows, "D"):
+		if _toi(kho, c + Vector2i(0, 1)):
+			toi_cua = true
+	t.check(toi_cua, "%s: có lối khô tới cửa không qua vò dầu / gai / bãi triều (§3.6)" % id)
 
 
 ## Cửa: đúng 3 ô liền ở hàng 0; tới được ô ngay dưới cửa khi cửa đóng; có đường từ P vào cửa khi cửa mở.
@@ -346,108 +563,393 @@ func _la_so_do_phong_1(id: String) -> bool:
 	return false
 
 
-# ---------------------------------------------------------------- Ghi chú riêng từng sơ đồ (03 §3.1)
+# ---------------------------------------------------------------- Thiết kế màn mới (THIET_KE_MAN §3, docs/06 §0.3)
+
+## Mỗi sơ đồ chương 1 (bể chiến đấu + Miếu + trùm phụ): "một câu" (hình bóng, cơ chế, điểm nhấn), điểm nhấn chính 8–12 ô vẽ chồng lên ô
+## chặn (≤ 20% sàn trống), ≤ 3 loại vật tương tác và `yeu_to` khai đúng, phần lấp 20–45% và trong lòng ≥ 8%; phòng chiến đấu có `cap` 1–3 và
+## `khuon` hợp lệ.
+func test_thiet_ke_man_moi_so_do(t: Object) -> bool:
+	var rules := _rules()
+	var ids := _so_do_thiet_ke_moi()
+	t.check(ids.size() >= SO_DO_CHIEN_DAU_M1 + 2, "đủ sơ đồ chương 1 theo thiết kế mới (có %d)" % ids.size())
+	for id in ids:
+		var m := rules.room(id)
+		var rows: Array = m.get("luoi", [])
+		var g := Grid.from_rows(rows)
+		if not g.errors.is_empty():
+			t.check(false, "%s: lưới lỗi" % id)
+			continue
+		var cau: Variant = m.get("mot_cau", {})
+		t.check(cau is Dictionary, "%s: có mot_cau" % id)
+		if cau is Dictionary:
+			for k: String in ["hinh_bong", "co_che", "diem_nhan"]:
+				t.check(str((cau as Dictionary).get(k, "")).length() >= 10, "%s: mot_cau.%s có nội dung (THIET_KE_MAN §3.1)" % [id, k])
+		# Điểm nhấn: đúng một `chinh`, chiếm 8–12 ô; mọi điểm nhấn nằm trong lưới, có loai.
+		var chinh := 0
+		for dn: Variant in m.get("diem_nhan", []):
+			t.check(dn is Dictionary, "%s: diem_nhan là đối tượng" % id)
+			if not dn is Dictionary:
+				continue
+			var d: Dictionary = dn
+			var r := Rect2i(int(d.get("x", -1)), int(d.get("y", -1)), int(d.get("w", 0)), int(d.get("h", 0)))
+			t.check(str(d.get("loai", "")) != "", "%s: diem_nhan có loai" % id)
+			t.check(r.size.x >= 1 and r.size.y >= 1 and r.position.x >= 0 and r.position.y >= 0 and r.end.x <= Grid.W and r.end.y <= Grid.H,
+				"%s: diem_nhan %s nằm trong lưới" % [id, str(d.get("loai", ""))])
+			if bool(d.get("chinh", false)):
+				chinh += 1
+				var o := r.size.x * r.size.y
+				t.check(o >= DIEM_NHAN_O.x and o <= DIEM_NHAN_O.y, "%s: điểm nhấn chính %s chiếm 8–12 ô (có %d)" % [id, str(d.get("loai", "")), o])
+				if not DIEM_NHAN_TREN_SAN.has(str(d.get("loai", ""))):
+					var san := 0
+					for y in range(r.position.y, r.end.y):
+						for x in range(r.position.x, r.end.x):
+							if _ky_tu(rows, Vector2i(x, y)) in [".", "s", "b", "P"] and g.tile(Vector2i(x, y)) == Grid.FLOOR:
+								san += 1
+					t.check(float(san) <= DIEM_NHAN_SAN_TOI_DA * float(o),
+						"%s: điểm nhấn chính %s vẽ chồng lên ô chặn — ô sàn trống %d/%d ≤ 20%% (§3.5)" % [id, str(d.get("loai", "")), san, o])
+		t.eq(chinh, 1, "%s: đúng một điểm nhấn chính" % id)
+		# Vật tương tác: ≤ 3 loại, `yeu_to` khai đúng các loại có trong lưới.
+		var vat := _vat_co(rows)
+		t.check(vat.size() <= 3, "%s: ≤ 3 loại vật tương tác (có %s)" % [id, "".join(vat)])
+		var khai := PackedStringArray()
+		for v: Variant in m.get("yeu_to", []):
+			khai.append(str(v))
+		khai.sort()
+		t.eq(khai, vat, "%s: yeu_to khai đúng vật trong lưới" % id)
+		# Phần lấp: hình bóng nhận ra được ở 64 px.
+		var lap := 0
+		var na := _mat_na(g)
+		for i in na.size():
+			lap += na[i]
+		var ti := float(lap) / float(Grid.W * Grid.H)
+		var tran := LAP_TOI_DA_PHU if str(m.get("loai", "")) == "phu" else LAP_TOI_DA
+		t.check(ti >= LAP_TOI_THIEU and ti <= tran, "%s: phần lấp %.0f%% (20–%.0f%%)" % [id, ti * 100.0, tran * 100.0])
+		var lap_trong := 0
+		for y in range(1, Grid.H - 1):
+			for x in range(1, Grid.W - 1):
+				lap_trong += na[y * Grid.W + x]
+		var ti_trong := float(lap_trong) / float((Grid.W - 2) * (Grid.H - 2))
+		t.check(ti_trong >= LAP_TRONG_TOI_THIEU, "%s: phần lấp trong lòng (bỏ viền) %.1f%% ≥ 8%%" % [id, ti_trong * 100.0])
+		# Phần cảnh (ô chặn đi bộ + nước nông / lưới / bãi triều) ≥ 38% lưới — chơi thử M1 lượt 1 (giám đốc mỹ thuật, C1: "hộp cát").
+		var canh := lap
+		for y in Grid.H:
+			for x in Grid.W:
+				if g.tile(Vector2i(x, y)) in [Grid.SHALLOW, Grid.NET, Grid.TIDE]:
+					canh += 1
+		t.check(float(canh) >= PHAN_CANH_TOI_THIEU * float(Grid.W * Grid.H), "%s: phần cảnh %.1f%% ≥ 37,5%% (không 'hộp cát')" % [id, 100.0 * canh / float(Grid.W * Grid.H)])
+		if str(m.get("loai", "")) == "chien_dau":
+			var cap := int(m.get("cap", 0))
+			t.check(cap >= 1 and cap <= 3, "%s: cap 1–3 (có %d)" % [id, cap])
+			t.check(KHUON.has(str(m.get("khuon", ""))), "%s: khuon '%s' là một trong 7 khuôn §3.2" % [id, str(m.get("khuon", ""))])
+	return true
+
+
+## Yếu tố chính của sơ đồ: vật tương tác chiếm nhiều ô nhất (hòa thì ký tự đứng trước trong VAT_TUONG_TAC); "" nếu không có vật nào.
+func _yeu_to_chinh(rows: Array) -> String:
+	var tot := ""
+	var nhieu := 0
+	for i in VAT_TUONG_TAC.length():
+		var n := _o_co(rows, VAT_TUONG_TAC[i]).size()
+		if n > nhieu:
+			nhieu = n
+			tot = VAT_TUONG_TAC[i]
+	return tot
+
+
+## Cả bể chương 1: cửa lệch (≥ 3 vị trí cửa khác nhau, ≥ nửa số sơ đồ có cửa lệch tâm ≥ 2 ô), hình bóng đôi một khác nhau, nhiều khuôn,
+## hai sơ đồ cùng khuôn thì khác cơ chế chính (THIET_KE_MAN §3.2) — đo bằng yếu tố chính (vật tương tác chiếm nhiều ô nhất) khác nhau.
+func test_be_so_do_da_dang(t: Object) -> bool:
+	var rules := _rules()
+	var ch := rules.chapter(1)
+	var pool: Array = ch.get("so_do_chien_dau", [])
+	var cua_x := {}
+	var lech := 0
+	var khuon := {}
+	for v: Variant in pool:
+		var id := str(v)
+		var rows: Array = rules.room(id).get("luoi", [])
+		var d := _o_co(rows, "D")
+		if d.size() != 3:
+			continue
+		var giua := float(d[0].x + d[1].x + d[2].x) / 3.0
+		cua_x[d[0].x] = true
+		if absf(giua - (Grid.W - 1) / 2.0) >= 2.0:
+			lech += 1
+		var k := str(rules.room(id).get("khuon", ""))
+		var chinh := _yeu_to_chinh(rows)
+		if khuon.has(k):
+			for khac: Array in khuon[k]:
+				t.check(str(khac[1]) != chinh, "%s: cùng khuôn '%s' với %s thì khác yếu tố chính (cả hai là '%s')" % [id, k, str(khac[0]), chinh])
+			(khuon[k] as Array).append([id, chinh])
+		else:
+			khuon[k] = [[id, chinh]]
+	t.check(cua_x.size() >= 3, "cửa ở ≥ 3 vị trí khác nhau trong bể (có %d)" % cua_x.size())
+	t.check(lech * 2 >= pool.size(), "≥ nửa bể có cửa lệch tâm ≥ 2 ô (có %d/%d)" % [lech, pool.size()])
+	t.check(khuon.size() >= 4, "bể M1 phủ ≥ 4 khuôn hình dạng (có %d: %s)" % [khuon.size(), str(khuon.keys())])
+	# Hình bóng đôi một khác nhau (bể + Miếu + trùm phụ).
+	var ids := _so_do_thiet_ke_moi()
+	var na := {}
+	for id in ids:
+		na[id] = _mat_na(Grid.from_rows(rules.room(id).get("luoi", [])))
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			var a: PackedByteArray = na[ids[i]]
+			var b: PackedByteArray = na[ids[j]]
+			var khac := 0
+			for k in a.size():
+				if a[k] != b[k]:
+					khac += 1
+			t.check(khac >= HINH_BONG_KHAC_TOI_THIEU, "hình bóng %s và %s khác nhau ≥ %d ô (có %d)" % [ids[i], ids[j], HINH_BONG_KHAC_TOI_THIEU, khac])
+	return true
+
+
+# ---------------------------------------------------------------- Ghi chú riêng từng sơ đồ (03 §3.1, THIET_KE_MAN §5)
 
 func test_ghi_chu_rieng_chuong_1(t: Object) -> bool:
 	var rules := _rules()
-	# c1_01 Bãi Cát: 4 tảng đá # rải (mỗi tảng 2 ô ngang, giữ từ M0b).
-	_kiem_khoi_vuong(t, "c1_01", "#", 4, Vector2i(2, 1))
-	# c1_02 Rạn San Hô: 4 cụm san hô # 2×2, không vật chắn # nào khác.
-	_kiem_khoi_vuong(t, "c1_02", "#", 4, Vector2i(2, 2))
-	# c1_03 Thuyền Đắm: thân thuyền # chéo giữa phòng — khối # lớn nhất trải ≥ 6 hàng, mỗi hàng lệch 1 cột cùng một chiều, qua hàng giữa.
-	var than: Array = []
-	for k: Array in _khoi(rules.room("c1_03").get("luoi", []), "#", true):
-		if k.size() > than.size():
-			than = k
-	var bt := _bao(than)
-	t.check(bt.size.y >= 6, "c1_03: thân thuyền trải ≥ 6 hàng (có %d)" % bt.size.y)
-	t.check(bt.position.y <= Grid.H / 2 and bt.end.y > Grid.H / 2 - 1, "c1_03: thân thuyền qua giữa phòng (hàng %d–%d)" % [bt.position.y, bt.end.y - 1])
-	var trai: Array[int] = []
-	for y in range(bt.position.y, bt.end.y):
-		var x_min := 99
-		for c: Vector2i in than:
-			if c.y == y:
-				x_min = mini(x_min, c.x)
-		trai.append(x_min)
-	var buoc := trai[1] - trai[0] if trai.size() > 1 else 0
-	t.check(absi(buoc) == 1, "c1_03: thân thuyền chéo (lệch %d cột mỗi hàng)" % buoc)
-	for i in range(1, trai.size()):
-		t.eq(trai[i] - trai[i - 1], buoc, "c1_03: thân thuyền chéo đều ở hàng %d" % (bt.position.y + i))
-	# c1_07 Vũng Triều: 4 vũng ~ 3×3 rời nhau.
-	_kiem_khoi_vuong(t, "c1_07", "~", 4, Vector2i(3, 3))
-	# c1_08 Cột Đá: 12 cột # 2×2 xếp lưới 3 cột × 4 hàng.
-	var cot := _kiem_khoi_vuong(t, "c1_08", "#", 12, Vector2i(2, 2))
-	var cot_x := {}
-	var cot_y := {}
-	for k: Array in cot:
-		cot_x[_bao(k).position.x] = true
-		cot_y[_bao(k).position.y] = true
-	t.eq(Vector2i(cot_x.size(), cot_y.size()), Vector2i(3, 4), "c1_08: lưới cột 3 cột × 4 hàng")
-	# c1_04 Lạch Nước: dải nước ngang, 2 cầu; Cá Kiếm không hiện trên cầu → không điểm s ở hàng có nước.
-	var m := rules.room("c1_04")
-	var rows: Array = m.get("luoi", [])
+	# c1_01 Bãi Triều: biển mở mép phải (viền ~), bãi triều, vò; đá 2×1 hàng 12 cột 7–8 + cột 6 / 9 trống hàng 7–13 (test_core trượt góc),
+	# P (8, 24), cửa cột 6–8 (test_core, kịch bản co_ban / goc_da).
+	var r1: Array = rules.room("c1_01").get("luoi", [])
+	var bien := 0
+	for y in Grid.H:
+		if _ky_tu(r1, Vector2i(Grid.W - 1, y)) == "~":
+			bien += 1
+	t.check(bien >= 12, "c1_01: mép phải là biển mở (%d ô viền ~)" % bien)
+	t.check(not _o_co(r1, "t").is_empty() and not _o_co(r1, "o").is_empty(), "c1_01: có bãi triều và vò")
+	t.check(_ky_tu(r1, Vector2i(7, 12)) == "#" and _ky_tu(r1, Vector2i(8, 12)) == "#", "c1_01: đá hàng 12 cột 7–8")
+	for y in range(7, 14):
+		for x: int in [6, 9]:
+			t.check(_ky_tu(r1, Vector2i(x, y)) in [".", "s", "b"], "c1_01: (%d,%d) trống quanh đá hàng 12" % [x, y])
+	t.eq(str(_o_co(r1, "P")), str([Vector2i(8, 24)]), "c1_01: P ở (8, 24)")
+	t.eq(str(_o_co(r1, "D")), str([Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0)]), "c1_01: cửa cột 6–8")
+	# c1_02 Vòng San Hô: 4 góc rạn # rời (không chạm viền), đầm ~ giữa phòng có điểm b giữa nước.
+	var r2: Array = rules.room("c1_02").get("luoi", [])
+	t.eq(_khoi(r2, "#", true).size(), 4, "c1_02: 4 góc rạn san hô")
+	var g2 := Grid.from_rows(r2)
+	var dam := false
+	for c in g2.spawn_air:
+		if g2.tile(c) == Grid.DEEP and c.x >= 5 and c.x <= 10:
+			dam = true
+	t.check(dam, "c1_02: Sứa hiện giữa đầm (b giữa nước)")
+	# c1_03 Thuyền Bị Nuốt: thân thuyền hai khúc (2 khối # lớn rời nhau), khúc trên chéo đều; 2 vò dầu.
+	var r3: Array = rules.room("c1_03").get("luoi", [])
+	var than: Array = _khoi(r3, "#", true)
+	than.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	t.check(than.size() >= 2 and (than[1] as Array).size() >= 8, "c1_03: thân thuyền hai khúc")
+	if than.size() >= 2:
+		var tren: Array = than[0] if _bao(than[0]).position.y < _bao(than[1]).position.y else than[1]
+		var bt := _bao(tren)
+		t.check(bt.size.y >= 5, "c1_03: khúc trên trải ≥ 5 hàng")
+		# Chéo: mép trái của khúc trên lệch 0–1 cột mỗi hàng về một phía, tổng lệch ≥ 3 cột.
+		var x_dau := -1
+		var x_truoc := -1
+		for y in range(bt.position.y, bt.end.y):
+			var x_min := 99
+			for c: Vector2i in tren:
+				if c.y == y:
+					x_min = mini(x_min, c.x)
+			if x_truoc >= 0:
+				t.check(x_min - x_truoc in [0, 1], "c1_03: khúc trên chéo đều ở hàng %d" % y)
+			else:
+				x_dau = x_min
+			x_truoc = x_min
+		t.check(x_truoc - x_dau >= 3, "c1_03: khúc trên chéo ≥ 3 cột (có %d)" % (x_truoc - x_dau))
+	# 2 vò dầu cạnh cụm điểm hiện (11,6), (3,13) — kịch bản vo_dau / vo_dau_phia_minh của Q dựa vào hai vò này — + 1 vò giữa lối xuống P.
+	t.eq(_o_co(r3, "x").size(), 3, "c1_03: 3 vò dầu rái")
+	t.check(_o_co(r3, "x").has(Vector2i(11, 6)) and _o_co(r3, "x").has(Vector2i(3, 13)), "c1_03: vò dầu (11,6), (3,13) giữ chỗ (kịch bản Q)")
+	# c1_04 Lạch Triều: dải nước ngang, 2 cầu rộng 3 ô; Cá Kiếm không hiện trên cầu; tối đa 1 Cá Kiếm.
+	var m4 := rules.room("c1_04")
+	var r4: Array = m4.get("luoi", [])
 	var nuoc_hang: Array[int] = []
-	for c in _o_co(rows, "~"):
+	for c in _o_co(r4, "~"):
 		if not nuoc_hang.has(c.y):
 			nuoc_hang.append(c.y)
 	t.check(nuoc_hang.size() >= 2, "c1_04: dải nước ~ ngang (≥ 2 hàng)")
-	for c in _o_co(rows, "s"):
+	for c in _o_co(r4, "s"):
 		t.check(not nuoc_hang.has(c.y), "c1_04: điểm s %s không nằm trên cầu" % str(c))
-	var g := Grid.from_rows(rows)
-	var cau := 0
 	if not nuoc_hang.is_empty():
+		var cau: Array[int] = []
 		var y := nuoc_hang[0]
 		var x := 1
 		while x < Grid.W - 1:
-			if _ky_tu(rows, Vector2i(x, y)) != "~":
-				cau += 1
-				while x < Grid.W - 1 and _ky_tu(rows, Vector2i(x, y)) != "~":
+			if _ky_tu(r4, Vector2i(x, y)) != "~":
+				var x0 := x
+				while x < Grid.W - 1 and _ky_tu(r4, Vector2i(x, y)) != "~":
 					x += 1
+				cau.append(x - x0)
 			x += 1
-	t.eq(cau, 2, "c1_04: 2 cầu đá qua lạch")
-	t.check(g.errors.is_empty(), "c1_04: lưới hợp lệ")
-	# c1_05 Hang Ngầm: tối đa 1 Cá Kiếm; hành lang rộng 8 ô.
+		t.eq(str(cau), str([3, 3]), "c1_04: 2 cầu đá rộng 3 ô qua lạch")
+	t.eq(int((m4.get("gioi_han", {}) as Dictionary).get("ca_kiem", -1)), 1, "c1_04: gioi_han ca_kiem = 1")
+	# c1_05 Hang Ngầm: đồng hồ cát — eo hẹp nhất 6 ô ở giữa phòng, hai sảnh rộng ≥ 12 ô; tối đa 1 Cá Kiếm cả phòng.
 	var m5 := rules.room("c1_05")
 	t.eq(int((m5.get("gioi_han", {}) as Dictionary).get("ca_kiem", -1)), 1, "c1_05: gioi_han ca_kiem = 1")
 	var r5: Array = m5.get("luoi", [])
-	# Hàng 1–20: ô không phải # (bỏ hốc một ô — trên và dưới đều là #) là đúng một dải liền 8 ô, cột 4–11. Hàng 21–24 là cửa hang mở rộng.
-	for y in range(1, 21):
-		var o: Array[int] = []
+	var rong: Array[int] = []
+	for y in range(1, Grid.H - 1):
+		var n := 0
 		for x in Grid.W:
-			var c := Vector2i(x, y)
-			if _ky_tu(r5, c) == "#":
-				continue
-			if _ky_tu(r5, c + Vector2i(0, -1)) == "#" and _ky_tu(r5, c + Vector2i(0, 1)) == "#":
-				continue
-			o.append(x)
-		t.check(o.size() == 8 and o[0] == 4 and o[7] == 11, "c1_05: hàng %d hành lang rộng 8 ô ở cột 4–11 (có %s)" % [y, str(o)])
-	# c1_06 Bãi Nhím Biển: 10 ô gai.
-	t.eq(_o_co(rules.room("c1_06").get("luoi", []), "^").size(), 10, "c1_06: 10 ô gai ^")
-	# c1_07 Vũng Triều: 4 vũng 3×3 = 36 ô nước.
-	t.eq(_o_co(rules.room("c1_07").get("luoi", []), "~").size(), 36, "c1_07: 4 vũng ~ 3×3")
-	# c1_phu Hồ Thuồng Luồng: hồ ~ 6 × 10 (tính cả ô B giữa hồ), B trong hồ.
-	var phu := rules.room("c1_phu")
-	var rp: Array = phu.get("luoi", [])
+			if not _ky_tu(r5, Vector2i(x, y)) in ["#", "~"]:
+				n += 1
+		rong.append(n)
+	var hep := int(rong.min())
+	var hep_y := rong.find(hep) + 1
+	t.eq(hep, 6, "c1_05: eo hẹp nhất rộng 6 ô")
+	t.check(hep_y >= 7 and hep_y <= 13, "c1_05: eo ở giữa phòng (hàng %d)" % hep_y)
+	t.check(int(rong.slice(0, hep_y - 1).max()) >= 12 and int(rong.slice(hep_y).max()) >= 12, "c1_05: hai sảnh rộng ≥ 12 ô")
+	# c1_06 Bãi Nhím Biển: ≥ 8 ô gai, có vò.
+	var r6: Array = rules.room("c1_06").get("luoi", [])
+	t.check(_o_co(r6, "^").size() >= 8, "c1_06: ≥ 8 ô nhím biển (có %d)" % _o_co(r6, "^").size())
+	t.check(not _o_co(r6, "o").is_empty(), "c1_06: có vò")
+	# c1_07 Bãi Ghe Lật: cơ chế chính nước nông — ≥ 2 vũng `,` rời mỗi vũng ≥ 15 ô, nằm lệch chéo (một vũng nửa trên phải, một vũng nửa dưới
+	# trái); không bãi triều (khác cơ chế "chờ triều" của c1_04); ghe lật là khối # lớn nhất ở giữa, có đá che khác; P (8, 24).
+	var r7: Array = rules.room("c1_07").get("luoi", [])
+	var vung: Array = _khoi(r7, ",", false)
+	vung.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	t.check(vung.size() >= 2 and (vung[1] as Array).size() >= 15, "c1_07: ≥ 2 vũng nước nông ≥ 15 ô")
+	if vung.size() >= 2:
+		var v0 := _bao(vung[0])
+		var v1 := _bao(vung[1])
+		var tren := v0 if v0.position.y < v1.position.y else v1
+		var duoi := v1 if v0.position.y < v1.position.y else v0
+		t.check(tren.end.y <= duoi.position.y and tren.get_center().x > 7.5 and duoi.get_center().x < 7.5,
+			"c1_07: hai vũng lệch chéo (trên phải %s, dưới trái %s)" % [str(tren), str(duoi)])
+	t.eq(_o_co(r7, "t").size(), 0, "c1_07: không bãi triều (cơ chế chính khác c1_04)")
+	var da7: Array = _khoi(r7, "#", true)
+	da7.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	t.check(da7.size() >= 3 and (da7[0] as Array).size() >= 8, "c1_07: ghe lật (khối # ≥ 8 ô) và ≥ 2 tảng đá che")
+	if not da7.is_empty():
+		var bg := _bao(da7[0])
+		t.check(bg.position.y >= 8 and bg.end.y <= 16, "c1_07: ghe lật ở giữa phòng (%s)" % str(bg))
+	t.eq(str(_o_co(r7, "P")), str([Vector2i(8, 24)]), "c1_07: P ở (8, 24)")
+	# c1_08 Cột Đá (vòng / đảo giữa, review chéo lượt 2): khối # lớn nhất trong lòng ≥ 10 ô, không chạm viền, tâm ở giữa phòng; vòng chạy
+	# quanh: mọi ô của vành 1 ô quanh khối đều đi bộ được (lưới đi được); lưới chài ≥ 6 ô sát chân cột (trong 2 ô quanh khối); biển mép trái.
+	var r8: Array = rules.room("c1_08").get("luoi", [])
+	var g8 := Grid.from_rows(r8)
+	var cot: Array = _khoi(r8, "#", true)
+	cot.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	t.check(not cot.is_empty() and (cot[0] as Array).size() >= 10, "c1_08: cột đá lớn giữa phòng ≥ 10 ô")
+	if not cot.is_empty():
+		var bc := _bao(cot[0])
+		var tam := Vector2(bc.position) + Vector2(bc.size) / 2.0
+		t.check(tam.x >= 7.0 and tam.x <= 10.0 and tam.y >= 9.0 and tam.y <= 15.0, "c1_08: cột đá ở giữa phòng (tâm %s)" % str(tam))
+		var vanh_chan := 0
+		var luoi_gan := 0
+		for y in range(bc.position.y - 2, bc.end.y + 2):
+			for x in range(bc.position.x - 2, bc.end.x + 2):
+				var c := Vector2i(x, y)
+				if bc.has_point(c):
+					continue
+				var vanh := x >= bc.position.x - 1 and x <= bc.end.x and y >= bc.position.y - 1 and y <= bc.end.y
+				if vanh and g8.blocks_walk(c, false):
+					vanh_chan += 1
+				if _ky_tu(r8, c) == "n":
+					luoi_gan += 1
+		t.eq(vanh_chan, 0, "c1_08: vành 1 ô quanh cột đá đi được hết (chạy vòng)")
+		t.check(luoi_gan >= 6, "c1_08: ≥ 6 ô lưới chài sát chân cột (có %d)" % luoi_gan)
+	var bien8 := 0
+	for y in Grid.H:
+		if _ky_tu(r8, Vector2i(0, y)) == "~":
+			bien8 += 1
+	t.check(bien8 >= 15, "c1_08: biển ôm mép trái (%d ô viền ~)" % bien8)
+	t.eq(str(rules.room("c1_08").get("khuon", "")), "vong_dao", "c1_08: khuôn vong_dao")
+	# c1_09 Cọc Đáy: hàng cọc hình phễu đối xứng trái–phải, lưới ở đầu phễu, ưu tiên Cá Kiếm.
+	var m9 := rules.room("c1_09")
+	var r9: Array = m9.get("luoi", [])
+	var coc := _o_co(r9, "|")
+	t.check(coc.size() >= 10, "c1_09: ≥ 10 cọc đáy (có %d)" % coc.size())
+	for c in coc:
+		t.eq(_ky_tu(r9, Vector2i(Grid.W - 1 - c.x, c.y)), "|", "c1_09: cọc %s đối xứng trái–phải" % str(c))
+	var luoi := _o_co(r9, "n")
+	var coc_tren := 99
+	for c in coc:
+		coc_tren = mini(coc_tren, c.y)
+	t.check(not luoi.is_empty() and luoi.all(func(c: Vector2i) -> bool: return c.y <= coc_tren + 1), "c1_09: lưới chài ở đầu phễu")
+	# "Đầu phễu là lưới, lối thẳng nhất mà chậm": cột lưới nằm trong dải cột cửa.
+	var cua9 := _o_co(r9, "D")
+	t.check(not cua9.is_empty() and luoi.all(func(c: Vector2i) -> bool: return c.x >= cua9[0].x and c.x <= cua9[cua9.size() - 1].x),
+		"c1_09: lưới đầu phễu nằm ngay dưới cửa")
+	t.check((m9.get("uu_tien", {}) as Dictionary).has("ca_kiem"), "c1_09: ưu tiên Cá Kiếm (dụ húc cọc)")
+	# c1_phu Hồ Thuồng Luồng (sửa 19/10 sau chơi thử M1 lượt 1, GĐMT 14 / người chơi 1 T4): hồ hình tự nhiên chiếm ≥ 1/3 sàn trong
+	# (14 × 24), không phải hình chữ nhật (lấp ≤ 75% hộp bao), một khối, B trong hồ, không ô ~ nào ngoài hồ; `duong_boi` là vòng bơi cong nằm
+	# trọn trên ô nước (xem _kiem_duong_boi).
+	var mp := rules.room("c1_phu")
+	var rp: Array = mp.get("luoi", [])
 	var ho := _o_co(rp, "~")
 	var b_trum := _o_co(rp, "B")
-	t.eq(ho.size() + b_trum.size(), 60, "c1_phu: hồ 6 × 10")
-	var x0 := 99
-	var x1 := -1
-	var y0 := 99
-	var y1 := -1
-	for c in ho:
-		x0 = mini(x0, c.x)
-		x1 = maxi(x1, c.x)
-		y0 = mini(y0, c.y)
-		y1 = maxi(y1, c.y)
-	t.eq(Vector2i(x1 - x0 + 1, y1 - y0 + 1), Vector2i(6, 10), "c1_phu: hồ là một khối 6 × 10")
-	t.check(absf((x0 + x1) / 2.0 - 7.5) <= 0.5, "c1_phu: hồ giữa phòng theo chiều ngang")
+	var so_ho := ho.size() + b_trum.size()
+	t.check(so_ho * 3 >= (Grid.W - 2) * (Grid.H - 2), "c1_phu: hồ ≥ 1/3 sàn trong (%d/%d ô)" % [so_ho, (Grid.W - 2) * (Grid.H - 2)])
+	t.eq(_khoi(rp, "~", false).size(), 1, "c1_phu: chỉ một khối nước (không ~ ngoài hồ)")
+	var bh := _bao(ho)
+	t.check(so_ho * 4 <= bh.size.x * bh.size.y * 3, "c1_phu: hồ không phải chữ nhật (lấp %d/%d ô hộp bao ≤ 75%%)" % [so_ho, bh.size.x * bh.size.y])
+	t.check(absf((bh.position.x + bh.end.x - 1) / 2.0 - 7.5) <= 1.0, "c1_phu: hồ giữa phòng theo chiều ngang")
 	for c in b_trum:
-		t.check(c.x >= x0 and c.x <= x1 and c.y >= y0 and c.y <= y1, "c1_phu: điểm trùm B nằm trong hồ")
-	# Miếu: bàn thờ M ở giữa (theo chiều ngang).
-	var mm := _o_co(rules.room("chung_mieu").get("luoi", []), "M")
+		t.check(bh.has_point(c), "c1_phu: điểm trùm B nằm trong hồ")
+	t.eq(_vat_co(rp).size(), 0, "c1_phu: không vật tương tác trong trận trùm (THIET_KE_MAN §3.8)")
+	_kiem_duong_boi(t, "c1_phu", mp)
+	# Miếu: bàn thờ M ở giữa (theo chiều ngang), 2 cột đèn # đứng riêng.
+	var rm: Array = rules.room("chung_mieu").get("luoi", [])
+	var mm := _o_co(rm, "M")
 	t.check(not mm.is_empty() and mm.all(func(c: Vector2i) -> bool: return c.x >= 6 and c.x <= 9), "chung_mieu: bàn thờ giữa phòng")
+	var den := 0
+	for k: Array in _khoi(rm, "#", true):
+		if k.size() == 1:
+			den += 1
+	t.eq(den, 2, "chung_mieu: 2 cột đèn đá")
 	return true
+
+
+## `duong_boi` (vòng bơi trùm quanh hồ, px logic, khép kín — ThuongLuongAI): ≥ 12 đỉnh, chiều kim đồng hồ trên màn hình; lấy mẫu mỗi 0,5 px
+## thì mọi điểm nằm trên ô `~` (DEEP) và cách mọi ô không phải nước ≥ 2 px (thân trùm không bao giờ vắt lên bờ); góc gãy mỗi đỉnh ≤ 35°
+## (thân uốn cong, không gãy 90° như vòng chữ nhật cũ); có đoạn vòng sát bờ (≤ 4 px) để người chơi đứng sát mép còn chạm được thân (03 §6).
+## Sinh lại bằng `tools/sinh_duong_boi.py <id> --ghi` khi đổi lưới hồ.
+func _kiem_duong_boi(t: Object, id: String, m: Dictionary) -> void:
+	var raw: Variant = m.get("duong_boi", [])
+	t.check(raw is Array and (raw as Array).size() >= 12, "%s: có duong_boi ≥ 12 đỉnh" % id)
+	if not (raw is Array) or (raw as Array).size() < 12:
+		return
+	var g := Grid.from_rows(m.get("luoi", []))
+	var pts := PackedVector2Array()
+	for p: Variant in raw:
+		pts.append(Vector2(float(p[0]), float(p[1])))
+	var n := pts.size()
+	var dien_tich := 0.0
+	for i in n:
+		dien_tich += pts[i].x * pts[(i + 1) % n].y - pts[(i + 1) % n].x * pts[i].y
+	t.check(dien_tich > 0.0, "%s: duong_boi chiều kim đồng hồ trên màn hình" % id)
+	var ngoai := 0
+	var gan_nhat := INF
+	var sat_bo := 0
+	for i in n:
+		var a := pts[i]
+		var b := pts[(i + 1) % n]
+		var k := maxi(1, int(a.distance_to(b) * 2.0))
+		for j in k:
+			var q := a.lerp(b, float(j) / float(k))
+			var c := Grid.cell_of(q)
+			if g.tile(c) != Grid.DEEP:
+				ngoai += 1
+				continue
+			var d := INF
+			for yy in range(c.y - 2, c.y + 3):
+				for xx in range(c.x - 2, c.x + 3):
+					if g.tile(Vector2i(xx, yy)) == Grid.DEEP:
+						continue
+					var lo := Vector2(xx, yy) * Grid.TILE
+					var dx := maxf(maxf(lo.x - q.x, 0.0), q.x - lo.x - Grid.TILE)
+					var dy := maxf(maxf(lo.y - q.y, 0.0), q.y - lo.y - Grid.TILE)
+					d = minf(d, Vector2(dx, dy).length())
+			gan_nhat = minf(gan_nhat, d)
+			if d <= 4.0:
+				sat_bo += 1
+	t.eq(ngoai, 0, "%s: mọi điểm duong_boi nằm trên ô nước sâu" % id)
+	t.check(gan_nhat >= 2.0, "%s: duong_boi cách bờ ≥ 2 px (gần nhất %.2f)" % [id, gan_nhat])
+	t.check(sat_bo >= 40, "%s: có đoạn vòng sát bờ ≤ 4 px để chạm được thân khi đứng sát mép (%d mẫu)" % [id, sat_bo])
+	var gay := 0.0
+	for i in n:
+		var u := pts[i] - pts[(i - 1 + n) % n]
+		var v := pts[(i + 1) % n] - pts[i]
+		gay = maxf(gay, absf(rad_to_deg(u.angle_to(v))))
+	t.check(gay <= 35.0, "%s: góc gãy mỗi đỉnh duong_boi ≤ 35° (lớn nhất %.1f°)" % [id, gay])
 
 
 # ---------------------------------------------------------------- chuong.json (phòng 1–10 chương 1, M1)
@@ -499,8 +1001,7 @@ func test_chuong_1_phong_1_10(t: Object) -> bool:
 	t.eq(quai.size(), QUAI_C1.size(), "chương 1 có 5 quái")
 	for id: String in QUAI_C1:
 		t.check(quai.has(id), "chương 1 có quái %s" % id)
-	# quai_tu_phong (khóa đề xuất của G, chờ trưởng nhóm chốt 07 §5; số cụ thể là của G, docs chưa cho): chỉ kiểm cấu trúc — khóa là quái
-	# của chương, mỗi quái bắt đầu ở một phòng chiến đấu 1–9 (trước trùm phụ). Không chốt luật "phòng 1 chỉ quái giá 1" khi docs chưa có.
+	# quai_tu_phong: khóa là quái của chương, mỗi quái bắt đầu ở một phòng chiến đấu 1–9 (trước trùm phụ).
 	var tu: Dictionary = ch.get("quai_tu_phong", {})
 	for k: Variant in tu:
 		t.check(quai.has(str(k)), "quai_tu_phong.%s là quái của chương" % str(k))
@@ -518,11 +1019,201 @@ func test_chuong_1_phong_1_10(t: Object) -> bool:
 		for id in co:
 			re_nhat = mini(re_nhat, _gia(id))
 		t.check(Spawner.budget(rules, r) >= re_nhat, "phòng %d: B(%d) = %d ≥ giá rẻ nhất %d" % [r, r, Spawner.budget(rules, r), re_nhat])
-	# Tinh Anh phòng 1–10 Thường theo 02 §8: 0% ở 1–4, 8% ở 6–9 (bảng ở ngan_sach.json của luồng C).
+	# Tinh Anh phòng 1–10 Thường theo 02 §8: 0% ở 1–4, bậc thang 10% / 20% / 45% ở phòng 6 / 7 / 8–9 (C 20/10, trước 30% cả 6–9;
+	# bảng ở ngan_sach.json của luồng C).
 	t.check(Spawner.elite_rate(rules, 1, "thuong") == 0.0 and Spawner.elite_rate(rules, 4, "thuong") == 0.0, "Tinh Anh 0% phòng 1–4")
-	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.08) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.08) < 0.0001,
-		"Tinh Anh 8% phòng 6–9")
+	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.1) < 0.0001 and absf(Spawner.elite_rate(rules, 7, "thuong") - 0.2) < 0.0001
+		and absf(Spawner.elite_rate(rules, 8, "thuong") - 0.45) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.45) < 0.0001,
+		"Tinh Anh 10/20/45% phòng 6/7/8–9 (02 §8)")
 	return true
+
+
+## Mốc mở yếu tố (THIET_KE_MAN §3.7, §5) — kiểm tĩnh: `yeu_to_tu_phong` khóa là ký tự vật tương tác, phòng 1–20; sơ đồ phòng 1 chỉ dùng
+## yếu tố mở ở phòng 1 và cấp 1; mọi sơ đồ trong bể đều mở trước phòng 10 (M1 gặp đủ); ở phòng sớm nhất một sơ đồ được rút, nó đem tối đa
+## 1 yếu tố mở sau phòng chiến đấu trước đó; mọi sơ đồ rút được ở phòng r có cap ≤ cap_toi_da_theo_phong (pick_map chưa lọc cap); phòng 2–4
+## chỉ ≤ 1 sơ đồ cấp ≥ 2 rút được; m3/m5/m6 (c1_09, c1_05, c1_02) không rút được trước phòng 6 (§5 "bể 6–9"); phòng 6–9 ≤ 1 sơ đồ cấp 3.
+## Luật theo CHUỖI phòng (≤ 1 yếu tố mới mỗi phòng, không hai phòng liền nhau cùng khuôn, đa dạng): `test_chuoi_rut_phong_1_10`.
+func test_moc_mo_yeu_to(t: Object) -> bool:
+	var rules := _rules()
+	var ch := rules.chapter(1)
+	var mo: Dictionary = ch.get("yeu_to_tu_phong", {})
+	t.check(not mo.is_empty(), "chuong 1 có yeu_to_tu_phong")
+	for k: Variant in mo:
+		t.check(VAT_TUONG_TAC.contains(str(k)) and str(k).length() == 1, "yeu_to_tu_phong.%s là ký tự vật tương tác" % str(k))
+		t.check(int(mo[k]) >= 1 and int(mo[k]) <= 20, "yeu_to_tu_phong.%s là phòng 1–20" % str(k))
+	for i in VAT_TUONG_TAC.length():
+		t.check(mo.has(VAT_TUONG_TAC[i]), "yeu_to_tu_phong có mốc cho '%s'" % VAT_TUONG_TAC[i])
+	var cap_toi_da: Array = ch.get("cap_toi_da_theo_phong", [])
+	t.eq(cap_toi_da.size(), 20, "cap_toi_da_theo_phong 20 số")
+	var pool: Array = ch.get("so_do_chien_dau", [])
+	var p1 := str(ch.get("so_do_phong_1", ""))
+	t.check(RoomRunner.map_unlocked(rules, p1, mo, 1), "so_do_phong_1 chỉ dùng yếu tố mở ở phòng 1")
+	t.eq(int(rules.room(p1).get("cap", 0)), 1, "so_do_phong_1 cấp 1")
+	for v: Variant in pool:
+		t.check(RoomRunner.map_unlocked(rules, str(v), mo, 9), "%s mở trước phòng 10 (M1 gặp được)" % str(v))
+	# Từng sơ đồ: tối đa 1 yếu tố mới ở phòng chiến đấu sớm nhất nó được rút.
+	for v: Variant in pool:
+		var id := str(v)
+		if id == p1:
+			continue
+		var r0 := 0
+		var truoc := 1
+		for r in range(2, 10):
+			if LOAI_PHONG_1_10[r - 1] != "chien_dau":
+				continue
+			if RoomRunner.map_unlocked(rules, id, mo, r):
+				r0 = r
+				break
+			truoc = r
+		if r0 == 0:
+			continue
+		var moi := PackedStringArray()
+		for k in _vat_co(rules.room(id).get("luoi", [])):
+			if int(mo.get(k, 1)) > truoc:
+				moi.append(k)
+		t.check(moi.size() <= 1, "%s: phòng sớm nhất %d đem ≤ 1 yếu tố mới (có '%s')" % [id, r0, "".join(moi)])
+	var cap_24 := {}
+	var cap3_69 := {}
+	for r in range(2, 10):
+		if LOAI_PHONG_1_10[r - 1] != "chien_dau":
+			continue
+		for v: Variant in pool:
+			var id := str(v)
+			if id == p1 or not RoomRunner.map_unlocked(rules, id, mo, r):
+				continue
+			var cap := int(rules.room(id).get("cap", 1))
+			t.check(cap <= int(cap_toi_da[r - 1]), "phòng %d: %s cấp %d ≤ cap_toi_da_theo_phong %d" % [r, id, cap, int(cap_toi_da[r - 1])])
+			if r <= 4:
+				t.check(not CHI_TU_PHONG_6.has(id), "phòng %d: %s (THIET_KE_MAN §5 chỉ cho bể 6–9) không rút được trước phòng 6" % [r, id])
+				if cap >= 2:
+					cap_24[id] = true
+			elif cap >= 3:
+				cap3_69[id] = true
+	t.check(cap_24.size() <= 1, "phòng 2–4: ≤ 1 sơ đồ cấp ≥ 2 rút được → tối đa 1 phòng cấp 2 (có %s)" % str(cap_24.keys()))
+	t.check(cap3_69.size() <= 1, "phòng 6–9: ≤ 1 sơ đồ cấp 3 rút được → tối đa 1 phòng cấp 3 (có %s)" % str(cap3_69.keys()))
+	return true
+
+
+## Ứng viên `RoomRunner.pick_map` ở phòng `r` với danh sách gần đây `recent` (chép đúng thứ tự lọc của pick_map: mốc mở yếu tố → tránh
+## 8 / 5 / 0 sơ đồ gần nhất). `test_chuoi_rut_phong_1_10` đối chiếu bản chép này với pick_map thật trước khi dùng.
+func _ung_vien(rules: RulesData, ch: Dictionary, r: int, recent: Array) -> Array:
+	var pool: Array = ch.get("so_do_chien_dau", [])
+	var mo: Variant = ch.get("yeu_to_tu_phong")
+	if mo is Dictionary and not (mo as Dictionary).is_empty():
+		var open: Array = []
+		for m: Variant in pool:
+			if RoomRunner.map_unlocked(rules, str(m), mo, r):
+				open.append(m)
+		if not open.is_empty():
+			pool = open
+	for lim in RoomRunner.RECENT_TIERS:
+		var tail := recent.slice(maxi(0, recent.size() - lim)) if lim > 0 else []
+		var out: Array = []
+		for m: Variant in pool:
+			if not tail.has(m):
+				out.append(str(m))
+		if not out.is_empty():
+			return out
+	return []
+
+
+## Nhịp phòng 1–10 theo CHUỖI pick_map thật sự rút được (review chéo lượt 2: kiểm tĩnh từng sơ đồ bỏ sót 41,6% lượt có phòng mở 2 yếu tố
+## mới, 57% lượt có hai phòng liền nhau cùng khuôn). Liệt kê HẾT mọi chuỗi sơ đồ phòng chiến đấu 1–9 (pick_map rút đều trong ứng viên nên
+## mọi chuỗi ứng viên đều có xác suất > 0) và kiểm trên từng chuỗi (THIET_KE_MAN §3.7):
+## - mỗi phòng 2–9 đem ≤ 1 yếu tố mới (ký tự vật chưa có ở các phòng trước của lượt; 2–4 là luật, 6–9 giữ cùng tinh thần);
+## - không hai phòng liền nhau cùng `khuon` (phòng 1 so_do_phong_1 tính; Miếu 5 / trùm phụ 10 ngắt chuỗi);
+## - phòng 2–4 ≤ 1 phòng cấp ≥ 2, phòng 6–9 ≤ 1 phòng cấp 3;
+## - đủ đa dạng: phòng 2 có ≥ 2 lựa chọn, ≥ 4 chuỗi phòng 2–4 khác nhau, ≥ 60 chuỗi 1–9 khác nhau, mọi sơ đồ của bể đều có mặt.
+## Trước đó: bản chép `_ung_vien` khớp pick_map thật (mọi kết quả pick_map nằm trong ứng viên, mọi ứng viên đều được pick_map rút ra).
+func test_chuoi_rut_phong_1_10(t: Object) -> bool:
+	var rules := _rules()
+	var ch := rules.chapter(1)
+	var p1 := str(ch.get("so_do_phong_1", ""))
+	# 1. Bản chép khớp pick_map.
+	for pair: Array in [[2, [p1]], [3, [p1, "c1_08"]], [6, [p1, "c1_03", "c1_07", "c1_08"]], [8, [p1, "c1_08", "c1_03", "c1_07", "c1_02", "c1_09"]]]:
+		var r := int(pair[0])
+		var st := RunState.new()
+		st.chapter = 1
+		st.room_index = r
+		st.recent_maps = (pair[1] as Array).duplicate()
+		var uv := _ung_vien(rules, ch, r, st.recent_maps)
+		var thay := {}
+		var rng := RandomNumberGenerator.new()
+		for s in 400:
+			rng.seed = s
+			var m := RoomRunner.pick_map(rules, st, rng)
+			t.check(uv.has(m), "phòng %d gần đây %s: pick_map rút %s nằm trong ứng viên %s" % [r, str(pair[1]), m, str(uv)])
+			thay[m] = true
+		t.eq(thay.size(), uv.size(), "phòng %d gần đây %s: pick_map rút ra đủ %d ứng viên" % [r, str(pair[1]), uv.size()])
+	# 2. Liệt kê mọi chuỗi phòng 1–9 (DFS; phòng không chiến đấu bỏ qua, ngắt "liền nhau").
+	var chuoi_ok := 0
+	var chuoi_24 := {}
+	var dung := {}
+	var loi := {}
+	var ngan: Array = [[p1]]
+	var lua_chon_2 := _ung_vien(rules, ch, 2, [p1]).size()
+	t.check(lua_chon_2 >= 2, "phòng 2 có ≥ 2 sơ đồ để rút (có %d)" % lua_chon_2)
+	var phong: Array[int] = []
+	for r in range(1, 10):
+		if LOAI_PHONG_1_10[r - 1] == "chien_dau":
+			phong.append(r)
+	while not ngan.is_empty():
+		var chuoi: Array = ngan.pop_back()
+		# chuoi[i] = sơ đồ của phòng chiến đấu phong[i]; phòng kế tiếp cần rút là phong[chuoi.size()].
+		if chuoi.size() == phong.size():
+			chuoi_ok += 1
+			var k24: Array = []
+			for i in phong.size():
+				dung[chuoi[i]] = true
+				if phong[i] >= 2 and phong[i] <= 4:
+					k24.append(chuoi[i])
+			chuoi_24["-".join(PackedStringArray(k24))] = true
+			_kiem_chuoi(rules, phong, chuoi, loi)
+			continue
+		var r_ke := phong[chuoi.size()]
+		for m: String in _ung_vien(rules, ch, r_ke, chuoi.slice(maxi(0, chuoi.size() - RoomRunner.RECENT_LIMIT))):
+			var tiep := chuoi.duplicate()
+			tiep.append(m)
+			ngan.append(tiep)
+	for k: String in loi:
+		t.check(false, "%s (ví dụ chuỗi %s; %d chuỗi)" % [k, str((loi[k] as Array)[0]), int((loi[k] as Array)[1])])
+	t.check(chuoi_ok >= 60, "≥ 60 chuỗi sơ đồ phòng 1–9 khác nhau (có %d)" % chuoi_ok)
+	t.check(chuoi_24.size() >= 4, "≥ 4 chuỗi phòng 2–4 khác nhau (có %d)" % chuoi_24.size())
+	t.eq(dung.size(), (ch.get("so_do_chien_dau", []) as Array).size(), "mọi sơ đồ của bể đều có mặt trong ít nhất một chuỗi")
+	return true
+
+
+## Kiểm một chuỗi (phòng `phong[i]` hiện sơ đồ `chuoi[i]`); gom lỗi theo loại vào `loi` (khóa → [chuỗi ví dụ, số chuỗi]).
+func _kiem_chuoi(rules: RulesData, phong: Array[int], chuoi: Array, loi: Dictionary) -> void:
+	var da_gap := {}
+	var cap2_24 := 0
+	var cap3_69 := 0
+	var bao := func(k: String) -> void:
+		if loi.has(k):
+			(loi[k] as Array)[1] = int((loi[k] as Array)[1]) + 1
+		else:
+			loi[k] = [chuoi, 1]
+	for i in phong.size():
+		var r := phong[i]
+		var m := rules.room(str(chuoi[i]))
+		var moi := PackedStringArray()
+		for k in _vat_co(m.get("luoi", [])):
+			if not da_gap.has(k):
+				moi.append(k)
+				da_gap[k] = true
+		if r >= 2 and moi.size() > 1:
+			bao.call("phòng %d: %s mở %d yếu tố mới cùng lúc ('%s')" % [r, str(chuoi[i]), moi.size(), "".join(moi)])
+		if i > 0 and phong[i - 1] == r - 1 and str(m.get("khuon", "")) == str(rules.room(str(chuoi[i - 1])).get("khuon", "")):
+			bao.call("phòng %d–%d liền nhau cùng khuôn '%s' (%s, %s)" % [r - 1, r, str(m.get("khuon", "")), str(chuoi[i - 1]), str(chuoi[i])])
+		var cap := int(m.get("cap", 1))
+		if r >= 2 and r <= 4 and cap >= 2:
+			cap2_24 += 1
+		if r >= 6 and r <= 9 and cap >= 3:
+			cap3_69 += 1
+	if cap2_24 > 1:
+		bao.call("phòng 2–4 có %d phòng cấp ≥ 2" % cap2_24)
+	if cap3_69 > 1:
+		bao.call("phòng 6–9 có %d phòng cấp 3" % cap3_69)
 
 
 ## Quái được rút ở phòng r theo `quai_tu_phong` (vắng = từ phòng 1).
@@ -549,8 +1240,8 @@ func _header(seed_v: int) -> Dictionary:
 
 ## Đi qua cả 20 phòng chương 1 bằng `World._exit_room` (đúng đường ra cửa của lượt thật: room_index += 1 rồi dựng phòng), gồm Miếu (5, 15),
 ## trùm phụ (10), Chợ (11, M2 chạy tạm), Tinh Anh (19), trùm (20), với nhiều seed. Kiểm sau mỗi phòng:
-## - phòng rút sơ đồ chiến đấu (chiến đấu, Tinh Anh, phòng chạy tạm `placeholder` — người chơi thấy đúng sơ đồ đó): sơ đồ thuộc bể và không
-##   trùng 5 sơ đồ đã hiện gần nhất;
+## - phòng rút sơ đồ chiến đấu (chiến đấu, Tinh Anh, phòng chạy tạm `placeholder` — người chơi thấy đúng sơ đồ đó): sơ đồ thuộc bể, không
+##   trùng 5 sơ đồ đã hiện gần nhất, và mọi yếu tố của nó đã mở ở phòng này (`yeu_to_tu_phong`);
 ## - Miếu / trùm phụ / trùm thật: dùng sơ đồ riêng của chương, KHÔNG đẩy gì vào `recent_maps`;
 ## - `recent_maps` luôn đúng bằng 5 sơ đồ chiến đấu đã hiện gần nhất, chỉ chứa id của `so_do_chien_dau`.
 func test_khong_trung_5_so_do_gan_nhat(t: Object) -> bool:
@@ -558,6 +1249,7 @@ func test_khong_trung_5_so_do_gan_nhat(t: Object) -> bool:
 	var ch := rules.chapter(1)
 	var pool: Array = ch.get("so_do_chien_dau", [])
 	var thu_tu: Array = ch.get("thu_tu_phong", [])
+	var mo: Dictionary = ch.get("yeu_to_tu_phong", {})
 	var rieng := {"mieu": str(ch.get("so_do_mieu", "")), "phu": str(ch.get("so_do_phu", "")), "trum": str(ch.get("so_do_trum", ""))}
 	var dung := {}
 	var cac_chuoi := {}
@@ -581,6 +1273,8 @@ func test_khong_trung_5_so_do_gan_nhat(t: Object) -> bool:
 			if rut:
 				t.check(pool.has(m), "seed %d phòng %d (%s): sơ đồ %s thuộc so_do_chien_dau" % [seed_v, r, loai, m])
 				t.check(not truoc.has(m), "seed %d phòng %d: %s không trùng 5 sơ đồ chiến đấu gần nhất %s" % [seed_v, r, m, str(truoc)])
+				if not mo.is_empty():
+					t.check(RoomRunner.map_unlocked(rules, m, mo, r), "seed %d phòng %d: %s chỉ dùng yếu tố đã mở" % [seed_v, r, m])
 				chuoi.append(m)
 				dung[m] = true
 			else:
@@ -590,8 +1284,14 @@ func test_khong_trung_5_so_do_gan_nhat(t: Object) -> bool:
 					t.eq(m, str(rieng[loai]), "seed %d phòng %d: dùng sơ đồ riêng của chương" % [seed_v, r])
 			for v: Variant in w.state.recent_maps:
 				t.check(pool.has(v), "seed %d phòng %d: recent_maps chỉ có sơ đồ chiến đấu (%s)" % [seed_v, r, str(v)])
-			t.eq(w.state.recent_maps, chuoi.slice(maxi(0, chuoi.size() - GAN_DAY)),
-				"seed %d phòng %d: recent_maps = 5 sơ đồ chiến đấu hiện gần nhất" % [seed_v, r])
+			t.eq(w.state.recent_maps, chuoi.slice(maxi(0, chuoi.size() - RoomRunner.RECENT_LIMIT)),
+				"seed %d phòng %d: recent_maps = %d sơ đồ chiến đấu hiện gần nhất" % [seed_v, r, RoomRunner.RECENT_LIMIT])
+			if r == 10:
+				# Chơi thử 19/10 T7 (A): phòng 1–10 không lặp sơ đồ khi bể còn sơ đồ chưa gặp (bể 9 > 8 phòng chiến đấu).
+				var uniq := {}
+				for m2 in chuoi:
+					uniq[m2] = true
+				t.eq(uniq.size(), chuoi.size(), "seed %d: phòng 1–10 không lặp sơ đồ %s" % [seed_v, str(chuoi)])
 		cac_chuoi["-".join(PackedStringArray(chuoi))] = true
 	t.check(da_qua.has("mieu"), "đã đi qua Miếu thật (không chạy tạm)")
 	t.eq(dung.size(), pool.size(), "40 seed dùng đủ mọi sơ đồ trong bể")
@@ -608,34 +1308,105 @@ func test_khong_trung_5_so_do_gan_nhat(t: Object) -> bool:
 	return true
 
 
-## c1_05 "Tối đa 1 Cá Kiếm" (03 §3.1) tính cho cả phòng: rút c1_05 ở phòng 2 đợt (12) rồi hiện cả hai đợt, tổng Cá Kiếm ≤ gioi_han.
-## Lúc `quai.json` chưa có `ca_kiem` (B chưa thêm) ca này không rút được Cá Kiếm nào — vẫn để sẵn, B thêm quái là có tác dụng.
+## `gioi_han` (03 §3.1 "c1_05 tối đa 1 Cá Kiếm", 07 §6) tính cho cả phòng: ép phòng 12 (2 đợt) rút đúng sơ đồ có `gioi_han`, hiện cả hai đợt,
+## tổng quái mỗi loại ≤ giới hạn. Mọi sơ đồ có `gioi_han` của chương 1 đều được kiểm (c1_04, c1_05).
 func test_gioi_han_tinh_ca_phong(t: Object) -> bool:
 	var rules := _rules()
-	var toi_da := int((rules.room("c1_05").get("gioi_han", {}) as Dictionary).get("ca_kiem", -1))
-	t.eq(toi_da, 1, "c1_05: gioi_han ca_kiem = 1")
-	var so_lan := 0
-	var co_ca_kiem := 0
-	for seed_v in range(1, 301):
-		var w := World.new()
-		w.start(_header(seed_v))
-		w.state.room_index = 11
-		w._exit_room()
-		if w.room.map_id != "c1_05":
+	t.eq(int((rules.room("c1_05").get("gioi_han", {}) as Dictionary).get("ca_kiem", -1)), 1, "c1_05: gioi_han ca_kiem = 1")
+	var pool: Array = rules.chapter(1).get("so_do_chien_dau", [])
+	var co_gioi_han: Array[String] = []
+	for v: Variant in pool:
+		if not (rules.room(str(v)).get("gioi_han", {}) as Dictionary).is_empty():
+			co_gioi_han.append(str(v))
+	for id in co_gioi_han:
+		var gh: Dictionary = rules.room(id).get("gioi_han", {})
+		var so_lan := 0
+		var dung_tran := 0
+		for seed_v in range(1, 121):
+			var w := World.new()
+			w.start(_header(seed_v))
+			w.state.room_index = 11
+			# Ép sơ đồ: mọi sơ đồ khác của bể vào "gần đây" → pick_map chỉ còn `id`.
+			var khac: Array = []
+			for v: Variant in pool:
+				if str(v) != id:
+					khac.append(v)
+			w.state.recent_maps = khac
+			w._exit_room()
+			if w.room.map_id != id:
+				continue
+			t.check(w.room.waves_total >= 2, "%s seed %d: phòng 12 có ≥ 2 đợt" % [id, seed_v])
+			while w.room.wave_index < w.room.waves_total:
+				w.room._spawn_next_wave(w)
+			var dem := {}
+			for e: Enemy in w.enemies:
+				dem[e.kind] = int(dem.get(e.kind, 0)) + 1
+			so_lan += 1
+			for q: Variant in gh:
+				var n := int(dem.get(str(q), 0))
+				if n == int(gh[q]):
+					dung_tran += 1
+				t.check(n <= int(gh[q]), "%s seed %d: phòng 12 cả 2 đợt có %d %s (≤ %d)" % [id, seed_v, n, str(q), int(gh[q])])
+		t.check(so_lan >= 60, "%s: ép được sơ đồ ở phòng 12 đủ lần (%d)" % [id, so_lan])
+		t.check(dung_tran > 0, "%s: có lượt rút tới đúng giới hạn (luật có tác dụng)" % id)
+	return true
+
+
+## Đường độ khó phòng 1–9 (chơi thử M1 lượt 2, 19/10: phòng 2–3 nặng hơn 7–9; người mới đứng yên ở P phòng 3 mất 56 máu, phần lớn do đạn
+## Tôm Binh; tay không nổ được vò dầu nào; chín phòng đầu không dạy né vòng đỏ dưới đất trước Thuồng Luồng):
+## - mọi sơ đồ rút được ở phòng 1–4: `gioi_han.tom_binh` ≤ 3 (tối đa 3 Tôm Binh cùng bắn);
+## - sơ đồ phòng 2–4: ≤ 50% điểm hiện nhìn thẳng thấy P lúc vào (luật chung ≤ 75%) — có chỗ nấp quanh chỗ vào;
+## - sơ đồ có vò dầu: ≥ 1 vò cách ≤ 1 ô lối đi (Grid.find_path) từ một điểm s tới P — quái dồn về người chơi đi ngang vò;
+## - phòng 6–9 (bể rút = sơ đồ mở ở phòng 6 trừ sơ đồ đã rút hết ở 2–4): sơ đồ "dạy vòng đỏ" (vò dầu + `uu_tien.cua_da`, kẹp có vòng đỏ)
+##   nhiều tới mức mọi cách rút 4 phòng 6–9 đều gặp ít nhất một.
+func test_duong_do_kho_phong_1_9(t: Object) -> bool:
+	var rules := _rules()
+	var ch := rules.chapter(1)
+	var pool: Array = ch.get("so_do_chien_dau", [])
+	var mo: Dictionary = ch.get("yeu_to_tu_phong", {})
+	var som: Array[String] = []
+	var be_6_9: Array[String] = []
+	for v: Variant in pool:
+		var id := str(v)
+		if id == str(ch.get("so_do_phong_1", "")) or RoomRunner.map_unlocked(rules, id, mo, 4):
+			som.append(id)
+		elif RoomRunner.map_unlocked(rules, id, mo, 6):
+			be_6_9.append(id)
+	t.check(som.size() >= 4 and be_6_9.size() >= 4, "bể phòng 1–4 (%s) và 6–9 (%s)" % [str(som), str(be_6_9)])
+	for id in som:
+		var m := rules.room(id)
+		var gh: Dictionary = m.get("gioi_han", {})
+		t.check(gh.has("tom_binh") and int(gh["tom_binh"]) <= 3, "%s (phòng 1–4): gioi_han tom_binh ≤ 3 (có %s)" % [id, str(gh.get("tom_binh", "-"))])
+		if _la_so_do_phong_1(id):
 			continue
-		t.check(w.room.waves_total >= 2, "seed %d: phòng 12 có ≥ 2 đợt" % seed_v)
-		while w.room.wave_index < w.room.waves_total:
-			w.room._spawn_next_wave(w)
-		var n := 0
-		for e: Enemy in w.enemies:
-			if e.kind == "ca_kiem":
-				n += 1
-		so_lan += 1
-		co_ca_kiem += 1 if n > 0 else 0
-		t.check(n <= toi_da, "seed %d: c1_05 phòng 12 cả 2 đợt có %d Cá Kiếm (≤ %d)" % [seed_v, n, toi_da])
-	t.check(so_lan >= 10, "rút được c1_05 ở phòng 12 đủ lần (%d)" % so_lan)
-	if not rules.enemies.has("ca_kiem"):
-		print("    test_gioi_han_tinh_ca_phong: quai.json chưa có ca_kiem — ca này chưa rút được Cá Kiếm (%d lần c1_05)" % so_lan)
+		var g := Grid.from_rows(m.get("luoi", []))
+		var diem: Array[Vector2i] = []
+		diem.append_array(g.spawn_ground)
+		diem.append_array(g.spawn_air)
+		var thay := 0
+		for c in diem:
+			if g.line_of_sight(Grid.cell_center(c), Grid.cell_center(g.player_start)):
+				thay += 1
+		t.check(float(thay) <= 0.5 * float(diem.size()), "%s (phòng 2–4): %d/%d điểm hiện thấy P (≤ 50%%)" % [id, thay, diem.size()])
+	for v: Variant in pool:
+		var id := str(v)
+		var rows: Array = rules.room(id).get("luoi", [])
+		var vo_dau := _o_co(rows, "x")
+		if vo_dau.is_empty():
+			continue
+		var g := Grid.from_rows(rows)
+		var gan := 99.0
+		for s in g.spawn_ground:
+			for q: Vector2i in g.find_path(s, g.player_start, false):
+				for c in vo_dau:
+					gan = minf(gan, Vector2(q).distance_to(Vector2(c)))
+		t.check(gan <= 1.0, "%s: có vò dầu cách lối quái tới P ≤ 1 ô (gần nhất %.1f)" % [id, gan])
+	var day: Array[String] = []
+	for id in be_6_9:
+		var m := rules.room(id)
+		if not _o_co(m.get("luoi", []), "x").is_empty() and (m.get("uu_tien", {}) as Dictionary).has("cua_da"):
+			day.append(id)
+	t.check(be_6_9.size() - day.size() < 4, "phòng 6–9 luôn gặp sơ đồ dạy vòng đỏ: %s trong bể %s (rút 4)" % [str(day), str(be_6_9)])
 	return true
 
 

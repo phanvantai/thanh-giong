@@ -1,0 +1,93 @@
+# nc2_l1_phong1.txt — người chơi 2 (mới chơi mobile), lượt 1: phòng 1–2 như người mới, KHÔNG bất tử.
+# Chạy (trong godot/): tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=21
+# Người mới: nhìn quanh, đứng bắn, lắc trái phải né kiểu đoán, chọn thẻ giữa, đi ra cửa (đường co_ban).
+
+kiem man_hinh
+kiem phong
+kiem mau
+kiem vi_tri
+cho 1.0
+anh nc2_p1_dau.png
+# đứng nhìn, tự đánh
+cho 2.0
+anh nc2_p1_dung_ban.png
+kiem so_quai
+# lắc trái - phải đều nhau (để quay về gần chỗ cũ)
+giu 135 300
+keo -20 0 0.05
+cho 0.4
+nha
+cho 1.5
+giu 135 300
+keo 20 0 0.05
+cho 0.4
+nha
+cho 1.5
+anh nc2_p1_lac.png
+kiem mau
+giu 135 300
+keo -20 0 0.05
+cho 0.4
+nha
+cho 1.5
+giu 135 300
+keo 20 0 0.05
+cho 0.4
+nha
+cho 2.0
+kiem mau
+kiem so_quai
+kiem vi_tri
+cho_the
+anh nc2_p1_the.png
+cho 1.0
+anh nc2_p1_the_lat.png
+chon 2
+kiem ky_nang
+kiem mau
+kiem vi_tri
+# đi ra cửa như co_ban: phải, lên, chéo trái
+giu 135 300
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+giu 135 300
+keo 20 0 0.05
+cho 0.05
+nha
+cho 0.1
+kiem vi_tri
+giu 135 300
+keo 0 -20 0.05
+cho 5.6
+nha
+kiem vi_tri
+giu 135 300
+keo -14 -14 0.05
+cho_phong
+nha
+kiem phong
+cho 0.5
+anh nc2_p2_dau.png
+# phòng 2: đứng bắn, thỉnh thoảng lắc
+cho 3.0
+anh nc2_p2_ban.png
+giu 135 300
+keo 0 -20 0.05
+cho 0.5
+nha
+cho 2.0
+giu 135 300
+keo 0 20 0.05
+cho 0.5
+nha
+cho 3.0
+anh nc2_p2_giua.png
+kiem mau
+kiem so_quai
+cho 4.0
+kiem mau
+kiem so_quai
+anh nc2_p2_cuoi.png
+thoat

@@ -1,0 +1,317 @@
+# nc1_l1_trum.txt — người chơi 1, lượt 1: đánh Thuồng Luồng như người (đứng bắn, né ngang, gõ đúp Hóa Rồng khi đầy).
+# Chạy: tools/pixel3.sh chay --kich-ban=<file này> --seed=5 --phong=10 --ky-nang=kim_da_tia,thuy_song_cham,tr_toc_danh,hoa_lua_thieu,tr_chi_mang
+# Không bất tử. Mỗi vòng: đứng bắn 1,4 s, né sang một bên 0,35 s; cứ 3 vòng thử chạm đúp (chưa đầy thì bị bỏ).
+cho 0.5
+kiem trum_mau
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_dau.png
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_03.png
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_07.png
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_11.png
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_15.png
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_19.png
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_23.png
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_27.png
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_31.png
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 -20 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 0 20 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_35.png
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 1.4
+giu 135 330
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem long_khi
+cham_dup 135 330
+cho 0.1
+kiem trang_thai
+cho 1.4
+giu 135 330
+keo -20 0 0.05
+cho 0.3
+nha
+kiem trum_mau
+kiem mau
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_39.png
+kiem man_hinh
+kiem trum_mau
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/tr_cuoi.png
+thoat

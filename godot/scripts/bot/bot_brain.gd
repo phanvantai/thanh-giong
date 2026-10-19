@@ -18,6 +18,9 @@ extends RefCounted
 ##   - Gom quái (M1): phạt vị trí bị quái kẹp hai bên (`w_surround`) → bot giữ quái về một phía (dễ né, đạn xuyên trúng nhiều con).
 ##   - Báo trước: vòng/vạch/quạt/dải trong khung giờ đánh xuống (+ vạch húc còn nguy hiểm tới hết đường húc); mức `foresee` đọc thêm
 ##     `forecast` của AI (đạn sắp bắn, không cần báo trước).
+##   - Vật tương tác (19/10, THIET_KE_MAN §3.4, `world.props` / `select_aim` của A): đứng chỗ bắn được vò dầu "chín" (≥ 2 quái trong tầm nổ)
+##     ngoài tầm nổ; chưa chín thì dụ quái đi bộ vòng qua vò; không đứng yên khi tự ngắm sắp phí vò dầu chưa chín; tránh tầm nổ vò còn nguyên;
+##     lưới / nước nông làm chậm quỹ đạo dự đoán. Vòng đỏ vò dầu đang cháy là Telegraph — né như báo trước.
 ##   - Sạch phòng: theo BFS tới cửa / bàn thờ. Hóa Rồng: Long Khí đầy và ≥ 3 quái trong 96 px (hoặc có trùm); khi là rồng thì thả cần
 ##     (lõi tự lao về chỗ đông quái nhất).
 ## Quyết định (`decide`): thẻ theo `card_value` (trong_so_bot × cùng hành × cộng hưởng), máu < 50% thì lấy thẻ Hồi; đổi thẻ khi cả ba kém;
@@ -60,6 +63,19 @@ var _crowd: PackedVector2Array = PackedVector2Array()
 var _lapse_from: int = -1
 var _lapse_until: int = -1
 var _last_frame: InputFrame = null
+# Vật tương tác (THIET_KE_MAN §3.4): ô vò dầu còn nguyên + có ô làm chậm không — dựng lại khi lưới đổi (`Grid.version`) hoặc đổi phòng.
+var _jar_cells: Array[Vector2i] = []
+var _props_grid: Grid = null
+var _props_version: int = -1
+var _has_slow: bool = false
+var _props: Object = null          # world.props (luồng A) nếu có — chỉ đọc
+var _jar_r: float = 28.0
+var _jar_safe: float = 48.0
+# Tâm vò dầu "chín" của lần nghĩ này (INF = không có): đứng có đường bắn tới nó thì tự ngắm nổ vò trúng cả cụm quái.
+var _ripe_jar: Vector2 = Vector2.INF
+# Vò dầu để dụ quái (chưa chín) và trọng tâm quái đi bộ đang đuổi.
+var _lure_jar: Vector2 = Vector2.INF
+var _lure_from: Vector2 = Vector2.ZERO
 
 
 func _init(p_profile: BotProfiles = null, seed_v: int = 0) -> void:
@@ -136,12 +152,27 @@ func _choose_dir(world: World) -> Vector2:
 	var target := world.select_target(p.pos)
 	var nearest := _nearest_enemy(world, p.pos)
 	_collect_crowd(world, p.pos)
+	_update_props(world)
 	var los_now := target != null and g.line_of_sight(p.pos, target.aim_point())
 	var path_dir := Vector2.ZERO
 	if target != null and not los_now:
 		path_dir = _path_dir(world, Grid.cell_of(target.pos))
+	var jar_now := _ripe_jar.is_finite() and _jar_spot(g, p.pos)
+	# Tự ngắm của lõi (World.select_aim, luồng A) sẽ bắn một vò dầu CHƯA chín (không quái nào có đường bắn) → đứng yên là phí vò:
+	# bỏ thưởng đứng bắn, phạt đứng yên (đi tìm đường bắn tới quái / để dành vò cho lúc quái tụ lại).
+	var waste_jar := false
+	if profile.use_jars and not _jar_cells.is_empty() and world.has_method("select_aim"):
+		var aim: Variant = world.call("select_aim", p.pos)
+		if aim != null and bool(aim.call("is_prop")):
+			var ac: Vector2i = aim.get("cell")
+			waste_jar = g.tile(ac) == Grid.OIL_JAR and Grid.cell_center(ac) != _ripe_jar
+	if waste_jar:
+		los_now = false
+	# Có vò dầu chín mà chỗ đứng chưa bắn được nó → chấm đủ hướng (không đi đường tắt đứng bắn quái).
+	var jar_wait := _ripe_jar.is_finite() and not jar_now
 	# Đường tắt: không có mối nguy nào trong tầm, đang có đường bắn, không đứng trên gai → đứng bắn (đỡ chấm 17 hướng).
-	if _tn == 0 and _tels.is_empty() and los_now and g.tile(Grid.cell_of(p.pos)) != Grid.SPIKE:
+	if _tn == 0 and _tels.is_empty() and los_now and not jar_wait and g.tile(Grid.cell_of(p.pos)) != Grid.SPIKE \
+			and _jar_near_count(p.pos) == 0:
 		last_choice = _dirs.size()
 		return Vector2.ZERO
 	var speed: float = p.stats.get("move_speed", 72.0)
@@ -186,14 +217,16 @@ func _choose_dir(world: World) -> Vector2:
 		var bonus := INF
 		if d != Vector2.ZERO:
 			bonus = (prof.w_los if target != null else 0.0) + (prof.w_keep_dir if d == last_dir else 0.0) \
-				+ (prof.w_path * maxf(0.0, d.dot(path_dir)) if path_dir != Vector2.ZERO else 0.0)
+				+ (prof.w_path * maxf(0.0, d.dot(path_dir)) if path_dir != Vector2.ZERO else 0.0) \
+				+ (prof.w_jar if _ripe_jar.is_finite() else 0.0) + (prof.w_jar_lure if _lure_jar.is_finite() else 0.0)
 		var pruned := false
 		for k in k_count:
 			var t0 := float(k) * dt
 			var t1 := t0 + dt
 			var npos := pos
 			if d != Vector2.ZERO:
-				npos = pos + step_v if open_area else _walk(g, pos, step_v, hbw)
+				var sv := step_v * _slow_mult(g, pos) if _has_slow else step_v
+				npos = pos + sv if open_area else _walk(g, pos, sv, hbw)
 			if t1 > invuln_s:
 				var tw := 1.0 - 0.4 * float(k) / float(k_count)
 				danger += _segment_danger(k, pos, npos, t0, t1, hb) * tw
@@ -207,7 +240,8 @@ func _choose_dir(world: World) -> Vector2:
 		if pruned:
 			last_scores[ci] = bonus - danger  # đã cắt: chỉ là chặn trên của điểm thật (< điểm được chọn)
 			continue
-		if ci == n_dirs and danger <= 0.0 and los_now and g.tile(Grid.cell_of(pos)) != Grid.SPIKE:
+		if ci == n_dirs and danger <= 0.0 and los_now and not jar_wait and g.tile(Grid.cell_of(pos)) != Grid.SPIKE \
+				and _jar_near_count(pos) == 0:
 			# Đứng yên an toàn suốt tầm nhìn trước và đang có đường bắn → đứng bắn, khỏi chấm 16 hướng.
 			last_choice = n_dirs
 			return Vector2.ZERO
@@ -240,11 +274,24 @@ func _choose_dir(world: World) -> Vector2:
 					los_cache[cell] = los_end
 			if los_end:
 				score += prof.w_los
+		# Vò dầu (THIET_KE_MAN §3.4): đứng chỗ bắn được vò chín (ngoài tầm nổ) → tự ngắm nổ vò; tránh đứng sát vò dầu còn nguyên.
+		if _ripe_jar.is_finite() and _jar_spot(g, pos):
+			score += prof.w_jar
+			if d == Vector2.ZERO:
+				score += prof.w_stand
+		elif _lure_jar.is_finite():
+			score += prof.w_jar_lure * _lure_score(pos)
+		if not _jar_cells.is_empty():
+			score -= prof.w_jar_near * float(_jar_near_count(pos))
+		if _has_slow and g.tile(Grid.cell_of(pos)) == Grid.NET:
+			score -= prof.w_slow
 		if d == Vector2.ZERO:
 			if target != null and los_now:
 				score += prof.w_stand
 				if p.state == Player.State.WINDUP:
 					score += prof.w_windup
+			elif waste_jar:
+				score -= prof.w_jar_near   # đứng yên = tự ngắm bắn vỡ vò dầu chưa chín
 			elif target == null:
 				score += prof.w_stand * 0.5  # quái đang hiện: đứng chờ
 		else:
@@ -283,6 +330,118 @@ func _surround(at: Vector2) -> float:
 	if n < 2:
 		return 0.0
 	return 1.0 - sum.length() / float(n)
+
+
+## Dựng lại danh sách vò dầu / cờ ô chậm khi lưới đổi (vò vỡ, triều — `Grid.version`) rồi tìm vò dầu "chín" của lần nghĩ này.
+func _update_props(world: World) -> void:
+	var g := world.grid
+	if g != _props_grid or g.version != _props_version:
+		_props_grid = g
+		_props_version = g.version
+		_jar_cells.clear()
+		_has_slow = false
+		for y in Grid.H:
+			for x in Grid.W:
+				var t := g.cells[y * Grid.W + x]
+				if t == Grid.OIL_JAR:
+					_jar_cells.append(Vector2i(x, y))
+				elif t == Grid.NET or t == Grid.SHALLOW or t == Grid.TIDE:
+					_has_slow = true
+		# Số của lõi (luồng A: Props.oil_radius, data `tu_ngam`) nếu có — bot ngắm đúng luật tự ngắm thật; không có thì số của mức.
+		_props = world.get("props")
+		_jar_r = profile.jar_blast_r
+		_jar_safe = profile.jar_safe_r
+		if _props != null and _props.get("oil_radius") != null:
+			_jar_r = float(_props.get("oil_radius"))
+		if world.rules.has_method("prop"):
+			_jar_safe = maxf(profile.jar_safe_r, float(world.rules.call("prop", "tu_ngam/vo_dau_cach_nguoi_choi", 40.0)) + 8.0)
+	# Xóa cả hai mục tiêu trước mọi lệnh return: vò cuối vỡ / phòng không vò thì không còn "vò ma" kéo chỗ đứng.
+	_ripe_jar = Vector2.INF
+	_lure_jar = Vector2.INF
+	if not profile.use_jars or _jar_cells.is_empty():
+		return
+	var best := 0
+	var best_d := INF
+	var r2 := _jar_r * _jar_r
+	var pp := world.player.pos
+	for c in _jar_cells:
+		var jc := Grid.cell_center(c)
+		var n := 0
+		for e in world.enemies:
+			if e.is_active() and e.targetable and not e.boss and e.pos.distance_squared_to(jc) <= r2:
+				n += 1
+		if n < profile.jar_min_enemies:
+			continue
+		var dd := pp.distance_squared_to(jc)
+		if n > best or (n == best and dd < best_d):
+			best = n
+			best_d = dd
+			_ripe_jar = jc
+	if _ripe_jar.is_finite() and best_d > profile.jar_range * profile.jar_range * 4.0:
+		_ripe_jar = Vector2.INF   # quá xa: chạy tới thì cụm quái đã tan
+	if _ripe_jar.is_finite() or profile.w_jar_lure <= 0.0:
+		return
+	# Dụ quái: trọng tâm quái đi bộ đang hoạt động trong crowd_radius (≥ jar_min_enemies con).
+	var cr2 := profile.crowd_radius * profile.crowd_radius
+	var sum := Vector2.ZERO
+	var nw := 0
+	for e in world.enemies:
+		if e.is_active() and not e.flying and not e.boss and e.speed > 0.0 and e.pos.distance_squared_to(pp) <= cr2:
+			sum += e.pos
+			nw += 1
+	if nw < profile.jar_min_enemies:
+		return
+	var cen := sum / float(nw)
+	var lim := profile.jar_lure_max + 32.0
+	var bd := INF
+	for c in _jar_cells:
+		var jc := Grid.cell_center(c)
+		var dj := pp.distance_to(jc)
+		if dj > lim or cen.distance_to(jc) >= cen.distance_to(pp):
+			continue   # vò phải nằm về phía quái
+		if dj < bd:
+			bd = dj
+			_lure_jar = jc
+	_lure_from = cen
+
+
+## Thưởng dụ quái vào vò (0..1): vò nằm giữa `at` và trọng tâm quái, `at` cách vò trong [jar_safe, jar_lure_max].
+func _lure_score(at: Vector2) -> float:
+	var dj := at.distance_to(_lure_jar)
+	if dj < _jar_safe or dj > profile.jar_lure_max:
+		return 0.0
+	var a := (_lure_jar - at).normalized().dot((_lure_from - at).normalized())
+	return a * a if a > 0.0 else 0.0
+
+
+## Từ `at` bắn được vò dầu chín mà vẫn ngoài tầm nổ không.
+func _jar_spot(g: Grid, at: Vector2) -> bool:
+	var dist := at.distance_to(_ripe_jar)
+	return dist >= _jar_safe and dist <= profile.jar_range and g.line_of_sight(at, _ripe_jar, true)
+
+
+## Số vò dầu còn nguyên mà `at` nằm trong bán kính nổ + hitbox + lề.
+func _jar_near_count(at: Vector2) -> int:
+	if _jar_cells.is_empty():
+		return 0
+	var lim := _jar_r + 4.0 + profile.safety_margin
+	var n := 0
+	for c in _jar_cells:
+		if at.distance_squared_to(Grid.cell_center(c)) <= lim * lim:
+			n += 1
+	return n
+
+
+## Hệ số tốc dự đoán ở ô đang đứng: lưới chài / nước nông (gồm bãi triều đang dâng) chậm người chơi (THIET_KE_MAN §3.4).
+func _slow_mult(g: Grid, at: Vector2) -> float:
+	if _props != null and _props.has_method("player_speed_mult"):
+		return float(_props.call("player_speed_mult", g, at))
+	var c := Grid.cell_of(at)
+	if g.tile(c) == Grid.NET:
+		return profile.slow_net
+	if g.is_shallow(c):
+		return profile.slow_shallow
+	return 1.0
 
 
 ## Một mẫu quỹ đạo gần đúng (rẻ hơn Grid.move_circle): đi thẳng nếu điểm trước mặt (mép hitbox) còn trống, không thì thử trượt
@@ -665,7 +824,7 @@ static func _safe_path(g: Grid, from: Vector2i, to: Vector2i) -> Array[Vector2i]
 
 
 ## Đang là rồng: thả cần (lõi tự lao về chỗ đông quái nhất, LongKhi.densest_point) cho tới `dragon_exit_s` giây cuối; lúc đó lái ra khỏi
-## đám quái (ngược trọng tâm quái trong `crowd_radius`) để hết rồng (+0,4 s bất tử) không đứng giữa bầy ăn sát thương chạm.
+## đám quái (ngược trọng tâm quái trong `crowd_radius`) để hết rồng (+1,0 s bất tử) không đứng giữa bầy ăn sát thương chạm.
 func _dragon_dir(world: World) -> Vector2:
 	var p := world.player
 	if float(p.dragon_steps) * World.DT > profile.dragon_exit_s:

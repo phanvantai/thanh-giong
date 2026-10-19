@@ -9,9 +9,11 @@ extends RefCounted
 const ROOM_STARTED := "room_started"          # room: int, map_id: String, room_type: String ("chien_dau"|"tinh_anh"|"mieu"|"phu"|"trum"|"cho"), placeholder: bool
 const WAVE_SPAWNED := "wave_spawned"          # wave: int (1/2), count: int
 const ROOM_CLEARED := "room_cleared"          # room: int, room_type: String ("khoảnh khắc thở" 02 §1.2: vỏ sò bay về, nhạc giảm)
-const DOOR_OPENED := "door_opened"            # cells: Array[Vector2i]
+const DOOR_OPENED := "door_opened"            # cells: Array[Vector2i], next_map: String (sơ đồ phòng kế đoán trước — RoomRunner.predict_next_map; "" = không biết; chỉ để view nạp trước),
+                                              #   next_boss: String (id trùm / trùm phụ của phòng kế, vd. "thuong_luong" ở cửa phòng 9; "" = phòng kế không có trùm) — view nạp
+                                              #   trước hình trùm (Pixel 3 lượt 3: khựng vào phòng Thuồng Luồng 147,8 ms / 150)
 const ROOM_EXITED := "room_exited"            # room: int
-const RUN_ENDED := "run_ended"                # result: "thang" | "thua" | "bo", room: int
+const RUN_ENDED := "run_ended"                # result: "thang" | "thua" | "bo" | "het_lat_cat" (World.RESULT_SLICE: hết lát cắt M1 ở phòng `cai_dat_luat.het_sau`), room: int
 const DECISION_NEEDED := "decision_needed"    # kind: String, options: Variant (card → PackedStringArray id thẻ; shrine → ["heal", id Thần khí?]);
                                               #   card thêm: tiers: PackedStringArray (bậc từng thẻ: thuong|quy|than|""), twins: PackedStringArray
                                               #   (Song Kỹ sẽ đủ nếu lấy thẻ đó, "" nếu không), min_tier: String; shrine thêm: heal_amount: int, relic: String
@@ -21,7 +23,7 @@ const RELIC_GAINED := "relic_gained"          # id: String (Thần khí — Mi�
 const SKILL_PROC := "skill_proc"              # id: String, pos: Vector2 (kỹ năng / Thần khí kích hoạt theo nhịp — SkillEffects phát: Trống Đồng, Chiêng Đồng...)
 
 # --- Người chơi ---
-const ATTACK_WINDUP := "attack_windup"        # target: int (uid quái), dir: Vector2
+const ATTACK_WINDUP := "attack_windup"        # target: int (uid quái; 0 khi ngắm vật thể), dir: Vector2, cell: Vector2i (ô vật thể; (-1, -1) = quái)
 const ATTACK_CANCELLED := "attack_cancelled"  # reason: "move" (di chuyển trong lúc ra tay) | "no_target" (mục tiêu chết, không còn quái để chọn) | "dragon"
 const ATTACK_FIRED := "attack_fired"          # count: int (số tia), dir: Vector2
 const PLAYER_HIT := "player_hit"              # amount: int, source: String ("dan" | "cham:<kind>" | "gai" | id đòn), pos: Vector2, hp: int,
@@ -34,7 +36,8 @@ const NEAR_MISS := "near_miss"                # pos: Vector2 (vị trí viên đ
 const LONG_KHI_FULL := "long_khi_full"
 const ULTIMATE_DENIED := "ultimate_denied"    # (chạm đúp khi Long Khí chưa đầy → UI rung thanh 0,15 s)
 const DRAGON_STARTED := "dragon_started"      # pos: Vector2, seconds: float (màn tối 30% 0,1 s + gầm, 02 §12)
-const DRAGON_ENDED := "dragon_ended"          # pos: Vector2, wave: bool (false = bị cắt khi chuyển phòng)
+const DRAGON_ENDED := "dragon_ended"          # pos: Vector2 (chỗ Long Quân hiện lại), wave: bool (false = bị cắt khi chuyển phòng), head: Vector2 (đầu rồng lúc hết),
+                                              # landed: bool (rồng hết trên nước sâu → Long Quân đáp vào ô đi được gần nhất; pos ≠ head)
 const DRAGON_WAVE := "dragon_wave"            # pos: Vector2, radius: float (sóng nước cuối Hóa Rồng)
 
 # --- Quái ---
@@ -63,6 +66,17 @@ const PICKUP_SPAWNED := "pickup_spawned"      # id: int, kind: "vo_so", pos: Vec
 const PICKUPS_ATTRACTED := "pickups_attracted"  # count: int, seconds: float (mọi vỏ sò bay về người chơi)
 const PICKUP_COLLECTED := "pickup_collected"  # kind: "vo_so", amount: int (vỏ sò cộng thêm trên HUD, đã nhân hệ số), count: int (số vật phẩm gộp
                                               #   trong bước), pos: Vector2, total: int (vỏ sò trong lượt sau khi nhặt)
+
+# --- Vật tương tác của phòng (Props, THIET_KE_MAN §3.4) ---
+const PROP_HIT := "prop_hit"                  # cell: Vector2i, kind: "vo" | "vo_dau", hp: int (đòn còn lại), side: "player" | "enemy"
+const PROP_BROKEN := "prop_broken"            # cell: Vector2i, kind: "vo" | "vo_dau" | "luoi" (Hóa Rồng xé), pos: Vector2,
+                                              #   drop: "vo_so" | "long_khi" | "", amount (vỏ sò gốc / Long Khí)
+const PROP_IGNITED := "prop_ignited"          # cell: Vector2i, pos: Vector2, seconds: float (0,6 — cháy âm ỉ), radius: float (vòng đỏ, kèm telegraph_started)
+const PROP_EXPLODED := "prop_exploded"        # cell: Vector2i, pos: Vector2, radius: float, hit_player: bool, hits: int (số quái trúng) — nổ hai phe
+const TIDE_CHANGED := "tide_changed"          # state: "kho" | "bao_truoc" (bọt trắng dọc vạch triều) | "dang" (bãi `t` = nước nông),
+                                              #   seconds: float (tới lần đổi kế; −1 = dừng hẳn sau sạch phòng)
+const CLAM_CHANGED := "clam_changed"          # state: "khep" | "he" | "mo" (mọi sò tai tượng của phòng chung một nhịp)
+const CLAM_PEARL := "clam_pearl"              # cell: Vector2i, pos: Vector2, amount: float (Long Khí, trước × lk_mult)
 
 
 static func make(type: String, fields: Dictionary = {}) -> Dictionary:

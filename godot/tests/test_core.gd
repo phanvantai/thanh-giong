@@ -508,7 +508,9 @@ func test_room_flow(t: Object) -> bool:
 	var ev := w.take_events()
 	t.eq(count_type(ev, Events.ROOM_STARTED), 1, "ROOM_STARTED")
 	t.eq(w.room.map_id, "c1_01", "phòng 1 dùng so_do_phong_1")
-	t.eq(spent_budget(w), Spawner.budget(w.rules, 1), "B(1) = 5 điểm ngân sách (phòng 1: chỉ Tôm Binh giá 1 theo quai_tu_phong)")
+	# Phòng 1 chỉ có Tôm Binh (giá 1, quai_tu_phong); c1_01 `gioi_han` tom_binh = 3 (phòng dạy, chơi thử M1 lượt 1) → tiêu min(B(1), 3).
+	var cap1 := int((w.rules.room("c1_01").get("gioi_han", {}) as Dictionary).get("tom_binh", 99))
+	t.eq(spent_budget(w), mini(Spawner.budget(w.rules, 1), cap1), "B(1) = 5 điểm ngân sách, cắt theo gioi_han Tôm Binh của c1_01")
 	for e in w.enemies:
 		t.check(e.spawn_steps == 36, "vòng sáng 0,6 s")
 		t.check(e.pos.distance_to(w.player.pos) >= 48.0, "không hiện trong 48 px")
@@ -552,7 +554,13 @@ func test_room_flow(t: Object) -> bool:
 	t.check(entered, "chạm cửa là sang phòng")
 	t.eq(w.state.room_index, 2, "phòng 2")
 	t.eq(w.player.pos, Grid.cell_center(w.grid.player_start), "đứng ở P")
-	t.eq(spent_budget(w), Spawner.budget(w.rules, 2), "B(2) = 6 điểm ngân sách")
+	# B(2) = 6 là trần. Sơ đồ bể phòng 2–4 có gioi_han tom_binh 3 + oc_muon_hon 1 (G, chơi thử M1 lượt 2: phòng 2–3 nặng hơn 7–9) →
+	# phòng 2 (chỉ Tôm Binh giá 1, Ốc Muộn Hồn giá 2) tiêu tối đa 3 + 2 = 5, thừa 1 điểm không quái nào mua được.
+	var gh2: Dictionary = w.rules.room(w.room.map_id).get("gioi_han", {})
+	var tran2 := Spawner.budget(w.rules, 2)
+	if gh2.has("tom_binh") and gh2.has("oc_muon_hon"):
+		tran2 = mini(tran2, int(gh2["tom_binh"]) + 2 * int(gh2["oc_muon_hon"]))
+	t.eq(spent_budget(w), tran2, "B(2) = 6 điểm ngân sách, cắt theo gioi_han của sơ đồ phòng 2")
 	t.eq(w.room_snapshot.get("phong"), 2, "đã chụp trạng thái đầu phòng 2")
 	t.eq((w.room_snapshot.get("ky_nang") as Dictionary).size(), 1, "trạng thái đầu phòng có kỹ năng")
 	return true
@@ -779,20 +787,20 @@ func test_dragon_form(t: Object) -> bool:
 	var fired := 0
 	var ended_at := -1
 	var vulnerable := 0
-	for i in 130:
+	for i in 200:
 		ev = w.step(idle())
 		fired += count_type(ev, Events.ATTACK_FIRED)
 		if w.player.state == Player.State.DRAGON and w.player.is_vulnerable():
 			vulnerable += 1
 		if count_type(ev, Events.DRAGON_ENDED) > 0:
 			ended_at = i
-			t.eq(w.player.invuln_steps, 24, "+0,4 s bất tử sau Hóa Rồng")
+			t.eq(w.player.invuln_steps, 60, "+1,0 s bất tử sau Hóa Rồng (02 §3, chơi thử M1 lượt 1)")
 			t.eq(w.player.state, Player.State.STANDING, "về người")
 			t.check(not w.player.is_vulnerable(), "vẫn bất tử ngay sau khi về người")
 			break
 	t.eq(fired, 0, "rồng không bắn")
 	t.eq(vulnerable, 0, "rồng bất tử suốt thời gian hóa")
-	t.eq(ended_at, 119, "hóa rồng 2 s = 120 bước sau bước bắt đầu")
+	t.eq(ended_at, 179, "hóa rồng 3 s = 180 bước sau bước bắt đầu (chơi thử M1 lượt 2: từ 2 s)")
 	t.eq(w.player.long_khi, 0.0, "không cộng Long Khí khi là rồng")
 	return true
 

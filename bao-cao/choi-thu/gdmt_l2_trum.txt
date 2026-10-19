@@ -1,0 +1,30 @@
+# gdmt_l2_trum.txt — giám đốc mỹ thuật, M1 lượt 2 (19/10/2026, Pixel 3): Hóa Rồng ở Thuồng Luồng rồi đứng yên tới chết, KHÔNG bất tử.
+# Quay video suốt lượt (pixel3.sh quay) để xem từng khung 30 fps: rồng có cong chữ S không, băng chữ, chậm khung; lúc trúng đòn
+# nhân vật có mất hình không (lỗi C1 lượt 1); bảng Hồi sinh và màn Kết quả. Không chụp "anh" trước khi chết (lệnh anh giữ khung 2–3 s).
+# Chạy: tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5 --phong=10 --long-khi=95
+cho 2.5
+kiem long_khi
+cham_dup 135 300
+cho 0.1
+kiem trang_thai
+giu 135 300
+keo 0 -30 0.1
+cho 0.4
+keo -30 0 0.1
+cho 0.4
+keo 30 -30 0.1
+cho 0.4
+keo 30 30 0.1
+cho 0.5
+nha
+kiem trang_thai
+cho 12.0
+kiem mau
+cho_ket_qua
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/trum_hoi_sinh.png
+nut Thôi
+cho 2.0
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt_l2/trum_ket_qua.png
+thoat

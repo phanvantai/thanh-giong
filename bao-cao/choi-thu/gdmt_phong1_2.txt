@@ -1,0 +1,109 @@
+# gdmt_phong1_2.txt — giám đốc mỹ thuật chơi thử M1 lượt 1 (19/10/2026). KHÔNG bất tử.
+# Chạy: tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5
+# Phòng 1 (c1_01 Bãi Triều): né qua lại đối xứng (về lại đúng ô P), đứng tự đánh, chọn thẻ 2, đi cửa như co_ban.
+# Phòng 2 (c1_08 Cột Đá, P (5,24) = (88,392)): né, đứng đánh, chọn thẻ 1, đi sang cột 12 rồi lên cửa (cột 11–13).
+kiem phong
+kiem mau
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_vao.png
+# né trái 0,6 s rồi phải 0,6 s, đứng 1,2 s — lặp 4 lần
+giu 135 300
+keo -20 0 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_danh_1.png
+giu 135 300
+keo 20 0 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_danh_2.png
+giu 135 300
+keo -20 0 0.05
+cho 0.6
+nha
+cho 1.2
+giu 135 300
+keo 20 0 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_danh_3.png
+kiem mau
+kiem vi_tri
+cho_the
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_the.png
+chon 2
+kiem ky_nang
+cho 0.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p1_sach.png
+# cửa c1_01 ở cột 6–8 (x 96–144); đá hàng 12 cột 7–8 chắn x 112–144 → sang phải tới x ≈ 170 (cột 10, trống tới hàng 1),
+# lên sát tường trên, rồi chéo trái-lên trượt dọc tường vào cửa
+giu 135 300
+keo 20 0 0.05
+cho 0.5
+nha
+cho 0.1
+kiem vi_tri
+giu 135 300
+keo 0 -20 0.05
+cho 5.8
+nha
+kiem vi_tri
+giu 135 300
+keo -14 -14 0.05
+cho_phong
+nha
+kiem phong
+kiem vi_tri
+cho 0.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_vao.png
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_danh_1.png
+giu 135 300
+keo 20 0 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_danh_2.png
+giu 135 300
+keo -20 0 0.05
+cho 0.6
+nha
+cho 1.2
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_danh_3.png
+giu 135 300
+keo 0 -20 0.05
+cho 0.5
+nha
+cho 1.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_danh_4.png
+kiem mau
+cho_the
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_the.png
+chon 1
+kiem ky_nang
+kiem mau
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p2_sach.png
+kiem vi_tri
+# c1_08: cửa cột 11–13 (x 176–224) → sang phải tới x ≈ 200 rồi đi thẳng lên
+giu 135 300
+keo 20 0 0.05
+cho 1.6
+nha
+cho 0.1
+kiem vi_tri
+giu 135 300
+keo 0 -20 0.05
+cho_phong
+nha
+kiem phong
+cho 0.6
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p3_vao.png
+cho 1.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/p3_danh.png
+thoat

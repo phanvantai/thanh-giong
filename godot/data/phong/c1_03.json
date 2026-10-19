@@ -1,37 +1,87 @@
 {
-  "_ghi_chu": "Thuyền Đắm (docs/03 §3.1): thân thuyền # chéo giữa phòng (dày 3 ô), hở hai đầu; 3 mảnh ván vỡ (một ở (12,21) — vật chắn ở vùng vào phòng, cách P ≥ 3 ô). Chủ file: luồng G.",
+  "_ghi_chu": "Thuyền Bị Nuốt (gốc c1_m2, THIET_KE_MAN §5.2; thay Thuyền Đắm cũ). Chủ file: luồng G. Không nước nông (như mẫu m2; review chéo lượt 2: bản có ',' mở hai yếu tố mới cùng lúc ở 22% lượt). Vò dầu rái 'x' mở phòng 2, sơ đồ này là sơ đồ dạy vò dầu: luôn hiện ở phòng 2–4 (bể 2–4 = c1_03, c1_07, c1_08, rút hết cả ba). Mũi thuyền gãy (điểm nhấn chính) là khối # 3 × 4 đặc ở cột 10–12, hàng 12–15. Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm. Sửa 19/10 tối (người chơi 2 lượt 1: phòng 3 đau với người mới, −56 máu / 13 s đứng bắn; bot `de` −26,8): giữ ưu tiên Tôm Binh ×3 (cụm quái dồn quanh vò dầu là bài dạy) nhưng gioi_han tom_binh 4 — B(2–4) = 6 điểm không còn rút ra 6 Tôm Binh cùng bắn; phần ngân sách thừa thành 1 quái giá 2 (cận chiến, cũng dồn vào vòng nổ). Sửa 19/10 22:10 (chơi thử M1 lượt 2: người mới đứng yên ở P vẫn −56, chủ yếu đạn Tôm Binh; đường độ khó đi ngược; chơi tay không nổ được vò nào): gioi_han tom_binh 4 → 3, oc_muon_hon 1 (Ốc Con là nguồn trúng số 1 của bot); hai điểm s hàng 18 (thấy thẳng P, cách 6 hàng) dời ra sau mũi thuyền (13,13), (13,11) — mũi thuyền che P, điểm hiện thấy P 6/10 → 4/10; mỏm gỗ thuyền # 3 ô (7–9, 20) che P phía bắc (vò 'o' vỡ sau 3 viên nên không đủ làm chỗ nấp); vò dầu thứ 3 (11,18) giữa lối trường dòng từ khe cắn xuống P (quái cận chiến lẫn Tôm Binh đứng bắn ở 64–120 px đều qua đây). Vò (11,6), (3,13) giữ nguyên chỗ (kịch bản vo_dau / vo_dau_phia_minh của Q).",
   "id": "c1_03",
   "chuong": 1,
   "loai": "chien_dau",
+  "ten": "Thuyền Bị Nuốt",
+  "cap": 2,
+  "khuon": "vet_cheo",
+  "yeu_to": [
+    "o",
+    "x"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Thân thuyền chéo bị cắn đứt làm hai khúc, vết răng ở khe giữa; biển lấn mép phải phía cửa, một vịnh nhỏ ăn vào góc dưới phải.",
+    "co_che": "Khe cắn là cửa ải: qua khe thì nhanh tới cửa nhưng bị bắn từ hai nửa phòng, vòng ngoài thì an toàn mà xa; 2 vò dầu rái cạnh cụm điểm hiện, vò thứ 3 giữa lối quái dồn xuống chỗ vào — bắn vỡ khi quái dồn lại, đứng sát thì chính mình dính.",
+    "diem_nhan": "Mũi thuyền gãy chổng lên, cột buồm gãy: Ngư Tinh nuốt thuyền."
+  },
+  "diem_nhan": [
+    {
+      "loai": "mui_thuyen_gay",
+      "x": 10,
+      "y": 12,
+      "w": 3,
+      "h": 4,
+      "chinh": true
+    },
+    {
+      "loai": "than_thuyen",
+      "x": 3,
+      "y": 4,
+      "w": 6,
+      "h": 6
+    },
+    {
+      "loai": "vet_rang",
+      "x": 8,
+      "y": 9,
+      "w": 3,
+      "h": 3
+    },
+    {
+      "loai": "bong_ngu_tinh",
+      "x": 12,
+      "y": 1,
+      "w": 3,
+      "h": 9
+    }
+  ],
   "luoi": [
-    "######DDD#######",
-    "#..............#",
-    "#...s......s...#",
-    "#..............#",
-    "#.........b....#",
-    "#..........#...#",
-    "#.s............#",
-    "#..............#",
-    "#..###.......s.#",
-    "#...###........#",
-    "#.s..###.......#",
-    "#.....###...b..#",
-    "#..b...###.....#",
-    "#.......###....#",
-    "#........###.s.#",
+    "#########DDD#~~~",
+    "#...........~~~~",
+    "#..s.......s~~~~",
+    "#...........~b~~",
+    "#..##.......~~~~",
+    "#..###......~~~~",
+    "#...###....x~~~~",
+    "#....###....~~~~",
+    "#.s...###..s~~~~",
+    "##.....##...~~~~",
+    "##.b.........~~~",
+    "#..........o.s.#",
+    "#.........###..#",
+    "#..x......###s.#",
+    "#.........###..#",
     "#.s.......###..#",
+    "#.......o...b..#",
     "#..............#",
-    "#......s.......#",
-    "#...#.....b....#",
-    "#..............#",
-    "#..s.......s...#",
-    "#...........#..#",
-    "#..............#",
-    "#..............#",
-    "#.......P......#",
-    "################"
+    "#..........x...#",
+    "#............~~~",
+    "#...o..###..~~~~",
+    "###........~~~~~",
+    "###........~~~~~",
+    "#............~~~",
+    "#.......P....~~~",
+    "#############~~~"
   ],
   "quai_cho_phep": [],
-  "gioi_han": {},
-  "uu_tien": {}
+  "gioi_han": {
+    "tom_binh": 3,
+    "oc_muon_hon": 1
+  },
+  "uu_tien": {
+    "tom_binh": 3
+  }
 }

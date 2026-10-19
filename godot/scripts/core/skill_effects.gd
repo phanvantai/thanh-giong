@@ -245,15 +245,6 @@ func on_fire(w: World, volley: Array[Dictionary]) -> void:
 # Trúng / hạ quái
 # =====================================================================================================
 
-## Cờ của viên đạn ta vừa trúng ở `at` (World gọi on_hit khi viên còn trong mảng, `hit.pos` = vị trí viên). -1 nếu không thấy.
-static func bullet_flags_at(w: World, at: Vector2) -> int:
-	var pb := w.player_bullets
-	for i in pb.count:
-		if pb.pos[i] == at:
-			return pb.flags[i]
-	return -1
-
-
 func on_hit(w: World, hit: Damage.Hit, e: Enemy) -> void:
 	if hit == null or e == null:
 		return
@@ -274,8 +265,8 @@ func on_hit(w: World, hit: Damage.Hit, e: Enemy) -> void:
 		var tp := params(w, "hoa_lua_thieu")
 		Status.apply_burn(w, e, pv(tp, "he_so", n, 0.18 if n == 1 else 0.26), pv(tp, "giay", n, 2.0))
 	if _n(w, "hoa_sat_nung") > 0:
-		var fl := bullet_flags_at(w, hit.pos)
-		if fl >= 0 and (fl & F_SAT_NUNG) != 0:
+		# Cờ viên từ lõi (`Damage.Hit.flags`: World.damage_enemy luôn đặt cho đạn ta). Không quét lại mảng đạn theo vị trí.
+		if (hit.flags & F_SAT_NUNG) != 0:
 			var tp := params(w, "hoa_sat_nung")
 			Status.apply_burn(w, e, float(tp.get("chay_he_so", 0.18)), float(tp.get("chay_giay", 2.0)))
 

@@ -601,3 +601,37 @@ func test_ai_sources_are_pure(t: Object) -> bool:
 	t.check(banned.search("var x := world.rng.spawn.randf()") != null, "mẫu cấm bắt được world.rng.spawn")
 	t.check(banned.search("var x := world.rng.ai.randf()") == null, "mẫu cấm cho phép world.rng.ai")
 	return true
+
+
+## Lượt thử 1 (19/10): vò dầu cạnh người chơi (≤ `vo_gan` 24 px) + có đường bắn → Tôm Binh ngắm vò với xác suất `ban_vo`; vạch chỉ vào
+## vò, đạn làm vỡ vò → vò cháy (vòng đỏ) rồi nổ trúng người đứng yên. `ban_vo` = 0 → ngắm người như cũ.
+func test_ban_vo_dau_canh_nguoi_choi(t: Object) -> bool:
+	for chance: float in [1.0, 0.0]:
+		var w := sandbox(31, {"go_loi": {}}, {23: "#........x.....#"})
+		w.props.setup(w, {})
+		pacify(w)
+		w.player.hp_max = 100000
+		w.player.hp = 100000
+		var jar := Grid.cell_center(Vector2i(9, 23))
+		t.check(jar.distance_to(w.player.pos) <= 24.0, "vò cách người chơi %.1f px" % jar.distance_to(w.player.pos))
+		var e := shrimp(w, Vector2(136, 300), 0, false, {"ban_vo": chance})
+		var evs := run(w, 1)
+		var ai := ai_of(e)
+		t.eq(ai.mode, ShooterAI.Mode.AIM, "ngắm")
+		if chance > 0.5:
+			t.check(ai.aim_dir.dot((jar - ai.muzzle).normalized()) > 0.9999, "ban_vo 1: vạch chỉ vào vò dầu")
+			# Hai phát (vò dầu 2 đòn; đạn bay ~0,9 s mỗi phát) → vỡ → cháy 0,6 s → nổ trúng người đứng yên (trong 5 s).
+			ai.rest_steps = 40
+			evs.append_array(run(w, 60 * 5))
+			var cracked := false
+			for ev in of_type(evs, Events.PROP_HIT):
+				if str(ev.get("side", "")) == "enemy":
+					cracked = true
+			t.check(cracked, "đạn quái trúng vò")
+			var boom := of_type(evs, Events.PROP_EXPLODED)
+			t.eq(boom.size(), 1, "vò dầu nổ")
+			if boom.size() == 1:
+				t.check(bool(boom[0]["hit_player"]), "nổ trúng người chơi đứng cạnh (vò nổ cả hai phe)")
+		else:
+			t.check(ai.aim_dir.dot((w.player.pos - ai.muzzle).normalized()) > 0.9999, "ban_vo 0: ngắm người như cũ")
+	return true

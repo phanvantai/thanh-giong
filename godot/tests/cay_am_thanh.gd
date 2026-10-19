@@ -71,17 +71,26 @@ func _run() -> void:
 		"_duck_db lúc đầu = %.2f, sau 3 khung = %.2f, tween=%s" % [at0, mid, tw_ok])
 	await _wait(1.0)
 	await _wait(1.3)
+	await process_frame   # như dưới: timer có thể phát trước bước tween của cùng khung
+	await process_frame
 	_ok(is_equal_approx(a._duck_db, AudioDirector.DUCK_DB), "giam_nhac_6db", "_duck_db = %.2f" % a._duck_db)
 	_ok(absf(_music_bus_db() - (base_db + AudioDirector.DUCK_DB)) < 0.05, "bus_nhac_giam",
 		"bus Nhac %.2f dB, cần %.2f" % [_music_bus_db(), base_db + AudioDirector.DUCK_DB])
 	a.play_sim_event({"type": "room_started", "room": 2})
 	await _wait(0.7)
+	# máy bận: một khung dài (> 0,7 s game ở time_scale 10) cho timer phát trước khi tween chạy bước của khung đó
+	# (SceneTree xử lý timer trước tween) → chờ thêm 2 khung để tween trả nhạc kịp chạy xong.
+	await process_frame
+	await process_frame
 	_ok(is_equal_approx(a._duck_db, 0.0), "tra_nhac", "_duck_db = %.2f" % a._duck_db)
 	_ok(absf(_music_bus_db() - base_db) < 0.05, "bus_nhac_tra", "bus Nhac %.2f dB" % _music_bus_db())
 
 	# --- nhạc trùm: lớp 2 phát đồng bộ, câm tới khi bật ---
 	a.play_music("nh_trum", 0.2)
 	await _wait(0.5)
+	# máy bận (load cao): một khung dài có thể cho timer chạy trước bước tween cuối → chờ thêm 2 khung cho callback dừng bản cũ
+	await process_frame
+	await process_frame
 	slot = a._slots[a._cur_slot]
 	var old: AudioDirector.MusicSlot = a._slots[1 - a._cur_slot]
 	_ok(a.current_music() == "nh_trum", "doi_ban", "current_music = '%s'" % a.current_music())
@@ -90,8 +99,13 @@ func _run() -> void:
 	_ok(lop != null and lop.playing, "lop2_phat_dong_bo", "lớp 2 không phát cùng bản chính")
 	if lop != null:
 		_ok(lop.volume_db <= AudioDirector.SILENT_DB + 0.01, "lop2_cam", "lop2 volume_db = %.2f" % lop.volume_db)
-		_ok(absf(lop.get_playback_position() - slot.base.get_playback_position()) < 0.05, "lop2_cung_vi_tri",
-			"lệch %.3f s" % absf(lop.get_playback_position() - slot.base.get_playback_position()))
+		# vị trí phát chỉ nhảy theo từng khối trộn của luồng âm: máy bận thì hai lần đọc liên tiếp có thể rơi hai bên một khối
+		# (đã thấy lệch 0,093 s khi nhiều agent chạy cùng lúc). Lấy lệch NHỎ NHẤT qua 4 khung: lớp lệch thật thì không bao giờ < 0,05.
+		var lech: float = INF
+		for k: int in 4:
+			lech = minf(lech, absf(lop.get_playback_position() - slot.base.get_playback_position()))
+			await process_frame
+		_ok(lech < 0.05, "lop2_cung_vi_tri", "lệch %.3f s" % lech)
 		a.set_boss_layer(true)
 		await _wait(AudioDirector.LAYER_FADE + 0.3)
 		_ok(a.is_boss_layer_on() and is_equal_approx(lop.volume_db, 0.0), "lop2_bat", "lop2 volume_db = %.2f" % lop.volume_db)
@@ -115,7 +129,12 @@ func _run() -> void:
 	_ok(a.play("sfx_trung_quai"), "phat_hieu_ung", "play trả false")
 	_ok(not a.play("sfx_trung_quai"), "cach_ms_chan", "phát lại ngay (< 35 ms) phải bị chặn")
 	await create_timer(0.1, true, false, true).timeout   # 100 ms thật (bỏ qua time_scale)
-	_ok(a.play("sfx_trung_quai"), "cach_ms_het", "sau 100 ms phải phát được")
+	var st0: Dictionary = a.stats.duplicate()
+	var t0: int = Time.get_ticks_msec()
+	_ok(a.play("sfx_trung_quai"), "cach_ms_het", "sau 100 ms phải phát được (bo_tran_khung +%d, bo_uu_tien +%d, bo_dang_thoat +%d)" % [
+		int(a.stats["bo_tran_khung"]) - int(st0["bo_tran_khung"]), int(a.stats["bo_uu_tien"]) - int(st0["bo_uu_tien"]),
+		int(a.stats["bo_dang_thoat"]) - int(st0["bo_dang_thoat"])] + " khung %d, %d ms sau lần trước" % [Engine.get_process_frames(),
+		t0 - int(a._last_played_ms.get("sfx_trung_quai", 0))])
 	var meta: Dictionary = a._sfx.get("sfx_tinh_anh_chet", {}) as Dictionary
 	var max_same: int = int(meta.get("toi_da", 0))
 	for i: int in max_same + 3:
@@ -189,7 +208,29 @@ func _run() -> void:
 	var before: int = int(a.stats["phat"])
 	await create_timer(0.06, true, false, true).timeout
 	a.play_card_flip("than")
-	_ok(int(a.stats["phat"]) - before == 2, "the_than_2_tieng", "thẻ Thần phát %d tiếng" % (int(a.stats["phat"]) - before))
+	var n_than: int = (a._card_tiers.get("than", []) as Array).size()
+	_ok(n_than >= 3 and int(a.stats["phat"]) - before == n_than, "the_than_du_lop",
+		"thẻ Thần phát %d tiếng, cần %d (lật + trống đồng + nhũ vàng)" % [int(a.stats["phat"]) - before, n_than])
+	# lật thẻ là giao diện: nhũ vàng của thẻ Thần (khai ở HieuUng) phát ở bus GiaoDien — một thanh âm lượng cho cả thẻ
+	_ok(_count_playing(a, AudioDirector.BUS_UI, "sfx_nhu_vang") == 1 and _count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang") == 0,
+		"the_than_nhu_bus_ui", "nhũ vàng thẻ Thần: GiaoDien %d, HieuUng %d" % [_count_playing(a, AudioDirector.BUS_UI, "sfx_nhu_vang"),
+		_count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang")])
+
+	# --- tiếng kèm: Hóa Rồng phát kèm nhũ vàng cùng khung ---
+	await create_timer(0.2, true, false, true).timeout
+	var p_kem: int = int(a.stats["phat"])
+	_ok(a.play_sim_event({"type": "dragon_started"}), "hoa_rong_phat", "dragon_started không phát")
+	_ok(int(a.stats["phat"]) - p_kem == 2 and _count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang") >= 1, "hoa_rong_kem_nhu",
+		"phát %d tiếng, nhũ vàng đang phát %d" % [int(a.stats["phat"]) - p_kem, _count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang")])
+	# tiếng kèm theo bus tiếng chính: kỹ năng Thần (GiaoDien) → nhũ vàng ở GiaoDien
+	await create_timer(0.2, true, false, true).timeout
+	a.stop_all_sfx()
+	var p_than: int = int(a.stats["phat"])
+	_ok(a.play("sfx_ky_nang_than"), "ky_nang_than_phat", "sfx_ky_nang_than không phát")
+	_ok(int(a.stats["phat"]) - p_than == 2 and _count_playing(a, AudioDirector.BUS_UI, "sfx_nhu_vang") == 1
+		and _count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang") == 0, "kem_theo_bus_chinh",
+		"kỹ năng Thần: phát %d, nhũ GiaoDien %d, HieuUng %d" % [int(a.stats["phat"]) - p_than,
+		_count_playing(a, AudioDirector.BUS_UI, "sfx_nhu_vang"), _count_playing(a, AudioDirector.BUS_SFX, "sfx_nhu_vang")])
 
 	# --- tự gắn RunController vào cây cảnh, nghe sự kiện thật ---
 	var rc: RunController = RunController.new()
@@ -221,6 +262,57 @@ func _run() -> void:
 	_ok(not a.is_attached(), "nha_run_controller", "RC rời cây mà vẫn gắn")
 	rc.free()
 
+	# --- tự suy từ trạng thái World: lội nước nông (World thật, sửa lưới cho test); quái húc đâm cọc / đá / nước sâu ---
+	var w2: World = World.new()
+	var st2: RunState = RunState.new()
+	st2.seed_value = 777
+	st2.debug = {"bat_tu": true}
+	w2.start(st2.to_header())
+	var pc: Vector2i = Grid.cell_of(w2.player.pos)
+	var dir_x: int = 1 if pc.x < Grid.W / 2 else -1
+	for k: int in range(1, 5):
+		w2.grid.set_tile(pc + Vector2i(dir_x * k, 0), Grid.SHALLOW)
+	w2.grid.set_tile(pc, Grid.FLOOR)
+	w2.player.pos = Grid.cell_center(pc)
+	await create_timer(0.2, true, false, true).timeout
+	a.stop_all_sfx()
+	a._reset_wade()
+	a._tick_wading(w2)
+	var lo0: int = _count_playing(a, AudioDirector.BUS_SFX, "sfx_loi_nuoc")
+	w2.player.pos = Grid.cell_center(pc + Vector2i(dir_x, 0))
+	a._tick_wading(w2)
+	_ok(lo0 == 0 and _count_playing(a, AudioDirector.BUS_SFX, "sfx_loi_nuoc") == 1, "loi_nuoc_buoc_dau",
+		"bước xuống nước: %d → %d tiếng" % [lo0, _count_playing(a, AudioDirector.BUS_SFX, "sfx_loi_nuoc")])
+	# không await giữa các bước: AmThanh chưa gắn RunController thì _process mỗi khung xóa trạng thái lội. Bỏ khoảng cách_ms
+	# bằng tay; driver Dummy (headless) không trộn âm nên tiếng cũ không hết "playing" → dọn kênh cho tiếng ưu tiên 0.
+	a._last_played_ms.erase("sfx_loi_nuoc")
+	a.stop_all_sfx()
+	var ph_w: int = int(a.stats["phat"])
+	w2.player.pos += Vector2(dir_x * 10.0, 0.0)
+	a._tick_wading(w2)
+	_ok(int(a.stats["phat"]) == ph_w, "loi_nuoc_chua_du_buoc", "10 px trong nước đã kêu")
+	w2.player.pos += Vector2(dir_x * 12.0, 0.0)
+	a._tick_wading(w2)
+	_ok(int(a.stats["phat"]) == ph_w + 1, "loi_nuoc_du_buoc", "22 px trong nước: %d tiếng" % (int(a.stats["phat"]) - ph_w))
+	a._last_played_ms.erase("sfx_loi_nuoc")
+	w2.player.state = Player.State.DRAGON
+	w2.player.pos += Vector2(dir_x * 14.0, 0.0)
+	a._tick_wading(w2)
+	_ok(int(a.stats["phat"]) == ph_w + 1, "loi_nuoc_hoa_rong_im", "Hóa Rồng lướt nước vẫn kêu bước lội")
+	w2.player.state = Player.State.STANDING
+	# quái húc đâm vật chặn: huc.gd phát enemy_action "dam" + tile → đi qua handle_run_event với World thật
+	var en2: Enemy = w2.enemies[0] if not w2.enemies.is_empty() else null
+	_ok(en2 != null, "quai_cho_test_huc", "phòng 1 không có quái")
+	if en2 != null:
+		for c: Array in [["coc", "sfx_coc"], ["nuoc_sau", "sfx_rong_trung"], ["tuong", "sfx_dam_da"]]:
+			a.stop_all_sfx()
+			a._last_played_ms.erase(str(c[1]))
+			var ph_d: int = int(a.stats["phat"])
+			a.handle_run_event({"type": "enemy_action", "uid": en2.uid, "kind": en2.kind, "action": "dam", "tile": c[0]}, w2)
+			_ok(int(a.stats["phat"]) - ph_d == 1 and _count_playing(a, AudioDirector.BUS_SFX, str(c[1])) == 1,
+				"huc_dam_" + str(c[0]), "đâm %s: phát %d tiếng, %s đang phát %d" % [c[0], int(a.stats["phat"]) - ph_d, c[1],
+				_count_playing(a, AudioDirector.BUS_SFX, str(c[1]))])
+
 	# --- shutdown: dừng hết, nhả stream; dùng lại được ---
 	a.shutdown()
 	var any_playing: bool = false
@@ -246,7 +338,7 @@ func _run() -> void:
 func _finish() -> void:
 	Engine.time_scale = 1.0
 	print("KIEM_AM XONG %d" % _fails)
-	# chờ 2 khung để luồng trộn âm nhả playback rồi mới quit (xem AudioDirector.shutdown)
-	await process_frame
-	await process_frame
+	# chờ 0,2 s THẬT để luồng trộn âm nhả playback rồi mới quit (xem AudioDirector.shutdown). 2 khung là không đủ ở --headless:
+	# khung không chờ vsync nên 2 khung < 1 ms, playback của nhạc OGG / WAV vừa dừng còn trong danh sách trộn → "resources still in use".
+	await create_timer(0.2, true, false, true).timeout
 	quit(0 if _fails == 0 else 1)

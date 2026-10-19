@@ -335,17 +335,35 @@ _KHUNG: dict[str, dict] = {}
 
 
 def dang_ky(rel: str, **thong_tin) -> None:
-    """Ghi thông tin một tờ sprite: khung [w, h], cot, hang, hoat_canh, neo... (07: view đọc)."""
+    """Ghi thông tin một tờ sprite: khung [w, h], cot, hang, hoat_canh, neo... (07: view đọc).
+    Tờ HD (có `ti_le`) được ghi thêm `don_vi`: "logic" cho quai/* (khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC của lõi —
+    view đọc khung_px/tam_px), "px" cho mọi tờ khác (khung = px texture). View nên đọc qua một hàm chung: khung_px nếu có, không thì khung."""
+    if "ti_le" in thong_tin:
+        thong_tin.setdefault("don_vi", "logic" if rel.startswith("quai/") else "px")
     _KHUNG[rel] = thong_tin
 
 
+_BO: set[str] = set()
+
+
+def bo_dang_ky(rel: str) -> None:
+    """Đánh dấu một tờ đã bỏ/đổi tên: xoá mục khỏi khung_hinh.json lần ghi tới, xoá PNG + .import cũ trên đĩa."""
+    _BO.add(rel)
+    _KHUNG.pop(rel, None)
+    for p in (os.path.join(DIR_ASSETS, rel), os.path.join(DIR_ASSETS, rel) + ".import"):
+        if os.path.exists(p):
+            os.remove(p)
+
+
 def ghi_khung_json() -> str:
-    """Gộp các mục đã đăng ký vào khung_hinh.json (giữ mục của script khác)."""
+    """Gộp các mục đã đăng ký vào khung_hinh.json (giữ mục của script khác, bỏ mục đã `bo_dang_ky`)."""
     cu: dict[str, dict] = {}
     if os.path.exists(FILE_KHUNG):
         with open(FILE_KHUNG, encoding="utf-8") as f:
             cu = json.load(f)
     cu.update(_KHUNG)
+    for rel in _BO:
+        cu.pop(rel, None)
     _dam_bao_thu_muc(FILE_KHUNG)
     with open(FILE_KHUNG, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(cu.items())), f, ensure_ascii=False, indent=1)

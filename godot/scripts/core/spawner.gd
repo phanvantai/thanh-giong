@@ -44,13 +44,15 @@ static func allowed_kinds(rules: RulesData, chapter_row: Dictionary, room_row: D
 	return out
 
 
-## Rút danh sách đơn vị hiện cho một đợt (tất định theo `rng`).
-static func plan_wave(rules: RulesData, kinds: PackedStringArray, room_row: Dictionary, wave_budget: int, rng: RandomNumberGenerator) -> PackedStringArray:
+## Rút danh sách đơn vị hiện cho một đợt (tất định theo `rng`). `prior` = số mỗi loại đã rút ở các đợt trước của **cùng phòng**
+## (RoomRunner.wave_counts) — `gioi_han` của sơ đồ là giới hạn cả phòng, mọi đợt (03 §3.1, 07 §6).
+static func plan_wave(rules: RulesData, kinds: PackedStringArray, room_row: Dictionary, wave_budget: int, rng: RandomNumberGenerator,
+		prior: Dictionary = {}) -> PackedStringArray:
 	var base_w := rules.b("trong_so_quai_mac_dinh", 10.0)
 	var prio_mult := rules.b("uu_tien_he_so_mac_dinh", 3.0)
 	var prio: Dictionary = room_row.get("uu_tien", {})
 	var limits: Dictionary = room_row.get("gioi_han", {})
-	var counts := {}
+	var counts := prior.duplicate()
 	var out := PackedStringArray()
 	var remaining := wave_budget
 	for _guard in 64:

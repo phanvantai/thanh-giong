@@ -5,12 +5,14 @@
     "v_tb": "hệ số V trung bình của trận (02 §11.1) — chỉ để kiểm cân bằng",
     "nguong_pha": "tỉ lệ máu đổi pha (lõi đổi pha); rỗng = một pha",
     "toc": "tốc bơi px/s (Enemy.speed; bot đọc)",
-    "nghi_giua_don": "giây nghỉ giữa hai đòn (03 §3.2: 1,0)",
+    "nghi_giua_don": "giây nghỉ giữa hai đòn (03 §3.2: 1,0; lượt thử 1 19/10: 1,3 — ≥ 1,2 s giữa hai đòn có hitbox thân; cùng lúc A 8 × mỗi 1,0 s, B vòng 0,75 s, chờ sau rồng 1,2 s)",
+    "mo_dau": "gam (giây): hiện xong thì trồi + gầm tại chỗ sinh, đứng yên rồi mới bơi ra mép hồ (0 = bỏ); chu_ky + giay (BossBase): `giay` giây đầu trận chỉ ra đòn trong `chu_ky` (chơi thử M1 lượt 2: 20 s đầu chỉ A, rồi mới thêm lan_troi), rỗng = tắt",
     "di_chuyen": "toc_boi (bơi quanh mép hồ, nghỉ, vào vòng), toc_ve (bóng lặn về mép sau đòn B), ve_toi_da (giây, lưới an toàn)",
     "manh": "Chain.from_parts: id, loai (chinh|dot|duoi), hinh [w,h], hb, he_so_nhan (V: đầu 1, đốt/đuôi 0,5 — 02 §11), cham (03 §6), khoang (px tới mảnh trước theo vết)",
     "don": "id đòn → {ten (id đòn trong player_hit.attack, khóa dịch phía F), bao_truoc s (0 = không báo), st, ...tham số riêng} — luật 02 §5.1: st > 15 → bao_truoc ≥ 0,45 (trùm phụ)",
     "chu_ky_pha": "mỗi pha một mảng id đòn chạy vòng",
-    "ac_mong_them": "07 §5: chu_ky_pha (thay chu kỳ pha), don (đòn thêm), gan_vao, bi_dong"
+    "ac_mong_them": "07 §5: chu_ky_pha (thay chu kỳ pha), don (đòn thêm), gan_vao, bi_dong; mo_dau (đè khóa mo_dau — Ác Mộng tắt chu kỳ mở đầu)",
+    "tranh_diem_dap": "đòn B: tranh_diem_dap s đầu sau khi rồng hết, người chơi còn trong cach_diem_dap px quanh chỗ đáp → trồi cách chỗ đáp đúng cach_diem_dap (chơi thử M1 lượt 2)"
   },
   "id": "thuong_luong",
   "nhan": "sang_tao",
@@ -21,8 +23,9 @@
   "bat_tu_chuyen_pha": 1.5,
   "toc": 80,
   "bay": false,
-  "nghi_giua_don": 1.0,
+  "nghi_giua_don": 1.3,
   "dan_toi_da": 30,
+  "mo_dau": {"gam": 1.0, "chu_ky": ["A"], "giay": 20.0},
   "di_chuyen": {"toc_boi": 80, "toc_ve": 200, "ve_toi_da": 3.0},
   "manh": [
     {"id": "dau", "loai": "chinh", "hinh": [24, 24], "hb": 9, "he_so_nhan": 1.0, "cham": 12},
@@ -36,12 +39,13 @@
     {"id": "duoi", "loai": "duoi", "hinh": [16, 16], "hb": 5, "he_so_nhan": 0.5, "cham": 8, "khoang": 9}
   ],
   "don": {
-    "A": {"ten": "boi_vong", "bao_truoc": 0, "st": 10, "thoi_gian": 3.0, "nhip": 0.5, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1},
-    "B": {"ten": "lan_troi", "bao_truoc": 0.6, "bong": 1.0, "toc_bong": 260, "toc_bong_toi_da": 900, "st": 20, "ban_kinh": 20, "so_vien": 10, "toc_dan": 90, "st_vien": 10, "ban_kinh_dan": 4, "loai_dan": 0, "noi": 0.6},
+    "A": {"ten": "boi_vong", "bao_truoc": 0, "st": 8, "thoi_gian": 3.0, "nhip": 1.0, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1},
+    "B": {"ten": "lan_troi", "bao_truoc": 0.75, "bong": 1.15, "toc_bong": 260, "toc_bong_toi_da": 900, "st": 20, "ban_kinh": 20, "so_vien": 10, "toc_dan": 90, "st_vien": 10, "ban_kinh_dan": 4, "loai_dan": 0, "noi": 0.6, "tre_vien": 0.15, "cho_sau_rong": 1.2, "tranh_diem_dap": 2.0, "cach_diem_dap": 40, "duoi_them_toi_da": 0.4},
     "C": {"ten": "quay_duoi", "bao_truoc": 0.7, "st": 22, "goc": 90, "ban_kinh": 64, "toc_luot": 160, "luot_toi_da": 1.2}
   },
   "chu_ky_pha": [["A", "B", "A", "C"]],
   "ac_mong_them": {
+    "mo_dau": {"chu_ky": []},
     "chu_ky_pha": [["A", "B", "D", "A", "C"]],
     "don": {
       "D": {"ten": "phun_nuoc", "bao_truoc": 0.6, "st": 12, "so_tia": 3, "goc_tia": 20, "vien_moi_tia": 5, "cach_vien": 0.08, "toc_dan": 140, "ban_kinh_dan": 4, "loai_dan": 0, "dai_vach_toi_da": 320}

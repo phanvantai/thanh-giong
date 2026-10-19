@@ -11,6 +11,7 @@ signal run_finished(result: String, record: Dictionary)
 
 const MAX_STEPS_PER_FRAME := 8
 const HITSTOP_BUDGET_S := 0.1       # khựng hình không cộng quá 100 ms mỗi giây (02 §12)
+const STALL_WARN_S := 2.0           # chốt chống đứng hình: World đang PLAYING (không tạm dừng, không chờ) mà không tiến bước quá 2 s thật
 
 var world: World
 var recorder: RunRecorder = RunRecorder.new()
@@ -30,11 +31,27 @@ var _hitstop_window: float = 0.0
 var _slow_scale: float = 1.0
 var _slow_left: float = 0.0
 var _finished_sent: bool = false
+var _stall_s: float = 0.0
+var _stall_step: int = -1
+var _stall_reported: float = 0.0
+## Số lần chốt chống đứng hình đã báo (test đọc; báo cáo chơi thử 19/10 C1: đứng hình ở phòng 6, chưa tái hiện).
+var stall_reports: int = 0
 
 
 func _ready() -> void:
 	if touch == null:
 		touch = TouchInput.new(RulesData.get_default().player.get("can_dieu_khien", {}))
+
+
+## Biên dịch nền script AI quái/trùm (EnemyAI.prefetch) để vào phòng có kiểu quái mới / phòng Thuồng Luồng không khựng
+## (Pixel 3 lượt 2: khựng vào phòng 10 222–419 ms). Chỉ khi có hình — headless (test, bot, công cụ) bỏ qua: không cần khung mượt,
+## và không để lượt nạp nền treo lúc thoát. Gọi SAU khi World đã dựng phòng đầu (kiểu quái phòng đầu nạp đồng bộ như cũ): chờ một lượt
+## nạp nền chưa xong trên luồng chính làm Godot xả hàng đợi lệnh hoãn giữa `_ready` → `add_child()` của nút khác hỏng (Pixel 3 21:55:
+## mất PerfLog). Phòng 2 trở đi tới sau ≥ 10 s, lúc đó mọi lượt nạp nền đã xong.
+func _prefetch_ai(rules: RulesData) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	EnemyAI.prefetch(rules if rules != null else RulesData.get_default())
 
 
 ## Bắt đầu lượt mới.
@@ -43,6 +60,7 @@ func start_new(header: Dictionary, rules: RulesData = null) -> void:
 		touch = TouchInput.new((rules if rules != null else RulesData.get_default()).player.get("can_dieu_khien", {}))
 	world = World.new()
 	world.start(header, rules)
+	_prefetch_ai(rules)
 	recorder.begin(header)
 	_finished_sent = false
 	_after_events(world.take_events())
@@ -55,6 +73,7 @@ func resume(snapshot: Dictionary, rules: RulesData = null) -> void:
 		touch = TouchInput.new((rules if rules != null else RulesData.get_default()).player.get("can_dieu_khien", {}))
 	world = World.new()
 	world.restore(snapshot, rules)
+	_prefetch_ai(rules)
 	recorder.begin(world.state.to_header(), snapshot)
 	_finished_sent = false
 	_after_events(world.take_events())
@@ -78,9 +97,16 @@ func _input(ev: InputEvent) -> void:
 	touch.handle_event(ev)
 
 
+## Kịch bản chạm đang bị giữ (`anh` chờ khung vẽ, `nut` chờ thẻ lật): World **không chạy bước** — kịch bản tất định dù cửa sổ bị che
+## (khung vẽ đứng thì World cũng đứng, không để nhân vật chết trong lúc kịch bản chờ ảnh).
+func is_script_held() -> bool:
+	return override_source is ScriptInput and (override_source as ScriptInput).is_held()
+
+
 ## Tiến theo thời gian thật `delta` giây. Trả số bước đã chạy (test gọi trực tiếp).
 func advance(delta: float) -> int:
-	if world == null or paused:
+	if world == null or paused or is_script_held():
+		_stall_s = 0.0
 		return 0
 	_hitstop_window += delta
 	if _hitstop_window >= 1.0:
@@ -117,7 +143,35 @@ func advance(delta: float) -> int:
 		_acc = 0.0   # máy chậm: bỏ phần dư thay vì dồn
 	if world.is_awaiting():
 		_poll_sources_for_decision()
+	_watch_stall(delta)
 	return n
+
+
+## Chốt chống đứng hình: World ở PLAYING mà `step_index` không đổi quá STALL_WARN_S giây thật → in trạng thái đồng hồ ra log (mỗi 10 s
+## một lần trong cùng một lần đứng) và gỡ khựng hình / chậm thời gian / phần dư (nếu đó là nguyên nhân thì lượt chạy tiếp).
+func _watch_stall(delta: float) -> void:
+	if world.phase != World.Phase.PLAYING:
+		_stall_s = 0.0
+		_stall_step = world.step_index
+		return
+	if world.step_index != _stall_step:
+		_stall_step = world.step_index
+		_stall_s = 0.0
+		_stall_reported = 0.0
+		return
+	_stall_s += delta
+	if _stall_s < STALL_WARN_S or _stall_s - _stall_reported < (10.0 if _stall_reported > 0.0 else 0.0):
+		return
+	_stall_reported = _stall_s
+	stall_reports += 1
+	var src := "người chơi" if override_source == null else str(override_source.get_script().get_global_name())
+	push_warning(("RunController: World không tiến bước %.1f s (bước %d, phòng %d) — delta=%.4f acc=%.4f speed=%.2f hitstop_left=%.4f " +
+		"hitstop_used=%.4f slow_left=%.3f slow_scale=%.3f paused=%s awaiting=%s held=%s nguồn=%s") % [_stall_s, world.step_index,
+		world.state.room_index, delta, _acc, speed, _hitstop_left, _hitstop_used, _slow_left, _slow_scale, paused, world.is_awaiting(),
+		is_script_held(), src])
+	_hitstop_left = 0.0
+	_slow_left = 0.0
+	_slow_scale = 1.0
 
 
 ## Một bước mô phỏng: lấy InputFrame, ghi, step, xử lý sự kiện.

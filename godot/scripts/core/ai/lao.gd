@@ -2,12 +2,17 @@ class_name RushAI
 extends EnemyAI
 ## Kiểu AI `lao` (docs/03 §2, 07 §8): lao vào người chơi.
 ## M1: Ốc Con (quái phụ của Ốc Mượn Hồn) — `rung = 0`: đuổi thẳng liên tục ở `toc` của hàng (50 px/s), tìm đường quanh đá/hồ
-## (AIKit.chase_step), chạm 6. Không báo trước (sát thương chạm thân không cần báo, 02 §5.1).
+## (AIKit.chase_step kiểu lao: thấy thẳng thì lao thẳng cả qua gai / lưới — THIET_KE_MAN §3.4 dụ vào gai; bị đá/hồ/cọc che thì theo
+## trường dòng `world.nav`), chạm 6. Không báo trước (sát thương chạm thân không cần báo, 02 §5.1).
 ## Khung cho M3/M4 (Cáo Lửa, Ong, Mầm Gỗ): `rung > 0` → chu kỳ NGHI (đi chậm `toc_nghi` trong `nghi` giây) → RUNG (đứng rung `rung` giây,
 ## hướng khóa lúc bắt đầu rung, vạch báo trước dài `toc_lao × thoi_gian_lao`) → LAO (`toc_lao` theo hướng đã khóa `thoi_gian_lao` giây, dừng
 ## khi va tường) → NGHI. Số liệu Cáo Lửa/Ong là việc của M3/M4 (chưa có hàng dữ liệu).
 ##
-## tham_so_ai: rung s · thoi_gian_lao s · toc_lao px/s · nghi s · toc_nghi px/s · rong_vach px · hoi_dau [min, max] s.
+## **Chạm xong thì bật ra** (lượt thử 3, 19/10: `oc_con:cham` 46 lần ở bot `de`): chạm trúng → tắt chạm `hoi_cham` s, lùi `lui_cham` s ở
+## `toc_lui` px/s (AIKit.ContactRecoil); đang LAO thì dừng lao, về NGHI.
+##
+## tham_so_ai: rung s · thoi_gian_lao s · toc_lao px/s · nghi s · toc_nghi px/s · rong_vach px · hoi_dau [min, max] s ·
+##   hoi_cham s · lui_cham s · toc_lui px/s.
 ## Chậm: tốc chạy × `speed_mult()`, đếm hồi NGHI theo `tempo_mult()` (AIKit.tempo_ticks); thời gian RUNG theo bước thật (khớp vạch).
 
 enum Mode { CHASE, REST, WINDUP, DASH }
@@ -22,6 +27,9 @@ const DEFAULTS := {
 	"toc_nghi": 40.0,
 	"rong_vach": 8.0,
 	"hoi_dau": [0.3, 0.9],
+	"hoi_cham": 0.8,
+	"lui_cham": 0.4,
+	"toc_lui": 90.0,
 }
 
 var mode: int = Mode.CHASE
@@ -36,6 +44,7 @@ var dash_speed: float = 140.0
 var rest_steps: int = 72
 var rest_speed: float = 40.0
 var line_width: float = 8.0
+var recoil := AIKit.ContactRecoil.new()
 
 
 func p(key: String) -> Variant:
@@ -49,6 +58,7 @@ func setup(enemy: Enemy, world: World) -> void:
 	rest_steps = World.steps(float(p("nghi")))
 	rest_speed = float(p("toc_nghi"))
 	line_width = float(p("rong_vach"))
+	recoil.configure({"hoi_cham": p("hoi_cham"), "lui_cham": p("lui_cham"), "toc_lui": p("toc_lui")})
 	if windup_steps > 0:
 		mode = Mode.REST
 		timer = AIKit.random_steps(world.rng.ai, p("hoi_dau"), 0.6)
@@ -59,6 +69,8 @@ func setup(enemy: Enemy, world: World) -> void:
 
 
 func tick(enemy: Enemy, world: World) -> void:
+	if recoil.tick(enemy, world):
+		return
 	match mode:
 		Mode.CHASE:
 			_chase(enemy, world, enemy.speed)
@@ -88,9 +100,16 @@ func tick(enemy: Enemy, world: World) -> void:
 				enemy.anim = "walk"
 
 
+func on_contact_hit(enemy: Enemy, world: World) -> void:
+	recoil.on_hit(enemy, world)
+	if mode == Mode.DASH:
+		mode = Mode.REST
+		timer = rest_steps
+
+
 func _chase(enemy: Enemy, world: World, spd: float) -> void:
 	var before := enemy.pos
-	var moved := AIKit.chase_step(enemy, world, world.player.pos, spd, flow_steps > 0)
+	var moved := AIKit.chase_step(enemy, world, world.player.pos, spd, flow_steps > 0, true)
 	if flow_steps > 0:
 		flow_steps -= 1
 	elif spd * enemy.speed_mult() > 0.0 and before.distance_to(enemy.pos) < spd * enemy.speed_mult() * World.DT * 0.25 \
@@ -115,4 +134,4 @@ func _begin_windup(enemy: Enemy, world: World) -> void:
 
 
 func hash_parts() -> Array:
-	return [mode, timer, tempo_acc, dash_dir, flow_steps]
+	return [mode, timer, tempo_acc, dash_dir, flow_steps, recoil.hash_parts()]

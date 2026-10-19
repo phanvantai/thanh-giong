@@ -29,23 +29,41 @@ SaveIO `.bak`, mọi bản ghi `tests/phat_lai/`).
 Đổi luật có chủ ý làm lệch `bam_cuoi`: `GODOT --headless --path . -s res://tools/phat_lai.gd -- --ghi-lai` (ghi rõ lý do trong commit).
 Tạo bản ghi mới: `... -s res://tools/phat_lai.gd -- --tao=res://tests/phat_lai/<tên>.json --seed=N --giay=150 --bat-tu`.
 
-## 2. Kịch bản chạm (có hình, macOS) — docs/07 §9.4
+## 2. Kịch bản chạm (có hình) — docs/07 §9.4
+
+> **CẤM chạy Godot có cửa sổ trên Mac** (không `GODOT --path .` trần, không `--always-on-top`, không `--write-movie`) — chủ dự án
+> đã phàn nàn 19/10 ("sao tao vẫn thấy chạy game trên máy mac??"). Trên Mac chỉ `--headless`. Mọi việc cần hình / chạm / quay khung:
+> Pixel 3 qua `tools/pixel3.sh` (`giu <tên>` → `chay <cờ>` / `quay` / `anh` / `lay_anh` → `tha <tên>`, §5).
+> Từ 19/10 22:00 `project.godot` ép `display/display_server/driver.macos="headless"` + âm `Dummy` (luồng A): mọi lần chạy Godot trên macOS,
+> kể cả quên `--headless`, dùng display server headless từ đầu — không cửa sổ nào kịp chớp. Lớp thứ hai: `main.gd::cam_cua_so_mac` thoát
+> **mã 4**. Agent **không** được dùng `--display-driver macos` hay `LLQ_CHO_CUA_SO_MAC=1` (chỉ chủ dự án). Vẫn ghi `--headless` cho rõ.
 
 ```bash
-GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5
+tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 && tools/pixel3.sh doi   # Pixel 3 (có ảnh)
+# Phần `kiem` chạy được HEADLESS trên Mac (lệnh `anh` tự bỏ qua + cảnh báo, từ 19/10 18:48) — không mở cửa sổ:
+GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 --toc=4
 ```
 Lệnh kịch bản: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`, `cho_the`, `cho_phong`, `cho_ket_qua`, `chon N` (N từ 1),
 `nut <chữ>`, `anh <file.png>`, `kiem <muc>`, `thoat`. Tọa độ px logic màn hình 270 × 480 (dải HUD y < 40 không nhận chạm điều khiển).
 Bộ đọc lệnh: `scripts/input/script_input.gd`; sự kiện chạm đi qua `JoystickLogic` thật (`cham_dup` = 2 cú gõ giữ 50 ms cách 83 ms).
-Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (M0b, 18/10 đều đạt):
+Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (20/10 M1 bot lượt 4: cả 14 file đạt headless ở `--toc=1` và `--toc=4`, cùng số):
 
 | File | Cờ | Kiểm |
 |---|---|---|
 | `co_ban.txt` | `--seed=5` | Đi, chạm dải HUD bị bỏ, đứng yên tự đánh, chọn thẻ, đi qua cửa sang phòng 2 |
-| `cham_dup.txt` | `--seed=5 --bat-tu` | Chạm đúp khi chưa đầy bị bỏ; 5 cách sai luật (giữ > 150 ms, xê dịch > 6 px, cách > 250 ms, xa > 24 px, kéo giữa hai cú) không Hóa Rồng; đúng luật khi đầy → `dragon`, Long Khí 0 |
+| `cham_dup.txt` | `--seed=5 --bat-tu --long-khi=90 --phong=10` | Chạm đúp khi chưa đầy bị bỏ; 5 cách sai luật (giữ > 150 ms, xê dịch > 6 px, cách > 250 ms, xa > 24 px, kéo giữa hai cú) không Hóa Rồng; đúng luật khi đầy → `dragon`, Long Khí 0 |
 | `chon_the_nut.txt` | `--seed=5 --bat-tu` | Chạm thẻ bằng nút (chống chạm nhầm 0,3 s) |
 | `tam_dung_bo_luot.txt` | `--seed=5 --bat-tu` | Tạm dừng → Tiếp tục → Bỏ lượt hai bước → Kết quả |
 | `goc_da.txt` | `--seed=5 --bat-tu` | Lệch vào góc đá 1 px rồi đi thẳng lên → trượt qua góc, không kẹt (lỗi lượt kiểm 1, đã sửa) |
+| `hoa_rong.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1) Hóa Rồng ở phòng Thuồng Luồng: bất tử trong lúc hóa (máu không đổi, không `--bat-tu`), tự lao, trùm mất máu, hết sau 3,0 s (A 22:00; trước 2,0 s) |
+| `hoa_rong_hoi_rong.txt` | `--seed=5 --bat-tu --long-khi=100 --phong=10 --ky-nang=tr_hoi_rong` | (M1) Hơi Rồng: còn rồng ở 3,3 s, hết ở 3,7 s |
+| `mieu.txt` | `--seed=5 --bat-tu --phong=5` | (M1) Miếu: tới bàn thờ → màn Miếu → Thần khí `tk_vay_rong` → cửa mở sẵn → phòng 6 giữ Thần khí |
+| `vo_dau.txt` | `--seed=5 --phong=3` | (M1) Vò dầu rái `c1_03`: tự ngắm chọn vò khi 2 quái quanh vò, vòng cháy 0,6 s, nổ hạ 2 quái, người chơi ngoài vòng không mất máu |
+| `chon_the_doi.txt` | `--seed=5 --bat-tu` | (M1) Đổi thẻ miễn phí ra 3 thẻ mới, `chon 3`, nút Đổi ẩn khi hết lượt |
+| `chon_the_som.txt` | `--seed=5 --bat-tu` | (M1, lượt 2) Bấm Đổi thẻ ngay khi thẻ còn lật, `chon 3` ngay khi thẻ mới còn lật: không bị bỏ im lặng |
+| `vo_dau_phia_minh.txt` | `--seed=5 --phong=3` | (M1, lượt 2) Bẫy hai phía: đứng trong vòng 28 px của vò, vò bị bắn vỡ → nổ trúng người chơi −14 |
+| `hoa_rong_lai_dap.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1, lượt 3) Lái rồng bằng cần, thả cần thì tự lao về trùm; hết rồng đáp cách hồ / trùm ≥ 48 px, bất tử thêm 1,0 s |
+| `mieu_dia.txt` | `--seed=5 --bat-tu --phong=5` | (M1, lượt 4) Vùng dâng hương 54 px quanh tâm bàn thờ: dừng ngoài vòng (≈ 63 px) chưa mở; bước vào vòng thì mở; dùng xong quay lại không mở lần hai |
 
 Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
 `nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, hoi_sinh, tam_dung, ket_qua, kiem_chu`;
@@ -57,7 +75,7 @@ máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-h
 nằm ở `user://kiem_thu/`, không đụng hồ sơ thật; `--moi` khi đó chỉ xóa thư mục kiểm thử; ngôn ngữ mặc định `vi` (`--ngon-ngu=en` để thử tiếng Anh).
 Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) thêm `--menu` (hoặc `--tiep-tuc`) để đi đường người chơi.
 
-## 3. Chơi thử trên Mac (M0b)
+## 3. Chơi thử trên Mac (M0b — ĐÃ BỎ từ 19/10: chơi thử trên Pixel 3, §5; bảng giữ để tra mong đợi)
 
 | # | Việc | Mong đợi |
 |---|---|---|
@@ -88,3 +106,20 @@ Bản: <commit>  ·  Máy: Mac / <điện thoại>
 Nhịp phòng: ...         Độ khó cảm nhận: ...
 Lỗi chặn: ...           Lỗi thường: ...           Lỗi nhỏ: ...
 ```
+
+## 5. Chơi thử trên Pixel 3 thật (USB, serial 89NX0C3U2) — có từ 19/10
+
+Hướng dẫn đủ: `../bao-cao/choi-thu/PIXEL3.md`. Script: `tools/pixel3.sh` (chạy không đối số để xem mọi lệnh).
+Bản debug trên điện thoại đọc cờ từ `user://co_thu.txt` (`scripts/co_thu.gd`) — cùng bộ cờ như §2 / docs/07 §9.5.
+
+| # | Lệnh | Mong đợi |
+|---|---|---|
+| 1 | `tools/pixel3.sh choi --tu-dong=trung_binh --seed=1` | Build (~65 s) + cài + mở; bot tự chơi; `tools/pixel3.sh log` có dòng `CoThu: thêm cờ ...` |
+| 2 | `tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5` rồi `tools/pixel3.sh doi` | Các dòng `KIỂM dòng N` như trên Mac, app tự thoát; `tools/pixel3.sh lay_anh <thư mục>` kéo ảnh của lệnh `anh` về |
+| 3 | `tools/pixel3.sh chay --kich-ban=<file .txt trên Mac> ...` | Script tự đẩy file lên `user://kich_ban/`, đổi `anh /đường/dẫn/x.png` → `anh x.png` |
+| 4 | `tools/pixel3.sh chay --seed=5 --bat-tu` rồi `vuot 135 300 175 300 1000` / `cham X Y` / `cham_dup X Y` | Chạm thật qua `adb shell input`; toạ độ logic 270 × 540 (×4 = px màn) |
+| 5 | `tools/pixel3.sh hieu_nang` | Bot trung_binh bất tử phòng 1 → 10; in `HN-PHONG` mỗi phòng, `HN-TONG`, `SF-TONG` (khung hiện hình thật, SurfaceFlinger), nhiệt, PSS |
+| 6 | `tools/pixel3.sh quay 60 /tmp/a.mp4`, `tools/pixel3.sh anh /tmp/a.png` | Video / ảnh màn thật 1080 × 2160 |
+
+Chỉ coi `SCRIPT ERROR` / `E/godot` / `F/DEBUG` (crash) trong `log` là lỗi. Đo hiệu năng khi máy nguội (`thong_tin`: `throttle=0`); máy nóng
+(throttle ≥ 2) thì ghi rõ trong báo cáo. Không gỡ / xóa dữ liệu app khác trên máy (có `com.example.tayson` của quang-trung).

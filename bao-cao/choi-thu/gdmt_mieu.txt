@@ -1,0 +1,20 @@
+# gdmt_mieu.txt — Miếu (chung_mieu, phòng 5). Chạy: ... --kich-ban=<file> --seed=5 --bat-tu --phong=5
+# P (8,24) = (136,392); bàn thờ M cột 8–9 hàng 6–7 → đi thẳng lên.
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/mieu_vao.png
+giu 135 300
+keo 0 -20 0.05
+cho 1.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/mieu_di.png
+cho 2.2
+nha
+cho_mieu
+cho 0.8
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/mieu_chon.png
+chon 2
+kiem man_hinh
+cho 0.6
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/mieu_than_khi.png
+cho 2.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/mieu_sau.png
+thoat

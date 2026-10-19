@@ -262,6 +262,190 @@ func test_luat_m1(t: Object) -> bool:
 	return true
 
 
+const VAT_THE: Array[String] = [
+	"sfx_vo_go", "sfx_vo_vo", "sfx_dau_chay", "sfx_vo_dau_no", "sfx_luoi_rach", "sfx_coc", "sfx_dam_da", "sfx_loi_nuoc",
+	"sfx_trieu_bao", "sfx_trieu_dang", "sfx_trieu_rut", "sfx_so_mo", "sfx_so_ngoc", "sfx_nhu_vang",
+]
+
+
+## Thiết kế màn mới + Khắc gỗ (THIET_KE_MAN §3.4, 06 §0): luật âm của vật tương tác, địa hình, tiếng tự suy, nhũ vàng, giao diện giấy.
+func test_luat_vat_the(t: Object) -> bool:
+	var man: Dictionary = _manifest()
+	var sfx: Dictionary = man.get("hieu_ung", {}) as Dictionary
+	for id: String in VAT_THE:
+		t.check(sfx.has(id), "thiếu %s (vật tương tác / nhũ vàng)" % id)
+		t.eq(str((sfx.get(id, {}) as Dictionary).get("nhom", "")), "m1_vat_the", "%s thuộc nhóm m1_vat_the" % id)
+	var table: Dictionary = man.get("su_kien", {}) as Dictionary
+	var m := func(e: Dictionary) -> String: return AudioDirector.match_event(table, e)
+	# vò sành / vò dầu rái (Props, sự kiện của lõi)
+	t.eq(m.call({"type": "prop_hit", "kind": "vo", "hp": 2, "side": "player"}), "sfx_vo_go", "đạn trúng vò sành")
+	t.eq(m.call({"type": "prop_hit", "kind": "vo", "hp": 1, "side": "enemy"}), "sfx_vo_go", "đạn địch trúng vò cũng kêu")
+	var dau: Dictionary = AudioDirector.match_rule(table, {"type": "prop_hit", "kind": "vo_dau", "hp": 1, "side": "player"})
+	t.check(str(dau.get("id", "")) == "sfx_vo_go" and float(dau.get("cao_do", 1.0)) < 1.0, "vò dầu đầy: cộc trầm hơn")
+	# đòn làm vỡ: Props phát prop_hit hp 0 ngay trước prop_broken → im, chỉ còn tiếng vỡ (không "cộc" chồng "loảng xoảng")
+	t.eq(m.call({"type": "prop_hit", "kind": "vo", "hp": 0, "side": "player"}), "", "đòn vỡ vò sành: im")
+	t.eq(m.call({"type": "prop_hit", "kind": "vo_dau", "hp": 0, "side": "enemy"}), "", "đòn vỡ vò dầu (đạn địch): im")
+	t.eq(m.call({"type": "prop_broken", "kind": "vo", "drop": "vo_so"}), "sfx_vo_vo", "vò sành vỡ")
+	t.eq(m.call({"type": "prop_broken", "kind": "vo_dau", "drop": ""}), "sfx_vo_vo", "vò dầu vỡ")
+	t.eq(m.call({"type": "prop_broken", "kind": "luoi", "drop": ""}), "sfx_luoi_rach", "Hóa Rồng xé lưới")
+	t.eq(m.call({"type": "prop_ignited", "seconds": 0.6}), "sfx_dau_chay", "vò dầu cháy âm ỉ")
+	t.eq(m.call({"type": "prop_exploded", "hit_player": true, "hits": 3}), "sfx_vo_dau_no", "vò dầu nổ")
+	t.eq(m.call({"type": "enemy_hit", "source": "vo_dau", "crit": false}), "", "nổ trúng quái: tiếng nổ đã phủ, không thêm tiếng trúng")
+	t.eq(m.call({"type": "player_hit", "source": "vo_dau", "amount": 14}), "sfx_nguoi_trung", "nổ trúng Long Quân vẫn kêu trúng đòn")
+	t.check(float((sfx.get("sfx_dau_chay", {}) as Dictionary).get("dai", 9.0)) <= 0.62, "tiếng ngòi ≤ 0,6 s (vòng đỏ) — nối liền tiếng nổ")
+	# bãi triều, sò tai tượng
+	t.eq(m.call({"type": "tide_changed", "state": "bao_truoc", "seconds": 1.0}), "sfx_trieu_bao", "triều sắp dâng")
+	t.eq(m.call({"type": "tide_changed", "state": "dang", "seconds": 5.0}), "sfx_trieu_dang", "triều dâng")
+	t.eq(m.call({"type": "tide_changed", "state": "kho", "seconds": 8.0}), "sfx_trieu_rut", "triều rút")
+	t.eq(m.call({"type": "tide_changed", "state": "kho", "seconds": -1.0}), "sfx_trieu_rut", "sạch phòng: triều rút hẳn")
+	t.eq(m.call({"type": "clam_changed", "state": "mo"}), "sfx_so_mo", "sò mở")
+	t.eq(m.call({"type": "clam_changed", "state": "he"}), "", "sò hé: im (đỡ ồn)")
+	t.eq(m.call({"type": "clam_pearl", "amount": 8.0}), "sfx_so_ngoc", "sò nhả ngọc")
+	# quái húc đâm vật chặn: huc.gd phát enemy_action "dam" + tile (ô chặn trước mặt, Grid.TILE_NAMES)
+	t.eq(m.call({"type": "enemy_action", "kind": "ca_kiem", "action": "dam", "tile": "coc"}), "sfx_coc", "Cá Kiếm húc cọc")
+	t.eq(m.call({"type": "enemy_action", "kind": "ca_kiem", "action": "dam", "tile": "nuoc_sau"}), "sfx_rong_trung",
+		"Cá Kiếm húc mép nước sâu = nước quất (không phải rầm đá)")
+	t.eq(m.call({"type": "enemy_action", "kind": "ca_kiem", "action": "dam", "tile": "tuong"}), "sfx_dam_da", "Cá Kiếm húc đá")
+	t.eq(m.call({"type": "enemy_action", "kind": "ca_kiem", "action": "dam", "tile": "cua"}), "sfx_dam_da", "Cá Kiếm húc cửa đóng")
+	t.eq(m.call({"type": "enemy_action", "kind": "ca_kiem", "action": "dam"}), "sfx_dam_da", "đâm không rõ ô → đá")
+	t.check(not table.has("enemy_crashed"), "bỏ luật tự suy enemy_crashed (huc.gd tự báo dam)")
+	var vao: Dictionary = AudioDirector.match_rule(table, {"type": "player_waded", "vao": true, "tile": "nuoc_nong"})
+	t.check(str(vao.get("id", "")) == "sfx_loi_nuoc" and float(vao.get("db", 0.0)) > 0.0, "bước đầu xuống nước to hơn")
+	t.eq(m.call({"type": "player_waded", "vao": false, "tile": "trieu"}), "sfx_loi_nuoc", "lội bãi triều đang dâng")
+	# nhũ vàng (06 §0): kèm Hóa Rồng, kỹ năng Thần; vành thẻ Thần
+	t.check(_kem_ids(sfx, "sfx_hoa_rong").has("sfx_nhu_vang"), "Hóa Rồng kèm nhũ vàng")
+	t.check(_kem_ids(sfx, "sfx_ky_nang_than").has("sfx_nhu_vang"), "kỹ năng Thần kèm nhũ vàng")
+	var than_ids: Array = []
+	for x: Variant in (man.get("the_theo_bac", {}) as Dictionary).get("than", []) as Array:
+		than_ids.append(str((x as Array)[0]))
+	t.check(than_ids.has("sfx_nhu_vang"), "thẻ Thần lật có nhũ vàng")
+	var thuong_ids: Array = []
+	for x: Variant in (man.get("the_theo_bac", {}) as Dictionary).get("thuong", []) as Array:
+		thuong_ids.append(str((x as Array)[0]))
+	t.check(not thuong_ids.has("sfx_nhu_vang"), "thẻ Thường không có nhũ (≤ 5% khoảnh khắc 'đã')")
+	t.check(not _kem_ids(sfx, "sfx_long_khi_day").has("sfx_nhu_vang"), "Long Khí đầy không phải nhũ")
+	# giao diện giấy + mực: lật giấy, đóng triện
+	t.check(str((sfx.get("sfx_the_lat", {}) as Dictionary).get("mo_ta", "")).contains("giấy"), "lật thẻ = lật giấy dó")
+	t.check(str((sfx.get("sfx_chon_the", {}) as Dictionary).get("mo_ta", "")).contains("triện"), "chọn thẻ = đóng triện")
+	t.eq(str((sfx.get("sfx_chon_the", {}) as Dictionary).get("bus", "")), "GiaoDien", "đóng triện ở bus Giao diện")
+	# tự suy được khai trong danh sách
+	var tu_suy: Dictionary = man.get("su_kien_tu_suy", {}) as Dictionary
+	t.check(tu_suy.has("player_waded") and not tu_suy.has("enemy_crashed"), "danh sách khai sự kiện tự suy (lội nước)")
+	t.check(float((man.get("loi_nuoc", {}) as Dictionary).get("buoc_px", 0.0)) > 4.0, "loi_nuoc.buoc_px")
+	# kiểm tiếng kèm: thiếu id → lỗi danh sách
+	var hong: Dictionary = man.duplicate(true)
+	((hong["hieu_ung"] as Dictionary)["sfx_hoa_rong"] as Dictionary)["kem"] = [["sfx_khong_co", 0.0, 1.0]]
+	var errs: PackedStringArray = AudioDirector.validate_manifest(hong)
+	t.check(errs.size() == 1 and errs[0].contains("sfx_khong_co"), "tiếng kèm trỏ id lạ → lỗi: %s" % [errs])
+	return true
+
+
+const VT := preload("res://tests/test_core_vat_the.gd")
+
+
+## Hợp đồng chuỗi lõi ↔ luật âm vật tương tác (review E): mọi `khi.state` / `khi.kind` / `khi.tile` của luật phải là tên lõi thật
+## (Props.TIDE_NAMES, Props.CLAM_NAMES, Grid.TILE_NAMES) — lõi đổi tên một trạng thái thì test đỏ thay vì tiếng câm.
+func test_hop_dong_ten_vat_the(t: Object) -> bool:
+	var table: Dictionary = _manifest().get("su_kien", {}) as Dictionary
+	var ten: Dictionary = {
+		Events.TIDE_CHANGED: {"state": Props.TIDE_NAMES},
+		Events.CLAM_CHANGED: {"state": Props.CLAM_NAMES},
+		Events.PROP_HIT: {"kind": Grid.TILE_NAMES},
+		Events.PROP_BROKEN: {"kind": Grid.TILE_NAMES},
+		Events.ENEMY_ACTION: {"tile": Grid.TILE_NAMES},
+		"player_waded": {"tile": Grid.TILE_NAMES},
+	}
+	for ty: String in ten:
+		t.check(table.has(ty), "danh sách có luật %s" % ty)
+		var n_khoa: int = 0
+		for r: Variant in table.get(ty, []) as Array:
+			var khi: Dictionary = (r as Dictionary).get("khi", {}) as Dictionary
+			for k: String in ten[ty]:
+				if khi.has(k):
+					n_khoa += 1
+					var names: PackedStringArray = (ten[ty] as Dictionary)[k]
+					t.check(names.has(str(khi[k])), "%s.khi.%s = \"%s\" không có trong tên lõi %s" % [ty, k, khi[k], names])
+		if ty != "player_waded":
+			t.check(n_khoa > 0, "%s có luật lọc theo tên lõi" % ty)
+	return true
+
+
+## Kịch bản World thật (lõi luồng A) → AudioDirector.match_event: vò dầu vỡ/cháy/nổ, nhịp triều, sò mở/nhả ngọc ra đúng tiếng.
+func test_vat_the_world_that(t: Object) -> bool:
+	var table: Dictionary = _manifest().get("su_kien", {}) as Dictionary
+	var ids := func(ev: Array[Dictionary]) -> Array:
+		var out: Array = []
+		for e: Dictionary in ev:
+			var id: String = AudioDirector.match_event(table, e)
+			if id != "":
+				out.append(id)
+		return out
+	# vò dầu rái: đòn 1 cộc, đòn 2 vỡ (không cộc chồng) + ngòi, rồi nổ
+	var w: World = VT.sandbox_rows(VT.rows_with({8: "#...x..........#"}))
+	w.player.pos = Grid.cell_center(Vector2i(8, 20))
+	w.player.cooldown = 1.0e6
+	var a := Vector2i(4, 8)
+	var s1: Array = ids.call(VT.shoot_cell(w, a, "player"))
+	t.check(s1.has("sfx_vo_go"), "đòn 1 vò dầu: sfx_vo_go (%s)" % [s1])
+	var s2: Array = ids.call(VT.shoot_cell(w, a, "player"))
+	t.check(s2.has("sfx_vo_vo") and s2.has("sfx_dau_chay"), "đòn 2: vỡ + ngòi (%s)" % [s2])
+	t.check(not s2.has("sfx_vo_go"), "đòn vỡ không kèm tiếng cộc (%s)" % [s2])
+	var s3: Array = ids.call(VT.run(w, 40))
+	t.check(s3.has("sfx_vo_dau_no"), "vò dầu nổ: sfx_vo_dau_no (%s)" % [s3])
+	# bãi triều: một chu kỳ đủ ba tiếng
+	var rows := VT.open_rows()
+	for y in range(10, 16):
+		rows[y] = "#tttttttttttttt#"
+	var wt: World = VT.sandbox_rows(rows, 3)
+	wt.player.cooldown = 1.0e6
+	var st: Array = ids.call(VT.run(wt, 2 * 840))
+	for id: String in ["sfx_trieu_bao", "sfx_trieu_dang", "sfx_trieu_rut"]:
+		t.check(st.has(id), "nhịp triều thật phát %s" % id)
+	# sò tai tượng: mở rồi nhả ngọc
+	var wc: World = VT.sandbox_rows(VT.rows_with({8: "#.......z......#"}))
+	wc.player.cooldown = 1.0e6
+	var sc: Array = []
+	for _i in 2000:
+		sc.append_array(ids.call(wc.step(InputFrame.new())))
+		if wc.props.clam_state == Props.Clam.OPEN:
+			break
+	t.check(sc.has("sfx_so_mo"), "sò mở thật: sfx_so_mo (%s)" % [sc])
+	var sp: Array = ids.call(VT.shoot_cell(wc, Vector2i(8, 8), "player"))
+	t.check(sp.has("sfx_so_ngoc"), "sò nhả ngọc thật: sfx_so_ngoc (%s)" % [sp])
+	return true
+
+
+func _kem_ids(sfx: Dictionary, id: String) -> Array:
+	var out: Array = []
+	for k: Variant in (sfx.get(id, {}) as Dictionary).get("kem", []) as Array:
+		out.append(str((k as Array)[0]))
+	return out
+
+
+## Hàm thuần của tiếng tự suy: bước lội nước, ô quái húc đâm vào.
+func test_tu_suy_vat_the(t: Object) -> bool:
+	var s := 20.0
+	t.eq(AudioDirector.wade_step(false, false, 5.0, 3.0, s), [0, 0.0], "ngoài nước: im, xóa tích lũy")
+	t.eq(AudioDirector.wade_step(false, true, 0.0, 1.5, s), [2, 0.0], "đang đi bước xuống nước: tiếng đầu")
+	t.eq(AudioDirector.wade_step(false, true, 0.0, 0.0, s), [0, 0.0], "triều dâng dưới chân đứng yên: im")
+	t.eq(AudioDirector.wade_step(true, true, 12.0, 3.0, s), [0, 15.0], "chưa đủ một bước")
+	t.eq(AudioDirector.wade_step(true, true, 18.0, 3.0, s), [1, 1.0], "đủ 20 px: một bước, giữ phần dư")
+	t.eq(AudioDirector.wade_step(true, true, 0.0, 70.0, s), [1, 10.0], "khung dài: một tiếng, phần dư kẹp ≤ nửa bước")
+	t.eq(AudioDirector.wade_step(true, true, 3.0, 0.0, s), [0, 3.0], "đứng yên trong nước: im")
+	# 1 s đi trong nước ở tốc chạy chậm 25%: ≈ 2–4 tiếng bước (không thành tiếng ồn liên tục)
+	var acc: float = 0.0
+	var n: int = 0
+	var on: bool = false
+	for i: int in 60:
+		var r: Array = AudioDirector.wade_step(on, true, acc, 60.0 * 0.75 / 60.0 * 1.0, s)
+		on = true
+		acc = float(r[1])
+		if int(r[0]) != 0:
+			n += 1
+	t.check(n >= 2 and n <= 4, "1 s lội nước ở 45 px/s: %d tiếng bước" % n)
+	return true
+
+
 ## Bổ sung trường từ World thật (lượt mới, phòng 1): quái, báo trước mờ, kỹ năng theo bậc, Thần khí, máu.
 func test_bo_sung_tu_world(t: Object) -> bool:
 	var st := RunState.new()

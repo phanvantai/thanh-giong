@@ -3,7 +3,7 @@ extends Node
 ## Cảnh trưng bày cho luồng F tự xem cảm giác đánh / giao diện khi nội dung của luồng khác chưa đủ (docs/07 §9.5: chạy có cửa sổ,
 ## chụp/quay khung hình). Chỉ là cảnh kiểm thử — sửa World NGOÀI `step()` như PerfProbe (không ghi bản phát lại, không lưu).
 ##
-##   GODOT --path . --always-on-top -- --canh=<tên> [--anh=x.png --cho=3] [--write-movie dir/f.png --fixed-fps 30 trước "--"]
+##   tools/pixel3.sh chay --canh=<tên> [--anh=x.png --cho=3] (Pixel 3; trên Mac chỉ --headless)
 ##
 ## Tên cảnh:
 ##   tinh_anh   — 6 quái Tinh Anh mọi loại có hình + trạng thái Cháy/Độc/Chậm/Trói/Choáng, người chơi đứng bắn
@@ -15,6 +15,8 @@ extends Node
 ##   mieu       — bảng Miếu 2 thẻ (Hồi máu / Thần khí)
 ##   tam_dung   — bảng Tạm dừng có kỹ năng + Thần khí
 ##   ket_qua    — Kết quả thua có "Bị hạ bởi" + mẹo
+##   bao_truoc  — đủ 4 kiểu báo trước gạch son (vòng, làn húc có mũi V, dải, quạt) + vạch ngắm mềm, lặp lại liên tục; quái Tinh Anh làm
+##                chủ đòn (dấu triện "!"); vò dầu đang cháy nếu phòng có `x`
 
 var rc: RunController
 var scene_name: String = ""
@@ -52,6 +54,8 @@ static func header_debug(name: String) -> Dictionary:
 				"than_khi": "tk_trong_dong"}
 		"ket_qua", "can_chet":
 			return {}
+		"bao_truoc":
+			return {"bat_tu": true, "phong_dau": 3}
 	return {"bat_tu": true}
 
 
@@ -96,6 +100,19 @@ func setup_scene() -> void:
 		"trum":
 			_clear_room(w)
 			_boss = _fake_boss(w)
+		"bao_truoc":
+			_clear_room(w)
+			_boss = Spawner.make_enemy(w, "ca_kiem", Vector2(200, 120), true)
+			_boss.spawn_steps = 0
+			_boss.hp = 1.0e6
+			_boss.hp_max = 1.0e6
+			w.add_enemy(_boss)
+			_telegraph_cycle(w)
+			for y in Grid.H:
+				for x in Grid.W:
+					if w.grid.tile(Vector2i(x, y)) == Grid.OIL_JAR:
+						w.props.on_bullet(w, Vector2i(x, y), "player")
+						w.props.on_bullet(w, Vector2i(x, y), "player")
 		"vo_so":
 			for i in 14:
 				w.drop_shells(w.player.pos + Vector2.RIGHT.rotated(TAU * i / 14.0) * (40.0 + 6.0 * (i % 3)), 1 + i % 3)
@@ -164,6 +181,18 @@ func _fake_boss(w: World) -> Enemy:
 	return e
 
 
+## Báo trước mẫu (bao_truoc): vòng 28 (như vò dầu), làn húc dài, dải trùm, quạt, vạch ngắm mềm — 1,6 s, chủ = quái Tinh Anh.
+func _telegraph_cycle(w: World) -> void:
+	var owner := _boss.uid if _boss != null else 0
+	w.add_telegraph(Telegraph.ring(Vector2(70, 160), 28.0, 1.6, owner, 20.0))
+	w.add_telegraph(Telegraph.line(Vector2(200, 140), Vector2(-0.35, 1.0).normalized(), 150.0, 14.0, 1.6, owner, 20.0))
+	w.add_telegraph(Telegraph.band(Vector2(128, 300), Vector2.RIGHT, 200.0, 18.0, 1.6, owner, 20.0))
+	w.add_telegraph(Telegraph.fan(Vector2(70, 230), Vector2(0.3, 1.0).normalized(), 0.5, 60.0, 1.6, owner, 20.0))
+	var soft := Telegraph.line(Vector2(230, 250), Vector2(-0.6, 1.0).normalized(), 120.0, 1.0, 1.6, owner, 0.0)
+	soft.soft = true
+	w.add_telegraph(soft)
+
+
 ## Phát một sự kiện giả qua RunController (mảng có kiểu như World trả).
 func _emit(ev: Dictionary) -> void:
 	var arr: Array[Dictionary] = [ev]
@@ -202,6 +231,9 @@ func _process(delta: float) -> void:
 		"vo_so":
 			if _t > 1.0 and _t - delta <= 1.0:
 				w.attract_pickups()
+		"bao_truoc":
+			if w.telegraphs.size() < 3:
+				_telegraph_cycle(w)
 		"ket_qua":
 			if w.is_awaiting() and w.awaiting_kind == RunDecision.REVIVE:
 				rc.submit_decision(RunDecision.REVIVE, "no")

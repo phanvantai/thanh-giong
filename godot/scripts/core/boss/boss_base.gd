@@ -16,6 +16,10 @@ extends EnemyAI
 ##
 ## Luật đọc được 3 mức (02 §5.1, test `test_trum.gd` kiểm cả dữ liệu lẫn lúc chạy): đòn `st` > 15 báo ≥ 0,6 s (trùm chương) /
 ## ≥ 0,45 s (trùm phụ); đòn có báo trước thì ≥ 0,45 s; đòn ≤ 15 được không báo. Báo trước của trùm **không** soft.
+## Chu kỳ mở đầu (`mo_dau.chu_ky` + `mo_dau.giay`, tùy chọn): `giay` giây đầu trận (bước thật từ bước AI đầu tiên, kể cả gầm mở đầu) chỉ
+## ra đòn trong `mo_dau.chu_ky` (vd. Thuồng Luồng 20 s đầu chỉ đòn A — chơi thử M1 lượt 2: người mới học nhịp trước khi gặp đòn trồi).
+## Hết giờ thì vào `chu_ky_pha`; nếu đòn đầu chu kỳ trùng đòn mở đầu cuối cùng thì bỏ qua nó (không lặp thêm một lượt A). Ác Mộng:
+## `ac_mong_them.mo_dau` (dict) đè từng khóa (Thuồng Luồng: `chu_ky` rỗng = tắt). Lõi đổi pha không đặt lại đồng hồ mở đầu.
 ## Thời gian: đòn đang chạy đếm theo **bước thật** (`attack_steps`) để khớp Telegraph; nghỉ giữa đòn đếm theo `tempo_mult()` (Chậm ≤ 25%).
 ## Trạng thái riêng của trùm con đặt trong biến thành viên và trả thêm qua `_hash_extra()`.
 
@@ -25,6 +29,8 @@ var cycles: Array = []                # chu kỳ từng pha (mảng id)
 var attached: Dictionary = {}         # id đòn gốc → [id đòn gắn kèm] (pha lọc lúc chạy)
 var passives: Dictionary = {}         # id bị động → [pha]
 var rest_between: int = 60
+var opening: Array = []               # chu kỳ mở đầu (mảng id; rỗng = không có)
+var opening_steps: int = 0            # số bước đầu trận chỉ dùng `opening`
 
 # Trạng thái (băm)
 var cycle_phase: int = 1
@@ -34,6 +40,9 @@ var attack_steps: int = 0             # bước thật từ lúc bắt đầu đ
 var rest_steps: int = 0
 var tempo_acc: float = 0.0
 var attacks_done: int = 0
+var fight_steps: int = 0              # bước thật từ bước AI đầu tiên (đồng hồ chu kỳ mở đầu)
+var opening_index: int = 0
+var opening_last: String = ""         # đòn mở đầu vừa ra gần nhất ("" = chưa ra / đã sang chu kỳ chính)
 
 
 func setup(enemy: Enemy, world: World) -> void:
@@ -65,6 +74,14 @@ func setup(enemy: Enemy, world: World) -> void:
 			for id: String in ex["bi_dong"]:
 				passives[id] = _int_list((ex["bi_dong"][id] as Dictionary).get("pha", []))
 	rest_between = World.steps(float(params.get("nghi_giua_don", 1.0)))
+	var md: Dictionary = (params.get("mo_dau") as Dictionary).duplicate() if params.get("mo_dau") is Dictionary else {}
+	if nightmare and extra is Dictionary and (extra as Dictionary).get("mo_dau") is Dictionary:
+		md.merge((extra as Dictionary)["mo_dau"], true)
+	opening = (md.get("chu_ky", []) as Array).duplicate() if md.get("chu_ky") is Array else []
+	opening_steps = World.steps(float(md.get("giay", 0.0))) if not opening.is_empty() else 0
+	fight_steps = 0
+	opening_index = 0
+	opening_last = ""
 	cycle_phase = enemy.phase
 	cycle_index = 0
 	current = ""
@@ -74,6 +91,7 @@ func setup(enemy: Enemy, world: World) -> void:
 
 
 func tick(enemy: Enemy, world: World) -> void:
+	fight_steps += 1
 	for id: String in passives:
 		if (passives[id] as PackedInt32Array).has(enemy.phase):
 			_tick_passive(enemy, world, id)
@@ -111,12 +129,20 @@ func cycle_for(phase: int) -> Array:
 
 
 func _start_next(enemy: Enemy, world: World) -> void:
-	var cyc := cycle_for(cycle_phase)
-	if cyc.is_empty():
-		rest_steps = rest_between
-		return
-	current = str(cyc[cycle_index % cyc.size()])
-	cycle_index = (cycle_index + 1) % cyc.size()
+	if fight_steps <= opening_steps and not opening.is_empty():
+		current = str(opening[opening_index % opening.size()])
+		opening_index = (opening_index + 1) % opening.size()
+		opening_last = current
+	else:
+		var cyc := cycle_for(cycle_phase)
+		if cyc.is_empty():
+			rest_steps = rest_between
+			return
+		if opening_last != "" and cyc.size() > 1 and str(cyc[cycle_index % cyc.size()]) == opening_last:
+			cycle_index = (cycle_index + 1) % cyc.size()   # vừa hết chu kỳ mở đầu bằng đúng đòn này → sang đòn kế (vd. A → B)
+		opening_last = ""
+		current = str(cyc[cycle_index % cyc.size()])
+		cycle_index = (cycle_index + 1) % cyc.size()
 	attack_steps = 0
 	_begin_attack(enemy, world, current)
 	for g: String in attached.get(current, []):
@@ -256,4 +282,5 @@ func action(enemy: Enemy, world: World, name: String) -> void:
 
 
 func hash_parts() -> Array:
-	return [cycle_phase, cycle_index, current, attack_steps, rest_steps, tempo_acc, attacks_done, nightmare] + _hash_extra()
+	return [cycle_phase, cycle_index, current, attack_steps, rest_steps, tempo_acc, attacks_done, nightmare, fight_steps, opening_index,
+		opening_last] + _hash_extra()

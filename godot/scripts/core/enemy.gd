@@ -24,6 +24,8 @@ var sub_boss: bool = false         # chỉ trùm phụ (phòng 10)
 var alive: bool = true
 var spawn_steps: int = 0           # số bước vòng sáng còn lại (0,6 s): không gây/nhận sát thương, không bị chọn
 var contact_enabled: bool = true   # AI tắt khi cần (vd. chỉ gây chạm trong đòn húc đã báo)
+var contact_attack: String = "cham"  # id đòn của chạm thân cho "Bị hạ bởi" (05 §4.8): AI đổi khi đang húc ("huc"), trả "cham" khi xong
+var terrain_mult: float = 1.0      # hệ số tốc chạy theo ô đang đứng (lưới chậm 40%...) — World đặt mỗi bước trước AI (Props.enemy_speed_mult)
 var targetable: bool = true        # AI tắt khi quái/trùm tạm biến mất (lặn, chui đất, bóng giả đang tan): không bị chọn, đạn đi xuyên
 var anim: String = "idle"          # gợi ý cho view: idle / walk / windup / attack / stun
 var vars: Dictionary = {}          # chỗ để AI giữ trạng thái nếu muốn — chỉ giá trị thuần (số, chuỗi, Vector2, mảng, từ điển), có trong băm
@@ -69,11 +71,11 @@ func is_rooted() -> bool:
 	return root_steps > 0
 
 
-## Hệ số tốc chạy cho AI: (1 − Chậm), 0 khi Trói/Choáng (02 §4.4).
+## Hệ số tốc chạy cho AI: (1 − Chậm) × địa hình (lưới, nước nông — `terrain_mult`), 0 khi Trói/Choáng (02 §4.4).
 func speed_mult() -> float:
 	if stun_steps > 0 or root_steps > 0:
 		return 0.0
-	return 1.0 - slow
+	return (1.0 - slow) * terrain_mult
 
 
 ## Hệ số nhịp đánh cho AI (đếm hồi/ngắm/bắn): (1 − Chậm), 0 khi Choáng. Trói vẫn bắn.

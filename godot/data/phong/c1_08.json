@@ -1,37 +1,86 @@
 {
-  "_ghi_chu": "Cột Đá (docs/03 §3.1): lưới cột # 3 × 4 (cột 2×2), đối xứng trái–phải. Chủ file: luồng G. Hàng cột cuối (hàng 19–20) đã chắn sát vùng vào phòng; hàng 21–23 trống có chủ ý (điểm hiện cách P ≥ 48 px).",
+  "_ghi_chu": "Cột Đá (làm lại 19/10 sau review chéo lượt 2: bản ba cột rời xếp chéo gắn nhãn vet_cheo mà không có vách chia đôi, không có khe — nay là khuôn vong_dao thật, THIET_KE_MAN §3.2 'chạy vòng thả diều có che chắn'). Chủ file: luồng G. Cột đá lớn 4 × 3 giữa phòng (cột 7–10, hàng 10–12), vòng chạy quanh rộng ≥ 3 ô; mạn trái có lưới chài phơi 'n' (2 × 3, cột 5–6) và một dải lưới dưới chân cột (hàng 15, cột 7–10): vòng bên trái/dưới chậm cả người lẫn quái, bên phải thoáng mà lộ. Hai tảng đá 2 × 2 (góc trên phải sát cửa, dưới giữa) che đạn. Cấp 1, bể phòng 2–4 (sơ đồ dạy lưới, luôn hiện ở 2–4). Cùng khuôn với c1_02 (bể 6–9, không bao giờ liền kề) nhưng yếu tố chính khác ('n' / '^'). P (5, 24). Tối đa 1 Cá Kiếm cả phòng (sơ đồ mở cấp 1, đo mo_phong 19/10). Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm. Sửa 19/10 22:10 (chơi thử M1 lượt 2: phòng 2–3 nặng hơn 7–9): gioi_han tom_binh 3, oc_muon_hon 1 — sơ đồ bể phòng 2–4 tối đa 3 Tôm Binh cùng bắn, ngân sách còn lại thành quái giá 2.",
   "id": "c1_08",
   "chuong": 1,
   "loai": "chien_dau",
+  "ten": "Cột Đá",
+  "cap": 1,
+  "khuon": "vong_dao",
+  "yeu_to": [
+    "n",
+    "o"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Cột đá biển khổng lồ đứng giữa bãi, biển ôm cả mép trái rộng dần lên góc trên trái, vịnh nhỏ góc dưới phải.",
+    "co_che": "Chạy vòng quanh cột đá thả diều: cột che đạn, mạn trái và chân cột phơi lưới chài làm chậm cả người lẫn quái — dụ quái bò qua lưới; mạn phải thoáng mà lộ trước Tôm Binh.",
+    "diem_nhan": "Cột đá lớn khắc hoa văn sóng giữa phòng, lưới chài phơi vắt quanh chân cột."
+  },
+  "diem_nhan": [
+    {
+      "loai": "cot_da_lon",
+      "x": 7,
+      "y": 10,
+      "w": 4,
+      "h": 3,
+      "chinh": true
+    },
+    {
+      "loai": "cot_da",
+      "x": 11,
+      "y": 4,
+      "w": 2,
+      "h": 2
+    },
+    {
+      "loai": "cot_da",
+      "x": 8,
+      "y": 19,
+      "w": 2,
+      "h": 2
+    },
+    {
+      "loai": "bong_ngu_tinh",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 8
+    }
+  ],
   "luoi": [
-    "######DDD#######",
-    "#..............#",
-    "#..s...b....s..#",
-    "#..............#",
-    "#.##...##...##.#",
-    "#.##...##...##.#",
-    "#..............#",
-    "#s.....s.....s.#",
-    "#..............#",
-    "#.##...##...##.#",
-    "#.##...##...##.#",
-    "#..............#",
-    "#b....s....s..b#",
-    "#..............#",
-    "#.##...##...##.#",
-    "#.##...##...##.#",
-    "#..............#",
-    "#..s....b...s..#",
-    "#..............#",
-    "#.##...##...##.#",
-    "#.##...##...##.#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#.......P......#",
-    "################"
+    "~~~~~######DDD##",
+    "~~~~~..........#",
+    "~~~~~.s..b..s..#",
+    "~~~~...........#",
+    "~~~~.......##..#",
+    "~~~~.s.....##..#",
+    "~~~~...........#",
+    "~~~..b.......s.#",
+    "~~~............#",
+    "~~.............#",
+    "~~.s.nn####..b.#",
+    "~~...nn####....#",
+    "~~...nn####..s.#",
+    "~~.............#",
+    "~~~.s.......s..#",
+    "~~~....nnnn....#",
+    "~~~............#",
+    "~~~.......o....#",
+    "~~~..o.........#",
+    "~~~.....##...~~~",
+    "~~~.s...##..~~~~",
+    "#...........~~~~",
+    "#...........~~~~",
+    "#...........~~~~",
+    "#....P......~~~~",
+    "############~~~~"
   ],
   "quai_cho_phep": [],
-  "gioi_han": {},
+  "gioi_han": {
+    "ca_kiem": 1,
+    "tom_binh": 3,
+    "oc_muon_hon": 1
+  },
   "uu_tien": {}
 }

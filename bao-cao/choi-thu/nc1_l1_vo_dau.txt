@@ -1,0 +1,89 @@
+# nc1_l1_vo_dau.txt — người chơi 1, lượt 1: phòng Thuyền Bị Nuốt (c1_03), thử dụ quái tới vò dầu rái rồi đứng bắn.
+# Chạy: tools/pixel3.sh chay --kich-ban=<file này> --seed=7 --phong=4 --bat-tu
+cho 0.3
+kiem vi_tri
+giu 135 330
+keo -20 0 0.05
+cho 0.95
+nha
+kiem vi_tri
+giu 135 330
+keo 0 -20 0.05
+cho 0.6
+nha
+kiem vi_tri
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_0.png
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_1.png
+giu 135 330
+keo 12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_2.png
+giu 135 330
+keo -12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_3.png
+giu 135 330
+keo 12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_4.png
+giu 135 330
+keo -12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_5.png
+giu 135 330
+keo 12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_6.png
+giu 135 330
+keo -12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_7.png
+giu 135 330
+keo 12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_8.png
+giu 135 330
+keo -12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_9.png
+giu 135 330
+keo 12 8 0.05
+cho 0.2
+nha
+cho 1.6
+kiem so_quai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_10.png
+giu 135 330
+keo -12 8 0.05
+cho 0.2
+nha
+cho_the
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/vd_the.png
+thoat

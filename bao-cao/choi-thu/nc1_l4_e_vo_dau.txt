@@ -1,0 +1,7 @@
+# Lượt 4 — Phòng 3 seed 5 bất tử: chạy chéo lên trái tới sát vò dầu (3,13), nhấc ngón, đứng tự đánh, xem vò nổ cả hai phe
+giu 135 440 -14 -27 2.3
+anh e1_toi_vo
+ngu 4
+anh e2_cho
+ngu 4
+anh e3_sau

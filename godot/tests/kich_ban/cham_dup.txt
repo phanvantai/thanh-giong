@@ -1,57 +1,22 @@
 # cham_dup.txt — luật chạm đúp Hóa Rồng (docs/02 §2.3, docs/07 §7). Luồng Q.
-# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/cham_dup.txt --seed=5 --bat-tu [--toc=4]
-# (--bat-tu để đứng yên đủ lâu cho đầy Long Khí mà không chết; luật chạm đúp không phụ thuộc bất tử.)
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cham_dup.txt --seed=5 --bat-tu --long-khi=90 --phong=10 [--toc=4]
+# (--bat-tu để đứng yên mà không chết; --long-khi=90 để Long Khí gần đầy ngay; --phong=10 (trùm phụ Thuồng Luồng) để rồng
+#  không sạch phòng giữa chừng — sạch phòng lúc đang hóa thì World chờ chọn thẻ, rồng đứng yên và mục 4 đọc sai. Bản cũ đi bộ qua phòng 1–2
+#  theo sơ đồ c1 cũ; sơ đồ mới 19/10 làm lối đi sai và kịch bản treo ở phòng 2. Luật chạm đúp không phụ thuộc bất tử hay Long Khí khởi đầu.)
 # Giá trị mong đợi: tests/kich_ban/README.md. Luật: mỗi cú gõ giữ ≤ 150 ms và xê dịch ≤ 6 px; cú 2 chạm xuống ≤ 250 ms sau khi
 # cú 1 nhấc, cách cú 1 ≤ 24 px; giữa hai cú không kéo vượt vùng chết 3 px. Chỉ nhận khi Long Khí đầy (100).
 # Mỗi lần thử cách nhau `cho 0.5` (> 250 ms) để cú cuối của lần trước không ghép với cú đầu của lần sau.
 
-# --- 1. Long Khí chưa đầy: chạm đúp ĐÚNG luật vẫn bị bỏ qua ---
+# --- 1. Long Khí chưa đầy (90): chạm đúp ĐÚNG luật vẫn bị bỏ qua ---
 cho 0.5
-kiem long_khi            # 0 hoặc 1 (chưa đầy)
+kiem long_khi            # 90–91 (chưa đầy)
 cham_dup 135 300
 cho 0.05
 kiem trang_thai          # KHÔNG phải dragon
 cho 0.5
 
-# --- 2. Đứng đánh hết phòng 1 và phòng 2 (mỗi phòng: chọn thẻ 1, đi tới cửa như co_ban.txt), sang phòng 3 đứng đánh tới khi
-#        Long Khí đầy (+3/s khi đang tự đánh và còn quái; ≈ 33 s đứng đánh — 02 §3) ---
-cho_the
-kiem long_khi            # < 100
-chon 1
-giu 135 300
-keo 20 0 0.05
-cho 0.32
-nha
-cho 0.1
-kiem vi_tri              # 160,392 (lọt giữa đá hàng 12 và đá hàng 8)
-giu 135 300
-keo 0 -20 0.05
-cho 5.6
-nha
-giu 135 300
-keo -14 -14 0.05
-cho_phong
-nha
-kiem phong               # 2
-cho_the
-kiem long_khi            # < 100
-chon 1
-giu 135 300
-keo 20 0 0.05
-cho 0.32
-nha
-cho 0.1
-kiem vi_tri              # 160,392 (lọt giữa đá hàng 12 và đá hàng 8)
-giu 135 300
-keo 0 -20 0.05
-cho 5.6
-nha
-giu 135 300
-keo -14 -14 0.05
-cho_phong
-nha
-kiem phong               # 3
-cho 8
+# --- 2. Đứng tự đánh (trùm phụ) tới khi Long Khí đầy (+3/s khi đang tự đánh và còn quái — 02 §3; ≈ 3–4 s) ---
+cho 5
 kiem long_khi            # 100 (đầy)
 kiem so_quai             # ≥ 1 (còn quái → Hóa Rồng có ý nghĩa)
 
@@ -99,14 +64,14 @@ kiem trang_thai          # KHÔNG phải dragon
 kiem long_khi            # 100
 cho 0.5
 
-# --- 4. Chạm đúp ĐÚNG luật khi đầy → Hóa Rồng 2,0 s, Long Khí về 0 ---
+# --- 4. Chạm đúp ĐÚNG luật khi đầy → Hóa Rồng 3,0 s (A 19/10 22:00; trước 2,0 s), Long Khí về 0 ---
 cham_dup 135 300
 cho 0.05
 kiem trang_thai          # dragon
 kiem long_khi            # 0
 anh cham_dup_hoa_rong.png
-cho 2.2
-kiem trang_thai          # hết dragon (standing / windup / attacking)
+cho 3.2
+kiem trang_thai          # hết dragon ở 3,25 s (standing / windup / attacking)
 # Chạm đúp lần nữa ngay sau khi hết rồng: Long Khí chưa đầy → bỏ qua
 cham_dup 135 300
 cho 0.05

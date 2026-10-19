@@ -1,0 +1,25 @@
+# nc1_l1_mieu.txt — người chơi 1, lượt 1: vào Miếu, đi thẳng lên bàn thờ, xem màn chọn của Miếu, chọn 1, ra cửa.
+# Chạy: tools/pixel3.sh chay --kich-ban=<file này> --seed=7 --phong=5
+cho 0.5
+kiem loai_phong
+kiem vi_tri
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/mi_0.png
+giu 135 330
+keo 0 -20 0.05
+cho 3.6
+nha
+cho 0.6
+kiem vi_tri
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/mi_1.png
+cho 1.0
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/mi_2.png
+chon 1
+cho 1.0
+kiem man_hinh
+kiem than_khi
+kiem vat_pham
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/mi_3.png
+thoat

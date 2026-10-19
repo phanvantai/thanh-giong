@@ -1,5 +1,5 @@
 # goc_da.txt — trượt qua góc đá khi lệch 1 px (lỗi kẹt góc ở lượt kiểm 1, luồng A đã sửa Grid.move_circle). Luồng Q.
-# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/goc_da.txt --seed=5 --bat-tu [--toc=4]
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/goc_da.txt --seed=5 --bat-tu [--toc=4]
 # Giá trị mong đợi: tests/kich_ban/README.md. Đá hàng 12 của c1_01 phủ x 112–144 (px phòng); bán kính va tường 5 → ở x = 148
 # hình tròn chồng góc đá 1 px. Trước khi sửa: đứng mãi ở 148,210. Sau khi sửa: vòng qua góc, đi tiếp lên trên.
 

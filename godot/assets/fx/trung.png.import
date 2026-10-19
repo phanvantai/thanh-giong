@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1pdp0t2k4egw"
-path="res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.ctex"
+path.bptc="res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.bptc.ctex"
+path.astc="res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/fx/trung.png"
-dest_files=["res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.ctex"]
+dest_files=["res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.bptc.ctex", "res://.godot/imported/trung.png-3cc5f1385e8a0c917f60677fc467d69b.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -1,0 +1,14 @@
+# Miếu phòng 5, seed 5, bất tử: kéo lên tới bàn thờ (giữ ngón 4,5 s), NHẤC ngón, chờ xem màn Miếu có tự mở không
+ngu 1
+giu 135 420 0 -25 4.5
+ngu 1.5
+anh b1_nhac_ngon
+ngu 1.5
+anh b2_cho_them
+# nếu chưa mở: kéo lên thêm 1 s rồi nhấc
+giu 135 420 0 -25 1.0
+ngu 2.5
+anh b3_day_them
+cham 136 296
+ngu 2
+anh b4_sau_chon

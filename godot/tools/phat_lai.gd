@@ -122,8 +122,10 @@ func _regen_bot(path: String, rec: Dictionary, g: Dictionary, times: int) -> int
 	var h := RunRecorder.header_of(rec)
 	h["phien_ban_luat"] = RunState.RULES_VERSION
 	print("%s: sinh lại bằng BotInput (bot %s, seed %s, %s s)" % [path.get_file(), str(g.get("bot")), str(g.get("seed")), str(g.get("giay"))])
+	# `dung_phong` (mo_phong --dung-phong / --luyen-trum, luồng C): truyền làm `stop_room` của BotSim.run (tham số thứ 8).
 	var r: Dictionary = bs.call("run", h, str(g.get("bot", "trung_binh")), World.steps(float(str(g.get("giay", "120")))),
-		str(g.get("hoi_sinh", "no")), true)
+		str(g.get("hoi_sinh", "no")), true, float(bs.get_script_constant_map().get("DEFAULT_ROOM_CAP_S", 120.0)), null,
+		int(g.get("dung_phong", 0)))
 	if not r.has("ban_ghi"):
 		printerr("  BotSim.run không trả ban_ghi")
 		return 1

@@ -5,7 +5,7 @@ extends RefCounted
 ## `to_dict()` dùng khóa tiếng Việt không dấu (dữ liệu lưu); lưu bằng var_to_str (giữ int 64 bit cho seed, trạng thái RNG).
 
 ## 1 = M0b. 2 = M1 (Hóa Rồng đầy đủ, vỏ sò rơi/nhặt, Miếu, trùm phụ, rút thẻ theo bậc, đẩy lùi khi trúng đạn, trạng thái).
-const RULES_VERSION: int = 2
+const RULES_VERSION: int = 3
 
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
@@ -47,6 +47,12 @@ func weapon_level() -> int:
 
 func unlocked_skills() -> Array:
 	return profile.get("ky_nang_mo", [])
+
+
+## Phòng cuối của lát cắt (`cai_dat_luat.het_sau`, main.gd `--het-sau=N`; M1 = 10 — docs/08 §1). 0 = chơi tới `so_phong`.
+## Khóa chỉ có khi main.gd đặt: bản phát lại / bản lưu cũ không có khóa → luật như cũ (băm không đổi).
+func slice_end_room() -> int:
+	return maxi(0, int(rule_settings.get("het_sau", 0)))
 
 
 ## Tiêu đề lượt cho bản phát lại (docs/07 §7). Seed dạng chuỗi.

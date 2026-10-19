@@ -22,7 +22,15 @@ extends SceneTree
 ##   --phong=N --ky-nang=a,b,a --than-khi=x   cờ kiểm thử go_loi: bắt đầu ở phòng N với kỹ năng / Thần khí cho sẵn
 ##   --luyen-trum[=phong]  "Luyện trùm" bằng bot (02 §9): vào thẳng phòng trùm (mặc định 10 = Thuồng Luồng), build ngẫu nhiên theo seed
 ##                      bằng `trong_so_bot` (8 lần chọn cho phòng 10, 16 cho phòng 20 — BotSim.random_build), máu đầy, dừng khi ra khỏi phòng
+##   --doi-ky-nang=id:n  (cùng --luyen-trum) bỏ mọi chồng `id` khỏi build ngẫu nhiên rồi thêm đúng n chồng — so cặp cùng seed
+##                      "có / không" một kỹ năng (vd. kim_lien_xa:0 với kim_lien_xa:1), không thiên lệch sống sót / chọn thẻ
 ##   --bot-tham-so=k=v,k=v   ghi đè tham số mức bot (BotProfiles.tuning; vd. lapse_rate=0.5,lapse_s=0.6,lapse_freeze=true) — thử chỉnh bot
+##   --so-do-thu=<file.json>  thử bể sơ đồ CHƯA nhập vào data/phong (vd. ../bao-cao/phong-cach/thiet-ke-man/mau_phong_c1.json — mảng hàng
+##                      cùng lược đồ data/phong): nạp vào RulesData trong bộ nhớ, thay `so_do_chien_dau` của chương; phòng 1 = sơ đồ `cap` 1 đầu tiên
+##   --ky-nang-thu=<file.json>  thử bộ số kỹ năng KHÁC (cùng lược đồ data/ky_nang.json) trong bộ nhớ, không ghi file — so A/B hai bộ số
+##                      cùng lúc trên cùng trạng thái data của các luồng khác (data quái / trùm đổi liên tục khi nhiều agent chạy song song)
+##   --du-lieu-thu=<file.json>  thử số ngân sách / người chơi / vật thể KHÁC trong bộ nhớ, không ghi file: đối tượng {"ngan_sach": {...},
+##                      "nguoi_choi": {...}, "vat_the": {...}} — mỗi khóa trộn sâu (đè từng lá) vào data tương ứng; so A/B như --ky-nang-thu
 ##   --ra=<file.json>   ghi báo cáo JSON (cấu hình + từng lượt + tổng hợp) — đầu vào cho tools/tong_hop_mo_phong.py
 ##   --ghi=<thư mục>    ghi bản phát lại từng lượt (định dạng 07 §7, tao_boi.cong_cu = "BotInput")
 ##   --kiem-phat-lai    phát lại từng lượt bằng RunRecorder.replay, so băm (kiểm tất định; tốn thêm ≈ thời gian mô phỏng)
@@ -30,7 +38,9 @@ extends SceneTree
 ## In: mỗi lượt một dòng; tổng hợp (tỉ lệ thắng, **tỉ lệ qua phòng 10**, phòng chết trung vị, thời gian phòng, sát thương nhận; trùm: tỉ lệ
 ## hạ / thời gian / DPS hiệu dụng = máu trùm thật mất ÷ thời gian trận; nguồn đòn trúng và đòn kết liễu; **theo kỹ năng**: số lượt có kỹ năng
 ## trong build lúc vào phòng 10, tỉ lệ qua phòng 10 khi có, lệch so với trung bình — 02 §13 "±15 điểm %"); thời gian chạy thật,
-## số phút mô phỏng, hệ số nhanh hơn thời gian thực, ms/bước. Mã thoát 1 nếu có lượt lỗi/kẹt hoặc phát lại lệch băm;
+## số phút mô phỏng, hệ số nhanh hơn thời gian thực, ms/bước. 19/10 thêm: **theo sơ đồ** (số phòng, giây sạch trung vị, máu mất TB, tỉ lệ
+## chết — THIET_KE_MAN §7.3: mỗi sơ đồ trong ±30% trung vị bể) và **% quái kẹt** (quái thường đứng yên ≥ 3 s mà không đường bắn / không áp
+## sát người chơi — BotSim._sample_stuck). Mã thoát 1 nếu có lượt lỗi/kẹt hoặc phát lại lệch băm;
 ## mã 2 nếu cờ sai (mức bot / vũ khí / chương / độ khó / hồi sinh lạ, --phut ≤ 0, --tong-phut < 0) — không chạy gì cả.
 ## Chưa có (M4): --chuoi-luot, --tieu-tien, --quang-cao.
 
@@ -96,12 +106,21 @@ func _main(args: Dictionary) -> int:
 		opts["than_khi"] = str(args["than-khi"])
 	var stop_room := int(str(args.get("dung-phong", "0")))
 	var boss_room := 0
+	var forced_id := ""
+	var forced_n := 0
 	if args.has("luyen-trum"):
 		boss_room = 10 if str(args["luyen-trum"]) == "true" else int(str(args["luyen-trum"]))
 		if not boss_room in [10, 20]:
 			printerr("--luyen-trum=%s: chỉ phòng 10 (trùm phụ) hoặc 20 (trùm)" % str(args["luyen-trum"]))
 			return 2
 		opts["phong_dau"] = boss_room
+		if args.has("doi-ky-nang"):
+			var parts := str(args["doi-ky-nang"]).split(":")
+			forced_id = parts[0]
+			forced_n = int(parts[1]) if parts.size() > 1 else 1
+			if not RulesData.get_default().skills.has(forced_id):
+				printerr("--doi-ky-nang=%s: kỹ năng lạ" % str(args["doi-ky-nang"]))
+				return 2
 		if stop_room <= 0:
 			stop_room = boss_room + 1
 	if args.has("ho-so"):
@@ -119,6 +138,21 @@ func _main(args: Dictionary) -> int:
 		for e in rules.errors:
 			printerr("Dữ liệu: ", e)
 		return 1
+	if args.has("so-do-thu"):
+		var bad_maps := _load_trial_maps(rules, int(opts["chuong"]), _out_path(str(args["so-do-thu"])))
+		if bad_maps != "":
+			printerr(bad_maps)
+			return 2
+	if args.has("ky-nang-thu"):
+		var bad_sk := _load_trial_skills(rules, _out_path(str(args["ky-nang-thu"])))
+		if bad_sk != "":
+			printerr(bad_sk)
+			return 2
+	if args.has("du-lieu-thu"):
+		var bad_dl := _load_trial_data(rules, _out_path(str(args["du-lieu-thu"])))
+		if bad_dl != "":
+			printerr(bad_dl)
+			return 2
 	var bad := _check_options(opts, rules)
 	if bad != "":
 		printerr(bad)
@@ -154,6 +188,12 @@ func _main(args: Dictionary) -> int:
 		if boss_room > 0 and not o.has("ky_nang"):
 			var unlocked: Array = (o.get("ho_so", {}) as Dictionary).get("ky_nang_mo", [])
 			o["ky_nang"] = BotSim.random_build(rules, seed0 + i, 8 if boss_room == 10 else 16, unlocked)
+			if forced_id != "":
+				# Thí nghiệm cặp (cùng seed, cùng build): bỏ mọi chồng `forced_id` rồi thêm đúng `forced_n` chồng.
+				var b: Array = (o["ky_nang"] as Array).filter(func(x: Variant) -> bool: return str(x) != forced_id)
+				for _k in forced_n:
+					b.append(forced_id)
+				o["ky_nang"] = b
 		var header := BotSim.make_header(o)
 		var t0 := Time.get_ticks_usec()
 		var r := BotSim.run(header, level, cap_steps, revive, record, BotSim.DEFAULT_ROOM_CAP_S, rules, stop_room)
@@ -227,11 +267,10 @@ func _check_options(opts: Dictionary, rules: RulesData) -> String:
 	var chapters := ", ".join(PackedStringArray(rules.chapters.keys().map(func(k: Variant) -> String: return str(k))))
 	if ch.is_empty():
 		return "--chuong=%d chưa có trong chuong.json; có chương: %s" % [int(opts["chuong"]), chapters]
-	var known := rules.room_ids()
 	var maps: Array = [ch.get("so_do_phong_1", "")]
 	maps.append_array(ch.get("so_do_chien_dau", []) as Array)
 	for m: Variant in maps:
-		if not known.has(str(m)):
+		if not rules.has_room(str(m)):
 			return "--chuong=%d chưa có dữ liệu phòng (thiếu data/phong/%s.json)" % [int(opts["chuong"]), str(m)]
 	if opts.has("cap_vu_khi") and int(opts["cap_vu_khi"]) < 1:
 		return "--cap-vu-khi=%d: phải ≥ 1" % int(opts["cap_vu_khi"])
@@ -244,6 +283,79 @@ func _check_options(opts: Dictionary, rules: RulesData) -> String:
 					else rules.relics.has(id.strip_edges())
 				if not known_id:
 					return "--%s: id lạ '%s'" % [k.replace("_", "-"), id]
+	return ""
+
+
+## `--du-lieu-thu`: trộn sâu {"ngan_sach", "nguoi_choi", "vat_the"} của `path` vào `rules` (bộ nhớ, không ghi file). "" nếu được.
+func _load_trial_data(rules: RulesData, path: String) -> String:
+	var v: Variant = RulesData.read_json(path)
+	if not (v is Dictionary):
+		return "--du-lieu-thu: %s không phải đối tượng" % path
+	var targets := {"ngan_sach": rules.budget, "nguoi_choi": rules.player, "vat_the": rules.props}
+	var keys: PackedStringArray = []
+	for k: String in (v as Dictionary).keys():
+		if not targets.has(k) or not ((v as Dictionary)[k] is Dictionary):
+			return "--du-lieu-thu: khóa lạ hoặc không phải đối tượng '%s' (có: ngan_sach, nguoi_choi, vat_the)" % k
+		_deep_merge(targets[k], (v as Dictionary)[k])
+		keys.append(k)
+	print("Dữ liệu thử (%s): %s" % [path.get_file(), ", ".join(keys)])
+	return ""
+
+
+func _deep_merge(dst: Dictionary, src: Dictionary) -> void:
+	for k: Variant in src.keys():
+		if src[k] is Dictionary and dst.get(k) is Dictionary:
+			_deep_merge(dst[k], src[k])
+		else:
+			dst[k] = src[k]
+
+
+## `--ky-nang-thu`: thay hàng kỹ năng của `rules.skills` bằng hàng cùng id trong `path` (bộ nhớ, không ghi file). "" nếu được.
+func _load_trial_skills(rules: RulesData, path: String) -> String:
+	var v: Variant = RulesData.read_json(path)
+	if not (v is Dictionary) or not ((v as Dictionary).get("ky_nang") is Array):
+		return "--ky-nang-thu: %s không có mảng ky_nang" % path
+	var n := 0
+	for row: Variant in (v as Dictionary)["ky_nang"]:
+		if not (row is Dictionary):
+			return "--ky-nang-thu: hàng không phải đối tượng"
+		var id := str((row as Dictionary).get("id", ""))
+		if not rules.skills.has(id):
+			return "--ky-nang-thu: kỹ năng lạ '%s'" % id
+		rules.skills[id] = row
+		n += 1
+	print("Kỹ năng thử (%s): %d hàng" % [path.get_file(), n])
+	return ""
+
+
+## `--so-do-thu`: nạp mảng sơ đồ từ `path` vào `rules.rooms` (bộ nhớ, không ghi file) và thay bể sơ đồ chiến đấu của chương `n`.
+## "" nếu được, không thì thông báo lỗi.
+func _load_trial_maps(rules: RulesData, n: int, path: String) -> String:
+	var v: Variant = RulesData.read_json(path)
+	if not (v is Array) or (v as Array).is_empty():
+		return "--so-do-thu: %s không phải mảng sơ đồ" % path
+	var ch := rules.chapter(n)
+	if ch.is_empty():
+		return "--so-do-thu: chưa có chương %d" % n
+	var ids: Array = []
+	var first := ""
+	for row: Variant in v:
+		if not (row is Dictionary) or str((row as Dictionary).get("id", "")) == "":
+			return "--so-do-thu: hàng thiếu id"
+		var d: Dictionary = row
+		var g := Grid.from_rows(d.get("luoi", []))
+		if not g.errors.is_empty():
+			return "--so-do-thu: %s: %s" % [d["id"], "; ".join(g.errors)]
+		rules.rooms[str(d["id"])] = d
+		if str(d.get("loai", "chien_dau")) == "chien_dau":
+			ids.append(str(d["id"]))
+			if first == "" and int(d.get("cap", 1)) == 1:
+				first = str(d["id"])
+	if ids.is_empty():
+		return "--so-do-thu: không có sơ đồ chiến đấu"
+	ch["so_do_chien_dau"] = ids
+	ch["so_do_phong_1"] = first if first != "" else str(ids[0])
+	print("Sơ đồ thử (%s): %s · phòng 1 = %s" % [path.get_file(), ", ".join(PackedStringArray(ids)), ch["so_do_phong_1"]])
 	return ""
 
 
@@ -286,7 +398,34 @@ func _summarize(reports: Array, sim_steps: int, wall_us: int) -> Dictionary:
 	var bosses := {}
 	var skill_runs := {}
 	var skill_pass := {}
+	var maps := {}
+	var met := 0
+	var stuck := 0
+	var stuck_s := 0.0
+	var jars := {}
 	for r: Dictionary in reports:
+		for jk: String in ["vo_dau_no", "vo_dau_ta_no", "vo_dau_quai_no", "vo_dau_trung_quai", "vo_dau_trung_ta", "vo_dau_no_cum"]:
+			jars[jk] = int(jars.get(jk, 0)) + int(r.get(jk, 0))
+		met += int(r.get("quai_gap", 0))
+		stuck += int(r.get("quai_ket", 0))
+		stuck_s += float(r.get("giay_ket", 0.0))
+		for m: Dictionary in r.get("phong_so_do", []):
+			if str(m.get("loai", "")) != "chien_dau":
+				continue
+			var mk := str(m["so_do"])
+			if not maps.has(mk):
+				maps[mk] = {"phong": 0, "giay": [], "giay_diem": [], "mat_mau": 0, "chet": 0, "chi_phong_1": true}
+			var ms: Dictionary = maps[mk]
+			ms["phong"] = int(ms["phong"]) + 1
+			if int(m.get("phong", 0)) != 1:
+				ms["chi_phong_1"] = false
+			ms["mat_mau"] = int(ms["mat_mau"]) + int(m["mat_mau"])
+			if bool(m["chet"]):
+				ms["chet"] = int(ms["chet"]) + 1
+			if float(m["giay"]) >= 0.0:
+				(ms["giay"] as Array).append(float(m["giay"]))
+				if int(m.get("ngan_sach", 0)) > 0:
+					(ms["giay_diem"] as Array).append(float(m["giay"]) / float(m["ngan_sach"]))
 		var res := str(r["ket_qua"])
 		counts[res] = int(counts.get(res, 0)) + 1
 		if res == "thang":
@@ -341,6 +480,13 @@ func _summarize(reports: Array, sim_steps: int, wall_us: int) -> Dictionary:
 			"trung_tb": snappedf(float(bs["trung"]) / maxf(1.0, float(bs["tran"])), 0.1),
 			"mat_mau_tb": snappedf(float(bs["mat_mau"]) / maxf(1.0, float(bs["tran"])), 0.1),
 			"hoa_rong_tb": snappedf(float(bs["hoa_rong"]) / maxf(1.0, float(bs["tran"])), 0.1)}
+	var map_out := {}
+	for mk: String in maps:
+		var ms: Dictionary = maps[mk]
+		map_out[mk] = {"so_phong": ms["phong"], "giay_trung_vi": snappedf(_median(ms["giay"]), 0.1),
+			"giay_moi_diem_trung_vi": snappedf(_median(ms["giay_diem"]), 0.01), "chi_phong_1": ms["chi_phong_1"],
+			"mat_mau_tb": snappedf(float(ms["mat_mau"]) / maxf(1.0, float(ms["phong"])), 0.1),
+			"ti_le_chet": snappedf(float(ms["chet"]) / maxf(1.0, float(ms["phong"])), 0.001)}
 	var sim_s := float(sim_steps) * World.DT
 	var wall_s := wall_us / 1.0e6
 	return {
@@ -361,6 +507,12 @@ func _summarize(reports: Array, sim_steps: int, wall_us: int) -> Dictionary:
 		"mat_mau_phong": dmg_room,
 		"trum": boss_out,
 		"theo_ky_nang": per_skill,
+		"theo_so_do": map_out,
+		"quai_gap": met,
+		"quai_ket": stuck,
+		"ti_le_quai_ket": snappedf(float(stuck) / maxf(1.0, float(met)), 0.0001),
+		"giay_ket": snappedf(stuck_s, 0.1),
+		"vo_dau": jars,
 		"phut_mo_phong": snappedf(sim_s / 60.0, 0.01),
 		"thoi_gian_chay_s": snappedf(wall_s, 0.01),
 		"nhanh_hon_thuc": snappedf(sim_s / maxf(0.000001, wall_s), 0.1),
@@ -397,6 +549,46 @@ func _print_summary(s: Dictionary, replay: bool) -> void:
 		for k: Variant in keys:
 			row.append("%s:%.1f" % [str(k), float(dr[k]) / maxf(1.0, float(s["so_luot"]))])
 		print("Máu mất TB theo phòng: " + " ".join(row))
+	var sm: Dictionary = s.get("theo_so_do", {})
+	if not sm.is_empty():
+		# THIET_KE_MAN §7.3: mỗi sơ đồ trong ±30% trung vị bể (giây sạch). Sơ đồ CHỈ dùng cho phòng 1 (`so_do_phong_1`, vd. c1_01) luôn chỉ
+		# có B(1) = 5 điểm quái (02 §8) trong khi bể phòng 2–9 có B = 6–9, nên giây thô của nó luôn thấp hơn ~30% dù sơ đồ không lỗi
+		# (bot lượt 1, 19/10: c1_01 9,1 s / bể 13,6 s). Sơ đồ đó không vào trung vị bể và được so theo GIÂY MỖI ĐIỂM NGÂN SÁCH.
+		var times: Array = []
+		var per_pt: Array = []
+		for k: String in sm:
+			if bool(sm[k].get("chi_phong_1", false)):
+				continue
+			if float(sm[k]["giay_trung_vi"]) > 0.0:
+				times.append(float(sm[k]["giay_trung_vi"]))
+			if float(sm[k].get("giay_moi_diem_trung_vi", 0.0)) > 0.0:
+				per_pt.append(float(sm[k]["giay_moi_diem_trung_vi"]))
+		var pool := _median(times)
+		var pool_pt := _median(per_pt)
+		print("Theo sơ đồ (phòng chiến đấu; trung vị bể %.1f s = %.2f s/điểm ngân sách — THIET_KE_MAN §7.3: mỗi sơ đồ ±30%%; sơ đồ chỉ phòng 1 so theo s/điểm):" % [
+			pool, pool_pt])
+		var mkeys: Array = sm.keys()
+		mkeys.sort()
+		for k: Variant in mkeys:
+			var d: Dictionary = sm[k]
+			var pt := float(d.get("giay_moi_diem_trung_vi", 0.0))
+			var p1 := bool(d.get("chi_phong_1", false))
+			var off := false
+			if int(d["so_phong"]) >= 20:
+				if p1 and pool_pt > 0.0 and pt > 0.0:
+					off = absf(pt / pool_pt - 1.0) > 0.3
+				elif pool > 0.0:
+					off = absf(float(d["giay_trung_vi"]) / pool - 1.0) > 0.3
+			print("  %-12s %5d phòng · sạch %5.1f s (%4.2f s/điểm)%s · −%4.1f máu · chết %4.1f%%%s" % [str(k), int(d["so_phong"]),
+				float(d["giay_trung_vi"]), pt, " [chỉ phòng 1]" if p1 else "", float(d["mat_mau_tb"]), float(d["ti_le_chet"]) * 100.0,
+				"  ← lệch quá 30%" if off else ""])
+	print("Quái kẹt (≥ 3 s đứng yên, không đường bắn / không áp sát): %d/%d = %.2f%% · tổng %.0f s" % [int(s.get("quai_ket", 0)),
+		int(s.get("quai_gap", 0)), float(s.get("ti_le_quai_ket", 0.0)) * 100.0, float(s.get("giay_ket", 0.0))])
+	var vd: Dictionary = s.get("vo_dau", {})
+	if int(vd.get("vo_dau_no", 0)) > 0:
+		print("Vò dầu rái: nổ %d lần (đạn ta làm vỡ %d, đạn quái %d) · quái trúng %d lượt · nổ trúng ≥ 2 quái %d lần · nổ trúng người chơi %d lần" % [
+			int(vd["vo_dau_no"]), int(vd["vo_dau_ta_no"]), int(vd["vo_dau_quai_no"]), int(vd["vo_dau_trung_quai"]), int(vd.get("vo_dau_no_cum", 0)),
+			int(vd["vo_dau_trung_ta"])])
 	var ps: Dictionary = s.get("theo_ky_nang", {})
 	if not ps.is_empty():
 		var ids: Array = ps.keys()

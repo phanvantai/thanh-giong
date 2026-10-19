@@ -2,86 +2,110 @@
 # -*- coding: utf-8 -*-
 """Sinh lại TOÀN BỘ hình (07 §13.4: đổi script sinh → chạy lại tat_ca.py, commit cả kết quả).
 
-    python3 tools/sinh_hinh/tat_ca.py           # sinh mọi asset + tờ tổng hợp + kiểm màu
-    python3 tools/sinh_hinh/tat_ca.py --nhanh   # bỏ kiểm màu
+    python3 tools/sinh_hinh/tat_ca.py             # mọi nhóm + tờ xem thử + kiểm màu
+    python3 tools/sinh_hinh/tat_ca.py --chi=D     # chỉ nhóm của luồng D (giữ mục khung_hinh.json của nhóm khác)
+    python3 tools/sinh_hinh/tat_ca.py --chi=D2    # chỉ nhóm của luồng D2
+    python3 tools/sinh_hinh/tat_ca.py --nhanh     # bỏ kiểm màu + tờ xem thử
+    python3 tools/sinh_hinh/tat_ca.py --chi=D2 --kiem-tat-dinh   # + nướng lại c1_06 vào thư mục tạm, so md5 (tất định bộ nướng)
 
-Đầu ra: godot/assets/... , godot/assets/khung_hinh.json, tools/out/tong_hop.png (tờ tổng hợp chung)
-và tools/out/tong_hop_<nhóm>.png. Tất định: chạy lại ra đúng file cũ.
+Hai danh sách: NHOM_D (luồng D: nhân vật, quái, trùm, đạn, hiệu ứng — HD Khắc gỗ, module kg_*) và NHOM_D2 (luồng D2: nền phòng,
+đạo cụ, giao diện — D2 tự sửa danh sách của mình). Đầu ra: godot/assets/..., godot/assets/khung_hinh.json, tools/out/.
+Tất định: chạy lại ra đúng file cũ.
 """
 from __future__ import annotations
 
+import importlib
 import os
 import subprocess
 import sys
+import time
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DIR)
 sys.path.insert(0, os.path.dirname(DIR))
 
-import bang_mau  # noqa: E402
 import chung  # noqa: E402
-import dan  # noqa: E402
-import fx  # noqa: E402
-import hoa_van  # noqa: E402
-import nhan_vat  # noqa: E402
-import quai  # noqa: E402
-import rong_nuoc  # noqa: E402
-import tiles  # noqa: E402
-import tranh  # noqa: E402
-import trum  # noqa: E402
-import ui  # noqa: E402
-import vat_the  # noqa: E402
-import vu_khi  # noqa: E402
-import xem_tran  # noqa: E402
+
+# (tên nhóm, module, hàm) — hàm trả list[(tên, ảnh RGBA, ...)]
+NHOM_D = [
+    ("nhan_vat", "kg_nhan_vat", "sinh"),      # Long Quân 24 khung, lao cầm tay, vòng chân
+    ("trum", "kg_trum", "sinh"),              # Thuồng Luồng + rồng nước (16 hướng)
+    ("quai", "kg_quai", "sinh"),              # 5 quái chương 1 + Ốc Con
+    ("dan", "kg_dan", "sinh"),                # đạn địch đĩa 3 vòng, lao, sắt nung
+    ("fx", "kg_fx", "sinh"),                  # trúng, mực loang, nổ (+ nhũ), Long Khí, sóng, báo trước, hộ vệ, ốc tiền...
+]
+
+# Luồng D2 sửa danh sách này (đang là bộ pixel M0b/M1 cũ cho tile/UI/tranh tới khi D2 thay).
+NHOM_D2 = [
+    ("bang_mau", "bang_mau", "xuat_png"),
+    ("tiles", "tiles", "sinh"),               # tile pixel cũ: chỉ còn làm dự phòng khi sơ đồ chưa có nen_phong/<id>
+    # ("vat_the", "vat_the", "sinh") — bỏ 19/10: mieu/den_da nay HD trong kgd_vat_the (review M1)
+    ("tranh", "tranh", "sinh"),
+    # HD Khắc gỗ (D2): ui/* và vat_the/* HD ghi đè đúng tên cũ của ui.py/ui_icon.py (bỏ hẳn ui.py khỏi danh sách)
+    ("vat_the_hd", "kgd_vat_the", "sinh"),    # vò sành, vò dầu, sò, lưới, cửa trống đồng, lửa, bóng Ngư Tinh, Miếu + đèn đá (dự phòng)
+    ("bieu_tuong", "kgd_bieu_tuong", "sinh"), # 15 Kim/Thủy/Hỏa + 5 trung tính + 2 Thần khí, ký hiệu hành, hồi máu
+    ("giao_dien", "kgd_giao_dien", "sinh"),   # thẻ 3 bậc, HUD, thanh, nút, bánh xe Ngũ hành, dấu triện
+    ("phong_so", "kgd_so", "main"),           # phông số MSDF có viền + LabelSettings
+    ("nen_phong", "kgd_phong", "sinh"),       # nền phòng nướng sẵn mọi sơ đồ data/phong (bỏ qua sơ đồ không đổi)
+    ("xem_d2", "kgd_xem", "sinh_xem"),        # dựng lại ảnh so mockup tools/out/kgd_* (luôn chạy sau cùng — ảnh bằng chứng không cũ)
+]
+
+
+def _chay(ds) -> dict:
+    ket = {}
+    for ten, mod, ham in ds:
+        t = time.time()
+        m = importlib.import_module(mod)
+        ket[ten] = getattr(m, ham)()
+        print(f"  {ten:10s} {mod}.{ham}  {time.time() - t:5.1f} s")
+    return ket
+
+
+def _giu_cach_dan(cac_to) -> None:
+    """Tờ HD của D (trừ đạn địch): pixel pha mép quá gần lõi đạn theo ΔE00 thuần → in đậm về mực (kg_khung.giu_cach_dan)."""
+    import numpy as np
+    from PIL import Image
+    import kg_khung
+    for rel in sorted(cac_to):
+        if "ti_le" not in chung._KHUNG.get(rel, {}) or rel.startswith("dan/dan_dich"):
+            continue
+        p = os.path.join(chung.DIR_ASSETS, rel)
+        a = np.asarray(Image.open(p).convert("RGBA")).copy()
+        n = kg_khung.giu_cach_dan(a)
+        if n:
+            chung.luu(a, rel)
+            print(f"  giữ cách lõi đạn: {rel} {n} px")
 
 
 def main() -> int:
-    # xoá mục cũ của khung_hinh.json để không giữ mục rác
-    if os.path.exists(chung.FILE_KHUNG):
-        os.remove(chung.FILE_KHUNG)
-    bang_mau.xuat_png()
-    nhom = [
-        ("Hoa văn Đông Sơn (hoa_van.py)", hoa_van.mau_thu(), "hoa_van"),
-        ("Nhân vật (nhan_vat.py)", nhan_vat.sinh(), "nhan_vat"),
-        ("Lao Đồng cầm tay (vu_khi.py)", vu_khi.sinh(), "vu_khi"),
-        ("Rồng nước — Hóa Rồng (rong_nuoc.py)", rong_nuoc.sinh(), "rong_nuoc"),
-        ("Quái chương 1 (quai.py, quai_c1.py)", quai.sinh(), "quai"),
-        ("Trùm phụ Thuồng Luồng (trum.py)", trum.sinh(), "trum"),
-        ("Đạn (dan.py)", dan.sinh(), "dan"),
-        ("Tile chương 1 + cửa đồng + sàn Miếu (tiles.py)", tiles.sinh(), "tiles"),
-        ("Đạo cụ Miếu (vat_the.py)", vat_the.sinh(), "vat_the"),
-        ("Hiệu ứng (fx.py, fx_m1.py)", fx.sinh(), "fx"),
-        ("Giao diện + biểu tượng (ui.py, ui_icon.py)", ui.sinh(), "ui"),
-        ("Tranh truyện (tranh.py)", tranh.sinh(), "tranh"),
-    ]
-    # dựng thử trận c1_phu (đọc hình vừa sinh) → tools/out/xem_phong_c1_phu.png
-    nhom.append(("Dựng thử trận trùm phụ c1_phu: cỡ thật / ×2 / thu 50% (xem_tran.py)", xem_tran.sinh(), "tran"))
+    chi = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--chi=")), "")
+    if not chi and os.path.exists(chung.FILE_KHUNG):
+        os.remove(chung.FILE_KHUNG)          # sinh lại tất cả: không giữ mục rác
+    truoc = set(chung._KHUNG)
+    ket_d = _chay(NHOM_D) if chi in ("", "D") else {}
+    if ket_d:
+        _giu_cach_dan(set(chung._KHUNG) - truoc)
+    if chi in ("", "D2"):
+        _chay(NHOM_D2)
+        r = subprocess.run([sys.executable, os.path.join(chung.DIR_TOOLS, "sinh_phong_so.py")], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(r.stdout, r.stderr)
+            return 1
+        if "--kiem-tat-dinh" in sys.argv:
+            import kgd_phong
+            if not kgd_phong.kiem_tat_dinh():
+                return 1
     chung.ghi_khung_json()
-    # phông số (script riêng ở tools/)
-    r = subprocess.run([sys.executable, os.path.join(chung.DIR_TOOLS, "sinh_phong_so.py")],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        print(r.stdout, r.stderr)
-        return 1
-    anh = []
-    for tieu_de, muc, ten in nhom:
-        chung.tong_hop(ten, muc)
-        anh.append(chung.anh_tong_hop(tieu_de, muc))
-    # bảng màu
-    bm = chung.moi(32, 1)
-    for i, (_, c) in enumerate(bang_mau.mau_bang_chu()):
-        bm[0, i] = c + (255,)
-    anh.insert(0, chung.anh_tong_hop("Bảng màu 32 (bang_mau.png) — ×24", [("bang_mau.png", bm, 24)]))
-    from PIL import Image
-    p_so = os.path.join(chung.DIR_OUT, "tong_hop_phong_so.png")
-    if os.path.exists(p_so):
-        anh.append(Image.open(p_so).convert("RGBA"))
-    p = chung.luu_out(chung.ghep_doc(anh), "tong_hop.png")
-    print("tờ tổng hợp:", p)
-    if "--nhanh" not in sys.argv:
-        r = subprocess.run([sys.executable, os.path.join(chung.DIR_TOOLS, "kiem_mau.py")])
-        return r.returncode
-    return 0
+    import kg_import
+    kg_import.main()                         # bật mipmap trong .import đã có của mọi tờ HD (tờ mới: --import rồi chạy lại)
+    if "--nhanh" in sys.argv:
+        return 0
+    if ket_d:
+        import kg_xem
+        for p in kg_xem.sinh(ket_d):
+            print("  xem thử:", p)
+    r = subprocess.run([sys.executable, os.path.join(chung.DIR_TOOLS, "kiem_mau.py")])
+    return r.returncode
 
 
 if __name__ == "__main__":

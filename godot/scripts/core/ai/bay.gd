@@ -51,7 +51,7 @@ func tick(enemy: Enemy, world: World) -> void:
 	var sm := enemy.speed_mult()
 	var base := Vector2.ZERO
 	if dist > hover:
-		base = AIKit.chase_dir(world.grid, enemy.pos, target, enemy.flying, flow_steps > 0, enemy.radius)
+		base = AIKit.nav_dir(world, enemy.pos, target, enemy.flying, enemy.radius, flow_steps > 0)
 	# Lượn sin vuông góc: vận tốc ngang = A·ω·cos(ωt + φ) → độ lệch ngang dao động ±A.
 	var heading := base if base != Vector2.ZERO else (to_p / dist if dist > 0.001 else Vector2.DOWN)
 	var side := Vector2(-heading.y, heading.x)

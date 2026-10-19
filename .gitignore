@@ -1,3 +1,12 @@
 # Tờ tổng hợp, file trung gian của tools/ — sinh lại được
 tools/out/
 __pycache__/
+# Ảnh dẫn chứng của các lượt kiểm thử trung gian (nặng, chỉ giữ trên máy); repo giữ báo cáo .md và ảnh lượt cuối
+bao-cao/anh-*-lan[0-3]/
+bao-cao/anh-*-lan[0-3]-p3/
+bao-cao/anh-2026-10-19-m1-choi-thu-gdmt/
+bao-cao/anh-2026-10-19-m1-choi-thu-gdmt-pixel3/
+bao-cao/anh-2026-10-19-m1-choi-thu-nguoi-choi-1-lan1/
+bao-cao/anh-2026-10-19-m1-tich-hop/
+bao-cao/anh-2026-10-19-m1-tich-hop-pixel3/
+*.log

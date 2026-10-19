@@ -2,8 +2,8 @@ keys,vi,en
 ui.hud.phong,Phòng %d/%d,Room %d/%d
 ui.chon_the.tieu_de,Chọn kỹ năng,Choose a skill
 ui.chon_the.doi,Đổi (%d),Reroll (%d)
-ui.chon_the.doi_qc,Đổi (xem quảng cáo),Reroll (watch ad)
-ui.chon_the.doi_ngoc,Đổi (10 ngọc),Reroll (10 pearls)
+ui.chon_the.doi_qc,xem quảng cáo,watch an ad
+ui.chon_the.doi_ngoc,10 ngọc,10 pearls
 ui.chon_the.lan,Lần %d/%d,Stack %d/%d
 ui.tam_dung.tieu_de,Tạm dừng,Paused
 ui.tam_dung.tiep_tuc,Tiếp tục,Resume
@@ -66,36 +66,36 @@ kn.tr_buoc_nhanh.ten,Bước Nhanh,Swift Step
 kn.tr_hoi_rong.ten,Hơi Rồng,Dragon Breath
 kn.tr_tram_yeu.ten,Trảm Yêu,Demon Slayer
 kn.tr_hoi_15.mo_ta,Hồi 15% máu tối đa ngay,Instantly heal 15% max HP
-kn.kim_da_tia.mo_ta,"+1 tia song song phía trước; mọi tia ×0,85",+1 parallel shot ahead; all shots ×0.85
-kn.kim_ban_cheo.mo_ta,"+2 tia chéo ±30° (lần 2: ±60°), 70% sát thương","+2 diagonal shots ±30° (2nd: ±60°), 70% damage"
-kn.kim_ban_nguoc.mo_ta,"+1 tia bắn ra sau lưng, 100% sát thương","+1 shot behind you, 100% damage"
-kn.kim_xuyen_giap.mo_ta,"Đạn xuyên quái, mỗi lần −30% (tối thiểu 40%)","Shots pierce enemies, −30% each (min 40%)"
-kn.kim_lien_xa.mo_ta,"Bắn thêm một loạt sau 0,12 s, 75% sát thương","A second volley 0.12 s later, 75% damage"
-kn.thuy_song_cham.mo_ta,"Trúng làm Chậm 20% (lần 2: 35%) trong 1,5 s",Hits Slow by 20% (2nd: 35%) for 1.5 s
-kn.thuy_ne_don.mo_ta,8% né trọn đòn (lần 2: 15%),8% chance to evade a hit (2nd: 15%)
-kn.thuy_nay_tuong.mo_ta,"Đạn nảy tường 2 lần (lần 2: 3), −10% mỗi lần","Shots bounce off walls 2× (2nd: 3×), −10% each"
-kn.thuy_ran_nuoc.mo_ta,"Rắn nước bơi vòng quanh, chạm quái 45% công",A water snake circles you: 45% ATK on touch
-kn.thuy_nuoc_xoay.mo_ta,"Quái chết để lại xoáy nước hút quái, 30% công","Slain foes leave a whirlpool: pulls, 30% ATK"
+kn.kim_da_tia.mo_ta,+{them_tia} tia song song phía trước; mọi tia ×{he_so_st},+{them_tia} parallel shot ahead; all shots ×{he_so_st}
+kn.kim_ban_cheo.mo_ta,"+2 tia chéo ±{goc[0]}° (lần 2: ±{goc[1]}°), {he_so_st%} sát thương","+2 diagonal shots ±{goc[0]}° (2nd: ±{goc[1]}°), {he_so_st%} damage"
+kn.kim_ban_nguoc.mo_ta,"+1 tia bắn ra sau lưng, {he_so_st%} sát thương","+1 shot behind you, {he_so_st%} damage"
+kn.kim_xuyen_giap.mo_ta,"Đạn xuyên quái, mỗi lần ×{he_so_moi_lan} (tối thiểu {toi_thieu%})","Shots pierce enemies, ×{he_so_moi_lan} each (min {toi_thieu%})"
+kn.kim_lien_xa.mo_ta,"Bắn thêm một loạt sau {tre} s, {he_so_st%} sát thương","A second volley {tre} s later, {he_so_st%} damage"
+kn.thuy_song_cham.mo_ta,Trúng làm Chậm {cham%[0]} trong {giay} s (lần 2: {cham%[1]}),Hits Slow by {cham%[0]} for {giay} s (2nd: {cham%[1]})
+kn.thuy_ne_don.mo_ta,{ti_le%} né trọn đòn,{ti_le%} chance to evade a hit
+kn.thuy_nay_tuong.mo_ta,"Đạn nảy tường {so_lan[0]} lần (lần 2: {so_lan[1]}), mỗi lần ×{he_so_moi_lan}","Shots bounce off walls {so_lan[0]}× (2nd: {so_lan[1]}×), ×{he_so_moi_lan} each"
+kn.thuy_ran_nuoc.mo_ta,"Rắn nước bơi vòng quanh, chạm quái {he_so%} công",A water snake circles you: {he_so%} ATK on touch
+kn.thuy_nuoc_xoay.mo_ta,"Quái chết để lại xoáy nước hút quái, {he_so%} công","Slain foes leave a whirlpool: pulls, {he_so%} ATK"
 kn.moc_hoi_xuan.mo_ta,Sạch phòng hồi 6% máu tối đa,Clearing a room heals 6% max HP
 kn.moc_mau_cay.mo_ta,Máu tối đa +20% và hồi đúng lượng đó,+20% max HP and heal that amount
 kn.moc_gai_doc.mo_ta,Trúng gây Độc 20% công/s trong 3 s (lần 2: 30%),Hits Poison: 20% ATK/s for 3 s (2nd: 30%)
 kn.moc_hut_nhua.mo_ta,"Hạ quái hồi 1,5% máu tối đa (lần 2: 2,5%)",Kills heal 1.5% max HP (2nd: 2.5%)
 kn.moc_re_troi.mo_ta,"Trúng có 10% Trói quái 1 s (trùm 0,3 s)",Hits have 10% to Root 1 s (bosses 0.3 s)
-kn.hoa_lua_thieu.mo_ta,"Trúng gây Cháy 18% công mỗi 0,5 s trong 2 s",Hits Burn: 18% ATK every 0.5 s for 2 s
-kn.hoa_hoa_khi.mo_ta,Công +12%,+12% ATK
-kn.hoa_sat_nung.mo_ta,"Mỗi đòn thứ 4 là sắt nung: ×2,5 và gây Cháy",Every 4th attack is red-hot: ×2.5 and Burns
-kn.hoa_chim_lac.mo_ta,"Chim Lạc lửa lao vào quái mỗi 1,4 s: 120% công",A fire Lạc bird strikes every 1.4 s: 120% ATK
-kn.hoa_lua_lan.mo_ta,Quái đang Cháy chết thì nổ 24 px: 80% công,Burning foes explode on death: 80% ATK
+kn.hoa_lua_thieu.mo_ta,"Trúng gây Cháy {he_so%[0]} công mỗi 0,5 s trong {giay} s (lần 2: {he_so%[1]})",Hits Burn: {he_so%[0]} ATK every 0.5 s for {giay} s (2nd: {he_so%[1]})
+kn.hoa_hoa_khi.mo_ta,Công +{cong%},+{cong%} ATK
+kn.hoa_sat_nung.mo_ta,Mỗi đòn thứ {moi} là sắt nung: ×{he_so_st} và gây Cháy,Every {moi}th attack is red-hot: ×{he_so_st} and Burns
+kn.hoa_chim_lac.mo_ta,Chim Lạc lửa lao vào quái mỗi {nhip} s: {he_so%} công,A fire Lạc bird strikes every {nhip} s: {he_so%} ATK
+kn.hoa_lua_lan.mo_ta,Quái đang Cháy chết thì nổ {ban_kinh} px: {he_so%} công,Burning foes explode on death ({ban_kinh} px): {he_so%} ATK
 kn.tho_khien_dat.mo_ta,"Khiên chặn trọn 1 đòn, hồi sau 12 s (lần 2: 8 s)","A shield blocks one hit, back in 12 s (2nd: 8 s)"
 kn.tho_da_dong.mo_ta,Giảm 8% sát thương nhận,Take 8% less damage
 kn.tho_nui_vung.mo_ta,+40 máu tối đa và hồi 40,+40 max HP and heal 40
 kn.tho_rua_vang.mo_ta,"Mai rùa vàng xoay quanh, chặn đạn địch",A golden shell orbits you and blocks bullets
 kn.tho_rung_dat.mo_ta,"Đứng yên 1,5 s: sóng đất 100% công, Choáng","Stand still 1.5 s: earth wave, 100% ATK, Stun"
-kn.tr_toc_danh.mo_ta,+15% tốc đánh,+15% attack speed
-kn.tr_chi_mang.mo_ta,"+8% chí mạng, +20% sát thương chí mạng","+8% crit chance, +20% crit damage"
-kn.tr_buoc_nhanh.mo_ta,+12% tốc chạy,+12% move speed
-kn.tr_hoi_rong.mo_ta,"Long Khí +30% nhanh; Hóa Rồng +0,5 s",Dragon Qi +30% faster; Dragon Form +0.5 s
-kn.tr_tram_yeu.mo_ta,Quái dưới 15% máu chết ngay; trùm yếu nhận +12%,Foes under 15% HP die; weak bosses take +12%
+kn.tr_toc_danh.mo_ta,+{toc_danh%} tốc đánh,+{toc_danh%} attack speed
+kn.tr_chi_mang.mo_ta,"+{ti_le%} chí mạng, +{st%} sát thương chí mạng","+{ti_le%} crit chance, +{st%} crit damage"
+kn.tr_buoc_nhanh.mo_ta,+{toc_chay%} tốc chạy,+{toc_chay%} move speed
+kn.tr_hoi_rong.mo_ta,Long Khí +{nhanh%} nhanh; Hóa Rồng +{them_giay} s,Dragon Qi +{nhanh%} faster; Dragon Form +{them_giay} s
+kn.tr_tram_yeu.mo_ta,Quái dưới {nguong%} máu chết ngay; trùm dưới {nguong_trum%} nhận +{them_trum%},Foes under {nguong%} HP die; bosses under {nguong_trum%} take +{them_trum%}
 sk.sk_kim_thuy.ten,Mưa Bạc,Silver Rain
 sk.sk_kim_thuy.mo_ta,"Mỗi 4 s, 6 mũi nước bạc rơi: 150% công + Chậm","Every 4 s, 6 silver darts fall: 150% ATK + Slow"
 sk.sk_thuy_moc.ten,Rừng Ngập Mặn,Mangrove Grove
@@ -106,10 +106,10 @@ sk.sk_hoa_tho.ten,Dung Nham,Lava Flow
 sk.sk_hoa_tho.mo_ta,Mỗi 5 s để vũng dung nham dưới chân,Every 5 s leave a lava pool underfoot
 sk.sk_tho_kim.ten,Giáp Đồng Đông Sơn,Đông Sơn Bronze Armor
 sk.sk_tho_kim.mo_ta,Trúng đòn bắn 8 mảnh đồng; giảm thêm 10%,"When hit, fire 8 bronze shards; −10% damage"
-tk.tk_trong_dong.ten,Trống Đồng,Bronze Drum
-tk.tk_trong_dong.mo_ta,"Mỗi 6 s sóng âm 64 px: 200% công, xóa đạn","Every 6 s a 64 px sound wave: 200% ATK, clears bullets"
+tk.tk_trong_dong.ten,Trống Đồng,Đông Sơn Drum
+tk.tk_trong_dong.mo_ta,"Mỗi {nhip} s sóng âm {ban_kinh} px: {he_so%} công, xóa đạn","Every {nhip} s a {ban_kinh} px sound wave: {he_so%} ATK, clears bullets"
 tk.tk_vay_rong.ten,Vảy Rồng Mẹ,Dragon Mother's Scale
-tk.tk_vay_rong.mo_ta,"Giảm 20% sát thương nhận, +20 máu tối đa","Take 20% less damage, +20 max HP"
+tk.tk_vay_rong.mo_ta,"Giảm {giam%} sát thương nhận, +{mau_toi_da} máu tối đa","Take {giam%} less damage, +{mau_toi_da} max HP"
 tk.tk_chieng_dong.ten,Chiêng Đồng,Bronze Gong
 tk.tk_chieng_dong.mo_ta,"Vào phòng mọi quái Choáng 1,5 s; chiêng mỗi 10 s",Entering a room Stuns all foes 1.5 s; gong every 10 s
 tk.tk_long_chim_lac.ten,Lông Chim Lạc,Lạc Bird Feather
@@ -134,9 +134,10 @@ nguon.gai_dai,Ô gai,Spikes
 ui.hud.chuong_1,Biển Đông,East Sea
 ui.hud.chuong_2,Long Biên,Long Biên
 ui.hud.chuong_3,Rừng Thiêng,Sacred Forest
-ui.chon_the.song_ky,→ Song Kỹ: %s,→ Twin Art: %s
+ui.chon_the.song_ky,» đủ cặp %s,» completes %s
 ui.mieu.tieu_de,Miếu,Shrine
 ui.mieu.chu,Dâng hương — chọn một,Burn incense — choose one
+ui.mieu.lai_gan,Lại gần để dâng hương,Step closer to burn incense
 ui.mieu.hoi_mau,Hồi %d%% máu,Heal %d%% HP
 ui.mieu.hoi_mau_mo_ta,Hồi %d máu ngay.,Restore %d HP now.
 ui.tam_dung.ky_nang,Kỹ năng,Skills
@@ -156,9 +157,31 @@ ui.ket_qua.thoi_gian,Thời gian,Time
 ui.ket_qua.quai_ha,Quái hạ,Foes slain
 ui.ket_qua.vo_so,Vỏ sò: %d,Shells: %d
 ui.goi_y.hoa_rong,Long Khí đầy — chạm nhanh hai lần để Hóa Rồng,Dragon Qi full — double-tap for Dragon Form
+ui.goi_y.cham_dup,Chạm đúp để Hóa Rồng,Double-tap: Dragon Form
+ui.hoa_rong.ten,HÓA RỒNG,DRAGON FORM
+ui.hoa_rong.phu_trum,quật %s giữa sóng,lash the %s amid the waves
+ui.hoa_rong.phu,cuộn sóng %s,the %s surges
 ui.goi_y.mieu,Miếu — đi tới bàn thờ để dâng hương,Shrine — walk to the altar to burn incense
 ui.thong_bao.than_khi,Thần khí: %s,Relic: %s
 ui.thong_bao.song_ky,Song Kỹ: %s,Twin Art: %s
 ui.thong_bao.pha,%s nổi giận!,%s is enraged!
 don.phun_nuoc,phun nước,water jets
 don.cham,chạm thân,contact
+don.kep,kẹp càng,claw pinch
+ui.mo_ta.lan_2, (lần 2: %s), (2nd: %s)
+ui.chon_the.phu_de,Phòng %d đã sạch · lấy một phép cho lượt này,Room %d cleared · take one art for this run
+ui.chon_the.doi_the,Đổi thẻ,Reroll
+ui.chon_the.doi_mien_phi,còn %d lượt miễn phí,%d free left
+ui.chon_the.doi_cho,đợi thẻ lật…,cards still turning…
+ui.chon_the.hanh,Hành %s,%s
+ui.chon_the.than_khi,Thần khí,Relic
+ui.chon_the.hoi_mau,Hồi máu,Healing
+ui.mieu.nhan_than_khi,Thần khí,Relic
+ui.so.ne,Né!,Dodge!
+ui.so.don,Độn!,Evade!
+ui.goi_y.tinh_anh,"Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn","Red-rimmed foes are Elites: tougher, drop more shells"
+ui.goi_y.trum_phu,"Trùm phụ: né vạch son, đánh lúc nó trồi lên","Mini-boss: dodge the red lanes, strike when it surfaces"
+ui.goi_y.sau_da,Đứng sau đá để chặn đạn,Stand behind rocks to block bullets
+ui.hoi_sinh.thieu_ngoc,Đang có %d Ngọc — cần %d,You have %d Pearls — need %d
+ui.ket_qua.het_lat_cat_chua_trum,Hết bản thử,End of the demo
+ui.mieu.mau_day,Máu đã đầy — không hồi thêm.,HP is already full — no extra healing.

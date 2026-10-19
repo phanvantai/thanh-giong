@@ -17,6 +17,7 @@ class Hit:
 	var blocked: bool = false    # khiên chặn trọn (SkillEffects.on_damaged đặt)
 	var dodged: bool = false     # Thủy Độn (SkillEffects.on_damaged đặt)
 	var part: int = -1           # mảnh trúng của trùm ghép mảnh (Enemy.overlap); -1 = không rõ / người chơi
+	var flags: int = 0           # cờ viên đạn ta gây đòn này (BulletManager.flags; bit 5–7 của luồng C); 0 = không phải đạn
 
 	func _to_string() -> String:
 		return "Hit(%d%s, %s)" % [amount, " crit" if crit else "", source]

@@ -1,0 +1,12 @@
+# nc1_l1_chet.txt — người chơi 1, lượt 1: đứng yên ở phòng Thuồng Luồng tới chết, bỏ Hồi sinh, xem màn Kết quả có nói nguyên nhân không.
+# Chạy: tools/pixel3.sh chay --kich-ban=<file này> --seed=5 --phong=10
+cho_ket_qua
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/chet_1.png
+nut Thôi
+cho 1.5
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/chet_2.png
+cho 2.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/shot/chet_3.png
+thoat

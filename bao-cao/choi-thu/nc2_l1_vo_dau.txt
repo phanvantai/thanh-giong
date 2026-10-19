@@ -1,0 +1,54 @@
+# nc2_l1_vo_dau.txt — người chơi 2 (mới chơi mobile), lượt 1: phòng có vò dầu rái (c1_03 "Thuyền Bị Nuốt"), KHÔNG bất tử.
+# Chạy trên Pixel 3 (KHÔNG chạy Godot có cửa sổ trên Mac):
+#   tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5 --phong=3   (quay song song: tools/pixel3.sh quay 60 x.mp4)
+# Người mới: chưa biết vò là gì. Đi lên trái về phía vò (3,13), đứng bắn; sau đó lắc trái phải; rồi đi lên giữa phòng.
+# Ít lệnh `anh` vì mỗi lần chụp trên máy giữ kịch bản 2–3 s; hình chính lấy từ bản quay.
+
+kiem phong
+kiem loai_phong
+kiem so_quai
+kiem vo_dau
+kiem mau
+cho 1.0
+# đi chéo lên trái
+giu 135 400
+keo -20 -14 0.05
+cho 1.4
+nha
+kiem vi_tri
+# đứng bắn như người mới
+cho 5.0
+kiem mau
+kiem so_quai
+kiem vo_dau
+# lắc trái phải
+giu 135 400
+keo 20 0 0.05
+cho 0.5
+nha
+cho 2.0
+giu 135 400
+keo -20 0 0.05
+cho 0.5
+nha
+cho 3.0
+kiem mau
+kiem so_quai
+kiem vo_dau
+# đi lên giữa phòng (gần vò thứ hai (11,6))
+giu 135 400
+keo 14 -20 0.05
+cho 1.6
+nha
+cho 4.0
+kiem vi_tri
+kiem mau
+kiem so_quai
+kiem vo_dau
+cho 4.0
+kiem mau
+kiem so_quai
+kiem vo_dau
+kiem man_hinh
+anh nc2_vd_cuoi.png
+thoat

@@ -1,0 +1,25 @@
+# chon_the_doi.txt — màn chọn thẻ: Đổi thẻ (1 lượt miễn phí gốc, docs/02 §6) rồi chọn bằng `chon` (đi đường giao diện CardPick.choose). Luồng Q, M1 lượt 1.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chon_the_doi.txt --seed=5 --bat-tu [--toc=4]
+# Thẻ phòng 1 seed 5 trước khi đổi: Chí Mạng / Sóng Chậm / Bắn Chéo (chon_the_nut.txt). Giá trị mong đợi: tests/kich_ban/README.md.
+cho_the
+kiem man_hinh            # chon_the
+cho 0.1                  # (lượt 2: bỏ `cho 2.0` né lỗi — F đã cho `nut Đổi thẻ` chờ World nhận / báo LỖI; bấm sớm lúc thẻ lật: chon_the_som.txt)
+anh chon_the_truoc_doi.png
+nut Đổi thẻ
+cho 0.6
+kiem man_hinh            # chon_the (vẫn chờ thẻ, 3 thẻ mới)
+anh chon_the_sau_doi.png
+chon 3
+cho 0.2
+kiem man_hinh            # phong
+kiem ky_nang             # hoa_chim_lac:1 (sau khi đổi: Lửa Thiêu / Thủy Độn / Chim Lạc Lửa) — kim_ban_cheo:1 nghĩa là Đổi thẻ KHÔNG ăn
+# Hết lượt miễn phí, hồ sơ kiểm thử 0 ngọc, quảng cáo Stub → nút Đổi thẻ ẩn (ảnh chon_the_sau_doi.png).
+giu 135 300
+keo 30 0 0.1
+cho 0.25
+keo -30 -30 0.1
+cho_phong
+nha
+cho 0.3
+kiem phong               # 2
+thoat

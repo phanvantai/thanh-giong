@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1, docs/03 §3.1). Chủ file: luồng G. M1: chương 1 phòng 1–10 — 8 sơ đồ chiến đấu c1_01–c1_08 (12 sơ đồ đủ ở M2), Miếu chung_mieu, trùm phụ c1_phu; chung_cho / c1_tru (phòng 11, 20) là M2. Ngân sách B(r) và tỉ lệ Tinh Anh theo phòng nằm ở ngan_sach.json (luồng C), không chép lại ở đây. quai_tu_phong: phòng đầu tiên mỗi loại quái được rút (giới thiệu dần từng quái; khóa và số là đề xuất của luồng G, docs chưa cho — chờ trưởng nhóm chốt 07 §5, sau đó Spawner mới lọc theo khóa này; xem bao-cao/giao-viec.md).",
+  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1, docs/03 §3.1; thiết kế màn bao-cao/phong-cach/thiet-ke-man/THIET_KE_MAN.md §3.7, §5, docs/06 §0.3). Chủ file: luồng G. M1: chương 1 phòng 1–10 — 9 sơ đồ chiến đấu c1_01–c1_09 (12 sơ đồ đủ ở M2: c1_10 Bến Chài, c1_11 Hai Hồ, c1_12 Lò Rèn Nguội), Miếu chung_mieu, trùm phụ c1_phu; chung_cho / c1_tru (phòng 11, 20) là M2. Ngân sách B(r) và tỉ lệ Tinh Anh theo phòng nằm ở ngan_sach.json (luồng C), không chép lại ở đây. Nhịp căng–thả phòng 1–10 (THIET_KE_MAN §3.7) điều bằng yeu_to_tu_phong (đã cài: RoomRunner.pick_map chỉ rút sơ đồ có mọi ký tự vật thể đã mở, rồi tránh 8 sơ đồ gần nhất): 1 làm quen (c1_01 cố định: vò + triều, khuôn bai_mo) → 2–4 leo dốc nhẹ: phòng 2 rút c1_03 (vò dầu 'x', cấp 2, vet_cheo) hoặc c1_08 (lưới 'n', cấp 1, vong_dao); c1_07 (nước nông ',', cấp 1, bai_mo) vào bể từ phòng 3 để phòng 2 không cùng khuôn c1_01 — ba sơ đồ này luôn hiện đủ ở 2–4 theo thứ tự ngẫu nhiên, nên mỗi phòng mở đúng 1 yếu tố mới, có đúng 1 phòng cấp 2, ba khuôn khác nhau → 5 thả (Miếu) → 6–9 căng dần: 'z', '|', '^' mở ở 6, bể là c1_02 (vong_dao), c1_04 (song_cau), c1_05 (dong_ho_cat), c1_06 (bai_mo), c1_09 (pheu_coc, cấp 3 duy nhất) — năm khuôn khác nhau, rút 4, mỗi sơ đồ đem ≤ 1 yếu tố mới vì 'x' 'n' ',' đã gặp chắc chắn ở 2–4; Tinh Anh 8%; Sứa Lửa từ phòng 7 → 10 đỉnh (Thuồng Luồng). Luật 'không hai phòng liền nhau cùng khuôn' (§3.7) và 'mỗi phòng tối đa 1 yếu tố mới' đúng cho MỌI chuỗi rút được ở phòng 1–10 nhờ cách xếp bể này — test_phong::test_chuoi_rut_phong_1_10 liệt kê hết các chuỗi. Khác THIET_KE_MAN §3.7 ('|':3, 'n':3, 'z':3, không có ',') có chủ ý, lý do ở bao-cao/giao-viec.md mục G 19/10 (review chéo lượt 2). quai_tu_phong: phòng đầu tiên mỗi loại quái được rút (giới thiệu từng quái một). cap_toi_da_theo_phong (20 số, 0 = phòng không rút sơ đồ chiến đấu) và tranh_khuon_lien_ke là đề xuất của G cho pick_map (lõi chưa đọc; cần ở M2 khi bể 12 sơ đồ và phòng 12–19 rút lại sơ đồ — ở M1 dữ liệu tự đúng, test kiểm).",
   "chuong": [
     {
       "id": 1,
@@ -9,7 +9,7 @@
                        "chien_dau", "chien_dau", "chien_dau", "tinh_anh", "trum"],
       "so_dot": [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0],
       "so_do_phong_1": "c1_01",
-      "so_do_chien_dau": ["c1_01", "c1_02", "c1_03", "c1_04", "c1_05", "c1_06", "c1_07", "c1_08"],
+      "so_do_chien_dau": ["c1_01", "c1_02", "c1_03", "c1_04", "c1_05", "c1_06", "c1_07", "c1_08", "c1_09"],
       "so_do_mieu": "chung_mieu",
       "so_do_cho": "chung_cho",
       "so_do_phu": "c1_phu",
@@ -17,7 +17,10 @@
       "trum_phu": "thuong_luong",
       "trum": "ngu_tinh",
       "quai": ["tom_binh", "oc_muon_hon", "ca_kiem", "cua_da", "sua_lua"],
-      "quai_tu_phong": { "tom_binh": 1, "oc_muon_hon": 2, "ca_kiem": 3, "cua_da": 4, "sua_lua": 6 },
+      "quai_tu_phong": { "tom_binh": 1, "oc_muon_hon": 2, "ca_kiem": 3, "cua_da": 4, "sua_lua": 7 },
+      "yeu_to_tu_phong": { "o": 1, "t": 1, "x": 2, "n": 2, ",": 3, "z": 6, "|": 6, "^": 6 },
+      "cap_toi_da_theo_phong": [1, 2, 2, 2, 0, 3, 3, 3, 3, 0, 0, 3, 3, 3, 0, 3, 3, 3, 3, 0],
+      "tranh_khuon_lien_ke": true,
       "nhac": "nh_c1",
       "he_so_so": 1.0,
       "tran_dan": 30,

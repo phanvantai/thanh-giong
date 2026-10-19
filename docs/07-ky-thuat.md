@@ -87,11 +87,11 @@ từ lớp phủ vào World, đưa cả hai luồng vào `RunRecorder`) + `World
 |---|---|
 | `display/window/size/viewport_width/height` | 270 / 480 |
 | `display/window/size/window_width_override/height_override` | 540 / 960 (khi chạy trên Mac) |
-| `display/window/stretch/mode` / `aspect` / `scale_mode` | `canvas_items` / `expand` / `integer` |
+| `display/window/stretch/mode` / `aspect` / `scale_mode` | `canvas_items` / `expand` / **`fractional`** (Khắc gỗ & Mực HD, 06 §0.3; trước là `integer` của pixel art) |
 | `display/window/handheld/orientation` | `portrait` |
 | `rendering/renderer/rendering_method` (+ `.mobile`) | `gl_compatibility` |
-| `rendering/textures/canvas_textures/default_texture_filter` | `Nearest` |
-| `rendering/2d/snap/snap_2d_transforms_to_pixel`, `snap_2d_vertices_to_pixel` | `true` |
+| `rendering/textures/canvas_textures/default_texture_filter` | **`Linear Mipmap`** (3) — texture vẽ ở ×4 (ô logic 16 = 64 px texture); ảnh nhập phải bật `mipmaps/generate` (luồng D) |
+| `rendering/2d/snap/snap_2d_transforms_to_pixel`, `snap_2d_vertices_to_pixel` | **`false`** (HD: vị trí lẻ, không bám pixel logic) |
 | `physics/common/physics_ticks_per_second` | 60 (không dùng vật lý, chỉ để thống nhất) |
 | `application/run/max_fps` | **0** (theo vsync); `display/window/vsync` bật. Mô phỏng vẫn 60 bước/s, hiển thị nội suy giữa hai bước (§8) để mượt trên màn 90/120 Hz |
 | `input_devices/pointing/emulate_touch_from_mouse` | `true` (chạm bằng chuột khi thử trên Mac) |
@@ -112,9 +112,10 @@ giá trị ngoài khoảng, sơ đồ phòng sai (§6). JSON của Godot đọc 
 | `nguoi_choi.json` | Chỉ số gốc 02 §4.1 (`mau_toi_da, cong, toc_danh, toc_chay, chi_mang, st_chi_mang, hb_dan, hb_tuong, bat_tu_sau_trung, tran_giam_st, tang_toc, dung, dung_yen_de_danh, ra_tay, dem_ne, ne_noi_nghi, vu_khi_mac_dinh`), `long_khi {...}` 02 §3, `can_dieu_khien {...}` 02 §2.1/§2.3, `hoi_sinh {mau, bat_tu, so_lan_tra_phi}` 02 §10, `doi_the {mien_phi_goc, toi_da}` 02 §7.1, `the_hoi_mau` 02 §14, `day_lui` 02 §12, `mieu {hoi_mau, ban_kinh}`, `trum_phu_hoi_mau` 02 §1.1 (khóa đầy đủ + mặc định: `godot/API.md` §14) |
 | `quai.json` | `quai: [...]` 17 quái (15 + 2 quái phụ): `id, chuong, hinh, hb, mau, cham, dan, toc, gia` (null = quái phụ), `ai` (chuỗi hoặc mảng kiểu), `bay` (bool), `bay_dan` ([min, max] nếu hiện theo bầy), `tham_so_ai {...}` |
 | `trum/<id>.json` | Mỗi trùm: `mau, v_tb, nguong_pha [0.66, 0.33], ten_pha? [khóa dịch theo pha], bat_tu_chuyen_pha? (1,5), manh [{id, loai: chinh\|dot\|duoi\|canh, hinh, hb, he_so_nhan (1 / 0.5), cham, khoang?}], don {id: {bao_truoc, st, ...}}, chu_ky_pha [[...], ...], ac_mong_them` |
-| `chuong.json` | Mỗi chương: `thu_tu_phong` (20 loại), `so_do_phong_1` (id), `so_do_chien_dau` (12 id, gồm cả `so_do_phong_1`), `so_do_mieu` (`chung_mieu`), `so_do_cho` (`chung_cho`), `so_do_phu`, `so_do_trum`, `trum_phu`, `trum`, `quai`, `quai_tu_phong` ({id: phòng đầu tiên được rút}, vắng = 1), `nhac`, `he_so_so`, `tran_dan`, `bang_mau`, `so_dot` (20 số: số đợt mỗi phòng), `gai_st`, `gai_chu_ky` |
+| `chuong.json` | Mỗi chương: `thu_tu_phong` (20 loại), `so_do_phong_1` (id), `so_do_chien_dau` (12 id, gồm cả `so_do_phong_1`), `so_do_mieu` (`chung_mieu`), `so_do_cho` (`chung_cho`), `so_do_phu`, `so_do_trum`, `trum_phu`, `trum`, `quai`, `quai_tu_phong` ({id: phòng đầu tiên được rút}, vắng = 1), `yeu_to_tu_phong` (tùy chọn, {ký tự vật thể: phòng đầu tiên}, vd. `{"o":1,"t":1,"x":2,"\|":3,"n":3,"z":3,"^":6}` — sơ đồ có ký tự chưa mở thì chưa được rút, THIET_KE_MAN §3.7), `nhac`, `he_so_so`, `tran_dan`, `bang_mau`, `so_dot` (20 số: số đợt mỗi phòng), `gai_st`, `gai_chu_ky` |
 | `meo.json` | Mẹo màn Kết quả theo nguyên nhân chết (05 §4.8): `{nguyen_nhan: [khóa dịch, ...]}` |
 | `phong/<id>.json` | Sơ đồ phòng (§6) |
+| `vat_the.json` | Vật tương tác + trường dòng (THIET_KE_MAN §3.4, §7.3; tùy chọn, thiếu khóa = số tài liệu): `vo {mau 3, ti_le_vo_so 0.5, vo_so 1, long_khi 3}`, `vo_dau {mau 2, chay_giay 0.6, ban_kinh 28, lan_ban_kinh 28, st_nguoi_choi 14, st_quai 60}`, `luoi {cham 0.4}`, `nuoc_nong {nguoi_choi_cham 0.25, toc_danh 0.2, quai_cham 0}` (chương 1: quái biển không chậm), `trieu {chu_ky 14, kho 8, bao_truoc 1.0}`, `so_tai_tuong {khep 5, he 0.3, mo 2, long_khi 8}`, `gai {st_quai 8, bat_quai 1}` (`bat_quai` 0 = tắt gai với quái), `tu_ngam {vo_dau_so_quai 1, vo_dau_cach_nguoi_choi 40, vo_dau_giu_them 16, vat_the_tam 120}`, `truong_dong {chi_phi_cham 2, chi_phi_gai 6}` |
 | `ngan_sach.json` | `ngan_sach {goc, moi_phong}` = B(r), `chia_dot`, `chia_dot_tinh_anh`, `dot2_khi_con_toi_da`, `dot2_sau_giay`, `trong_so_quai_mac_dinh`, `uu_tien_he_so_mac_dinh`, `he_so_mau_moi_phong`, `he_so_st_moi_phong`, `tinh_anh {mau, st, toc, them_vien_quat, them_vien_toa, ti_le {thuong, ac_mong: [[phòng_từ, phòng_đến, tỉ_lệ]]}}`, `do_kho {thuong, ac_mong, luot_dau}` (mỗi độ khó `mau, st, toc_dan, vo_so`), `tran_toc_dan`, `hien_quai {thoi_gian, cach_nguoi_choi_toi_thieu}`, `the_sau_khi_hut` (giây sau khi hút vỏ sò xong tới khi lật thẻ, 0,4 — 02 §1.2; thay khóa cũ `the_sau_khi_sach`), `toi_da_quai_song`, `so_phong`, `trang_thai {tran_cham, tran_cham_trum, troi_trum_toi_da, troi_noi_nghi, chay_chu_ky, doc_chu_ky}` 02 §4.4, `trum {bat_tu_chuyen_pha, thang_sau_giay}` |
 | `kinh_te.json` | Thu nhập 04 §2 (`vo_so_trong_luot {quai, quai_gia_cao, nguong_gia_cao, tinh_anh_them, sach_phong, trum_phu, trum, ban_kinh_nhat, hut_giay}`), giá Chợ, giá ngọc (hồi sinh, đổi thẻ), rương ngày theo thứ, trần quảng cáo |
 | `mat_trong.json` | 28 ô: `id, vong, cap_toi_da, gia [..], tham_so` + điều kiện mở vòng |
@@ -142,6 +143,14 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
 - Mỗi sơ đồ `data/phong/<id>.json`: `{ "id", "chuong" (0 = dùng chung), "loai": "chien_dau|phu|trum|mieu|cho|huong_dan", "luoi": [26 chuỗi × 16 ký tự],
   "quai_cho_phep": [...] (mặc định cả chương), "gioi_han": {"ca_kiem": 1}, "uu_tien": {"sua_lua": {"trong_so": 3, "diem": "b"}} }`.
   `uu_tien`: nhân trọng số rút loại quái đó (mặc định ×3; trọng số gốc mỗi loại 10) và tùy chọn chỉ định loại điểm hiện (`s`, `b`, `h`).
+  `gioi_han` là giới hạn **cả phòng** (mọi đợt cộng lại — `RoomRunner.wave_counts`).
+- **Khóa thiết kế màn mới** (THIET_KE_MAN §6, `mau_phong_c1.json`; đều tùy chọn): `"ten"` (tên đọc), `"cap": 1–3` (cấp sơ đồ, nhịp §3.7), `"yeu_to": [...]`
+  (ghi chú — lõi tự suy yếu tố từ ký tự lưới), `"trieu": {"chu_ky", "kho", "bao_truoc"}` (ghi đè nhịp triều `vat_the.json` cho riêng sơ đồ này — lõi đọc),
+  và **lớp trang trí chỉ để vẽ** (lõi bỏ qua, không vào băm): `"san": "cat|hang|tro|..."` (bộ tile sàn), `"toi": 0.5–1.0` (độ tối lớp nền, chỉ nhân vào nền),
+  `"diem_nhan": [{"loai", "x", "y", "w", "h"}]` (điểm nhấn 8–12 ô vẽ chồng lên ô của nó, 06 §0.3), `"trang_tri": {"cau": [[x, y], ...], ...}` (vật trang trí
+  theo ô: cầu đá...). Đổi lược đồ: luồng A cập nhật mục này + `godot/API.md`.
+- **Cửa lệch**: `D` là 3 ô liền ở hàng 0 **ở bất kỳ cột nào** (không bắt buộc cột 6–8); lõi đọc `grid.door_cells` (đích bot / DemoPilot = ô giữa). **Viền** được là
+  `#` hoặc `~` (biển mở; đạn bay ra khỏi khung phòng thì tan — ô ngoài lưới chặn đạn).
 - Sơ đồ dùng chung: `c0_huong_dan`, `chung_mieu`, `chung_cho` (03 §3.1).
 - Ký hiệu lưới:
 
@@ -156,6 +165,17 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   | `D` | Cửa (3 ô liền ở hàng 0) |
   | `s` / `b` / `h` | Điểm hiện quái mặt đất / quái bay (được trên `~`) / điểm cao cho Khỉ |
   | `L` `T` `M` `C` `B` | Lò rèn (đi qua được) / trống đồng trên giá (vật thể: chặn đi, không chặn đạn) / Miếu / Chợ / điểm trùm |
+  | `o` | **Vò sành** — chặn đi (cả quái bay) + chặn đạn; mỗi viên đạn bất kỳ phe là 1 đòn (đạn xuyên cũng 1, dừng ở vò); 3 đòn thì vỡ thành sàn: 50% 1 vỏ sò, 50% +3 Long Khí |
+  | `x` | **Vò dầu rái** — như `o` nhưng 2 đòn; vỡ → cháy âm ỉ 0,6 s (vòng đỏ r 28, báo trước thật) → nổ: người chơi −14, quái thường −60; lan sang vò dầu trong 28 px. Tự ngắm ưu tiên khi ≥ 2 quái trong vòng nổ, người chơi ngoài 40 px, có đường bắn |
+  | `\|` | **Cọc đáy** — chặn đi bộ (người, quái đi bộ; quái bay qua), không chặn đạn, không phá được; Cá Kiếm húc trúng thì choáng như tường |
+  | `n` | **Lưới chài** — đi được, người và quái đi bộ chậm 40%; Hóa Rồng lướt qua thì xé (thành sàn) |
+  | `t` | **Bãi triều** — chu kỳ 14 s: khô 8 s → bọt báo trước 1,0 s → nước nông 5 s → rút; lệch pha theo luồng `map`, phòng bắt đầu ở pha khô; sạch phòng thì rút hẳn; không bao giờ thành nước sâu |
+  | `z` | **Sò tai tượng** — chặn đi + đạn; khép 5 s → hé 0,3 s → mở 2 s (chung nhịp cả phòng); đạn người chơi trúng lúc mở: +8 Long Khí, mỗi sò một lần mỗi phòng |
+
+  Nước nông `,` (và `t` khi dâng): người chơi chậm 25%, **+20% tốc đánh**; chương 1 quái biển không chậm. Gai `^`: **quái đi bộ cũng mất máu** (`vat_the.gai.st_quai`
+  mỗi `gai_chu_ky`; `vat_the.gai.bat_quai` = 1, bật từ 19/10) — AI quái đi bộ đi theo `NavField` (chi phí gai 6) nên tránh gai; quái lao/húc
+  (Ốc Con, Cá Kiếm) đi thẳng qua thì dính. Ma trận "chặn gì" và số liệu: THIET_KE_MAN §3.3–§3.4; trạng thái động ở `Props`
+  (`scripts/core/props.gd`), có trong băm, dựng lại mỗi đầu phòng (lưu đầu phòng không chép thêm gì).
 
 - Ví dụ `c1_02` (rút gọn hàng giữa):
   ```
@@ -181,7 +201,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   | `huong_dan` | Có `D`; ≥ 4 điểm `s`; có ít nhất 1 khối `#` giữa phòng (dạy chặn đạn, 05 §7.1) |
 
 - `RoomRunner` dựng phòng: phòng 1 dùng `so_do_phong_1`; các phòng chiến đấu khác chọn theo luồng RNG `map` trong `so_do_chien_dau`, **không trùng 5 sơ đồ
-  chiến đấu gần nhất** (danh sách gần đây lưu trong lượt, 04 §8); rút đợt quái theo ngân sách (02 §8), `quai_cho_phep`, `uu_tien`; chọn điểm hiện theo luồng
+  chiến đấu gần nhất** và ưu tiên sơ đồ không có trong 8 gần nhất (phòng 1–10 không lặp khi bể ≥ 9; danh sách gần đây lưu trong lượt, 04 §8); rút đợt quái theo ngân sách (02 §8), `quai_cho_phep`, `uu_tien`; chọn điểm hiện theo luồng
   `spawn`, quản lý đợt 2, cửa, phần thưởng, chuyển phòng, lưu đầu phòng (04 §8).
 
 ## 7. Nhập liệu
@@ -229,6 +249,8 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
 | Lưới ô | `Grid` 16 × 26 mảng byte loại ô; tia đường bắn bằng DDA; va chạm tròn–ô bằng đẩy ra theo trục |
 | Người chơi | Vị trí, vận tốc (tăng tốc 0,06 s, dừng 0,04 s), trạng thái `moving / windup / attacking / dragon / dead`, hồi đòn, bất tử |
 | Quái | `Enemy` dữ liệu + một đối tượng AI theo kiểu (9 kiểu, file trong `core/ai/`), mỗi kiểu là máy trạng thái nhỏ với tham số từ `tham_so_ai`. Va chạm quái–tường như người chơi; quái đẩy nhau nhẹ (tách tâm) |
+| Trường dòng | `NavField` (`world.nav`, THIET_KE_MAN §7.3): khoảng cách có trọng số (Dial, 4 hướng; sàn 1, nước nông / lưới / triều dâng 2, gai 6) từ mọi ô tới ô đích, đệm theo `grid.version` (tăng khi vò vỡ, lưới rách, cửa mở, triều đổi) → dựng lại ngay khi vật cản đổi. **Mọi AI quái đi qua đây** (`AIKit.nav_dir` / `chase_step` / `shoot_spot_dir` của luồng B gọi `world.nav`; BFS riêng cũ của B đã xóa 19/10): quái đi bộ bước sang ô kề nhỏ nhất (chéo chỉ khi hai ô cạnh qua được và không đắt hơn), thấy thẳng thì đi thẳng; quái lao/húc giữ đường thẳng (để dụ vào cọc, gai). Đo: `tools/do_quai_ket.gd` — 0% cặp (điểm hiện, chỗ đứng) kẹt trên 16 sơ đồ (lái thẳng cũ 16%) |
+| Vật tương tác | `Props` (`world.props`): máu vò, ngòi vò dầu, nhịp triều, nhịp sò, nhịp gai với quái; tự ngắm có vật thể `World.select_aim` (§6) |
 | Đạn | `BulletManager`: **mảng cấu trúc rời** (`PackedVector2Array` vị trí/vận tốc, `PackedFloat32Array` bán kính/sát thương/tuổi, `PackedInt32Array` cờ) cho đạn địch (trần 256) và đạn người chơi (trần 160). Không `Area2D`, không Node mỗi viên. Đạn lái (lửa cáo, Long Châu) có thêm trường hướng/tốc quay. Va chạm: đạn địch × hitbox người chơi (+ mai rùa); đạn ta × quái (vòng lặp thẳng, ≤ 16 quái) |
 | Báo trước | `Telegraph` (loại vòng/vạch/quạt/dải, vị trí, kích thước, thời gian còn) — là dữ liệu mô phỏng; bot đọc được; view vẽ |
 | Chuỗi đốt | `Chain`: N đốt bám theo đầu với khoảng cách cố định (theo vết đường đi), mỗi đốt có hitbox, hệ số nhận sát thương và sát thương chạm riêng (`manh[]`, §5). Dùng cho Ngư Tinh, Thuồng Luồng, Rết Tinh, đuôi Hồ Tinh/Cáo Ba Đuôi, cành Mộc Tinh, rồng Hóa Rồng. **Một trùm = một mục tiêu** (02 §2.2): tự ngắm chọn mảnh chính nếu có đường bắn, không thì đốt gần nhất có đường bắn. Mỗi viên đạn ta mang tập `da_trung` (id thực thể); trúng bất kỳ mảnh nào của một trùm thì thêm id trùm vào tập → viên đó không gây sát thương cho trùm này lần nữa (Rìu Xéo: tập riêng cho lượt đi và lượt về). Hệ số lấy theo mảnh trúng đầu tiên |
@@ -298,9 +320,9 @@ lượt thật (không `tao_boi`) chỉ chép băm mới khi phát lại vẫn k
 
 ### 9.4. Kịch bản chạm giả lập (có hình, macOS)
 ```bash
-GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5
+tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5   # Pixel 3 (từ 19/10)
 ```
-(`--always-on-top` vì trên macOS cửa sổ bị che thì Godot ngừng vẽ, ảnh chụp đứng hình.) Lệnh, mỗi dòng một lệnh, `#` là chú thích; toạ độ là px logic màn hình:
+(Từ 19/10 chủ dự án cấm mở cửa sổ Godot trên Mac: kịch bản / bot có hình / quay chạy trên Pixel 3 qua `godot/tools/pixel3.sh`, Mac chỉ `--headless` — godot/TESTING.md §2, §5.) Lệnh, mỗi dòng một lệnh, `#` là chú thích; toạ độ là px logic màn hình:
 
 | Lệnh | Ý nghĩa |
 |---|---|
@@ -308,11 +330,12 @@ GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --s
 | `giu X Y` / `keo DX DY GIAY` / `nha` | Đặt ngón / kéo ngón đang giữ một đoạn trong thời gian cho trước / nhấc ngón — đi qua `JoystickLogic` thật |
 | `cham_dup X Y` | Hai cú gõ đúng luật chạm đúp |
 | `cho GIAY` | Chờ theo thời gian mô phỏng |
-| `cho_the` / `cho_phong` / `cho_ket_qua` | Chờ tới màn chọn thẻ / phòng mới / màn kết quả (hết giờ 120 s thì báo lỗi) |
+| `cho_the` / `cho_mieu` / `cho_phong` / `cho_hoi_sinh` / `cho_ket_qua` | Chờ tới màn chọn thẻ / Miếu / phòng mới / Hồi sinh? / kết quả (hết giờ 120 s thì báo lỗi, đếm cả lúc World đứng chờ quyết định; người chơi chết khi đang chờ thẻ / Miếu / phòng → lỗi ngay) |
+| `chon_hoi_sinh khong\|qc\|ngoc` | Chọn ở bảng Hồi sinh? (`no` / `ad` / `gem`) |
 | `chon N` | Chạm thẻ thứ N |
 | `nut <chữ>` | Chạm nút có đúng chữ đó |
 | `anh <file.png>` | Chụp màn hình vào `user://anh/` (kèm `<file>.json` vị trí đạn để kiểm đọc được) |
-| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien` |
+| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau` (đủ danh sách: godot/API.md `ScriptInput.check_value`) |
 | `thoat` | Thoát |
 
 Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. Kịch bản tối thiểu: `co_ban.txt` (đi, đứng bắn, chọn thẻ), `cham_dup.txt` (chạm đúp đúng/sai luật),
@@ -323,7 +346,7 @@ Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. K�
 
 ### 9.5. Máy tự chơi có hình và ảnh chụp
 ```bash
-GODOT --path . --always-on-top -- --tu-dong=trung_binh --chuong=1 --toc=4          # bot chơi có hình, tua ×4
+tools/pixel3.sh chay --tu-dong=trung_binh --chuong=1 --toc=4                       # bot chơi có hình trên Pixel 3, tua ×4
 GODOT --path . -- --chuong=3 --phong=20 --seed=2 --tu-dong --cho=40 --anh=moc_tinh.png   # chụp vào user://anh/moc_tinh.png rồi thoát
 python3 ../tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_userdata/<tên project>/anh/moc_tinh.png"
 # thu nhỏ 50%, mỗi viên đạn trong .json phải còn ≥ 1 pixel màu lõi dành riêng; chạy cả với --do-kho=ac_mong (bảng màu đêm).

@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Vũ khí (docs/02 §6, docs/07 §5). Chủ file: luồng C. Lao Đồng đủ (M1): dan.xuyen 1 (trúng tối đa 2 quái, không giảm sát thương), cap3.xuyen 2, cap5.chi_mang_them_st 0,5 (đặc tính cấp đọc ở skill_effects.gd › modify_stats; Xuyên Giáp đè lên số xuyên). dan.ban_kinh 3, dan.hinh 0 (ô đầu của assets/dan/lao.png). M2–M4 thêm no_dong, riu_xeo, long_chau.",
+  "_ghi_chu": "Vũ khí (docs/02 §6, docs/07 §5). Chủ file: luồng C. Lao Đồng đủ (M1): dan.xuyen 1 (trúng tối đa 2 quái, không giảm sát thương), cap3.xuyen 2, cap5.chi_mang_them_st 0,5 (đặc tính cấp đọc ở skill_effects.gd › modify_stats; Xuyên Giáp đè lên số xuyên; GHI NHỚ: cap5 hiện cộng vào stats.crit_bonus chung nên áp cả chí mạng của hộ vệ — 02 §6 chỉ nói \"đòn\" vũ khí; trước M2 (Lò Đúc) A thêm stats.crit_bonus_weapon cho _bullet_hits_enemy rồi C chuyển sang khóa đó; M1 dùng cấp 1 nên chưa ảnh hưởng). dan.ban_kinh 3, dan.hinh 0 (ô đầu của assets/dan/lao.png). M2–M4 thêm no_dong, riu_xeo, long_chau.",
   "he_so_moi_cap": 0.08,
   "vu_khi": [
     {

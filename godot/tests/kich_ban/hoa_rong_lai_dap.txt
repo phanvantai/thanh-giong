@@ -1,0 +1,45 @@
+# hoa_rong_lai_dap.txt — Hóa Rồng: LÁI rồng bằng cần (02 §3 "lái bằng cần; không chạm cần thì tự lao") và CHỖ ĐÁP khi hết rồng
+# ở phòng trùm phụ (02 §2.3 / A 19/10 22:00: chỗ đáp cách mép hồ `~` và mọi mảnh trùm ≥ 48 px — lỗi chặn chơi thử lượt 2: đáp sát mép hồ,
+# Thuồng Luồng trồi đè lên người chơi). Luồng Q, M1 lượt 3 (19/10). Hóa Rồng 3,0 s; bất tử thêm 1,0 s sau khi hết.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/hoa_rong_lai_dap.txt --seed=5 --long-khi=100 --phong=10 [--toc=4]
+#       hoặc headless trên Mac: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/hoa_rong_lai_dap.txt --seed=5 --long-khi=100 --phong=10
+# KHÔNG --bat-tu: máu không đổi suốt 3,0 s hóa + 1,0 s sau là phép đo bất tử. Sơ đồ c1_phu: hồ `~` cột 2–12, hàng 4–20 (px phòng
+# x 32–208, y 64–336), P (8, 24) = (136, 392). Điểm đáp đạt luật ⇔ cách mọi ô `~` ≥ 48 px ⇔ (ở dưới hồ) y ≥ 336 + 48 = 384.
+# Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào phòng trùm phụ: 20 s đầu Thuồng Luồng chỉ đánh A (B 21:55), Long Khí = max(100, 50) ---
+cho 1
+kiem loai_phong          # phu
+kiem long_khi            # 100
+kiem mau                 # máu trước khi hóa
+kiem vi_tri              # 136,392 (ô P)
+kiem trum_mau            # máu trùm trước khi hóa
+
+# --- 2. Hóa Rồng rồi LÁI sang trái (xa trùm) 0,8 s: rồng phải đi theo cần, không tự lao về trùm ---
+cham_dup 135 300
+cho 0.2
+kiem trang_thai          # dragon
+giu 200 420
+keo -40 0 0.1
+cho 0.8
+kiem vi_tri              # x nhỏ hẳn hơn 136 (đi trái theo cần, 170 px/s); y gần 392 (không bị kéo lên hồ)
+kiem trang_thai          # dragon
+anh hoa_rong_lai.png     # rồng bên trái phòng, xa hồ (đi theo cần)
+nha
+
+# --- 3. Thả cần → tự lao về trùm (chỗ đông quái nhất); đầu rồng tới mép hồ ---
+cho 1.2
+kiem trang_thai          # dragon (2,3 s < 3,0 s)
+kiem vi_tri              # đã quay về phía hồ / trùm
+kiem mau                 # = máu trước khi hóa (bất tử)
+
+# --- 4. Hết rồng (3,0 s): đáp cách hồ + trùm ≥ 48 px; còn 1,0 s bất tử ---
+cho 0.9
+kiem trang_thai          # KHÔNG dragon (3,2 s)
+kiem vi_tri              # chỗ đáp: y ≥ 384 (cách mép hồ hàng 20 ≥ 48 px)
+kiem mau                 # = máu trước khi hóa
+anh hoa_rong_dap.png     # chỗ đáp dưới hồ, cách mép hồ ≥ 48 px
+cho 0.7
+kiem mau                 # vẫn = trước (3,9 s: còn trong 1,0 s bất tử sau rồng)
+kiem trum_mau            # trùm đã mất máu do rồng
+thoat

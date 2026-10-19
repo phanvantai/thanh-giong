@@ -12,7 +12,8 @@ extends RefCounted
 ##   Lưu đầu phòng: w.room_snapshot (Dictionary, var_to_str) → World.new().restore(snapshot)
 ##
 ## M1: Long Khí + Hóa Rồng (LongKhi, Chain), trùm ghép mảnh (Enemy.chain, một trùm = một mục tiêu), pha trùm, trạng thái (Status),
-## Thần khí (Relics, Miếu), vỏ sò rơi/nhặt (Pickups), rút thẻ theo bậc (Skills), đẩy lùi khi trúng đạn. API: godot/API.md.
+## Thần khí (Relics, Miếu), vỏ sò rơi/nhặt (Pickups), rút thẻ theo bậc (Skills), đẩy lùi khi trúng đạn, vật tương tác (Props) + tự ngắm
+## vật thể (`select_aim`), trường dòng cho quái (NavField). API: godot/API.md.
 
 const DT: float = 1.0 / 60.0
 const STEPS_PER_SECOND: int = 60
@@ -33,6 +34,8 @@ var player_bullets: BulletManager
 var enemy_bullets: BulletManager
 var telegraphs: Array[Telegraph] = []
 var pickups: Pickups                  # vỏ sò trên sàn / đang bay về (02 §1.2)
+var props: Props                      # vật tương tác của phòng: vò, vò dầu, triều, sò, gai với quái (THIET_KE_MAN §3.4)
+var nav: NavField                     # trường dòng cho quái đi bộ (dẫn xuất từ lưới — không vào băm)
 var room: RoomRunner
 ## Móc hiệu ứng kỹ năng + Thần khí (luồng C, scripts/core/skill_effects.gd). null nếu chưa có. Hàm (đều tùy chọn, tham số đầu là World):
 ## on_pick(w, id), on_relic(w, id), modify_stats(w, stats: Dictionary), on_fire(w, volley: Array[Dictionary]), on_hit(w, hit: Damage.Hit, enemy),
@@ -44,11 +47,14 @@ var boss_uid: int = 0                 # trùm / trùm phụ của phòng hiện 
 ## id đòn của đạn địch (BulletManager.tag → chuỗi), 0 = "". Đặt lại mỗi phòng.
 var attack_ids: PackedStringArray = PackedStringArray([""])
 
+## Kết quả "hết lát cắt" (`is_slice_end_room`): sạch / hạ trùm phụ ở phòng cuối lát cắt M1 (phòng 10) — UI hiện "QUA PHÒNG N".
+const RESULT_SLICE := "het_lat_cat"
+
 var step_index: int = 0
 var phase: int = Phase.PLAYING
 var awaiting_kind: String = ""
 var awaiting_options: Variant = null
-var result: String = ""               # "thang" | "thua" | "bo" khi phase == OVER
+var result: String = ""               # "thang" | "thua" | "bo" | "het_lat_cat" (RESULT_SLICE) khi phase == OVER
 var room_serial: int = 0              # tăng mỗi lần vào phòng (kịch bản `cho_phong`)
 var enemy_bullet_cap: int = 30        # trần đạn địch của chương (02 §5.4)
 var strict: bool = false              # test: quyết định sai thì push_error
@@ -155,6 +161,9 @@ func _init_common() -> void:
 	enemy_bullets = BulletManager.new(ENEMY_BULLET_CAP)
 	telegraphs.clear()
 	pickups = Pickups.new()
+	props = Props.new()
+	nav = NavField.new()
+	nav.configure(rules)
 	room = RoomRunner.new()
 	boss_uid = 0
 	phase = Phase.PLAYING
@@ -193,6 +202,9 @@ func _recompute_stats() -> void:
 		"hb_bullet": rules.p("hb_dan", 4.0),
 		"hb_wall": rules.p("hb_tuong", 5.0),
 		"invuln_after_hit": rules.p("bat_tu_sau_trung", 0.6),
+		# Trúng đòn nặng (≥ 15 sau giảm): bất tử dài hơn để thoát vòng đạn vừa tỏa ra cùng chỗ (chơi thử M1 lượt 2: trồi −20 rồi vòng đạn −8 < 1 s).
+		"invuln_after_heavy": rules.p("bat_tu_sau_trung_nang", 1.0),
+		"heavy_hit": rules.p("nguong_trung_nang", 15.0),
 		"near_pad": rules.p("dem_ne", 6.0),
 		"bullet_speed": float(dan.get("toc", 220)),
 		"bullet_radius": float(dan.get("ban_kinh", 3)),
@@ -207,7 +219,8 @@ func _recompute_stats() -> void:
 		"lk_per_s": rules.p("long_khi/moi_giay_danh", 3.0),
 		"dragon_steps": steps(rules.p("long_khi/hoa_rong_thoi_gian", 2.0)),
 		"dragon_speed": rules.p("long_khi/hoa_rong_toc", 170.0),
-		"dragon_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_hoa_rong", 0.4)),
+		"dragon_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_hoa_rong", 1.0)),
+		"dragon_land_clear": rules.p("long_khi/dap_cach_trum", 48.0),
 		# Hóa Rồng đầy đủ (02 §3) — LongKhi đọc; kỹ năng/meta sửa được (Hơi Rồng, Rồng Lâu: dragon_steps).
 		"dragon_segments": int(rules.p("long_khi/hoa_rong_so_dot", 4.0)),
 		"dragon_gap": rules.p("long_khi/hoa_rong_khoang_dot", 10.0),
@@ -277,6 +290,10 @@ func _build_room() -> void:
 
 
 func _exit_room() -> void:
+	if is_slice_end_room():
+		# Hết lát cắt (chơi thử M1 lượt 3, C2): KHÔNG dựng phòng kế (nền Kết quả là phòng vừa xong), không hồi máu giữa phòng.
+		_end_run(RESULT_SLICE)
+		return
 	push_event(Events.ROOM_EXITED, {"room": state.room_index})
 	state.room_index += 1
 	if state.room_index > int(rules.b("so_phong", 20.0)):
@@ -286,10 +303,17 @@ func _exit_room() -> void:
 	_enter_room(step_index)
 
 
-## Thắng lượt ngay (RoomRunner gọi sau khi hạ trùm chương).
+## Thắng lượt ngay (RoomRunner gọi sau khi hạ trùm chương) — hoặc hết lát cắt nếu đây là phòng cuối của lát cắt (`het_lat_cat`).
 func win_run() -> void:
 	if phase != Phase.OVER:
-		_end_run("thang")
+		_end_run(RESULT_SLICE if is_slice_end_room() else "thang")
+
+
+## Phòng hiện tại là phòng cuối của lát cắt (`state.slice_end_room()`, M1 = 10; < `so_phong`): sạch phòng / hạ trùm phụ ở đây là hết
+## lượt với kết quả `het_lat_cat` — không thẻ, không hồi máu trùm phụ, không mở cửa, không dựng phòng kế (RoomRunner, `_exit_room`).
+func is_slice_end_room() -> bool:
+	var n := state.slice_end_room()
+	return n > 0 and n < int(rules.b("so_phong", 20.0)) and state.room_index >= n
 
 
 func _end_run(p_result: String) -> void:
@@ -352,6 +376,7 @@ func step(f: InputFrame) -> Array[Dictionary]:
 	_collide_enemy_bullets()
 	_contact_damage()
 	_spikes()
+	props.tick(self)
 	_remove_dead()
 	_tick_pickups()
 	if skill_effects != null and skill_effects.has_method("tick"):
@@ -410,6 +435,8 @@ func _tick_enemies() -> void:
 			continue
 		if e.invuln_steps > 0:
 			e.invuln_steps -= 1
+		if props.slow_terrain:
+			e.terrain_mult = props.enemy_speed_mult(grid, e)
 		var stunned := e.stun_steps > 0
 		Status.tick(self, e)
 		if not e.alive:
@@ -417,6 +444,7 @@ func _tick_enemies() -> void:
 		if stunned:
 			e.anim = "stun"
 			e.vel = Vector2.ZERO
+			e.contact_attack = "cham"   # đứng choáng thì chạm thân chỉ là "chạm" (Cá Kiếm choáng giữa húc — giao-viec B → A.2)
 		else:
 			for a in e.ai:
 				a.tick(e, self)
@@ -524,17 +552,133 @@ func select_target(from: Vector2) -> Enemy:
 	return best_los if best_los != null else best_any
 
 
-## Bắn một đòn chính về mục tiêu đang ra tay (Player gọi khi hết 0,10 s ra tay). Mục tiêu chết trong lúc ra tay thì
-## chọn lại; không còn quái nào chọn được thì **hủy đòn** (không bắn vào khoảng trống, không tính đòn) và trả false.
+## Mục tiêu tự ngắm của người chơi: một quái hoặc một ô vật thể (vò, vò dầu, sò mở). `point` = điểm ngắm.
+class Aim:
+	var enemy: Enemy = null
+	var cell: Vector2i = Vector2i(-1, -1)
+	var point: Vector2 = Vector2.ZERO
+
+	func is_prop() -> bool:
+		return cell.x >= 0
+
+
+## Tự ngắm có vật thể (02 §2.2 + THIET_KE_MAN §3.4), theo thứ tự:
+## 1. **Vò dầu rái** được chọn trước quái khi ≥ `tu_ngam.vo_dau_so_quai` (1) quái đã hiện xong (không trùm) chạm vòng nổ (28 px),
+##    người chơi cách vò > `tu_ngam.vo_dau_cach_nguoi_choi` (40 px) và có đường bắn (vò gần nhất thắng). **Giữ mục tiêu**: vò dầu vừa bị
+##    chính người chơi bắn dở (`player.target_cell`, còn < 2 đòn) thắng mọi vò khác khi vẫn đủ điều kiện → bắn đủ 2 đòn tới khi vỡ,
+##    không bỏ dở vò còn 1 máu vì chọn lại mục tiêu sau mỗi đòn (báo cáo bot 19/10 §3 lỗi 3). Vò bắn dở đếm quái trong vòng nổ
+##    **+ `tu_ngam.vo_dau_giu_them` (16 px)**: 2 đòn cách nhau ≈ 1 s, quái kịp bước ra mép vòng — trước đây vò bị bỏ dở còn 1 máu, chơi tay
+##    25 s cạnh vò mà 0 lần nổ (chơi thử 19/10 T6). Ngòi 0,6 s + vòng đỏ vẫn đúng 28 px.
+## 2. Quái gần nhất có đường bắn (như `select_target`).
+## 3. Không quái nào có đường bắn (phòng còn quái): vật gần nhất trong `tu_ngam.vat_the_tam` (120 px) có đường bắn — vò, sò đang mở, vò dầu
+##    (vò dầu chỉ khi người chơi ngoài 40 px, để khỏi tự nổ mình — A đặt).
+## 4. Quái gần nhất (không có đường bắn). Không có gì → null.
+func select_aim(from: Vector2) -> Aim:
+	var g := grid
+	var jar_n := maxi(1, int(rules.prop("tu_ngam/vo_dau_so_quai", 1.0)))
+	var jar_safe := rules.prop("tu_ngam/vo_dau_cach_nguoi_choi", 40.0)
+	var jar_r := props.oil_radius
+	var jar_hold := rules.prop("tu_ngam/vo_dau_giu_them", 16.0)
+	var best_jar := Vector2i(-1, -1)
+	var best_jar_d := INF
+	for c in g.prop_cells:
+		if g.tile(c) != Grid.OIL_JAR or not props.is_aim_target(g, c):
+			continue
+		var at := Grid.cell_center(c)
+		var dj := from.distance_squared_to(at)
+		if dj <= jar_safe * jar_safe:
+			continue
+		var count_r := jar_r
+		if c == player.target_cell and props.hp[c.y * Grid.W + c.x] < props.oil_hp:
+			dj = -1.0   # vò đang bắn dở: giữ mục tiêu
+			count_r = jar_r + jar_hold   # quái vừa bước ra mép vòng nổ vẫn tính → bắn nốt đòn 2 (chơi thử 19/10 T6)
+		if dj >= best_jar_d:
+			continue
+		var n := 0
+		for e in enemies:
+			if e.is_targetable() and not e.boss and e.overlap(at, count_r) >= 0:
+				n += 1
+		if n >= jar_n and g.line_of_sight(from, at, true):
+			best_jar = c
+			best_jar_d = dj
+	if best_jar.x >= 0:
+		return _aim_cell(best_jar)
+	var best_los: Enemy = null
+	var best_los_d := INF
+	var best_any: Enemy = null
+	var best_any_d := INF
+	for e in enemies:
+		if not e.is_targetable():
+			continue
+		var ap := e.aim_point_from(g, from)
+		var d := from.distance_squared_to(ap)
+		if d < best_any_d:
+			best_any_d = d
+			best_any = e
+		if d < best_los_d and g.line_of_sight(from, ap):
+			best_los_d = d
+			best_los = e
+	if best_los != null:
+		return _aim_enemy(best_los, from)
+	if has_live_enemies() and not g.prop_cells.is_empty():
+		var reach := rules.prop("tu_ngam/vat_the_tam", 120.0)
+		var best := Vector2i(-1, -1)
+		var best_d := reach * reach
+		for c in g.prop_cells:
+			if not props.is_aim_target(g, c):
+				continue
+			var at := Grid.cell_center(c)
+			var d := from.distance_squared_to(at)
+			if d > best_d:
+				continue
+			if g.tile(c) == Grid.OIL_JAR and d <= jar_safe * jar_safe:
+				continue
+			if g.line_of_sight(from, at, true):
+				best_d = d
+				best = c
+		if best.x >= 0:
+			return _aim_cell(best)
+	if best_any != null:
+		return _aim_enemy(best_any, from)
+	return null
+
+
+func _aim_enemy(e: Enemy, from: Vector2) -> Aim:
+	var a := Aim.new()
+	a.enemy = e
+	a.point = e.aim_point_from(grid, from)
+	return a
+
+
+func _aim_cell(c: Vector2i) -> Aim:
+	var a := Aim.new()
+	a.cell = c
+	a.point = Grid.cell_center(c)
+	return a
+
+
+## Bắn một đòn chính về mục tiêu đang ra tay (Player gọi khi hết 0,10 s ra tay). Mục tiêu chết (vật vỡ) trong lúc ra tay thì
+## chọn lại; không còn gì chọn được thì **hủy đòn** (không bắn vào khoảng trống, không tính đòn) và trả false.
 func fire_player_volley() -> bool:
-	var t := find_enemy(player.target_uid)
-	if t == null or not t.is_targetable():
-		t = select_target(player.pos)
-	if t == null:
+	var point := Vector2.INF
+	if player.target_cell.x >= 0:
+		if props.is_aim_target(grid, player.target_cell):
+			point = Grid.cell_center(player.target_cell)
+	else:
+		var t := find_enemy(player.target_uid)
+		if t != null and t.is_targetable():
+			point = t.aim_point_from(grid, player.pos)
+	if not point.is_finite():
+		var a := select_aim(player.pos)
+		if a != null:
+			point = a.point
+			player.target_uid = a.enemy.uid if a.enemy != null else 0
+			player.target_cell = a.cell
+	if not point.is_finite():
 		push_event(Events.ATTACK_CANCELLED, {"reason": "no_target"})
 		return false
 	var dir := player.facing
-	var d := t.aim_point_from(grid, player.pos) - player.pos
+	var d := point - player.pos
 	if d.length_squared() > 0.0001:
 		dir = d.normalized()
 	player.facing = dir
@@ -596,7 +740,10 @@ func _collide_player_bullets() -> void:
 	var i := pb.count - 1
 	while i >= 0:
 		var p := pb.pos[i]
-		if grid.blocks_bullet(Grid.cell_of(p)):
+		var pc := Grid.cell_of(p)
+		if grid.blocks_bullet(pc):
+			if grid.is_prop(pc):
+				props.on_bullet(self, pc, "player")
 			if pb.bounces[i] > 0:
 				_bounce_bullet(pb, i)
 				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "bounced": true})
@@ -620,7 +767,7 @@ func _collide_player_bullets() -> void:
 			if blocked:
 				pb.remove_at(i)
 				break
-			_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i])
+			_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i], pb.flags[i])
 			pb.add_hit(i, e.uid)
 			if pb.pierce[i] > 0:
 				pb.pierce[i] -= 1
@@ -653,7 +800,7 @@ func _bounce_bullet(pb: BulletManager, i: int) -> void:
 
 
 ## Tia đạn ta trúng quái: ST = ATK × (W×K) × C × M × V. Quái thường bị đẩy lùi `stats.knockback` px theo hướng đạn (trùm 0, 02 §12).
-func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2, part: int = 0, bullet_vel: Vector2 = Vector2.ZERO) -> void:
+func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2, part: int = 0, bullet_vel: Vector2 = Vector2.ZERO, bullet_flags: int = 0) -> void:
 	var s := player.stats
 	var crit := Damage.roll_crit(rng.combat, float(s["crit_chance"]))
 	var c := Damage.crit_factor(crit, float(s["crit_mult"]), float(s["crit_bonus"]))
@@ -666,7 +813,7 @@ func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2, part: int = 0, bullet_
 		var old := e.pos
 		e.pos = grid.move_circle(e.pos, bullet_vel.normalized() * kb, e.radius, e.flying)
 		knock = e.pos - old
-	damage_enemy(e, raw, crit, "dan", at, part, knock)
+	damage_enemy(e, raw, crit, "dan", at, part, knock, bullet_flags)
 
 
 ## Đòn không phải vũ khí (02 §11 bảng): `ATK × hệ_số × C × T × M × V`. `can_crit`: hộ vệ, mũi Mưa Bạc, sóng Trống Đồng... (true);
@@ -707,7 +854,9 @@ func _target_bonus(e: Enemy, source: String) -> float:
 
 ## Gây sát thương cho quái (mọi nguồn; `raw` đã đủ hệ số). Trả Hit (null nếu quái không nhận: đang hiện, bất tử chuyển pha).
 ## Trùm: máu qua ngưỡng pha thì dừng ở ngưỡng và đổi pha (bất tử 1,5 s, xóa đạn, PHASE_CHANGED).
-func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2, part: int = -1, knock: Vector2 = Vector2.ZERO) -> Damage.Hit:
+## `bullet_flags` = cờ viên đạn ta (BulletManager.flags; 0 nếu không phải đạn) → `Damage.Hit.flags` cho SkillEffects / AI.
+func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2, part: int = -1, knock: Vector2 = Vector2.ZERO,
+		bullet_flags: int = 0) -> Damage.Hit:
 	if not e.is_active() or e.invuln_steps > 0:
 		return null
 	var hit := Damage.Hit.new()
@@ -718,6 +867,7 @@ func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2,
 	hit.target_uid = e.uid
 	hit.pos = at
 	hit.part = part
+	hit.flags = bullet_flags
 	var hp_before := e.hp
 	e.hp -= hit.amount
 	if not Status.is_dot(source):
@@ -929,7 +1079,10 @@ func _collide_enemy_bullets() -> void:
 	while i >= 0:
 		var p := eb.pos[i]
 		var fl := eb.flags[i]
-		if grid.blocks_bullet(Grid.cell_of(p)):
+		var pc := Grid.cell_of(p)
+		if grid.blocks_bullet(pc):
+			if grid.is_prop(pc):
+				props.on_bullet(self, pc, "enemy")
 			if (fl & BulletManager.F_NEAR) != 0 and (fl & BulletManager.F_NEAR_DONE) == 0:
 				_near_miss(i)
 			push_event(Events.BULLET_BLOCKED, {"side": "enemy", "pos": p})
@@ -977,15 +1130,23 @@ func _contact_damage() -> void:
 					continue
 				var rj := ch.radius[j] + hb
 				if ch.pos[j].distance_squared_to(player.pos) <= rj * rj:
-					if damage_player(ch.contact[j], "cham:" + e.kind, ch.pos[j], e.uid, "cham"):
+					if damage_player(ch.contact[j], "cham:" + e.kind, ch.pos[j], e.uid, e.contact_attack):
+						_on_contact_hit(e)
 						return
 			continue
 		if e.contact_damage <= 0.0:
 			continue
 		var rr := e.radius + hb
 		if e.pos.distance_squared_to(player.pos) <= rr * rr:
-			if damage_player(e.contact_damage, "cham:" + e.kind, e.pos, e.uid, "cham"):
+			if damage_player(e.contact_damage, "cham:" + e.kind, e.pos, e.uid, e.contact_attack):
+				_on_contact_hit(e)
 				return
+
+
+## Chạm thân vừa trúng người chơi → báo AI của quái (`EnemyAI.on_contact_hit`): hồi chạm + lùi lại (luồng B, lượt thử 3 19/10).
+func _on_contact_hit(e: Enemy) -> void:
+	for a in e.ai:
+		a.on_contact_hit(e, self)
 
 
 ## Gai `^` (02 §4.2): bước lên là trúng ngay, rồi mỗi `gai_chu_ky` (0,5 s) một lần. Gai **tôn trọng bất tử 0,6 s sau trúng**
@@ -1027,7 +1188,10 @@ func damage_player(raw: float, source: String, at: Vector2, owner_uid: int = 0, 
 	var s := player.stats
 	hit.amount = Damage.to_player(raw, 1.0, 1.0, float(s["reduce_pct"]), float(s["reduce_cap"]))
 	player.hp = maxi(0, player.hp - hit.amount)
-	player.invuln_steps = steps(float(s["invuln_after_hit"]))
+	var iframe := float(s["invuln_after_hit"])
+	if float(hit.amount) >= float(s["heavy_hit"]):
+		iframe = maxf(iframe, float(s["invuln_after_heavy"]))
+	player.invuln_steps = steps(iframe)
 	push_event(Events.PLAYER_HIT, {"amount": hit.amount, "source": source, "pos": at, "hp": player.hp,
 		"owner_kind": _owner_kind(owner_uid), "attack": attack_id})
 	if player.hp <= 0:
@@ -1277,7 +1441,7 @@ func _apply_revive(d: RunDecision) -> bool:
 func state_hash() -> String:
 	var parts: Array = [step_index, phase, awaiting_kind, var_to_str(awaiting_options), result,
 		state.to_dict(), skills.stacks, player.hash_parts(), grid.door_open, grid.cells, room.hash_parts(),
-		rng.rule_state(), _next_uid, _next_telegraph_uid, boss_uid, pickups.hash_parts()]
+		rng.rule_state(), _next_uid, _next_telegraph_uid, boss_uid, pickups.hash_parts(), props.hash_parts(), grid.tide_wet]
 	for e in enemies:
 		parts.append(e.hash_parts())
 		for a in e.ai:

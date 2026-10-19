@@ -24,7 +24,8 @@ var invuln_steps: int = 0       # bất tử còn lại (sau trúng đòn, hồi
 var dragon_steps: int = 0
 var near_miss_cd_steps: int = 0
 var spike_steps: int = 0        # số bước đứng liên tục trên gai
-var target_uid: int = 0         # mục tiêu của đòn đang ra tay
+var target_uid: int = 0         # mục tiêu của đòn đang ra tay (quái; 0 khi ngắm vật thể)
+var target_cell: Vector2i = Vector2i(-1, -1)  # ô vật thể đang ngắm (vò, vò dầu, sò mở — World.select_aim); (-1, -1) = ngắm quái
 var shots_fired: int = 0        # số đòn chính đã bắn trong lượt (Sắt Nung "mỗi đòn thứ 4", M1)
 
 # --- Hóa Rồng (LongKhi) ---
@@ -83,7 +84,7 @@ func tick(world: World, f: InputFrame) -> void:
 
 
 func _tick_move(world: World, move: Vector2) -> void:
-	var speed: float = stats.get("move_speed", 72.0)
+	var speed: float = stats.get("move_speed", 72.0) * world.props.player_speed_mult(world.grid, pos)
 	var target := move * speed
 	var accel_time: float = stats["accel_time"]
 	var stop_time: float = stats["stop_time"]
@@ -120,15 +121,20 @@ func _tick_attack(world: World, move: Vector2) -> void:
 		state = State.ATTACKING
 	if state == State.ATTACKING:
 		if cooldown <= 0.0:
-			var t := world.select_target(pos)
+			var t := world.select_aim(pos)
 			if t != null:
 				state = State.WINDUP
 				windup_steps = int(stats["windup_steps"])
 				# Hồi đòn tính từ lúc bắt đầu ra tay → nhịp đòn đúng 1 / tốc_đánh (02 §11 ví dụ 1,02 đòn/s).
-				cooldown = 1.0 / maxf(0.01, float(stats.get("attack_speed", 1.02)))
-				target_uid = t.uid
-				facing = (t.aim_point() - pos).normalized()
-				world.push_event(Events.ATTACK_WINDUP, {"target": t.uid, "dir": facing})
+				# Nước nông / triều dâng: +20% tốc đánh (THIET_KE_MAN §3.4).
+				var aspd := float(stats.get("attack_speed", 1.02)) * world.props.attack_speed_mult(world.grid, pos)
+				cooldown = 1.0 / maxf(0.01, aspd)
+				target_uid = t.enemy.uid if t.enemy != null else 0
+				target_cell = t.cell
+				var to := t.point - pos
+				if to.length_squared() > 0.0001:
+					facing = to.normalized()
+				world.push_event(Events.ATTACK_WINDUP, {"target": target_uid, "dir": facing, "cell": target_cell})
 	elif state == State.WINDUP:
 		windup_steps -= 1
 		if windup_steps <= 0:
@@ -181,6 +187,7 @@ func reset_for_room(start: Vector2) -> void:
 	near_miss_cd_steps = 0
 	spike_steps = 0
 	target_uid = 0
+	target_cell = Vector2i(-1, -1)
 	dragon_chain = null
 	dragon_hits = {}
 	dragon_retarget = 0
@@ -189,6 +196,6 @@ func reset_for_room(start: Vector2) -> void:
 
 func hash_parts() -> Array:
 	return [pos, vel, state, hp, hp_max, long_khi, stand_steps, windup_steps, cooldown, invuln_steps,
-		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired, facing, target_uid,
+		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired, facing, target_uid, target_cell,
 		dragon_chain.hash_parts() if dragon_chain != null else null, World.canonical(dragon_hits), dragon_retarget,
 		dragon_goal, dragon_has_goal]

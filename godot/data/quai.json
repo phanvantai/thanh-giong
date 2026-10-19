@@ -17,13 +17,13 @@
       "tham_so_ai": "{...} tham số của các kiểu AI trong `ai` (dùng chung một từ điển; khóa theo bảng kieu_ai dưới). Thiếu khóa thì dùng mặc định trong file AI"
     },
     "kieu_ai": {
-      "ban_thang": "khoang_cach [gần, xa] px, ngam s, toc_dan px/s, nghi s, ban_kinh_dan px, so_vien, cach_vien s (0 = xòe quạt cùng lúc), goc_quat độ, loai_dan 0|1, tam_ban px, hoi_dau [min,max] s, di_ngang 0..1, ra_don s, dai_vach_toi_da px, neo_ban/tam/khung (toạ độ khung, khớp assets/khung_hinh.json)",
-      "khien": "M1 Cua Đá: he_so_vo (V khi không giơ càng), chu_ky s, mo_vo s (giơ càng, V = 1), ban_sau s (bắn sau khi giơ), toc_dan, so_vien (mỗi bên), goc_quat, ban_kinh_dan, loai_dan, hoi_dau [min,max], dai_vach_toi_da, neo_ban_ds [[trái],[phải]] | M3 Yêu Binh (chưa làm): cung_khien, toc_quay, tam_dam, bao_dam, dai_giao, st_giao",
+      "ban_thang": "khoang_cach [gần, xa] px, ngam s, toc_dan px/s, nghi s, ban_kinh_dan px, so_vien, cach_vien s (0 = xòe quạt cùng lúc), goc_quat độ, loai_dan 0|1, tam_ban px, hoi_dau [min,max] s, di_ngang 0..1, ra_don s, dai_vach_toi_da px, neo_ban/tam/khung (toạ độ khung, khớp assets/khung_hinh.json), vo_gan px + ban_vo 0..1 (ngắm vò dầu còn nguyên cách người chơi ≤ vo_gan với xác suất ban_vo)",
+      "khien": "M1 Cua Đá: he_so_vo (V khi không giơ càng), chu_ky s, mo_vo s (giơ càng, V = 1), ban_sau s (bắn sau khi giơ), toc_dan, so_vien (mỗi bên), goc_quat, ban_kinh_dan, loai_dan, hoi_dau [min,max], dai_vach_toi_da, neo_ban_ds [[trái],[phải]], tam_kep px (mép–mép bắt đầu kẹp), voi_kep px (vòng kẹp = hb + voi_kep), bao_kep s (giơ càng, vòng đỏ), nghi_kep s — thân không chạm, chỉ kẹp có báo gây cham | M3 Yêu Binh (chưa làm): cung_khien, toc_quay, tam_dam, bao_dam, dai_giao, st_giao",
       "bay": "M1 Sứa Lửa: kieu_bay (troi), bien_do px, tan_so Hz, gan px (thôi tiến khi còn cách) | M3/M4 (chưa làm): kieu_bay ve_phia|vong_quanh, ban_kinh_vong, bat_lui",
       "ban_toa": "M1 Sứa Lửa: chu_ky s (cả lúc sáng), bao_truoc s (sáng lên), so_vien, toc_dan, ban_kinh_dan, loai_dan, hoi_dau [min,max], neo_ban/tam/khung | M4 (chưa làm): vong_dam, st_vong, may_doc",
-      "huc": "M1 Cá Kiếm: bao_truoc s (vạch đỏ), toc_huc px/s, dai_huc px, choang s (đâm tường), nghi s, tam_huc px (người chơi gần hơn mới húc), hoi_dau [min,max], rong_vach px — phát Events.ENEMY_DASH lúc bắt đầu húc",
-      "tach": "M1 Ốc Mượn Hồn: con (id quái con), so_con, cach_con px, tam_vuon px, tran_thuc_the (02 §5.7)",
-      "lao": "M1 Ốc Con (rung = 0: đuổi liên tục) | khung M3/M4 (Cáo Lửa, Ong, Mầm Gỗ): rung s, thoi_gian_lao s, toc_lao px/s, nghi s, toc_nghi px/s, rong_vach px, hoi_dau [min,max]",
+      "huc": "M1 Cá Kiếm: bao_truoc s (vạch đỏ), toc_huc px/s, dai_huc px, choang s (đâm tường), nghi s, tam_huc px (người chơi gần hơn mới húc), hoi_dau [min,max], rong_vach px, giu_khoang px (mép–mép: gần hơn thì thôi tiến, chỉ áp sát bằng húc) — phát Events.ENEMY_DASH lúc bắt đầu húc",
+      "tach": "M1 Ốc Mượn Hồn: con (id quái con), so_con, cach_con px, tam_vuon px, tran_thuc_the (02 §5.7), hoi_cham s (chạm trúng → tắt chạm), lui_cham s + toc_lui px/s (lùi ra sau khi chạm)",
+      "lao": "M1 Ốc Con (rung = 0: đuổi liên tục) | khung M3/M4 (Cáo Lửa, Ong, Mầm Gỗ): rung s, thoi_gian_lao s, toc_lao px/s, nghi s, toc_nghi px/s, rong_vach px, hoi_dau [min,max] | mọi quái lao: hoi_cham s (chạm trúng → tắt chạm), lui_cham s + toc_lui px/s (lùi ra sau khi chạm; đang lao thì dừng)",
       "don_tho": "M3 (Ma Trơi, M4 Rễ Quỷ) — dự kiến: chu_ky, mo_di, bao_truoc, ban_kinh, st, so_vien, goc_quat, toc_dan",
       "nem_vong": "M4 (Khỉ Ném Quả) — dự kiến: chu_ky, bao_truoc, ban_kinh, st"
     }
@@ -52,10 +52,12 @@
         "goc_quat": 12,
         "loai_dan": 0,
         "tam_ban": 200,
-        "hoi_dau": [0.5, 1.5],
+        "hoi_dau": [1.0, 2.0],
         "di_ngang": 0.4,
         "ra_don": 0.2,
         "dai_vach_toi_da": 240,
+        "vo_gan": 28,
+        "ban_vo": 0.5,
         "neo_ban": [14, 1],
         "tam": [8, 9],
         "khung": [16, 16]
@@ -86,6 +88,10 @@
         "hoi_dau": [1.0, 3.0],
         "dai_vach_toi_da": 240,
         "neo_ban_ds": [[2, 2], [17, 2]],
+        "tam_kep": 8,
+        "voi_kep": 12,
+        "bao_kep": 0.5,
+        "nghi_kep": 1.0,
         "tam": [10, 9],
         "khung": [20, 16]
       }
@@ -140,6 +146,7 @@
         "tam_huc": 120,
         "hoi_dau": [0.5, 1.5],
         "rong_vach": 12,
+        "giu_khoang": 24,
         "tam": [12, 6],
         "khung": [24, 12]
       }
@@ -162,6 +169,9 @@
         "cach_con": 6,
         "tam_vuon": 14,
         "tran_thuc_the": 16,
+        "hoi_cham": 0.8,
+        "lui_cham": 0.35,
+        "toc_lui": 50,
         "tam": [8, 9],
         "khung": [16, 16]
       }
@@ -180,6 +190,9 @@
       "bay": false,
       "tham_so_ai": {
         "rung": 0,
+        "hoi_cham": 0.8,
+        "lui_cham": 0.4,
+        "toc_lui": 90,
         "tam": [5, 6],
         "khung": [10, 10]
       }

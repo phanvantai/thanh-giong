@@ -1,33 +1,61 @@
 class_name CardPick
 extends Control
-## Màn chọn kỹ năng (docs/05 §4.5, 02 §7.1, §12): nền tối 60%, dải tiêu đề `ui/bang_tieu_de.png`, 3 thẻ dọc 220 × 72 (`ui/the_ky_nang.png`
-## hàng theo bậc: Thường đồng / Quý xanh ngọc / Thần sơn son thếp vàng) lật lần lượt cách 0,08 s. Mỗi thẻ: biểu tượng 32 × 32
-## (`ui/bieu_tuong_ky_nang.png`), tên 12 px, mô tả 1–2 dòng 10 px (dài quá thì 8 px — bản Anh dài hơn 30%), biểu tượng hành ở góc,
-## dòng chân: bậc · "Lần 2/3" · "→ Song Kỹ: <tên>" nếu lấy thẻ này sẽ đủ cặp. Nút Đổi (miễn phí trước, rồi một lượt trả phí: quảng cáo
-## nếu Monetization có, không thì 10 ngọc); chống chạm nhầm 0,3 s sau khi thẻ cuối hiện.
-## Chạm thẻ một lần là chọn → `rc.submit_decision("card", i)`. Mọi quyết định đi qua RunController (UI không sửa World).
-## Tự ẩn khi World không còn chờ chọn thẻ (kịch bản `chon N`, phím 1/2/3 cũng đóng màn này).
+## Màn chọn kỹ năng (docs/05 §4.5, 02 §7.1, §12) theo `mockup_the.png` (Khắc gỗ & Mực, 06 §0.2): phòng tối mực 68% + tia nghệ xoay chậm
+## (`ui/tia_nen.png`), dải tiêu đề "Chọn kỹ năng" (`ui/bang_tieu_de.png`) + dòng phụ nghệ, 3 thẻ giấy 220 × 78 (`ui/the_ky_nang.png`:
+## Thường mộc / Quý vành chàm / Thần vành nghệ + nhũ lấp lánh luân phiên hàng 2 ↔ 3 ở 2,5 Hz) lật lần lượt cách 0,08 s. Mỗi thẻ:
+## nhãn bậc trên mộc (THƯỜNG/QUÝ/THẦN), biểu tượng đĩa 68 px (`ui/bieu_tuong_ky_nang.png`, ô 128 → 272 px texture), tên 13 px mực, mô tả
+## 2 dòng 7 px (dài quá thì 6 px — bản Anh dài hơn 30%), ký hiệu hành + "Hành Kim" ở chân, phải: "Lần 2/3" hoặc "» đủ cặp <Song Kỹ>" son.
+## Nút Đổi thẻ giấy in (`ui/nut.png` + biểu tượng `ky_quay`): miễn phí trước, rồi một lượt trả phí (quảng cáo nếu Monetization có, không
+## thì 10 ngọc). Bánh xe Ngũ hành nhỏ góc dưới-phải sáng các hành đã có. Chống chạm nhầm 0,3 s sau khi thẻ cuối hiện.
+## Chạm thẻ một lần là chọn → `rc.submit_decision("card", i)`; thẻ vừa chọn được đóng **dấu triện son** (scale 1,4 → 1 / 0,12 s) rồi mờ
+## đi trên một lớp "bóng" ngoài màn này (màn đóng ngay, World chạy tiếp — kịch bản/test thấy màn đóng tức thì).
+## Mọi quyết định đi qua RunController (UI không sửa World). Tự ẩn khi World không còn chờ chọn thẻ (kịch bản `chon N`, phím 1/2/3).
 ## Âm: lật `AmThanh.play_card_flip(bac)` (Quý chuông ngọc, Thần trống đồng — luồng E), chạm chọn `sfx_chon_the`.
 
-const CARD_SIZE := Vector2(220, 72)
-const CARD_GAP := 10.0
+const CARD_SIZE := Vector2(220, 78)       # 880 × 312 px texture × 0,25 (6 px trên là nhãn bậc)
+const CARD_GAP := 9.5
 const FLIP_GAP := 0.08
 const FLIP_TIME := 0.12
 const GUARD_TIME := 0.3
+## Chạm tay thật (Button `pressed`) chỉ nhận khi ngón ĐẶT XUỐNG sau lúc thẻ cuối lật xong + TAP_GUARD và là chạm đúng nghĩa (TapGuard:
+## nhấc ≤ 300 ms, xê dịch ≤ 8 px) — chơi thử M1 lượt 3 C1: cú né / chạm đúp của trận không được chọn thẻ hộ. `choose(i)` (kịch bản, phím,
+## bot) giữ chống chạm nhầm GUARD_TIME như cũ.
+const TAP_GUARD := 0.4
+const DIM := 0.68
 const CARD_SHEET := "res://assets/ui/the_ky_nang.png"
 const TITLE_TEX := "res://assets/ui/bang_tieu_de.png"
+const RAYS_TEX := "res://assets/ui/tia_nen.png"
+const SEAL_TEX := "res://assets/ui/dau_trien.png"
+const WHEEL_TEX := "res://assets/ui/banh_xe_ngu_hanh.png"
+const BUTTON_TEX := "res://assets/ui/nut.png"
 const TIER_ROW := {"thuong": 0, "quy": 1, "than": 2}
+const SHINE_ROW := 3
+const SHINE_HZ := 2.5
+const RAYS_DEG_S := 5.0                   # ≤ 6°/s (khung_hinh.json › tia_nen)
+const TIER_LABEL := {"thuong": "bac.thuong", "quy": "bac.quy", "than": "bac.than"}
 
 var rc: RunController
+var top_inset: float = 44.0               # mép dưới xà HUD (safe_top + 44): lớp tối không phủ HUD (mockup_the — HUD vẫn sáng)
+var _dim: ColorRect
 var _cards: Array[Button] = []
 var _title: Label
-var _title_bg: Panel
+var _subtitle: Label
+var _title_bg: Control
+var _rays: Control
 var _reroll: Button
+var _reroll_main: Label
+var _reroll_sub: Label
+var _wheel: Control
 var _reroll_value: String = ""
+var _reroll_queued: bool = false          # chạm Đổi thẻ lúc thẻ còn lật: giữ lại, đổi ngay khi lật xong (không bỏ im lặng)
+var _reroll_nudge_t: float = -1.0         # _clock lúc chạm sớm (nút rung + dòng "đợi thẻ lật")
 var _ready_at: float = 0.0
 var _clock: float = 0.0
 var _options: PackedStringArray = PackedStringArray()
-var _glows: Array[Control] = []          # viền nhấp của thẻ Thần
+var _shine: Array[AtlasTexture] = []      # nền thẻ Thần (đổi hàng 2 ↔ 3)
+var _flip_tweens: Array[Tween] = []       # tween lật của bộ thẻ đang hiện — hủy khi đóng / đổi thẻ (không lật "ma" sau khi chọn)
+var _rays_center: Vector2 = Vector2(135, 358)
+var _tap := TapGuard.new()
 
 
 func _ready() -> void:
@@ -40,66 +68,144 @@ func _ensure_built() -> void:
 		return
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
+	_dim = ColorRect.new()
+	_dim.color = Color(UiKit.MUC * 0.5, DIM)
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_dim)
+	_rays = Control.new()
+	_rays.name = "Tia"
+	_rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rays.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_rays.clip_contents = true
+	_rays.draw.connect(_draw_rays)
+	add_child(_rays)
 	_title_bg = title_panel()
 	add_child(_title_bg)
-	_title = UiKit.label(tr("ui.chon_the.tieu_de"), 16, UiKit.C_DONG_BONG, true)
+	_title = UiKit.label(tr("ui.chon_the.tieu_de"), 20, UiKit.GIAY, true)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_title)
-	_reroll = UiKit.button("", Vector2(120, 36))
+	_subtitle = UiKit.label("", 7, UiKit.NGHE)
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_subtitle)
+	_reroll = UiKit.button("", Vector2(100, 36))
+	_reroll.name = "DoiThe"
+	_reroll.tooltip_text = UiKit.tr_or("ui.chon_the.doi_the", "Đổi thẻ")
+	_reroll.add_theme_constant_override("h_separation", 0)
 	_reroll.pressed.connect(_on_reroll)
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.texture = UiKit.cell(BUTTON_TEX, 2)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.position = Vector2(4, 7)
+	icon.size = Vector2(28, 21)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reroll.add_child(icon)
+	_reroll_main = UiKit.label("", 10, UiKit.MUC, true)
+	_reroll_main.position = Vector2(32, 5)
+	_reroll.add_child(_reroll_main)
+	_reroll_sub = UiKit.label("", 6, UiKit.CHU_LAN)
+	_reroll_sub.position = Vector2(32, 19)
+	_reroll.add_child(_reroll_sub)
 	add_child(_reroll)
+	_wheel = element_wheel()
+	add_child(_wheel)
 	visible = false
 
 
-## Dải tiêu đề 9-slice (`ui/bang_tieu_de.png`, lề 16/8, giãn ngang) — dùng chung cho màn Miếu, Tạm dừng, Kết quả.
-static func title_panel() -> Panel:
-	var p := Panel.new()
+## Dải tiêu đề 9-slice HD (`ui/bang_tieu_de.png`: thoi + gạch nghệ hai đầu, lề 128/32 px texture) — dùng chung cho Miếu, Tạm dừng,
+## Kết quả. Vẽ trong `_draw` của Control (StyleBoxHD).
+static func title_panel() -> Control:
+	var p := Control.new()
+	p.name = "BangTieuDe"
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(TITLE_TEX):
-		var sb := StyleBoxTexture.new()
-		sb.texture = load(TITLE_TEX) as Texture2D
-		sb.texture_margin_left = 16
-		sb.texture_margin_right = 16
-		sb.texture_margin_top = 8
-		sb.texture_margin_bottom = 8
-		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		p.add_theme_stylebox_override("panel", sb)
+		var tex := load(TITLE_TEX) as Texture2D
+		var meta := UiKit.meta_of(TITLE_TEX)
+		var le: Dictionary = meta.get("le_9_slice", {"trai": 128, "phai": 128, "tren": 32, "duoi": 32})
+		var m := Vector4(float(le.get("trai", 128)), float(le.get("tren", 32)), float(le.get("phai", 128)), float(le.get("duoi", 32)))
+		var k := UiKit.ti_le(meta)
+		p.draw.connect(func() -> void:
+			StyleBoxHD.draw_nine_on(p, tex, Rect2(Vector2.ZERO, tex.get_size()), Rect2(Vector2.ZERO, p.size), m, k))
 	return p
+
+
+## Bánh xe Ngũ hành nhỏ (`ui/banh_xe_ngu_hanh.png`: nền + lớp sáng của hành đã có kỹ năng). `world` null = chỉ nền.
+static func element_wheel() -> Control:
+	var c := Control.new()
+	c.name = "BanhXe"
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size = Vector2(46, 46)
+	c.set_meta("lit", PackedStringArray())
+	c.draw.connect(func() -> void:
+		var base := UiKit.cell(WHEEL_TEX, 0)
+		if base == null:
+			return
+		var r := Rect2(Vector2.ZERO, c.size)
+		c.draw_texture_rect(base, r, false)
+		var order: Array = UiKit.meta_of(WHEEL_TEX).get("thu_tu", ["nen", "sang_kim", "sang_thuy", "sang_moc", "sang_hoa", "sang_tho"])
+		for h: String in c.get_meta("lit", PackedStringArray()):
+			var i := order.find("sang_" + h)
+			if i > 0:
+				c.draw_texture_rect(UiKit.cell(WHEEL_TEX, i), r, false))
+	return c
+
+
+## Hành đã có kỹ năng (để thắp bánh xe).
+static func owned_elements(world: World) -> PackedStringArray:
+	var out := PackedStringArray()
+	if world == null:
+		return out
+	for id: String in world.skills.stacks:
+		if world.rules.skills.has(id):
+			var h := Skills.element_of(world.rules, id)
+			if h != "" and not out.has(h):
+				out.append(h)
+	return out
 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	if not visible:
+	if not visible or _title == null:
 		return
-	for g in _glows:
-		if is_instance_valid(g):
-			g.modulate.a = 0.25 + 0.55 * absf(sin(_clock * PI * 2.0))   # 2 Hz như viền Tinh Anh (06)
+	var row := SHINE_ROW if int(_clock * SHINE_HZ * 2.0) % 2 == 1 else int(TIER_ROW["than"])
+	for at in _shine:
+		at.region = Rect2(0, row * at.region.size.y, at.region.size.x, at.region.size.y)
+	_rays.queue_redraw()
 	if rc == null or rc.world == null or not (rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.CARD):
 		close()
+		return
+	_update_nudge()
+	if _reroll_queued and reroll_wait() <= 0.0:
+		_reroll_queued = false
+		_do_reroll()
 
 
 func open(options: PackedStringArray) -> void:
 	_ensure_built()
 	_options = options
+	_kill_flips()
 	for c in _cards:
 		c.queue_free()
 	_cards.clear()
-	_glows.clear()
+	_shine.clear()
 	var vp := UiKit.view_size(self)
+	_dim.offset_top = top_inset
+	_rays.offset_top = top_inset
 	var block_h := options.size() * (CARD_SIZE.y + CARD_GAP) - CARD_GAP
-	var top := roundf(maxf(84.0, (vp.y - block_h) / 2.0 - 10.0))
+	var top := roundf(maxf(118.0, (vp.y - block_h) / 2.0 + 28.0))
 	_title.text = tr("ui.chon_the.tieu_de")
-	var tw := 160.0
-	_title_bg.position = Vector2(roundf((vp.x - tw) / 2.0), top - 36)
+	var room := rc.world.state.room_index if rc != null and rc.world != null else 1
+	_subtitle.text = UiKit.trf("ui.chon_the.phu_de", "Phòng %d đã sạch · lấy một phép cho lượt này", [room])
+	var tw := 192.0
+	_title_bg.position = Vector2(roundf((vp.x - tw) / 2.0), top - 49.0)
 	_title_bg.size = Vector2(tw, 24)
-	_title.position = _title_bg.position + Vector2(0, -1)
-	_title.size = _title_bg.size
+	_title.position = Vector2(0, top - 50.0)
+	_title.size = Vector2(vp.x, 24)
+	_subtitle.position = Vector2(0, top - 23.0)
+	_subtitle.size = Vector2(vp.x, 10)
 	for i in options.size():
 		var card := make_card(options[i], rc.world if rc != null else null)
 		card.position = Vector2(roundf((vp.x - CARD_SIZE.x) / 2.0), top + i * (CARD_SIZE.y + CARD_GAP))
@@ -108,28 +214,48 @@ func open(options: PackedStringArray) -> void:
 		card.pressed.connect(_on_card.bind(i))
 		add_child(card)
 		_cards.append(card)
-		var glow := card.get_node_or_null("Glow") as Control
-		if glow != null:
-			_glows.append(glow)
+		var bg := card.get_node_or_null("Nen") as TextureRect
+		if bg != null and bool(card.get_meta("than", false)) and bg.texture is AtlasTexture:
+			_shine.append(bg.texture as AtlasTexture)
 		if is_inside_tree():
 			var twn := create_tween()
 			twn.tween_interval(FLIP_GAP * i)
 			twn.tween_callback(_flip_sound.bind(options[i]))
 			twn.tween_property(card, "scale", Vector2.ONE, FLIP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_flip_tweens.append(twn)
 		else:
 			card.scale = Vector2.ONE
+	_rays_center = Vector2(vp.x / 2.0, top + block_h - CARD_SIZE.y / 2.0)
 	_ready_at = _clock + FLIP_GAP * maxi(0, options.size() - 1) + FLIP_TIME + GUARD_TIME
-	_reroll.position = Vector2(roundf((vp.x - 120.0) / 2.0), top + block_h + 14)
+	_reroll.size = Vector2(100, 36)
+	_reroll.position = Vector2(roundf((vp.x - 100.0) / 2.0), top + block_h + 16.0)
+	# góc dưới phải, cách thẻ cuối 22 px (review M1 F: 12 px trông dính vào thẻ 3); 06 §0 bảng "Giữ bố cục: bánh xe Ngũ hành".
+	_wheel.position = Vector2(vp.x - 52.0, top + block_h + 22.0)
+	_wheel.set_meta("lit", owned_elements(rc.world if rc != null else null))
+	_wheel.queue_redraw()
+	_reroll_queued = false
+	_reroll_nudge_t = -1.0
 	_update_reroll()
 	visible = true
 
 
 func close() -> void:
 	visible = false
+	_reroll_queued = false
+	_kill_flips()
 	for c in _cards:
 		c.queue_free()
 	_cards.clear()
-	_glows.clear()
+	_shine.clear()
+
+
+## Hủy tween lật còn chờ: chọn / đổi thẻ khi thẻ sau chưa lật thì tiếng lật của thẻ đã biến mất không phát nữa (sửa bởi E,
+## bot lượt 3: lật "ma" sau khi chọn còn làm rò AudioStreamPlayback lúc thoát).
+func _kill_flips() -> void:
+	for t in _flip_tweens:
+		if t != null and t.is_valid():
+			t.kill()
+	_flip_tweens.clear()
 
 
 ## Chọn thẻ thứ i (0..n-1) như người chạm. `force` bỏ qua chống chạm nhầm (kịch bản `chon N` khi GUI giữ quyết định).
@@ -140,13 +266,72 @@ func choose(i: int, force: bool = false) -> bool:
 		return false
 	if rc != null and rc.submit_decision(RunDecision.CARD, i):
 		UiKit.ui_sound(self, "sfx_chon_the")
+		if i < _cards.size():
+			stamp_ghost(self, _cards[i], "tron" if bool(_cards[i].get_meta("than", false)) else "vuong")
+			_cards.remove_at(i)
 		close()
 		return true
 	return false
 
 
+## Thẻ vừa chọn: tách khỏi màn (nút tắt, không bấm/không tìm thấy được nữa), đóng dấu triện son rồi mờ đi trong 0,4 s — trên lớp cha của
+## màn (`host.get_parent()`), nên màn chọn thẻ đóng ngay mà người chơi vẫn thấy "đóng dấu".
+static func stamp_ghost(host: Control, card: Button, seal: String) -> void:
+	var parent := host.get_parent()
+	if parent == null or not host.is_inside_tree():
+		return
+	var gpos := card.global_position
+	host.remove_child(card)
+	parent.add_child(card)
+	card.global_position = gpos
+	card.disabled = true
+	card.tooltip_text = ""
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.scale = Vector2.ONE
+	var tex := UiKit.cell(SEAL_TEX, 1 if seal == "tron" else 0)
+	if tex != null:
+		var s := TextureRect.new()
+		s.texture = tex
+		s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		s.stretch_mode = TextureRect.STRETCH_SCALE
+		s.size = Vector2(40, 40)
+		s.pivot_offset = s.size / 2.0
+		s.position = Vector2(CARD_SIZE.x - 50.0, CARD_SIZE.y - 44.0)
+		s.rotation_degrees = -8.0
+		s.scale = Vector2(1.4, 1.4)
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(s)
+		var ts := card.create_tween()
+		ts.tween_property(s, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var tw := card.create_tween()
+	tw.tween_interval(0.28)
+	tw.tween_property(card, "modulate:a", 0.0, 0.14)
+	tw.tween_callback(card.queue_free)
+
+
+func _input(ev: InputEvent) -> void:
+	if visible:
+		_tap.feed(ev, _clock)
+
+
+## Nút thẻ `pressed` (chạm / chuột thật): chỉ chạm đúng nghĩa, ngón đặt sau khi thẻ cuối lật xong + TAP_GUARD.
 func _on_card(i: int) -> void:
+	if not tap_ok():
+		return
 	choose(i)
+
+
+## Lần nhấc ngón vừa rồi có được chọn thẻ không (TapGuard + mốc lật xong) — test.
+func tap_ok() -> bool:
+	return _tap.is_tap(_ready_at - GUARD_TIME + TAP_GUARD, _clock)
+
+
+func tap_guard() -> TapGuard:
+	return _tap
+
+
+func clock() -> float:
+	return _clock
 
 
 ## Còn bao nhiêu giây chống chạm nhầm (0 = chạm được ngay). main.gd dùng để giữ kịch bản `nut <tên thẻ>`.
@@ -179,123 +364,194 @@ func _rarity(id: String) -> String:
 	return t if t != "" else "thuong"
 
 
-## Nền thẻ theo bậc (`ui/the_ky_nang.png`, 3 hàng 220 × 72 vẽ đúng cỡ — không giãn). null nếu thiếu hình (dùng khung 9-slice).
-static func card_style(bac: String) -> StyleBox:
-	if not ResourceLoader.exists(CARD_SHEET):
-		var variant := UiKit.Frame.DONG
-		if bac == "quy":
-			variant = UiKit.Frame.XANH_NGOC
-		elif bac == "than":
-			variant = UiKit.Frame.VANG
-		return UiKit.frame_style(variant)
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(CARD_SHEET) as Texture2D
-	sb.region_rect = Rect2(0, int(TIER_ROW.get(bac, 0)) * CARD_SIZE.y, CARD_SIZE.x, CARD_SIZE.y)
-	return sb
+## Tia nghệ sau thẻ (mockup_the): `ui/tia_nen.png` alpha 0,35, xoay chậm ≤ 6°/s quanh thẻ cuối.
+func _draw_rays() -> void:
+	var tex := UiKit._res(RAYS_TEX) as Texture2D
+	if tex == null:
+		return
+	var sz := Vector2(450, 450)
+	_rays.draw_set_transform(_rays_center - Vector2(0, _rays.offset_top), deg_to_rad(_clock * RAYS_DEG_S), Vector2.ONE)
+	_rays.draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false, Color(1, 1, 1, 0.35))
+	_rays.draw_set_transform(Vector2.ZERO)
 
 
-## Một thẻ 220 × 72 cho id kỹ năng / Song Kỹ / Thần khí / "tr_hoi_15" / "heal" (Miếu). Dùng chung cho màn chọn thẻ và màn Miếu.
-## `world` = null: không có "Lần 2/3", "→ Song Kỹ". `extra` (tuỳ chọn): {bac, ten, mo_ta, nhan (chữ bậc ở chân thẻ)} ghi đè.
+## Nền thẻ theo bậc (`ui/the_ky_nang.png`, hàng theo bậc, 880 × 312 px texture → 220 × 78 px logic). null nếu thiếu hình.
+static func card_texture(bac: String) -> AtlasTexture:
+	var tex := UiKit._res(CARD_SHEET) as Texture2D
+	if tex == null:
+		return null
+	var kp := UiKit.khung_px(UiKit.meta_of(CARD_SHEET), Vector2i(880, 312))
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = Rect2(0, int(TIER_ROW.get(bac, 0)) * kp.y, kp.x, kp.y)
+	return at
+
+
+## Vùng `_px` của khung_hinh.json › ui/the_ky_nang.png → px logic (× ti_le); thiếu thì `fb` (đã là px logic).
+static func _area(meta: Dictionary, key: String, fb: Rect2) -> Rect2:
+	var v: Variant = meta.get(key, null)
+	var k := UiKit.ti_le(meta)
+	if v is Array and (v as Array).size() >= 4:
+		return Rect2(float(v[0]) * k, float(v[1]) * k, float(v[2]) * k, float(v[3]) * k)
+	return fb
+
+
+## Một thẻ 220 × 78 cho id kỹ năng / Song Kỹ / Thần khí / "tr_hoi_15" / "heal" (Miếu). Dùng chung cho màn chọn thẻ và màn Miếu.
+## `world` = null: không có "Lần 2/3", "» đủ cặp". `extra` (tuỳ chọn): {bac, ten, mo_ta, nhan (chữ nhãn bậc), chan (chữ chân trái)} ghi đè.
 static func make_card(id: String, world: World, extra: Dictionary = {}) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = CARD_SIZE
 	b.size = CARD_SIZE
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	var rules := world.rules if world != null else null
 	var bac := "thuong"
 	if rules != null:
 		var tb := Skills.tier_of(rules, id)
 		bac = tb if tb != "" else ("than" if id.begins_with("tk_") or id.begins_with("sk_") else "thuong")
+	elif id.begins_with("tk_") or id.begins_with("sk_"):
+		bac = "than"
 	bac = str(extra.get("bac", bac))
-	var sb := card_style(bac)
-	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		b.add_theme_stylebox_override(st, sb)
-	if bac == "than":
-		var glow := Control.new()
-		glow.name = "Glow"
-		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		glow.position = Vector2(-1, -1)
-		glow.size = CARD_SIZE + Vector2(2, 2)
-		glow.draw.connect(func() -> void:
-			glow.draw_rect(Rect2(Vector2(0.5, 0.5), glow.size - Vector2.ONE), UiKit.C_VANG, false, 1.0))
-		b.add_child(glow)
-	var meta: Dictionary = UiKit.frames().get("ui/the_ky_nang.png", {})
-	var o_icon: Array = meta.get("o_bieu_tuong", [10, 20, 32, 32])
-	var o_el: Array = meta.get("o_hanh", [198, 8, 12, 12])
-	var area: Array = meta.get("vung_chu", [52, 9, 144, 54])
+	b.set_meta("than", bac == "than")
+	var meta := UiKit.meta_of(CARD_SHEET)
+	var mau: Dictionary = meta.get("mau_chu", {})
+	# bóng mực dưới thẻ (mockup: thẻ nổi trên phòng tối)
+	var shadow := ColorRect.new()
+	shadow.name = "Bong"
+	shadow.color = Color(UiKit.MUC * 0.5, 0.6)
+	var body := _area(meta, "o_the_px", Rect2(0, 6, 220, 72))
+	shadow.position = body.position + Vector2(3.5, 4.5)
+	shadow.size = body.size
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(shadow)
+	var bg := TextureRect.new()
+	bg.name = "Nen"
+	bg.texture = card_texture(bac)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.size = CARD_SIZE
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(bg)
+	if bg.texture == null:
+		var fallback := Panel.new()
+		fallback.add_theme_stylebox_override("panel", UiKit.frame_style({"quy": UiKit.Frame.XANH_NGOC, "than": UiKit.Frame.VANG}.get(bac, UiKit.Frame.DONG)))
+		fallback.position = body.position
+		fallback.size = body.size
+		fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(fallback)
+	# nhãn bậc trên mộc
+	var tab_rects: Dictionary = meta.get("o_nhan_px", {})
+	var tab := Rect2(171, 0.5, 37.5, 12)
+	if tab_rects.has(bac):
+		var tv: Array = tab_rects[bac]
+		var k := UiKit.ti_le(meta)
+		tab = Rect2(float(tv[0]) * k, float(tv[1]) * k, float(tv[2]) * k, float(tv[3]) * k)
+	var tier_text := str(extra.get("nhan", UiKit.tr_or(str(TIER_LABEL.get(bac, "bac.thuong")), bac))).to_upper()
+	if tier_text != "":
+		var tl := UiKit.label(tier_text, 6, Color(str(mau.get("nhan", "#EEE3C8"))), true)
+		tl.name = "Bac"
+		place_centered(tl, tab)
+		b.add_child(tl)
+	var o_icon := _area(meta, "o_bieu_tuong_px", Rect2(6, 8, 68, 68))
+	var name_r := _area(meta, "vung_ten_px", Rect2(72.5, 17.5, 135, 16))
+	var desc_r := _area(meta, "vung_mo_ta_px", Rect2(73, 34, 140, 21))
+	var el_r := _area(meta, "o_hanh_px", Rect2(73, 57.5, 12, 12))
+	var foot_r := _area(meta, "vung_chan_px", Rect2(88, 57.5, 120, 12))
 	var icon_tex := UiKit.skill_icon(id)
 	var hanh := Skills.element_of(rules, id) if rules != null and rules.skills.has(id) else ""
-	if icon_tex == null:
-		# Chưa có biểu tượng (luồng D mới vẽ 15 Kim/Thủy/Hỏa ở M1): chữ tắt trong vòng của thẻ.
-		var ab := UiKit.label(_initials(str(extra.get("ten", UiKit.skill_name(id)))), 12, UiKit.tier_color(bac), true)
-		ab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ab.position = Vector2(float(o_icon[0]), float(o_icon[1]))
-		ab.size = Vector2(float(o_icon[2]), float(o_icon[3]))
-		b.add_child(ab)
-	if icon_tex != null:
-		var icon := TextureRect.new()
-		icon.texture = icon_tex
-		icon.position = Vector2(float(o_icon[0]), float(o_icon[1]))
-		icon.size = Vector2(float(o_icon[2]), float(o_icon[3]))
-		icon.stretch_mode = TextureRect.STRETCH_KEEP
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.name = "Icon"
-		b.add_child(icon)
-	var el_tex := UiKit.element_icon(hanh)
-	if el_tex != null:
-		var el := TextureRect.new()
-		el.texture = el_tex
-		el.position = Vector2(float(o_el[0]), float(o_el[1]))
-		el.size = Vector2(float(o_el[2]), float(o_el[3]))
-		el.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(el)
-	var ax := float(area[0])
-	var ay := float(area[1])
-	var aw := float(area[2])
 	var name_text := str(extra.get("ten", UiKit.skill_name(id)))
 	b.tooltip_text = name_text   # lệnh kịch bản `nut <tên thẻ>` khớp theo chữ này
-	# Lòng thẻ (vung_chu) là đen than ở cả ba bậc → chữ sáng.
-	var title := UiKit.label(name_text, 12, UiKit.C_TRANG_NGA, true)
+	if icon_tex != null:
+		# ô 128 px → đĩa 272 px (×2,125 như mockup): vẽ vào o_bieu_tuong_px.
+		var icon := UiKit.icon_rect(icon_tex, o_icon.size)
+		icon.name = "Icon"
+		icon.position = o_icon.position
+		b.add_child(icon)
+	else:
+		var ab := UiKit.label(_initials(name_text), 18, UiKit.tier_color(bac), true)
+		ab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ab.position = o_icon.position
+		ab.size = o_icon.size
+		b.add_child(ab)
+	var title := UiKit.label(name_text, 13, Color(str(mau.get("ten", "#1C1814"))), true)
 	title.name = "Ten"
-	title.position = Vector2(ax, ay - 2)
-	title.size = Vector2(aw - (14.0 if el_tex != null else 0.0), 16)
+	title.position = Vector2(name_r.position.x, name_r.position.y - 1.0)
+	title.size = Vector2(CARD_SIZE.x - name_r.position.x - 10.0, name_r.size.y)
 	title.clip_text = true
 	b.add_child(title)
 	var desc_text := str(extra.get("mo_ta", UiKit.skill_desc(id, rules)))
-	var desc := UiKit.label(desc_text, 10, UiKit.C_GIAY)
+	var desc_fs := 7 if _line_count(desc_text, 7, desc_r.size.x) <= 2 else 6
+	desc_text = no_widow(desc_text, desc_fs, desc_r.size.x)
+	var desc := UiKit.label(desc_text, 7, Color(str(mau.get("mo_ta", "#3A3127"))))
 	desc.name = "MoTa"
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.position = Vector2(ax, ay + 14)
-	desc.size = Vector2(aw, 28)
-	desc.custom_minimum_size = Vector2(aw, 0)
-	desc.add_theme_constant_override("line_spacing", -2)
-	if _line_count(desc_text, 10, aw) > 2:
-		desc.add_theme_font_size_override("font_size", 8)
-		desc.add_theme_constant_override("line_spacing", -2)
+	desc.position = desc_r.position
+	desc.size = Vector2(desc_r.size.x, desc_r.size.y + 2.0)
+	desc.custom_minimum_size = Vector2(desc_r.size.x, 0)
+	desc.add_theme_constant_override("line_spacing", 0)
+	if desc_fs != 7:
+		desc.add_theme_font_size_override("font_size", desc_fs)
 	b.add_child(desc)
+	# chân thẻ: ký hiệu hành + tên hành / "Thần khí" — phải: Lần 2/3 hoặc » đủ cặp
+	var el_key := hanh if hanh != "" else "tr"
+	var el_tex := UiKit.element_icon(el_key)
+	if el_tex != null:
+		var el := UiKit.icon_rect(el_tex, el_r.size)
+		el.name = "Hanh"
+		el.position = el_r.position
+		b.add_child(el)
+	var left_text := str(extra.get("chan", ""))
+	if left_text == "":
+		if hanh != "" and hanh != "tr" and hanh != "trung_tinh":
+			left_text = UiKit.trf("ui.chon_the.hanh", "Hành %s", [UiKit.tr_or("hanh.%s" % hanh, hanh.capitalize())])
+		elif id.begins_with("tk_"):
+			left_text = UiKit.tr_or("ui.chon_the.than_khi", "Thần khí")
+		elif id == "heal" or id == "tr_hoi_15":
+			left_text = UiKit.tr_or("ui.chon_the.hoi_mau", "Hồi máu")
+		else:
+			left_text = UiKit.tr_or("hanh.trung_tinh", "Trung tính")
+	var lt := UiKit.label(left_text, 6, Color(str(mau.get("chan", "#4A3F31"))), true)
+	lt.name = "HanhTen"
+	place_centered(lt, Rect2(foot_r.position, Vector2(0, foot_r.size.y)), true)
+	b.add_child(lt)
 	var foot := PackedStringArray()
+	var twin_col := false
 	if world != null and rules != null and rules.skills.has(id):
-		var have := world.skills.count(id)
-		var max_s := int((rules.skills[id] as Dictionary).get("chong_toi_da", 1))
-		if have > 0:
-			foot.append(UiKit.trf("ui.chon_the.lan", "Lần %d/%d", [have + 1, max_s]))
 		var twin := Skills.completes_twin(rules, world.skills.stacks, id)
 		if twin != "":
-			foot.append(UiKit.trf("ui.chon_the.song_ky", "→ Song Kỹ: %s", [UiKit.skill_name(twin)]))
-	var tier_text := str(extra.get("nhan", UiKit.tr_or("bac." + bac, bac)))
-	var tier_l := UiKit.label(tier_text, 8, UiKit.tier_color(bac), true)
-	tier_l.position = Vector2(ax, ay + 43)
-	b.add_child(tier_l)
+			foot.append(UiKit.trf("ui.chon_the.song_ky", "» đủ cặp %s", [UiKit.skill_name(twin)]))
+			twin_col = true
+		var have := world.skills.count(id)
+		var max_s := int((rules.skills[id] as Dictionary).get("chong_toi_da", 1))
+		if have > 0 and not twin_col:
+			foot.append(UiKit.trf("ui.chon_the.lan", "Lần %d/%d", [have + 1, max_s]))
 	if not foot.is_empty():
-		var tw := ceilf(UiKit.bold().get_string_size(tier_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) if UiKit.bold() != null else 30.0
-		var f := UiKit.label("· " + " · ".join(foot), 8, UiKit.C_DONG_BONG, true)
+		var f := UiKit.label(" · ".join(foot), 6, Color(str(mau.get("song_ky" if twin_col else "lan", "#BE3A26" if twin_col else "#6D5F45"))), true)
 		f.name = "Chan"
-		f.position = Vector2(ax + tw + 3.0, ay + 43)
-		f.size = Vector2(aw - tw - 3.0, 10)
-		f.clip_text = true
+		var fm := label_size(f)
+		f.size = fm
+		f.position = Vector2(foot_r.end.x + 2.0 - fm.x, foot_r.position.y + (foot_r.size.y - fm.y) / 2.0)
 		b.add_child(f)
 	return b
+
+
+## Đặt nhãn đúng cỡ chữ, giữa ô `r` (hoặc chỉ giữa theo chiều dọc, mép trái tại r.x) — không dựa vào căn lề của Label (nhãn con của Button
+## bị giãn cỡ khi vào cây, chữ lệch khỏi mộc nhãn bậc).
+## Đo bằng phông + cỡ ghi đè của nhãn (ngoài cây cảnh `get_minimum_size` của Label còn dùng phông mặc định 16 px).
+static func place_centered(l: Label, r: Rect2, left: bool = false) -> void:
+	var m := label_size(l)
+	l.size = m
+	l.position = Vector2(r.position.x if left else r.position.x + (r.size.x - m.x) / 2.0, r.position.y + (r.size.y - m.y) / 2.0)
+
+
+static func label_size(l: Label) -> Vector2:
+	var f: Font = l.get_theme_font("font") if l.has_theme_font_override("font") else UiKit.regular()
+	var fs := l.get_theme_font_size("font_size") if l.has_theme_font_size_override("font_size") else 10
+	if f == null:
+		return l.get_minimum_size()
+	return Vector2(ceilf(f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x), ceilf(f.get_height(fs)))
 
 
 ## Chữ tắt 2 ký tự đầu của tên ("Bước Nhanh" → "BN").
@@ -317,6 +573,38 @@ static func _line_count(text: String, size: int, width: float) -> int:
 	return maxi(1, roundi(sz.y / maxf(1.0, f.get_height(size))))
 
 
+## Các dòng của `text` khi ngắt theo bề rộng (phông thật, cùng cờ ngắt với `_line_count`).
+static func wrap_lines(text: String, size: int, width: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var f := UiKit.regular()
+	if f == null or text == "":
+		out.append(text)
+		return out
+	var ts := TextServerManager.get_primary_interface()
+	var rid := ts.create_shaped_text()
+	ts.shaped_text_add_string(rid, text, f.get_rids(), size)
+	var br := ts.shaped_text_get_line_breaks(rid, width, 0, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+	for i in range(0, br.size() - 1, 2):
+		out.append(text.substr(br[i], br[i + 1] - br[i]).strip_edges())
+	ts.free_rid(rid)
+	return out
+
+
+## Chống lẻ chữ dòng cuối (review M1 F: "…sát thương chí / mạng"): nếu dòng cuối chỉ còn MỘT chữ thì nối hai chữ cuối bằng dấu cách
+## không ngắt (U+00A0) để kéo chữ trước xuống cùng — chỉ khi không làm tăng số dòng. Tiếng Việt: một "chữ" = một âm tiết.
+static func no_widow(text: String, size: int, width: float) -> String:
+	var lines := wrap_lines(text, size, width)
+	if lines.size() < 2 or lines[lines.size() - 1].find(" ") >= 0 or lines[lines.size() - 1].find("\u00a0") >= 0:
+		return text
+	var cut := text.rstrip(" ").rfind(" ")
+	if cut <= 0:
+		return text
+	var joined := text.substr(0, cut) + "\u00a0" + text.substr(cut + 1)
+	if wrap_lines(joined, size, width).size() > lines.size():
+		return text
+	return joined
+
+
 func _update_reroll() -> void:
 	_reroll_value = ""
 	if rc == null or rc.world == null:
@@ -324,23 +612,69 @@ func _update_reroll() -> void:
 		return
 	var st := rc.world.state
 	var max_total := int(RulesData.num(rc.world.rules.player, "doi_the/toi_da", 4.0))
+	_reroll_main.text = UiKit.tr_or("ui.chon_the.doi_the", "Đổi thẻ")
 	if st.rerolls_used < max_total:
 		if st.rerolls_free > 0:
 			_reroll_value = "free"
-			_reroll.text = UiKit.trf("ui.chon_the.doi", "Đổi (%d)", [st.rerolls_free])
+			_reroll_sub.text = UiKit.trf("ui.chon_the.doi_mien_phi", "còn %d lượt miễn phí", [st.rerolls_free])
 		elif not st.reroll_paid_used:
 			var mon := get_node_or_null("/root/Monetization") if is_inside_tree() else null
 			if mon != null and mon.has_method("ads_available") and bool(mon.call("ads_available", "doi_the")):
 				_reroll_value = "ad"
-				_reroll.text = tr("ui.chon_the.doi_qc")
+				_reroll_sub.text = tr("ui.chon_the.doi_qc")
 			elif int(Profile.data().get("ngoc_trai", 0)) >= 10:
 				_reroll_value = "gem"
-				_reroll.text = tr("ui.chon_the.doi_ngoc")
+				_reroll_sub.text = tr("ui.chon_the.doi_ngoc")
 	_reroll.visible = _reroll_value != ""
 
 
+## Chạm Đổi thẻ. Thẻ còn đang lật (`reroll_wait() > 0`): KHÔNG bỏ im lặng (báo cáo bot lượt 1 — kết quả kịch bản đổi theo `--toc`,
+## người chơi chạm không thấy gì) mà nhận chạm: nút rung nhẹ + dòng "đợi thẻ lật…", đổi ngay khi thẻ cuối lật xong.
 func _on_reroll() -> void:
-	if _reroll_value == "" or _clock < _ready_at - GUARD_TIME:
+	if _reroll_value == "" or _reroll_queued:
+		return
+	if reroll_wait() > 0.0:
+		_reroll_queued = true
+		_reroll_nudge_t = _clock
+		UiKit.ui_sound(self)
+		return
+	_do_reroll()
+
+
+## Còn bao nhiêu giây tới khi Đổi thẻ có hiệu lực (thẻ cuối lật xong; không tính 0,3 s chống chạm nhầm của thẻ). 0 = đổi ngay.
+func reroll_wait() -> float:
+	return maxf(0.0, _ready_at - GUARD_TIME - _clock) if visible else 0.0
+
+
+## Đã nhận chạm Đổi thẻ, đang chờ thẻ lật xong (test / main.gd).
+func reroll_pending() -> bool:
+	return _reroll_queued
+
+
+## Nút Đổi thẻ (main.gd: lệnh kịch bản `nut Đổi thẻ` chờ đổi xong rồi mới chạy dòng sau).
+func reroll_button() -> Button:
+	return _reroll
+
+
+func _update_nudge() -> void:
+	if _reroll == null or _reroll_sub == null:
+		return
+	var el := _clock - _reroll_nudge_t
+	if _reroll_nudge_t >= 0.0 and (_reroll_queued or el < 0.15):
+		# rung ngang 2 px tắt dần trong 0,15 s (in khắc: dời bản, không mờ)
+		var k := clampf(1.0 - el / 0.15, 0.0, 1.0)
+		_reroll.pivot_offset = _reroll.size / 2.0
+		_reroll.rotation = 0.0
+		_reroll.position.x = roundf((UiKit.view_size(self).x - 100.0) / 2.0) + 2.0 * k * sin(el * 90.0)
+		_reroll_sub.text = UiKit.tr_or("ui.chon_the.doi_cho", "đợi thẻ lật…")
+	elif _reroll_nudge_t >= 0.0:
+		_reroll_nudge_t = -1.0
+		_reroll.position.x = roundf((UiKit.view_size(self).x - 100.0) / 2.0)
+		_update_reroll()
+
+
+func _do_reroll() -> void:
+	if _reroll_value == "":
 		return
 	UiKit.ui_sound(self)
 	var v := _reroll_value

@@ -65,6 +65,14 @@ func test_bot_profiles_table(t: Object) -> bool:
 		t.near(p.noise_deg, float(row[2]), 0.0001, level + ": nhiễu hướng")
 		t.eq(p.think_every_steps, 3, level + ": 20 lần/giây")
 		t.eq(p.directions, 16, level + ": 16 hướng + đứng yên")
+	# Mô hình "lơ đãng" (C thêm ở M1; đề nghị ghi vào 07 §9.3) — khóa: độ khó chỉnh bằng luật/ngân sách, không chỉnh bot.
+	var lapse := {"de": [1.2, 1.0, true], "trung_binh": [1.1, 0.8, true], "gioi": [0.4, 0.5, true], "hoan_hao": [0.0, 0.0, false]}
+	for level: String in lapse:
+		var p := BotProfiles.make(level)
+		var row: Array = lapse[level]
+		t.near(p.lapse_rate, float(row[0]), 0.0001, level + ": lapse_rate (khóa)")
+		t.near(p.lapse_s, float(row[1]), 0.0001, level + ": lapse_s (khóa)")
+		t.eq(p.lapse_freeze, bool(row[2]), level + ": lapse_freeze (khóa)")
 	t.check(BotProfiles.make("hoan_hao").foresee, "hoan_hao biết trước đạn sắp bắn")
 	t.check(not BotProfiles.make("trung_binh").foresee, "trung_binh không biết trước")
 	t.check(not BotProfiles.has_level("sieu_nhan"), "mức lạ")
@@ -187,30 +195,65 @@ static func dense_scene(seed_v: int, n_bullets: int) -> World:
 	return w
 
 
+## Việc chuẩn để đo thời gian nghĩ của bot theo **tỉ lệ** thay vì µs tuyệt đối: cùng loại phép tính bot làm (Vector2, mảng đóng gói,
+## nhánh), cố định, không cấp phát trong vòng. Máy bận (nhiều agent / trình giả lập chạy song song) làm chậm cả hai như nhau.
+static func _ref_work() -> float:
+	var pts := PackedVector2Array()
+	pts.resize(64)
+	for i in 64:
+		pts[i] = Vector2(float(i * 7 % 61) - 30.0, float(i * 13 % 47) - 23.0)
+	var acc := 0.0
+	for k in 40:
+		var o := Vector2(float(k), float(-k) * 0.5)
+		for i in 64:
+			var d := pts[i] - o
+			var l := d.length()
+			if l > 4.0:
+				acc += d.dot(o) / l
+			else:
+				acc -= l
+	return acc
+
+
+static func _median(a: PackedInt64Array) -> int:
+	var b := a.duplicate()
+	b.sort()
+	return b[b.size() / 2] if not b.is_empty() else 0
+
+
 func test_bot_think_budget(t: Object) -> bool:
 	# Ngân sách thời gian một lần nghĩ (BotInput nghĩ mỗi 3 bước) ở cảnh 60 đạn + 12 quái — để 500 lượt/chương ≈ 25 phút với 8 tiến
-	# trình (07 §9.3) và bước World 0,5 ms (07 §10) còn chỗ. Đo trên Mac M1 (máy đang tải ≈ 4–7), trung bình µs/lần nghĩ:
-	# de ≈ 160, trung_binh ≈ 300, gioi ≈ 570, hoan_hao ≈ 930 (trước khi cắt bớt việc: ≈ 2,5–3 lần thế). Ngưỡng ≈ ×3 để không vỡ vì máy
-	# bận; vượt ngưỡng = thuật toán chậm đi thật. trung_binh 300 µs / 3 bước ≈ 0,1 ms mỗi bước.
-	var limits := {"de": 600, "trung_binh": 1000, "gioi": 1800, "hoan_hao": 3000}
+	# trình (07 §9.3) và bước World 0,5 ms (07 §10) còn chỗ. Mac M1 rảnh: de ≈ 160, trung_binh ≈ 300, gioi ≈ 570, hoan_hao ≈ 930 µs.
+	# Đo µs thật thì đỏ giả khi máy tải (19/10: tải 130–190 trên 8 nhân → trung_binh 6.300 µs). Nay đo **xen kẽ** mỗi lần nghĩ với một việc
+	# chuẩn cố định (`_ref_work`), lấy **trung vị** từng bên (bỏ các lần bị hệ điều hành ngắt) rồi so **tỉ lệ** nghĩ / việc chuẩn. Ngưỡng
+	# tỉ lệ ≈ ×2,5 số đo lúc viết (19/10, việc chuẩn ≈ 190 µs: de ×0,7 · trung_binh ×1,6 · gioi ×2,9 · hoan_hao ×4,4); vượt ngưỡng =
+	# thuật toán chậm đi thật, không phải máy bận.
+	var limits := {"de": 1.8, "trung_binh": 4.0, "gioi": 7.0, "hoan_hao": 11.0}
 	var report := PackedStringArray()
 	for level: String in BotProfiles.NAMES:
-		var total := 0
-		var n := 0
+		var think_us := PackedInt64Array()
+		var ref_us := PackedInt64Array()
 		for rep in 3:
 			var w := dense_scene(200 + rep, 60)
 			t.eq(w.enemy_bullets.count, 60, "cảnh đủ 60 đạn")
 			var brain := BotBrain.new(BotProfiles.make(level), 1)
 			brain.think(w)  # khởi động (cấp phát mảng)
+			_ref_work()
 			for k in 15:
 				var t0 := Time.get_ticks_usec()
+				_ref_work()
+				var t1 := Time.get_ticks_usec()
 				brain.think(w)
-				total += Time.get_ticks_usec() - t0
-				n += 1
-		var avg := total / maxi(1, n)
-		report.append("%s %d µs" % [level, avg])
-		t.check(avg <= int(limits[level]), "%s: %d µs/lần nghĩ ≤ %d (60 đạn + 12 quái)" % [level, avg, int(limits[level])])
-	print("    thời gian nghĩ (60 đạn + 12 quái): ", ", ".join(report))
+				var t2 := Time.get_ticks_usec()
+				ref_us.append(t1 - t0)
+				think_us.append(t2 - t1)
+		var med_think := _median(think_us)
+		var med_ref := maxi(1, _median(ref_us))
+		var ratio := float(med_think) / float(med_ref)
+		report.append("%s %d µs (×%.2f việc chuẩn %d µs)" % [level, med_think, ratio, med_ref])
+		t.check(ratio <= float(limits[level]), "%s: nghĩ %d µs = ×%.2f việc chuẩn (%d µs) ≤ ×%.1f (60 đạn + 12 quái)" \
+			% [level, med_think, ratio, med_ref, float(limits[level])])
+	print("    thời gian nghĩ (trung vị, 60 đạn + 12 quái): ", ", ".join(report))
 	return true
 
 
@@ -339,7 +382,8 @@ func test_mo_phong_tool(t: Object) -> bool:
 	t.check(text.find("SCRIPT ERROR") < 0, "không SCRIPT ERROR")
 	# Cờ sai → mã 2, không chạy (không in dòng tiêu chí giả).
 	for bad: String in ["--vu-khi=khong_co", "--chuong=2", "--do-kho=sieu_kho", "--hoi-sinh=co", "--phut=0", "--tong-phut=-1",
-			"--luyen-trum=15", "--phong=0", "--ky-nang=khong_co", "--bot-tham-so=lapse_rate"]:
+			"--luyen-trum=15", "--phong=0", "--ky-nang=khong_co", "--bot-tham-so=lapse_rate",
+			"--ky-nang-thu=res://khong_co.json"]:
 		var out2: Array = []
 		var args2 := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://tools/mo_phong.gd",
 			"--", bad, "--tong-phut=1"] if bad == "--phut=0" else ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s",
@@ -479,4 +523,152 @@ func test_bot_sim_m1_fields_and_build(t: Object) -> bool:
 	t.eq(r["than_khi"], ["tk_vay_rong"], "than_khi từ go_loi")
 	t.check(not bool(r["qua_10"]), "chưa qua phòng 10")
 	t.check(int((r["ky_nang_den_10"] as Dictionary).get("kim_da_tia", 0)) >= 1, "build (chết/dừng trước phòng 10) có kỹ năng go_loi")
+	return true
+
+
+# ---------------------------------------------------------------- 19/10: vật tương tác, thống kê theo sơ đồ, quái kẹt
+
+## Phòng trống có một vò dầu rái `x` ở ô (8, 8) và hai quái bù nhìn sát vò (vò "chín"); người chơi đặt ở `at`.
+static func jar_scene(seed_v: int, at: Vector2) -> World:
+	var w := sandbox(seed_v)
+	var rows := open_rows()
+	rows[8] = "#.......x......#"
+	w.grid = Grid.from_rows(rows)
+	w.enemies.clear()
+	var jc := Grid.cell_center(Vector2i(8, 8))
+	for off: Vector2 in [Vector2(-16, -10), Vector2(16, -10)]:
+		var e := Spawner.make_enemy(w, "tom_binh", jc + off, false)
+		e.ai.clear()
+		e.spawn_steps = 0
+		e.hp_max = 1.0e6
+		e.hp = 1.0e6
+		e.contact_damage = 0.0
+		w.enemies.append(e)
+	w.player.reset_for_room(at)
+	return w
+
+
+## Bot chỉ quyết định (không bước World): mỗi lần nghĩ dời người chơi theo hướng bot chọn — kiểm cách chọn chỗ đứng, không phụ thuộc
+## luật vò dầu của lõi (luồng A).
+static func walk_bot(w: World, brain: BotBrain, thinks: int) -> void:
+	for i in thinks:
+		var f := brain.think(w)
+		w.player.pos = w.grid.move_circle(w.player.pos, f.move * 72.0 * World.DT * 3.0, 5.0)
+		w.step_index += 3
+
+
+func test_bot_uses_oil_jar(t: Object) -> bool:
+	var jc := Grid.cell_center(Vector2i(8, 8))
+	# Đứng trong tầm nổ của vò chín → bước ra tới chỗ vẫn bắn được vò, cách ≥ jar_safe_r.
+	for level: String in ["trung_binh", "gioi", "hoan_hao"]:
+		var w := jar_scene(31, jc + Vector2(0, 22))
+		var brain := BotBrain.new(BotProfiles.make(level), 5)
+		brain.profile.lapse_rate = 0.0
+		brain.profile.noise_deg = 0.0
+		walk_bot(w, brain, 40)
+		var d := w.player.pos.distance_to(jc)
+		t.check(d >= brain.profile.jar_safe_r - 2.0, "%s: ra khỏi tầm nổ vò dầu (cách %.0f px)" % [level, d])
+		t.check(w.grid.line_of_sight(w.player.pos, jc, true), "%s: vẫn có đường bắn tới vò (%s)" % [level, str(w.player.pos)])
+	# Đã ở chỗ tốt → đứng yên (để tự ngắm nổ vò).
+	var w2 := jar_scene(32, jc + Vector2(0, 70))
+	var b2 := BotBrain.new(BotProfiles.make("trung_binh"), 5)
+	b2.profile.lapse_rate = 0.0
+	t.eq(b2.think(w2).move, Vector2.ZERO, "chỗ bắn được vò chín, ngoài tầm nổ → đứng bắn")
+	# Vò chưa chín (1 quái) → không thưởng vò; mức `de` không dùng vò.
+	var w3 := jar_scene(33, jc + Vector2(0, 70))
+	w3.enemies.pop_back()
+	var b3 := BotBrain.new(BotProfiles.make("trung_binh"), 5)
+	b3.think(w3)
+	t.check(not b3._ripe_jar.is_finite(), "1 quái cạnh vò: chưa chín")
+	var b4 := BotBrain.new(BotProfiles.make("de"), 5)
+	b4.think(jar_scene(34, jc + Vector2(0, 70)))
+	t.check(not b4._ripe_jar.is_finite(), "de: không dùng vò dầu")
+	# Vò vỡ (lưới đổi, version tăng) → danh sách vò dựng lại.
+	var w5 := jar_scene(35, jc + Vector2(0, 70))
+	var b5 := BotBrain.new(BotProfiles.make("trung_binh"), 5)
+	b5.think(w5)
+	t.eq(b5._jar_cells.size(), 1, "thấy 1 vò dầu")
+	w5.grid.set_tile(Vector2i(8, 8), Grid.FLOOR)
+	b5.think(w5)
+	t.eq(b5._jar_cells.size(), 0, "vò vỡ → bỏ khỏi danh sách")
+	return true
+
+
+## Dụ quái (review 19/10): vò cuối vỡ hoặc sang phòng không vò thì bỏ mục tiêu dụ cũ — không còn "vò ma" kéo chỗ đứng / nới chặn trên.
+func test_bot_lure_jar_reset(t: Object) -> bool:
+	var jc := Grid.cell_center(Vector2i(8, 8))
+	for case_i in 2:
+		var w := jar_scene(36 + case_i, jc + Vector2(0, 70))
+		# Hai quái đi bộ phía trên vò, ngoài tầm nổ (vò chưa chín) — vò nằm giữa người chơi và trọng tâm quái.
+		(w.enemies[0] as Enemy).pos = jc + Vector2(-10, -60)
+		(w.enemies[1] as Enemy).pos = jc + Vector2(10, -60)
+		var b := BotBrain.new(BotProfiles.make("trung_binh"), 5)
+		b.profile.lapse_rate = 0.0
+		b.think(w)
+		t.check(not b._ripe_jar.is_finite(), "ca %d: quái xa vò → vò chưa chín" % case_i)
+		t.check(b._lure_jar.is_finite(), "ca %d: có mục tiêu dụ quái vào vò" % case_i)
+		if case_i == 0:
+			w.grid.set_tile(Vector2i(8, 8), Grid.FLOOR)   # vò cuối vỡ (version tăng)
+		else:
+			w.grid = Grid.from_rows(open_rows())           # sang phòng không có vò
+		b.think(w)
+		t.eq(b._jar_cells.size(), 0, "ca %d: không còn vò" % case_i)
+		t.check(not b._lure_jar.is_finite(), "ca %d: mục tiêu dụ cũ đã xóa (%s)" % [case_i, str(b._lure_jar)])
+		t.check(not b._ripe_jar.is_finite(), "ca %d: không còn vò chín" % case_i)
+	return true
+
+
+func test_bot_slow_tiles(t: Object) -> bool:
+	var w := sandbox(41)
+	var rows := open_rows()
+	for y in range(13, 18):
+		rows[y] = "#.....nnnnn....#"
+	w.grid = Grid.from_rows(rows)
+	w.player.reset_for_room(Grid.cell_center(Vector2i(8, 15)))
+	var brain := BotBrain.new(BotProfiles.make("trung_binh"), 3)
+	brain.profile.lapse_rate = 0.0
+	brain.think(w)
+	t.check(brain._has_slow, "thấy ô làm chậm")
+	t.near(brain._slow_mult(w.grid, w.player.pos), brain.profile.slow_net, 0.0001, "dự đoán tốc trên lưới ×0,6")
+	t.near(brain._slow_mult(w.grid, Vector2(40, 40)), 1.0, 0.0001, "sàn thường ×1")
+	return true
+
+
+func test_bot_sim_map_and_stuck_stats(t: Object) -> bool:
+	var h := BotSim.make_header({"seed": 9})
+	var r := BotSim.run(h, "gioi", World.steps(90.0), "no", false, BotSim.DEFAULT_ROOM_CAP_S, null, 4)
+	var maps: Array = r["phong_so_do"]
+	t.check(maps.size() >= 1, "có bản ghi theo sơ đồ (%d)" % maps.size())
+	for m: Dictionary in maps:
+		for k: String in ["phong", "so_do", "loai", "giay", "mat_mau", "chet", "ngan_sach"]:
+			t.check(m.has(k), "phong_so_do có '%s'" % k)
+		# B(r) để so sơ đồ phòng 1 (B = 5) với bể phòng 2–9 theo giây mỗi điểm (THIET_KE_MAN §7.3).
+		t.eq(int(m.get("ngan_sach", -1)), Spawner.budget(RulesData.get_default(), int(m["phong"])), "ngan_sach = B(phòng %d)" % int(m["phong"]))
+	if not maps.is_empty():
+		t.eq(int((maps[0] as Dictionary)["phong"]), 1, "bản ghi đầu là phòng 1")
+		t.check(str((maps[0] as Dictionary)["so_do"]) != "", "có id sơ đồ")
+	t.check(int(r["quai_gap"]) > 0, "đếm quái đã gặp (%d)" % int(r["quai_gap"]))
+	t.check(int(r["quai_ket"]) <= int(r["quai_gap"]), "quái kẹt ≤ quái gặp")
+	# Quái đứng yên mãi sau tường (không AI) → bị đếm kẹt; quái đứng yên mà đang áp sát người chơi thì không.
+	var w := sandbox(42)
+	var rows := open_rows()
+	rows[10] = "#..########....#"
+	w.grid = Grid.from_rows(rows)
+	w.enemies.clear()
+	var e := Spawner.make_enemy(w, "oc_con", Vector2(80, 120), false)
+	e.ai.clear()
+	e.spawn_steps = 0
+	w.enemies.append(e)
+	var rr := {"quai_gap": 0, "quai_ket": 0, "giay_ket": 0.0}
+	var ctx := {"stuck": {}}
+	for i in 10:
+		BotSim._sample_stuck(rr, ctx, w)
+	t.eq(int(rr["quai_gap"]), 1, "1 quái gặp")
+	t.eq(int(rr["quai_ket"]), 1, "quái đứng yên ≥ 3 s, xa người chơi → kẹt")
+	var rr2 := {"quai_gap": 0, "quai_ket": 0, "giay_ket": 0.0}
+	var ctx2 := {"stuck": {}}
+	e.pos = w.player.pos + Vector2(0, -12)
+	for i in 10:
+		BotSim._sample_stuck(rr2, ctx2, w)
+	t.eq(int(rr2["quai_ket"]), 0, "đứng yên sát người chơi (đang cắn) → không kẹt")
 	return true

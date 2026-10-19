@@ -374,6 +374,41 @@ func test_ca_kiem_cham_khi_huc_trung(t: Object) -> bool:
 	return true
 
 
+## Choáng do kỹ năng giữa lúc húc (review chéo B): World bỏ lượt AI suốt lúc choáng; hết choáng thì cá **không húc tiếp** phần còn lại
+## (vạch đã hết hạn) — về TIEN, nghỉ 1,5 s, `contact_attack` = "cham", không ENEMY_DASH mới, chỉ đi tiến 40 px/s.
+func test_ca_kiem_bi_choang_giua_luc_huc_thi_dung_huc(t: Object) -> bool:
+	var w := vulnerable(13)
+	w.player.pos = Vector2(136, 290)   # ngoài quãng húc 120 px: lượt húc này không trúng
+	var e := spawn(w, "ca_kiem", Vector2(136, 150))
+	var ai := ai_of(e, ChargeAI) as ChargeAI
+	ai.timer = 0
+	ai.trigger_range = 200.0
+	BT.run(w, 1)
+	t.eq(ai.mode, ChargeAI.Mode.NGAM, "ngắm")
+	var evs := BT.run(w, 36 + 5)
+	t.eq(BT.of_type(evs, Events.ENEMY_DASH).size(), 1, "đã húc")
+	t.eq(ai.mode, ChargeAI.Mode.HUC, "đang húc")
+	t.eq(e.contact_attack, "huc", "id đòn lúc húc")
+	t.check(ai.dash_left > 30.0, "còn quãng húc (%.1f px)" % ai.dash_left)
+	t.check(Status.apply_stun(w, e, 0.5), "choáng do kỹ năng")
+	var at := e.pos
+	var n := 0
+	while e.stun_steps > 0 and n < 100:
+		BT.run(w, 1)
+		n += 1
+	t.near(e.pos.distance_to(at), 0.0, 0.01, "choáng thì đứng yên")
+	var y0 := e.pos.y
+	evs = BT.run(w, 1)
+	t.eq(ai.mode, ChargeAI.Mode.TIEN, "hết choáng → về tiến, không húc tiếp")
+	t.eq(ai.dash_left, 0.0, "bỏ quãng húc còn lại")
+	t.eq(e.contact_attack, "cham", "id đòn trở lại chạm")
+	t.eq(ai.timer, ai.rest_steps, "nghỉ 1,5 s trước lần húc sau")
+	evs.append_array(BT.run(w, 30))
+	t.check(BT.of_type(evs, Events.ENEMY_DASH).is_empty(), "không ENEMY_DASH mới khi chưa có vạch")
+	t.check(e.pos.y - y0 <= 31.0 * 40.0 * World.DT + 0.5, "chỉ đi tiến 40 px/s (%.1f px)" % (e.pos.y - y0))
+	return true
+
+
 func test_ca_kiem_nghi_va_khong_huc_khi_bi_che(t: Object) -> bool:
 	var w := BT.sandbox(12, {}, {14: "#.....####.....#"})
 	BT.pacify(w)
@@ -572,4 +607,144 @@ func test_nguon_boss_thuan(t: Object) -> bool:
 				if banned.search(code) != null:
 					t.check(false, "%s/%s:%d dùng RNG/thời gian/Node ngoài luật" % [d, f, li + 1])
 	t.check(n >= 9, "đã quét %d file" % n)
+	return true
+
+
+# ---------------------------------------------------------------- chạm có báo (lượt thử 1, 19/10)
+
+## Cua Đá: thân không chạm; tới sát thì giơ càng (vòng đỏ 0,5 s, `gio_cang`, mất giáp) rồi kẹp 12 (`kep`, nguồn `cham:cua_da`).
+func test_cua_da_kep_co_bao(t: Object) -> bool:
+	var w := vulnerable(21)
+	w.player.pos = Vector2(136, 300)
+	var e := spawn(w, "cua_da", Vector2(136, 250))
+	var ai := ai_of(e, ShellAI) as ShellAI
+	ai.timer = 100000   # không giơ càng bắn trong lúc thử
+	t.check(not e.contact_enabled, "thân Cua không gây chạm")
+	var hp0 := w.player.hp
+	var start_step := -1
+	var evs: Array[Dictionary] = []
+	for i in 60 * 5:
+		evs.append_array(BT.run(w, 1))
+		if ai.is_pinching():
+			start_step = w.step_index - 1
+			break
+	t.check(start_step >= 0, "bò tới sát người chơi thì giơ càng kẹp")
+	if start_step < 0:
+		return true
+	var hb := float(w.player.stats["hb_bullet"])
+	t.check(e.pos.distance_to(w.player.pos) <= e.radius + hb + 8.0 + 0.6,
+		"giơ càng khi mép cách mép ≤ 8 px (%.1f)" % e.pos.distance_to(w.player.pos))
+	t.eq(BT.of_type(evs, Events.PLAYER_HIT).size(), 0, "bò tới không gây chạm")
+	var gio := 0
+	for a in BT.of_type(evs, Events.ENEMY_ACTION):
+		if str(a["action"]) == "gio_cang":
+			gio += 1
+	t.eq(gio, 1, "enemy_action gio_cang")
+	t.eq(e.anim, "windup", "khung giơ càng")
+	t.near(w._target_factor(e, e.pos, 0), 1.0, 0.0001, "giơ càng kẹp: mất giáp")
+	var ring: Telegraph = null
+	for x in telegraphs_of(w, e.uid):
+		if x.kind == Telegraph.RING:
+			ring = x
+	t.check(ring != null and not ring.soft, "vòng đỏ không mờ quanh cua")
+	if ring != null:
+		t.near(ring.radius, e.radius + 12.0, 0.001, "vòng = HB + với càng 12")
+		t.check(ring.time_total >= 0.45, "báo ≥ 0,45 s (02 §5.1)")
+	evs = BT.run(w, 30)
+	var hits := BT.of_type(evs, Events.PLAYER_HIT)
+	t.eq(hits.size(), 1, "đứng yên trong vòng → bị kẹp một lần")
+	if hits.size() == 1:
+		t.eq(int(hits[0]["step"]) - start_step, 30, "kẹp đúng lúc vòng hết (0,5 s)")
+		t.eq(str(hits[0]["attack"]), "kep", "id đòn kẹp")
+		t.eq(str(hits[0]["source"]), "cham:cua_da", "nguồn chạm Cua Đá (mẹo chạm thân)")
+		t.eq(hp0 - w.player.hp, 12, "kẹp 12 (phòng 1)")
+	# Nghỉ kẹp 1 s: đứng chồng lên thân cua không mất máu.
+	w.player.invuln_steps = 0
+	hp0 = w.player.hp
+	w.player.pos = e.pos
+	BT.run(w, 50)
+	t.eq(w.player.hp, hp0, "nghỉ kẹp: đứng chồng lên thân cua không mất máu")
+	return true
+
+
+## Thấy càng giơ thì lùi ra là thoát.
+func test_cua_da_kep_ne_duoc(t: Object) -> bool:
+	var w := vulnerable(22)
+	w.player.pos = Vector2(136, 300)
+	var e := spawn(w, "cua_da", Vector2(136, 250))
+	var ai := ai_of(e, ShellAI) as ShellAI
+	ai.timer = 100000
+	for i in 60 * 5:
+		BT.run(w, 1)
+		if ai.is_pinching():
+			break
+	t.check(ai.is_pinching(), "giơ càng")
+	var away := (w.player.pos - e.pos).normalized()
+	var evs: Array[Dictionary] = []
+	for i in 40:
+		evs.append_array(w.step(InputFrame.new(away)))
+	t.eq(BT.of_type(evs, Events.PLAYER_HIT).size(), 0, "lùi ra khỏi vòng trong 0,5 s → không bị kẹp")
+	return true
+
+
+## Cá Kiếm lúc tiến thôi áp sát khi mép cách mép ≤ `giu_khoang` (24 px): không chạm thân người đứng bắn khi chưa húc.
+func test_ca_kiem_giu_khoang_khi_tien(t: Object) -> bool:
+	var w := vulnerable(23)
+	w.player.pos = Vector2(136, 300)
+	var e := spawn(w, "ca_kiem", Vector2(136, 200))
+	var ai := ai_of(e, ChargeAI) as ChargeAI
+	ai.timer = 100000   # không húc
+	var hb := float(w.player.stats["hb_bullet"])
+	var evs := BT.run(w, 60 * 6)
+	var d := e.pos.distance_to(w.player.pos)
+	t.check(d <= e.radius + hb + 24.0 + 1.0, "tiến tới sát khoảng giữ (%.1f px)" % d)
+	t.check(d >= e.radius + hb + 24.0 - 1.0, "không áp sát hơn khoảng giữ (%.1f px)" % d)
+	t.eq(BT.of_type(evs, Events.PLAYER_HIT).size(), 0, "đứng bắn: cá chưa húc thì không chạm")
+	return true
+
+
+## Lượt thử 3 (19/10): chạm thân là nguồn mất máu lớn (`oc_con:cham` 46, `oc_muon_hon:cham` 39 lần ở bot `de`). Ốc chạm trúng một lần →
+## tắt chạm 0,8 s và lùi ra (`AIKit.ContactRecoil`): người chơi đứng yên không bị cắn liên tục mỗi 0,6 s (hết bất tử), giữa hai lần
+## chạm ≥ 0,8 s, ngay sau chạm ốc cách xa hơn và mặt vẫn hướng về người chơi.
+func test_oc_cham_xong_bat_ra(t: Object) -> bool:
+	for kind: String in ["oc_con", "oc_muon_hon"]:
+		var w := vulnerable(31)
+		w.player.pos = Vector2(136, 300)
+		var e := spawn(w, kind, Vector2(136, 260))
+		var hit_steps: Array[int] = []
+		var d_at_hit := -1.0
+		var d_after := -1.0
+		var facing_ok := true
+		for i in 60 * 6:
+			var evs := BT.run(w, 1)
+			if not BT.of_type(evs, Events.PLAYER_HIT).is_empty():
+				hit_steps.append(i)
+				if hit_steps.size() == 1:
+					d_at_hit = e.pos.distance_to(w.player.pos)
+			if hit_steps.size() == 1 and i == hit_steps[0] + 18:
+				d_after = e.pos.distance_to(w.player.pos)
+				facing_ok = e.facing.dot((w.player.pos - e.pos).normalized()) > 0.9
+		t.check(hit_steps.size() >= 2, "%s vẫn chạm lại sau khi hồi (%d lần)" % [kind, hit_steps.size()])
+		var min_gap := 1 << 30
+		for k in range(1, hit_steps.size()):
+			min_gap = mini(min_gap, hit_steps[k] - hit_steps[k - 1])
+		t.check(min_gap >= World.steps(0.8), "%s: giữa hai lần chạm ≥ 0,8 s (%d bước)" % [kind, min_gap])
+		t.check(hit_steps.size() <= 6, "%s: 6 s đứng yên không bị chạm mỗi 0,6 s (%d lần, trước sửa ~10)" % [kind, hit_steps.size()])
+		t.check(d_after > d_at_hit + 6.0, "%s lùi ra sau khi chạm (%.1f → %.1f px)" % [kind, d_at_hit, d_after])
+		t.check(facing_ok, "%s lùi mà mặt vẫn hướng về người chơi" % kind)
+	return true
+
+
+## Hồi chạm chỉ của con ốc vừa chạm: con khác chạm được ngay; hồi xong `contact_enabled` bật lại.
+func test_hoi_cham_rieng_tung_con(t: Object) -> bool:
+	var w := vulnerable(32)
+	w.player.pos = Vector2(136, 300)
+	var a := spawn(w, "oc_con", Vector2(136, 280))
+	var b := spawn(w, "oc_con", Vector2(160, 300))
+	var ai_a := ai_of(a, RushAI) as RushAI
+	ai_a.on_contact_hit(a, w)
+	t.check(not a.contact_enabled, "con vừa chạm tắt chạm")
+	t.check(b.contact_enabled, "con kia vẫn chạm được")
+	BT.run(w, World.steps(0.8) + 1)
+	t.check(a.contact_enabled, "hết 0,8 s thì chạm lại được")
 	return true

@@ -1,0 +1,33 @@
+# gdmt_hoa_rong.txt — Hóa Rồng trước Thuồng Luồng (phòng 10), KHÔNG bất tử.
+# Chạy: ... --kich-ban=<file> --seed=5 --phong=10 --long-khi=95
+# Đứng tự đánh cho đầy Long Khí, chạm đúp, chụp mỗi 0,3 s suốt 2 s rồng; xem nhũ vàng, đọc đạn khi rồng lướt.
+cho 2.0
+kiem long_khi
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_0.png
+cham_dup 135 300
+cho 0.1
+kiem trang_thai
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_1.png
+giu 135 300
+keo 0 -20 0.05
+cho 0.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_2.png
+keo -20 0 0.05
+cho 0.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_3.png
+keo 20 -20 0.05
+cho 0.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_4.png
+keo 20 20 0.05
+cho 0.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_5.png
+cho 0.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_6.png
+cho 0.3
+nha
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_7.png
+kiem trang_thai
+cho 0.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/hr_8.png
+kiem mau
+thoat

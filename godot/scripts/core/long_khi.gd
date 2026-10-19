@@ -7,9 +7,13 @@ extends RefCounted
 ## (02 §14: Long Khí về 0 khi kích hoạt, cộng lại từ 0 sau khi kết thúc). Vào phòng trùm phụ/trùm: Long Khí = max(hiện tại, 50).
 ##
 ## Tiêu (Hóa Rồng, chỉ khi đầy): rồng nước 4 đốt (Chain), 170 px/s lái bằng cần; không chạm cần thì tự lao về chỗ đông quái nhất
-## (tính lại mỗi 0,3 s); trượt dọc tường, không xuyên tường. Chạm quái: 150% ATK mỗi 0,25 s mỗi quái (bán kính đốt 14 px);
+## (tính lại mỗi 0,3 s); trượt dọc tường, không xuyên tường. Rồng **bay trên nước sâu `~` và cọc `|`** (kiểu đi "bay" của Grid —
+## chỉ tường, vò, sò, trống... chặn), nên tới được trùm nằm giữa hồ (Thuồng Luồng, c1_phu); hết rồng mà đang trên ô đi bộ không được
+## (nước sâu) thì Long Quân đáp xuống ô đi được gần nhất (`land_player`, không chọn cửa / gai nếu còn ô khác). Phòng có trùm: chỗ đáp còn phải cách
+## mép nước sâu và mọi mảnh trùm ≥ `long_khi.dap_cach_trum` (48 px) — kéo về ô đi được gần nhất thỏa điều đó (chơi thử M1 lượt 2: hết rồng
+## đáp sát mỏm đá bờ hồ, Thuồng Luồng trồi đè lên người). Chạm quái: 150% ATK mỗi 0,25 s mỗi quái (bán kính đốt 14 px);
 ## kết thúc: sóng nước bán kính 40 px, 300% ATK. Không nhân W, không chí mạng (`ATK × hệ_số × M × V`). Bất tử; xóa đạn địch trong
-## 16 px quanh đầu; +0,4 s bất tử sau khi kết thúc. Không tự đánh bằng vũ khí; hộ vệ (SkillEffects.tick) vẫn chạy.
+## 16 px quanh đầu; +1,0 s bất tử sau khi kết thúc (`long_khi.bat_tu_sau_hoa_rong`). Không tự đánh bằng vũ khí; hộ vệ (SkillEffects.tick) vẫn chạy.
 ## "Hóa Rồng tự động" (`cai_dat_luat.hoa_rong_tu_dong`): tự kích hoạt khi đầy và có ≥ 3 quái trong 96 px hoặc đang đánh trùm.
 ## Số liệu: `nguoi_choi.json › long_khi {...}` (đệm vào `player.stats` ở World._recompute_stats — kỹ năng/meta sửa được).
 
@@ -89,13 +93,14 @@ static func tick_dragon(world: World, p: Player, move: Vector2) -> void:
 			var dl := d.length()
 			if dl > 1.0:
 				p.vel = d / dl * minf(speed, dl / World.DT)
-	p.pos = world.grid.move_circle(p.pos, p.vel * World.DT, s.get("hb_wall", 5.0), false)
+	p.pos = world.grid.move_circle(p.pos, p.vel * World.DT, s.get("hb_wall", 5.0), true)
 	if p.vel.length_squared() > 0.0001:
 		p.facing = p.vel.normalized()
 	if p.dragon_chain == null:
 		p.dragon_chain = Chain.make(int(s.get("dragon_segments", 4)), p.pos, -p.facing, float(s.get("dragon_gap", 10.0)),
 			float(s.get("dragon_radius", 14.0)))
 	p.dragon_chain.move_head(p.pos)
+	world.props.on_dragon(world, p.dragon_chain)   # lưới chài bị rồng xé (THIET_KE_MAN §3.4)
 	_clear_bullets(world, p.pos, float(s.get("dragon_clear_radius", 16.0)))
 	_hit_enemies(world, p)
 	p.dragon_steps -= 1
@@ -117,6 +122,8 @@ static func end_dragon(world: World, p: Player, wave: bool) -> void:
 			if part >= 0:
 				world.damage_enemy_other(e, coef, false, SRC_WAVE, e.part_pos(part), part)
 	p.state = Player.State.STANDING
+	var head := p.pos
+	var landed := land_player(world, p)
 	p.stand_steps = 0
 	p.vel = Vector2.ZERO   # bỏ đà rồng (170 px/s): không trượt thêm / chạy vượt tốc chạy sau khi hóa xong
 	p.dragon_steps = 0
@@ -124,15 +131,108 @@ static func end_dragon(world: World, p: Player, wave: bool) -> void:
 	p.dragon_hits = {}
 	p.dragon_has_goal = false
 	p.invuln_steps = maxi(p.invuln_steps, int(s.get("dragon_invuln_steps", 24)))
-	world.push_event(Events.DRAGON_ENDED, {"pos": p.pos, "wave": wave})
+	world.push_event(Events.DRAGON_ENDED, {"pos": p.pos, "wave": wave, "head": head, "landed": landed})
 
 
-## Chỗ đông quái nhất: điểm ngắm của quái có nhiều quái khác trong `radius` nhất (hòa: gần `from` nhất). Không có → Vector2.INF.
+## Hết rồng: chỗ đáp của Long Quân. Hai điều kiện:
+##   (1) đứng được (không nước sâu / cọc / vật chặn);
+##   (2) phòng có trùm (`world.boss_uid`): cách mép ô nước sâu `~` và mọi mảnh trùm đang hiện (trừ bán kính mảnh) ≥ `dragon_land_clear`
+##       (48 px, `long_khi.dap_cach_trum`) — Thuồng Luồng bơi vòng mép hồ, trồi ở mép, quét đuôi từ mép.
+## Thỏa cả hai thì giữ nguyên. Không thì đặt vào tâm ô đi được gần nhất thỏa (2) (không cửa, gai chỉ khi không còn ô nào trong 64 px);
+## không ô nào thỏa (2) thì ô thoáng nhất. Trả true khi đã dời. Hàm thuần của lưới + vị trí trùm (tất định).
+static func land_player(world: World, p: Player) -> bool:
+	var g := world.grid
+	var r := float(p.stats.get("hb_wall", 5.0))
+	var need := float(p.stats.get("dragon_land_clear", 48.0))
+	var hz := _landing_hazards(world)
+	var stand := not g.circle_blocked(p.pos, r, false)
+	if stand and (hz.is_empty() or _clearance(hz, p.pos) >= need):
+		return false
+	var best := Vector2.INF
+	var best_d := INF
+	var best_tier := 2
+	var best_clear := -INF
+	for cy in Grid.H:
+		for cx in Grid.W:
+			var c := Vector2i(cx, cy)
+			var t := g.tile(c)
+			if t == Grid.DOOR or g.blocks_walk(c, false):
+				continue
+			var q := Grid.cell_center(c)
+			if g.circle_blocked(q, r, false):
+				continue
+			var d := q.distance_squared_to(p.pos)
+			if t == Grid.SPIKE:
+				d += 64.0 * 64.0   # gai: chỉ chọn khi không còn ô nào trong 64 px
+			var tier := 0
+			var cl := INF
+			if not hz.is_empty():
+				cl = _clearance(hz, q)
+				tier = 0 if cl >= need else 1
+			# Bậc 0 (đủ xa trùm/mép nước): gần nhất. Bậc 1 (không còn ô nào đủ xa): thoáng nhất, hòa thì gần nhất.
+			var better := false
+			if tier != best_tier:
+				better = tier < best_tier
+			elif tier == 0:
+				better = d < best_d
+			else:
+				better = cl > best_clear + 0.001 or (absf(cl - best_clear) <= 0.001 and d < best_d)
+			if better:
+				best_tier = tier
+				best_d = d
+				best_clear = cl
+				best = q
+	if not best.is_finite():
+		return false
+	p.pos = best
+	return true
+
+
+## Vật nguy cho chỗ đáp (chỉ phòng có trùm): mỗi phần tử Vector4 — ô nước sâu (x, y, -1, 0) = góc trên trái ô; mảnh trùm (x, y, r, 1).
+static func _landing_hazards(world: World) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	if world.boss_uid == 0:
+		return out
+	var boss := world.find_enemy(world.boss_uid)
+	if boss == null or boss.hp <= 0.0:
+		return out
+	var g := world.grid
+	for cy in Grid.H:
+		for cx in Grid.W:
+			if g.tile(Vector2i(cx, cy)) == Grid.DEEP:
+				out.append(Vector4(cx * Grid.TILE, cy * Grid.TILE, -1.0, 0.0))
+	var ch := boss.chain
+	if ch != null and ch.size() > 0:
+		for i in ch.size():
+			out.append(Vector4(ch.pos[i].x, ch.pos[i].y, ch.radius[i], 1.0))
+	else:
+		out.append(Vector4(boss.pos.x, boss.pos.y, boss.radius, 1.0))
+	return out
+
+
+## Khoảng cách nhỏ nhất từ `q` tới vật nguy (mép ô nước sâu; mép mảnh trùm).
+static func _clearance(hz: Array[Vector4], q: Vector2) -> float:
+	var best := INF
+	for h in hz:
+		var d: float
+		if h.w == 0.0:
+			var dx := maxf(maxf(h.x - q.x, q.x - (h.x + Grid.TILE)), 0.0)
+			var dy := maxf(maxf(h.y - q.y, q.y - (h.y + Grid.TILE)), 0.0)
+			d = sqrt(dx * dx + dy * dy)
+		else:
+			d = Vector2(h.x, h.y).distance_to(q) - h.z
+		best = minf(best, d)
+	return best
+
+
+## Chỗ đông quái nhất: điểm lao tới của quái có nhiều quái khác trong `radius` nhất (hòa: gần `from` nhất). Không có → Vector2.INF.
+## Trùm ghép mảnh: lao tới mảnh chính (đầu, V ×1) nếu đang bật hitbox, không thì mảnh đang bật gần rồng nhất (đầu Thuồng Luồng đang
+## lặn mà đốt còn nổi trên `~`).
 static func densest_point(world: World, from: Vector2, radius: float) -> Vector2:
 	var pts: Array[Vector2] = []
 	for e in world.enemies:
 		if e.is_targetable():
-			pts.append(e.aim_point())
+			pts.append(_rush_point(e, from))
 	if pts.is_empty():
 		return Vector2.INF
 	var r2 := radius * radius
@@ -149,6 +249,24 @@ static func densest_point(world: World, from: Vector2, radius: float) -> Vector2
 			best_n = n
 			best_d = d
 			best = a
+	return best
+
+
+static func _rush_point(e: Enemy, from: Vector2) -> Vector2:
+	var ch := e.chain
+	if ch == null or ch.size() == 0:
+		return e.pos
+	var best := ch.pos[ch.main_index]
+	if ch.enabled[ch.main_index] != 0:
+		return best
+	var best_d := INF
+	for i in ch.size():
+		if ch.enabled[i] == 0:
+			continue
+		var d := from.distance_squared_to(ch.pos[i])
+		if d < best_d:
+			best_d = d
+			best = ch.pos[i]
 	return best
 
 

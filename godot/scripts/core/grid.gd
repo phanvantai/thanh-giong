@@ -3,23 +3,48 @@ extends RefCounted
 ## Lưới ô của phòng (docs/07 §6, §8): 16 × 26 ô, mỗi ô 16 px. Tọa độ mô phỏng là px tính từ góc trên trái của phòng
 ## (0..256 × 0..416); lớp view tự cộng độ lệch đặt phòng trên màn (05 §1).
 ## Tia đường bắn bằng DDA; va chạm tròn–ô bằng đẩy ra theo pháp tuyến từ điểm gần nhất (trượt dọc tường và quanh góc).
+## M1 (THIET_KE_MAN §3.3–§3.4, §6): vật tương tác `o x | n t z` — trạng thái động (máu vò, ngòi vò dầu, triều, sò) ở `Props`
+## (scripts/core/props.gd); lưới chỉ giữ loại ô + cờ `tide_wet`. Mọi lần đổi chặn/chi phí (ô vỡ, cửa mở, triều lên/rút) tăng `version`
+## → `NavField` (trường dòng) dựng lại.
 
 const TILE: int = 16
 const W: int = 16
 const H: int = 26
 
-## Loại ô (byte). Thứ tự giữ cố định vì nằm trong băm trạng thái.
-enum { FLOOR, WALL, DEEP, SHALLOW, SPIKE, DOOR, FORGE, DRUM, SHRINE, MARKET }
+## Loại ô (byte). Thứ tự giữ cố định vì nằm trong băm trạng thái — loại mới **thêm vào cuối**.
+enum { FLOOR, WALL, DEEP, SHALLOW, SPIKE, DOOR, FORGE, DRUM, SHRINE, MARKET,
+	CRATE, OIL_JAR, STAKE, NET, TIDE, CLAM }
 
 ## Ký tự → loại ô. Ký tự điểm (P, s, b, h, B) là sàn.
+## `o` vò sành (chặn đi + đạn, vỡ sau 3 đòn) · `x` vò dầu rái (như `o`, 2 đòn, cháy 0,6 s rồi nổ) · `|` cọc đáy (chặn đi bộ, không chặn
+## đạn, quái bay qua) · `n` lưới chài (đi được, chậm; Hóa Rồng xé) · `t` bãi triều (khô ↔ nước nông theo nhịp) · `z` sò tai tượng
+## (chặn đi + đạn; mở thì trúng 1 đòn nhả ngọc +Long Khí). `,` nước nông (chậm người chơi, +tốc đánh).
 const CHAR_TILE: Dictionary = {
 	".": FLOOR, "#": WALL, "~": DEEP, ",": SHALLOW, "^": SPIKE, "D": DOOR,
 	"L": FORGE, "T": DRUM, "M": SHRINE, "C": MARKET,
+	"o": CRATE, "x": OIL_JAR, "|": STAKE, "n": NET, "t": TIDE, "z": CLAM,
 	"P": FLOOR, "s": FLOOR, "b": FLOOR, "h": FLOOR, "B": FLOOR,
 }
 
+## Tên loại ô cho sự kiện / view (chỉ số = enum).
+const TILE_NAMES: PackedStringArray = ["san", "tuong", "nuoc_sau", "nuoc_nong", "gai", "cua", "lo_ren", "trong", "mieu", "cho",
+	"vo", "vo_dau", "coc", "luoi", "trieu", "so"]
+
 var cells: PackedByteArray = PackedByteArray()
-var door_open: bool = false
+## Cửa mở (đổi → `version` tăng: trường dòng dựng lại).
+var door_open: bool = false:
+	set(v):
+		if v != door_open:
+			door_open = v
+			version += 1
+## Bãi triều `t` đang dâng (= nước nông). Props đặt theo nhịp; đổi → `version` tăng.
+var tide_wet: bool = false:
+	set(v):
+		if v != tide_wet:
+			tide_wet = v
+			version += 1
+## Tăng mỗi khi chặn đi / chặn đạn / chi phí trường dòng của một ô có thể đã đổi (set_tile, cửa, triều). Không vào băm (dẫn xuất).
+var version: int = 0
 var player_start: Vector2i = Vector2i(8, 24)
 var spawn_ground: Array[Vector2i] = []
 var spawn_air: Array[Vector2i] = []
@@ -30,6 +55,8 @@ var shrine_cells: Array[Vector2i] = []   # `M` bàn thờ Miếu
 var market_cells: Array[Vector2i] = []   # `C` thúng Chợ phiên
 var forge_cells: Array[Vector2i] = []    # `L` lò rèn (Ngư Tinh pha 3)
 var drum_cells: Array[Vector2i] = []     # `T` trống đồng trên giá (Mộc Tinh)
+var prop_cells: Array[Vector2i] = []     # `o x z` lúc dựng (thứ tự đọc lưới: hàng rồi cột) — Props giữ máu / ngòi / nhịp
+var tide_cells: Array[Vector2i] = []     # `t`
 var errors: PackedStringArray = PackedStringArray()
 
 
@@ -77,6 +104,10 @@ static func from_rows(rows: Array) -> Grid:
 					g.forge_cells.append(c)
 				"T":
 					g.drum_cells.append(c)
+				"o", "x", "z":
+					g.prop_cells.append(c)
+				"t":
+					g.tide_cells.append(c)
 	if player_count != 1:
 		g.errors.append("cần đúng 1 ô P, có %d" % player_count)
 	# Điểm bay `b` / điểm trùm `B` nằm giữa nước (cả 4 ô kề là `~` hoặc ký tự điểm) là ô nước sâu, không phải một ô cát giữa hồ.
@@ -122,30 +153,74 @@ func tile(c: Vector2i) -> int:
 
 func set_tile(c: Vector2i, t: int) -> void:
 	if c.x >= 0 and c.y >= 0 and c.x < W and c.y < H:
-		cells[c.y * W + c.x] = t
+		if cells[c.y * W + c.x] != t:
+			cells[c.y * W + c.x] = t
+			version += 1
 
 
-## Ô chặn đi bộ / bay. Cửa đóng chặn; cửa mở đi qua được (chạm cửa là sang phòng).
+## Bảng tra theo loại ô (chỉ số = enum) — ma trận "chặn gì" (THIET_KE_MAN §3.3). Bảng thay cho `match`: các hàm này chạy mỗi viên đạn /
+## mỗi ô quanh mỗi quái mỗi bước (đo 19/10: `match` làm va chạm đạn địch chậm ≈ 70%). Thêm loại ô → thêm một cột ở cả ba bảng.
+## Chặn đi: 0 = không, 1 = chặn cả bay, 2 = chỉ chặn đi bộ (nước sâu, cọc đáy), 3 = cửa (theo `door_open`).
+##                                    FLOOR WALL DEEP SHAL SPIKE DOOR FORGE DRUM SHRINE MARKET CRATE OIL STAKE NET TIDE CLAM
+const _WALK_BLOCK: Array[int] =      [0,    1,   2,   0,   0,    3,   0,    1,   1,     1,     1,    1,  2,    0,  0,   1]
+const _BULLET_BLOCK: Array[int] =    [0,    1,   0,   0,   0,    3,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1]
+const _PROP: Array[int] =            [0,    0,   0,   0,   0,    0,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1]
+
+
+## Ô chặn đi bộ / bay. Cửa đóng chặn; cửa mở đi qua được (chạm cửa là sang phòng). Ngoài lưới = tường.
+## Vò / vò dầu / sò chặn cả quái bay (vật cao); nước sâu và cọc đáy chỉ chặn đi bộ (ma trận "chặn gì", THIET_KE_MAN §3.3).
 func blocks_walk(c: Vector2i, flying: bool = false) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+		return true
+	var k: int = _WALK_BLOCK[cells[c.y * W + c.x]]
+	if k == 0:
+		return false
+	if k == 1:
+		return true
+	if k == 2:
+		return not flying
+	return not door_open
+
+
+## Ô chặn đạn (cả hai phe): tường, cửa đóng, vò, vò dầu, sò. Nước sâu, cọc đáy, trống, gai, lưới không chặn. Ngoài lưới = tường.
+func blocks_bullet(c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+		return true
+	var k: int = _BULLET_BLOCK[cells[c.y * W + c.x]]
+	if k == 0:
+		return false
+	return k == 1 or not door_open
+
+
+## Ô là vật bắn được (vò, vò dầu, sò) — đạn chặn ở đây báo `Props.on_bullet`.
+func is_prop(c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+		return false
+	return _PROP[cells[c.y * W + c.x]] != 0
+
+
+## Ô nước nông lúc này: `,` hoặc bãi triều đang dâng (người chơi chậm, +tốc đánh — THIET_KE_MAN §3.4).
+func is_shallow(c: Vector2i) -> bool:
+	var t := tile(c)
+	return t == SHALLOW or (t == TIDE and tide_wet)
+
+
+## Chi phí trường dòng của ô cho quái đi bộ / bay (THIET_KE_MAN §7.3): 0 = chặn; sàn 1; nước nông, lưới, triều dâng `slow_cost`;
+## gai `spike_cost` (quái bay: mọi ô không chặn = 1).
+func walk_cost(c: Vector2i, flying: bool, slow_cost: int = 2, spike_cost: int = 6) -> int:
+	if blocks_walk(c, flying):
+		return 0
+	if flying:
+		return 1
 	var t := tile(c)
 	match t:
-		WALL, DRUM, SHRINE, MARKET:
-			return true
-		DEEP:
-			return not flying
-		DOOR:
-			return not door_open
-	return false
-
-
-## Ô chặn đạn (cả hai phe): tường và cửa đóng. Nước sâu, trống, gai không chặn.
-func blocks_bullet(c: Vector2i) -> bool:
-	var t := tile(c)
-	if t == WALL:
-		return true
-	if t == DOOR:
-		return not door_open
-	return false
+		SHALLOW, NET:
+			return slow_cost
+		TIDE:
+			return slow_cost if tide_wet else 1
+		SPIKE:
+			return spike_cost
+	return 1
 
 
 static func cell_of(p: Vector2) -> Vector2i:
@@ -156,8 +231,9 @@ static func cell_center(c: Vector2i) -> Vector2:
 	return Vector2(c.x * TILE + TILE * 0.5, c.y * TILE + TILE * 0.5)
 
 
-## Đường bắn thẳng từ a tới b không cắt ô chặn đạn (DDA trên lưới). Ô chứa a không tính.
-func line_of_sight(a: Vector2, b: Vector2) -> bool:
+## Đường bắn thẳng từ a tới b không cắt ô chặn đạn (DDA trên lưới). Ô chứa a không tính; `ignore_end` = ô chứa b cũng không tính
+## (ngắm một vật chặn đạn: vò, vò dầu, sò).
+func line_of_sight(a: Vector2, b: Vector2, ignore_end: bool = false) -> bool:
 	var c := cell_of(a)
 	var end_c := cell_of(b)
 	var d := b - a
@@ -188,6 +264,8 @@ func line_of_sight(a: Vector2, b: Vector2) -> bool:
 				return true
 			c.y += step_y
 			t_max_y += t_delta_y
+		if ignore_end and c == end_c:
+			return true
 		if blocks_bullet(c):
 			return false
 	return true
@@ -267,7 +345,7 @@ func find_path(from: Vector2i, to: Vector2i, flying: bool = false) -> Array[Vect
 	return out
 
 
-## Hộp bao (a, b) nới bán kính r nằm trong lưới và chỉ gồm ô đi được với mọi loại (sàn, nước nông, gai).
+## Hộp bao (a, b) nới bán kính r nằm trong lưới và chỉ gồm ô đi được với mọi loại (sàn, nước nông, gai, lưới, bãi triều).
 func _box_clear(a: Vector2, b: Vector2, r: float) -> bool:
 	var x0 := floori((minf(a.x, b.x) - r) / TILE)
 	var y0 := floori((minf(a.y, b.y) - r) / TILE)
@@ -279,7 +357,7 @@ func _box_clear(a: Vector2, b: Vector2, r: float) -> bool:
 		var row := cy * W
 		for cx in range(x0, x1 + 1):
 			var t := cells[row + cx]
-			if t != FLOOR and t != SHALLOW and t != SPIKE:
+			if t != FLOOR and t != SHALLOW and t != SPIKE and t != NET and t != TIDE:
 				return false
 	return true
 

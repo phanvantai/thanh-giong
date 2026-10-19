@@ -1,37 +1,80 @@
 {
-  "_ghi_chu": "Rạn San Hô (docs/03 §3.1): 4 cụm san hô # 2×2 — chắn đạn ở bốn góc phòng giữa. Chủ file: luồng G. Hàng 19–23 để trống có chủ ý: vùng vào phòng quanh P (điểm hiện cách P ≥ 48 px); vật chắn ở vùng này chỉ đặt ở c1_03, c1_04, c1_06 để các sơ đồ khác nhau cả ở đầu phòng.",
+  "_ghi_chu": "Vòng San Hô (gốc c1_m6, THIET_KE_MAN §5.6; thay Rạn San Hô cũ). Chủ file: luồng G. Nhím biển '^' bám bốn góc trong của rạn (4,7), (11,7), (4,15), (11,15) — ngoài vòng chạy quanh đầm (mở phòng 6): thêm lựa chọn dụ quái lao vào gai khi chạy vòng, và giữ sơ đồ trong bể từ phòng 6 như §5.6 ('bể 6–9'). Đầm 4 × 3 kín nước, khớp điểm nhấn dam_ngoc_trai. Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm.",
   "id": "c1_02",
   "chuong": 1,
   "loai": "chien_dau",
+  "ten": "Vòng San Hô",
+  "cap": 2,
+  "khuon": "vong_dao",
+  "yeu_to": [
+    "^",
+    "o"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Đảo san hô vòng giữa biển: sóng ôm góc trên trái và góc dưới phải, rạn bốn góc, giữa là đầm nước có ngọc trai.",
+    "co_che": "Chạy vòng quanh đầm thả diều: bốn góc rạn che đạn từ ngoài, đầm trong suốt với đạn; bốn cửa rạn là bốn lối thoát; nhím biển bám bốn góc trong rạn — dụ Cá Kiếm húc qua gai.",
+    "diem_nhan": "Ngọc trai phát sáng giữa đầm, gợi Long Cung quê mẹ Long Quân."
+  },
+  "diem_nhan": [
+    {
+      "loai": "dam_ngoc_trai",
+      "x": 6,
+      "y": 10,
+      "w": 4,
+      "h": 3,
+      "chinh": true
+    },
+    {
+      "loai": "san_ho_vong",
+      "x": 3,
+      "y": 6,
+      "w": 10,
+      "h": 11
+    },
+    {
+      "loai": "bong_ngu_tinh",
+      "x": 1,
+      "y": 1,
+      "w": 5,
+      "h": 4
+    }
+  ],
   "luoi": [
-    "######DDD#######",
+    "~~~~~~~~~#DDD#~~",
+    "~~~~~~~......~~~",
+    "~~~~~~.b....s.~~",
+    "~~~~~...s......#",
+    "~~~....o.....s.#",
+    "~~~.s..........#",
+    "#..###....###..#",
+    "#..#^......^#..#",
+    "#..#........#..#",
     "#..............#",
-    "#..s.......s...#",
+    "#.s...~~~~..s..#",
+    "#.....~~b~.....#",
+    "#.....~~~~.....#",
     "#..............#",
-    "#......b.......#",
-    "#...##....##...#",
-    "#...##....##...#",
-    "#..............#",
-    "#.s..........s.#",
-    "#..............#",
-    "#.......b......#",
-    "#..............#",
-    "#..s........s..#",
-    "#..............#",
-    "#...##....##...#",
-    "#...##....##...#",
-    "#..............#",
-    "#.b..........b.#",
-    "#..............#",
-    "#......s.......#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#..............#",
-    "#.......P......#",
-    "################"
+    "#..#........#..#",
+    "#..#^......^#..#",
+    "#..###....###..#",
+    "#..............~",
+    "#.s....b...s..~~",
+    "#............~~~",
+    "#...o.......~~~~",
+    "##.........~~~~~",
+    "##........~~~~~~",
+    "#........~~~~~~~",
+    "#.....P..~~~~~~~",
+    "#########~~~~~~~"
   ],
   "quai_cho_phep": [],
   "gioi_han": {},
-  "uu_tien": {}
+  "uu_tien": {
+    "sua_lua": {
+      "trong_so": 3,
+      "diem": "b"
+    }
+  }
 }

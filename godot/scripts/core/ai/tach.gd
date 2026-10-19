@@ -6,8 +6,11 @@ extends EnemyAI
 ## như mọi quái (0,6 s không gây sát thương, 02 §5.5). Quái con lấy chỉ số theo phòng hiện tại (Spawner.make_enemy).
 ## Vươn càng (`anim = "attack"`, khung 2) khi sát người chơi — chỉ cho view.
 ##
+## **Chạm xong thì bật ra** (lượt thử 3, 19/10: `oc_muon_hon:cham` 39 lần, kết liễu 4 lượt ở bot `de`): chạm trúng → tắt chạm
+## `hoi_cham` s, lùi `lui_cham` s ở `toc_lui` px/s (AIKit.ContactRecoil), rồi bò tiếp.
+##
 ## tham_so_ai: con (id quái con) · so_con · cach_con px · tam_vuon px (khoảng tới người chơi để vươn càng) ·
-##   tran_thuc_the (02 §5.7: tổng quái sống ≤ 16 kể cả quái phụ — đủ thì không tách thêm).
+##   tran_thuc_the (02 §5.7: tổng quái sống ≤ 16 kể cả quái phụ — đủ thì không tách thêm) · hoi_cham s · lui_cham s · toc_lui px/s.
 
 const STUCK_FLOW_STEPS := 30
 
@@ -17,9 +20,13 @@ const DEFAULTS := {
 	"cach_con": 6.0,
 	"tam_vuon": 14.0,
 	"tran_thuc_the": 16,
+	"hoi_cham": 0.8,
+	"lui_cham": 0.35,
+	"toc_lui": 50.0,
 }
 
 var flow_steps: int = 0
+var recoil := AIKit.ContactRecoil.new()
 
 
 func p(key: String) -> Variant:
@@ -27,10 +34,17 @@ func p(key: String) -> Variant:
 
 
 func setup(enemy: Enemy, _world: World) -> void:
+	recoil.configure({"hoi_cham": p("hoi_cham"), "lui_cham": p("lui_cham"), "toc_lui": p("toc_lui")})
 	enemy.anim = "idle"
 
 
+func on_contact_hit(enemy: Enemy, world: World) -> void:
+	recoil.on_hit(enemy, world)
+
+
 func tick(enemy: Enemy, world: World) -> void:
+	if recoil.tick(enemy, world):
+		return
 	var target := world.player.pos
 	var before := enemy.pos
 	var spd := enemy.speed * enemy.speed_mult()
@@ -72,4 +86,4 @@ func on_death(enemy: Enemy, world: World) -> void:
 
 
 func hash_parts() -> Array:
-	return [flow_steps]
+	return [flow_steps, recoil.hash_parts()]

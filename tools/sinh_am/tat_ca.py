@@ -75,6 +75,8 @@ def sinh_hieu_ung(chon: set[str] | None) -> dict:
             muc["nhuong_nhac"] = {"db": h.nhuong_nhac[0], "giay": h.nhuong_nhac[1]}
         if h.chuoi is not None:
             muc["chuoi"] = dict(h.chuoi)
+        if h.kem:
+            muc["kem"] = [list(k) for k in h.kem]
         if h.id in hu.CAO_DO_LY_DO:
             muc["cao_do_ly_do"] = hu.CAO_DO_LY_DO[h.id]
         if chon is None or h.id in chon:
@@ -190,6 +192,7 @@ def ghi_danh_sach(ds_hu: dict, ds_nh: dict) -> dict:
         "phong_yen": hu.PHONG_YEN,
         "the_theo_bac": hu.THE_THEO_BAC,
         "can_chet": hu.CAN_CHET,
+        "loi_nuoc": hu.LOI_NUOC,
     }
     with open(os.path.join(AM, "danh_sach.json"), "w", encoding="utf-8") as f:
         json.dump(ds, f, ensure_ascii=False, indent=1, sort_keys=False)
@@ -234,7 +237,9 @@ def ghi_readme(ds: dict) -> None:
              "điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).\n")
     d.append("## Hiệu ứng (WAV 16-bit, 44,1 kHz mono)\n")
     d.append("Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho nội dung M1 (Cá Kiếm húc, hồi máu, "
-             "Thuồng Luồng, Hóa Rồng, Miếu, kỹ năng theo bậc, Lửa Lan, cận chết). "
+             "Thuồng Luồng, Hóa Rồng, Miếu, kỹ năng theo bậc, Lửa Lan, cận chết); `m1_vat_the` = vật tương tác và địa hình của "
+             "thiết kế màn mới (vò sành, vò dầu rái, lưới, cọc đáy, nước nông, bãi triều, sò tai tượng) + nhũ vàng (06 §0). "
+             "Giao diện theo Khắc gỗ & Mực: lật thẻ = lật tờ giấy dó (`sfx_the_lat`), chọn = đóng triện son (`sfx_chon_the`). "
              "Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó (điều kiện, "
              "biến thể âm lượng/cao độ: `su_kien` trong danh_sach.json). *Ưu tiên* 0–3: hết kênh thì cướp kênh ưu tiên "
              "thấp nhất; ≥ 2 không bị trần 8 tiếng mới mỗi khung.\n")
@@ -281,7 +286,15 @@ def ghi_readme(ds: dict) -> None:
         if "cao_do_ly_do" in m:
             d.append(f"- `{id_}` ±{m['cao_do'] * 100:.0f}% — {m['cao_do_ly_do']}")
     d.append("\nId mới ngoài danh sách 42 của 06 §7.3 (đề nghị thêm vào tài liệu): `sfx_nuoc_lan`, `sfx_nuoc_troi`, "
-             "`sfx_rong_trung`, `sfx_mieu`, `sfx_ky_nang_quy`, `sfx_ky_nang_than`, `sfx_can_chet`.\n")
+             "`sfx_rong_trung`, `sfx_mieu`, `sfx_ky_nang_quy`, `sfx_ky_nang_than`, `sfx_can_chet`, `sfx_the_quy`; vật tương tác "
+             "(THIET_KE_MAN §3.4): " + ", ".join(f"`{i}`" for i, m in ds["hieu_ung"].items() if m["nhom"] == "m1_vat_the") + ".\n")
+    kem = [f"`{i}` + " + " + ".join(f"`{k[0]}` {k[1]:+.0f} dB" for k in m["kem"]) for i, m in ds["hieu_ung"].items() if m.get("kem")]
+    if kem:
+        d.append("Tiếng kèm (`kem`, phát cùng lúc mỗi lần tiếng chính phát): " + "; ".join(kem) + ".\n")
+    d.append(f"Tự suy từ trạng thái World (audio.gd `_process`): lội nước nông mỗi {ds['loi_nuoc']['buoc_px']:g} px → "
+             "`player_waded`. Quái húc đâm vật chặn: AI (huc.gd) phát `enemy_action` \"dam\" + `tile` = ô chặn trước mặt "
+             "(`coc` → `sfx_coc`, `nuoc_sau` → `sfx_rong_trung`, còn lại → `sfx_dam_da`). Tiếng kèm phát ở bus của tiếng "
+             "chính; `play_card_flip` phát mọi lớp ở bus GiaoDien. Đòn làm vỡ vò (`prop_hit` hp 0) im — chỉ tiếng vỡ.\n")
     d.append("Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, "
              "`sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, "
              "`sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, "

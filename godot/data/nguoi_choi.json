@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chỉ số gốc Lạc Long Quân (docs/02 §4.1), Long Khí + Hóa Rồng (§3), cần điều khiển (§2.1, §2.3), hồi sinh (§10), đổi thẻ (§7.1), thẻ Hồi 15% (§14), đẩy lùi (§12), Miếu (§1.1), trùm phụ hồi máu (§1.1). Chủ file: luồng C. M1: thêm khóa Hóa Rồng / day_lui / mieu / trum_phu_hoi_mau theo API.md §14 (số = mặc định lõi).",
+  "_ghi_chu": "Chỉ số gốc Lạc Long Quân (docs/02 §4.1), Long Khí + Hóa Rồng (§3), cần điều khiển (§2.1, §2.3), hồi sinh (§10), đổi thẻ (§7.1), thẻ Hồi 15% (§14), đẩy lùi (§12), Miếu (§1.1), trùm phụ hồi máu (§1.1). Chủ file: luồng C. M1: thêm khóa Hóa Rồng / day_lui / mieu / trum_phu_hoi_mau theo API.md §14 (số = mặc định lõi). mieu.ban_kinh (19/10, A): px tính từ TÂM khối bàn thờ M = vùng mặt trống đồng nướng dưới bàn thờ (r 56) — trước là 24 px quanh từng ô M.",
   "mau_toi_da": 100,
   "cong": 10,
   "toc_danh": 1.2,
@@ -9,6 +9,8 @@
   "hb_dan": 4,
   "hb_tuong": 5,
   "bat_tu_sau_trung": 0.6,
+  "bat_tu_sau_trung_nang": 1.0,
+  "nguong_trung_nang": 15,
   "tran_giam_st": 0.6,
   "tang_toc": 0.06,
   "dung": 0.04,
@@ -23,9 +25,10 @@
     "moi_ne": 2,
     "moi_tinh_anh": 4,
     "vao_trum_toi_thieu": 50,
-    "hoa_rong_thoi_gian": 2.0,
+    "hoa_rong_thoi_gian": 3.0,
     "hoa_rong_toc": 170,
-    "bat_tu_sau_hoa_rong": 0.4,
+    "bat_tu_sau_hoa_rong": 1.0,
+    "dap_cach_trum": 48,
     "hoa_rong_so_dot": 4,
     "hoa_rong_khoang_dot": 10,
     "hoa_rong_ban_kinh": 14,
@@ -64,7 +67,7 @@
   "day_lui": 3,
   "mieu": {
     "hoi_mau": 0.4,
-    "ban_kinh": 24
+    "ban_kinh": 54
   },
   "trum_phu_hoi_mau": 0.2
 }

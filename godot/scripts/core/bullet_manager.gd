@@ -10,6 +10,8 @@ const F_NEAR := 1        # đạn địch đang trong vùng "Né!" quanh ngườ
 const F_NEAR_DONE := 2   # đã tính "Né!" (hoặc đã trúng) — không tính lại
 const F_HOMING := 4      # đạn lái (Long Châu, lửa cáo) — M2+ (chưa lái trong lõi)
 const F_BOUNCE := 8      # đạn ta nảy tường (`bounces` > 0) — World bật khi spawn có bounces
+## Bit 4 để trống cho lõi; **bit 5–7 dành cho luồng C** (SkillEffects: F_XUYEN_GIAP = 1 << 5, F_SAT_NUNG = 1 << 6, F_LIEN_XA = 1 << 7) —
+## đọc lại ở `Damage.Hit.flags` (World chép cờ viên đạn vào đòn).
 
 var capacity: int = 0
 var count: int = 0

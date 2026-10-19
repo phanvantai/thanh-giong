@@ -1,0 +1,52 @@
+# Lượt 4 — Phòng 1, seed 11, KHÔNG bất tử (giống lượt 3 để so). Né trái/phải theo nhịp, giữ ngón thật, đứng ~1 s giữa các lần né.
+# Sau khi sạch phòng VẪN né tiếp ~8 s trên vùng thẻ (y 420 = mép dưới thẻ 3) để thử lỗi chặn C1 (thẻ bị chọn hộ). Rồi chạm thẻ 2 thật, đi lên cửa.
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+anh a1
+ngu 0.8
+giu 135 420 0 -25 0.5
+ngu 1.0
+giu 135 420 -25 0 0.6
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.0
+anh a2
+giu 135 420 0 25 0.4
+ngu 1.0
+giu 135 420 -25 0 0.6
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+anh a3_the_con_khong
+ngu 1.5
+dup 135 420
+ngu 1.0
+anh a4_sau_dup
+cham 136 296
+ngu 1.5
+anh a5_chon_the_2
+giu 135 420 0 -25 4.0
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+anh a6_phong2

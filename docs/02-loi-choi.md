@@ -96,6 +96,11 @@ nhấc ngón và đặt lại liên tục:
 
 Cài đặt **"Hóa Rồng tự động"**: bật thì Hóa Rồng tự kích hoạt khi thanh đầy và có ≥ 3 quái trong 96 px hoặc đang đánh trùm.
 
+**Cửa sổ bảo vệ khi hết rồng:** Long Quân hiện lại có **1,0 s bất tử** (`nguoi_choi.long_khi.bat_tu_sau_hoa_rong`, bảng §3), lớn hơn mức tối thiểu
+0,4–0,5 s mà chơi thử M1 lượt 1 đề nghị. Trong lúc đó vẫn nhấp nháy (không ẩn hình, §12), để người chơi định hướng lại chỗ vừa đáp xuống.
+**Chỗ đáp ở phòng trùm** (chơi thử M1 lượt 2): Long Quân đáp cách mép nước sâu và mọi mảnh trùm **≥ 48 px** (`long_khi.dap_cach_trum`);
+đầu rồng hết ở chỗ gần hơn thì Long Quân được kéo về ô đi được gần nhất đủ xa — không đáp sát mép hồ, đúng chỗ Thuồng Luồng trồi / quét đuôi.
+
 ### 2.4. Bàn phím (kiểm thử trên máy tính)
 
 WASD / phím mũi tên: đi 8 hướng tốc tối đa · Space: Hóa Rồng · Esc: tạm dừng · 1/2/3: chọn thẻ 1/2/3 · F12: chụp ảnh (bản dev).
@@ -113,10 +118,10 @@ Bật/tắt trong Cài đặt (mặc định bật). Trúng đòn: 15 ms; Hóa R
 | Tăng | +3/s khi đang ở trạng thái tự đánh và còn quái sống; +2 mỗi lần "Né!" (nội nghỉ 0,5 s); +4 mỗi Tinh Anh bị hạ. Mọi nguồn nhân `(1 + Σ%nhanh)` (§11) |
 | Thời gian đầy | ≈ 33 s đứng đánh (2–3 phòng) |
 | Phòng trùm phụ, trùm | Vào phòng thì Long Khí = max(hiện tại, 50) |
-| Thời lượng | **2,0 s** (+0,5 s mỗi lần lấy kỹ năng Hơi Rồng; Mặt Trống ô "Rồng Lâu" +0,5 s) |
+| Thời lượng | **3,0 s** (+0,5 s mỗi lần lấy kỹ năng Hơi Rồng; Mặt Trống ô "Rồng Lâu" +0,5 s). Chơi thử M1 lượt 2: 2,0 s quá ngắn, không thành cao trào |
 | Di chuyển | Thành rồng nước dài 4 đốt, tốc 170 px/s, lái bằng cần; không chạm cần thì tự lao về chỗ đông quái nhất (tính lại mỗi 0,3 s). Trượt dọc tường, không xuyên tường |
 | Sát thương | 150% ATK mỗi 0,25 s lên mỗi quái chạm vào (bán kính 14 px); kết thúc bằng sóng nước bán kính 40 gây 300% ATK. Không nhân hệ số vũ khí, không chí mạng (§11). Đầu rồng chạm trống đồng của Mộc Tinh thì đánh trống (03 §5.3) |
-| Phòng thủ | Bất tử; xóa đạn địch trong bán kính 16 px quanh đầu rồng; thêm 0,4 s bất tử sau khi kết thúc |
+| Phòng thủ | Bất tử; xóa đạn địch trong bán kính 16 px quanh đầu rồng; thêm 1,0 s bất tử sau khi kết thúc (để thoát khỏi thân trùm / bầy quái mà rồng vừa lao vào) |
 | Trong lúc hóa | Không tự đánh bằng vũ khí; kỹ năng hộ vệ (rắn, chim, rùa) vẫn chạy |
 
 Dùng chung hệ thống "chuỗi đốt" với Ngư Tinh, Thuồng Luồng, Rết Tinh (07 §8).
@@ -134,7 +139,7 @@ Dùng chung hệ thống "chuỗi đốt" với Ngư Tinh, Thuồng Luồng, R�
 | Chí mạng | 5%, sát thương chí mạng ×2,0 |
 | Hitbox nhận đạn | Tròn bán kính **4 px** (hình 24 × 24, cố ý rộng lượng) |
 | Hitbox va tường | Tròn bán kính 5 px |
-| Bất tử sau khi trúng | 0,6 s (nhấp nháy 10 Hz) |
+| Bất tử sau khi trúng | 0,6 s (nhấp nháy 10 Hz); đòn **≥ 15** sát thương: **1,0 s** (`bat_tu_sau_trung_nang`, `nguong_trung_nang`) — đủ để vòng đạn tỏa ra từ cùng chỗ vượt qua người (chơi thử M1 lượt 2: trồi −20 rồi vòng đạn −8 trong < 1 s) |
 | Giảm sát thương | 0%, trần tổng **60%** |
 
 ### 4.2. Va chạm và tường
@@ -211,20 +216,20 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
-| `kim_da_tia` | Đa Tia | Thường | 3 | +1 tia song song phía trước (cách 6 px); sát thương mọi tia của đòn chính ×0,85 (nhân dồn) |
+| `kim_da_tia` | Đa Tia | Thường | 3 | +1 tia song song phía trước (cách 6 px); sát thương mọi tia của đòn chính ×0,65 (nhân dồn) |
 | `kim_ban_cheo` | Bắn Chéo | Thường | 2 | Lần 1: +2 tia ±30°; lần 2: +2 tia ±60°. Tia chéo 70% sát thương |
-| `kim_ban_nguoc` | Bắn Ngược | Thường | 1 | +1 tia phía sau lưng, 100% sát thương |
+| `kim_ban_nguoc` | Bắn Ngược | Thường | 1 | +1 tia phía sau lưng, 120% sát thương |
 | `kim_xuyen_giap` | Xuyên Giáp | Quý | 1 | Đạn xuyên mọi quái, mỗi lần xuyên −30% sát thương (tối thiểu 40%); xuyên khiên Yêu Binh và vỏ Cua Đá |
-| `kim_lien_xa` | Liên Xạ | Quý | 2 | Mỗi đòn chính bắn thêm một loạt y hệt sau 0,12 s, loạt thêm 75% sát thương |
+| `kim_lien_xa` | Liên Xạ | Quý | 2 | Mỗi đòn chính bắn thêm một loạt y hệt sau 0,12 s, loạt thêm 25% sát thương |
 
 **Thủy** (khống chế)
 
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
 | `thuy_song_cham` | Sóng Chậm | Thường | 2 | Trúng làm Chậm 20% (lần 2: 35%) trong 1,5 s |
-| `thuy_ne_don` | Thủy Độn | Thường | 2 | 8% né đòn (lần 2: 15%); né thì không mất máu, hiện "Độn!" |
-| `thuy_nay_tuong` | Nảy Tường | Quý | 2 | Đạn nảy khỏi tường 2 lần (lần 2: 3), mỗi lần nảy −10% sát thương |
-| `thuy_ran_nuoc` | Rắn Nước | Quý | 2 | 1 rắn nước bơi vòng bán kính 26 px quanh người (1 vòng/1,6 s), chạm quái 45% ATK (mỗi quái tối đa 1 lần/0,4 s); lần 2 thêm 1 rắn đối xứng |
+| `thuy_ne_don` | Thủy Độn | Thường | 2 | 22% né đòn (lần 2: 35%); né thì không mất máu, hiện "Độn!" |
+| `thuy_nay_tuong` | Nảy Tường | Quý | 2 | Đạn nảy khỏi tường 2 lần (lần 2: 3), nảy không giảm sát thương |
+| `thuy_ran_nuoc` | Rắn Nước | Quý | 2 | 1 rắn nước bơi vòng bán kính 26 px quanh người (1 vòng/1,6 s), chạm quái 70% ATK (mỗi quái tối đa 1 lần/0,4 s); lần 2 thêm 1 rắn đối xứng |
 | `thuy_nuoc_xoay` | Nước Xoáy | Quý | 1 | Quái chết để lại xoáy bán kính 18 px trong 1,5 s: hút quái 20 px/s, 30% ATK mỗi 0,5 s |
 
 **Mộc** (hồi phục, độc)
@@ -241,10 +246,10 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
-| `hoa_lua_thieu` | Lửa Thiêu | Thường | 2 | Trúng gây Cháy 18% ATK mỗi 0,5 s trong 2 s (lần 2: 26%) |
+| `hoa_lua_thieu` | Lửa Thiêu | Thường | 2 | Trúng gây Cháy 24% ATK mỗi 0,5 s trong 2 s (lần 2: 34%) |
 | `hoa_hoa_khi` | Hỏa Khí | Thường | 4 | Công +12% |
 | `hoa_sat_nung` | Sắt Nung | Quý | 1 | Mỗi đòn chính thứ 4 là "sắt nung": ×2,5 sát thương và gây Cháy (theo tích diệt Ngư Tinh) |
-| `hoa_chim_lac` | Chim Lạc Lửa | Quý | 2 | 1 chim Lạc bay quanh; mỗi 1,4 s lao vào quái gần nhất trong 120 px: 120% ATK + Cháy; lần 2 thêm 1 chim |
+| `hoa_chim_lac` | Chim Lạc Lửa | Quý | 2 | 1 chim Lạc bay quanh; mỗi 1,6 s lao vào quái gần nhất trong 120 px: 50% ATK + Cháy; lần 2 thêm 1 chim |
 | `hoa_lua_lan` | Lửa Lan | Quý | 1 | Quái đang Cháy mà chết thì nổ bán kính 24 px: 80% ATK, lan Cháy |
 
 **Thổ** (phòng thủ)
@@ -262,9 +267,9 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
 | `tr_toc_danh` | Tốc Đánh | Thường | 4 | +15% tốc đánh |
-| `tr_chi_mang` | Chí Mạng | Thường | 3 | +8% tỉ lệ chí mạng, +20% sát thương chí mạng |
-| `tr_buoc_nhanh` | Bước Nhanh | Thường | 2 | +12% tốc chạy |
-| `tr_hoi_rong` | Hơi Rồng | Thường | 2 | Long Khí +30% nhanh (§11); Hóa Rồng +0,5 s |
+| `tr_chi_mang` | Chí Mạng | Thường | 3 | +10% tỉ lệ chí mạng, +25% sát thương chí mạng |
+| `tr_buoc_nhanh` | Bước Nhanh | Thường | 2 | +15% tốc chạy |
+| `tr_hoi_rong` | Hơi Rồng | Thường | 2 | Long Khí +40% nhanh (§11); Hóa Rồng +0,5 s |
 | `tr_tram_yeu` | Trảm Yêu | Quý | 1 | Quái thường còn dưới 15% máu sau đòn trúng thì chết ngay; trùm/trùm phụ nhận +12% sát thương khi dưới 30% máu |
 
 ### 7.3. Mở khóa kỹ năng
@@ -316,10 +321,13 @@ Miếu bày 2 lựa chọn: **Hồi 40% máu** hoặc **1 Thần khí** ngẫu n
   shader viền vàng nhấp nháy + hào quang. Rơi thêm 5 vỏ sò và +4 Long Khí. Quái phụ (Ốc Con, Mầm Gỗ) và quái do trùm gọi ra (Cá Kiếm, Cáo Lửa,
   Mầm Gỗ) **không bao giờ** là Tinh Anh. Tỉ lệ một quái là Tinh Anh:
 
-  | Phòng | 1–4 | 6–9 | 12–18 | 19 |
-  |---|---|---|---|---|
-  | Thường | 0% | 8% | 15% | 50% |
-  | Ác Mộng | 10% | 18% | 25% | 60% |
+  | Phòng | 1–4 | 6 | 7 | 8–9 | 12–18 | 19 |
+  |---|---|---|---|---|---|---|
+  | Thường | 0% | 10% | 20% | 45% | 15% | 50% |
+  | Ác Mộng | 10% | 20% | 30% | 55% | 25% | 60% |
+
+  (19/10 tối, luồng C: phòng 6–9 nâng từ 8% / 18% để bù độ khó **có báo** — Cua Đá, Cá Kiếm thôi chạm thân không báo, bot `trung_binh` qua phòng 10
+  từ 77% về 45–65% của M1 (3). Cột 12–18 thuộc M2: trưởng thiết kế xem lại để tỉ lệ không giảm khi sang nửa sau chương. 20/10, luồng C: 30% bật ngay từ phòng 6 thành bậc nhảy (chơi thử lượt 3: bot `de` mất 28–30 máu ở phòng 6), nên đổi thành bậc thang 10/20/45%; bot `trung_binh` giữ trong 45–65%.)
 
 - Rơi vỏ sò: quái thường 1–2 (theo `gia`), Tinh Anh +5, trùm phụ 25, trùm chương 60 (04 §2). Quái theo bầy rơi một lần cho cả bầy, ở chỗ con cuối cùng chết.
 
@@ -375,16 +383,16 @@ ATK = (10 + cộng_phẳng) × (1 + Σ%công) × (1 + 0,08 × (cấp_vũ_khí �
 tốc_đánh  = 1,2 × W_tốc × (1 + Σ%tốc_đánh)              Σ: Tốc Đánh, Tay Nhanh, nước nông Hồ Tinh (+20%)
 tốc_chạy  = 72 × (1 + Σ%tốc_chạy) × (1 − chậm) × N       Σ: Bước Nhanh, Chân Sóng, Lông Chim Lạc, Long Huyết; N = 0,75 trong nước nông, ngược lại 1
 Long Khí nhận = lượng_gốc × (1 + Σ%nhanh)                lượng_gốc: 3/s, +2 mỗi "Né!" (Nước Lách: +3/+4), +4 mỗi Tinh Anh
-                                                        Σ%nhanh: Hơi Rồng 30%/lần, Lông Chim Lạc 50%, luật Rồng giận 100%
+                                                        Σ%nhanh: Hơi Rồng 40%/lần, Lông Chim Lạc 50%, luật Rồng giận 100%
 ```
-Ví dụ: Hơi Rồng ×2 + Lông Chim Lạc → ×2,1 (đầy sau ≈ 16 s thay vì 33 s).
+Ví dụ: Hơi Rồng ×2 + Lông Chim Lạc → ×2,3 (đầy sau ≈ 14 s thay vì 33 s).
 
 **Một tia đạn của người chơi trúng quái**
 ```
 ST = ATK × W × K × C × M × V      → làm tròn, tối thiểu 1
 W = hệ số sát thương vũ khí (§6)
-K = Π hệ số kỹ năng của tia: Đa Tia ×0,85^n, tia chéo ×0,7, loạt Liên Xạ ×0,75, sắt nung ×2,5, xuyên ×0,7 mỗi lần (tối thiểu 0,4),
-    nảy ×0,9 mỗi lần, Long Châu nảy ×0,8 mỗi lần
+K = Π hệ số kỹ năng của tia: Đa Tia ×0,65^n, tia chéo ×0,7, tia Bắn Ngược ×1,2, loạt Liên Xạ ×0,25, sắt nung ×2,5, xuyên ×0,7 mỗi lần (tối thiểu 0,4),
+    nảy ×1,0 mỗi lần (Nảy Tường), Long Châu nảy ×0,8 mỗi lần
 C = 2,0 + Σ%st_chí_mạng nếu chí mạng (luồng RNG combat), ngược lại 1
 M = 1 + Σ%tăng_sát_thương_theo_mục_tiêu (cộng):
     Mặt Trống Trảm Tinh (trùm/trùm phụ) · Trảm Yêu +12% (trùm/trùm phụ dưới 30% máu) · Rừng Ngập Mặn +25% (mục tiêu đang Trói)
@@ -418,8 +426,11 @@ Thứ tự: khiên (Khiên Đất, Trống Hộ Mệnh) chặn trọn đòn trư
 **Ví dụ**
 - Đầu lượt, Lao Đồng cấp 1, Cá Kiếm phòng 1 (máu 45): 10 × 1,3 = 13 → 4 đòn (≈ 3,9 s ở 1,02 đòn/s). DPS thô ≈ 13,9 (tính cả 5% chí mạng).
 - **Phòng 20, đã chọn 16 lần**, build trung bình của bot: Hỏa Khí ×2, Tốc Đánh ×2, Đa Tia ×2, Chí Mạng ×1, Lửa Thiêu ×1 và 8 kỹ năng phòng thủ/tiện ích.
-  ATK = 10 × 1,24 = 12,4 → mỗi tia 12,4 × 1,3 × 0,85² ≈ 11,6 × 3 tia ≈ 34,9 mỗi đòn × 1,326 đòn/s ≈ 46,3 × chí mạng (13%, ×2,2 → ×1,156) ≈ 53,5
-  + Cháy 0,36 × 12,4 ≈ 4,5 → **≈ 58 DPS thô**. Có thêm Liên Xạ ×1 (loạt thêm 75%): ≈ 98. Trung bình bot (nửa số lượt có Liên Xạ) ≈ **80**.
+  ATK = 10 × 1,24 = 12,4 → mỗi tia 12,4 × 1,3 × 0,65² ≈ 6,8 × 3 tia ≈ 20,4 mỗi đòn × 1,326 đòn/s ≈ 27,1 × chí mạng (15%, ×2,25 → ×1,19) ≈ 32,2
+  + Cháy 0,48 × 12,4 ≈ 6,0 → **≈ 38 DPS thô**. Có thêm Liên Xạ ×1 (loạt thêm 25%): ≈ 46. Trung bình bot (nửa số lượt có Liên Xạ) ≈ **42**.
+  (Cân bằng kỹ năng 19/10 tối, luồng C: trước đó ví dụ này ra 58 / 98 / 80 với Đa Tia ×0,85, Liên Xạ 75%; lượt 1 ra 43 / 60 / 52 với Đa Tia ×0,7,
+  Liên Xạ 45%. Cột "Phòng 20" của bảng §11.1 và máu
+  Ngư Tinh (M2) cần trưởng thiết kế / luồng B tính lại theo DPS bot đo được ở phòng 20; phòng 10 nay đo 21,9 hiệu dụng, khớp bảng 21.)
 
 ### 11.1. DPS kỳ vọng và máu trùm
 

@@ -1,0 +1,26 @@
+# Phòng 1, seed 11, không bất tử: né trái/phải theo nhịp, giữ ngón thật, đứng yên ~1 s giữa các lần né để tự đánh
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.0
+giu 135 420 -25 0 0.5
+ngu 1.0
+giu 135 420 25 0 0.5
+anh a1
+ngu 0.8
+giu 135 420 0 -25 0.5
+ngu 1.0
+giu 135 420 -25 0 0.6
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.0
+anh a2
+giu 135 420 0 25 0.4
+ngu 1.0
+giu 135 420 -25 0 0.6
+ngu 1.0
+giu 135 420 25 0 0.6
+ngu 1.5
+anh a3
+ngu 3
+anh a4

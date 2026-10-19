@@ -20,6 +20,9 @@ Siêu dữ liệu đi kèm (ghi vào godot/assets/am/danh_sach.json, scripts/aud
 - `uu_tien` (0–3): hết kênh thì cướp kênh ưu tiên thấp nhất; tiếng ưu tiên ≥ 2 không bị trần số tiếng mới mỗi khung.
 - `nhuong_nhac` (dB, giây): bus Nhac lùi xuống chừng đó khi tiếng này phát (trùm chết, Hóa Rồng, trúng đòn).
 - `chuoi`: cao độ leo dần khi cùng id phát liên tiếp (vỏ sò bay về sau khi sạch phòng).
+- `kem`: tiếng phát kèm (cùng khung) mỗi lần tiếng này phát được — một sự kiện chỉ khớp một luật, nên lớp chung cho nhiều
+  tiếng (nhũ vàng của Hóa Rồng / kỹ năng Thần) đi bằng `kem` thay vì nướng vào từng file. Tiếng kèm không kéo kèm tiếp
+  và phát ở bus của tiếng chính (bus khai của tiếng kèm chỉ dùng khi gọi riêng).
 
 Thêm hiệu ứng ở mốc sau: viết thêm một hàm có @hieu_ung, chạy lại tat_ca.py.
 """
@@ -54,6 +57,7 @@ class HieuUng:
     uu_tien: int = 1               # 0 nền dày (píu, vỏ sò) · 1 thường · 2 quan trọng · 3 không bao giờ bị cướp kênh
     nhuong_nhac: tuple[float, float] | None = None  # (dB, giây): nhạc nhường chỗ khi tiếng này phát (trộn bus)
     chuoi: dict | None = None      # cao độ leo dần khi phát liên tiếp: {"buoc", "toi_da", "ngat_ms"}
+    kem: list | None = None        # tiếng phát kèm mỗi lần tiếng này phát: [[id, cộng dB, nhân cao độ], ...] (vd. nhũ vàng)
 
 
 DANH_SACH: list[HieuUng] = []
@@ -231,7 +235,8 @@ def _ne(rng):
 
 
 @hieu_ung("sfx_hoa_rong", "Gầm: đàn bầu trượt xuống + sóng ào — kích hoạt Hóa Rồng", dinh_db=-3.0, toi_da=1, cao_do=0.0,
-          uu_tien=3, nhuong_nhac=(-5.0, 1.6), su_kien=[("dragon_started", {})])
+          uu_tien=3, nhuong_nhac=(-5.0, 1.6), su_kien=[("dragon_started", {})],
+          kem=[["sfx_nhu_vang", -1.0, 1.0]])   # 06 §0: khoảnh khắc "đã" = in nhũ vàng → tiếng nhũ đi kèm
 def _hoa_rong(rng):
     dai = 1.5
     # đàn bầu trầm: hất lên rồi trượt xuống sâu, rung mạnh — "tiếng rồng"
@@ -298,13 +303,31 @@ def _nhat_so(rng):
     return ghep(*doan)
 
 
-@hieu_ung("sfx_the_lat", "Lật thẻ (phát 3 lần cách 0,08 s)", bus="GiaoDien", dinh_db=-9.0, cach_ms=40, toi_da=3)
+@hieu_ung("sfx_the_lat", "Lật tờ giấy dó — lật thẻ (phát 3 lần cách 0,08 s)", bus="GiaoDien", dinh_db=-9.0, cach_ms=40,
+          toi_da=3)
 def _the_lat(rng):
-    k1, k2 = so_mau(0.025), so_mau(0.035)
-    a = loc_dai(nhieu(k1, rng), 1500.0, 5000.0) * np.hanning(k1)
-    b = loc_dai(nhieu(k2, rng), 900.0, 3500.0) * np.hanning(k2) ** 0.5 * np.linspace(1, 0, k2)
-    tap = thich(300.0, 160.0, 0.02, 0.08)
-    return ghep((0.0, a, 0.7), (0.022, b, 1.0), (0.03, tap, 0.25))
+    # Khắc gỗ & Mực (06 §0): thẻ là tờ giấy dó in — lật nghe như giấy dày, xơ, hơi đục (không "tách" nhựa bóng):
+    # (a) tiếng sột giấy trượt dưới ngón: nhiễu 1,2–5,5 kHz có nếp nhàu (xung thưa ngẫu nhiên), dâng trong 55 ms;
+    # (b) tiếng "phạch" khi mép giấy bật qua: nhiễu 0,7–3 kHz tắt 9 ms + luồng hơi trầm 190 → 120 Hz rất nhỏ;
+    # (c) lọc thông thấp 7 kHz — giấy dó mềm, không có sạn cao như giấy couché.
+    n = so_mau(0.06)
+    t = thoi_gian(n)
+    sot = loc_dai(nhieu(n, rng), 1200.0, 5500.0)
+    nep = np.zeros(n)
+    for _ in range(14):
+        vt = int(rng.uniform(0.0, 0.055) * SR)
+        k = 30 + int(rng.integers(0, 60))
+        if vt + k < n:
+            nep[vt:vt + k] += rng.uniform(0.4, 1.0) * np.hanning(k)
+    sot = sot * (0.35 + nep) * np.clip(t / 0.055, 0, 1) ** 1.5
+    sot /= np.max(np.abs(sot)) + 1e-9
+    k = so_mau(0.03)
+    phach = loc_dai(nhieu(k, rng), 700.0, 3000.0) * bao_tat(k, 0.0006, 0.009)
+    phach /= np.max(np.abs(phach)) + 1e-9
+    hoi = thich(190.0, 120.0, 0.025, 0.1)
+    x = ghep((0.0, sot, 0.55), (0.052, phach, 1.0), (0.05, hoi, 0.18),
+             (0.05, kich_hai(hoi, 4.0, 400.0, 1800.0), 0.12))
+    return loc_thap(x, 7000.0)
 
 
 @hieu_ung("sfx_the_hiem", "Trống đồng \"tùng\" — thẻ Thần lật ra (02 §12: chỉ Thần có trống đồng)", bus="GiaoDien", dinh_db=-3.0, toi_da=2,
@@ -327,9 +350,23 @@ def _the_quy(rng):
                 (0.05, nc.chuong(hz("E6"), 1.0, 0.4), 0.6))
 
 
-@hieu_ung("sfx_chon_the", "Mõ — chọn thẻ", bus="GiaoDien", dinh_db=-5.0, toi_da=2, cao_do=0.02)
+@hieu_ung("sfx_chon_the", "Đóng triện son lên giấy — chọn thẻ, chọn ở Miếu", bus="GiaoDien", dinh_db=-5.0, toi_da=2)
 def _chon_the(rng):
-    return ghep((0.0, nc.mo(760.0, 1.0, rng), 1.0), (0.0, thich(400.0, 300.0, 0.03, 0.12), 0.3))
+    # Dấu triện đỏ son (06 §0, mockup_the): con dấu gỗ ấn xuống tờ giấy trên mặt bàn rồi nhấc lên:
+    # (a) "thịch" con dấu chạm bàn qua lớp giấy 170 → 110 Hz + hài dải trung (loa điện thoại);
+    # (b) tiếng gỗ chạm — cộng hưởng ngắn 520/1370 Hz của khối gỗ, tắt 25 ms (họ mõ nhưng đục, không "cốc" vang);
+    # (c) giấy bị nén: sột ngắn 1,5–5 kHz 30 ms;
+    # (d) nhấc dấu lên ở 0,11 s: tiếng "tách" dính của mực son 2–6 kHz rất nhỏ.
+    th = thich(170.0, 110.0, 0.035, 0.2)
+    go = kim_loai(520.0, 0.025, (1.0, 2.63, 4.1), (1.0, 0.5, 0.2))
+    k = so_mau(0.04)
+    giay = loc_dai(nhieu(k, rng), 1500.0, 5000.0) * bao_tat(k, 0.002, 0.012)
+    giay /= np.max(np.abs(giay)) + 1e-9
+    k2 = so_mau(0.025)
+    tach_muc = loc_dai(nhieu(k2, rng), 2000.0, 6000.0) * np.hanning(k2)
+    tach_muc /= np.max(np.abs(tach_muc)) + 1e-9
+    return ghep((0.0, th, 0.8), (0.0, kich_hai(th, 5.0, 400.0, 2200.0), 0.5), (0.0, go, 0.45),
+                (0.0, tach(rng, 600.0, 2500.0, 0.008, 0.05), 0.5), (0.004, giay, 0.35), (0.11, tach_muc, 0.18))
 
 
 @hieu_ung("sfx_cua_mo", "Chiêng — sạch phòng, cửa đồng mở; tiếng chiêng của Thần khí Chiêng Đồng", dinh_db=-4.0, toi_da=1,
@@ -507,7 +544,10 @@ def _nuoc_troi(rng):
 @hieu_ung("sfx_rong_trung", "Nước quất + bịch — thân rồng (Hóa Rồng) trúng quái, sóng nước kết thúc", dinh_db=-8.0,
           toi_da=3, cach_ms=70, cao_do=0.06, nhom="m1_them",
           su_kien=[("enemy_hit", {"source": "hoa_rong"}),
-                   ("enemy_hit", {"source": "song_rong"}, {"db": 2.0, "cao_do": 0.85})])
+                   ("enemy_hit", {"source": "song_rong"}, {"db": 2.0, "cao_do": 0.85}),
+                   # Cá Kiếm húc lao xuống mép nước sâu `~`: nước quất + bịch, trầm (huc.gd phát enemy_action "dam" + tile;
+                   # 2 điều kiện → đứng trước luật chung {action: dam} của sfx_dam_da)
+                   ("enemy_action", {"action": "dam", "tile": "nuoc_sau"}, {"db": -1.0, "cao_do": 0.8})])
 def _rong_trung(rng):
     k = so_mau(0.18)
     quat = loc_dai(nhieu(k, rng), 700.0, 3800.0) * bao_tat(k, 0.001, 0.035)
@@ -555,7 +595,8 @@ def _ky_nang_quy(rng):
 
 @hieu_ung("sfx_ky_nang_than", "Trống đồng + chuông ngũ cung đi lên — nhận kỹ năng bậc Thần / Song Kỹ / Thần khí",
           bus="GiaoDien", dinh_db=-3.0, toi_da=1, cao_do=0.0, nhom="m1_them", uu_tien=3, nhuong_nhac=(-4.0, 1.4),
-          su_kien=[("skill_taken", {"bac": "than"}), ("skill_taken", {"than_khi": True}), ("relic_gained", {})])
+          su_kien=[("skill_taken", {"bac": "than"}), ("skill_taken", {"than_khi": True}), ("relic_gained", {})],
+          kem=[["sfx_nhu_vang", -4.0, 1.0]])   # bậc Thần / Song Kỹ in nhũ vàng (06 §0)
 def _ky_nang_than(rng):
     tung = nc.trong_dong(1.0, 64.0, 2.5, f_kl=320.0, rng=rng, tat=0.7)
     than = thich(128.0, 96.0, 0.22, 1.0)
@@ -607,6 +648,304 @@ def _can_chet(rng):
     return mo_dau(ra, 0.003) * bao_nha(n, 0.02)
 
 
+# ---------------------------------------------------------------------------
+# M1 Khắc gỗ & thiết kế màn mới (nhóm m1_vat_the): vật tương tác (THIET_KE_MAN §3.4 — vò sành, vò dầu rái nổ, lưới rách,
+# cọc đáy, nước nông, bãi triều, sò tai tượng) và nhũ vàng (06 §0: Hóa Rồng, kỹ năng Thần, vành thẻ Thần).
+# Chất liệu: gốm sành, gỗ, dây gai, nước — mộc, không tiếng điện tử. Tiếng môi trường lặp theo nhịp phòng (triều 14 s, sò 7,3 s)
+# để nhỏ (đỉnh −9…−13 dBFS) và ưu tiên thấp: không được đè tiếng trận.
+# ---------------------------------------------------------------------------
+def manh_sanh(rng, n: int, so: int, tam: float, tan: float, f_thap: float = 1600.0, f_cao: float = 5200.0) -> np.ndarray:
+    """Mảnh sành rơi lách cách: `so` tiếng gõ gốm nhỏ (3 bội không điều hòa, tắt 12–40 ms) rải quanh `tam` s."""
+    ra = np.zeros(n)
+    for _ in range(so):
+        vt = int(abs(rng.normal(tam, tan)) * SR)
+        if vt >= n - 400:
+            continue
+        f = float(rng.uniform(f_thap, f_cao))
+        tat = float(rng.uniform(0.012, 0.04))
+        g = kim_loai(f, tat, (1.0, 1.52, 2.27), (1.0, 0.5, 0.25))[:so_mau(tat * 4)]
+        dat(ra, g * float(rng.uniform(0.25, 1.0)), vt)
+    return ra
+
+
+@hieu_ung("sfx_vo_go", "Cộc gốm sành — đạn trúng vò sành / vò dầu rái (chưa vỡ)", dinh_db=-9.0, cach_ms=45, toi_da=3,
+          cao_do=0.06, nhom="m1_vat_the",
+          su_kien=[("prop_hit", {"kind": "vo"}),
+                   # vò dầu đầy dầu: đục và trầm hơn
+                   ("prop_hit", {"kind": "vo_dau"}, {"db": 1.0, "cao_do": 0.78}),
+                   # đạn địch đập vào vò (người chơi nấp sau vò): nhỏ hơn 4 dB — báo "vò đang đỡ đạn" mà không lấn tiếng trận
+                   ("prop_hit", {"kind": "vo", "side": "enemy"}, {"db": -4.0}),
+                   ("prop_hit", {"kind": "vo_dau", "side": "enemy"}, {"db": -3.0, "cao_do": 0.78})])
+def _vo_go(rng):
+    # thân vò rỗng: cộng hưởng gốm 720 Hz (bội 1,58 / 2,37 / 3,3 — không điều hòa) tắt 50 ms + "bộp" thân 260 → 170 Hz
+    gom = kim_loai(720.0, 0.05, (1.0, 1.58, 2.37, 3.3), (1.0, 0.6, 0.4, 0.25))
+    than = thich(260.0, 170.0, 0.03, 0.15)
+    return ghep((0.0, gom, 0.8), (0.0, than, 0.6), (0.0, kich_hai(than, 5.0, 400.0, 2500.0), 0.35),
+                (0.0, tach(rng, 1200.0, 4500.0, 0.006, 0.03), 0.5))
+
+
+@hieu_ung("sfx_vo_vo", "Sành vỡ loảng xoảng — vò sành vỡ (rơi vỏ sò / Long Khí), vò dầu vỡ", dinh_db=-5.0, cach_ms=60,
+          toi_da=2, uu_tien=2, nhom="m1_vat_the",
+          su_kien=[("prop_broken", {"kind": "vo"}),
+                   ("prop_broken", {"kind": "vo_dau"}, {"db": -2.0, "cao_do": 0.85})])
+def _vo_vo(rng):
+    dai = 0.75
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    bup = thich(300.0, 150.0, 0.04, 0.3)
+    k = so_mau(0.08)
+    nut = loc_dai(nhieu(k, rng), 500.0, 5000.0) * bao_tat(k, 0.0005, 0.018)
+    nut /= np.max(np.abs(nut)) + 1e-9
+    gom = kim_loai(640.0, 0.03, (1.0, 1.58, 2.37, 3.3), (1.0, 0.6, 0.4, 0.25))
+    # mảnh văng rồi rơi xuống cát: dày ở 0,05–0,2 s, thưa dần (nảy)
+    manh = manh_sanh(rng, n, 34, 0.12, 0.12) * np.exp(-t / 0.35)
+    manh /= np.max(np.abs(manh)) + 1e-9
+    bui = loc_dai(nhieu(n, rng), 800.0, 3000.0) * np.exp(-t / 0.12) * np.clip(t / 0.01, 0, 1)
+    bui /= np.max(np.abs(bui)) + 1e-9
+    return ghep((0.0, bup, 0.6), (0.0, kich_hai(bup, 6.0, 400.0, 2500.0), 0.45), (0.0, nut, 0.8), (0.0, gom, 0.5),
+                (0.015, manh, 0.6), (0.0, bui, 0.2))
+
+
+@hieu_ung("sfx_dau_chay", "Xèo dầu rái bắt lửa (0,6 s, dâng dần tới lúc nổ) — vò dầu cháy âm ỉ", dinh_db=-7.0, cach_ms=50,
+          toi_da=3, uu_tien=2, nhom="m1_vat_the", su_kien=[("prop_ignited", {})])
+def _dau_chay(rng):
+    # đúng 0,6 s (= ngòi `vo_dau.chay_giay`, vòng đỏ): xèo cao 2,5–8 kHz + lép bép dày dần + "phừng" trầm dâng; tắt gọn ở
+    # cuối để tiếng nổ nối liền (tiếng báo trước chung sfx_bao_truoc vẫn kêu theo vòng đỏ).
+    dai = 0.6
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    len_ = np.clip(t / dai, 0, 1)
+    xeo = loc_dai(nhieu(n, rng), 2500.0, 8000.0) * (0.25 + 0.75 * len_ ** 1.3)
+    xeo /= np.max(np.abs(xeo)) + 1e-9
+    lep = np.zeros(n)
+    for _ in range(70):
+        vt = int(dai * float(rng.uniform(0.0, 1.0)) ** 0.6 * SR)   # dày dần về cuối
+        k = 25 + int(rng.integers(0, 70))
+        if vt + k < n:
+            lep[vt:vt + k] += rng.uniform(0.3, 1.0) * loc_cao(nhieu(k, rng), 1500.0) * np.hanning(k)
+    lep /= np.max(np.abs(lep)) + 1e-9
+    phung = svf(nhieu(n, rng), 300.0 + 1500.0 * len_ ** 2, 1.2, "dai") * len_ ** 1.5
+    phung /= np.max(np.abs(phung)) + 1e-9
+    x = tron((xeo, 0.45), (lep, 0.55), (phung, 0.55))
+    return x * bao_nha(n, 0.03)
+
+
+@hieu_ung("sfx_vo_dau_no", "Nổ dầu rái \"ầm — phừng\" + mảnh sành — vò dầu nổ (hai phe)", dinh_db=-3.0, cach_ms=70, toi_da=3,
+          uu_tien=3, nhuong_nhac=(-4.0, 0.5), nhom="m1_vat_the", su_kien=[("prop_exploded", {})])
+def _vo_dau_no(rng):
+    dai = 1.4
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    am = thich(140.0, 48.0, 0.22, 1.2)
+    nh = no(rng, dai, 5200.0, 260.0, 0.32)
+    nh /= np.max(np.abs(nh)) + 1e-9
+    # "phừng": lửa dầu bùng — dải nhiễu quét 400 → 2600 → 700 Hz trong 0,6 s
+    k = so_mau(0.7)
+    tk = thoi_gian(k)
+    fc = 400.0 + 2200.0 * np.exp(-((tk - 0.12) / 0.12) ** 2) + 300.0 * np.exp(-tk / 0.4)
+    phung = svf(nhieu(k, rng), fc, 1.0, "dai") * np.clip(tk / 0.03, 0, 1) * np.exp(-np.maximum(tk - 0.15, 0) / 0.22)
+    phung /= np.max(np.abs(phung)) + 1e-9
+    lach = giot(rng, n, 50, 0.35, 0.3, 1800.0) * np.exp(-t / 0.5)
+    manh = manh_sanh(rng, n, 18, 0.18, 0.15, 1400.0, 4200.0) * np.exp(-t / 0.4)
+    manh /= np.max(np.abs(manh)) + 1e-9
+    return ghep((0.0, am, 0.85), (0.0, kich_hai(am, 6.0, 400.0, 2500.0), 0.45), (0.0, nh, 0.8),
+                (0.0, tach(rng, 600.0, 3000.0, 0.03, 0.15), 0.5), (0.02, phung, 0.55), (0.05, lach, 0.3),
+                (0.03, manh, 0.35))
+
+
+@hieu_ung("sfx_luoi_rach", "Dây gai đứt phựt phựt — Hóa Rồng xé lưới chài", dinh_db=-7.0, cach_ms=90, toi_da=2,
+          nhom="m1_vat_the", su_kien=[("prop_broken", {"kind": "luoi"})])
+def _luoi_rach(rng):
+    dai = 0.4
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    # sột soạt của lưới bị kéo căng
+    sot = loc_dai(nhieu(n, rng), 1800.0, 6000.0) * (0.5 + 0.5 * np.abs(np.sin(2 * math.pi * 23.0 * t))) \
+        * np.sin(math.pi * np.clip(t / dai, 0, 1)) ** 1.5
+    sot /= np.max(np.abs(sot)) + 1e-9
+    doan = [(0.0, sot, 0.3)]
+    vt = 0.03
+    for i in range(5):
+        # mỗi sợi đứt: "phựt" (nhiễu 1–4 kHz tắt 8 ms) + dây bật ngắn (Karplus–Strong, cao độ ngẫu nhiên)
+        k = so_mau(0.04)
+        phut = loc_dai(nhieu(k, rng), 1000.0, 4000.0) * bao_tat(k, 0.0004, 0.008)
+        phut /= np.max(np.abs(phut)) + 1e-9
+        f = float(rng.uniform(320.0, 620.0))
+        bat = nc.day_gay(f, 0.12, 1.0, 0.8, rng) * bao_tat(so_mau(0.12), 0.001, 0.03)
+        doan.append((vt, phut, 0.9 - 0.1 * i))
+        doan.append((vt, bat, 0.35))
+        vt += float(rng.uniform(0.035, 0.07))
+    return ghep(*doan)
+
+
+@hieu_ung("sfx_coc", "Cốc gỗ + kẽo kẹt — Cá Kiếm húc trúng cọc đáy (choáng; cọc không gãy)", dinh_db=-5.0, cach_ms=100, toi_da=2,
+          uu_tien=2, nhom="m1_vat_the",
+          # nguồn: huc.gd `_end_dash` phát `enemy_action` "dam" + `tile` = ô chặn trước mặt (Grid.TILE_NAMES)
+          su_kien=[("enemy_action", {"action": "dam", "tile": "coc"})])
+def _coc(rng):
+    # cọc tre/gỗ đóng sâu: "cốc" rỗng 420/1100 Hz + thân rung kẽo kẹt (dải hẹp quét xuống, rung 38 Hz).
+    # Không có lớp "rắc" thớ gỗ: cọc đáy không phá được (THIET_KE_MAN §3.4) — tiếng gãy sẽ báo sai là cọc đã gãy.
+    coc = kim_loai(420.0, 0.07, (1.0, 2.62, 4.4), (1.0, 0.55, 0.25))
+    than = thich(210.0, 115.0, 0.05, 0.3)
+    k = so_mau(0.28)
+    tk = thoi_gian(k)
+    keo = svf(nhieu(k, rng), 950.0 - 350.0 * tk / 0.28, 8.0, "dai") * (0.55 + 0.45 * np.sin(2 * math.pi * 38.0 * tk)) \
+        * bao_tat(k, 0.02, 0.12)
+    keo /= np.max(np.abs(keo)) + 1e-9
+    return ghep((0.0, coc, 0.8), (0.0, than, 0.6), (0.0, kich_hai(than, 5.0, 400.0, 2500.0), 0.4),
+                (0.0, tach(rng, 800.0, 3500.0, 0.006, 0.04), 0.5), (0.04, keo, 0.3))
+
+
+@hieu_ung("sfx_dam_da", "Rầm đục + sỏi lăn — Cá Kiếm húc vào đá / vách / cửa đóng (choáng)", dinh_db=-6.0, cach_ms=100,
+          toi_da=2, uu_tien=1, nhom="m1_vat_the",
+          su_kien=[("enemy_action", {"action": "dam"})])   # tuong, cua, ô chặn khác (coc / nuoc_sau có luật riêng)
+def _dam_da(rng):
+    dai = 0.5
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    th = thich(180.0, 70.0, 0.08, 0.45)
+    nh = loc_thap(nhieu(n, rng), 1500.0) * bao_tat(n, 0.001, 0.05)
+    nh /= np.max(np.abs(nh)) + 1e-9
+    soi = giot(rng, n, 16, 0.12, 0.08, 1300.0) * np.exp(-t / 0.2)
+    return ghep((0.0, th, 0.7), (0.0, kich_hai(th, 6.0, 400.0, 2500.0), 0.7), (0.0, nh, 0.5),
+                (0.0, tach(rng, 500.0, 2200.0, 0.012, 0.06), 0.6), (0.02, soi, 0.3))
+
+
+@hieu_ung("sfx_loi_nuoc", "Bì bõm — Long Quân lội nước nông / bãi triều đang dâng (mỗi bước)", dinh_db=-12.0, cach_ms=120,
+          toi_da=2, uu_tien=0, cao_do=0.1, nhom="m1_vat_the",
+          # audio.gd tự suy `player_waded` (đọc ô dưới chân mỗi khung: `grid.is_shallow`) — mỗi LOI_NUOC.buoc_px px một bước;
+          # bước đầu xuống nước (`vao`) to hơn và trầm hơn
+          su_kien=[("player_waded", {"vao": True}, {"db": 3.0, "cao_do": 0.88}), ("player_waded", {})])
+def _loi_nuoc(rng):
+    dai = 0.26
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    k = so_mau(0.12)
+    toe = loc_dai(nhieu(k, rng), 500.0, 3500.0) * bao_tat(k, 0.008, 0.045)
+    toe /= np.max(np.abs(toe)) + 1e-9
+    f0 = float(rng.uniform(320.0, 420.0))
+    giot_ = giot(rng, n, 10, 0.09, 0.05, 2500.0) * np.exp(-t / 0.12)
+    return ghep((0.0, toe, 0.8), (0.01, bloop(f0, f0 * 2.1, 0.05), 0.45), (0.04, bloop(f0 * 1.4, f0 * 2.6, 0.035), 0.25),
+                (0.0, giot_, 0.3))
+
+
+@hieu_ung("sfx_trieu_bao", "Bọt xô rì rào dâng dần (1 s) — bãi triều sắp dâng", dinh_db=-11.0, toi_da=1, cach_ms=500,
+          nhom="m1_vat_the", su_kien=[("tide_changed", {"state": "bao_truoc"})])
+def _trieu_bao(rng):
+    dai = 1.1
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    len_ = np.clip(t / 1.0, 0, 1)
+    xo = svf(nhieu(n, rng), 600.0 + 1900.0 * len_, 0.8, "thap") * len_ ** 1.2
+    xo /= np.max(np.abs(xo)) + 1e-9
+    bot = np.zeros(n)
+    for _ in range(120):
+        vt = int(dai * float(rng.uniform(0.0, 1.0)) ** 0.5 * SR)
+        k = 20 + int(rng.integers(0, 50))
+        if vt + k < n:
+            bot[vt:vt + k] += rng.uniform(0.2, 1.0) * loc_cao(nhieu(k, rng), 3000.0) * np.hanning(k)
+    bot *= len_
+    bot /= np.max(np.abs(bot)) + 1e-9
+    x = tron((xo, 0.7), (bot, 0.35))
+    return x * bao_nha(n, 0.12)
+
+
+@hieu_ung("sfx_trieu_dang", "Sóng tràn ào lên bãi — triều dâng (bãi `t` thành nước nông)", dinh_db=-9.0, toi_da=1,
+          cach_ms=500, nhom="m1_vat_the", su_kien=[("tide_changed", {"state": "dang"})])
+def _trieu_dang(rng):
+    dai = 1.6
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    fc = 500.0 + 2700.0 * np.exp(-((t - 0.3) / 0.25) ** 2) + 400.0 * np.exp(-t / 0.8)
+    ao = svf(nhieu(n, rng), fc, 0.8, "thap") * np.clip(t / 0.15, 0, 1) * np.exp(-np.maximum(t - 0.35, 0) / 0.45)
+    ao /= np.max(np.abs(ao)) + 1e-9
+    bot = giot(rng, n, 60, 0.6, 0.35, 2800.0) * np.exp(-np.maximum(t - 0.3, 0) / 0.6)
+    bot /= np.max(np.abs(bot)) + 1e-9
+    x = tron((ao, 0.85), (bot, 0.3))
+    return x * bao_nha(n, 0.2)
+
+
+@hieu_ung("sfx_trieu_rut", "Nước rút rỉ rả + óc ách — triều rút (cả lúc sạch phòng)", dinh_db=-12.0, toi_da=1, cach_ms=500,
+          nhom="m1_vat_the", su_kien=[("tide_changed", {"state": "kho"})])
+def _trieu_rut(rng):
+    dai = 1.3
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    rut = svf(nhieu(n, rng), 1800.0 * (400.0 / 1800.0) ** np.clip(t / dai, 0, 1), 0.9, "thap") \
+        * np.clip(t / 0.08, 0, 1) * np.exp(-t / 0.55)
+    rut /= np.max(np.abs(rut)) + 1e-9
+    doan = [(0.0, rut, 0.7)]
+    vt = 0.1
+    for i in range(8):
+        f0 = float(rng.uniform(220.0, 480.0))
+        doan.append((vt, bloop(f0, f0 * 2.3, float(rng.uniform(0.04, 0.07))), 0.45 - 0.04 * i))
+        vt += float(rng.uniform(0.08, 0.15))
+    doan.append((0.05, giot(rng, n, 30, 0.45, 0.3, 2600.0) * np.exp(-t / 0.7), 0.25))
+    x = ghep(*doan)
+    return x * bao_nha(len(x), 0.15)
+
+
+@hieu_ung("sfx_so_mo", "Vỏ sò kẽo kẹt hé + bọt — sò tai tượng mở (2 s, bắn trúng nhả ngọc)", dinh_db=-13.0, toi_da=1,
+          cach_ms=500, uu_tien=0, nhom="m1_vat_the", su_kien=[("clam_changed", {"state": "mo"})])
+def _so_mo(rng):
+    k = so_mau(0.3)
+    tk = thoi_gian(k)
+    ket = svf(nhieu(k, rng), 620.0 - 220.0 * tk / 0.3, 9.0, "dai") * (0.5 + 0.5 * np.sign(np.sin(2 * math.pi * 42.0 * tk))) \
+        * bao_tat(k, 0.03, 0.15)
+    ket = loc_thap(ket, 3000.0)
+    ket /= np.max(np.abs(ket)) + 1e-9
+    doan = [(0.0, ket, 0.8), (0.0, kich_hai(ket, 3.0, 500.0, 2500.0), 0.2)]
+    for i in range(3):
+        f0 = float(rng.uniform(400.0, 650.0))
+        doan.append((0.18 + 0.07 * i, bloop(f0, f0 * 2.2, 0.04), 0.4))
+    return ghep(*doan)
+
+
+@hieu_ung("sfx_so_ngoc", "Ngọc trai lóc cóc + chuông ngọc — bắn trúng sò đang mở (+8 Long Khí)", dinh_db=-7.0, toi_da=2,
+          cach_ms=60, cao_do=0.02, uu_tien=2, nhom="m1_vat_the", su_kien=[("clam_pearl", {})])
+def _so_ngoc(rng):
+    # ngọc nhả ra: "lục" bọt + hai chuông G6 → C7 (ngũ cung, họ Long Khí) + lóc cóc ngọc lăn
+    lan = manh_sanh(rng, so_mau(0.3), 5, 0.12, 0.06, 2500.0, 4000.0)
+    lan /= np.max(np.abs(lan)) + 1e-9
+    x = ghep((0.0, bloop(500.0, 1300.0, 0.05), 0.5), (0.0, tach(rng, 1500.0, 5000.0, 0.008, 0.04), 0.35),
+             (0.03, nc.chuong(hz("G6"), 1.0, 0.35), 0.7), (0.1, nc.chuong(hz("C7"), 1.0, 0.45), 0.6), (0.06, lan, 0.3))
+    n = min(len(x), so_mau(1.1))   # đuôi chuông > 1,1 s đã dưới −40 dB: cắt cho gọn ngân sách 6 MB
+    return x[:n] * bao_nha(n, 0.3)
+
+
+@hieu_ung("sfx_nhu_vang", "Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần",
+          dinh_db=-9.0, toi_da=2, cach_ms=150, cao_do=0.0, uu_tien=2, nhom="m1_vat_the")
+def _nhu_vang(rng):
+    # Khác sfx_quai_hien (sin cao ngẫu nhiên): rải 8 nốt ngũ cung đi lên C6 → F7 nhanh (25 ms) bằng chuông đồng có bội
+    # không điều hòa (ấm, "vàng"), + lá nhũ sột soạt (xung thưa 4–10 kHz), + đuôi hai bội lệch nhau đập 6 Hz (lung linh, không
+    # có quầng — đúng luật "nhũ in" của 06 §0).
+    dai = 1.3
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    doan = []
+    for i, ten in enumerate(("C6", "D6", "F6", "G6", "A6", "C7", "D7", "F7")):
+        doan.append((0.02 + 0.025 * i, nc.chuong(hz(ten), 1.0, 0.25 + 0.04 * i), 0.55 + 0.04 * i))
+    rai = ghep(*doan)
+    la = np.zeros(n)
+    for _ in range(90):
+        vt = int(abs(rng.normal(0.3, 0.28)) * SR)
+        k = 15 + int(rng.integers(0, 40))
+        if vt + k < n:
+            la[vt:vt + k] += rng.uniform(0.2, 1.0) * loc_dai(nhieu(k, rng), 4000.0, 10000.0) * np.hanning(k)
+    la *= np.exp(-t / 0.6)
+    la /= np.max(np.abs(la)) + 1e-9
+    f = hz("C7")
+    duoi = (np.sin(2 * math.pi * f * 2.76 * t) + np.sin(2 * math.pi * (f * 2.76 + 6.0) * t)) * 0.5 \
+        * np.clip((t - 0.2) / 0.2, 0, 1) * np.exp(-np.maximum(t - 0.4, 0) / 0.35)
+    x = ghep((0.0, rai, 0.8), (0.0, la, 0.35), (0.0, duoi, 0.12))
+    return x[:n] * bao_nha(n, 0.15)
+
+
+# Nước nông: AmThanh tự suy `player_waded` mỗi `buoc_px` px Long Quân đi trong ô nước nông (`,`, `t` đang dâng). Tốc chạy
+# 72 px/s × 0,75 trong nước = 54 px/s → một tiếng bì bõm ≈ 0,37 s (≈ 2,7 tiếng/s, không thành tiếng ồn liền).
+LOI_NUOC = {"buoc_px": 20.0}
+
+
 # Luật "im lặng" (đứng trước mọi luật cùng loại): sự kiện khớp thì KHÔNG phát gì, kể cả khi có luật chung.
 # - sát thương theo thời gian (Cháy, Độc, xoáy nước) nhịp 0,5 s mỗi quái → phát tiếng trúng sẽ thành tiếng ồn liên tục;
 # - vạch ngắm mờ (Tôm Binh, `soft`) là gợi ý nhìn, không phải đòn báo trước → không kêu "chú ý" (12 Tôm Binh = kêu liên tục).
@@ -615,6 +954,10 @@ LUAT_IM: list[tuple[str, dict]] = [
     ("enemy_hit", {"source": "doc"}),
     ("enemy_hit", {"source": "thuy_nuoc_xoay"}),
     ("telegraph_started", {"soft": True}),
+    # vò dầu nổ trúng quái: tiếng nổ sfx_vo_dau_no đã phủ — không thêm 3–6 tiếng trúng chồng lên (tiếng quái chết vẫn kêu)
+    ("enemy_hit", {"source": "vo_dau"}),
+    # đòn làm vỡ vò: Props phát prop_hit (hp 0) ngay trước prop_broken → chỉ để tiếng vỡ, không "cộc" chồng lên
+    ("prop_hit", {"hp": 0}),
 ]
 
 # Sự kiện luật âm đang dùng nhưng CHƯA có hằng trong scripts/core/events.gd (đề nghị luồng A, ghi ở bao-cao/giao-viec.md).
@@ -625,6 +968,7 @@ SU_KIEN_DE_NGHI: dict[str, str] = {}   # enemy_action, player_dodged, skill_proc
 # Sự kiện do scripts/audio.gd tự suy ra (không phải Events.*): báo trước hết giờ mà chủ còn sống = đòn vừa ra.
 SU_KIEN_TU_SUY: dict[str, str] = {
     "telegraph_ended": "uid, kind, owner, owner_kind, owner_boss — vạch/vòng/quạt hết giờ, chủ còn sống",
+    "player_waded": "vao (bước đầu xuống nước), tile — mỗi LOI_NUOC.buoc_px px Long Quân đi trong ô nước nông / triều dâng",
 }
 
 # Nhạc theo loại phòng (06 §7.2); id chưa có file thì audio.gd dùng nhạc chương + giảm 6 dB (Miếu/Chợ yên hơn).
@@ -634,11 +978,12 @@ PHONG_YEN = ["mieu", "cho"]
 
 # Lật thẻ theo bậc (05 §4.5, 02 §12): [id, cộng dB, nhân cao độ] — lớp ui gọi AmThanh.play_card_flip(bac).
 # 02 §12 "Quý viền xanh ngọc, Thần viền vàng + tiếng trống đồng": trống đồng chỉ cho Thần; Quý có chuông ngọc nhỏ riêng.
-# Chọn thẻ: ui phát sfx_chon_the (mõ, phản hồi chạm); audio.gd thêm lớp theo bậc khi skill_taken tới (sfx_ky_nang_*).
+# play_card_flip phát cả bộ ở bus GiaoDien (kể cả sfx_nhu_vang vốn ở HieuUng) — một thanh âm lượng cho cả thẻ.
+# Chọn thẻ: ui phát sfx_chon_the (đóng triện son, phản hồi chạm); audio.gd thêm lớp theo bậc khi skill_taken tới (sfx_ky_nang_*).
 THE_THEO_BAC: dict[str, list] = {
     "thuong": [["sfx_the_lat", 0.0, 1.0]],
     "quy": [["sfx_the_lat", 0.0, 1.0], ["sfx_the_quy", 0.0, 1.0]],   # Quý: chuông ngọc nhỏ, KHÔNG trống đồng
-    "than": [["sfx_the_lat", 0.0, 1.0], ["sfx_the_hiem", 0.0, 1.0]],
+    "than": [["sfx_the_lat", 0.0, 1.0], ["sfx_the_hiem", 0.0, 1.0], ["sfx_nhu_vang", -6.0, 1.0]],   # vành nhũ vàng (06 §0)
 }
 
 # Cận chết: vào khi máu ≤ vao, ra khi > ra (trễ để không bật tắt liên tục quanh ngưỡng).
@@ -697,7 +1042,6 @@ CAO_DO_LY_DO: dict[str, str] = {
     "sfx_long_khi_day": "chuông G5–A5–C6 — " + _NGU_CUNG,
     "sfx_the_hiem": "trống đồng + chuông A5; giữ ±2%",
     "sfx_the_quy": "chuông A5–E6 — " + _NGU_CUNG + "; giữ ±2%",
-    "sfx_chon_the": "mõ ở cao độ của bộ gõ trong nhạc; giữ ±2%",
     "sfx_cua_mo": "chiêng G3 + cồng G2 — " + _NGU_CUNG + "; một lần mỗi phòng",
     "sfx_bao_truoc": "hai xung A–E là tín hiệu cảnh báo phải nhận ra ngay; đổi cao độ làm mất tính nhất quán",
     "sfx_ui_cham": "mõ nhỏ giao diện; giữ ±3%",
@@ -711,6 +1055,8 @@ CAO_DO_LY_DO: dict[str, str] = {
     "sfx_ky_nang_than": "trống đồng + chuông G5–A5–C6–D6 — " + _NGU_CUNG,
     "sfx_trong_danh": "trống đồng — cao độ thân trống trùng bộ gõ trong nhạc; giữ ±2%",
     "sfx_can_chet": "nhịp tim lặp liên tục — đổi cao độ mỗi lần bật nghe như đổi người; giữ nguyên",
+    "sfx_so_ngoc": "chuông G6–C7 — " + _NGU_CUNG + "; giữ ±2%",
+    "sfx_nhu_vang": "rải chuông ngũ cung C6–F7 — " + _NGU_CUNG + "; phát kèm tiếng chính (đã đổi cao độ riêng)",
 }
 
 

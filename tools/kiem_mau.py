@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kiểm màu đạn địch dành riêng (docs/06 §2), khoảng cách CIEDE2000.
+"""Kiểm màu đạn địch dành riêng — bảng Khắc gỗ & Mực HD (docs/06 §0, §2; HUONG.md §4, §6.1), khoảng cách CIEDE2000.
 
 Luật:
-  1. LÕI (dan_a_loi, dan_b_loi) so với MỌI màu của: 32 màu bảng chủ, mọi pixel tile/quái/trùm/
-     vật thể/nhân vật/hộ vệ/đạn người chơi trong godot/assets, viền shader Tinh Anh, và các màu đó
-     sau shader Ác Mộng → mỗi khoảng cách ≥ 20; hai lõi cách nhau ≥ 20.
-  2. VIỀN SÁNG (dan_vien) so với 18 màu nhóm chương + mọi pixel tile thực tế, và các màu đó sau
-     Ác Mộng → ≥ 20. Viền không so với màu giao diện (đạn không vẽ trên giao diện).
-  3. Màu dành riêng không xuất hiện trong bất kỳ asset nào ngoài đạn địch.
+  1. LÕI (DAN_A, DAN_B) so với MỌI màu của: bảng `kg_mau.BANG`, mọi pixel (alpha ≥ 128) của asset sàn đấu trong godot/assets
+     (nhân vật, quái, trùm, đạn ta, hiệu ứng fx/, vật phẩm, hộ vệ, tile, nền phòng, vật thể... — mọi thư mục trừ KHONG_QUET_LOI,
+     mọi file trừ KHONG_QUET_LOI_FILE), viền + khe shader Tinh Anh (SON, TRANG), và các màu đó sau shader Ác Mộng → mỗi khoảng
+     cách ≥ 20; hai lõi cách nhau ≥ 20.
+  2. TÁCH NỀN (HUONG §6.1 — đĩa 3 vòng): mỗi màu nền sàn đấu (`kg_mau.NEN_SAN_DAU` + mọi pixel của tiles/ và nen_phong/), cả sau
+     Ác Mộng, phải tách khỏi đạn bằng VÀNH MỰC hoặc QUẦNG ĐIỆP: max(ΔE(MUC, nền), ΔE(DAN_VIEN, nền)) ≥ 20.
+     (Bản pixel cũ đòi riêng viền sáng ≥ 20 với mọi nền — với giấy dó HD thì giấy gần quầng điệp, vành mực 3 px lo phần đó.)
+  3. Màu dành riêng (DAN_A, DAN_B, DAN_VIEN) không xuất hiện trong bất kỳ asset nào ngoài tờ đạn địch.
+Quét vector hoá (np.unique trên pixel) — ảnh HD có hàng trăm nghìn màu.
 
-Chạy:  python3 tools/kiem_mau.py            (in bảng, mã thoát 0 = đạt, 1 = trượt)
-       python3 tools/kiem_mau.py --json     (in kết quả JSON một dòng cho run_tests.gd)
-       python3 tools/kiem_mau.py --chi-bang (bỏ quét asset, chỉ kiểm bảng màu)
-Chỉ cần Python 3 + Pillow + numpy.
+Khoảng cách MẶC ĐỊNH = ΔE00 THUẦN, đúng 06 §2 hiện hành. Cờ `--san-de76` bật luật nới D đề xuất (max(ΔE00, 0,3 × ΔE76), chưa ghi
+vào 06 §2 — giữ tới khi trưởng nhóm chốt); khi bật, báo cáo liệt kê chỗ chỉ đạt nhờ sàn (`chi_dat_nho_san`).
+
+Chạy:  python3 tools/kiem_mau.py              (in bảng, mã thoát 0 = đạt, 1 = trượt)
+       python3 tools/kiem_mau.py --json       (in kết quả JSON một dòng cho tests/test_hinh*.gd)
+       python3 tools/kiem_mau.py --chi-bang   (bỏ quét asset, chỉ kiểm bảng màu)
+       python3 tools/kiem_mau.py --san-de76   (luật NỚI đề xuất: max(ΔE00, 0,3 × ΔE76) — chưa chốt; mặc định là ΔE00 thuần)
+       (--de00-thuan: cờ cũ, nay là mặc định — vẫn nhận)
+Cần Python 3 + Pillow + numpy.
 """
 from __future__ import annotations
 
@@ -26,24 +34,30 @@ import numpy as np
 DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(DIR, "sinh_hinh"))
 
-from bang_mau import (AC_MONG_GIAM_BAO_HOA, AC_MONG_NHAN, BANG_CHU, DAN_RIENG,  # noqa: E402
-                      VIEN_TINH_ANH, hex_rgb, mau_chuong)
+import kg_mau  # noqa: E402
 
 DIR_ASSETS = os.path.join(os.path.dirname(DIR), "godot", "assets")
 NGUONG = 20.0
 
-# Luật 1 quét MỌI thư mục con của godot/assets (tile, quái, trùm, vật thể, vật phẩm, nhân vật, hộ vệ,
-# đạn người chơi, ... kể cả thư mục mới thêm sau) TRỪ các thư mục không bao giờ vẽ trong sàn đấu dưới
-# đạn: giao diện, tranh, cửa hàng, Thư Tịch, âm thanh, phông, hiệu ứng (bóng đổ alpha 35% không tính).
-# Thư mục bị loại vẫn bị luật 3 quét (không được chứa màu dành riêng).
-# Đạn địch nằm trong dan/ nhưng bị loại theo tên file.
-KHONG_QUET_LOI = ("ui", "tranh", "store", "thu_tich", "am", "phong", "fx")
+# Shader Ác Mộng (06 §2, giữ nguyên): giảm bão hoà 30% rồi nhân #6E7FB0. ac_mong.gdshader phải dùng đúng công thức này.
+AC_MONG_GIAM_BAO_HOA = 0.30
+AC_MONG_NHAN = "#6E7FB0"
+VIEN_TINH_ANH = kg_mau.SON    # tinh_anh.gdshader: viền son
+KHE_TINH_ANH = kg_mau.TRANG   # tinh_anh.gdshader: khe trắng điệp giữa hình và viền son
+
+# Thư mục KHÔNG bao giờ vẽ trên sàn đấu dưới đạn (vẫn bị luật 3 quét). Đạn địch nằm trong dan/ nhưng loại theo tên file.
+KHONG_QUET_LOI = ("ui", "ui_hd", "tranh", "store", "thu_tich", "am", "phong")
+# File lẻ trong thư mục sàn đấu nhưng chỉ hiện trên giao diện (vẫn bị luật 3 quét). Đường dẫn tương đối godot/assets.
+KHONG_QUET_LOI_FILE: tuple[str, ...] = ()
 DAN_DICH = ("dan_dich_a.png", "dan_dich_b.png", "la_cay.png", "bao_tu.png", "lua_cao.png")
-THU_MUC_TILE = ("tiles",)
+THU_MUC_NEN = ("tiles", "nen_phong")
+
+
+def hex_rgb(h: str) -> tuple[int, int, int]:
+    return kg_mau.hex_rgb(h)
 
 
 def thu_muc_con() -> tuple[str, ...]:
-    """Các thư mục con cấp 1 của godot/assets (sắp xếp)."""
     if not os.path.isdir(DIR_ASSETS):
         return ()
     return tuple(sorted(d for d in os.listdir(DIR_ASSETS)
@@ -51,17 +65,13 @@ def thu_muc_con() -> tuple[str, ...]:
 
 
 def thu_muc_loi() -> tuple[str, ...]:
-    """Thư mục luật 1 quét (= mọi thư mục con trừ KHONG_QUET_LOI)."""
     return tuple(d for d in thu_muc_con() if d not in KHONG_QUET_LOI)
 
 
-THU_MUC_LOI = thu_muc_loi()
-
-
 # ---------------------------------------------------------------------------
-# sRGB → Lab (D65) và CIEDE2000 (Sharma, Wu, Dalal 2005)
+# sRGB → Lab (D65) và CIEDE2000 (Sharma, Wu, Dalal 2005), vector hoá
 # ---------------------------------------------------------------------------
-def srgb_lab(rgb: np.ndarray) -> np.ndarray:
+def srgb_lab(rgb) -> np.ndarray:
     c = np.asarray(rgb, dtype=np.float64) / 255.0
     c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
     m = np.array([[0.4124564, 0.3575761, 0.1804375],
@@ -111,109 +121,206 @@ def de2000(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
     return np.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh))
 
 
-def de(c1, c2) -> float:
+# CIEDE2000 chỉ chuẩn cho chênh lệch nhỏ–vừa; với cặp gần ĐỐI SẮC mà một màu gần trục xám (vd. lõi hồng #FF3C8E với xám ngả chàm
+# #738582 do mép chàm pha giấy) nó cho số nhỏ giả (18,7, trong khi xám trung tính #808080 là 28,6 và ΔE76 = 84). Khoảng cách dùng
+# để kiểm = max(ΔE00, SAN_DE76 × ΔE76): sàn 0,3 không đổi số nào của bảng HUONG §4 (hồng–son 26,9, chanh–nghệ nhạt 23,5,
+# chanh–nhũ sáng 21,3 giữ nguyên) mà chỉ chặn chỗ công thức gãy. `de_goc` = ΔE00 thuần. Mặc định TẮT (06 §2: ΔE00 thuần);
+# `--san-de76` bật để so — trưởng nhóm chốt thì đổi tài liệu, không đổi mặc định ngầm.
+SAN_DE76 = 0.3 if "--san-de76" in sys.argv else 0.0
+
+
+def de_goc(c1, c2) -> float:
     return float(de2000(srgb_lab(np.array(c1)), srgb_lab(np.array(c2))))
 
 
-def ac_mong(rgb) -> tuple[int, int, int]:
-    """Mô phỏng shader ac_mong.gdshader trên CPU: giảm bão hoà 30% (pha với độ sáng Rec.709)
-    rồi nhân màu #6E7FB0. Shader phải dùng đúng công thức này (ghi trong khung_hinh/README)."""
+def de(c1, c2) -> float:
+    l1, l2 = srgb_lab(np.array(c1)), srgb_lab(np.array(c2))
+    return float(max(de2000(l1, l2), SAN_DE76 * np.linalg.norm(l1 - l2)))
+
+
+def de00_nhieu(goc, mau: np.ndarray) -> np.ndarray:
+    """ΔE00 thuần (06 §2 nguyên văn) từ một màu tới mảng màu (N, 3)."""
+    if len(mau) == 0:
+        return np.zeros(0)
+    return de2000(srgb_lab(np.array(goc, np.float64))[None, :], srgb_lab(mau))
+
+
+def de_nhieu(goc, mau: np.ndarray) -> np.ndarray:
+    """Khoảng cách kiểm (ΔE00 có sàn ΔE76, xem SAN_DE76) từ một màu tới mảng màu (N, 3)."""
+    if len(mau) == 0:
+        return np.zeros(0)
+    lg = srgb_lab(np.array(goc, np.float64))[None, :]
+    lm = srgb_lab(mau)
+    return np.maximum(de2000(lg, lm), SAN_DE76 * np.linalg.norm(lm - lg, axis=-1))
+
+
+def ac_mong_nhieu(rgb: np.ndarray) -> np.ndarray:
+    """Shader ac_mong.gdshader trên CPU (mảng (N, 3) uint8 → uint8)."""
     c = np.asarray(rgb, dtype=np.float64) / 255.0
-    y = float(c @ np.array([0.2126, 0.7152, 0.0722]))
-    c = c * (1 - AC_MONG_GIAM_BAO_HOA) + y * AC_MONG_GIAM_BAO_HOA
+    y = c @ np.array([0.2126, 0.7152, 0.0722])
+    c = c * (1 - AC_MONG_GIAM_BAO_HOA) + y[..., None] * AC_MONG_GIAM_BAO_HOA
     c = c * (np.array(hex_rgb(AC_MONG_NHAN)) / 255.0)
-    return tuple(int(round(v * 255)) for v in np.clip(c, 0, 1))  # type: ignore[return-value]
+    return np.clip(np.round(c * 255), 0, 255).astype(np.uint8)
+
+
+def ac_mong(rgb) -> tuple[int, int, int]:
+    return tuple(int(v) for v in ac_mong_nhieu(np.array([rgb]))[0])  # type: ignore[return-value]
 
 
 # ---------------------------------------------------------------------------
 # Quét asset
 # ---------------------------------------------------------------------------
-def mau_trong_thu_muc(thu_muc: tuple[str, ...], bo_qua: tuple[str, ...] = ()) -> dict[tuple, str]:
-    """Mọi màu đặc (alpha ≥ 128) trong các PNG của thư mục → tên file đầu tiên chứa nó.
+LOI_DOC: list[str] = []   # PNG không đọc được (hỏng) → KHÔNG ĐẠT
+
+
+def _doc_png(p: str):
+    """Đọc PNG; luồng khác đang ghi dở thì thử lại vài lần (nhiều agent sinh hình song song)."""
+    import time
+    from PIL import Image
+    for lan in range(4):
+        try:
+            return np.asarray(Image.open(p).convert("RGBA"))
+        except (OSError, ValueError):
+            time.sleep(0.4 * (lan + 1))
+    return None
+
+
+def mau_trong_thu_muc(thu_muc: tuple[str, ...], bo_qua: tuple[str, ...] = ()) -> tuple[np.ndarray, list[str]]:
+    """Mọi màu đặc (alpha ≥ 128) trong PNG của các thư mục → (mảng màu duy nhất (N, 3), tên file đầu tiên chứa từng màu).
     Thư mục "" = chỉ các PNG nằm ngay gốc godot/assets (không đệ quy)."""
     from PIL import Image
-    out: dict[tuple, str] = {}
+    tat_ca: list[np.ndarray] = []
+    ten_file: list[str] = []
     for tm in thu_muc:
+        if tm.endswith(".png"):   # một file (tương đối godot/assets)
+            a = _doc_png(os.path.join(DIR_ASSETS, tm)) if os.path.exists(os.path.join(DIR_ASSETS, tm)) else None
+            if a is not None:
+                px = a[a[:, :, 3] >= 128][:, :3].astype(np.uint32)
+                if len(px):
+                    tat_ca.append(np.unique(px[:, 0] << 16 | px[:, 1] << 8 | px[:, 2]))
+                    ten_file.append(tm)
+            continue
         goc = os.path.join(DIR_ASSETS, tm)
         if not os.path.isdir(goc):
             continue
-        cay = [(goc, [], sorted(os.listdir(goc)))] if tm == "" else os.walk(goc)
+        cay = [(goc, [], sorted(os.listdir(goc)))] if tm == "" else sorted(os.walk(goc))
         for dp, _, fs in cay:
             for f in sorted(fs):
-                if not f.endswith(".png") or f in bo_qua:
-                    continue
                 p = os.path.join(dp, f)
-                a = np.array(Image.open(p).convert("RGBA"))
-                px = a[a[:, :, 3] >= 128][:, :3]
-                for c in {tuple(int(v) for v in x) for x in px.tolist()}:
-                    out.setdefault(c, os.path.relpath(p, DIR_ASSETS))
-    return out
+                if not f.endswith(".png") or f in bo_qua or os.path.relpath(p, DIR_ASSETS) in bo_qua:
+                    continue
+                a = _doc_png(p)
+                if a is None:
+                    LOI_DOC.append(os.path.relpath(p, DIR_ASSETS))
+                    continue
+                px = a[a[:, :, 3] >= 128][:, :3].astype(np.uint32)
+                if len(px) == 0:
+                    continue
+                tat_ca.append(np.unique(px[:, 0] << 16 | px[:, 1] << 8 | px[:, 2]))
+                ten_file.append(os.path.relpath(p, DIR_ASSETS))
+    if not tat_ca:
+        return np.zeros((0, 3), np.uint8), []
+    goi = np.concatenate(tat_ca)
+    nguon = np.concatenate([np.full(len(t), i) for i, t in enumerate(tat_ca)])
+    u, idx = np.unique(goi, return_index=True)
+    rgb = np.stack([(u >> 16) & 255, (u >> 8) & 255, u & 255], axis=-1).astype(np.uint8)
+    return rgb, [ten_file[nguon[i]] for i in idx]
+
+
+def _hex(c) -> str:
+    return "#%02X%02X%02X" % tuple(int(v) for v in c)
 
 
 def kiem(quet_asset: bool = True) -> dict:
-    loi = {k: hex_rgb(DAN_RIENG[k]) for k in ("dan_a_loi", "dan_b_loi")}
-    vien = hex_rgb(DAN_RIENG["dan_vien"])
-    rieng = set(hex_rgb(v) for v in DAN_RIENG.values())
-
-    # Tập so cho lõi
-    tap_loi: dict[tuple, str] = {c: f"bảng:{k}" for k, c in [(k, hex_rgb(v)) for k, v, _ in BANG_CHU]}
-    tap_loi[hex_rgb(dict((k, v) for k, v, _ in BANG_CHU)[VIEN_TINH_ANH])] = "tinh_anh"
-    tap_vien: dict[tuple, str] = {c: f"chương:{k}" for k, c in mau_chuong()}
+    A, B, V, MUC = (hex_rgb(kg_mau.DAN_A), hex_rgb(kg_mau.DAN_B), hex_rgb(kg_mau.DAN_VIEN), hex_rgb(kg_mau.MUC))
+    rieng = {A, B, V}
+    bang = [(f"bảng:{k}", hex_rgb(v)) for k, v, _ in kg_mau.BANG] + [("tinh_anh", hex_rgb(VIEN_TINH_ANH)),
+                                                                    ("tinh_anh_khe", hex_rgb(KHE_TINH_ANH))]
+    loi_mau = np.array([c for _, c in bang], np.uint8)
+    loi_ten = [n for n, _ in bang]
+    nen = [(f"nền:{k}", hex_rgb(kg_mau.bang_dict()[k])) for k in kg_mau.NEN_SAN_DAU]
+    nen_mau = np.array([c for _, c in nen], np.uint8)
+    nen_ten = [n for n, _ in nen]
     vi_pham_rieng: list[str] = []
     if quet_asset:
         loi_tm = thu_muc_loi()
-        for c, f in mau_trong_thu_muc(loi_tm, bo_qua=DAN_DICH).items():
-            tap_loi.setdefault(c, f)
-            if c in rieng:
-                vi_pham_rieng.append(f"{f} dùng màu dành riêng #{c[0]:02X}{c[1]:02X}{c[2]:02X}")
-        for c, f in mau_trong_thu_muc(THU_MUC_TILE).items():
-            tap_vien.setdefault(c, f)
-        # màu dành riêng không được nằm ở bất kỳ đâu khác: các thư mục luật 1 không quét + PNG ở gốc
-        con_lai = tuple(d for d in thu_muc_con() if d not in loi_tm) + ("",)
-        for c, f in mau_trong_thu_muc(con_lai).items():
-            if c in rieng:
-                vi_pham_rieng.append(f"{f} dùng màu dành riêng #{c[0]:02X}{c[1]:02X}{c[2]:02X}")
+        m, t = mau_trong_thu_muc(loi_tm, bo_qua=DAN_DICH + KHONG_QUET_LOI_FILE)
+        loi_mau = np.concatenate([loi_mau, m])
+        loi_ten += t
+        for c, f in zip(m.tolist(), t):
+            if tuple(c) in rieng:
+                vi_pham_rieng.append(f"{f} dùng màu dành riêng {_hex(c)}")
+        m, t = mau_trong_thu_muc(THU_MUC_NEN)
+        nen_mau = np.concatenate([nen_mau, m])
+        nen_ten += t
+        con_lai = tuple(d for d in thu_muc_con() if d not in loi_tm) + ("",) + KHONG_QUET_LOI_FILE
+        m, t = mau_trong_thu_muc(con_lai)
+        for c, f in zip(m.tolist(), t):
+            if tuple(c) in rieng:
+                vi_pham_rieng.append(f"{f} dùng màu dành riêng {_hex(c)}")
 
-    def bang_khoang_cach(goc: tuple, tap: dict[tuple, str],
-                         them_sau_am: dict[tuple, str] | None = None) -> tuple[list, list]:
-        thuong = sorted(((de(goc, c), n, c) for c, n in tap.items()), key=lambda t: t[0])
-        tap_am = dict(tap)
-        if them_sau_am:
-            for c, n in them_sau_am.items():
-                tap_am.setdefault(c, n)
-        sau_am = sorted(((de(goc, ac_mong(c)), n, c) for c, n in tap_am.items()), key=lambda t: t[0])
-        return thuong, sau_am
-
-    ket_qua: dict = {"nguong": NGUONG, "muc": [], "dat": True}
-
-    def ghi(ten: str, thuong: list, sau_am: list) -> None:
-        dat = thuong[0][0] >= NGUONG and sau_am[0][0] >= NGUONG
-        ket_qua["muc"].append({
-            "ten": ten, "dat": dat,
-            "gan_nhat": [[round(d, 1), n, "#%02X%02X%02X" % c] for d, n, c in thuong[:3]],
-            "sau_ac_mong_min": [round(sau_am[0][0], 1), sau_am[0][1]],
-            "truot": [[round(d, 1), n, "#%02X%02X%02X" % c] for d, n, c in thuong + sau_am if d < NGUONG][:10],
-        })
-        if not dat:
-            ket_qua["dat"] = False
-
-    for k, c in loi.items():
-        ghi(k, *bang_khoang_cach(c, tap_loi))
-    d_ab = de(loi["dan_a_loi"], loi["dan_b_loi"])
+    ket_qua: dict = {"nguong": NGUONG, "san_de76": SAN_DE76, "muc": [], "dat": True, "chi_dat_nho_san": []}
+    loi_am = ac_mong_nhieu(loi_mau)
+    for ten, goc in (("dan_a_loi", A), ("dan_b_loi", B)):
+        d = de_nhieu(goc, loi_mau)
+        d_am = de_nhieu(goc, loi_am)
+        thu = np.argsort(d)
+        dat = bool(d.min() >= NGUONG and d_am.min() >= NGUONG)
+        truot = [[round(float(d[i]), 1), loi_ten[i], _hex(loi_mau[i])] for i in thu if d[i] < NGUONG][:10]
+        d00 = de00_nhieu(goc, loi_mau)
+        d00_am = de00_nhieu(goc, loi_am)
+        for dd, dd00, hau in ((d, d00, ""), (d_am, d00_am, " (Ác Mộng)")):
+            for i in np.argsort(dd00):
+                if dd00[i] >= NGUONG:
+                    break
+                if dd[i] >= NGUONG:
+                    ket_qua["chi_dat_nho_san"].append([ten, round(float(dd00[i]), 1), round(float(dd[i]), 1), loi_ten[i] + hau, _hex(loi_mau[i])])
+        ia = int(np.argmin(d_am))
+        truot += [[round(float(d_am[i]), 1), loi_ten[i] + " (Ác Mộng)", _hex(loi_mau[i])] for i in np.argsort(d_am) if d_am[i] < NGUONG][:10]
+        i00 = int(np.argmin(d00))
+        ket_qua["muc"].append({"ten": ten, "dat": dat,
+                               "gan_nhat": [[round(float(d[i]), 1), loi_ten[i], _hex(loi_mau[i])] for i in thu[:3]],
+                               "de00_thuan_min": [round(float(d00[i00]), 1), loi_ten[i00], _hex(loi_mau[i00])],
+                               "sau_ac_mong_min": [round(float(d_am[ia]), 1), loi_ten[ia]], "truot": truot})
+        ket_qua["dat"] &= dat
+    d_ab = de(A, B)
     ket_qua["loi_a_loi_b"] = round(d_ab, 1)
-    if d_ab < NGUONG:
-        ket_qua["dat"] = False
-    # Sau Ác Mộng: so viền với cả 32 màu bảng chủ (chặt hơn luật, đúng cách tính trong 06 §2 → 36,0)
-    ghi("dan_vien", *bang_khoang_cach(vien, tap_vien,
-                                      {hex_rgb(v): f"bảng:{k}" for k, v, _ in BANG_CHU}))
-    ta = hex_rgb(dict((k, v) for k, v, _ in BANG_CHU)[VIEN_TINH_ANH])
-    ket_qua["tinh_anh"] = {"cach_loi_a": round(de(ta, loi["dan_a_loi"]), 1),
-                           "cach_loi_b": round(de(ta, loi["dan_b_loi"]), 1)}
+    ket_qua["dat"] &= d_ab >= NGUONG
+    # Luật 2: tách nền bằng vành mực hoặc quầng điệp (cả sau Ác Mộng)
+    tach = np.maximum(de_nhieu(MUC, nen_mau), de_nhieu(V, nen_mau))
+    nen_am = ac_mong_nhieu(nen_mau)
+    tach_am = np.maximum(de_nhieu(MUC, nen_am), de_nhieu(V, nen_am))
+    i0, i1 = int(np.argmin(tach)), int(np.argmin(tach_am))
+    tach00 = np.maximum(de00_nhieu(MUC, nen_mau), de00_nhieu(V, nen_mau))
+    tach00_am = np.maximum(de00_nhieu(MUC, nen_am), de00_nhieu(V, nen_am))
+    for dd, dd00, hau in ((tach, tach00, ""), (tach_am, tach00_am, " (Ác Mộng)")):
+        for i in np.argsort(dd00):
+            if dd00[i] >= NGUONG:
+                break
+            if dd[i] >= NGUONG:
+                ket_qua["chi_dat_nho_san"].append(["tach_nen", round(float(dd00[i]), 1), round(float(dd[i]), 1), nen_ten[i] + hau, _hex(nen_mau[i])])
+    j00 = int(np.argmin(tach00))
+    dat2 = bool(tach.min() >= NGUONG and tach_am.min() >= NGUONG)
+    dv = de_nhieu(V, nen_mau)
+    thu = np.argsort(dv)
+    ket_qua["muc"].append({"ten": "tach_nen", "dat": dat2,
+                           "gan_nhat": [[round(float(dv[i]), 1), nen_ten[i], _hex(nen_mau[i])] for i in thu[:3]],
+                           "tach_min": [round(float(tach[i0]), 1), nen_ten[i0]],
+                           "de00_thuan_min": [round(float(tach00[j00]), 1), nen_ten[j00], _hex(nen_mau[j00])],
+                           "sau_ac_mong_min": [round(float(tach_am[i1]), 1), nen_ten[i1]],
+                           "truot": [[round(float(tach[i]), 1), nen_ten[i], _hex(nen_mau[i])] for i in np.argsort(tach) if tach[i] < NGUONG][:10]})
+    ket_qua["dat"] &= dat2
+    ta = hex_rgb(VIEN_TINH_ANH)
+    ket_qua["tinh_anh"] = {"cach_loi_a": round(de(ta, A), 1), "cach_loi_b": round(de(ta, B), 1)}
     ket_qua["vi_pham_mau_rieng"] = vi_pham_rieng
     if vi_pham_rieng:
         ket_qua["dat"] = False
-    ket_qua["so_mau_quet"] = {"loi": len(tap_loi), "vien": len(tap_vien)}
+    ket_qua["loi_doc"] = sorted(set(LOI_DOC))
+    if LOI_DOC:
+        ket_qua["dat"] = False
+    ket_qua["so_mau_quet"] = {"loi": int(len(loi_mau)), "nen": int(len(nen_mau))}
     ket_qua["thu_muc_loi"] = list(thu_muc_loi()) if quet_asset else []
+    ket_qua["dat"] = bool(ket_qua["dat"])
     return ket_qua
 
 
@@ -223,18 +330,26 @@ def main() -> int:
     if "--json" in sys.argv:
         print(json.dumps(kq, ensure_ascii=False))
         return 0 if kq["dat"] else 1
-    print(f"KIỂM MÀU ĐẠN (CIEDE2000, ngưỡng {NGUONG}) — quét asset: {'có' if quet else 'không'}"
-          f" ({kq['so_mau_quet']['loi']} màu cho lõi, {kq['so_mau_quet']['vien']} màu cho viền)")
+    luat = "ΔE00 thuần (06 §2)" if SAN_DE76 == 0 else f"max(ΔE00, {SAN_DE76} × ΔE76) — đề xuất, chưa chốt"
+    print(f"KIỂM MÀU ĐẠN — Khắc gỗ & Mực HD ({luat}, ngưỡng {NGUONG}) — quét asset: {'có' if quet else 'không'}"
+          f" ({kq['so_mau_quet']['loi']} màu cho lõi, {kq['so_mau_quet']['nen']} màu nền)")
     for m in kq["muc"]:
         gan = " · ".join(f"{n} {d}" for d, n, _ in m["gan_nhat"])
-        print(f"  {'✓' if m['dat'] else '✗'} {m['ten']:10s} gần nhất: {gan} | sau Ác Mộng ≥ {m['sau_ac_mong_min'][0]}"
-              f" ({m['sau_ac_mong_min'][1]})")
+        them = f" | tách nền ≥ {m['tach_min'][0]} ({m['tach_min'][1]})" if "tach_min" in m else ""
+        print(f"  {'✓' if m['dat'] else '✗'} {m['ten']:10s} gần nhất: {gan}{them} | sau Ác Mộng ≥ {m['sau_ac_mong_min'][0]}"
+              f" ({m['sau_ac_mong_min'][1]}) | ΔE00 thuần min {m['de00_thuan_min'][0]} ({m['de00_thuan_min'][1]} {m['de00_thuan_min'][2]})")
         for d, n, h in m["truot"]:
             print(f"      TRƯỢT: {n} {h} = {d}")
     print(f"  {'✓' if kq['loi_a_loi_b'] >= NGUONG else '✗'} lõi A – lõi B = {kq['loi_a_loi_b']}")
-    print(f"  · viền Tinh Anh cách lõi B {kq['tinh_anh']['cach_loi_b']}, lõi A {kq['tinh_anh']['cach_loi_a']}")
+    print(f"  · viền Tinh Anh (son) cách lõi A {kq['tinh_anh']['cach_loi_a']}, lõi B {kq['tinh_anh']['cach_loi_b']}")
+    if kq["chi_dat_nho_san"]:
+        print(f"  ! {len(kq['chi_dat_nho_san'])} cặp CHỈ ĐẠT NHỜ SÀN ΔE76 (trượt với ΔE00 thuần — luật mặc định):")
+        for ten, d00, d, n, h in kq["chi_dat_nho_san"][:12]:
+            print(f"      {ten}: {n} {h} ΔE00 {d00} → {d}")
     for v in kq["vi_pham_mau_rieng"]:
         print(f"  ✗ {v}")
+    for v in kq["loi_doc"]:
+        print(f"  ✗ không đọc được PNG {v}")
     print("ĐẠT" if kq["dat"] else "KHÔNG ĐẠT")
     return 0 if kq["dat"] else 1
 

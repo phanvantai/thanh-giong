@@ -189,7 +189,7 @@ func test_canh_luot(t: Object) -> bool:
 	for m in wv._bullets._enemy_mmi:
 		drawn += m.multimesh.visible_instance_count
 	t.eq(drawn, w.enemy_bullets.count, "mỗi viên đạn địch một instance MultiMesh")
-	t.check(wv._bullets.active_batches() <= 6 + 16, "số MultiMesh có đạn trong trần")
+	t.check(wv._bullets.active_batches() <= 6 + 2 + 32, "số MultiMesh có đạn trong trần (6 đĩa + 2 đuôi + 16 lao + 16 lao Sắt Nung)")
 	tree.root.remove_child(rc)
 	rc.free()
 	UiKit.clear_cache()
@@ -378,7 +378,8 @@ func test_mo_lai_cho_hoi_sinh(t: Object) -> bool:
 	t.check(WorldView.room_pending(rc.world), "World chưa dựng phòng")
 	t.check(wv.is_showing_pending_room(), "view vẽ cảnh chưa có phòng (nước dâng), không vẽ lưới trống như phòng thật")
 	t.check(wv._player.position != Vector2.ZERO, "Long Quân không vẽ ở (0, 0)")
-	t.check(Rect2(0, 0, WorldView.ROOM_W, WorldView.ROOM_H).grow(-8).has_point(wv._player.position), "Long Quân trong phòng: %s" % wv._player.position)
+	# lề 2 px: hình ×1,6 (D lượt 3) đặt chân thấp hơn tâm hitbox 20 logic (trước 17,5) — điểm hiện đầu phòng y 392 → chân 412
+	t.check(Rect2(0, 0, WorldView.ROOM_W, WorldView.ROOM_H).grow(-2).has_point(wv._player.position), "Long Quân (chân) trong phòng: %s" % wv._player.position)
 	t.check(not wv._door.visible, "không vẽ cửa")
 	t.eq(hud.door_top_rect().size.y, 0.0, "không vẽ phần cửa trên dải HUD")
 	t.check(not wv._telegraph.visible, "không vẽ báo trước")
@@ -438,7 +439,8 @@ func test_vung_cham_nut_tam_dung(t: Object) -> bool:
 	return true
 
 
-## HUD (05 §3): số máu cạnh thanh (không đè thanh), "Phòng" không chạm số máu; cửa đồng nhô 8 px lên dải HUD được vẽ lại trên dải.
+## HUD (05 §3 + mockup_tran Khắc gỗ): số máu nằm TRONG đầu phải thanh máu (không tràn ra ngoài thanh, không chạm tim), "Phòng" không chạm
+## số máu / ốc tiền; cửa trống đồng đứng dưới dải HUD (không còn vẽ lại phần cửa trên dải như tờ pixel cũ).
 func test_hud_bo_cuc_va_cua(t: Object) -> bool:
 	var rc := _make_run(t)
 	if rc == null:
@@ -453,20 +455,23 @@ func test_hud_bo_cuc_va_cua(t: Object) -> bool:
 	_frame(rc)
 	t.check(wv._door.visible, "phòng 1 có cửa (trước khi đổi số phòng)")
 	var info := wv.door_draw_info()
-	var top := hud.door_top_rect()
-	t.eq(top.size.y, 8.0, "phần cửa nhô lên dải HUD cao 8 px")
-	t.eq(top.end.y, Hud.BAND_H, "phần cửa vẽ tới đáy dải HUD")
+	t.check(not info.is_empty(), "có thông tin cửa trống đồng")
 	if not info.is_empty():
-		t.eq(top.position, (info["dest"] as Rect2).position, "khớp vị trí cửa của WorldView")
+		var dest: Rect2 = info["dest"]
+		t.near(dest.size.x, 80.0, 0.01, "cửa trống đồng 320 px texture × 0,25 = 80 px logic")
+		t.check(dest.end.y > Hud.BAND_H + 16.0, "đáy cửa nằm dưới dải HUD trong hàng tường 0: %s" % dest)
+	t.eq(hud.door_top_rect().size.y, 0.0, "không vẽ lại cửa trên dải HUD")
 	# Trường hợp chữ dài nhất trên khung 270 px: "Phòng 20/20" (bản en "Room 20/20" ngắn hơn) + "120/120"
 	rc.world.state.room_index = 20
 	_frame(rc)
 	_frame(rc)
 	var hp := hud.hp_label_rect()
 	var room := hud.room_label_rect()
-	t.check(hp.size.x > 0.0 and not hp.intersects(Hud.HP_BAR), "số máu không đè thanh máu: %s" % hp)
+	t.check(hp.size.x > 0.0 and Hud.HP_BAR.grow(1.0).encloses(hp), "số máu nằm trong thanh máu: %s / %s" % [hp, Hud.HP_BAR])
+	t.check(not hp.intersects(Hud.HEART), "số máu không chạm tim")
 	t.check(room.size.x > 0.0 and not room.intersects(hp), "chữ Phòng không chạm số máu: %s / %s" % [room, hp])
-	t.check(room.end.x <= Hud.shell_icon_center(270).x - 4.0, "chữ Phòng không chạm vỏ sò: %s" % room)
+	t.check(room.position.x >= Hud.HP_BAR.end.x + 2.0, "chữ Phòng bên phải thanh máu: %s" % room)
+	t.check(room.end.x <= Hud.shell_icon_center(270).x - 8.0, "chữ Phòng không chạm vỏ sò: %s" % room)
 	t.check(hud._room_label.text.find("20/20") >= 0, "HUD hiện phòng 20: '%s'" % hud._room_label.text)
 	_free_run(t, rc)
 	return true
@@ -480,6 +485,43 @@ func test_bao_truoc_alpha(t: Object) -> bool:
 	t.check(b < a and b >= a * (1.0 - TelegraphView.PULSE_DEPTH) - 0.0001, "nhấp làm nhạt phần đầy trong giới hạn")
 	t.near(TelegraphView.ALPHA_BG[0], 0.35, 0.0001, "nền vạch cứng 35%")
 	t.eq(TelegraphView.band_points(Vector2(10, 10), Vector2.RIGHT, 20, 4).size(), 4, "dải có 4 góc (viền 1 px khép kín)")
+	return true
+
+
+## Sọc gạch và nhịp nhấp tính theo thời gian riêng của báo trước (review M1 F mục 1): dù view đã chạy lâu (_t = 1000 s),
+## hai khung liền nhau sọc chỉ dời ≤ MARCH1·dt và đi một chiều, tốc độ tăng dần; pha nhấp liền (≤ 2π·HZ1·dt mỗi khung).
+func test_bao_truoc_soc_chay_theo_tuoi_rieng(t: Object) -> bool:
+	var tv := TelegraphView.new()
+	tv._t = 1000.0
+	var tg := Telegraph.line(Vector2(50, 50), Vector2.DOWN, 120.0, 20.0, 0.6, 1, 20.0)
+	var prev := TelegraphView.march_offset(tg)
+	t.near(prev, 0.0, 0.0001, "sọc bắt đầu từ 0 khi báo trước vừa hiện")
+	var prev_step := 0.0
+	var worst := 0.0
+	var mono := true
+	var accel := true
+	var prev_phase := 0.0
+	var worst_phase := 0.0
+	while tg.time_left > 0.0:
+		tv._t += DT
+		tg.time_left = maxf(0.0, tg.time_left - DT)
+		var m := TelegraphView.march_offset(tg)
+		var step := m - prev
+		worst = maxf(worst, absf(step))
+		mono = mono and step >= -0.0001
+		accel = accel and step >= prev_step - 0.0001
+		var ph := TAU * TelegraphView.ramp_integral(TelegraphView.PULSE_HZ[0], TelegraphView.PULSE_HZ[1], TelegraphView.elapsed(tg), tg.time_total)
+		worst_phase = maxf(worst_phase, absf(ph - prev_phase))
+		prev_phase = ph
+		prev_step = step
+		prev = m
+	t.check(worst <= TelegraphView.MARCH_PX_S[1] * DT + 0.001, "sọc dời ≤ MARCH1·dt mỗi khung: %.3f px" % worst)
+	t.check(mono, "sọc chạy một chiều")
+	t.check(accel, "sọc nhanh dần")
+	t.check(worst_phase <= TAU * TelegraphView.PULSE_HZ[1] * DT + 0.001, "pha nhấp liền: %.3f rad/khung" % worst_phase)
+	var p := TelegraphView.pulse(tg)
+	t.check(p >= 0.0 and p <= 1.0, "nhịp nhấp trong 0..1")
+	tv.free()
 	return true
 
 
@@ -504,10 +546,10 @@ func test_so_noi_khong_chong_khong_alpha(t: Object) -> bool:
 	rc.override_source = PilotNoDecide.new()
 	_frame(rc)
 	var at := Vector2(180, 300)
-	var a := wv._popup("13", at, UiKit.C_TRANG_NGA, 1.0)
+	var a := wv._popup("13", at, "thuong")
 	wv._update_popups(0.1)
-	var b := wv._popup("13", at, UiKit.C_TRANG_NGA, 1.0)
-	var c2 := wv._popup("21", at, UiKit.C_VANG, 1.5)
+	var b := wv._popup("13", at, "thuong")
+	var c2 := wv._popup("21", at, "chi_mang")
 	var ids: Array[int] = [a, b, c2]
 	for step in 30:
 		wv._update_popups(1.0 / 60.0)
@@ -546,7 +588,7 @@ func test_toa_do_dan_anh_chup(t: Object) -> bool:
 	t.check(bm.count > 0, "có đạn")
 	t.check(wv.draw_lag() > 0.0, "có nội suy (lag > 0)")
 	if bm.count > 0:
-		t.eq(wv.enemy_bullet_draw_pos(0), (bm.pos[0] - bm.vel[0] * wv.draw_lag()).round(), "vị trí vẽ = (pos − vel·lag).round()")
+		t.eq(wv.enemy_bullet_draw_pos(0), bm.pos[0] - bm.vel[0] * wv.draw_lag(), "vị trí vẽ = pos − vel·lag (HD: không làm tròn)")
 	_free_run(t, rc)
 	return true
 

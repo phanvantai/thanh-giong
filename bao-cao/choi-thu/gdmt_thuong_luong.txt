@@ -1,0 +1,75 @@
+# gdmt_thuong_luong.txt — Thuồng Luồng (c1_phu, phòng 10), KHÔNG bất tử, Long Khí 60.
+# Chạy: ... --kich-ban=<file> --seed=5 --phong=10 --long-khi=60
+# Né trái/phải trên hàng 24, đứng tự đánh; mỗi chu kỳ thử chạm đúp (chưa đầy thì bị bỏ đúng luật).
+kiem phong
+cho 1.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_vao.png
+giu 135 300
+keo -20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_1.png
+cham_dup 135 300
+cho 0.4
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_1b.png
+giu 135 300
+keo 20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_2.png
+cham_dup 135 300
+cho 0.4
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_2b.png
+kiem long_khi
+giu 135 300
+keo 20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_3.png
+cham_dup 135 300
+cho 0.4
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_3b.png
+kiem trang_thai
+cho 0.6
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_3c.png
+giu 135 300
+keo -20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_4.png
+cham_dup 135 300
+cho 0.4
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_4b.png
+kiem long_khi
+kiem mau
+giu 135 300
+keo -20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_5.png
+cham_dup 135 300
+cho 0.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_5b.png
+giu 135 300
+keo 20 0 0.05
+cho 0.7
+nha
+cho 1.3
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_6.png
+cham_dup 135 300
+cho 0.5
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_6b.png
+kiem mau
+kiem so_quai
+cho 2.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_7.png
+cho 2.0
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt/tl_8.png
+kiem mau
+kiem man_hinh
+thoat

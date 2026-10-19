@@ -1,0 +1,32 @@
+# hoa_rong.txt — Hóa Rồng trọn vòng (docs/02 §3): thời lượng 3,0 s (Q lượt 3; trước 2,0 s), bất tử, tự lao vào trùm, gây sát thương, Long Khí về 0. Luồng Q, M1 lượt 1.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/hoa_rong.txt --seed=5 --long-khi=100 --phong=10 [--toc=4]
+# KHÔNG --bat-tu: kiểm "Phòng thủ: Bất tử" của rồng bằng máu người chơi không đổi trong lúc hóa (Thuồng Luồng bắn suốt).
+# Phòng 10 (trùm phụ) để rồng có mục tiêu lớn và phòng không sạch giữa chừng. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào phòng trùm phụ, đứng tự đánh 8 s (Thuồng Luồng đã trồi lên đánh; Hóa Rồng ở 1,2 s / 3 s seed 5 thì rồng dừng ở bờ hồ
+#        y = 293 và KHÔNG trúng đốt nào — xem báo cáo 2026-10-19-m1-bot-lan1 mục Hóa Rồng). Long Khí giữ 100 (max(hiện tại, 50)) ---
+cho 8
+kiem loai_phong          # phu
+kiem long_khi            # 100
+kiem so_quai             # ≥ 1
+kiem trum_mau            # máu trùm trước khi hóa
+kiem mau                 # máu người chơi trước khi hóa
+kiem vi_tri
+
+# --- 2. Chạm đúp đúng luật → rồng; không chạm cần → tự lao về trùm ---
+cham_dup 135 300
+cho 0.05
+kiem trang_thai          # dragon
+kiem long_khi            # 0
+kiem mau                 # = máu trước khi hóa
+cho 1.0
+kiem trang_thai          # dragon (giữa 3,0 s)
+kiem mau                 # không đổi (bất tử)
+kiem vi_tri              # đã rời chỗ cũ (tự lao)
+anh hoa_rong_giua.png
+cho 2.1
+kiem trang_thai          # hết dragon (3,15 s > 3,0 s; Q lượt 3 — trước 2,0 s)
+kiem trum_mau            # thấp hơn trước khi hóa (thân 150% mỗi 0,25 s + sóng 300%)
+kiem long_khi            # 0–1 (cộng lại từ 0 sau khi kết thúc)
+kiem mau                 # vẫn = trước (1,0 s bất tử sau khi kết thúc chưa hết hẳn)
+thoat

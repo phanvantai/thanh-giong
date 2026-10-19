@@ -1,0 +1,14 @@
+# hoa_rong_hoi_rong.txt — Hơi Rồng kéo dài Hóa Rồng +0,5 s mỗi lần lấy (docs/02 §3, kỹ năng tr_hoi_rong). Luồng Q, M1 lượt 1.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/hoa_rong_hoi_rong.txt --seed=5 --bat-tu --long-khi=100 --phong=10 --ky-nang=tr_hoi_rong [--toc=4]
+# Giá trị mong đợi: tests/kich_ban/README.md.
+cho 1
+kiem ky_nang             # tr_hoi_rong:1
+kiem long_khi            # 100
+cham_dup 135 300
+cho 0.05
+kiem trang_thai          # dragon
+cho 3.25
+kiem trang_thai          # VẪN dragon (3,3 s > 3,0 s gốc; < 3,5 s) — Q lượt 3: gốc 2,0 → 3,0 s (A 19/10 22:00)
+cho 0.4
+kiem trang_thai          # hết dragon (3,7 s > 3,5 s)
+thoat

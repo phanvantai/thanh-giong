@@ -1,0 +1,72 @@
+# Lượt 4 — Thuồng Luồng BẤT TỬ, Long Khí 60: đứng bắn, né nhẹ, chạm đúp mỗi 3 nhịp — để chắc chắn THẤY khoảnh khắc hạ trùm + bảng QUA PHÒNG 10 bằng tay
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+ngu 1.2
+giu 135 440 -28 0 0.4
+ngu 1.2
+giu 135 440 28 0 0.4
+dup 135 440
+anh c2_cuoi

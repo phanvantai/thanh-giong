@@ -1,31 +1,54 @@
 class_name ChainView
 extends Node2D
 ## Vẽ chuỗi đốt (docs/07 §8, 02 §3, 03 §3.2): thân rồng Hóa Rồng (`player.dragon_chain`) và trùm ghép mảnh (`enemy.chain`).
-## Mỗi mảnh dùng tờ 16 hướng xoay sẵn của luồng D (`nhan_vat/rong_nuoc.png`, `trum/<kind>.png`): cột = hướng từ mảnh tới mảnh phía
-## trước (đầu: hướng bơi) — KHÔNG xoay sprite. Vẽ đuôi → đốt → đầu. Mảnh tắt (`enabled = 0`, lặn) không vẽ; trùm lặn hết thì vẽ
-## bóng đen `fx/bong_lan.png` ở `enemy.pos`. Vệt bọt `fx/vet_nuoc.png` thả ở đuôi mỗi 0,05 s khi chuỗi đang bơi; sóng loang khi lặn/trồi.
-## Chớp trắng khi trúng: mảnh của chuỗi đang chớp vẽ trên lớp con có `chop_trang.gdshader`.
+## Mỗi mảnh dùng tờ 16 hướng xoay sẵn HD của luồng D (`nhan_vat/rong_nuoc.png`, `trum/<kind>.png`, ti_le 0,25): cột = hướng từ mảnh
+## tới mảnh phía trước (đầu: hướng bơi) — KHÔNG xoay sprite. Vẽ đuôi → đốt → đầu (mảnh trước đè mảnh sau: đốt rồng là ống hở, thứ tự
+## sai sẽ lộ đầu ống). Rồng: tên mảnh theo `meta.chuoi` (`dau` → `dau_ngam`/`dau_gam`, `than`, `than_sau`, `duoi`; chuỗi dài hơn thì lặp
+## `than_sau`). Mảnh tắt (`enabled = 0`, lặn) không vẽ; trùm lặn hết thì vẽ bóng `fx/bong_lan.png` (đầu chĩa phải → xoay theo hướng đuổi).
+## Vệt bọt `fx/vet_nuoc.png` thả ở đuôi mỗi 0,05 s khi chuỗi đang bơi; sóng loang khi lặn/trồi.
+## Rồng: vòng chấm chàm-điệp đúng vùng chạm (bán kính 14, 02 §3) — in bằng chấm, không quầng mờ (06 §0.1).
+## Chớp trắng khi trúng: mảnh của chuỗi đang chớp vẽ trên lớp con có `chop_trang.gdshader` ("in bản trắng").
 ## Thiếu hình: vẽ vòng tròn theo `chain.radius` (không bao giờ vô hình).
 
 const DIRS := 16
 const TRAIL_EVERY := 0.05
+## Vệt phụ gần đầu rồng (ngoài đặc tả "sau đuôi mỗi ~0,05 s"): thưa hơn để bớt hoạt cảnh lúc Hóa Rồng (review M1 F, cảnh nặng nhất).
+const TRAIL_HEAD_EVERY := 0.1
 const ROAR_TIME := 0.3                 # dau_gam 0,3 s đầu Hóa Rồng và lúc sóng kết thúc
 const DRAGON_SHEET := "nhan_vat/rong_nuoc.png"
+const SHADOW_SHEET := "fx/bong_lan.png"
 
 var fx_under: FxView                   # vệt nước, sóng loang (WorldView gán)
 var dragon_roar_left: float = 0.0      # WorldView đặt 0,3 s ở dragon_started / dragon_wave
+## false: không vẽ bóng lặn ở lớp này (WorldView vẽ mảng mực + vây ở lớp Shadows, DƯỚI người chơi — bóng đuổi tới đúng chân Long Quân,
+## vẽ trên thì che mất nhân vật; vòng đỏ trồi lên do lớp báo trước trên cùng lo).
+var draw_dive_shadow: bool = true
 
-var _sheets: Dictionary = {}           # đường dẫn → {tex, manh} hoặc {}
+var _sheets: Dictionary = {}           # đường dẫn → {tex, manh, k, chuoi} hoặc {}
 var _normal: Node2D
 var _flash: Node2D
-var _items: Array[Dictionary] = []     # [{tex, src, dest, flash, circle?, col?}] khung đang vẽ
+var _items: Array[Dictionary] = []     # [{tex, src, center, size, rot, flash} | {circle} | {halo}] khung đang vẽ
 var _trail_t: Dictionary = {}          # uid (0 = rồng) → giây tới lần thả vệt kế
 var _last_tail: Dictionary = {}        # uid → Vector2
 var _was_hidden: Dictionary = {}       # uid → bool (lặn) — sóng loang khi đổi
 var _shadow_tex: Texture2D
 var _shadow_fps: float = 4.0
+var _shadow_size: Vector2 = Vector2(160, 72)
+var _shadow_k: float = 0.25
 var _t: float = 0.0
 var _frames: Dictionary = {}
+## Trùm gục (GĐMT / nc lượt 3: "trùm biến mất trong 0,6 s"): khung cuối của từng đốt thành mảnh vỡ văng ra (SHATTER_FLY_S), rồi chìm
+## xuống hồ — thu nhỏ, sẫm về mực, mờ dần tới SHATTER_S; mỗi đốt chìm để lại một vòng sóng. Thuần hiển thị.
+const SHATTER_FLY_S := 0.35
+const SHATTER_S := 1.3
+var _last_boss: Dictionary = {}        # uid → Array[Dictionary] mảnh trùm của khung gần nhất (còn sống)
+var _wreck: Array[Dictionary] = []     # {it, vel, spin, t, sunk}
+## Chấm của vòng chạm rồng: một texture nhỏ (vành điệp + lõi chàm) vẽ bằng draw_texture_rect — cả vòng gom MỘT lô. Trước đây mỗi chấm là
+## 2 × draw_circle (mỗi cái một polygon = một draw call): 4 đốt × 14 chấm × 2 ≈ 112 draw call — đúng số 139–160 lúc Hóa Rồng đo trên
+## Pixel 3 (bao-cao/2026-10-19-pixel3-lan0.md §4).
+const HALO_DOTS := 14
+const HALO_DOT_R := 1.3                # px logic (vành điệp); lõi chàm 0,8
+var _dot_tex: Texture2D               # (không dùng static var: giữ tài nguyên tới lúc thoát → "resources still in use")
 
 
 func setup(frames: Dictionary, flash_mat: Material) -> void:
@@ -39,9 +62,12 @@ func setup(frames: Dictionary, flash_mat: Material) -> void:
 	_flash.material = flash_mat
 	_flash.draw.connect(_draw_items.bind(true))
 	add_child(_flash)
-	if ResourceLoader.exists("res://assets/fx/bong_lan.png"):
-		_shadow_tex = load("res://assets/fx/bong_lan.png") as Texture2D
-		_shadow_fps = float((frames.get("fx/bong_lan.png", {}) as Dictionary).get("fps_goi_y", 4))
+	if ResourceLoader.exists("res://assets/" + SHADOW_SHEET):
+		_shadow_tex = load("res://assets/" + SHADOW_SHEET) as Texture2D
+		var sm: Dictionary = frames.get(SHADOW_SHEET, {})
+		_shadow_fps = float(sm.get("fps_goi_y", 4))
+		_shadow_size = Vector2(UiKit.khung_px(sm, Vector2i(160, 72)))
+		_shadow_k = UiKit.ti_le(sm) if sm.has("ti_le") else 0.25
 
 
 func _sheet(path: String) -> Dictionary:
@@ -50,7 +76,8 @@ func _sheet(path: String) -> Dictionary:
 	var out := {}
 	if ResourceLoader.exists("res://assets/" + path):
 		var meta: Dictionary = _frames.get(path, {})
-		out = {"tex": load("res://assets/" + path), "manh": meta.get("manh", {})}
+		out = {"tex": load("res://assets/" + path), "manh": meta.get("manh", {}), "k": UiKit.ti_le(meta),
+			"chuoi": meta.get("chuoi", ["dau", "than", "than_sau", "duoi"]), "xoay": str(meta.get("kieu", "")) == "xoay", "meta": meta}
 	_sheets[path] = out
 	return out
 
@@ -62,6 +89,19 @@ static func dir_column(v: Vector2) -> int:
 	return posmod(roundi(atan2(v.y, v.x) / (TAU / DIRS)), DIRS)
 
 
+## Tên mảnh rồng cho đốt i của chuỗi n đốt (`meta.chuoi`: dau, than, than_sau, duoi; chuỗi dài hơn lặp `than_sau`).
+static func dragon_piece(chuoi: Array, i: int, n: int, roaring: bool) -> String:
+	if i == 0:
+		return "dau_gam" if roaring else "dau_ngam"
+	if i == n - 1:
+		return "duoi"
+	if chuoi.size() >= 3 and i < chuoi.size() - 1:
+		var nm := str(chuoi[i])
+		if nm != "dau" and nm != "duoi":
+			return nm
+	return "than_sau" if i > 1 else "than"
+
+
 ## Cập nhật mỗi khung: gom mảnh cần vẽ của rồng + mọi trùm có chuỗi.
 func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -> void:
 	_t += delta
@@ -69,10 +109,16 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 	_items.clear()
 	for e in w.enemies:
 		if e.alive and e.chain != null and e.chain.size() > 0:
+			var from := _items.size()
 			_add_boss(e, lag, delta, bool(flash_uids.get(e.uid, false)))
+			_last_boss[e.uid] = _items.slice(from).filter(func(x: Dictionary) -> bool: return x.has("boss"))
+	_update_wreck(delta)
 	var p := w.player
 	if p.state == Player.State.DRAGON and p.dragon_chain != null and p.dragon_chain.size() > 0:
 		_add_dragon(p, lag, delta)
+	elif _dr_on:
+		_dr_on = false
+		_dr_path.clear()
 	_normal.queue_redraw()
 	_flash.queue_redraw()
 
@@ -82,22 +128,199 @@ func _add_dragon(p: Player, lag: float, delta: float) -> void:
 	var sh := _sheet(DRAGON_SHEET)
 	var shift := -p.vel * lag
 	var n := ch.size()
-	# Quầng nước quanh thân = đúng vùng chạm (bán kính 14, 02 §3): rồng 16 px đọc to hơn, và thấy được quái nào sắp trúng.
-	var wob := 0.5 + 0.5 * sin(_t * 14.0)
+	# Vùng chạm (bán kính 14, 02 §3): vòng chấm in quanh đầu + đốt — thấy được quái nào sắp trúng.
 	for i in range(n - 1, -1, -1):
 		var hr := float(p.stats.get("dragon_radius", 14.0)) * (1.0 if i == 0 else 0.8)
-		_items.push_front({"halo": true, "center": (ch.pos[i] + shift).round(), "r": hr + wob, "flash": false})
+		_items.append({"halo": true, "center": ch.pos[i] + shift, "r": hr, "flash": false, "spin": _t * (1.6 if i % 2 == 0 else -1.6)})
+	if bool(sh.get("xoay", false)):
+		_add_dragon_path(p, ch.pos[0] + shift, sh, delta)
+		return
+	var chuoi: Array = sh.get("chuoi", [])
 	for i in range(n - 1, -1, -1):
-		var at := (ch.pos[i] + shift).round()
+		var at := ch.pos[i] + shift
 		var d := _part_dir(ch, i, p.vel if p.vel.length_squared() > 1.0 else p.facing)
-		var piece := "than"
-		if i == 0:
-			piece = "dau_gam" if dragon_roar_left > 0.0 else "dau_ngam"
-		elif i == n - 1:
-			piece = "duoi"
-		_add_piece(sh, piece, at, d, false, ch.radius[i], UiKit.C_BOT)
+		_add_piece(sh, dragon_piece(chuoi, i, n, dragon_roar_left > 0.0), at, d, false, ch.radius[i], UiKit.CHAM_SANG)
 	_trail(0, (ch.pos[n - 1] + shift), delta)
-	_trail(-1, (ch.pos[mini(1, n - 1)] + shift), delta)
+	_trail(-1, (ch.pos[mini(1, n - 1)] + shift), delta, TRAIL_HEAD_EVERY)
+
+
+# -----------------------------------------------------------------------------------------------------------------------------
+# Rồng bản 3 (D, chơi thử lượt 2: "rồng 3–4 ô, mảnh, thua mockup_trum"): tờ MỘT hướng (`kieu` = "xoay"), rồng ≈ 9 ô. CHỈ LÀ HÌNH — lõi
+# vẫn 4 đốt khoảng 10 + bán kính chạm 14 (vòng chấm ở trên vẽ đúng vùng chạm). Thân = dải liền `than_dai` UỐN theo VẾT LƯỚT của đầu
+# (đầu = đốt lõi 0) bằng lưới tam giác, cộng sóng chữ S chạy dọc thân (`song`); đầu là mảnh xoay theo hướng vết, vẽ trên thân. Lúc hóa
+# rồng: thân duỗi thẳng sau đầu theo hướng bơi rồi uốn theo vết; phóng 0,65 → 1,16 → 1 trong 0,32 s (bật ra). Mây Đông Sơn (`may`) bám
+# đầu và vây đuôi.
+
+## Vết lướt của đầu rồng (px logic, mới nhất trước) + quãng tích luỹ — mỗi khung dựng lại `_dr_len`.
+var _dr_path: PackedVector2Array = PackedVector2Array()
+var _dr_len: PackedFloat32Array = PackedFloat32Array()
+var _dr_on: bool = false
+var _dr_t: float = 0.0                 # giây từ lúc hóa rồng (phóng bật ra)
+const DRAGON_POP_TIME := 0.32
+
+
+## Hệ số phóng lúc kích hoạt: 0,65 → ~1,16 (0,14 s) → 1 (0,32 s).
+static func dragon_pop(t: float) -> float:
+	return lerpf(0.65, 1.0, smoothstep(0.0, 0.14, t)) + 0.16 * sin(clampf(t / DRAGON_POP_TIME, 0.0, 1.0) * PI)
+
+
+func _dragon_track(head: Vector2, fwd: Vector2, need: float, delta: float) -> void:
+	if not _dr_on or _dr_path.is_empty():
+		_dr_on = true
+		_dr_t = 0.0
+		_dr_path = PackedVector2Array([head, head - fwd * need])
+	else:
+		_dr_t += delta
+		if _dr_path[0].distance_to(head) >= 1.0:
+			_dr_path.insert(0, head)
+		else:
+			_dr_path[0] = head
+	# quãng tích luỹ; cắt phần thừa sau `need`, thiếu thì nối dài đoạn cuối
+	_dr_len.resize(_dr_path.size())
+	_dr_len[0] = 0.0
+	var keep := _dr_path.size()
+	for i in range(1, _dr_path.size()):
+		_dr_len[i] = _dr_len[i - 1] + _dr_path[i].distance_to(_dr_path[i - 1])
+		if _dr_len[i - 1] >= need:
+			keep = i
+			break
+	if keep < _dr_path.size():
+		_dr_path.resize(keep)
+		_dr_len.resize(keep)
+	var last := _dr_path.size() - 1
+	if _dr_len[last] < need:
+		var dir := (_dr_path[last] - _dr_path[last - 1]).normalized() if last > 0 else -fwd
+		if dir == Vector2.ZERO:
+			dir = -fwd
+		_dr_path.append(_dr_path[last] + dir * (need - _dr_len[last] + 1.0))
+		_dr_len.append(need + 1.0)
+
+
+## Điểm trên vết ở quãng s (0 = đầu).
+func _dr_at(s: float) -> Vector2:
+	var n := _dr_path.size()
+	if n == 1 or s <= 0.0:
+		return _dr_path[0]
+	var i := clampi(_dr_len.bsearch(s), 1, n - 1)
+	var l0 := _dr_len[i - 1]
+	var seg := maxf(0.0001, _dr_len[i] - l0)
+	return _dr_path[i - 1].lerp(_dr_path[i], clampf((s - l0) / seg, 0.0, 1.0))
+
+
+## Điểm trên thân (vết + sóng chữ S lệch ngang). song = [biên độ, bước sóng, tần số, từ s, đủ s].
+func _dr_body(s: float, song: PackedFloat32Array) -> Vector2:
+	var a := _dr_at(s - 2.0)
+	var b := _dr_at(s + 2.0)
+	var tg := (a - b).normalized()
+	var off := song[0] * smoothstep(song[3], song[4], s) * sin(TAU * (s / maxf(1.0, song[1]) - song[2] * _t))
+	return _dr_at(s) + tg.orthogonal() * off
+
+
+func _add_dragon_path(p: Player, head: Vector2, sh: Dictionary, delta: float) -> void:
+	var meta: Dictionary = sh.get("meta", {})
+	var manh: Dictionary = sh.get("manh", {})
+	var fwd := p.vel if p.vel.length_squared() > 1.0 else p.facing
+	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector2.UP
+	var mui := float(meta.get("mui_duoi_s", 118.0))
+	var td: Dictionary = meta.get("than_dai", {})
+	var s_cuoi := float(td.get("s_cuoi", mui + 3.0))
+	_dragon_track(head, fwd, s_cuoi * 1.25 + 24.0, delta)
+	var e := dragon_pop(_dr_t)
+	var sg: Dictionary = meta.get("song", {})
+	var song := PackedFloat32Array([float(sg.get("bien_do", 18.0)) * e, float(sg.get("buoc_song", 120.0)) * e, float(sg.get("tan_so", 1.1)),
+		float(sg.get("tu_s", 12.0)) * e, float(sg.get("du_s", 46.0)) * e])
+	var k := float(sh.get("k", 0.25)) * e
+	var clouds: Array = meta.get("may", [])
+	# thân liền (dưới cùng) → mây đuôi → mây đầu → đầu (trên cùng)
+	var strip := _dragon_strip(sh, manh.get(str(td.get("manh", "than_dai")), {}) as Dictionary, td, song, e)
+	if not strip.is_empty():
+		_items.append(strip)
+	for m: Variant in clouds:
+		if float((m as Dictionary).get("s", 0.0)) >= mui * 0.5:
+			_add_cloud(sh, m as Dictionary, song, e)
+	for m: Variant in clouds:
+		if float((m as Dictionary).get("s", 0.0)) < mui * 0.5:
+			_add_cloud(sh, m as Dictionary, song, e)
+	var at := _dr_body(0.0, song)
+	var d := at - _dr_body(6.0 * e, song)
+	_add_rot_piece(sh, manh.get("dau_gam" if dragon_roar_left > 0.0 else "dau_ngam", {}) as Dictionary, at, d if d.length_squared() > 0.0001 else fwd,
+		k, false)
+	_trail(0, _dr_body(mui * e, song), delta)
+	_trail(-1, _dr_body(18.0 * e, song), delta, TRAIL_HEAD_EVERY)
+
+
+## Lưới tam giác của dải thân liền (`than_dai`): so_doan đoạn từ s_dau tới s_cuoi, mỗi mặt cắt = điểm thân ± pháp tuyến × nửa bề dày
+## dải (theo `tam`), UV = cột px của dải tại quãng s (x = tam.x − s × px_logic). Một lệnh vẽ (một draw call).
+func _dragon_strip(sh: Dictionary, m: Dictionary, td: Dictionary, song: PackedFloat32Array, e: float) -> Dictionary:
+	var tex := sh.get("tex") as Texture2D
+	if m.is_empty() or tex == null:
+		return {}
+	var kh: Array = m.get("khung", [16, 16])
+	var tam: Array = m.get("tam", [0, 0])
+	var px := 1.0 / maxf(0.0001, float(sh.get("k", 0.25)))
+	var ts := tex.get_size()
+	var mx := float(m.get("x", 0))
+	var my := float(m.get("y", 0))
+	var top := -float(tam[1]) / px * e
+	var bot := (float(kh[1]) - float(tam[1])) / px * e
+	var n := maxi(2, int(td.get("so_doan", 30)))
+	var s_a := float(td.get("s_dau", 0.0))
+	var s_b := float(td.get("s_cuoi", 120.0))
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	pts.resize(2 * (n + 1))
+	uvs.resize(2 * (n + 1))
+	for j in n + 1:
+		var s := lerpf(s_a, s_b, float(j) / float(n))
+		var se := s * e
+		var c := _dr_body(se, song)
+		var tg := (_dr_body(se - 1.5, song) - _dr_body(se + 1.5, song)).normalized()
+		if tg == Vector2.ZERO:
+			tg = Vector2.RIGHT
+		var ny := Vector2(-tg.y, tg.x)     # +y cục bộ của dải (+x = về đầu) — khớp draw_set_transform của đầu
+		pts[2 * j] = c + ny * top
+		pts[2 * j + 1] = c + ny * bot
+		var u := (mx + float(tam[0]) - s * px) / ts.x
+		uvs[2 * j] = Vector2(u, my / ts.y)
+		uvs[2 * j + 1] = Vector2(u, (my + float(kh[1])) / ts.y)
+	var idx := PackedInt32Array()
+	idx.resize(6 * n)
+	for j in n:
+		var a := 2 * j
+		idx[6 * j] = a
+		idx[6 * j + 1] = a + 1
+		idx[6 * j + 2] = a + 2
+		idx[6 * j + 3] = a + 1
+		idx[6 * j + 4] = a + 3
+		idx[6 * j + 5] = a + 2
+	return {"strip": true, "tex": tex, "pts": pts, "uvs": uvs, "idx": idx, "flash": false}
+
+
+## Mây Đông Sơn: bám thân ở quãng s, lệch ngang o (logic), nhấp nhô chậm theo pháp tuyến.
+func _add_cloud(sh: Dictionary, m: Dictionary, song: PackedFloat32Array, e: float) -> void:
+	var s := float(m.get("s", 0.0)) * e
+	var a := _dr_body(s - 3.0, song)
+	var b := _dr_body(s + 3.0, song)
+	var tg := (a - b).normalized()
+	if tg == Vector2.ZERO:
+		tg = Vector2.RIGHT
+	var o := float(m.get("o", 0.0)) * e + sin(_t * 3.1 + s * 0.13) * 1.6
+	var at := _dr_body(s, song) + tg.orthogonal() * o - tg * (1.0 + sin(_t * 2.3 + s) * 1.2)
+	var manh: Dictionary = sh.get("manh", {})
+	_add_rot_piece(sh, manh.get(str(m.get("manh", "")), {}) as Dictionary, at, tg, float(sh.get("k", 0.25)) * e, false)
+
+
+## Mảnh tờ một hướng: xoay theo d, gốc = `tam` (px trong ô); `lat` + hướng sang trái → lật dọc (vây lưng / mắt ở trên).
+func _add_rot_piece(sh: Dictionary, m: Dictionary, at: Vector2, d: Vector2, k: float, flashing: bool) -> void:
+	if m.is_empty():
+		return
+	var kk: Array = m.get("khung", [16, 16])
+	var sz := Vector2(float(kk[0]), float(kk[1]))
+	var tam: Array = m.get("tam", [sz.x / 2.0, sz.y / 2.0])
+	var rot := d.angle()
+	var ky := -k if bool(m.get("lat", false)) and cos(rot) < 0.0 else k
+	_items.append({"tex": sh["tex"], "src": Rect2(float(m.get("x", 0)), float(m.get("y", 0)), sz.x, sz.y), "center": at, "size": sz,
+		"k": k, "ky": ky, "off": Vector2(float(tam[0]), float(tam[1])), "rot": rot, "flash": flashing})
 
 
 func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
@@ -109,20 +332,21 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 		_was_hidden[e.uid] = hidden
 		if fx_under != null:
 			fx_under.play("song", e.pos, "", 0.0, 1.25, 0.9)
+			if not hidden:   # trồi: vòng bọt sóng xoắn Đông Sơn quanh đầu (D lượt 3: "chưa có bọt sóng khi trồi")
+				fx_under.play("troi", ch.pos[ch.main_index] if ch.size() > 0 else e.pos, "", 0.0, 1.0)
 	if hidden:
-		if _shadow_tex != null:
-			var fw := float(_shadow_tex.get_width()) / 2.0
-			var fh := float(_shadow_tex.get_height())
+		if _shadow_tex != null and draw_dive_shadow:
 			var fi := int(_t * _shadow_fps) % 2
-			_items.append({"tex": _shadow_tex, "src": Rect2(fi * fw, 0, fw, fh), "center": (e.pos + shift).round(),
-				"size": Vector2(fw, fh), "rot": e.facing.angle() if e.facing != Vector2.ZERO else 0.0, "flash": false})
+			_items.append({"tex": _shadow_tex, "src": Rect2(fi * _shadow_size.x, 0, _shadow_size.x, _shadow_size.y),
+				"center": e.pos + shift, "size": _shadow_size, "k": _shadow_k,
+				"rot": e.facing.angle() if e.facing != Vector2.ZERO else 0.0, "flash": false})
 		return
 	var n := ch.size()
 	var head_dir := e.facing if e.vel.length_squared() < 1.0 else e.vel
 	for i in range(n - 1, -1, -1):
 		if ch.enabled[i] == 0:
 			continue
-		var at := (ch.pos[i] + shift).round()
+		var at := ch.pos[i] + shift
 		var d := _part_dir(ch, i, head_dir)
 		var role := ch.role[i]
 		var piece := "dot"
@@ -130,9 +354,75 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 			piece = "dau_ha" if e.anim == "windup" or e.anim == "attack" else "dau_ngam"
 		elif role == "duoi":
 			piece = "duoi"
-		_add_piece(sh, piece, at, d, flashing, ch.radius[i], UiKit.C_DO_SON if i == ch.main_index else UiKit.C_DONG_TOI)
+		_add_piece(sh, piece, at, d, flashing, ch.radius[i], UiKit.SON if i == ch.main_index else UiKit.MUC)
+		_items[_items.size() - 1]["boss"] = true
 	if n > 1:
 		_trail(e.uid, ch.pos[n - 1] + shift, delta)
+
+
+## Trùm `uid` vừa gục: chép các mảnh khung cuối thành mảnh vỡ (văng ra khỏi tâm thân rồi chìm). Không có khung nào (đang lặn) → bỏ.
+func shatter(uid: int) -> int:
+	var parts: Array = _last_boss.get(uid, [])
+	_last_boss.erase(uid)
+	if parts.is_empty():
+		return 0
+	var mid := Vector2.ZERO
+	for it: Dictionary in parts:
+		mid += it["center"] as Vector2
+	mid /= float(parts.size())
+	var n := 0
+	for it: Dictionary in parts:
+		var c: Vector2 = it["center"]
+		var away := c - mid
+		if away.length_squared() < 1.0:
+			away = Vector2.RIGHT.rotated(float(n) * 2.4)
+		var sp := 40.0 + 30.0 * absf(sin(float(n) * 1.9))
+		var piece := it.duplicate()
+		piece["flash"] = false
+		piece.erase("boss")
+		_wreck.append({"it": piece, "vel": away.normalized() * sp + Vector2(0, -24.0), "spin": 3.0 * sin(float(n) * 2.7), "t": 0.0,
+			"sunk": false, "k0": float(piece.get("k", 1.0)), "ky0": float(piece.get("ky", piece.get("k", 1.0))),
+			"r0": float(piece.get("r", 0.0))})
+		n += 1
+	return n
+
+
+## Số mảnh vỡ trùm còn đang văng / chìm (test).
+func wreck_count() -> int:
+	return _wreck.size()
+
+
+func _update_wreck(delta: float) -> void:
+	var i := 0
+	while i < _wreck.size():
+		var wr: Dictionary = _wreck[i]
+		var t := float(wr["t"]) + delta
+		wr["t"] = t
+		if t >= SHATTER_S:
+			_wreck.remove_at(i)
+			continue
+		var it: Dictionary = wr["it"]
+		var v: Vector2 = wr["vel"]
+		if t < SHATTER_FLY_S:
+			it["center"] = (it["center"] as Vector2) + v * delta
+			wr["vel"] = v * pow(0.04, delta) + Vector2(0, 90.0 * delta)
+			it["rot"] = float(it.get("rot", 0.0)) + float(wr["spin"]) * delta
+		elif not bool(wr["sunk"]):
+			wr["sunk"] = true
+			if fx_under != null:
+				fx_under.play("song", it["center"], "", 0.0, 0.7, 0.85)
+		# chìm: thu về 55%, sẫm về mực, mờ hết ở SHATTER_S
+		var sink := clampf((t - SHATTER_FLY_S) / (SHATTER_S - SHATTER_FLY_S), 0.0, 1.0)
+		var sc := lerpf(1.0, 0.55, sink)
+		if it.has("k"):
+			it["k"] = float(wr["k0"]) * sc
+			it["ky"] = float(wr["ky0"]) * sc
+		if it.has("r"):
+			it["r"] = float(wr["r0"]) * sc
+		var ink := lerpf(1.0, 0.25, sink)
+		it["mod"] = Color(ink, ink, ink, 1.0 - sink * sink)
+		_items.append(it)
+		i += 1
 
 
 ## Hướng của mảnh i: tới mảnh phía trước (i − 1); đầu: hướng bơi (vector `head_dir`), không có thì theo đốt sau.
@@ -146,29 +436,85 @@ static func _part_dir(ch: Chain, i: int, head_dir: Vector2) -> Vector2:
 
 func _add_piece(sh: Dictionary, piece: String, at: Vector2, d: Vector2, flashing: bool, r: float, fallback: Color) -> void:
 	var manh: Dictionary = sh.get("manh", {})
-	if sh.is_empty() or not manh.has(piece):
+	var nm := piece
+	if not manh.has(nm) and nm == "than_sau":
+		nm = "than"
+	if sh.is_empty() or not manh.has(nm):
 		_items.append({"circle": true, "center": at, "r": r, "col": fallback, "flash": flashing})
 		return
-	var m: Dictionary = manh[piece]
+	var m: Dictionary = manh[nm]
+	if bool(sh.get("xoay", false)):
+		# tờ một hướng (D lượt 2): xoay theo hướng mảnh, lật dọc khi sang trái
+		_add_rot_piece(sh, m, at, d if d.length_squared() > 0.0001 else Vector2.RIGHT, float(sh.get("k", 0.25)), flashing)
+		return
 	var k: Array = m.get("khung", [16, 16])
 	var w := float(k[0])
 	var h := float(k[1])
 	var col := dir_column(d) % maxi(1, int(m.get("so_khung", DIRS)))
-	var src := Rect2(float(m.get("x", 0)) + col * w, float(m.get("y", 0)), w, h)
-	_items.append({"tex": sh["tex"], "src": src, "center": at, "size": Vector2(w, h), "rot": 0.0, "flash": flashing})
+	# Ô (x + (i % cot) × w, y + (i / cot) × h): D xếp 16 × 1 hay 8 × 2 (tờ ≤ 2048) đều đúng; thiếu `cot` = 16 × 1.
+	var cot := maxi(1, int(m.get("cot", m.get("so_khung", DIRS))))
+	var src := Rect2(float(m.get("x", 0)) + (col % cot) * w, float(m.get("y", 0)) + (col / cot) * h, w, h)
+	_items.append({"tex": sh["tex"], "src": src, "center": at, "size": Vector2(w, h), "k": float(sh.get("k", 1.0)), "rot": 0.0,
+		"flash": flashing})
 
 
-func _trail(uid: int, tail: Vector2, delta: float) -> void:
+func _trail(uid: int, tail: Vector2, delta: float, every: float = TRAIL_EVERY) -> void:
 	if fx_under == null:
 		return
 	var left := float(_trail_t.get(uid, 0.0)) - delta
 	var last: Vector2 = _last_tail.get(uid, tail)
 	if left <= 0.0:
-		left = TRAIL_EVERY
+		left = every
 		if last.distance_to(tail) > 0.3:
-			fx_under.play("vet", tail.round(), "", 0.0, 1.0, 0.85)
+			fx_under.play("vet", tail, "", 0.0, 1.0, 0.85)
 		_last_tail[uid] = tail
 	_trail_t[uid] = left
+
+
+## Texture chấm vòng chạm (16 × 16, sinh một lần): đĩa điệp alpha 0,75 bán kính 8 texel (= HALO_DOT_R) + lõi chàm alpha 0,9 bán kính
+## 8 × 0,8 / 1,3 texel, mép khử răng cưa 1 texel — giống hệt hai draw_circle cũ, nhưng là một texture nên gom lô được.
+func halo_dot_texture() -> Texture2D:
+	if _dot_tex != null:
+		return _dot_tex
+	var n := 16
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var r_out := float(n) / 2.0
+	var r_in := r_out * 0.8 / HALO_DOT_R
+	var outer := Color(UiKit.TRANG, 0.75)
+	var inner := Color(UiKit.CHAM, 0.9)
+	for y in n:
+		for x in n:
+			var d := Vector2(float(x) + 0.5 - r_out, float(y) + 0.5 - r_out).length()
+			var a_out := clampf(r_out - d + 0.5, 0.0, 1.0)
+			var a_in := clampf(r_in - d + 0.5, 0.0, 1.0)
+			# lõi chàm phủ lên vành điệp (như vẽ draw_circle điệp rồi draw_circle chàm)
+			var base := Color(outer, outer.a * a_out)
+			var top := Color(inner, inner.a * a_in)
+			var a := top.a + base.a * (1.0 - top.a)
+			var col := Color(0, 0, 0, 0)
+			if a > 0.0:
+				col = Color((Color(top.r, top.g, top.b) * top.a + Color(base.r, base.g, base.b) * base.a * (1.0 - top.a)) / a, a)
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	_dot_tex = ImageTexture.create_from_image(img)
+	return _dot_tex
+
+
+## Ô (px phòng) phần đặc của từng mảnh trùm vừa gom — WorldView đo độ che Long Quân (lớp Chains vẽ trên người chơi). Ô hình có lề
+## trong suốt: lấy 70% giữa ô; mảnh dự phòng (vòng tròn) lấy ô vuông nội tiếp.
+func boss_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for it in _items:
+		if not bool(it.get("boss", false)):
+			continue
+		var c: Vector2 = it["center"]
+		if it.has("circle"):
+			var r := float(it["r"]) * 0.75
+			out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+			continue
+		var sz: Vector2 = (it["size"] as Vector2) * float(it.get("k", 1.0)) * 0.7
+		out.append(Rect2(c - sz / 2.0, sz))
+	return out
 
 
 ## Số mảnh khung vừa gom (test).
@@ -182,19 +528,28 @@ func _draw_items(flash_layer: bool) -> void:
 		if bool(it["flash"]) != flash_layer:
 			continue
 		if it.has("halo"):
-			layer.draw_circle(it["center"], float(it["r"]), Color(UiKit.C_NGOC, 0.16))
-			layer.draw_arc(it["center"], float(it["r"]), 0.0, TAU, 24, Color(UiKit.C_BOT, 0.35), 1.0)
+			# vòng chấm in: 14 chấm chàm có vành điệp, xoay chậm
+			var c: Vector2 = it["center"]
+			var r := float(it["r"])
+			var dot := halo_dot_texture()
+			var ds := Vector2(HALO_DOT_R, HALO_DOT_R) * 2.0
+			for j in HALO_DOTS:
+				var a := float(it["spin"]) + TAU * float(j) / float(HALO_DOTS)
+				var q := c + Vector2.RIGHT.rotated(a) * r
+				layer.draw_texture_rect(dot, Rect2(q - ds / 2.0, ds), false)
+			continue
+		if it.has("strip"):
+			layer.draw_set_transform(Vector2.ZERO)
+			RenderingServer.canvas_item_add_triangle_array(layer.get_canvas_item(), it["idx"], it["pts"], PackedColorArray([Color.WHITE]),
+				it["uvs"], PackedInt32Array(), PackedFloat32Array(), (it["tex"] as Texture2D).get_rid())
 			continue
 		if it.has("circle"):
-			layer.draw_circle(it["center"], float(it["r"]), it["col"])
-			layer.draw_arc(it["center"], float(it["r"]), 0.0, TAU, 20, UiKit.C_DEN, 1.0)
+			var cm: Color = it.get("mod", Color.WHITE)
+			layer.draw_circle(it["center"], float(it["r"]), (it["col"] as Color) * cm)
+			layer.draw_arc(it["center"], float(it["r"]), 0.0, TAU, 20, Color(UiKit.MUC, cm.a), 1.0)
 			continue
 		var sz: Vector2 = it["size"]
-		var c: Vector2 = it["center"]
-		var rot := float(it["rot"])
-		if rot != 0.0:
-			layer.draw_set_transform(c, rot)
-			layer.draw_texture_rect_region(it["tex"], Rect2(-sz / 2.0, sz), it["src"])
-			layer.draw_set_transform(Vector2.ZERO)
-		else:
-			layer.draw_texture_rect_region(it["tex"], Rect2((c - sz / 2.0).round(), sz), it["src"])
+		var k := float(it.get("k", 1.0))
+		layer.draw_set_transform(it["center"], float(it["rot"]), Vector2(k, float(it.get("ky", k))))
+		layer.draw_texture_rect_region(it["tex"], Rect2(-(it.get("off", sz / 2.0) as Vector2), sz), it["src"], it.get("mod", Color.WHITE))
+	layer.draw_set_transform(Vector2.ZERO)

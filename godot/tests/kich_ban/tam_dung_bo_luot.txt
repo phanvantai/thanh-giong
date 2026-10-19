@@ -1,5 +1,5 @@
 # tam_dung_bo_luot.txt — Tạm dừng → Tiếp tục → Bỏ lượt (hai bước) → Kết quả, do luồng F đề xuất. Luồng Q.
-# Chạy: GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/tam_dung_bo_luot.txt --seed=5 --bat-tu
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/tam_dung_bo_luot.txt --seed=5 --bat-tu
 cho 1
 nut ≡
 kiem man_hinh        # tam_dung

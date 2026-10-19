@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Ngân sách phòng, hệ số theo phòng, độ khó, trạng thái, trùm (docs/02 §4.4, §8, §9, §11, §12; docs/07 §5). Chủ file: luồng C. M1: thêm the_sau_khi_hut (thay the_sau_khi_sach), do_kho.*.vo_so, trang_thai, trum — số = mặc định lõi (API.md §14).",
+  "_ghi_chu": "Ngân sách phòng, hệ số theo phòng, độ khó, trạng thái, trùm (docs/02 §4.4, §8, §9, §11, §12; docs/07 §5). Chủ file: luồng C. M1: thêm the_sau_khi_hut (thay the_sau_khi_sach), do_kho.*.vo_so, trang_thai, trum — số = mặc định lõi (API.md §14). 19/10 tối: Tinh Anh phòng 6–9 Thường 8% → 30%, Ác Mộng 18% → 40% (M1 (3): bù độ khó CÓ BÁO sau khi Cua Đá / Cá Kiếm thôi chạm thân không báo; 02 §8). 20/10 (chơi thử lượt 3: phòng 6 là bậc nhảy): bậc thang Thường 10% / 20% / 45% ở phòng 6 / 7 / 8–9, Ác Mộng 20% / 30% / 55%.",
   "ngan_sach": {
     "goc": 5,
     "moi_phong": 0.5
@@ -33,8 +33,18 @@
         ],
         [
           6,
+          6,
+          0.1
+        ],
+        [
+          7,
+          7,
+          0.2
+        ],
+        [
+          8,
           9,
-          0.08
+          0.45
         ],
         [
           12,
@@ -55,8 +65,18 @@
         ],
         [
           6,
+          6,
+          0.2
+        ],
+        [
+          7,
+          7,
+          0.3
+        ],
+        [
+          8,
           9,
-          0.18
+          0.55
         ],
         [
           12,

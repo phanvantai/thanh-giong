@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1m1hl3rwi73v"
-path="res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.ctex"
+path.bptc="res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.bptc.ctex"
+path.astc="res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/ui/hud.png"
-dest_files=["res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.ctex"]
+dest_files=["res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.bptc.ctex", "res://.godot/imported/hud.png-56b6538d8e5b09f08c5b58f51a57347b.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

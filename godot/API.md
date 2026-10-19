@@ -1,7 +1,8 @@
 # API lõi mô phỏng — Lạc Long Quân: Trừ Yêu
 
 Hợp đồng công khai của luồng A (docs/08 §2) cho các luồng sau. Kiến trúc: docs/07 §3; số liệu: docs/02. Cập nhật lần cuối: **M1**, 18/10/2026
-(M1 thêm: §8 Long Khí + Hóa Rồng, §9 Chain + trùm, §10 Miếu + Thần khí, §11 vỏ sò, §12 trạng thái, §13 rút thẻ, §14 số liệu mặc định).
+(M1 thêm: §8 Long Khí + Hóa Rồng, §9 Chain + trùm, §10 Miếu + Thần khí, §11 vỏ sò, §12 trạng thái, §13 rút thẻ, §14 số liệu mặc định;
+**19/10 — Khắc gỗ HD + thiết kế màn mới:** §15 trường dòng `NavField`, §16 vật tương tác `Props` + tự ngắm vật thể, ký tự lưới mới, sự kiện `prop_*`/`tide_changed`/`clam_*`).
 Đổi chữ ký nào dưới đây thì sửa file này **và** ghi vào `bao-cao/giao-viec.md`.
 
 Quy ước chung
@@ -11,7 +12,9 @@ Quy ước chung
   (05 §1: phòng giữa ngang, mép trên ở y = 40 trên khung 270 × 480 → lệch (7, 40)).
 - `Player.pos` là **tâm hitbox** (cả hitbox đạn r = 4 và va tường r = 5). Sprite 24 × 24 vẽ sao cho điểm (12, 14) của khung trùng `pos` (ghi chú luồng D).
 - 1 bước = `World.DT` = 1/60 s. Thời gian trong lõi tính bằng số bước (`World.steps(giây)`) hoặc giây × `World.DT`.
-- `RunState.RULES_VERSION` = **2** (M1). Đổi luật có chủ ý → tăng số này + `tools/phat_lai.gd -- --ghi-lai` (§7).
+- `RunState.RULES_VERSION` = **3** (M1 + vật tương tác, `gioi_han` cả phòng, gai với quái). Đổi luật có chủ ý → tăng số này + `tools/phat_lai.gd -- --ghi-lai` (§7).
+- **Hiển thị HD** (06 §0.3, 07 §4): `project.godot` scale `fractional`, lọc Linear + mipmap, tắt snap 2D. Lõi không đổi đơn vị: 270 × 480 logic, phòng 16 × 26 ô;
+  view nhân texture ×4 (ô 16 px logic = 64 px texture) bằng `scale`, không đổi tọa độ mô phỏng.
 
 ## 1. World (`scripts/core/world.gd`)
 
@@ -30,7 +33,8 @@ Quy ước chung
 | `state_hash() -> String` | SHA-256 hex của mọi trạng thái ảnh hưởng luật (dạng chuẩn: khóa Dictionary đã xếp, float nguyên → int) |
 | `room_snapshot: Dictionary` | Trạng thái đầu phòng gần nhất (`RunState.to_dict()` + `cho_hoi_sinh`). SaveIO ghi bằng `var_to_str` |
 | `step_index`, `room_serial`, `phase` (`World.Phase.PLAYING / AWAITING_DECISION / OVER`) | |
-| Dữ liệu đọc cho view/bot | `player: Player`, `enemies: Array[Enemy]`, `player_bullets`, `enemy_bullets: BulletManager`, `telegraphs: Array[Telegraph]`, `pickups: Pickups`, `grid: Grid`, `room: RoomRunner`, `state: RunState`, `skills: Skills`, `rules: RulesData`, `rng: RngStreams` |
+| Dữ liệu đọc cho view/bot | `player: Player`, `enemies: Array[Enemy]`, `player_bullets`, `enemy_bullets: BulletManager`, `telegraphs: Array[Telegraph]`, `pickups: Pickups`, `grid: Grid`, `room: RoomRunner`, `state: RunState`, `skills: Skills`, `rules: RulesData`, `rng: RngStreams`, **`props: Props`** (§16), **`nav: NavField`** (§15) |
+| `select_aim(from) -> World.Aim` | Tự ngắm **có vật thể** (Player dùng, §16): `Aim {enemy, cell, point, is_prop()}` — vò dầu ưu tiên → quái có đường bắn → vật thể trong 120 px → quái gần nhất; null nếu không có gì. `select_target(from)` giữ nguyên (chỉ quái — bot, DemoPilot) |
 
 **Hàm cho AI quái / trùm (luồng B) và kỹ năng (luồng C)** — chỉ gọi từ trong `step()` (móc AI, SkillEffects):
 
@@ -71,10 +75,11 @@ Quy ước chung
 | `hash_parts(w) -> Array` | Trạng thái riêng của SkillEffects (hẹn giờ hộ vệ...) — đưa vào `state_hash` (chỉ giá trị thuần). Trạng thái trong phòng nên đặt lại ở `on_room_start` |
 
 Khóa `player.stats` (dẫn xuất ở `World._recompute_stats`, SkillEffects sửa): `atk_base, atk_flat, atk_pct, weapon_level, level_coef, w_dmg,
-attack_speed, move_speed, crit_chance, crit_mult, crit_bonus, reduce_pct, reduce_cap, lk_mult, hb_bullet, hb_wall, invuln_after_hit, near_pad,
+attack_speed, move_speed, crit_chance, crit_mult, crit_bonus, reduce_pct, reduce_cap, lk_mult, hb_bullet, hb_wall, invuln_after_hit, invuln_after_heavy, heavy_hit, near_pad,
 bullet_speed, bullet_radius, bullet_pierce, bullet_kind, accel_time, stop_time, stand_steps, windup_steps, lk_max, lk_per_s, dragon_steps,
 dragon_speed, dragon_invuln_steps`, **M1:** `dragon_segments, dragon_gap, dragon_radius, dragon_coef, dragon_tick_steps, dragon_wave_radius,
-dragon_wave_coef, dragon_clear_radius, dragon_retarget, dragon_cluster_radius, dragon_auto_radius, dragon_auto_count, knockback, shell_pct`.
+dragon_wave_coef, dragon_clear_radius, dragon_retarget, dragon_cluster_radius, dragon_auto_radius, dragon_auto_count, dragon_land_clear, knockback, shell_pct`.
+`World.damage_player`: bất tử sau trúng = `invuln_after_hit` (0,6 s); `hit.amount ≥ heavy_hit` (15) → `invuln_after_heavy` (1,0 s).
 Ví dụ: Hơi Rồng `stats.lk_mult += 0.3; stats.dragon_steps += World.steps(0.5)` mỗi lần; Lông Chim Lạc `lk_mult += 0.5, move_speed *= ...`;
 Ngọc Biển Đông `shell_pct += 0.2`.
 
@@ -91,7 +96,8 @@ vỏ sò (bay / nhặt) → `skill_effects.tick` → phòng (đợt 2, sạch ph
   view vẽ thân rồng từ `dragon_chain.pos[i]`), `dragon_hits {uid: bước}`, `dragon_goal / dragon_has_goal` (tự lái). Chi tiết §8.
 - **`Enemy`**: `uid, kind, row` (hàng quai.json / trum/<id>.json), `pos, vel, facing, radius, hp, hp_max, contact_damage, bullet_damage, speed,
   flying, elite, minion, boss, sub_boss, alive, spawn_steps` (> 0 = đang hiện vòng sáng), `contact_enabled, targetable` (false = lặn/ẩn: không bị
-  chọn, đạn đi xuyên), `anim` (gợi ý view: `idle/walk/windup/attack/stun`), `hit_flash_steps` (chớp trắng; không bật với Cháy/Độc), `vars` (trạng
+  chọn, đạn đi xuyên), **`contact_attack`** (id đòn của chạm thân cho "Bị hạ bởi", mặc định `"cham"`; Cá Kiếm đặt `"huc"` lúc húc rồi trả lại),
+  **`terrain_mult`** (hệ số tốc theo ô đang đứng — lưới 0,6; World đặt mỗi bước trước AI; `speed_mult()` đã nhân), `anim` (gợi ý view: `idle/walk/windup/attack/stun`), `hit_flash_steps` (chớp trắng; không bật với Cháy/Độc), `vars` (trạng
   thái AI — **chỉ giá trị thuần**; có trong `state_hash`), `ai: Array[EnemyAI]`, `group` (bầy), **trùm:** `phase` (1..), `phase_thresholds`,
   `invuln_steps`, `chain: Chain` (null = một thân tròn), `last_hit_part`; **trạng thái** §12. Hàm: `is_active()`, `is_targetable()`,
   `aim_point()` (thân / mảnh chính), `aim_point_from(grid, from)` (02 §2.2), `overlap(p, r) -> int` (-1 / 0 / chỉ số mảnh), `part_pos(i)`,
@@ -100,18 +106,27 @@ vỏ sò (bay / nhặt) → `skill_effects.tick` → phòng (đợt 2, sạch ph
 - **`EnemyAI`** (`scripts/core/enemy_ai.gd`) — luồng B viết `scripts/core/ai/<kiểu>.gd` / `scripts/core/boss/<id>.gd` `extends EnemyAI` và ghi đè:
   `setup(enemy, world)`, `tick(enemy, world)` (mỗi bước khi đã hiện xong, không Choáng), `on_damaged(enemy, world, hit)`, `on_death(enemy, world)`,
   `on_phase_changed(enemy, world, phase)` (trùm), `damage_factor(enemy, world, hit_pos) -> float` (hệ số V; `enemy.last_hit_part` = mảnh vừa trúng),
-  `blocks_bullet(enemy, world, pos, vel, flags) -> bool` (khiên), tùy chọn `hash_parts() -> Array`. `params` = `tham_so_ai` của quái (trùm: cả hàng
+  `blocks_bullet(enemy, world, pos, vel, flags) -> bool` (khiên), `on_contact_hit(enemy, world)` (chạm thân tự động của `World._contact_damage`
+  vừa trúng người chơi — Ốc Mượn Hồn / Ốc Con dùng để tắt chạm 0,8 s + lùi lại, `AIKit.ContactRecoil`), tùy chọn `hash_parts() -> Array`. `params` = `tham_so_ai` của quái (trùm: cả hàng
   `trum/<id>.json`). Nạp: `EnemyAI.create(kiểu, params)` / `EnemyAI.create_boss(id, params)`; chưa có file thì lớp nền (đứng yên).
+  `EnemyAI.prefetch(rules) -> int`: xin nạp nền (`ResourceLoader.load_threaded_request`) mọi script AI quái + trùm của data; `create*` lấy kết quả
+  (`load_threaded_get`). `RunController` gọi khi có hình (bỏ qua dưới headless) — tránh biên dịch script trên luồng chính lúc vào phòng (Pixel 3: phòng 10).
   `ai` có thể là mảng (`["bay", "ban_toa"]`). RNG duy nhất được dùng: `world.rng.ai`.
-  `ShooterAI` (`ai/ban_thang.gd`, luồng B): `mode` (`Mode.MOVE/AIM/FIRE`), `timer`, `aim_dir`, `muzzle`; `AIKit` (`ai/ai_kit.gd`) hàm dùng chung.
+  `ShooterAI` (`ai/ban_thang.gd`, luồng B): `mode` (`Mode.MOVE/AIM/FIRE`), `timer`, `aim_dir`, `muzzle`; `AIKit` (`ai/ai_kit.gd`) hàm dùng chung — dẫn đường qua `world.nav` (§15): `nav_dir`, `chase_step(…, force_flow, rush)`, `shoot_spot_dir`; `move_circle_fast`, `move_first_free`; `clear_spot_cache()` bỏ đệm ô bắn của `shoot_spot_dir` (dẫn xuất, không vào băm).
 - **`BulletManager`**: mảng rời, đạn sống ở `[0, count)`: `pos, vel, radius, damage` (float64), `age, flags, kind, pierce, ids, hit_lists`,
   **M1:** `owner, tag` (đạn địch: uid quái bắn, chỉ số id đòn trong `world.attack_ids`), `bounces, bounce_k, pierce_k, pierce_min, base_damage` (đạn ta).
   View: `for i in bm.count: pos[i], kind[i], radius[i]` → MultiMesh. Đạn địch `kind`: 0 = loại A (hồng), 1 = loại B (xanh chanh).
   Đạn ta `kind` = `dan.hinh` của vũ khí. Cờ: `F_NEAR, F_NEAR_DONE, F_HOMING` (M2+), `F_BOUNCE`. Trần: ta 160, địch 256 (`World.*_BULLET_CAP`).
 - **`Telegraph`**: `uid, kind` (`"vong"`, `"vach"`, `"quat"`, `"dai"`), `pos, dir, radius, length, width, angle, time_total, time_left,
-  owner_uid, damage, soft`, `progress()`. Tạo: `Telegraph.ring(pos, r, giây, owner, dmg)`, `Telegraph.line(pos, dir, dài, rộng, giây, owner, dmg)`.
+  owner_uid, damage, soft`, `progress()`. Tạo: `Telegraph.ring(pos, r, giây, owner, dmg)`, `Telegraph.line(pos, dir, dài, rộng, giây, owner, dmg)`,
+  **`Telegraph.fan(pos, dir, nửa_góc, bán_kính, giây, owner, dmg)`** (`angle` = nửa góc, `length = radius`; AI quái dùng trực tiếp),
+  **`Telegraph.band(tâm, trục, dài, rộng, giây, owner, dmg)`**. Vòng đỏ vò dầu: `ring`, `owner_uid = 0`, `damage = 14`.
   Báo trước của trùm **không** đặt `soft` (soft = vạch ngắm mờ, âm thanh im).
-- **`Grid`**: `Grid.TILE = 16, W = 16, H = 26`; loại ô `Grid.FLOOR, WALL, DEEP, SHALLOW, SPIKE, DOOR, FORGE, DRUM, SHRINE, MARKET`;
+- **`Grid`**: `Grid.TILE = 16, W = 16, H = 26`; loại ô `Grid.FLOOR, WALL, DEEP, SHALLOW, SPIKE, DOOR, FORGE, DRUM, SHRINE, MARKET`, **thêm cuối:
+  `CRATE` (`o`), `OIL_JAR` (`x`), `STAKE` (`|`), `NET` (`n`), `TIDE` (`t`), `CLAM` (`z`)**; `TILE_NAMES` (tên theo enum: `vo, vo_dau, coc, luoi, trieu, so`...);
+  **`version`** (tăng khi chặn/chi phí ô đổi: `set_tile`, `door_open`, `tide_wet`), **`tide_wet`** (bãi triều đang dâng), **`prop_cells`** (`o x z` lúc dựng),
+  **`tide_cells`**, `is_prop(c)`, `is_shallow(c)` (`,` hoặc `t` đang dâng), `walk_cost(c, flying, chậm = 2, gai = 6)` (0 = chặn), `line_of_sight(a, b, ignore_end = false)`
+  (`ignore_end`: ngắm chính một ô chặn đạn); ma trận chặn §16;
   `cells: PackedByteArray`, `door_open`, `player_start, spawn_ground, spawn_air, spawn_high, boss_points, door_cells`, **M1:** `shrine_cells`
   (`M`), `market_cells` (`C`), `forge_cells` (`L`), `drum_cells` (`T`), tĩnh `cells_center(list)`; điểm `b`/`B` giữa nước (4 ô kề là `~`/điểm) là
   ô `DEEP`. `tile(c)`, `set_tile(c, t)`, `blocks_walk(c, flying)`, `blocks_bullet(c)`, `line_of_sight(a, b)`, `move_circle(pos, motion, r, flying)`
@@ -120,15 +135,19 @@ vỏ sò (bay / nhặt) → `skill_effects.tick` → phòng (đợt 2, sạch ph
 - **`Damage`** (tĩnh, 02 §11): `attack(atk_goc, phang, pct, cap_vu_khi, he_so_cap)`, `weapon_hit_raw(atk, W, K, C, M_sum, V)`,
   `other_hit_raw(atk, he_so, C, T, M_sum, V)`, `crit_factor(crit, goc, bonus)`, `to_player(st, D, E, giam, tran) -> int`,
   `enemy_hp_at / enemy_damage_at(goc, phong, he_so)`, `finalize(raw) -> int` (làm tròn, ≥ 1), `roll_crit(rng, ti_le)`; lớp `Damage.Hit`
-  (`amount, raw, crit, source, target_uid, pos, blocked, dodged, part`).
+  (`amount, raw, crit, source, target_uid, pos, blocked, dodged, part`, **`flags`** = cờ viên đạn ta gây đòn — `BulletManager.flags`, 0 nếu không phải đạn;
+  `World.damage_enemy(..., bullet_flags = 0)` nhận thêm tham số cuối này).
 - **`Spawner`** (tĩnh): `budget(rules, r)`, `wave_budgets`, `allowed_kinds(rules, chuong, so_do, phong = 0)` (lọc `quai_tu_phong` khi phong > 0),
-  `plan_wave`, `elite_rate`, `difficulty_mults`, `make_enemy`, **`make_boss(world, id, pos, is_sub) -> Enemy`** (null nếu chưa có data),
+  `plan_wave(rules, kinds, so_do, ngân_sách, rng, prior = {})` (`prior` = số mỗi loại đã rút ở các đợt trước của phòng → `gioi_han` tính **cả phòng**), `elite_rate`, `difficulty_mults`, `make_enemy`, **`make_boss(world, id, pos, is_sub) -> Enemy`** (null nếu chưa có data),
   **`boss_damage_scale(world) -> float`** (độ khó × lượt đầu, không nhân phòng), `pick_point`, `spawn_wave`, `spawn_unit` (bầy: chung `group`).
 - **`RoomRunner`**: `room_type` (`chien_dau / tinh_anh / mieu / phu / trum / cho`), `map_id, room_row, waves_total, wave_index, cleared, card_taken,
-  card_min_tier, placeholder` (true = Chợ M2, hoặc phòng trùm chưa có `data/trum/<id>.json` → chạy như phòng chiến đấu), `last_kill_pos`, Miếu:
+  card_min_tier, placeholder` (true = Chợ M2, hoặc phòng trùm chưa có `data/trum/<id>.json` → chạy như phòng chiến đấu), `last_kill_pos`, **`wave_counts`**
+  (số mỗi loại đã rút trong phòng), Miếu:
   `shrine_pos, shrine_used`; trùm: `boss_id, boss_uid, end_delay_steps`. Hàm: `goal_point(world) -> Vector2` (bàn thờ khi Miếu chưa dâng hương /
   giữa cửa khi cửa mở / `Vector2.INF` khi đang đánh — **bot và DemoPilot đi tới đây**), `is_boss_room()`, `is_shrine_room()`; tĩnh
-  `pick_map(rules, state, rng)` (phòng 1 = `so_do_phong_1`, còn lại không trùng 5 sơ đồ chiến đấu gần nhất — chỉ phòng chiến đấu vào `recent_maps`),
+  `pick_map(rules, state, rng)` (phòng 1 = `so_do_phong_1`, còn lại ưu tiên sơ đồ không có trong 8 sơ đồ chiến đấu gần nhất, không được thì không
+  trùng 5 gần nhất, không nữa thì cả bể — `RECENT_LIMIT` 8, `RECENT_TIERS` [8, 5, 0]; chỉ phòng chiến đấu vào `recent_maps`;
+  lọc trước theo `chuong.yeu_to_tu_phong` nếu có), `map_unlocked(rules, id, yeu_to_tu_phong, phong)`,
   `room_type_of(rules, state)`, `fallback_rows(kind)` (sơ đồ dự phòng khi thiếu `so_do_mieu/phu/trum`). Luồng phòng: §8–§11.
 - **`Skills`**: `stacks {id: n}` (cả Song Kỹ), `add/count/has`; tĩnh `pool(rules, owned, unlocked)` (bỏ `trong_so` ≤ 0),
   `draw_offer(rules, owned, unlocked, rng, n = 3, opts = {})`, `tier_of(rules, id)`, `element_of`, `eligible_twins(rules, owned)`,
@@ -143,8 +162,8 @@ vỏ sò (bay / nhặt) → `skill_effects.tick` → phòng (đợt 2, sạch ph
 - **`RulesData`**: `get_default()`, `load_dir(dir)`, `player, weapons, weapon_meta, enemies, skills, skill_order, skill_meta` (ky_nang.json ngoài
   danh sách: `ti_le_bac`), `twins, twin_order` (song_ky.json), `relics, relic_order` (than_khi.json), `economy` (kinh_te.json), `budget, chapters`,
   `chapter(n)`, `room(id)`, `has_room(id)` (không ghi lỗi), `room_ids()`, **`boss(id)`** (data/trum/<id>.json, {} nếu chưa có), `p(path, mặc_định)` /
-  `b(path, mặc_định)` / `econ(path, mặc_định)` (đọc `nguoi_choi` / `ngan_sach` / `kinh_te` theo đường dẫn `"a/b"`), `errors`. File tùy chọn thiếu
-  (than_khi, song_ky, kinh_te, trum/<id>) **không** là lỗi.
+  `b(path, mặc_định)` / `econ(path, mặc_định)` / **`prop(path, mặc_định)`** (đọc `nguoi_choi` / `ngan_sach` / `kinh_te` / **`vat_the`** theo đường dẫn `"a/b"`),
+  `props` (vat_the.json), `errors`. File tùy chọn thiếu (than_khi, song_ky, kinh_te, trum/<id>, vat_the) **không** là lỗi.
 
 ## 3. Sự kiện (`scripts/core/events.gd`)
 
@@ -155,21 +174,21 @@ Mỗi sự kiện: `{"type": <hằng>, ...trường}`. Luồng A giữ danh sác
 | `ROOM_STARTED` | `room_started` | `room, map_id, room_type, placeholder` | màn chuyển 0,3 s; nhạc theo `room_type` |
 | `WAVE_SPAWNED` | `wave_spawned` | `wave, count` | |
 | `ROOM_CLEARED` | `room_cleared` | `room, room_type` | "khoảnh khắc thở": nhạc −6 dB 2 s |
-| `DOOR_OPENED` | `door_opened` | `cells` | cửa đồng + chiêng |
+| `DOOR_OPENED` | `door_opened` | `cells`, `next_map` (sơ đồ phòng kế, đoán trên bản sao `rng.map` — không đổi diễn biến; "" = không biết / hết lát cắt), `next_boss` (id trùm / trùm phụ phòng kế, `RoomRunner.predict_next_boss`; "" = không có) | cửa đồng + chiêng; view nạp trước nền HD phòng kế + hình trùm (cửa phòng 9 → `thuong_luong`) |
 | `ROOM_EXITED` | `room_exited` | `room` | |
-| `RUN_ENDED` | `run_ended` | `result` (`thang/thua/bo`), `room` | |
+| `RUN_ENDED` | `run_ended` | `result` (`thang/thua/bo/het_lat_cat` — `World.RESULT_SLICE`), `room` | `het_lat_cat`: hết lát cắt ở phòng `cai_dat_luat.het_sau` (UI "QUA PHÒNG N", nền = phòng vừa xong) |
 | `DECISION_NEEDED` | `decision_needed` | `kind, options`; card: `tiers, twins, min_tier`; shrine: `heal_amount, relic` | 3 thẻ lật cách 0,08 s; viền theo `tiers` |
 | `DECISION_APPLIED` | `decision_applied` | `kind, value` (+ `requested` khi World áp khác giá trị gửi) | Miếu: `"relic"` khi `awaiting_options` chỉ có `["heal"]` → `strict` từ chối; ngoài strict áp hồi máu + `push_warning`, `value = "heal"`, `requested = "relic"` |
 | `SKILL_TAKEN` | `skill_taken` | `id, stacks, tier` | |
 | `RELIC_GAINED` | `relic_gained` | `id` | |
 | `SKILL_PROC` | `skill_proc` | `id, pos` (SkillEffects phát) | |
-| `ATTACK_WINDUP` / `ATTACK_CANCELLED` / `ATTACK_FIRED` | `attack_*` | `target, dir` / `reason` (`move`, `no_target`, `dragon`) / `count, dir` | |
+| `ATTACK_WINDUP` / `ATTACK_CANCELLED` / `ATTACK_FIRED` | `attack_*` | `target, dir, cell` (`target` = 0 và `cell` = ô khi ngắm vật thể) / `reason` (`move`, `no_target`, `dragon`) / `count, dir` | |
 | `PLAYER_HIT` | `player_hit` | `amount, source` (`dan`, `cham:<kind>`, `gai`, id đòn), `pos, hp, owner_kind, attack` | rung 3 px 0,2 s, viền đỏ, rung máy 15 ms |
 | `PLAYER_DODGED` | `player_dodged` | `source, how` (`dodge`/`block`), `pos` | "Độn!" |
 | `PLAYER_HEALED` / `PLAYER_DIED` / `PLAYER_REVIVED` | `player_*` | `amount, hp` / `source` / `how` (RunController ghi lại bản lưu ở cả hai sự kiện) | |
 | `NEAR_MISS` | `near_miss` | `pos` | "Né!" xanh ngọc |
 | `LONG_KHI_FULL`, `ULTIMATE_DENIED` | | — | thanh nhấp / rung 0,15 s |
-| `DRAGON_STARTED` / `DRAGON_ENDED` / `DRAGON_WAVE` | `dragon_*` | `pos, seconds` / `pos, wave` / `pos, radius` | màn tối 30% 0,1 s, gầm, vệt nước; rung máy 30 ms |
+| `DRAGON_STARTED` / `DRAGON_ENDED` / `DRAGON_WAVE` | `dragon_*` | `pos, seconds` / `pos, wave, head, landed` / `pos, radius` | màn tối 30% 0,1 s, gầm, vệt nước; rung máy 30 ms |
 | `ENEMY_SPAWN_STARTED` / `ENEMY_SPAWNED` | | `uid, kind, pos, elite, boss` / `uid` | |
 | `ENEMY_HIT` | `enemy_hit` | `uid, amount, dealt, crit, pos, source, part, boss, knockback` (`amount` = số nổi; `dealt` = máu thật mất sau kẹp ngưỡng pha / không tính phần thừa khi chết — đo DPS trùm dùng `dealt`; cũng có ở `Damage.Hit.dealt`) | chớp trắng 2 khung (`hit_flash_steps`), số nổi; `crit` → số vàng ×1,5 + khựng 40 ms |
 | `ENEMY_KILLED` | `enemy_killed` | `uid, kind, pos, elite, boss, sub_boss, minion` | khựng 60 ms (trần 100 ms/s — `RunController.hitstop`), 6–10 hạt; Tinh Anh / trùm phụ rung 2 px 0,15 s |
@@ -181,6 +200,12 @@ Mỗi sự kiện: `{"type": <hằng>, ...trường}`. Luồng A giữ danh sác
 | `PHASE_CHANGED` | `phase_changed` | `uid, kind, phase, name` (khóa dịch tên pha), `invuln` | trùm chớp, rung 4 px, tên pha giữa màn (kèm `bullets_cleared`) |
 | `BULLET_SPAWNED` / `BULLET_BLOCKED` / `BULLETS_CLEARED` | `bullet_*` | `side, count` / `side, pos, bounced?` / `side, count, reason` | |
 | `PICKUP_SPAWNED` / `PICKUPS_ATTRACTED` / `PICKUP_COLLECTED` | `pickup*` | `id, kind, pos, amount` / `count, seconds` / `kind` (`"vo_so"`), `amount, count, pos, total` | |
+| `PROP_HIT` | `prop_hit` | `cell, kind` (`vo`/`vo_dau`), `hp` (đòn còn lại), `side` (`player`/`enemy`) | vò rung, mảnh vụn nhỏ |
+| `PROP_BROKEN` | `prop_broken` | `cell, kind` (`vo`/`vo_dau`/`luoi`), `pos, drop` (`vo_so`/`long_khi`/`""`), `amount` | vỡ sành / lưới rách |
+| `PROP_IGNITED` | `prop_ignited` | `cell, pos, seconds` (0,6), `radius` (28) — kèm `telegraph_started` vòng đỏ `owner 0` | dầu bốc khói |
+| `PROP_EXPLODED` | `prop_exploded` | `cell, pos, radius, hit_player, hits` | nổ lửa (đỏ son / nhũ vàng in, không bloom); rung 2 px |
+| `TIDE_CHANGED` | `tide_changed` | `state` (`kho`/`bao_truoc`/`dang`), `seconds` (tới lần đổi kế; −1 = dừng sau sạch phòng) | `bao_truoc`: bọt trắng chạy dọc vạch triều 1,0 s |
+| `CLAM_CHANGED` / `CLAM_PEARL` | `clam_*` | `state` (`khep`/`he`/`mo`) / `cell, pos, amount` (Long Khí) | sò hé / nhả ngọc |
 
 ## 4. Quyết định (`scripts/core/run_decision.gd`)
 
@@ -205,10 +230,12 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   ô loại trừ — `RunController` chép bộ lọc từ `rc.touch` mỗi bước khi `override_source` là ScriptInput; chạm bị bỏ ghi một dòng `log_lines`) rồi vào
   `joystick`; `handle_decisions` (true: `chon N` tự tạo RunDecision — thẻ, hoặc Miếu `chon 1` hồi máu / `chon 2` Thần khí; false: phát
   `host_command`); tín hiệu `host_command(cmd, args, line)` cho `anh, nut, kiem, thoat` (và `chon` khi GUI); lệnh chờ `cho_the`, **`cho_mieu`**,
-  `cho_phong`, `cho_ket_qua`; `errors`, `log_lines`; **M1:** `hold()` / `release()` / `is_held()` (giữ kịch bản khi chụp ảnh, chờ chống chạm nhầm),
+  `cho_phong`, **`cho_hoi_sinh`**, `cho_ket_qua` (hết giờ 120 s đếm cả lần hỏi khi World đứng chờ quyết định; đang chờ thẻ/Miếu/phòng mà người chơi
+  chết → lỗi ngay), **`chon_hoi_sinh khong|qc|ngoc`** (revive `no`/`ad`/`gem`); `errors`, `log_lines`; **M1:** `hold()` / `release()` / `is_held()` (giữ kịch bản khi chụp ảnh, chờ chống chạm nhầm),
   `waiting_steps(world)`, `idle_advance(world, n)` (World đứng mà đang `cho GIAY` → trôi n bước theo thời gian thật) — **thay cho việc main.gd chạm
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
-  than_khi, loai_phong, trum_mau, trum_pha, vat_pham`; `man_hinh, tien` do main.gd trả).
+  than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
+  nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả).
 - **`BotInput`** (luồng C, file nằm ở `scripts/input/` nhưng C giữ): `BotInput.new(mức, seed)` / `BotInput.for_world(world, mức)`; `brain: BotBrain`
   (`profile: BotProfiles`, `last_scores` 17 số = 16 hướng `Vector2.RIGHT.rotated(TAU*i/16)` rồi đứng yên, `last_choice`); nghĩ mỗi 3 bước.
   `BotSim.run(header, mức, số_bước, hồi_sinh = "no", ghi = false)` → báo cáo (khóa ở đầu `scripts/bot/bot_sim.gd`).
@@ -221,7 +248,9 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
 
 - **`RunController`** (`Node`, gắn ở gốc `run.tscn`): `start_new(header, rules = null)`, `resume(snapshot, rules = null)`, `advance(delta) -> int`
   (gọi trong `_process`), `submit_decision(kind, value) -> bool`, `hitstop(giây)` (trần 100 ms/giây), `slow_motion(scale, giây)`,
-  `set_paused(bool)`, `interpolation_alpha()` (nội suy vẽ); thuộc tính `world, recorder, touch, keyboard, override_source` (ScriptInput/BotInput),
+  `set_paused(bool)`, `interpolation_alpha()` (nội suy vẽ), `is_script_held()` (ScriptInput đang `hold()` → **không chạy bước**: kịch bản tất định
+  dù khung vẽ đứng), `stall_reports` (chốt chống đứng hình: World PLAYING không tiến bước > 2 s thật → `push_warning` trạng thái đồng hồ, gỡ khựng hình /
+  chậm thời gian); thuộc tính `world, recorder, touch, keyboard, override_source` (ScriptInput/BotInput),
   `speed` (`--toc`), `save_enabled`, `record_to_disk`. Tín hiệu: `events_emitted(events)`, `decision_requested(kind, options)` (cả `"shrine"`),
   `run_finished(result, record)`. Tự lưu đầu phòng (`room_started`), lúc chết (`player_died`, `cho_hoi_sinh = true`), sau hồi sinh
   (`player_revived`: `cho_hoi_sinh = false`, `hoi_sinh_tra_phi_da_dung = true`, vẫn trạng thái đầu phòng), xóa khi hết lượt; hết lượt
@@ -264,9 +293,12 @@ Bản ghi M1: `m0b_c1.json` (150 s, phòng 1–8, có Miếu) và `m1_c1.json` (
 - Kích hoạt: `InputFrame.ultimate` (chạm đúp / Space) khi đầy → Long Khí = 0, `DRAGON_STARTED`; chưa đầy → `ULTIMATE_DENIED`. Cài đặt
   `cai_dat_luat.hoa_rong_tu_dong` (tiêu đề lượt): tự kích hoạt khi đầy và ≥ 3 quái trong 96 px hoặc có trùm (`LongKhi.wants_auto`).
 - Rồng: `player.state = DRAGON`, `dragon_chain` 4 đốt (bán kính 14, cách 10 px theo vết), 170 px/s theo cần; cần thả → tự lao về "chỗ đông quái nhất"
-  (`LongKhi.densest_point`, tính lại mỗi 0,3 s); va tường như người (`move_circle`). Mỗi bước: xóa đạn địch trong 16 px quanh đầu (`bullets_cleared`
+  (`LongKhi.densest_point`, tính lại mỗi 0,3 s; trùm ghép mảnh: đầu nếu đang bật, không thì mảnh bật gần nhất); va chạm kiểu **bay**
+  (`move_circle(..., true)`: bay trên nước sâu `~` và cọc `|`, tường / vò / sò chặn). Hết rồng trên ô người không đứng được → `LongKhi.land_player`
+  đặt vào tâm ô đi được gần nhất (không cửa; gai chỉ khi không còn ô nào trong 64 px). Phòng có trùm (`world.boss_uid`): chỗ đáp còn phải cách
+  mép ô `~` và mọi mảnh trùm ≥ `stats.dragon_land_clear` (`long_khi.dap_cach_trum`, 48 px); không đủ thì kéo về ô gần nhất đủ xa (không ô nào → ô thoáng nhất). Mỗi bước: xóa đạn địch trong 16 px quanh đầu (`bullets_cleared`
   reason `hoa_rong`); quái chạm bất kỳ đốt: `damage_enemy_other(e, 1.5, false, "hoa_rong", ...)` mỗi 0,25 s mỗi quái (trùm ghép mảnh = một quái, V
-  theo mảnh chạm). Hết 2,0 s (`stats.dragon_steps`): `DRAGON_WAVE` + 300% ATK (`"song_rong"`) lên quái trong 40 px, +0,4 s bất tử, `DRAGON_ENDED`.
+  theo mảnh chạm). Hết 3,0 s (`stats.dragon_steps`): `DRAGON_WAVE` + 300% ATK (`"song_rong"`) lên quái trong 40 px, +1,0 s bất tử (`long_khi.bat_tu_sau_hoa_rong`), `DRAGON_ENDED {pos (chỗ đáp), wave, head (đầu rồng), landed}`.
   Chuyển phòng giữa lúc hóa: kết thúc không có sóng (`wave = false`). Hộ vệ (SkillEffects.tick) vẫn chạy; không tự đánh.
 - Đầu rồng chạm trống Mộc Tinh (M4): luồng B đọc `player.dragon_chain.pos[0]` trong AI trùm.
 
@@ -290,11 +322,15 @@ Bản ghi M1: `m0b_c1.json` (150 s, phòng 1–8, có Miếu) và `m1_c1.json` (
   mở cửa, 1,0 s sau (hút + 0,4) mời thẻ **cả 3 bậc Quý trở lên** (đổi thẻ giữ luật).
 - **Phòng 20 (`trum`)**: như trên với `so_do_trum` / `trum`; trùm chết → vỏ sò (60 gốc) bay về, 1,5 s sau (`ngan_sach.trum.thang_sau_giay`) thắng lượt.
 - Chưa có `data/trum/<id>.json` → phòng chạy tạm như phòng chiến đấu (`room.placeholder = true`).
+- **Hết lát cắt** (`cai_dat_luat.het_sau = N`, `RunState.slice_end_room()`; main.gd `--het-sau`, mặc định 10 ở M1; `0` / không có khóa = chơi tới `so_phong`; `N ≥ so_phong` bỏ qua):
+  `World.is_slice_end_room()` đúng ở phòng ≥ N. Sạch phòng / hạ trùm phụ ở đó: vỏ sò vẫn bay về, **không** hồi máu trùm phụ, **không** mời thẻ, **không** mở cửa;
+  sau `trum.thang_sau_giay` (trùm, 1,5 s) hoặc `card_delay` (phòng thường) → `run_ended {result "het_lat_cat", room N}`. Miếu ở phòng N: dâng hương rồi đi cửa → hết lượt.
+  Không dựng phòng N+1 (chơi thử M1 lượt 3 C2: trước đây Kết quả có nền phòng 11 và máu 88 → 100).
 - HUD thanh máu trùm: `w.get_boss()` → `hp / hp_max`, `phase_thresholds` (vạch 66% / 33%), `kind` (tên), `sub_boss`.
 
 ## 10. Miếu và Thần khí (`relics.gd`, `room_runner.gd`, 02 §1.1, §7.5)
 
-- Phòng 5, 15 (`mieu`): sơ đồ `chuong.so_do_mieu` (`chung_mieu`), không quái, **cửa mở sẵn**. Người chơi tới cách một ô `M` ≤ 24 px (`nguoi_choi.mieu.ban_kinh`)
+- Phòng 5, 15 (`mieu`): sơ đồ `chuong.so_do_mieu` (`chung_mieu`), không quái, **cửa mở sẵn**. Người chơi đứng cách **tâm khối `M`** ≤ 54 px (`nguoi_choi.mieu.ban_kinh`; = mặt trống đồng nướng dưới bàn thờ r 56, `RoomRunner.shrine_radius` / `shrine_in_reach`, WorldView vẽ vòng gợi ý đúng vòng này)
   — hoặc chạm cửa mà chưa dâng hương — thì World chờ `shrine`: options `["heal"]` + id Thần khí rút bằng `Relics.draw` (luồng `cards`, chưa có, `trong_so`).
   `heal` = hồi `World.shrine_heal_amount()` (40% máu tối đa, `nguoi_choi.mieu.hoi_mau`); `relic` = `gain_relic(id)` → `relic_gained`, `skill_effects.on_relic`,
   `modify_stats` gọi lại. Hết Thần khí (options chỉ `["heal"]`): `relic` bị **từ chối** khi `strict`; ngoài strict áp hồi máu + cảnh báo
@@ -334,13 +370,16 @@ Kỹ năng `trong_so ≤ 0` không bao giờ ra (để giới hạn bể M1 về
 | Đường dẫn | Mặc định | Nguồn |
 |---|---|---|
 | `nguoi_choi.long_khi.vao_trum_toi_thieu` | 50 | 02 §3 |
+| `nguoi_choi.long_khi.hoa_rong_thoi_gian` | 3,0 s (M1 lượt 2: từ 2,0) | 02 §3 |
+| `nguoi_choi.long_khi.dap_cach_trum` | 48 px | 02 §2.3 (chỗ đáp ở phòng trùm) |
+| `nguoi_choi.bat_tu_sau_trung_nang / nguong_trung_nang` | 1,0 s / 15 | 02 §4.1 |
 | `nguoi_choi.long_khi.hoa_rong_so_dot / hoa_rong_khoang_dot / hoa_rong_ban_kinh` | 4 / 10 px / 14 px | 02 §3 (khoảng đốt: A đặt) |
 | `nguoi_choi.long_khi.hoa_rong_he_so / hoa_rong_nhip` | 1,5 / 0,25 s | 02 §3 |
 | `nguoi_choi.long_khi.song_ban_kinh / song_he_so / xoa_dan_ban_kinh` | 40 / 3,0 / 16 | 02 §3 |
 | `nguoi_choi.long_khi.tu_lai_nhip / tu_lai_cum` | 0,3 s / 48 px | 02 §3 ("chỗ đông quái nhất": bán kính cụm A đặt) |
 | `nguoi_choi.long_khi.tu_dong_ban_kinh / tu_dong_so_quai` | 96 / 3 | 02 §2.3 |
 | `nguoi_choi.day_lui` | 3 px | 02 §12 |
-| `nguoi_choi.mieu.hoi_mau / mieu.ban_kinh` | 0,4 / 24 px | 02 §1.1, 05 §4.6 |
+| `nguoi_choi.mieu.hoi_mau / mieu.ban_kinh` | 0,4 / 54 px (từ tâm khối M) | 02 §1.1, 05 §4.6 |
 | `nguoi_choi.trum_phu_hoi_mau` | 0,2 | 02 §1.1 |
 | `ngan_sach.trang_thai.{tran_cham, tran_cham_trum, troi_trum_toi_da, troi_noi_nghi, chay_chu_ky, doc_chu_ky}` | 0,5 / 0,25 / 0,3 / 3 / 0,5 / 1 | 02 §4.4 |
 | `ngan_sach.do_kho.<độ khó>.vo_so` | thuong 1, ac_mong 1,5 | 04 §2.1 |
@@ -349,3 +388,63 @@ Kỹ năng `trong_so ≤ 0` không bao giờ ra (để giới hạn bể M1 về
 | `kinh_te.vo_so_trong_luot.{quai, quai_gia_cao, nguong_gia_cao, tinh_anh_them, sach_phong, trum_phu, trum}` | 1 / 2 / 3 / 5 / 10 / 25 / 60 | 04 §2.1 |
 | `kinh_te.vo_so_trong_luot.{ban_kinh_nhat, hut_giay}` | 12 px / 0,6 s | 02 §1.2 (bán kính: A đặt) |
 | `trum/<id>.json` `mau, hb?, toc?, bay?, nguong_pha, ten_pha?, bat_tu_chuyen_pha?, manh[]` | — | 07 §5, 03 §6 |
+| `vat_the.vo {mau, ti_le_vo_so, vo_so, long_khi}` | 3 / 0,5 / 1 / 3 | THIET_KE_MAN §3.4 |
+| `vat_the.vo_dau {mau, chay_giay, ban_kinh, lan_ban_kinh, st_nguoi_choi, st_quai}` | 2 / 0,6 s / 28 / 28 / 14 / 60 | §3.4 |
+| `vat_the.luoi.cham`, `vat_the.nuoc_nong {nguoi_choi_cham, toc_danh, quai_cham}` | 0,4 / 0,25 / 0,2 / 0 (chương 1) | §3.4 |
+| `vat_the.trieu {chu_ky, kho, bao_truoc}` (sơ đồ ghi đè bằng khóa `trieu`) | 14 / 8 / 1,0 s | §3.4 |
+| `vat_the.so_tai_tuong {khep, he, mo, long_khi}` | 5 / 0,3 / 2 s / 8 | §3.4 |
+| `vat_the.gai.st_quai` (nhịp = `chuong.gai_chu_ky`), `vat_the.gai.bat_quai` | 8, **1 = bật** (mặc định từ 19/10; 0 = tắt) | §3.4 |
+| `vat_the.tu_ngam {vo_dau_so_quai, vo_dau_cach_nguoi_choi, vo_dau_giu_them, vat_the_tam}` | 1 (19/10, trước 2) / 40 px / 16 px / 120 px | §3.4 (40 px cho bước 3: A đặt; `vo_dau_giu_them`: vò dầu bắn dở đếm quái trong vòng nổ + 16 px để bắn nốt đòn 2 — A, chơi thử 19/10 T6) |
+| `vat_the.truong_dong {chi_phi_cham, chi_phi_gai}` | 2 / 6 | §7.3 |
+| `chuong.yeu_to_tu_phong` | không lọc | §3.7 |
+
+## 15. Trường dòng (`scripts/core/nav_field.gd`, THIET_KE_MAN §7.3)
+
+`world.nav: NavField` — một bản mỗi World, **hàm thuần của lưới** (không vào băm), đệm theo `grid.version` (vò vỡ, lưới rách, cửa mở, triều lên/rút → trường dựng
+lại ở lần hỏi sau). Khoảng cách có trọng số 4 hướng (Dial): sàn 1, nước nông / lưới / triều dâng `chi_phi_cham` 2, gai `chi_phi_gai` 6, ô chặn không đi; quái bay
+mọi ô không chặn bay = 1.
+
+| Hàm | Ghi chú |
+|---|---|
+| `dir_toward(grid, from, target, flying, r = 6, allow_direct = true) -> Vector2` | Hướng đơn vị cho một bước đuổi: thấy thẳng (dải dày `r`, mọi ô chi phí ≤ 2) → thẳng; không thì sang ô kề (8 hướng) có giá trị nhỏ nhất (chéo chỉ khi hai ô cạnh qua được và không đắt hơn — không cắt góc gai), nhắm tâm ô đó. Đã ở ô đích → thẳng tới `target`; trùng điểm → ZERO; không tới được → thẳng |
+| `field(grid, ô_đích, flying) -> PackedInt32Array` | Khoảng cách mọi ô tới ô đích (−1 = không tới được), chỉ số `y * 16 + x`; đệm ≤ 48 trường mỗi phiên bản lưới |
+| `field_multi(grid, ô_đích: Array[Vector2i], flying)` | Đa nguồn, không đệm — vd. quái bắn đi tới các ô có đường bắn tới người chơi ở 64–120 px (THIET_KE_MAN §7.3) |
+| `costs(grid, flying) -> PackedByteArray`, tĩnh `next_cell(f, cost, c, d0, chậm)`, `clear_line(cost, a, b, r, max_cost)` | Mảnh ghép để AI tự lái |
+| `invalidate()`, `builds` | RoomRunner gọi khi dựng phòng; `builds` = số trường đã dựng (đo) |
+
+**AI quái** (luồng B, 19/10) gọi trường này qua `AIKit.nav_dir(world, from, target, flying, r, force_flow, rush)` / `AIKit.chase_step(...)` /
+`AIKit.shoot_spot_dir(world, enemy, ô_đích, gần, xa)` (trên `world.nav`): quái **đi bộ** (Tôm Binh, Cua Đá, Ốc Mượn Hồn) theo chi phí gai / nước nông / lưới,
+tự cập nhật khi vật cản đổi; quái lao/húc (Cá Kiếm, Ốc Con, `rush`) thấy thẳng thì lao thẳng (dụ vào cọc, gai — THIET_KE_MAN §7.3); bay theo trường bay. Đo kẹt: `GODOT --headless --path . -s res://tools/do_quai_ket.gd` (cột `nav` / `aikit` / `thang`; mã thoát 1 nếu `nav` có
+cặp kẹt); test `tests/test_core_nav.gd`. BFS riêng cũ của B đã xóa (một trường dòng duy nhất — chi phí
+gai/lưới/triều chỉ ở đây); `vat_the.gai.bat_quai` = 1.
+
+## 16. Vật tương tác (`scripts/core/props.gd`, THIET_KE_MAN §3.3–§3.4)
+
+Ma trận "chặn gì" (`Grid.blocks_walk` / `blocks_bullet`):
+
+| Ký tự | Loại | Chặn đi bộ | Chặn quái bay | Chặn đạn | Trạng thái động (`world.props`) |
+|---|---|---|---|---|---|
+| `#` | `WALL` | có | có | có | — |
+| `o` | `CRATE` vò sành | có | có | có | `hp[ô]` 3 đòn (đạn mọi phe; xuyên = 1, dừng) → sàn, 50% 1 vỏ sò / 50% +3 Long Khí (RNG `combat`) |
+| `x` | `OIL_JAR` vò dầu rái | có | có | có | `hp[ô]` 2 đòn → sàn + `fuse[ô]` 0,6 s (vòng đỏ r 28) → nổ: người chơi −14, quái thường −60 (`source "vo_dau"`, trùm miễn), lan vò dầu trong 28 px |
+| `z` | `CLAM` sò tai tượng | có | có | có | `clam_state` (`Props.Clam.CLOSED/AJAR/OPEN`, 5 / 0,3 / 2 s chung cả phòng), `clam_used[ô]`; đạn ta trúng lúc mở: +8 Long Khí, một lần |
+| `~` | `DEEP` | có | không | không | — |
+| `\|` | `STAKE` cọc đáy | có | không | không | — (Cá Kiếm húc vào: choáng như tường) |
+| `n` | `NET` lưới | không (chậm 40%) | không | không | Hóa Rồng xé → sàn (`prop_broken luoi`) |
+| `,` | `SHALLOW` | không (người chơi chậm 25%, +20% tốc đánh) | không | không | — |
+| `t` | `TIDE` bãi triều | không (dâng = `,`) | không | không | `tide_state` (`Props.Tide.DRY/WARN/WET`), `tide_t`, `tide_on`; `grid.tide_wet` |
+| `^` | `SPIKE` | không (người chơi −8 / 0,5 s; quái đi bộ −8 / 0,5 s `gai.bat_quai` = 1, mặc định) | không | không | `enemy_spike {uid: bước}` |
+
+- Đọc cho view: `props.hp[y*16+x]`, `props.fuse[...]` (> 0 = đang cháy), `props.tide_state`, `props.clam_state`, `props.clam_used[...]`, `props.is_aim_target(grid, c)`;
+  ô vỡ / lưới rách thì `grid.tile(c)` đã là `FLOOR` (view vẽ mảnh vỡ theo sự kiện).
+- Tự ngắm (Player → `World.select_aim`): 1) vò dầu khi ≥ 1 quái đã hiện (không trùm) chạm vòng 28 px (vò đang bắn dở — `player.target_cell`,
+  còn 1 đòn — thắng mọi vò khác, bắn tới khi vỡ), người chơi ngoài 40 px, có đường bắn; 2) quái gần nhất có đường
+  bắn; 3) không quái nào có đường bắn (phòng còn quái): vật gần nhất trong 120 px có đường bắn (vò, sò đang mở, vò dầu khi người chơi ngoài 40 px);
+  4) quái gần nhất. Hết quái thì không tự đánh vật thể. `player.target_cell` = ô đang ngắm ((−1, −1) = quái).
+- Địa hình: `props.player_speed_mult(grid, pos)`, `props.attack_speed_mult(grid, pos)`, `props.enemy_speed_mult(grid, enemy)` (→ `enemy.terrain_mult`).
+- Bãi triều sắp dâng: **chỉ có sự kiện** `tide_changed` `bao_truoc` (+ `seconds`), **không có Telegraph** — triều không gây hại, vạch đỏ sẽ dạy sai
+  "đỏ = đau" (06 §0) và bot coi là vùng phải né. Vùng = `grid.tide_cells`; pha = `props.tide_state` (`WARN` 1,0 s trước khi thành nước nông).
+- Ngòi vò dầu: đúng `World.steps(vo_dau.chay_giay)` (36) bước từ bước châm tới bước nổ, = `time_total` của vòng đỏ, cho cả vò bị bắn lẫn vò bắt lửa lan.
+- Thứ tự trong bước: … chạm thân → gai người chơi → **`props.tick`** (ngòi vò dầu → triều → sò → gai với quái) → gỡ quái chết → … Đạn chạm ô vật thể (`grid.is_prop`)
+  gọi `props.on_bullet(world, ô, phe)` trước khi bị xóa. Sạch phòng: `props.on_room_cleared` (triều rút hẳn); vòng đỏ vò dầu đang cháy **giữ lại** và vẫn nổ.
+- Lưới mới: `Grid.from_rows` nhận đủ ký hiệu `mau_phong_c1.json` (`o x | n t z ,`); khóa sơ đồ mới (`cap, yeu_to, trieu, san, toi, diem_nhan, trang_tri`) — docs/07 §6.

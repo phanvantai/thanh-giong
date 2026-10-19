@@ -1,0 +1,20 @@
+# gdmt_chet.txt — giám đốc mỹ thuật, M1 lượt 1 (19/10/2026, Pixel 3): đứng yên ở phòng 2 tới chết, KHÔNG bất tử.
+# Xem: lúc mất máu có thấy mình không, bảng Hồi sinh, màn Kết quả có nói nguyên nhân chết không, chất in của hai bảng.
+# Chạy: tools/pixel3.sh chay --kich-ban=<đường dẫn tuyệt đối tới file này> --seed=5 --phong=2
+cho 4.0
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt2/chet_a.png
+cho 4.0
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt2/chet_b.png
+cho 4.0
+kiem mau
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt2/chet_c.png
+cho_ket_qua
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt2/chet_hoi_sinh.png
+nut Thôi
+cho 1.5
+kiem man_hinh
+anh /private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/gdmt2/chet_ket_qua.png
+thoat

@@ -55,7 +55,7 @@ Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình �
 | Ngôn ngữ | Tiếng Việt (mặc định) + tiếng Anh ngay từ 1.0 | 05 §9 |
 | Truyện | 8 tranh khắc gỗ (bóng đen trên giấy điệp); mọi chi tiết gắn nhãn *Tương truyền* hoặc *Sáng tạo* | 03 §1, 06 §5 |
 | Kiểm thử | Mô phỏng tất định chạy headless, bot né 16 hướng, kịch bản chạm giả lập, chụp ảnh trên macOS; vertical slice phải đạt "đã tay" ≥ 7/10 | 07 §9, 08 |
-| Chơi thử | Trên macOS (cửa sổ Godot, headless, bot, kịch bản chạm). Pixel 3 dành cho game khác; iOS simulator cần tự build template arm64 (làm ở M6) | 07 §9, 08 |
+| Chơi thử | Từ 19/10: trên **Pixel 3 thật** (`godot/tools/pixel3.sh`: bot, kịch bản chạm, quay màn); trên Mac **chỉ headless**, không mở cửa sổ Godot. iOS simulator cần tự build template arm64 (làm ở M6) | 07 §9, 08 |
 | Người làm | Claude (các agent) làm toàn bộ sản xuất; chủ dự án định hướng, chơi thử, lo tài khoản store, ID quảng cáo/IAP, pháp lý | 08 |
 
 ## Câu hỏi còn mở

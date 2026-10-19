@@ -1,34 +1,59 @@
 class_name RunOverlay
 extends CanvasLayer
 ## Lớp phủ của lượt chơi (docs/07 §3.3): chọn thẻ (CardPick), Miếu (ShrinePick), Tạm dừng, Hồi sinh?, Kết quả (05 §4.5–§4.8).
+## Phong cách Khắc gỗ & Mực (06 §0): phòng tối mực 68%, bảng = tờ giấy dó in khung mực (`ui/khung_9.png` qua StyleBoxHD), chữ mực, nút
+## giấy in (`ui/nut.png`), dải tiêu đề nghệ trên nền tối; Tạm dừng có bánh xe Ngũ hành thắp các hành đang có.
 ## Nghe `rc.decision_requested` / `rc.run_finished` / `rc.events_emitted`; mọi lựa chọn → `rc.submit_decision(...)`.
 ## - Tạm dừng: lưới biểu tượng kỹ năng đang có (chạm xem tên + mô tả + số chồng), Thần khí, chỉ số (công, tốc đánh, chí mạng,
 ##   giảm sát thương); Tiếp tục, Bỏ lượt (hai lần chạm). Cài đặt / Lưu và về Làng: M2 (chưa có Làng).
 ## - Kết quả (tối thiểu M1): THẮNG / THUA / BỎ LƯỢT hoặc "QUA PHÒNG 10" (hết lát cắt M1), chương + phòng xa nhất, thời gian, quái hạ,
 ##   vỏ sò (chạy số); khi thua: "Bị hạ bởi: <quái> (<đòn>)" + một mẹo theo nguyên nhân (`data/meo.json`); nút Chơi lại.
 ## - Hết lát cắt M1 (`slice_end_room`, mặc định 10; main.gd `--het-sau=N`, 0 = chơi tiếp): vào phòng N+1 thì bỏ lượt và hiện Kết quả.
+##   Hạ trùm ở phòng N (Thuồng Luồng phòng 10): KHÔNG đi tiếp sang phòng N+1 nữa (GĐMT + nc lượt 3: Kết quả hiện trên nền phòng khác sau
+##   6 s đi bộ trong phòng trống) — giữ phòng trùm làm nền, chờ khoảnh khắc hạ trùm BOSS_CEREMONY_S (khựng + chớp trắng, đốt vỡ chìm, mực
+##   loang, triện TRỪ YÊU — WorldView / ChainView / Juice) rồi mới bỏ lượt và hiện bảng. Màn chọn thẻ của trùm phụ không mở nữa.
+##   Trùm chương (thắng lượt): bảng Kết quả cũng chờ hết khoảnh khắc này.
 
 signal restart_requested
 
 const TIPS_PATH := "res://data/meo.json"
 const SLICE_END_DEFAULT := 10
+const SEAL_TEX := "res://assets/ui/dau_trien.png"
+const REVIVE_GEMS := 30                  # giá hồi sinh bằng Ngọc (05 §4.7, chuỗi ui.hoi_sinh.ngoc "30 Ngọc")
+const BOSS_CEREMONY_S := WorldView.BOSS_CEREMONY_S
+const CEREMONY_HOLD_AT := 0.9      # hết lát cắt ở phòng trùm: giây thứ 0,9 dừng mô phỏng (vỏ sò đã bay về, chưa tới màn thẻ / cửa) —
+                                   # bot / người chơi không đi sang phòng 11 trong lúc triện TRỪ YÊU còn đứng
 
 var rc: RunController
 var card_pick: CardPick
 var shrine_pick: ShrinePick
 var slice_end_room: int = SLICE_END_DEFAULT
+var safe_top: float = 0.0:          # đệm vùng an toàn (main.gd) — lớp tối của màn chọn thẻ / Miếu bắt đầu dưới xà HUD
+	set(v):
+		safe_top = v
+		if card_pick != null:
+			card_pick.top_inset = v + Hud.BAND_H + 4.0
+		if shrine_pick != null:
+			shrine_pick.top_inset = v + Hud.BAND_H + 4.0
 var _root: Control
 var _panel: PanelContainer
+var _panel_deco: Control            # lớp in đè tờ bảng: răng cưa mép, nét đục, triện son (GĐMT lượt 1 T6 — bảng "kiểu web")
+var _panel_seal: int = -1           # ô của ui/dau_trien.png (0 vuông chim Lạc, 1 tròn mặt trời); −1 = không đóng triện
 var _panel_kind: String = ""        # "" | "tam_dung" | "hoi_sinh" | "ket_qua"
 var _last_hit: Dictionary = {}      # sự kiện player_hit cuối cùng ("Bị hạ bởi")
 var _last_hit_source: String = ""
 var _abandon_armed: bool = false
 var _kills: int = 0
+var _boss_killed: bool = false     # đã hạ trùm / trùm phụ trong lượt (dòng "Thuồng Luồng đã bị trừ" chỉ hiện khi đúng)
 var _slice_done: bool = false
 var _detail: Label                  # Tạm dừng: mô tả kỹ năng đang chọn
 var _count_label: Label             # Kết quả: vỏ sò chạy số
 var _count_target: int = 0
 var _count_t: float = 0.0
+var _ceremony_left: float = 0.0     # giây thật còn lại của khoảnh khắc hạ trùm trước khi hiện Kết quả
+var _ceremony_slice: bool = false   # hết khoảnh khắc → bỏ lượt (hết lát cắt ở phòng trùm)
+var _ceremony_held: bool = false    # đã dừng mô phỏng ở CEREMONY_HOLD_AT
+var _pending_finish: Array = []     # [result, record] của run_finished đến trong lúc khoảnh khắc chưa hết
 
 
 func _ready() -> void:
@@ -74,6 +99,23 @@ func _process(delta: float) -> void:
 	# Quyết định đến từ nguồn khác (kịch bản, bot, phím) thì đóng bảng Hồi sinh.
 	if _panel_kind == "hoi_sinh" and rc != null and rc.world != null and not (rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE):
 		_close_panel()
+	if _ceremony_left > 0.0:
+		_ceremony_left -= delta
+		if _ceremony_slice and not _ceremony_held and BOSS_CEREMONY_S - _ceremony_left >= CEREMONY_HOLD_AT and rc != null:
+			_ceremony_held = true
+			rc.set_paused(true)
+		if _ceremony_left <= 0.0:
+			_ceremony_left = 0.0
+			if _ceremony_slice:
+				_ceremony_slice = false
+				if _ceremony_held and rc != null:
+					_ceremony_held = false
+					rc.set_paused(false)
+				_end_slice()
+			if not _pending_finish.is_empty():
+				var pf := _pending_finish
+				_pending_finish = []
+				_on_finished(str(pf[0]), pf[1])
 	if _count_label != null and is_instance_valid(_count_label) and _count_t < 1.0:
 		_count_t = minf(1.0, _count_t + delta / 0.8)
 		_count_label.text = UiKit.trf("ui.ket_qua.vo_so", "Vỏ sò: %d", [roundi(_count_target * _count_t)])
@@ -82,6 +124,8 @@ func _process(delta: float) -> void:
 func _on_decision(kind: String, options: Variant) -> void:
 	match kind:
 		RunDecision.CARD:
+			if _ceremony_slice:
+				return   # hết lát cắt ở phòng trùm: lượt sắp bỏ, không mở màn chọn thẻ của trùm phụ
 			card_pick.open(options as PackedStringArray)
 		RunDecision.SHRINE:
 			shrine_pick.open(options)
@@ -97,6 +141,16 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_last_hit_source = str(e.get("source", ""))
 			Events.ENEMY_KILLED:
 				_kills += 1
+				if bool(e.get("boss", false)):
+					_boss_killed = true
+			Events.BOSS_DEFEATED:
+				var room := rc.world.state.room_index if rc != null and rc.world != null else 0
+				if slice_end_room > 0 and room >= slice_end_room and not _slice_done and rc != null:
+					_slice_done = true
+					_ceremony_slice = true
+					_ceremony_left = BOSS_CEREMONY_S
+				elif not bool(e.get("sub_boss", false)):
+					_ceremony_left = BOSS_CEREMONY_S
 			Events.ROOM_STARTED:
 				if slice_end_room > 0 and int(e.get("room", 0)) > slice_end_room and not _slice_done and rc != null:
 					_slice_done = true
@@ -107,6 +161,11 @@ func _on_events(events: Array[Dictionary]) -> void:
 func _end_slice() -> void:
 	if rc != null and rc.world != null and not rc.world.is_over():
 		rc.submit_decision(RunDecision.QUIT, "abandon")
+
+
+## Giây còn lại của khoảnh khắc hạ trùm trước khi hiện Kết quả (0 = không chờ) — test.
+func ceremony_left() -> float:
+	return _ceremony_left
 
 
 func is_slice_done() -> bool:
@@ -121,6 +180,13 @@ func open_pause() -> void:
 	rc.set_paused(true)
 	_abandon_armed = false
 	var box := _open_panel("tam_dung", tr("ui.tam_dung.tieu_de"))
+	var wheel := CardPick.element_wheel()
+	wheel.set_meta("lit", CardPick.owned_elements(rc.world))
+	wheel.custom_minimum_size = Vector2(52, 52)
+	wheel.size = Vector2(52, 52)
+	var wc := CenterContainer.new()
+	wc.add_child(wheel)
+	box.add_child(wc)
 	_build_pause_body(box)
 	_add_button(box, tr("ui.tam_dung.tiep_tuc"), close_pause)
 	var quit_btn := _add_button(box, tr("ui.tam_dung.bo_luot"), Callable())
@@ -143,13 +209,13 @@ func _build_pause_body(box: VBoxContainer) -> void:
 		ids.append(id)
 	box.add_child(_section(UiKit.tr_or("ui.tam_dung.ky_nang", "Kỹ năng")))
 	if ids.is_empty():
-		box.add_child(UiKit.label(UiKit.tr_or("ui.tam_dung.chua_co", "Chưa có kỹ năng"), 8, UiKit.C_XAM_SANG))
+		box.add_child(UiKit.label(UiKit.tr_or("ui.tam_dung.chua_co", "Chưa có kỹ năng"), 8, UiKit.CHU_LAN))
 	else:
 		box.add_child(_icon_grid(ids, w))
 	if not w.state.relics.is_empty():
 		box.add_child(_section(UiKit.tr_or("ui.tam_dung.than_khi", "Thần khí")))
 		box.add_child(_icon_grid(PackedStringArray(w.state.relics), w))
-	_detail = UiKit.label(UiKit.tr_or("ui.tam_dung.cham_xem", "Chạm biểu tượng để xem"), 8, UiKit.C_XAM_SANG)
+	_detail = UiKit.label(UiKit.tr_or("ui.tam_dung.cham_xem", "Chạm biểu tượng để xem"), 8, UiKit.CHU_LAN)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(196, 22)
 	box.add_child(_detail)
@@ -162,13 +228,14 @@ func _build_pause_body(box: VBoxContainer) -> void:
 	var reduce := minf(float(st.get("reduce_pct", 0.0)), float(st.get("reduce_cap", 0.6)))
 	for pair: Array in [
 		[UiKit.tr_or("ui.chi_so.cong", "Công"), str(roundi(w.player.attack_value()))],
-		[UiKit.tr_or("ui.chi_so.toc_danh", "Tốc đánh"), "%.2f/s" % float(st.get("attack_speed", 1.2))],
+		[UiKit.tr_or("ui.chi_so.toc_danh", "Tốc đánh"), UiKit._fmt_num(snappedf(float(st.get("attack_speed", 1.2)), 0.01), false,
+			TranslationServer.get_locale().begins_with("vi")) + "/s"],
 		[UiKit.tr_or("ui.chi_so.chi_mang", "Chí mạng"), "%d%%" % roundi(100.0 * float(st.get("crit_chance", 0.05)))],
 		[UiKit.tr_or("ui.chi_so.giam", "Giảm sát thương"), "%d%%" % roundi(100.0 * reduce)],
 		[UiKit.tr_or("ui.chi_so.mau", "Máu"), "%d/%d" % [maxi(0, w.player.hp), w.player.hp_max]],
 		[UiKit.tr_or("ui.chi_so.vo_so", "Vỏ sò"), str(w.state.shells)]]:
-		var k := UiKit.label(str(pair[0]), 8, UiKit.C_XAM_SANG)
-		var v := UiKit.label(str(pair[1]), 10, UiKit.C_GIAY, true)
+		var k := UiKit.label(str(pair[0]), 8, UiKit.CHU_MO_TA)
+		var v := UiKit.label(str(pair[1]), 10, UiKit.MUC, true)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.custom_minimum_size = Vector2(52, 0)
 		grid.add_child(k)
@@ -177,7 +244,7 @@ func _build_pause_body(box: VBoxContainer) -> void:
 
 
 func _section(text: String) -> Label:
-	return UiKit.label(text, 8, UiKit.C_DONG_SANG, true)
+	return UiKit.label(text.to_upper(), 7, UiKit.SON, true)
 
 
 ## Lưới biểu tượng 32 × 32 (6 cột); số chồng ở góc; chạm → tên + mô tả ở `_detail`.
@@ -197,14 +264,16 @@ func _icon_grid(ids: PackedStringArray, w: World) -> GridContainer:
 		b.tooltip_text = UiKit.skill_name(id)
 		var tex := UiKit.skill_icon(id)
 		if tex != null:
-			b.icon = tex
-			b.expand_icon = false
+			var ic := UiKit.icon_rect(tex, Vector2(32, 32))
+			ic.name = "Icon"
+			b.add_child(ic)
 		else:
 			b.text = CardPick._initials(UiKit.skill_name(id))
+			b.add_theme_color_override("font_color", UiKit.MUC)
 		var n := w.skills.count(id)
 		if n > 1:
-			var c := UiKit.number_label("×%d" % n, UiKit.C_DONG_BONG)
-			c.position = Vector2(18, 21)
+			var c := UiKit.number_label("×%d" % n, UiKit.TRANG, "vang")
+			c.position = Vector2(19, 20)
 			b.add_child(c)
 		b.pressed.connect(func() -> void: _show_detail(id, w))
 		g.add_child(b)
@@ -220,7 +289,7 @@ func _show_detail(id: String, w: World) -> void:
 	if n > 0 and w.rules.skills.has(id):
 		head += "  " + UiKit.trf("ui.chon_the.lan", "Lần %d/%d", [n, int((w.rules.skills[id] as Dictionary).get("chong_toi_da", 1))])
 	_detail.text = "%s — %s" % [head, UiKit.skill_desc(id, w.rules)]
-	_detail.add_theme_color_override("font_color", UiKit.C_GIAY)
+	_detail.add_theme_color_override("font_color", UiKit.MUC)
 
 
 func close_pause() -> void:
@@ -243,7 +312,14 @@ func _show_revive(options: Variant) -> void:
 		_add_button(box, tr("ui.hoi_sinh.qc"), func() -> void: _revive("ad"))
 	if "gem" in opts:
 		var b := _add_button(box, tr("ui.hoi_sinh.ngoc"), func() -> void: _revive("gem"))
-		b.disabled = int(Profile.data().get("ngoc_trai", 0)) < 30
+		var have := int(Profile.data().get("ngoc_trai", 0))
+		b.disabled = have < REVIVE_GEMS
+		if b.disabled:
+			# Chơi thử nc2 §3.6: nút mờ mà không nói vì sao — ghi rõ đang có bao nhiêu Ngọc.
+			var why := UiKit.label(UiKit.trf("ui.hoi_sinh.thieu_ngoc", "Đang có %d Ngọc — cần %d", [have, REVIVE_GEMS]), 8, UiKit.SON)
+			why.name = "ThieuNgoc"
+			why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			box.add_child(why)
 	_add_button(box, tr("ui.hoi_sinh.thoi"), func() -> void: _revive("no"))
 
 
@@ -254,7 +330,7 @@ func _revive(v: String) -> void:
 	_close_panel()
 	if rc.submit_decision(RunDecision.REVIVE, v):
 		if v == "gem":
-			Profile.data()["ngoc_trai"] = int(Profile.data()["ngoc_trai"]) - 30
+			Profile.data()["ngoc_trai"] = int(Profile.data()["ngoc_trai"]) - REVIVE_GEMS
 			Profile.save()
 	elif rc.world != null and rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE:
 		_show_revive(rc.world.awaiting_options)
@@ -263,10 +339,19 @@ func _revive(v: String) -> void:
 # --- Kết quả --------------------------------------------------------------------------------------------
 
 func _on_finished(result: String, _record: Dictionary) -> void:
+	if _ceremony_left > 0.0:
+		_pending_finish = [result, _record]
+		return
 	card_pick.close()
 	shrine_pick.close()
 	_close_panel()
 	var w := rc.world
+	# Lõi hết lát cắt ngay ở phòng cuối (A, chơi thử M1 lượt 3 C2: `cai_dat_luat.het_sau`) → kết quả `het_lat_cat`, nền vẫn là phòng trùm.
+	# Đường cũ (vào phòng N+1 thì bỏ lượt, ở `_on_events`) chỉ còn cho bản lưu cũ không có khóa `het_sau`.
+	if result == World.RESULT_SLICE:
+		_slice_done = true
+		if w.state.slice_end_room() > 0:
+			slice_end_room = w.state.slice_end_room()
 	# Lượt không lưu (bot --tu-dong, ảnh chụp, đo hiệu năng, test) không được tính vào hồ sơ: so_luot mở dần tính năng (05 §7.2).
 	# Lượt kiểm thử có lưu (kịch bản) ghi vào thư mục kiểm thử của main.gd, không phải hồ sơ thật.
 	var room := w.state.room_index
@@ -278,16 +363,21 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + w.state.shells
 		Profile.save()
 	var title := tr({"thang": "ui.ket_qua.thang", "thua": "ui.ket_qua.thua", "bo": "ui.ket_qua.bo"}.get(result, "ui.ket_qua.thua") as String)
-	var title_col := UiKit.C_DONG_BONG
+	var title_col := UiKit.MUC
 	if _slice_done:
 		title = UiKit.trf("ui.ket_qua.qua_phong", "QUA PHÒNG %d", [slice_end_room])
-		title_col = UiKit.C_VANG
+		title_col = UiKit.CHAM
 	elif result == "thua":
-		title_col = UiKit.C_SAN_HO
+		title_col = UiKit.SON
 	var box := _open_panel("ket_qua", title, 24, title_col)
+	if result == "thang" or _slice_done:
+		_panel_seal = 1   # thắng / qua lát cắt: triện tròn mặt trời (thua: vuông chim Lạc)
 	if _slice_done:
-		box.add_child(_center(UiKit.label(UiKit.tr_or("ui.ket_qua.het_lat_cat", "Hết bản thử — Thuồng Luồng đã bị trừ"), 8, UiKit.C_XAM_SANG)))
-	box.add_child(_center(UiKit.label(UiKit.trf("ui.ket_qua.phong", "Chương %d · phòng %d", [w.state.chapter, room]), 10)))
+		# GĐMT lượt 1 §5: `--het-sau=9` ghi "Thuồng Luồng đã bị trừ" khi chưa gặp trùm — chỉ ghi khi thật sự đã hạ trùm phụ / trùm.
+		var sub_key := "ui.ket_qua.het_lat_cat" if _boss_killed else "ui.ket_qua.het_lat_cat_chua_trum"
+		var sub_fb := "Hết bản thử — Thuồng Luồng đã bị trừ" if _boss_killed else "Hết bản thử"
+		box.add_child(_center(UiKit.label(UiKit.tr_or(sub_key, sub_fb), 8, UiKit.CHU_LAN)))
+	box.add_child(_center(UiKit.label(UiKit.trf("ui.ket_qua.phong", "Chương %d · phòng %d", [w.state.chapter, room]), 10, UiKit.MUC)))
 	var secs := int(float(w.step_index) / float(World.STEPS_PER_SECOND))
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -295,8 +385,8 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	for pair: Array in [
 		[UiKit.tr_or("ui.ket_qua.thoi_gian", "Thời gian"), "%d:%02d" % [secs / 60, secs % 60]],
 		[UiKit.tr_or("ui.ket_qua.quai_ha", "Quái hạ"), str(_kills)]]:
-		var k := UiKit.label(str(pair[0]), 8, UiKit.C_XAM_SANG)
-		var v := UiKit.label(str(pair[1]), 10, UiKit.C_GIAY, true)
+		var k := UiKit.label(str(pair[0]), 8, UiKit.CHU_MO_TA)
+		var v := UiKit.label(str(pair[1]), 10, UiKit.MUC, true)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.custom_minimum_size = Vector2(60, 0)
 		grid.add_child(k)
@@ -306,14 +396,14 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	box.add_child(gc)
 	_count_target = w.state.shells
 	_count_t = 0.0 if is_inside_tree() else 1.0
-	_count_label = _center(UiKit.label(UiKit.trf("ui.ket_qua.vo_so", "Vỏ sò: %d", [_count_target if _count_t >= 1.0 else 0]), 12, UiKit.C_DONG_BONG, true))
+	_count_label = _center(UiKit.label(UiKit.trf("ui.ket_qua.vo_so", "Vỏ sò: %d", [_count_target if _count_t >= 1.0 else 0]), 12, UiKit.MUC, true))
 	box.add_child(_count_label)
 	if result == "thua" and not _last_hit.is_empty():
-		var by := _center(UiKit.label(UiKit.trf("ui.ket_qua.bi_ha", "Bị hạ bởi: %s", [killer_text(_last_hit)]), 10, UiKit.C_GIAY))
+		var by := _center(UiKit.label(UiKit.trf("ui.ket_qua.bi_ha", "Bị hạ bởi: %s", [killer_text(_last_hit)]), 10, UiKit.SON, true))
 		box.add_child(by)
 		var tip := tip_for(_last_hit, w.step_index)
 		if tip != "":
-			var tl := _center(UiKit.label(tip, 8, UiKit.C_XAM_SANG))
+			var tl := _center(UiKit.label(tip, 8, UiKit.CHU_MO_TA))
 			tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			tl.custom_minimum_size = Vector2(196, 0)
 			box.add_child(tl)
@@ -387,17 +477,17 @@ static func tip_for(hit: Dictionary, salt: int) -> String:
 
 # --- Bảng chung -----------------------------------------------------------------------------------------
 
-func _open_panel(kind: String, title: String, title_size: int = 16, title_col: Color = UiKit.C_DONG_BONG) -> VBoxContainer:
+func _open_panel(kind: String, title: String, title_size: int = 16, title_col: Color = UiKit.MUC) -> VBoxContainer:
 	_close_panel()
 	_panel_kind = kind
 	var dim := ColorRect.new()
 	dim.name = "Dim"
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(UiKit.MUC * 0.5, CardPick.DIM)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(dim)
 	_panel = PanelContainer.new()
-	var sb := UiKit.frame_style(UiKit.Frame.DONG).duplicate() as StyleBoxTexture
+	var sb := UiKit.frame_style(UiKit.Frame.DONG).duplicate() as StyleBox
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
 	sb.content_margin_top = 12
@@ -411,8 +501,71 @@ func _open_panel(kind: String, title: String, title_size: int = 16, title_col: C
 	var t := UiKit.label(title, title_size, title_col, true)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
+	_panel_seal = PANEL_SEALS.get(kind, -1)
+	_panel_deco = Control.new()
+	_panel_deco.name = "InTo"
+	_panel_deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel_deco.draw.connect(_draw_panel_print.bind(_panel_deco))
+	dim.add_child(_panel_deco)
 	_center_panel.call_deferred()
 	return box
+
+
+## Triện đóng lên bảng theo loại: Hồi sinh / Thua = vuông chim Lạc, Tạm dừng không đóng. Kết quả thắng / qua lát cắt đổi sang tròn.
+const PANEL_SEALS := {"hoi_sinh": 0, "ket_qua": 0}
+const TOOTH_W := 6.0                 # răng cưa mép trên / dưới (px logic) — như mép xà HUD (hud_dai.png, mockup_tran)
+const TOOTH_H := 3.0
+
+
+## Tờ bảng in khắc gỗ: răng cưa mực ở mép trên + dưới (ngoài tờ — không che chữ), nét đục ngắn dọc trong viền, triện son góc phải
+## trên (xoay −6°, lấn ra ngoài mép như dấu đóng tay). Vẽ bằng draw_primitive / draw_rect / một texture → vài draw call. Tất định
+## (băm theo chỉ số) để ảnh chụp ổn định.
+func _draw_panel_print(c: Control) -> void:
+	var w := c.size.x
+	var h := c.size.y
+	if w <= 0.0 or h <= 0.0:
+		return
+	var ink := UiKit.MUC
+	var cols := PackedColorArray([ink, ink, ink])
+	var n := int(w / TOOTH_W)
+	var step := w / float(maxi(1, n))
+	for i in n:
+		var x0 := step * float(i)
+		var j := _hash01(i) * 1.2
+		# trên: chóp hướng lên; dưới: chóp hướng xuống (tờ bị xé theo răng ván in)
+		c.draw_primitive(PackedVector2Array([Vector2(x0, 0.5), Vector2(x0 + step * 0.5, -TOOTH_H - j), Vector2(x0 + step, 0.5)]),
+			cols, PackedVector2Array())
+		c.draw_primitive(PackedVector2Array([Vector2(x0, h - 0.5), Vector2(x0 + step * 0.5, h + TOOTH_H + j), Vector2(x0 + step, h - 0.5)]),
+			cols, PackedVector2Array())
+	# nét đục: vạch mực ngắn dọc trong viền (cách mép 6 px), dài 2–6 px, thưa không đều
+	var inset := 6.0
+	var dash := Color(ink, 0.5)
+	var x := inset + 2.0
+	var k := 0
+	while x < w - inset - 2.0:
+		var ln := 2.0 + 4.0 * _hash01(k + 101)
+		c.draw_rect(Rect2(x, inset, minf(ln, w - inset - x), 0.75), dash)
+		c.draw_rect(Rect2(w - x - ln, h - inset - 0.75, minf(ln, w - inset - x), 0.75), dash)
+		x += ln + 3.0 + 7.0 * _hash01(k + 37)
+		k += 1
+	var y := inset + 4.0
+	while y < h - inset - 4.0:
+		var ln := 2.0 + 4.0 * _hash01(k + 211)
+		c.draw_rect(Rect2(inset, y, 0.75, minf(ln, h - inset - y)), dash)
+		c.draw_rect(Rect2(w - inset - 0.75, h - y - ln, 0.75, minf(ln, h - inset - y)), dash)
+		y += ln + 3.0 + 7.0 * _hash01(k + 59)
+		k += 1
+	if _panel_seal >= 0:
+		var seal := UiKit.cell(SEAL_TEX, _panel_seal)
+		if seal != null:
+			var sz := Vector2(30, 30)
+			c.draw_set_transform(Vector2(w - 12.0, 12.0), deg_to_rad(-6.0), Vector2.ONE)
+			c.draw_texture_rect(seal, Rect2(-sz / 2.0, sz), false)
+			c.draw_set_transform(Vector2.ZERO)
+
+
+static func _hash01(i: int) -> float:
+	return float(posmod(i * 2654435761, 1000)) / 1000.0
 
 
 func _center_panel() -> void:
@@ -421,6 +574,10 @@ func _center_panel() -> void:
 	var vp := UiKit.view_size(_root)
 	_panel.reset_size()
 	_panel.position = ((vp - _panel.size) / 2.0).round()
+	if _panel_deco != null and is_instance_valid(_panel_deco):
+		_panel_deco.position = _panel.position
+		_panel_deco.size = _panel.size
+		_panel_deco.queue_redraw()
 
 
 func _add_button(box: VBoxContainer, text: String, cb: Callable) -> Button:
@@ -444,3 +601,5 @@ func _close_panel() -> void:
 		_root.remove_child(dim)
 		dim.queue_free()
 	_panel = null
+	_panel_deco = null
+	_panel_seal = -1
