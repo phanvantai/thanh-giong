@@ -6,7 +6,7 @@ mỗi phòng xong chọn 1 trong 3 kỹ năng Ngũ hành; mỗi chương kết b
 (ba khúc Ngư Tinh, Đầm Xác Cáo – Hồ Tây), chương 3 là cảnh tiếng chiêng trống đuổi Mộc Tinh đi.
 
 Làm bằng **Godot 4.7.2**, phát hành Google Play và App Store, **miễn phí + quảng cáo có thưởng do người chơi tự chọn + một gói mua một lần**.
-Toàn bộ hình (pixel art) và âm thanh sinh bằng code. Thư mục tên `lac-long-quan` (tên mã dự án).
+Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư mục tên `lac-long-quan` (tên mã dự án).
 
 Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự) · phụ đề: *Truyền thuyết Việt* · tiếng Anh: **Lac Long Quan: Dragon Lord**.
 
@@ -36,7 +36,7 @@ Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình �
 | Engine | Godot 4.7.2-stable (ghim cứng), GDScript có kiểu, renderer Compatibility | 07 §1 |
 | Thể loại | Roguelite đánh từng phòng, một ngón cái: kéo để chạy, thả tay thì sau 0,08 giây tự đánh | 02 §2 |
 | Tuyệt chiêu | **Hóa Rồng**: chạm đúp (luật chặt) khi thanh Long Khí đầy, lướt 2,0 giây bất tử; có tùy chọn tự kích hoạt | 02 §3 |
-| Màn hình | Dọc, gốc **270 × 480**, `canvas_items` + `expand` + scale `integer`; phòng cố định 16 × 26 ô, **không cuộn camera** | 05 §1, 07 §4 |
+| Màn hình | Dọc; **đơn vị logic 270 × 480** (mô phỏng, phòng 16 × 26 ô, không cuộn camera); **hiển thị HD**: texture ×4, scale `fractional`, lọc Linear (đổi 19/10/2026) | 05 §1, 06 §0.3, 07 §4 |
 | Nhân vật | Một: Lạc Long Quân. Âu Cơ chơi được để bản 1.1 | 01 §5 |
 | Cấu trúc | 3 chương × 20 phòng thứ tự cố định; mỗi lượt chơi là một chương; tự lưu đầu mỗi phòng | 02 §1, 03 |
 | Chọn kỹ năng | Sau mỗi phòng chiến đấu chọn 1 trong 3 (không dùng kinh nghiệm/lên cấp) | 02 §7 |
@@ -49,7 +49,7 @@ Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình �
 | Tiền tệ | Hai loại: **Vỏ Sò** (chơi ra) và **Ngọc Trai** (kiếm miễn phí, mua được) | 04 §2 |
 | Kiếm tiền | Chỉ quảng cáo thưởng tự chọn (tối đa 8/ngày) + gói **Ấn Thủy Phủ** mua một lần + 2 gói ngọc trai. Không xen ngang, không banner, không gacha, không đếm ngược, không bán chỉ số | 04 §7 |
 | SDK | Lớp `AdsProvider` / `StoreProvider` có bản Stub mặc định; release chưa có SDK thì ẩn nút; không xin ATT, quảng cáo không cá nhân hoá | 07 §11 |
-| Hình | Pixel art sinh bằng Python (Pillow/numpy); ô 16 px; nhân vật khung 24 × 24, hitbox bán kính 4 px; trùm ghép nhiều mảnh (chuỗi đốt) | 06 |
+| Hình | **Khắc gỗ & Mực HD** (chốt 19/10/2026, thay pixel art): giấy dó, mực, 3 màu nhấn chàm / son / nghệ, nhũ vàng ≤ 5% màn. Luật: *cái gì không in được bằng ván khắc lên giấy thì không đưa vào game*. Sinh bằng Python; trùm ghép nhiều mảnh | 06 §0 |
 | Đọc được | Đòn > 15 sát thương phải báo trước ≥ 0,45 giây; đạn địch 2 màu riêng có viền sáng; trần số đạn mỗi chương | 02 §5 |
 | Chữ | Be Vietnam Pro (OFL) cho mọi chữ; phông pixel tự sinh chỉ cho số | 05 §8, 06 §6 |
 | Ngôn ngữ | Tiếng Việt (mặc định) + tiếng Anh ngay từ 1.0 | 05 §9 |

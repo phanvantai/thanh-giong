@@ -4,7 +4,58 @@
 Script nằm ở `tools/sinh_hinh/` và `tools/sinh_am/`, xuất thẳng vào `godot/assets/`; chạy lại là ra đúng file cũ (seed cố định).
 Tham khảo cách làm: `games/diet-rong/generate_assets.py`, `generate_sounds.py` (chuyển sang numpy).
 
-## 1. Thông số pixel art
+## 0. Hướng mỹ thuật chính thức: Khắc gỗ & Mực HD (chốt 19/10/2026)
+
+> **Mục này thay mọi quy định pixel art ở §1, §2, §4 khi hai bên mâu thuẫn.** §1–§4 cũ chỉ còn giá trị cho danh sách asset (cái gì cần vẽ),
+> không còn giá trị cho cách vẽ. Âm thanh (§7) không đổi.
+
+**Lý do đổi.** Chủ dự án chơi thử bản M0b và đánh giá: *"thiết kế màn chơi nhìn chán quá, asset thiếu chi tiết so với 1 game production...
+không cần chi tiết quá nhưng phải có cá tính, đặc điểm nổi bật"*. Ba hướng HD đã được vẽ thử bằng code và chấm điểm
+(`bao-cao/phong-cach/`, tờ so sánh `so_sanh_tran.png`, `so_sanh_trum.png`, `so_sanh_the.png`): Khắc gỗ & Mực được 97 điểm, Sơn mài 90, Đông Hồ 86.
+Chủ dự án chọn **Khắc gỗ & Mực**.
+
+**Tài liệu gốc của hướng.** `bao-cao/phong-cach/khac-go-muc/HUONG.md` mô tả quy trình in 4 bản, bảng màu hex, luật đạn, tỉ lệ nhân vật, độ phân giải
+và chi phí. Mã mẫu ở `bao-cao/phong-cach/khac-go-muc/sinh/`. Mockup chuẩn: `mockup_tran.png`, `mockup_trum.png`, `mockup_the.png`,
+`bang_nhan_vat.png`, `bang_bieu_tuong.png`. Asset thật phải đạt **ít nhất bằng** mockup khi so ảnh 100% và ảnh 33%.
+
+### 0.1. Luật bản sắc (luật duy nhất, xét trước mọi luật khác)
+
+> **Cái gì không in được bằng ván khắc gỗ lên giấy thì không đưa vào game.**
+
+Có ba câu hỏi để duyệt mỗi asset hoặc hiệu ứng mới:
+1. **Chất liệu.** Có giống mực, giấy, nét dao đục, màu in lệch bản, nhũ in không? Nếu là bloom, gradient mịn, bóng 3D hay quầng sáng kỹ thuật số thì **không đạt**.
+2. **Hình bóng.** Tô đen toàn bộ thì còn nhận ra là ai, là gì không? Phải nhận ra được ở ảnh 33%.
+3. **Màu.** Có nằm trong bảng của HUONG.md không (giấy, mực, chàm, đỏ son, vàng nghệ, nhũ vàng)? Có màu nào ngoài bảng thì **không đạt**.
+
+### 0.2. Mượn ý từ hai hướng kia, nhưng dịch sang ngôn ngữ khắc gỗ
+
+Không bê nguyên thứ gì từ hai hướng bị loại. Chỉ lấy **ý**, rồi vẽ lại bằng chất liệu in.
+
+| Ý muốn mượn | Không làm (làm loãng bản sắc) | Làm (giữ chất khắc gỗ) |
+|---|---|---|
+| Nhân vật biểu cảm, dễ mến (từ Đông Hồ) | Mắt to bóng, má hồng, mảng màu tươi kiểu tranh Đông Hồ | Mắt **khắc chừa trắng** trên mảng mực, mày là một vết dao sắc, có miệng; biểu cảm nằm ở hình bóng và tư thế. Mũ lông chim Lạc cao là chữ ký hình bóng của Long Quân |
+| Khoảnh khắc "đã" (từ Sơn mài) | Bloom, quầng phát sáng, nền tối | **In nhũ vàng** (kiểu tranh Tết in kim nhũ): bản nhũ có lấp lánh nhẹ, không có quầng. Chỉ dùng cho Hóa Rồng, nổ kỹ năng bậc Thần, Song Kỹ, miệng lò trùm và vành thẻ bậc Thần. **≤ 5% diện tích màn hình** ở mọi khung hình |
+| Ba chương mỗi chương một không khí | Đổi phong cách theo chương | **Đổi màu giấy**: chương 1 giấy dó ngà (biển ngày), chương 2 giấy nhuộm chàm (đêm đầm cáo; ánh sáng chỉ nhân vào nền, tối nhất 0,5), chương 3 giấy lục (rừng thiêng). Mực và ba màu nhấn giữ nguyên |
+| UI chọn kỹ năng rõ ràng (từ Đông Hồ) | Khung thẻ màu tươi kiểu Đông Hồ | Giữ **bố cục**: bánh xe Ngũ hành, 3 bậc thẻ, băng chữ. Vẽ lại bằng nét mực, dấu triện đỏ son, nhũ vàng cho bậc Thần |
+| Bố cục ảnh store (từ Sơn mài) | Nền đen sơn mài | Giữ bố cục: trùm to phía trên, rồng chéo lao lên, chữ HÓA RỒNG lớn ở đáy. In bằng chất khắc gỗ |
+| Sóng biển | Sóng vảy cá kiểu seigaiha Nhật | Mô-típ **Đông Sơn**: vòng tròn tiếp tuyến, sóng chữ S có chấm |
+
+Những thứ bỏ hẳn: bảng màu tươi của Đông Hồ, nền tối toàn màn của Sơn mài, mọi hiệu ứng phát sáng kỹ thuật số.
+
+### 0.3. Hệ quả kỹ thuật (chi tiết do luồng A, D, F chốt vào 07)
+
+- **Mô phỏng không đổi**: đơn vị logic vẫn là 270 × 480, phòng 16 × 26 ô, hitbox, bot, phát lại, băm. Chỉ đổi lớp hiển thị.
+- **Hiển thị HD**: texture vẽ ở ×4 (một ô logic 16 tương ứng 64 px texture). `scale_mode` từ `integer` sang `fractional`, lọc Linear có mipmap,
+  tắt `snap_2d_transforms_to_pixel` và `snap_2d_vertices_to_pixel`.
+- **Nền phòng nướng sẵn** từ JSON sơ đồ bằng bộ sinh khắc gỗ: có lớp nền, lớp trước (đỉnh đá, lá, cột) và đạo cụ cao xếp theo y. Trang trí theo seed:
+  cụm `#` thành ghềnh hoặc xác thuyền, `~` có bọt bờ tự động, phần dư làm phông cảnh. Mỗi phòng phải có điểm nhấn lớn, chiếm 8–12 ô.
+- **Giấy toàn màn**: một lượt shader nhân giấy (rẻ, không bloom). Đạn vẫn vẽ bằng MultiMesh, chỉ đổi texture.
+- **Chữ**: số dùng phông vector có viền (MSDF) thay phông số pixel. Be Vietnam Pro giữ nguyên.
+- **Thiết kế màn** theo `bao-cao/phong-cach/thiet-ke-man/THIET_KE_MAN.md`: mỗi phòng một câu (hình bóng, cơ chế, điểm nhấn), có vật tương tác
+  (vò dầu rái, lưới, cọc đáy, nước nông, bãi triều), tối đa 3 loại vật tương tác mỗi phòng, cửa lệch theo sơ đồ.
+  AI quái chuyển sang **trường dòng BFS** (đo được 0% kẹt so với 16–34% của cách lái thẳng); phải làm trước khi làm phòng mới.
+
+## 1. Thông số pixel art (cũ, đã thay bằng §0)
 
 | Mục | Quy định |
 |---|---|
