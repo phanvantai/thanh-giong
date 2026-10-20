@@ -1000,6 +1000,13 @@
  "truoc": "",
  "truoc_goc": null,
  "truoc_thay": 0.0,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -1027,6 +1034,14 @@
  },
  "vram_mb": 18.0,
  "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 0,
+  "lan": 1,
+  "astc": 0,
+  "etc2": 88,
+  "so_mau_sua": 0,
+  "dich_max": 0.0
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -1078,5 +1093,5 @@
  "ghi_chu": [
   "điểm nhấn sàn tự sinh: xuong_ca (5,10 5×3)"
  ],
- "bam_nguon": "67b36cd9"
+ "bam_nguon": "d57b1da1"
 }

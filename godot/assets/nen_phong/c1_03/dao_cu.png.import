@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/dao_cu.png-d6cf5bca0505ff07f4a813504d7bdd6e.c
 [params]
 
 compress/mode=0
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

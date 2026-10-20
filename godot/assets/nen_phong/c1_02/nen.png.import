@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/nen.png-9d4b79c853b1b22ad27e4d75c54e6f1d.ctex
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

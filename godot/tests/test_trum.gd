@@ -229,8 +229,22 @@ func test_boi_quanh_mep_ho_va_khong_ket(t: Object) -> bool:
 ## vòng > hb đầu 9 + hb_dan 4 → không bao giờ bị chạm lúc trùm ở trong hồ. Hồ chữ S (19/10): ở đoạn bờ thẳng vòng cách mép 8 px → người sát
 ## mép cách vòng 13 px: chỉ **đầu** (13) chạm được, đốt (10) không; ở góc mỏm cát (3, 13) bờ trái (vòng cách góc ô ~2,4 px) cả đầu
 ## lẫn đốt chạm được (tâm (59, 219) cách vòng ~9,5 px).
+## Vị trí đo lấy theo lưới đang có (G sửa hồ c1_phu ở M2 — 20/10, bờ trái thẳng hàng 11–18): đứng sát mép trái của hồ (tâm cách mép ô `~`
+## đúng `hb_tuong` 5 px) ở hàng 16 / hàng 13; lùi ra 20 px thì không chạm.
+static func _edge_spot(w: World, row: int, back: float) -> Vector2:
+	var x := 0
+	while x < Grid.W and w.grid.tile(Vector2i(x, row)) != Grid.DEEP:
+		x += 1
+	return Vector2(float(x * Grid.TILE) - 5.0 - back, float(row * Grid.TILE) + 8.0)
+
+
 func test_cham_than_sat_mep_ho(t: Object) -> bool:
-	for case: Array in [[Vector2(43, 264), true, false], [Vector2(59, 219), false, true], [Vector2(36, 264), false, false]]:
+	var probe := boss_world(9)
+	# (Hồ M2: vòng bơi cách mép ô `~` ≥ 6,2 px mọi chỗ, người đứng bờ có tâm cách mép ≥ 5 px (hb_wall) → tâm cách nhau ≥ 11,2 px. Hitbox
+	# tồn M1 lượt 4 (đầu 13, đốt/đuôi 8 — khớp hình của D): đầu tầm 17 chạm được khi đứng sát mép; đốt/đuôi tầm 12 chỉ sượt được ở chỗ vòng
+	# sát mép nhất — 03 §6 "chỉ chạm được khi người chơi sát mép". Lùi khỏi mép 20 px thì không mảnh nào với tới.)
+	var spots := [[_edge_spot(probe, 16, 0.0), true, false], [_edge_spot(probe, 13, 0.0), true, false], [_edge_spot(probe, 16, 20.0), false, false]]
+	for case: Array in spots:
 		var w := boss_world(9)
 		var ai := boss_ai(w)
 		var b := w.get_boss()
@@ -254,7 +268,7 @@ func test_cham_than_sat_mep_ho(t: Object) -> bool:
 		if case[2]:
 			t.check(body_hits > 0, "sát mép khúc lõm %s: đốt/đuôi chạm được (%d)" % [str(at), body_hits])
 		if not case[1] and not case[2]:
-			t.eq(head_hits + body_hits, 0, "cách vòng 19,5 px %s: thân trong hồ không chạm" % str(at))
+			t.eq(head_hits + body_hits, 0, "lùi khỏi mép 20 px %s: thân trong hồ không chạm" % str(at))
 	return true
 
 

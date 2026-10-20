@@ -23,8 +23,13 @@ extends RefCounted
 ##     lưới / nước nông làm chậm quỹ đạo dự đoán. Vòng đỏ vò dầu đang cháy là Telegraph — né như báo trước.
 ##   - Sạch phòng: theo BFS tới cửa / bàn thờ. Hóa Rồng: Long Khí đầy và ≥ 3 quái trong 96 px (hoặc có trùm); khi là rồng thì thả cần
 ##     (lõi tự lao về chỗ đông quái nhất).
-## Quyết định (`decide`): thẻ theo `card_value` (trong_so_bot × cùng hành × cộng hưởng), máu < 50% thì lấy thẻ Hồi; đổi thẻ khi cả ba kém;
-## Hồi sinh theo `profile.revive`; Miếu: hồi nếu máu < 50% hoặc Miếu hết Thần khí, còn lại Thần khí; Chợ: rời (M2 thêm mua); Hành Trang: thẻ 0.
+## Quyết định (`decide`): thẻ theo `card_value` (trong_so_bot × cùng hành × cộng hưởng × "→ Song Kỹ"; thẻ Song Kỹ trong_so_bot riêng),
+## máu < 50% thì lấy thẻ Hồi; đổi thẻ khi cả ba kém; Hồi sinh theo `profile.revive`; Miếu: hồi nếu máu < 50% hoặc Miếu hết Thần khí, còn lại
+## Thần khí; Chợ (`market_choice`): máu < 50% mua hồi máu, rồi Thần khí (Chợ Lớn) → kỹ năng Quý → hồi máu (< 70%) → đổi thẻ, hết thì rời;
+## Hành Trang: thẻ tốt nhất theo `choose_card`.
+## M2 — Ngư Tinh pha 3 (cơ chế ở AI trùm của B, `_iron_ai`): lò rèn đang lửa mà chưa mang sắt nung → đi lấy (`_iron_dir`, `w_iron`);
+## đang mang → ngắm đầu; miệng đang / sắp há (`weak_open`, đòn C/C2) mà xa hơn `iron_throw_range` hoặc không có đường bắn → lại gần đầu;
+## có đường bắn thì đứng yên ra tay — AI đổi đòn đó thành ném. Lực hút lúc há (`pulling`) cộng vào quỹ đạo dự đoán (`_update_pull`).
 
 var profile: BotProfiles
 var rng: RandomNumberGenerator
@@ -76,6 +81,10 @@ var _ripe_jar: Vector2 = Vector2.INF
 # Vò dầu để dụ quái (chưa chín) và trọng tâm quái đi bộ đang đuổi.
 var _lure_jar: Vector2 = Vector2.INF
 var _lure_from: Vector2 = Vector2.ZERO
+# Lực hút của trùm lần nghĩ này (AI có `pulling` > 0 — Ngư Tinh C/C' há miệng): tâm hút (đầu), px/s, giây còn hút. 0 = không hút.
+var _pull_head: Vector2 = Vector2.ZERO
+var _pull_speed: float = 0.0
+var _pull_left: float = 0.0
 
 
 func _init(p_profile: BotProfiles = null, seed_v: int = 0) -> void:
@@ -153,9 +162,44 @@ func _choose_dir(world: World) -> Vector2:
 	var nearest := _nearest_enemy(world, p.pos)
 	_collect_crowd(world, p.pos)
 	_update_props(world)
-	var los_now := target != null and g.line_of_sight(p.pos, target.aim_point())
+	# Ngư Tinh pha 3 (03 §3.3, cơ chế ở AI trùm): mang sắt nung thì ngắm đầu để đòn kế là ném; lò đang lửa mà chưa mang thì đi lấy
+	# (đường BFS tới ô lò, trọng số `w_iron`) — không đứng bắn tắt.
+	var aim_pt := target.aim_point() if target != null else Vector2.ZERO
+	var iron_dir := Vector2.ZERO
+	var iron_ai: Object = _iron_ai(world) if prof.use_iron else null
+	# Đang mang sắt và miệng đang / sắp há: hướng lại gần đầu cho tới khi trong tầm ném có đường bắn (rồi đứng yên ra tay là ném).
+	var throw_dir := Vector2.ZERO
+	if iron_ai != null:
+		var boss := world.get_boss()
+		if iron_ai.get("carry_iron") == true:
+			var head: Vector2 = iron_ai.call("head_pos", boss) if iron_ai.has_method("head_pos") else boss.pos
+			aim_pt = head
+			target = boss
+			var cur := str(iron_ai.get("current"))
+			if (boss.weak_open or cur in ["C", "C2"]) and not boss.is_stunned() and \
+					(p.pos.distance_to(head) > prof.iron_throw_range or not g.line_of_sight(p.pos, head)):
+				throw_dir = (head - p.pos).normalized()
+		else:
+			iron_dir = _iron_dir(world, iron_ai)
+	var los_now := target != null and g.line_of_sight(p.pos, aim_pt)
 	var path_dir := Vector2.ZERO
-	if target != null and not los_now:
+	var path_w := prof.w_path
+	# Gợi ý chỗ đứng của AI trùm (móc tùy chọn `bot_goal(enemy, world) -> Vector2`, luồng B — vd. khe an toàn của sóng quét Ngư Tinh):
+	# bot "biết cơ chế trùm" (07 §9.3) đi thẳng tới đó với trọng số `w_goal`, tới nơi (≤ 4 px) thì đứng đánh như thường.
+	var goal_pt := _boss_goal(world) if prof.use_boss_goal else Vector2.INF
+	if goal_pt.is_finite() and goal_pt.distance_to(p.pos) > 4.0:
+		path_dir = (goal_pt - p.pos).normalized()
+		path_w = prof.w_goal
+		los_now = false
+	elif iron_dir != Vector2.ZERO:
+		path_dir = iron_dir
+		path_w = prof.w_iron
+		los_now = false
+	elif throw_dir != Vector2.ZERO:
+		path_dir = throw_dir
+		path_w = prof.w_iron
+		los_now = false
+	elif target != null and not los_now:
 		path_dir = _path_dir(world, Grid.cell_of(target.pos))
 	var jar_now := _ripe_jar.is_finite() and _jar_spot(g, p.pos)
 	# Tự ngắm của lõi (World.select_aim, luồng A) sẽ bắn một vò dầu CHƯA chín (không quái nào có đường bắn) → đứng yên là phí vò:
@@ -183,11 +227,14 @@ func _choose_dir(world: World) -> Vector2:
 	var invuln_s := float(p.invuln_steps) * World.DT
 	var hb: float = p.stats.get("hb_bullet", 4.0)
 	var expected := speed * horizon
+	# Lực hút của trùm (Ngư Tinh há miệng C/C', M2): người chơi cảm thấy mình bị kéo → quỹ đạo dự đoán cộng thêm trôi về phía đầu
+	# (`_pull_head`, `_pull_speed`, còn `_pull_left` giây) — không có thì 0.
+	var pull_reach := _pull_speed * minf(_pull_left, horizon)
 	# Không ô chặn đi nào trong tầm đi được → quỹ đạo thẳng, khỏi kiểm tường từng mẫu (phần lớn thời gian ở phòng thoáng).
-	var open_area := not g.circle_blocked(p.pos, expected + hbw + 1.0, false)
+	var open_area := pull_reach <= 0.0 and not g.circle_blocked(p.pos, expected + hbw + 1.0, false)
 	var los_cache := {}
 	var start_cell := Grid.cell_of(p.pos)
-	var aim := target.aim_point() if target != null else Vector2.ZERO
+	var aim := aim_pt
 	var best := -INF
 	var best_i := _dirs.size()
 	var best_rank := 1 << 30
@@ -210,14 +257,14 @@ func _choose_dir(world: World) -> Vector2:
 		var on_spike := false
 		# Lọc mối nguy theo hộp bao: quỹ đạo dự đoán (kể cả trượt tường ở `_walk`) luôn nằm trong hộp p.pos → p.pos + d·speed·T.
 		var reach_v := d * expected
-		_select_threats(minf(p.pos.x, p.pos.x + reach_v.x), minf(p.pos.y, p.pos.y + reach_v.y),
-			maxf(p.pos.x, p.pos.x + reach_v.x), maxf(p.pos.y, p.pos.y + reach_v.y))
+		_select_threats(minf(p.pos.x, p.pos.x + reach_v.x) - pull_reach, minf(p.pos.y, p.pos.y + reach_v.y) - pull_reach,
+			maxf(p.pos.x, p.pos.x + reach_v.x) + pull_reach, maxf(p.pos.y, p.pos.y + reach_v.y) + pull_reach)
 		# Chặn trên phần thưởng của hướng này (mọi khoản còn lại đều là phạt ≥ 0): khi −danger + bonus đã thua điểm tốt nhất
 		# thì hướng này không thể được chọn → thôi chấm (chỉ bớt việc ở cảnh dày đạn).
 		var bonus := INF
 		if d != Vector2.ZERO:
 			bonus = (prof.w_los if target != null else 0.0) + (prof.w_keep_dir if d == last_dir else 0.0) \
-				+ (prof.w_path * maxf(0.0, d.dot(path_dir)) if path_dir != Vector2.ZERO else 0.0) \
+				+ (path_w * maxf(0.0, d.dot(path_dir)) if path_dir != Vector2.ZERO else 0.0) \
 				+ (prof.w_jar if _ripe_jar.is_finite() else 0.0) + (prof.w_jar_lure if _lure_jar.is_finite() else 0.0)
 		var pruned := false
 		for k in k_count:
@@ -227,6 +274,10 @@ func _choose_dir(world: World) -> Vector2:
 			if d != Vector2.ZERO:
 				var sv := step_v * _slow_mult(g, pos) if _has_slow else step_v
 				npos = pos + sv if open_area else _walk(g, pos, sv, hbw)
+			if pull_reach > 0.0 and t0 < _pull_left:
+				var to_head := _pull_head - npos
+				if to_head.length() > 1.0:
+					npos = _walk(g, npos, to_head.normalized() * (_pull_speed * minf(dt, _pull_left - t0)), hbw)
 			if t1 > invuln_s:
 				var tw := 1.0 - 0.4 * float(k) / float(k_count)
 				danger += _segment_danger(k, pos, npos, t0, t1, hb) * tw
@@ -298,7 +349,7 @@ func _choose_dir(world: World) -> Vector2:
 			if d == last_dir:
 				score += prof.w_keep_dir
 			if path_dir != Vector2.ZERO:
-				score += prof.w_path * d.dot(path_dir)
+				score += path_w * d.dot(path_dir)
 		last_scores[ci] = score
 		if score > best or (score == best and rank < best_rank):
 			best = score
@@ -561,18 +612,23 @@ func _collect_threats(world: World) -> void:
 	# thì bot thả diều mãi quái đuổi theo như Ốc Con mà không bao giờ đứng lại bắn). Trùm ghép mảnh: từng đốt có sát thương chạm.
 	# Đã đứng / đang ra tay thì tầm dự đoán thân quái co lại theo thời gian còn tới lúc đạn rời tay (+ đệm) → bot đứng nốt đòn rồi mới chạy.
 	var bh := minf(horizon, minf(prof.body_horizon, _time_to_fire(p) + prof.body_fire_pad))
+	_update_pull(world)
 	for e in world.enemies:
 		if not e.is_active() or not e.contact_enabled:
 			continue
 		if e.chain != null:
 			var ch := e.chain
+			# Miệng đang há + hút (Ngư Tinh C/C'): cái miệng là thứ người chơi nhìn thấy rõ nhất → dự đoán mảnh chính suốt tầm nhìn,
+			# không co theo lúc ra đòn (đứng nốt một đòn trong lúc bị kéo vào miệng là chết).
+			var biting := _pull_speed > 0.0 and e == world.get_boss()
 			for j in ch.size():
 				if ch.enabled[j] == 0 or ch.contact[j] <= 0.0:
 					continue
 				var rj := hb + ch.radius[j]
 				var reach_j := (e.vel.length() + speed) * horizon + rj + prof.safety_margin + 4.0
 				if ch.pos[j].distance_squared_to(p.pos) <= reach_j * reach_j:
-					_push_threat(ch.pos[j], e.vel, rj, bh, 0.0, prof.body_margin)
+					var life_j := horizon if biting and j == ch.main_index else bh
+					_push_threat(ch.pos[j], e.vel, rj, life_j, 0.0, prof.safety_margin if biting and j == ch.main_index else prof.body_margin)
 			continue
 		if e.contact_damage <= 0.0:
 			continue
@@ -602,6 +658,28 @@ func _collect_threats(world: World) -> void:
 		_tels.append(t)
 		_tel_win.append(Vector2(start, t.time_left + linger))
 		_tel_w.append(prof.w_telegraph_soft if t.soft else prof.w_telegraph)
+
+
+## Lực hút của trùm đang ở phòng: AI có thuộc tính `pulling` (px/s) > 0 (Ngư Tinh C/C' lúc há; hợp đồng B — giao-viec M2) → tâm hút
+## = `head_pos(enemy)` (không có thì vị trí trùm), giây còn hút = `stage_len − stage_steps` (bước) nếu AI có, không thì cả tầm nhìn.
+## Người chơi thấy miệng há và cảm thấy bị kéo, nên mọi mức đều tính (không cần `foresee`). Chỉ đọc World.
+func _update_pull(world: World) -> void:
+	_pull_speed = 0.0
+	_pull_left = 0.0
+	var b := world.get_boss()
+	if b == null or not b.alive or world.player.state == Player.State.DRAGON:
+		return
+	for a in b.ai:
+		var s: Variant = a.get("pulling")
+		if s == null or float(s) <= 0.0:
+			continue
+		_pull_speed = float(s)
+		_pull_head = a.call("head_pos", b) if a.has_method("head_pos") else b.pos
+		var sl: Variant = a.get("stage_len")
+		var ss: Variant = a.get("stage_steps")
+		_pull_left = float(int(sl) - int(ss)) * World.DT if sl != null and ss != null else profile.lookahead_s
+		_pull_left = clampf(_pull_left, 0.0, profile.lookahead_s)
+		return
 
 
 ## `start` > 0: mối nguy chỉ có từ giây `start` (đạn sắp bắn); `pos` khi đó là vị trí ngoại suy về t = 0 (pos_sinh − vel × start).
@@ -785,6 +863,70 @@ func _path_dir(world: World, goal: Vector2i) -> Vector2:
 	return d.normalized()
 
 
+## Điểm gợi ý của AI trùm đang sống (`EnemyAI.bot_goal`, luồng B); INF nếu không có.
+func _boss_goal(world: World) -> Vector2:
+	var b := world.get_boss()
+	if b == null or not b.alive:
+		return Vector2.INF
+	for a in b.ai:
+		if a.has_method("bot_goal"):
+			var v: Variant = a.call("bot_goal", b, world)
+			if v is Vector2 and (v as Vector2).is_finite():
+				return v
+	return Vector2.INF
+
+
+## AI trùm giữ cơ chế Khối Sắt Nung (Ngư Tinh, luồng B — giao-viec M2 "→ C (bot)"): phần tử `ai` của trùm có thuộc tính `carry_iron`
+## (người chơi đang mang), `forge_lit` / `forges_lit()`, `forge_cd` (bước hồi từng lò theo chỉ số `grid.forge_cells`), `head_pos(enemy)`.
+## null nếu không có trùm / trùm không có cơ chế này.
+static func _iron_ai(world: World) -> Object:
+	var b := world.get_boss()
+	if b == null or not b.alive:
+		return null
+	for a in b.ai:
+		if a.get("carry_iron") != null:
+			return a
+	return null
+
+
+## Hướng đi lấy Khối Sắt Nung (Ngư Tinh pha 3, 03 §3.3): lò `L` đang lửa (`src.forge_lit` / `forges_lit()`) và hết hồi (`forge_cd[i] == 0`)
+## → BFS tới ô lò gần nhất (ô chặn đi thì ô kề), tới ô thì đi vào tâm (nhặt trong `ban_kinh_nhat` 10 px). ZERO nếu lò chưa lửa / đang hồi cả hai.
+## Chỉ đọc World.
+func _iron_dir(world: World, src: Object) -> Vector2:
+	var lit: bool = src.get("forge_lit") == true or (src.has_method("forges_lit") and bool(src.call("forges_lit")))
+	if not lit:
+		return Vector2.ZERO
+	var cells: Array[Vector2i] = world.grid.forge_cells
+	var cds: Variant = src.get("forge_cd")
+	var pp := world.player.pos
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for i in cells.size():
+		if cds is PackedInt32Array and i < (cds as PackedInt32Array).size() and (cds as PackedInt32Array)[i] > 0:
+			continue
+		var d := pp.distance_squared_to(Grid.cell_center(cells[i]))
+		if d < best_d:
+			best_d = d
+			best = cells[i]
+	if best.x < 0:
+		return Vector2.ZERO
+	var goal := best
+	if world.grid.blocks_walk(goal):
+		var gd := INF
+		for dv: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+			var c := best + dv
+			if c.x < 0 or c.y < 0 or c.x >= Grid.W or c.y >= Grid.H or world.grid.blocks_walk(c):
+				continue
+			var dd := pp.distance_squared_to(Grid.cell_center(c))
+			if dd < gd:
+				gd = dd
+				goal = c
+	if Grid.cell_of(pp) == goal:
+		var to := Grid.cell_center(best) - pp
+		return to.normalized() if to.length() > 1.0 else Vector2.ZERO
+	return _path_dir(world, goal)
+
+
 ## BFS né gai (02 §4.2: gai 8 sát thương mỗi 0,5 s): ô `^` coi như chặn trừ ô đích; không có đường thì dùng `Grid.find_path` thường.
 static func _safe_path(g: Grid, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -892,10 +1034,52 @@ func decide(world: World) -> RunDecision:
 			var has_relic := sopts is PackedStringArray and (sopts as PackedStringArray).size() >= 2
 			return RunDecision.new(s, RunDecision.SHRINE, "relic" if has_relic and _hp_ratio(world) >= profile.heal_below else "heal")
 		RunDecision.MARKET:
-			return RunDecision.new(s, RunDecision.MARKET, "leave")  # M2: mua hồi máu nếu máu < 50%, còn lại mua kỹ năng
+			return RunDecision.new(s, RunDecision.MARKET, market_choice(world))
 		RunDecision.START_BONUS:
-			return RunDecision.new(s, RunDecision.START_BONUS, 0)
+			var bopts: Variant = world.awaiting_options
+			var bi := 0
+			if bopts is PackedStringArray and not (bopts as PackedStringArray).is_empty():
+				bi = choose_card(world, bopts)
+			return RunDecision.new(s, RunDecision.START_BONUS, bi)
 	return null
+
+
+## Chợ phiên (02 §1.3, 07 §9.3): máu < 50% → mua hồi máu; còn lại mua Thần khí (Chợ Lớn) → kỹ năng Quý → hồi máu nếu đang mất ≥ 30%
+## → lượt đổi thẻ; hết thứ đáng mua / không đủ tiền thì rời. `awaiting_options` = mảng id món còn mua được (lõi đã lọc theo giá và
+## "mỗi món 1 lần") + giá trị rời (`"leave"` / `"roi"`); id món nhận diện theo chuỗi (`hoi`, `than_khi`, `ky_nang`/`quy`, `doi_the`).
+## Giá: `world.market_price(id)` nếu lõi có, so với `state.shells`.
+func market_choice(world: World) -> Variant:
+	var opts: Variant = world.awaiting_options
+	var items: Array = []
+	var leave: Variant = "leave"
+	if opts is PackedStringArray or opts is Array:
+		for o: Variant in opts:
+			var id := str(o)
+			if id in ["leave", "roi", "thoi", "no"]:
+				leave = o
+			else:
+				items.append(o)
+	var hp := _hp_ratio(world)
+	var order: Array[String] = []
+	if hp < profile.heal_below:
+		order.append("hoi")
+	order.append_array(["than_khi", "ky_nang", "quy"])
+	if hp < 0.7:
+		order.append("hoi")
+	order.append("doi_the")
+	for key in order:
+		for o: Variant in items:
+			var id := str(o)
+			if id.find(key) < 0 or not _affordable(world, id):
+				continue
+			return o
+	return leave
+
+
+func _affordable(world: World, id: String) -> bool:
+	if not world.has_method("market_price"):
+		return true
+	return int(world.call("market_price", id)) <= int(world.state.shells)
 
 
 ## Chỉ số thẻ bot chọn (07 §9.3): máu < 50% và có thẻ Hồi → Hồi; không thì rút ngẫu nhiên theo **giá trị thẻ** (`card_value`) mũ
@@ -942,10 +1126,18 @@ func card_value(world: World, id: String) -> float:
 			if Skills.element_of(rules, k) == h:
 				same += int(st[k])
 	v *= 1.0 + profile.synergy_bonus * float(mini(same, 3))
+	# Tương sinh (02 §7.4): thẻ làm đủ một cặp Song Kỹ (dấu "→ Song Kỹ" trên thẻ) đáng hơn; thẻ Song Kỹ (bậc Thần) có trong_so_bot riêng.
+	if profile.twin_bonus > 0.0 and rules.skills.has(id) and Skills.completes_twin(rules, st, id) != "":
+		v *= 1.0 + profile.twin_bonus
 	match id:
 		"hoa_lua_lan":
-			if not (st.has("hoa_lua_thieu") or st.has("hoa_chim_lac") or st.has("hoa_sat_nung")):
+			if not (st.has("hoa_lua_thieu") or st.has("hoa_chim_lac") or st.has("hoa_sat_nung") or st.has("sk_moc_hoa") or st.has("sk_hoa_tho")):
 				v *= 0.5
+		"sk_thuy_moc":
+			if not (st.has("thuy_song_cham") or st.has("sk_kim_thuy") or world.has_relic("tk_chieng_dong")):
+				v *= 0.6   # Rừng Ngập Mặn cần nguồn Chậm
+		"moc_hoi_xuan", "moc_hut_nhua", "moc_mau_cay", "tho_nui_vung":
+			v *= 1.0 + 0.5 * (1.0 - _hp_ratio(world))
 		"kim_lien_xa", "kim_ban_cheo":
 			if st.has("kim_da_tia"):
 				v *= 1.2

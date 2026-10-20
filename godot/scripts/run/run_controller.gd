@@ -8,6 +8,8 @@ extends Node
 signal events_emitted(events: Array[Dictionary])
 signal decision_requested(kind: String, options: Variant)
 signal run_finished(result: String, record: Dictionary)
+## Quảng cáo thưởng xin qua `request_ad` đã xong (`ok` = đã trả thưởng và World đã nhận quyết định `<kind> = "ad"`).
+signal ad_finished(kind: String, placement: String, ok: bool)
 
 const MAX_STEPS_PER_FRAME := 8
 const HITSTOP_BUDGET_S := 0.1       # khựng hình không cộng quá 100 ms mỗi giây (02 §12)
@@ -36,6 +38,17 @@ var _stall_step: int = -1
 var _stall_reported: float = 0.0
 ## Số lần chốt chống đứng hình đã báo (test đọc; báo cáo chơi thử 19/10 C1: đứng hình ở phòng 6, chưa tái hiện).
 var stall_reports: int = 0
+## Lưu đầu phòng hoãn sang khung kế (M2: tách việc ghi file khỏi khung dựng phòng — khung vào phòng trùm trên Pixel 3 sát 150 ms).
+## Lúc chết / hồi sinh vẫn ghi ngay (04 §8: tắt app lúc chết không được hồi sinh miễn phí).
+var _save_pending: bool = false
+var _freeze_left: float = 0.0        # đứng hình thật do lõi yêu cầu (`tutorial_hint.pause`), không tính vào trần khựng hình
+var _ad_pending: Dictionary = {}     # {kind, placement, t_ms} khi đang chờ quảng cáo thưởng
+var _ad_expired: Dictionary = {}     # lượt chờ vừa hết hạn / bị hủy {kind, placement}: thưởng tới muộn vẫn nhận nếu World còn chờ đúng `kind`
+## Hết hạn chờ quảng cáo (giây thật): nhà cung cấp không phát `rewarded` (không tải được, bị đóng) thì sau ngần này `_ad_pending` tự gỡ
+## (`ad_finished(kind, placement, false)`) — không kẹt mọi `request_ad` sau đó. Cũng tự gỡ khi World thôi chờ `kind`.
+var ad_timeout_s: float = 60.0
+## Nhà cung cấp quảng cáo thay cho autoload `Monetization` (test, công cụ). null = tìm `/root/Monetization`.
+var ads_provider: Object = null
 
 
 func _ready() -> void:
@@ -49,9 +62,16 @@ func _ready() -> void:
 ## nạp nền chưa xong trên luồng chính làm Godot xả hàng đợi lệnh hoãn giữa `_ready` → `add_child()` của nút khác hỏng (Pixel 3 21:55:
 ## mất PerfLog). Phòng 2 trở đi tới sau ≥ 10 s, lúc đó mọi lượt nạp nền đã xong.
 func _prefetch_ai(rules: RulesData) -> void:
+	prefetch_core(rules)
+
+
+## Biên dịch nền lõi (`World.prefetch`: `skill_effects.gd` + AI quái / trùm) — chỉ khi có hình. Luồng F gọi lúc Làng / màn khởi động /
+## chọn chương HIỆN LÊN (≥ vài khung trước `start_new` / `resume`) để `World.start` đầu tiên không biên dịch `skill_effects.gd` trên luồng
+## chính. Đừng gọi ngay trước `start_new` trong cùng khung (World sẽ phải chờ lượt nạp nền — xem `World.prefetch`). Trả số lượt vừa xin.
+static func prefetch_core(rules: RulesData = null) -> int:
 	if DisplayServer.get_name() == "headless":
-		return
-	EnemyAI.prefetch(rules if rules != null else RulesData.get_default())
+		return 0
+	return World.prefetch(rules if rules != null else RulesData.get_default())
 
 
 ## Bắt đầu lượt mới.
@@ -105,7 +125,17 @@ func is_script_held() -> bool:
 
 ## Tiến theo thời gian thật `delta` giây. Trả số bước đã chạy (test gọi trực tiếp).
 func advance(delta: float) -> int:
+	if not _ad_pending.is_empty():
+		_expire_ad_pending()
+	if _save_pending:
+		_save_pending = false
+		if save_enabled and world != null and not world.room_snapshot.is_empty() and not world.is_over():
+			SaveIO.save_run(world.room_snapshot)
 	if world == null or paused or is_script_held():
+		_stall_s = 0.0
+		return 0
+	if _freeze_left > 0.0:
+		_freeze_left = maxf(0.0, _freeze_left - delta)
 		_stall_s = 0.0
 		return 0
 	_hitstop_window += delta
@@ -229,6 +259,8 @@ func _after_events(events: Array[Dictionary]) -> void:
 					SaveIO.save_run(world.room_snapshot)
 			Events.DECISION_NEEDED:
 				decision_requested.emit(str(e["kind"]), e["options"])
+			Events.TUTORIAL_HINT:
+				_freeze_left = maxf(_freeze_left, float(e.get("pause", 0.0)))
 			Events.RUN_ENDED:
 				_on_run_ended(str(e["result"]))
 	events_emitted.emit(events)
@@ -236,13 +268,23 @@ func _after_events(events: Array[Dictionary]) -> void:
 
 func _on_room_started() -> void:
 	if save_enabled and world != null and not world.room_snapshot.is_empty():
-		SaveIO.save_run(world.room_snapshot)
+		_save_pending = true   # ghi ở đầu lần `advance` kế (khung sau) — xem `_save_pending`
+
+
+## Ghi ngay bản lưu đầu phòng đang có (nút "Lưu và về Làng" của Tạm dừng, app xuống nền — 05 §4.7, 04 §8). Trả true nếu đã ghi.
+## Tiếp tục bằng `resume(SaveIO.load_run())`: vào lại **đầu** phòng (tiến độ trong phòng dở dang bị bỏ), đang chờ hồi sinh thì vào thẳng bảng Hồi sinh?.
+func save_now() -> bool:
+	_save_pending = false
+	if not save_enabled or world == null or world.room_snapshot.is_empty() or world.is_over():
+		return false
+	return SaveIO.save_run(world.room_snapshot)
 
 
 func _on_run_ended(result: String) -> void:
 	if _finished_sent:
 		return
 	_finished_sent = true
+	_save_pending = false
 	if save_enabled:
 		SaveIO.clear_run()
 	var rec := recorder.finish(world)
@@ -250,6 +292,110 @@ func _on_run_ended(result: String) -> void:
 		var stamp := Time.get_datetime_string_from_system(false, true).replace(":", "-").replace(" ", "_")
 		RunRecorder.save_json(rec, "user://phat_lai/%s.json" % stamp)
 	run_finished.emit(result, rec)
+
+
+# =====================================================================================================
+# Quảng cáo thưởng (hồi sinh `hoi_sinh`, đổi thẻ `doi_the` — 04 §7.1) qua autoload `Monetization` (luồng M, Stub mặc định)
+# =====================================================================================================
+
+## Nhà cung cấp quảng cáo: `Monetization.ads` (AdsProvider, 07 §11) nếu có, không thì chính `Monetization`; null nếu không có autoload.
+func _ads() -> Object:
+	if ads_provider != null:
+		return ads_provider
+	var m := get_node_or_null("/root/Monetization") if is_inside_tree() else null
+	if m == null:
+		return null
+	var a: Variant = m.get("ads")
+	return a as Object if a is Object and a != null else m
+
+
+## Điểm đặt `placement` có quảng cáo không (`is_available` / `ads_available`). Không có nhà cung cấp → false (giao diện ẩn nút quảng cáo).
+func ad_available(placement: String) -> bool:
+	var a := _ads()
+	if a == null:
+		return false
+	if a.has_method("is_available"):
+		return bool(a.call("is_available", placement))
+	if a.has_method("ads_available"):
+		return bool(a.call("ads_available", placement))
+	return false
+
+
+## Xin quảng cáo thưởng cho quyết định `kind` (`"revive"` → `hoi_sinh`, `"reroll"` → `doi_the`): gọi `show_rewarded(placement)` và chờ
+## tín hiệu `rewarded(placement, ok)`; `ok` thì gửi `RunDecision(kind, "ad")` (07 §7: "ad" chỉ ghi khi quảng cáo đã trả ok). Trả false nếu
+## không xin được (không có nhà cung cấp, không khả dụng, đang chờ một quảng cáo khác, World không chờ `kind`). Kết quả: `ad_finished`.
+func request_ad(kind: String, placement: String = "") -> bool:
+	if placement == "":
+		placement = {"revive": "hoi_sinh", "reroll": "doi_the"}.get(kind, kind)
+	if not _ad_pending.is_empty():
+		_expire_ad_pending()
+	if world == null or not _ad_pending.is_empty():
+		return false
+	if not _world_awaits_ad(kind):
+		return false
+	var a := _ads()
+	if a == null or not a.has_method("show_rewarded") or not a.has_signal("rewarded") or not ad_available(placement):
+		return false
+	_ad_pending = {"kind": kind, "placement": placement, "t_ms": Time.get_ticks_msec()}
+	_ad_expired = {}
+	# Nối một lần (không ONE_SHOT): tín hiệu của placement khác không được tiêu mất lượt chờ này (`_on_ad_rewarded` bỏ qua nó).
+	if not a.is_connected("rewarded", _on_ad_rewarded):
+		a.connect("rewarded", _on_ad_rewarded)
+	a.call("show_rewarded", placement)
+	return true
+
+
+## Đang chờ quảng cáo thưởng (giao diện khóa nút quảng cáo).
+func is_ad_pending() -> bool:
+	return not _ad_pending.is_empty()
+
+
+## Hủy lượt chờ quảng cáo (giao diện: người chơi đóng bảng, app quay lại mà không có thưởng). Phát `ad_finished(…, false)`.
+## Thưởng tới muộn vẫn được nhận nếu World còn chờ đúng quyết định đó.
+func cancel_ad() -> void:
+	if _ad_pending.is_empty():
+		return
+	var p := _ad_pending
+	_ad_pending = {}
+	_ad_expired = {"kind": p["kind"], "placement": p["placement"]}
+	ad_finished.emit(str(p["kind"]), str(p["placement"]), false)
+
+
+func _world_awaits_ad(kind: String) -> bool:
+	return world != null and world.is_awaiting() and world.awaiting_kind == (RunDecision.CARD if kind == RunDecision.REROLL else kind)
+
+
+## Gỡ lượt chờ quá `ad_timeout_s` giây thật hoặc World không còn chờ `kind` (đã chọn cách khác, hết lượt).
+func _expire_ad_pending() -> void:
+	var waited := float(Time.get_ticks_msec() - int(_ad_pending.get("t_ms", 0))) / 1000.0
+	if waited >= ad_timeout_s or not _world_awaits_ad(str(_ad_pending["kind"])):
+		cancel_ad()
+
+
+## Hồi sinh bằng quảng cáo (bảng "Hồi sinh?", 02 §10: 1 lần mỗi lượt — chung với ngọc, World giữ quyền).
+func request_revive_ad() -> bool:
+	return request_ad(RunDecision.REVIVE, "hoi_sinh")
+
+
+## Tín hiệu `rewarded(placement, ok)` của nhà cung cấp: chỉ nhận khi `placement` khớp lượt đang chờ (placement khác → bỏ qua, vẫn chờ).
+## Không có lượt chờ mà khớp lượt vừa hết hạn / bị hủy và World còn chờ đúng quyết định → vẫn trả thưởng (người chơi đã xem hết).
+func _on_ad_rewarded(placement: String, ok: bool) -> void:
+	var p := _ad_pending
+	var late := false
+	if p.is_empty():
+		p = _ad_expired
+		late = true
+	if p.is_empty() or str(p["placement"]) != placement:
+		return
+	_ad_pending = {}
+	_ad_expired = {}
+	var kind := str(p["kind"])
+	if late and not (ok and _world_awaits_ad(kind)):
+		return
+	var accepted := false
+	if ok:
+		accepted = submit_decision(kind, "ad")
+	ad_finished.emit(kind, placement, accepted)
 
 
 ## Khựng hình (giây thật). Không cộng dồn quá HITSTOP_BUDGET_S mỗi giây.

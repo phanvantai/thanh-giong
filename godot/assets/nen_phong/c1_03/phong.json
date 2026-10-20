@@ -745,12 +745,16 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  -22,
-  276
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.799,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -795,8 +799,16 @@
   "so_o_vach": 6,
   "thieu": []
  },
- "vram_mb": 17.0,
+ "vram_mb": 16.5,
  "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 15,
+  "lan": 1,
+  "astc": 0,
+  "etc2": 1888,
+  "so_mau_sua": 0,
+  "dich_max": 0.0
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -864,5 +876,5 @@
   "thuyền đắm trên cụm 16 ô, góc 51°, gãy 1",
   "thuyền đắm trên cụm 12 ô, góc 51°, gãy -1"
  ],
- "bam_nguon": "0c79cf58"
+ "bam_nguon": "c5214779"
 }

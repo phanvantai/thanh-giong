@@ -247,9 +247,13 @@ func dmg(world: World, id: String, key: String = "st") -> float:
 	return num(id, key, 0.0) * Spawner.boss_damage_scale(world)
 
 
-## Đạn của trùm (tốc qua độ khó + trần trùm 140/160), có chủ + id đòn cho "Bị hạ bởi".
+## Đạn của trùm (tốc qua độ khó + trần trùm 140/160), có chủ + id đòn cho "Bị hạ bởi". Trần đạn: lõi cắt theo `chuong.tran_dan`
+## (02 §5.4: 30 / 45 / 60); trùm có `dan_toi_da` (03 §6) thì cũng không bắn thêm khi đạn địch trên màn đã chạm số đó (viên bị bỏ → -1).
 func shoot(enemy: Enemy, world: World, at: Vector2, dir: Vector2, base_speed: float, radius: float, damage: float, kind_id: int,
 		attack_id: String) -> int:
+	var cap := int(params.get("dan_toi_da", 0))
+	if cap > 0 and world.enemy_bullets.count >= cap:
+		return -1
 	var spd := world.enemy_bullet_speed(base_speed, true)
 	return world.spawn_enemy_bullet(at, dir.normalized() * spd, radius, damage, kind_id, 0, enemy.uid, attack_id)
 

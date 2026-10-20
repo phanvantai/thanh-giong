@@ -663,10 +663,10 @@ func test_spawner_budget(t: Object) -> bool:
 	t.eq(Spawner.budget(rules, 1), 5, "B(1) = 5")
 	t.eq(Spawner.budget(rules, 9), 9, "B(9) = 9")
 	t.eq(Spawner.budget(rules, 20), 15, "B(20) = 15")
-	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([7, 4]), "phòng 12 chia 60/40")
+	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([9, 8]), "phòng 12 chia 80/70 (C, M2 20/10: 150% B(r))")
 	t.eq(Spawner.wave_budgets(rules, 19, "tinh_anh", 2), PackedInt32Array([14, 14]), "phòng 19: mỗi đợt B(19)")
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 15, "ac_mong"), 0.25, 0.0001, "phòng 12–18 Ác Mộng 25%")
+	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.6, 0.0001, "phòng 12–14 Ác Mộng 60% (C, M2 20/10)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var units := Spawner.plan_wave(rules, PackedStringArray(["tom_binh"]), {"gioi_han": {"tom_binh": 3}}, 10, rng)
@@ -687,7 +687,8 @@ func test_wave_two(t: Object) -> bool:
 	w._enter_room(w.step_index)
 	w.take_events()
 	t.eq(w.room.waves_total, 2, "phòng 12 có 2 đợt")
-	t.eq(spent_budget(w), 7, "đợt 1 = 60% của B(12) = 11 → 7 điểm ngân sách")
+	var b1 := int(Spawner.wave_budgets(w.rules, 12, "chien_dau", 2)[0])   # chia_dot[0] × B(12) — số ở ngan_sach.json (luồng C chỉnh ở M2)
+	t.eq(spent_budget(w), b1, "đợt 1 = chia_dot[0] × B(12) = %d điểm ngân sách" % b1)
 	var waves := 0
 	for i in 60 * 11:
 		waves += count_type(w.step(idle()), Events.WAVE_SPAWNED)
@@ -794,7 +795,7 @@ func test_dragon_form(t: Object) -> bool:
 			vulnerable += 1
 		if count_type(ev, Events.DRAGON_ENDED) > 0:
 			ended_at = i
-			t.eq(w.player.invuln_steps, 60, "+1,0 s bất tử sau Hóa Rồng (02 §3, chơi thử M1 lượt 1)")
+			t.eq(w.player.invuln_steps, 90, "+1,0 s bất tử sau Hóa Rồng + 0,5 s sau khi đáp (02 §3, chơi thử M1 lượt 1 + lượt 4)")
 			t.eq(w.player.state, Player.State.STANDING, "về người")
 			t.check(not w.player.is_vulnerable(), "vẫn bất tử ngay sau khi về người")
 			break

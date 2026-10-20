@@ -184,8 +184,8 @@ func test_vung_bong_nam_trong_anh(t: Object) -> bool:
 	return true
 
 
-## Biểu tượng kỹ năng HD (D2, ô 128 px): 40 ô theo thứ tự cố định; M1 có đủ 15 Kim/Thủy/Hỏa + 5 trung tính + 2 Thần khí, ô đó không rỗng,
-## ô chưa vẽ trong suốt; mọi kỹ năng ra thẻ ở M1 (trong_so > 0) đều đã có hình.
+## Biểu tượng kỹ năng HD (ô 128 px): 40 ô theo thứ tự cố định; M2 (08 §1, luồng D) đủ 30 kỹ năng + 5 Song Kỹ + 5 Thần khí, mọi ô không rỗng;
+## mọi kỹ năng ra thẻ (trong_so > 0) đều đã có hình; biểu tượng vũ khí Lò Đúc (Lao, Nỏ).
 func test_bieu_tuong_ky_nang(t: Object) -> bool:
 	var e: Dictionary = _khung().get("ui/bieu_tuong_ky_nang.png", {}) as Dictionary
 	t.check(not e.is_empty(), "thiếu ui/bieu_tuong_ky_nang.png")
@@ -219,13 +219,16 @@ func test_bieu_tuong_ky_nang(t: Object) -> bool:
 		var i: int = int(chi[s])
 		var oi: Image = img.get_region(Rect2i((i % 8) * o, (i / 8) * o, o, o))
 		t.check(not oi.is_invisible(), "biểu tượng %s (ô %d) rỗng" % [s, i])
-	t.eq(dem_m1, 15, "M1: 15 biểu tượng Kim/Thủy/Hỏa")
-	t.eq(dem_tr, 5, "M1: 5 biểu tượng trung tính tr_*")
-	t.eq(dem_tk, 2, "M1: đúng 2 Thần khí cho Miếu phòng 5 (08 §1)")
-	for id: Variant in chi:
-		if not da_ve.has(id):
-			var i: int = int(chi[id])
-			t.check(img.get_region(Rect2i((i % 8) * o, (i / 8) * o, o, o)).is_invisible(), "ô %s (chưa vẽ) không trong suốt" % str(id))
+	t.eq(dem_m1, 15, "15 biểu tượng Kim/Thủy/Hỏa")
+	t.eq(dem_tr, 5, "5 biểu tượng trung tính tr_*")
+	t.eq(dem_tk, 5, "M2: đủ 5 Thần khí (02 §7.5)")
+	t.eq(da_ve.size(), 40, "M2: đủ 40 ô (30 kỹ năng + 5 Song Kỹ + 5 Thần khí)")
+	var vk: Dictionary = _khung().get("ui/bieu_tuong_vu_khi.png", {}) as Dictionary
+	t.eq(vk.get("thu_tu", []), ["lao_dong", "no_dong"], "biểu tượng vũ khí Lò Đúc M2: lao_dong, no_dong")
+	var ivk: Image = _anh("ui/bieu_tuong_vu_khi.png")
+	if ivk != null:
+		for i in 2:
+			t.check(not ivk.get_region(Rect2i(i * 128, 0, 128, 128)).is_invisible(), "biểu tượng vũ khí ô %d rỗng" % i)
 	return true
 
 

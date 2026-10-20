@@ -24,7 +24,7 @@ from scipy import ndimage
 import chung
 import kg_khung as KK
 from kg_khac import K, muot
-from kg_mau import DAN_A, DAN_B, DAN_VIEN, MUC, NGHE, TRANG
+from kg_mau import DAN_A, DAN_B, DAN_VIEN, GIAY, MUC, NGHE, TRANG
 
 O = 56                      # ô đạn địch (px texture), đều cho cả 3 hàng (view cắt ô vừa khít theo khung_theo_hang)
 CO = (3, 4, 5)              # bán kính mô phỏng (px logic) theo hàng
@@ -155,9 +155,84 @@ def sinh_lao():
     return out
 
 
+def ten_no(tr, cx, cy, goc, dai=64.0, nung=False, truoc=8.0, W=1.45):
+    """Tên Nỏ Đồng bay (02 §6 `no_dong`, 280 px/s; M2): cán mực mảnh, MŨI ĐỒNG BA CẠNH kiểu mũi tên Cổ Loa (thoi nghệ có ngạnh, sống trắng
+    điệp), đuôi hai cánh giấy viền mực, hai vệt tốc độ mực ngắn. Vẫn DÀI (đòn ta) — nhỏ và mảnh hơn lao (×0,7 sát thương, ×1,5 tốc đánh).
+    nung: Sắt Nung — mũi trắng điệp + vạch nung mực + 3 tia nghệ (như lao_sat_nung)."""
+    ca, sa = math.cos(goc), math.sin(goc)
+    nx, ny = -sa, ca
+    cx, cy = cx + ca * truoc, cy + sa * truoc
+    P = lambda u, v: (cx + ca * u + nx * v * W, cy + sa * u + ny * v * W)
+    bb = (0, 0, tr.w, tr.h)
+    L = dai / 2
+
+    def nen_mo(v):   # bản in mỏng nghệ quanh tên (như lao), nhỏ hơn
+        v.poly(muot([P(L * 1.05, 0), P(0, 7.5), P(-L * 1.2, 0), P(0, -7.5)], 2, kin=True))
+    m, x0, y0 = tr.mat_na(nen_mo, bb)
+    tr.nhan(m, x0, y0, NGHE, 0.34)
+
+    def vet(v):
+        for o, k in ((-3.2, 0.9), (3.2, 0.65)):
+            b0 = P(-L * 0.9, o)
+            v.net([b0, P(-L * 0.9 - dai * k * 0.55, o)], 0, wfn=lambda t: 3.2 * W * (1 - t) ** 0.8)
+    m, x0, y0 = tr.mat_na(vet, bb)
+    tr.nhan(m, x0, y0, MUC, 1.0)
+    # cánh đuôi giấy viền mực
+    for sgn in (1, -1):
+        canh = [P(-L * 0.55, 0), P(-L * 0.95, sgn * 6.5), P(-L * 1.05, sgn * 5.5), P(-L * 0.9, 0)]
+        big = [(x + (x - cx) * 0.0, y) for x, y in canh]
+        m, x0, y0 = tr.mat_na(lambda v, c=big: v.poly(c), bb)
+        tr.phu(np.clip(ndimage.grey_dilation(m, size=(9, 9)), 0, 1), x0, y0, MUC, 1.0)
+        m, x0, y0 = tr.mat_na(lambda v, c=canh: v.poly(c), bb)
+        tr.phu(m, x0, y0, GIAY, 1.0)
+    # cán
+    m, x0, y0 = tr.mat_na(lambda v: v.net([P(-L * 1.0, 0), P(L * 0.35, 0)], 4.2 * W, 3.6 * W), bb)
+    tr.phu(m, x0, y0, MUC, 1.0)
+    # mũi đồng ba cạnh có ngạnh
+    mui = [P(L * 1.02, 0), P(L * 0.45, 5.6), P(L * 0.3, 7.4), P(L * 0.36, 3.2), P(L * 0.2, 0), P(L * 0.36, -3.2), P(L * 0.3, -7.4), P(L * 0.45, -5.6)]
+    m, x0, y0 = tr.mat_na(lambda v: v.poly(mui), bb)
+    tr.phu(np.clip(ndimage.grey_dilation(m, size=(9, 9)), 0, 1), x0, y0, MUC, 1.0)
+    tr.phu(m, x0, y0, TRANG if nung else NGHE, 1.0)
+    if nung:
+        for o in (0.32, 0.18):
+            m, x0, y0 = tr.mat_na(lambda v, o=o: v.net([P(L * o, 3.4), P(L * o, -3.4)], 2.2 * W), bb)
+            tr.phu(m, x0, y0, MUC, 1.0)
+        for (u, v_, k) in ((-0.3, 7.5, 1.0), (-0.65, -7.0, 0.8), (0.05, -8.5, 0.9)):
+            x, y = P(L * u, v_)
+            th = [(x + ca * 5 * k, y + sa * 5 * k), (x - sa * 2 * k, y + ca * 2 * k), (x - ca * 3 * k, y - sa * 3 * k), (x + sa * 2 * k, y - ca * 2 * k)]
+            m, x0, y0 = tr.mat_na(lambda v, th=th, x=x, y=y: v.poly([(px + (px - x) * 0.6, py + (py - y) * 0.6) for px, py in th]), bb)
+            tr.phu(m, x0, y0, MUC, 1.0)
+            m, x0, y0 = tr.mat_na(lambda v, th=th: v.poly(th), bb)
+            tr.phu(m, x0, y0, NGHE, 1.0)
+    else:
+        m, x0, y0 = tr.mat_na(lambda v: v.net([P(L * 0.9, 0), P(L * 0.42, 0)], 0, wfn=lambda t: 2.4 * W * math.sin(math.pi * t) ** 0.7), bb)
+        tr.phu(m, x0, y0, TRANG, 1.0)
+
+
+def sinh_no():
+    S = 176      # ô 44 logic; 8 × 2 = 1408 × 352
+    out = []
+    for ten, nung, ghi in (("no", False, "Tên Nỏ Đồng (đạn người chơi, no_dong 02 §6)"),
+                           ("no_sat_nung", True, "Sắt Nung (hoa_sat_nung) khi cầm Nỏ: mũi trắng điệp, vạch nung mực, tia nghệ (không son)")):
+        ks = []
+        for i in range(16):
+            a = KK.khung(S, S, lambda tr, i=i: ten_no(tr, S / 2, S / 2, KK.huong16(i), nung=nung), seed=6)
+            assert not KK.cham_mep(a), f"{ten} hướng {i} chạm mép"
+            ks.append(a)
+        to = KK.to(ks, 8)
+        rel = f"dan/{ten}.png"
+        chung.luu(to, rel)
+        chung.dang_ky(rel, khung=[S, S], khung_px=[S, S], ti_le=KK.TI_LE, cot=8, hang=2, tam=[S // 2, S // 2], tam_px=[S // 2, S // 2],
+                      so_huong=16, dai_logic=16, rong_logic=3.5,
+                      ghi_chu=(f"{ghi}. Cùng hợp đồng dan/lao.png: khung i (ô (i % cot, i / cot)) = hướng i × 22,5°; tâm khung = vị trí đạn "
+                               "(thân dời lên trước 2 logic). Mảnh hơn lao để đọc ra vũ khí; vẫn DÀI (đòn ta)."))
+        out.append((rel, to, 1))
+    return out
+
+
 def sinh() -> list:
-    chung.bo_dang_ky("dan/sat_nung.png")   # tên cũ (19/10) của lao_sat_nung — trả tên cho khối sắt Ngư Tinh (M2)
-    return sinh_dan_dich() + sinh_lao()
+    # (19/10 đã đổi tên dan/sat_nung.png cũ → lao_sat_nung; từ M2 dan/sat_nung.png là Khối Sắt Nung của kg_ngu_tinh — KHÔNG bo_dang_ky nữa)
+    return sinh_dan_dich() + sinh_lao() + sinh_no()
 
 
 if __name__ == "__main__":

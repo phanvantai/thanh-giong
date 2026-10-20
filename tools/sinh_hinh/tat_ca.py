@@ -33,6 +33,8 @@ NHOM_D = [
     ("quai", "kg_quai", "sinh"),              # 5 quái chương 1 + Ốc Con
     ("dan", "kg_dan", "sinh"),                # đạn địch đĩa 3 vòng, lao, sắt nung
     ("fx", "kg_fx", "sinh"),                  # trúng, mực loang, nổ (+ nhũ), Long Khí, sóng, báo trước, hộ vệ, ốc tiền...
+    ("ngu_tinh", "kg_ngu_tinh", "sinh"),      # M2: Ngư Tinh 3 pha (đầu khép/hé/há, đốt chân rết, đuôi), lò rèn, Khối Sắt Nung
+    ("fx_m2", "kg_fx_m2", "sinh"),            # M2: Rùa Vàng, Khiên Đất, Rung Đất, hồi máu, Rễ Trói, Mưa Bạc, Dung Nham, mảnh đồng, đòn Ngư Tinh
 ]
 
 # Luồng D2 sửa danh sách này (đang là bộ pixel M0b/M1 cũ cho tile/UI/tranh tới khi D2 thay).
@@ -43,11 +45,13 @@ NHOM_D2 = [
     ("tranh", "tranh", "sinh"),
     # HD Khắc gỗ (D2): ui/* và vat_the/* HD ghi đè đúng tên cũ của ui.py/ui_icon.py (bỏ hẳn ui.py khỏi danh sách)
     ("vat_the_hd", "kgd_vat_the", "sinh"),    # vò sành, vò dầu, sò, lưới, cửa trống đồng, lửa, bóng Ngư Tinh, Miếu + đèn đá (dự phòng)
-    ("bieu_tuong", "kgd_bieu_tuong", "sinh"), # 15 Kim/Thủy/Hỏa + 5 trung tính + 2 Thần khí, ký hiệu hành, hồi máu
+    ("bieu_tuong", "kgd_bieu_tuong", "sinh"), # M2 (luồng D sửa): đủ 40 ô (30 kỹ năng + 5 Song Kỹ + 5 Thần khí), vũ khí, ký hiệu hành, hồi máu
     ("giao_dien", "kgd_giao_dien", "sinh"),   # thẻ 3 bậc, HUD, thanh, nút, bánh xe Ngũ hành, dấu triện
     ("phong_so", "kgd_so", "main"),           # phông số MSDF có viền + LabelSettings
+    ("man_meta", "kgd_man", "sinh"),          # M2: Làng, Mặt Trống 28 ô, Lò Đúc, Chợ + Ông Lão Chài, Kết quả, Hồi sinh, Chọn chương, Thư Tịch, khởi động
     ("nen_phong", "kgd_phong", "sinh"),       # nền phòng nướng sẵn mọi sơ đồ data/phong (bỏ qua sơ đồ không đổi)
     ("xem_d2", "kgd_xem", "sinh_xem"),        # dựng lại ảnh so mockup tools/out/kgd_* (luôn chạy sau cùng — ảnh bằng chứng không cũ)
+    ("xem_man", "kgd_xem_man", "sinh_xem"),   # M2: ảnh xem thử 10 màn meta tools/out/man_xem_* (100% + 33%)
 ]
 
 
@@ -98,6 +102,8 @@ def main() -> int:
     chung.ghi_khung_json()
     import kg_import
     kg_import.main()                         # bật mipmap trong .import đã có của mọi tờ HD (tờ mới: --import rồi chạy lại)
+    import kgd_man
+    kgd_man.nhap_man()                       # D2: ui/man tắt mipmap, tờ kín ETC2 RGB (sau kg_import, ghi đè riêng ui/man)
     if "--nhanh" in sys.argv:
         return 0
     if ket_d:

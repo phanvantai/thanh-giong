@@ -18,7 +18,8 @@ extends BossBase
 ## trước, rồi mới gặp đòn trồi); hết giờ vào thẳng B. Ác Mộng tắt (`ac_mong_them.mo_dau.chu_ky` rỗng).
 ## Chu kỳ A → B → A → C, nghỉ `nghi_giua_don` (1,3 s; lượt thử 1 19/10: ≥ 1,2 s giữa hai đòn có hitbox thân) giữa các đòn. Ác Mộng: A → B → D → A → C (`ac_mong_them`).
 ##   A "boi_vong" — bơi quanh mép hồ `thoi_gian` (3 s) ở `di_chuyen.toc_boi`; đuôi thả 1 viên về phía người chơi mỗi `nhip` (1,0 s → 3 viên),
-##     60 px/s, 8 (lượt thử 1: bơi vòng là nguồn trúng số 1 — từ 6 viên × 10). Không báo trước (≤ 15, 02 §5.1).
+##     60 px/s, 8 (lượt thử 1: bơi vòng là nguồn trúng số 1 — từ 6 viên × 10). Không báo trước (≤ 15, 02 §5.1). `tranh_diem_dap` (2 s) sau
+##     khi rồng hết: đầu hoặc đuôi trong `cach_diem_dap` (80 px) quanh chỗ đáp thì không thả (tồn M1 lượt 4).
 ##   B "lan_troi" — lặn (`targetable = false`, mọi đốt tắt hitbox/chạm, `enemy_action "lan"`); bóng (`enemy.pos`) đuổi **tới chỗ người
 ##     chơi** trong `bong − bao_truoc` (0,4 s). Người chơi đang Hóa Rồng hoặc rồng mới hết chưa đủ `cho_sau_rong` (1,2 s): bóng **không chọn
 ##     đích**, nằm im chờ; đủ rồi mới đuổi lại trọn 0,4 s (vòng đỏ không bao giờ mọc trên con rồng / dưới chân người vừa hiện lại).
@@ -493,8 +494,16 @@ func _finish_attack(enemy: Enemy, _world: World, _id: String) -> void:
 
 # ---------------------------------------------------------------- A: đuôi thả đạn
 
+## Không bắn vào chỗ người chơi vừa đáp (tồn M1 lượt 4, người chơi 1: hết rồng ở dải bờ hẹp, `boi_vong` từ thân cách 1–2 ô tới người
+## dưới 0,3 s): `tranh_diem_dap` s (2,0) đầu sau khi rồng hết, đầu **hoặc** đuôi (gốc viên) trong `cach_diem_dap` (80 px) quanh chỗ đáp
+## (`land_pos`) thì nhịp thả đó bỏ qua (vẫn tính nhịp — không dồn viên).
 func _tail_drop(enemy: Enemy, world: World, id: String) -> void:
 	var tail := enemy.chain.pos[enemy.chain.size() - 1] if enemy.chain != null and enemy.chain.size() > 0 else enemy.pos
+	var keep := num(id, "cach_diem_dap", 0.0)
+	if keep > 0.0 and calm_steps <= steps_of(id, "tranh_diem_dap", 0.0) \
+			and (tail.distance_to(land_pos) <= keep or enemy.pos.distance_to(land_pos) <= keep):
+		shots += 1
+		return
 	var d := world.player.pos - tail
 	if d.length_squared() < 0.0001:
 		d = Vector2.DOWN

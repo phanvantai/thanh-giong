@@ -18,6 +18,9 @@ extends RefCounted
 ## theo sơ đồ), quai_gap (số quái thường đã hoạt động), quai_ket (số quái đó từng KẸT), giay_ket (tổng giây kẹt) — xem `_sample_stuck`;
 ## vò dầu rái (THIET_KE_MAN §3.4): vo_dau_no (số lần nổ), vo_dau_ta_no / vo_dau_quai_no (đòn làm vỡ của đạn ta / đạn quái),
 ## vo_dau_trung_quai (tổng lượt quái trúng nổ), vo_dau_no_cum (lần nổ trúng ≥ 2 quái), vo_dau_trung_ta (số lần nổ trúng người chơi).
+## M2 (20/10) thêm: ky_nang_den_11 / ky_nang_den_20 {id: chồng} (build lúc vào phòng 11 / 20 — theo kỹ năng / Song Kỹ của tỉ lệ thắng chương),
+## song_ky [id Song Kỹ đã lấy], cho_mua [id món đã mua ở Chợ], sat_nung {nhat, nem, trung} (Khối Sắt Nung Ngư Tinh: nhặt / ném / trúng miệng);
+## mỗi trận trùm thêm pha_cuoi (pha cao nhất đã tới), sat_nung_trung (số lần ném trúng trong trận).
 
 ## Quái kẹt (THIET_KE_MAN §7.3): lấy mẫu vị trí mỗi STUCK_SAMPLE bước; quái coi là kẹt khi trong STUCK_WINDOW_S giây gần nhất dời
 ## < STUCK_MOVE_PX, không bị Choáng/Trói, cách người chơi xa hơn thân + 24 px, và không phải "quái bắn đang có đường bắn" (đứng bắn là cố ý).
@@ -27,6 +30,8 @@ const STUCK_MOVE_PX := 6.0
 
 ## Phòng không sạch sau ngần này giây → coi là kẹt (bot không tới được quái / cửa) và dừng lượt.
 const DEFAULT_ROOM_CAP_S := 180.0
+## Phòng trùm phụ / trùm được gấp ngần này lần (Ngư Tinh 7.500 máu: trận dài 90–150 s là đúng thiết kế, bot chậm có thể quá 180 s).
+const BOSS_ROOM_CAP_MULT := 3
 
 
 ## Tiêu đề lượt từ tùy chọn: seed (int), chuong, do_kho, vu_khi, cap_vu_khi, bat_tu (bool), ho_so (Dictionary ghép vào ho_so),
@@ -129,6 +134,8 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 		"qua_10": false, "ky_nang_den_10": {}, "than_khi": [], "mat_mau_phong": {}, "trung_boi": {}, "chet_boi": "", "trum": [],
 		"phong_so_do": [], "quai_gap": 0, "quai_ket": 0, "giay_ket": 0.0,
 		"vo_dau_no": 0, "vo_dau_ta_no": 0, "vo_dau_quai_no": 0, "vo_dau_trung_quai": 0, "vo_dau_trung_ta": 0, "vo_dau_no_cum": 0,
+		"ky_nang_den_11": {}, "ky_nang_den_20": {}, "song_ky": [], "cho_mua": [], "sat_nung": {"nhat": 0, "nem": 0, "trung": 0},
+		"vo_so_den_11": -1,
 	}
 	var ctx := {"room_start": 0, "room": w.state.room_index, "boss": {}, "map": {}, "stuck": {}}
 	if w.state.room_index >= 10:
@@ -162,9 +169,10 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 				rec.record_decision(d)
 			_absorb(r, ctx, w.take_events(), w)
 			continue
-		if room_cap > 0 and w.step_index - int(ctx["room_start"]) > room_cap:
+		var cap_now := room_cap * BOSS_ROOM_CAP_MULT if w.room != null and w.room.is_boss_room() else room_cap
+		if room_cap > 0 and w.step_index - int(ctx["room_start"]) > cap_now:
 			r["ket_qua"] = "ket"
-			(r["loi"] as Array).append("kẹt ở phòng %d (%s) quá %d s" % [w.state.room_index, w.room.map_id, int(room_cap_s)])
+			(r["loi"] as Array).append("kẹt ở phòng %d (%s) quá %d s" % [w.state.room_index, w.room.map_id, int(float(cap_now) * World.DT)])
 			break
 		var f := bot.next_frame(w)
 		if rec != null:
@@ -208,8 +216,15 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 				ctx["room_start"] = w.step_index
 				ctx["room"] = int(e["room"])
 				_open_map(r, ctx, w, str(e.get("map_id", "")), str(e.get("room_type", "")))
-				if int(e["room"]) == 10 and w != null:
-					r["ky_nang_den_10"] = w.skills.to_dict()
+				if w != null:
+					match int(e["room"]):
+						10:
+							r["ky_nang_den_10"] = w.skills.to_dict()
+						11:
+							r["ky_nang_den_11"] = w.skills.to_dict()
+							r["vo_so_den_11"] = w.state.shells
+						20:
+							r["ky_nang_den_20"] = w.skills.to_dict()
 			Events.ROOM_CLEARED:
 				(r["phong_giay"] as Array).append([int(e["room"]), snappedf(float(w.step_index - int(ctx["room_start"])) * World.DT, 0.01)])
 				var mc: Dictionary = ctx.get("map", {})
@@ -217,7 +232,20 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 					mc["giay"] = snappedf(float(w.step_index - int(ctx["room_start"])) * World.DT, 0.01)
 			Events.BOSS_APPEARED:
 				ctx["boss"] = {"phong": int(ctx.get("room", 0)), "kind": str(e.get("kind", "")), "phu": bool(e.get("sub_boss", false)),
-					"uid": int(e.get("uid", 0)), "start": w.step_index if w != null else 0, "dealt": 0, "trung": 0, "mat_mau": 0, "hoa_rong": 0}
+					"uid": int(e.get("uid", 0)), "start": w.step_index if w != null else 0, "dealt": 0, "trung": 0, "mat_mau": 0, "hoa_rong": 0,
+					"pha": 1, "sat_nung": 0}
+			Events.PHASE_CHANGED:
+				var bp: Dictionary = ctx.get("boss", {})
+				if not bp.is_empty() and int(e.get("uid", 0)) == int(bp["uid"]):
+					bp["pha"] = maxi(int(bp["pha"]), int(e.get("phase", 1)))
+			"iron_picked", "iron_thrown", "iron_hit":
+				var key: String = {"iron_picked": "nhat", "iron_thrown": "nem", "iron_hit": "trung"}[str(e["type"])]
+				var sn: Dictionary = r["sat_nung"]
+				sn[key] = int(sn[key]) + 1
+				if key == "trung":
+					var bi: Dictionary = ctx.get("boss", {})
+					if not bi.is_empty():
+						bi["sat_nung"] = int(bi["sat_nung"]) + 1
 			Events.BOSS_DEFEATED:
 				var b: Dictionary = ctx.get("boss", {})
 				if not b.is_empty() and int(e.get("uid", 0)) == int(b["uid"]):
@@ -278,9 +306,13 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 					r["vo_dau_trung_ta"] = int(r.get("vo_dau_trung_ta", 0)) + 1
 			Events.SKILL_TAKEN:
 				(r["ky_nang"] as Array).append(str(e["id"]))
+				if str(e.get("tier", "")) == Skills.THAN:
+					(r["song_ky"] as Array).append(str(e["id"]))
 			Events.DECISION_APPLIED:
 				if str(e["kind"]) == RunDecision.REROLL:
 					r["doi_the"] = int(r["doi_the"]) + 1
+				elif str(e["kind"]) == RunDecision.MARKET and not str(e.get("value", "")) in ["leave", "roi"]:
+					(r["cho_mua"] as Array).append(str(e.get("value", "")))
 
 
 ## "<quái>:<đòn>" của một lần trúng (gai: "gai"; không rõ quái: nguồn).
@@ -301,7 +333,7 @@ static func _close_boss(r: Dictionary, ctx: Dictionary, w: World, won: bool) -> 
 	var secs := float((w.step_index if w != null else int(b["start"])) - int(b["start"])) * World.DT
 	(r["trum"] as Array).append({"phong": b["phong"], "kind": b["kind"], "phu": b["phu"], "giay": snappedf(secs, 0.01),
 		"dealt": int(b["dealt"]), "dps": snappedf(float(b["dealt"]) / maxf(0.01, secs), 0.01), "thang": won, "trung": b["trung"],
-		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"]})
+		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"], "pha_cuoi": int(b.get("pha", 1)), "sat_nung_trung": int(b.get("sat_nung", 0))})
 	ctx["boss"] = {}
 
 

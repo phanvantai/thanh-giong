@@ -21,6 +21,11 @@ Chạy:  python3 tools/kiem_mau.py              (in bảng, mã thoát 0 = đạ
        python3 tools/kiem_mau.py --chi-bang   (bỏ quét asset, chỉ kiểm bảng màu)
        python3 tools/kiem_mau.py --san-de76   (luật NỚI đề xuất: max(ΔE00, 0,3 × ΔE76) — chưa chốt; mặc định là ΔE00 thuần)
        (--de00-thuan: cờ cũ, nay là mặc định — vẫn nhận)
+       python3 tools/kiem_mau.py --tep a.png b.png  luật 1 (+ luật 2 nếu ảnh nằm dưới tiles/ hoặc nen_phong/) cho từng ảnh, in JSON
+               {ảnh: {dat, a, b, a_am, b_am, tach, px_truot}} — kg_import.py dùng để chọn kiểu nén VRAM theo bản đã giải.
+       python3 tools/kiem_mau.py --goc=<thư mục>   quét thư mục khác thay godot/assets — dùng cho bản ĐÃ GIẢI của texture nén
+               VRAM (tools/sinh_hinh/giai_vram.gd ctex <thư mục>; review chéo M2: ETC2 của nền kéo lõi A từ 26,6 xuống 14,8 mà quét PNG gốc
+               vẫn ĐẠT). tests/test_hinh_kg.gd::test_kiem_mau_vram chạy cả hai bước. Cùng luật 1–3, cùng ngưỡng.
 Cần Python 3 + Pillow + numpy.
 """
 from __future__ import annotations
@@ -227,6 +232,37 @@ def mau_trong_thu_muc(thu_muc: tuple[str, ...], bo_qua: tuple[str, ...] = ()) ->
     return rgb, [ten_file[nguon[i]] for i in idx]
 
 
+def kiem_tep(p: str, nen: bool | None = None) -> dict:
+    """Luật 1 (lõi A/B, cả sau Ác Mộng) cho MỘT ảnh (+ luật 2 tách nền nếu `nen`; None = theo thư mục tiles/ nen_phong/ trong đường dẫn).
+    → {dat, a, b, a_am, b_am, tach?, px_truot}: ΔE nhỏ nhất và số điểm ảnh (alpha ≥ 128) < NGUONG. Dùng cho bản đã giải VRAM (kg_import)."""
+    a = _doc_png(p)
+    if a is None:
+        return {"dat": False, "loi": "không đọc được"}
+    if nen is None:
+        nen = any(f"{os.sep}{t}{os.sep}" in os.sep + os.path.normpath(p) for t in THU_MUC_NEN)
+    px = a[a[:, :, 3] >= 128][:, :3].astype(np.uint32)
+    if len(px) == 0:
+        return {"dat": True, "px_truot": 0}
+    goi, dem = np.unique(px[:, 0] << 16 | px[:, 1] << 8 | px[:, 2], return_counts=True)
+    u = np.stack([(goi >> 16) & 255, (goi >> 8) & 255, goi & 255], axis=-1).astype(np.uint8)
+    u_am = ac_mong_nhieu(u)
+    kq: dict = {"dat": True, "px_truot": 0}
+    xau = np.zeros(len(u), bool)
+    for ten, goc in (("a", kg_mau.DAN_A), ("b", kg_mau.DAN_B)):
+        for hau, m in (("", u), ("_am", u_am)):
+            d = de_nhieu(hex_rgb(goc), m)
+            kq[ten + hau] = round(float(d.min()), 1)
+            xau |= d < NGUONG
+    if nen:
+        t = np.maximum(de_nhieu(hex_rgb(kg_mau.MUC), u), de_nhieu(hex_rgb(kg_mau.DAN_VIEN), u))
+        t_am = np.maximum(de_nhieu(hex_rgb(kg_mau.MUC), u_am), de_nhieu(hex_rgb(kg_mau.DAN_VIEN), u_am))
+        kq["tach"] = round(float(min(t.min(), t_am.min())), 1)
+        xau |= (t < NGUONG) | (t_am < NGUONG)
+    kq["px_truot"] = int(dem[xau].sum())
+    kq["dat"] = kq["px_truot"] == 0
+    return kq
+
+
 def _hex(c) -> str:
     return "#%02X%02X%02X" % tuple(int(v) for v in c)
 
@@ -324,9 +360,58 @@ def kiem(quet_asset: bool = True) -> dict:
     return ket_qua
 
 
+def _png_moi_ghi(giay: float) -> list[str]:
+    """PNG dưới DIR_ASSETS có mtime trong `giay` giây gần nhất (luồng khác đang sinh hình)."""
+    import time
+    gio = time.time()
+    moi = []
+    for dp, _, fs in os.walk(DIR_ASSETS):
+        for f in fs:
+            if f.endswith(".png"):
+                p = os.path.join(dp, f)
+                try:
+                    if gio - os.path.getmtime(p) < giay:
+                        moi.append(os.path.relpath(p, DIR_ASSETS))
+                except OSError:
+                    moi.append(os.path.relpath(p, DIR_ASSETS))
+    return moi
+
+
+def kiem_on_dinh(quet_asset: bool = True, lan_toi_da: int = 4) -> dict:
+    """kiem() nhưng KHÔNG ĐẠT mà có PNG vừa ghi (< 15 s; review chéo M2: test_kiem_mau_hd chập chờn khi D2/G sinh hình song song —
+    đọc phải ảnh ghi dở / nửa bộ) hoặc PNG không đọc được thì chờ rồi quét lại, tối đa `lan_toi_da` lần. Kết quả ghi `lan_quet` và
+    `png_dang_ghi` (lần cuối) để biết lỗi do tệp đang ghi hay lỗi thật."""
+    import time
+    kq: dict = {}
+    for lan in range(1, lan_toi_da + 1):
+        LOI_DOC.clear()
+        kq = kiem(quet_asset)
+        kq["lan_quet"] = lan
+        if kq["dat"] or not quet_asset:
+            return kq
+        moi = _png_moi_ghi(15.0)
+        kq["png_dang_ghi"] = moi[:20]
+        if not moi and not kq["loi_doc"]:
+            return kq     # trượt thật: không tệp nào đang ghi
+        time.sleep(4.0 * lan)
+    return kq
+
+
 def main() -> int:
+    global DIR_ASSETS
+    for a in sys.argv[1:]:
+        if a.startswith("--goc="):
+            DIR_ASSETS = os.path.abspath(a.split("=", 1)[1])
+            if not os.path.isdir(DIR_ASSETS):
+                print(f"kiem_mau: không có thư mục {DIR_ASSETS}", file=sys.stderr)
+                return 2
+    if "--tep" in sys.argv:
+        ds = [a for a in sys.argv[sys.argv.index("--tep") + 1:] if not a.startswith("--")]
+        kq_tep = {p: kiem_tep(p) for p in ds}
+        print(json.dumps(kq_tep, ensure_ascii=False))
+        return 0 if all(v["dat"] for v in kq_tep.values()) else 1
     quet = "--chi-bang" not in sys.argv
-    kq = kiem(quet)
+    kq = kiem_on_dinh(quet)
     if "--json" in sys.argv:
         print(json.dumps(kq, ensure_ascii=False))
         return 0 if kq["dat"] else 1

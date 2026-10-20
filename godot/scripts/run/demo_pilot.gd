@@ -5,12 +5,14 @@ extends InputSource
 ## Đánh: chạy 0,5 s theo hướng xoay dần rồi đứng bắn 1,5 s; mục tiêu bị đá che thì đi theo BFS tới gần nó.
 ## Sạch phòng / Miếu: đi theo BFS tới `room.goal_point` (bàn thờ, cửa). Chọn thẻ: (bước mod số thẻ). Miếu: máu < 50% thì hồi, không
 ## thì Thần khí. Long Khí đầy và còn quái thì Hóa Rồng (để bản ghi phủ cả rồng).
-## Đổi thẻ miễn phí một lần ở lần chọn thẻ đầu tiên (để bản ghi có quyết định `reroll`). Hồi sinh: "no".
+## Đổi thẻ miễn phí một lần ở lần chọn thẻ đầu tiên (để bản ghi có quyết định `reroll`). Hồi sinh: `revive_choice` ("no" mặc định).
+## M2: Chợ — mua món rẻ nhất mua được chưa mua (kỹ năng Quý thì chọn thẻ đầu), hết thì "leave"; Hành Trang: thẻ 0.
 
 const CYCLE_STEPS := 120
 const MOVE_STEPS := 30
 
 var use_reroll: bool = true
+var revive_choice: String = "no"   # "no" | "ad" | "gem" (bản ghi trọn chương có hồi sinh dùng "ad")
 var _rerolled: bool = false
 
 
@@ -41,7 +43,7 @@ func next_frame(world: World) -> InputFrame:
 func poll_decision(world: World) -> RunDecision:
 	match world.awaiting_kind:
 		RunDecision.CARD:
-			if use_reroll and not _rerolled and world.state.rerolls_free > 0:
+			if use_reroll and not _rerolled and world.state.rerolls_free > 0 and world.room.card_context != "co_dinh":
 				_rerolled = true
 				return RunDecision.new(world.step_index, RunDecision.REROLL, "free")
 			var opts: PackedStringArray = world.awaiting_options
@@ -51,7 +53,17 @@ func poll_decision(world: World) -> RunDecision:
 			var low := world.player.hp * 2 < world.player.hp_max
 			return RunDecision.new(world.step_index, RunDecision.SHRINE, "heal" if low or sopts.size() < 2 else "relic")
 		RunDecision.REVIVE:
-			return RunDecision.new(world.step_index, RunDecision.REVIVE, "no")
+			return RunDecision.new(world.step_index, RunDecision.REVIVE, revive_choice)
+		RunDecision.START_BONUS:
+			return RunDecision.new(world.step_index, RunDecision.START_BONUS, 0)
+		RunDecision.MARKET:
+			var best := Market.LEAVE
+			var best_p := 1 << 30
+			for it in Market.stall(world):
+				if bool(it["can_buy"]) and int(it["price"]) < best_p:
+					best_p = int(it["price"])
+					best = str(it["id"])
+			return RunDecision.new(world.step_index, RunDecision.MARKET, best)
 	return null
 
 
@@ -105,11 +117,21 @@ static func drive(world: World, pilot: InputSource, max_steps: int, recorder: Ru
 
 ## Sinh một bản ghi phát lại bằng người lái này dưới `rules` (null = data mặc định) — dùng cho `tools/phat_lai.gd --tao`
 ## và `--ghi-lai` (sinh lại sau khi đổi luật). Tham số sinh lưu ở khóa `tao_boi` của bản ghi (seed dạng chuỗi).
-static func generate(seed_v: int, seconds: float, invulnerable: bool, rules: RulesData = null) -> Dictionary:
+## `opts` (M2, lưu cả vào `tao_boi` để `--ghi-lai` sinh lại đúng): `ho_so` (Dictionary — hồ sơ của tiêu đề: mat_trong, vu_khi...),
+## `vu_khi` (id vũ khí mang vào), `go_loi` (thêm vào go_loi, vd. {"chet_o_phong": 12}), `cai_dat_luat` (thêm), `hoi_sinh` ("no"|"ad"|"gem").
+static func generate(seed_v: int, seconds: float, invulnerable: bool, rules: RulesData = null, opts: Dictionary = {}) -> Dictionary:
 	var st := RunState.new()
 	st.seed_value = seed_v
 	if invulnerable:
 		st.debug = {"bat_tu": true}
+	if opts.get("go_loi") is Dictionary:
+		st.debug.merge(opts["go_loi"] as Dictionary, true)
+	if opts.get("ho_so") is Dictionary:
+		st.profile.merge((opts["ho_so"] as Dictionary).duplicate(true), true)
+	if opts.has("vu_khi"):
+		st.weapon_id = str(opts["vu_khi"])
+	if opts.get("cai_dat_luat") is Dictionary:
+		st.rule_settings.merge(opts["cai_dat_luat"] as Dictionary, true)
 	var h := st.to_header()
 	var w := World.new()
 	w.strict = true
@@ -117,7 +139,11 @@ static func generate(seed_v: int, seconds: float, invulnerable: bool, rules: Rul
 	var rec := RunRecorder.new()
 	rec.begin(h)
 	var pilot: DemoPilot = new()  # không viết DemoPilot.new() trong hàm tĩnh của chính lớp: Godot giữ tham chiếu vòng, rò lúc thoát
+	pilot.revive_choice = str(opts.get("hoi_sinh", "no"))
 	drive(w, pilot, World.steps(seconds), rec)
 	var data := rec.finish(w)
 	data["tao_boi"] = {"cong_cu": "DemoPilot", "seed": str(seed_v), "giay": seconds, "bat_tu": invulnerable}
+	for k: String in ["ho_so", "vu_khi", "go_loi", "cai_dat_luat", "hoi_sinh"]:
+		if opts.has(k):
+			(data["tao_boi"] as Dictionary)[k] = opts[k]
 	return data

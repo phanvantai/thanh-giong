@@ -647,12 +647,16 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  -22,
-  168
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.818,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -685,8 +689,16 @@
   "so_o_vach": 21,
   "thieu": []
  },
- "vram_mb": 16.4,
+ "vram_mb": 15.3,
  "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 14,
+  "lan": 1,
+  "astc": 0,
+  "etc2": 3950,
+  "so_mau_sua": 0,
+  "dich_max": 0.0
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -702,12 +714,12 @@
    "###..^...^..s~~~",
    "###.....##...~~~",
    "###.^...##..^~~~",
-   "##.s.........~b~",
+   "##.s..s....s.~b~",
    "#......^..^..~~~",
    "#.b..o.......~~~",
-   "#....^...s..^~~~",
+   "#....^......^~~~",
    "#.......~~~..~~~",
-   "#....o..~~~.s~~~",
+   "#....o..~~~..~~~",
    "#............~~~",
    "##...^.o.....~~~",
    "##..##....###~~~",
@@ -736,8 +748,8 @@
   ]
  },
  "ghi_chu": [
-  "chủ đề sàn: vo_vun (49 nét)",
+  "chủ đề sàn: vo_vun (48 nét)",
   "thuyền đắm trên cụm 6 ô, góc 0°, gãy 0"
  ],
- "bam_nguon": "280299b7"
+ "bam_nguon": "a6cf6fbc"
 }

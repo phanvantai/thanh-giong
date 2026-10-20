@@ -157,6 +157,126 @@
   "ghi_chu": "Sắt Nung (hoa_sat_nung): lao nung — mũi trắng điệp, vạch nung mực, tia lửa nghệ (không son: son là màu nguy hiểm). dan/sat_nung.png để dành cho khối sắt Ngư Tinh (M2). Khung i (ô (i % cot, i / cot)) = hướng i × 22,5° (0 sang phải, tăng theo chiều kim đồng hồ màn hình); tâm khung = vị trí đạn (thân dời lên trước 2 logic, vệt tốc độ ~22 logic phía sau). Đòn ta luôn DÀI, đạn địch luôn TRÒN (HUONG §6.1). MultiMesh scale ti_le.",
   "don_vi": "px"
  },
+ "dan/manh_dong.png": {
+  "khung": [
+   64,
+   64
+  ],
+  "khung_px": [
+   64,
+   64
+  ],
+  "ti_le": 0.25,
+  "cot": 8,
+  "hang": 2,
+  "tam": [
+   32,
+   32
+  ],
+  "tam_px": [
+   32,
+   32
+  ],
+  "so_huong": 16,
+  "dai_logic": 6,
+  "rong_logic": 3,
+  "ghi_chu": "Mảnh đồng Giáp Đồng Đông Sơn (sk_tho_kim): 8 mảnh toả tròn khi trúng đòn / khiên chặn. Cùng hợp đồng dan/lao.png (khung i = hướng i × 22,5°, ô (i % cot, i / cot)). Thoi nghệ sống trắng, vệt mực: đòn ta DÀI, không tròn.",
+  "don_vi": "px"
+ },
+ "dan/no.png": {
+  "khung": [
+   176,
+   176
+  ],
+  "khung_px": [
+   176,
+   176
+  ],
+  "ti_le": 0.25,
+  "cot": 8,
+  "hang": 2,
+  "tam": [
+   88,
+   88
+  ],
+  "tam_px": [
+   88,
+   88
+  ],
+  "so_huong": 16,
+  "dai_logic": 16,
+  "rong_logic": 3.5,
+  "ghi_chu": "Tên Nỏ Đồng (đạn người chơi, no_dong 02 §6). Cùng hợp đồng dan/lao.png: khung i (ô (i % cot, i / cot)) = hướng i × 22,5°; tâm khung = vị trí đạn (thân dời lên trước 2 logic). Mảnh hơn lao để đọc ra vũ khí; vẫn DÀI (đòn ta).",
+  "don_vi": "px"
+ },
+ "dan/no_sat_nung.png": {
+  "khung": [
+   176,
+   176
+  ],
+  "khung_px": [
+   176,
+   176
+  ],
+  "ti_le": 0.25,
+  "cot": 8,
+  "hang": 2,
+  "tam": [
+   88,
+   88
+  ],
+  "tam_px": [
+   88,
+   88
+  ],
+  "so_huong": 16,
+  "dai_logic": 16,
+  "rong_logic": 3.5,
+  "ghi_chu": "Sắt Nung (hoa_sat_nung) khi cầm Nỏ: mũi trắng điệp, vạch nung mực, tia nghệ (không son). Cùng hợp đồng dan/lao.png: khung i (ô (i % cot, i / cot)) = hướng i × 22,5°; tâm khung = vị trí đạn (thân dời lên trước 2 logic). Mảnh hơn lao để đọc ra vũ khí; vẫn DÀI (đòn ta).",
+  "don_vi": "px"
+ },
+ "dan/sat_nung.png": {
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 6,
+  "hang": 1,
+  "tam_px": [
+   64.0,
+   64.0
+  ],
+  "tam_bay_px": [
+   88.0,
+   64.0
+  ],
+  "hoat_canh": {
+   "mang": [
+    0,
+    1
+   ],
+   "bay": [
+    2
+   ],
+   "tan": [
+    3,
+    4,
+    5
+   ]
+  },
+  "fps_goi_y": {
+   "mang": 4,
+   "tan": 8
+  },
+  "ban_kinh_logic": 6,
+  "ghi_chu": "Khối Sắt Nung (03 §3.3 pha 3): `mang` [0, 1] 4 Hz trên đầu Long Quân (tam_px ở tâm khối, đặt ≈ 14 logic trên tâm hitbox); `bay` khung 2 khi ném 200 px/s — vẽ nhìn phải, view xoay theo hướng bay, gốc = tam_bay_px (vệt lửa nghệ phía sau); `tan` [3, 4, 5] 8 fps khi trượt (rơi, nứt, tan thành than + khói). Son + nhũ: không phải đạn địch (không tròn, không hồng/chanh). Không nén VRAM (dan/).",
+  "don_vi": "px"
+ },
  "fx/bao_truoc.png": {
   "khung": [
    80,
@@ -316,6 +436,31 @@
   "ghi_chu": "Vết cháy sém sau vò dầu nổ: tâm = tâm vò, vẽ lớp DƯỚI nhân vật (fx_under), scale radius / 28; xoay ngẫu nhiên. Hoạt cảnh 'chay' 10 bước ở 2,5 fps = 4,0 s (khung 0 giữ 3,2 s, rồi ăn mòn 1 → 2). Mực một mức, không nhân alpha mờ.",
   "don_vi": "px"
  },
+ "fx/chem.png": {
+  "khung": [
+   640,
+   160
+  ],
+  "khung_px": [
+   640,
+   160
+  ],
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 2,
+  "fps_goi_y": 14,
+  "hoat_canh": {
+   "chem": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "dai_logic": 140,
+  "ghi_chu": "Chém ba khúc (Ngư Tinh chết, 03 §3.3 + mockup_trum): hai vệt chém nối đuôi qua thân (giữa đầu–thân và thân–đuôi), tâm khung = giữa vết, vẽ NGANG (+x) → view xoay theo đường cắt, phóng theo dài vết / dai_logic. Nghệ lõi trắng + dải nhũ, vành mực răng cưa (sao gãy khúc kéo dài — đòn ta). Một lần 14 fps, lúc chậm thời gian 1,2 s.",
+  "don_vi": "px"
+ },
  "fx/chet.png": {
   "khung": [
    256,
@@ -365,6 +510,54 @@
   "ghi_chu": "hàng = loại (thu_tu: Cháy, Độc, Chậm, Trói, Choáng), cột = khung nhấp; đặt trên đầu quái, scale ti_le.",
   "don_vi": "px"
  },
+ "fx/dung_nham.png": {
+  "khung": [
+   240,
+   240
+  ],
+  "khung_px": [
+   240,
+   240
+  ],
+  "ti_le": 0.25,
+  "cot": 5,
+  "hang": 1,
+  "fps_goi_y": {
+   "chay": 6,
+   "tan": 4
+  },
+  "hoat_canh": {
+   "chay": [
+    0,
+    1,
+    2
+   ],
+   "tan": [
+    3,
+    4
+   ]
+  },
+  "ban_kinh": 24,
+  "ghi_chu": "Dung Nham (sk_hoa_tho, bán kính 24 logic, 3 s): vẽ lớp SÀN dưới nhân vật; `chay` lặp 6 fps, 0,5 s cuối `tan` (khe nứt khép). Đòn ta: vỏ mực nứt lộ lòng NGHỆ + bọt NHŨ (Song Kỹ bậc Thần, ≤ 5% màn) — KHÔNG son (son = nguy hiểm của yêu).",
+  "don_vi": "px"
+ },
+ "fx/gach_cham.png": {
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 1,
+  "hang": 1,
+  "lat_lap": true,
+  "chu_ky_px": 16,
+  "ghi_chu": "Gạch chàm 45° ngược chiều gach_son (lát lặp, texture_repeat, alpha 0,35 → 0,6): tô KHE AN TOÀN 32 logic của sóng quét Ngư Tinh (03 §3.3 D). Chàm = phe ta / an toàn; son = nguy hiểm — hai gạch không lẫn hướng, không lẫn màu.",
+  "don_vi": "px"
+ },
  "fx/gach_son.png": {
   "khung": [
    128,
@@ -379,6 +572,88 @@
   "hang": 1,
   "lat_lap": true,
   "ghi_chu": "Lát lặp (texture_repeat): gạch son 45°, chu kỳ 16 px texture theo x. View tô vùng báo trước bằng texture này (xoay UV theo làn, alpha 0,35 → 0,6 nhấp) + viền son nét đứt + mũi V (fx/bao_truoc.png). Gạch cảnh là mực '/', báo trước là son — không lẫn.",
+  "don_vi": "px"
+ },
+ "fx/hoi_mau.png": {
+  "khung": [
+   240,
+   240
+  ],
+  "khung_px": [
+   240,
+   240
+  ],
+  "ti_le": 0.25,
+  "cot": 6,
+  "hang": 1,
+  "fps_goi_y": 10,
+  "hoat_canh": {
+   "hoi": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "ghi_chu": "Hồi máu của kỹ năng/Thần khí (Hồi Xuân, Máu Cây, Hút Nhựa, Núi Vững, Ngọc Biển Đông): tâm = tam_hitbox Long Quân, một lần 10 fps, lá giấy gân nghệ + sao thoi nghệ bay lên. Không dùng màu lục (LUC chỉ cho giao diện).",
+  "don_vi": "px"
+ },
+ "fx/hut.png": {
+  "khung": [
+   400,
+   400
+  ],
+  "khung_px": [
+   400,
+   400
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "fps_goi_y": 10,
+  "hoat_canh": {
+   "hut": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "ban_kinh": 46,
+  "ghi_chu": "Ngư Tinh đòn C / C' (há miệng hút người chơi): tâm khung = điểm yếu miệng (trum/ngu_tinh.png › mieng_logic), lặp suốt 2,5–3 s há, vẽ lớp DƯỚI nhân vật; vệt nước mực-điệp cong chụm vào tâm + bọt. Không son (báo trước của C là miệng đỏ rực + gầm).",
+  "don_vi": "px"
+ },
+ "fx/khien_dat.png": {
+  "khung": [
+   240,
+   240
+  ],
+  "khung_px": [
+   240,
+   240
+  ],
+  "ti_le": 0.25,
+  "cot": 5,
+  "hang": 1,
+  "fps_goi_y": {
+   "co": 3,
+   "vo": 12
+  },
+  "hoat_canh": {
+   "co": [
+    0,
+    1
+   ],
+   "vo": [
+    2,
+    3,
+    4
+   ]
+  },
+  "ban_kinh": 13,
+  "ghi_chu": "Khiên Đất (tho_khien_dat): tâm khung = tam_hitbox Long Quân; `co` lặp khi khiên sẵn sàng (vẽ SAU nhân vật — vòng dẹt 3/4 quanh chân/ngực), `vo` một lần khi khiên chặn đòn (rồi ẩn tới lúc hồi). Đá giấy ố + mực, dây nghệ = phe ta.",
   "don_vi": "px"
  },
  "fx/long_khi.png": {
@@ -403,6 +678,32 @@
    ]
   },
   "ghi_chu": "Long Khí đầy: tâm khung = tam_hitbox Long Quân, lặp, alpha 0,8. Không quầng sáng (06 §0.1).",
+  "don_vi": "px"
+ },
+ "fx/mua_bac.png": {
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "fps_goi_y": 14,
+  "hoat_canh": {
+   "roi": [
+    0
+   ],
+   "vo": [
+    1,
+    2,
+    3
+   ]
+  },
+  "ghi_chu": "Mưa Bạc (sk_kim_thuy): `roi` khung 0 = mũi nước bạc mũi CHĨA XUỐNG (tâm khung = mũi − 8 logic), view thả từ trên xuống quái (~0,25 s); `vo` một lần 14 fps tại điểm chạm (tâm = điểm chạm). Bạc = trắng điệp + chàm sáng (BAC chỉ cho giao diện).",
   "don_vi": "px"
  },
  "fx/nhat.png": {
@@ -492,6 +793,64 @@
   "ghi_chu": "Vò dầu rái nổ: tâm = tâm vò, cỡ thật = vòng báo r 28 logic ở scale ti_le (view nhân radius / 28). 6 khung 10 fps = 0,6 s; khung 1–3 khối nổ son + nghệ PHỦ KÍN vòng báo, vòng tiếp tuyến mực đúng r 28. Đặc mọi khung — không nhân alpha. Sau nổ: fx/chay_sem.png (vết cháy sém) dưới đất 4 s.",
   "don_vi": "px"
  },
+ "fx/re_troi.png": {
+  "khung": [
+   144,
+   144
+  ],
+  "khung_px": [
+   144,
+   144
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "fps_goi_y": {
+   "troi": 14,
+   "tan": 8
+  },
+  "hoat_canh": {
+   "troi": [
+    0,
+    1
+   ],
+   "giu": [
+    2
+   ],
+   "tan": [
+    3
+   ]
+  },
+  "ban_kinh": 10,
+  "ghi_chu": "Rễ Trói (moc_re_troi) / Rừng Ngập Mặn (sk_thuy_moc): tâm khung = chân quái (pos + bán kính), trồi 2 khung rồi `giu` suốt thời gian Trói, `tan` lúc hết. Vẽ TRÊN quái (rễ quấn trước thân). scale theo cỡ quái / 10 logic.",
+  "don_vi": "px"
+ },
+ "fx/rung_dat.png": {
+  "khung": [
+   384,
+   384
+  ],
+  "khung_px": [
+   384,
+   384
+  ],
+  "ti_le": 0.25,
+  "cot": 5,
+  "hang": 1,
+  "fps_goi_y": 16,
+  "hoat_canh": {
+   "no": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "ban_kinh": 40,
+  "ghi_chu": "Rung Đất (tho_rung_dat, bán kính 40 logic): tâm = Long Quân, một lần 16 fps, vẽ lớp dưới (sàn). Đất nứt toả mực lõi nghệ + vành nghệ đứt khúc + đất văng giấy ố. scale = radius / 40. Dung Nham (sk_hoa_tho) để thêm fx/dung_nham.png.",
+  "don_vi": "px"
+ },
  "fx/song_nuoc.png": {
   "khung": [
    192,
@@ -514,6 +873,30 @@
    ]
   },
   "ghi_chu": "bọt cuộn Đông Sơn nở vòng (lặn, trồi, hóa rồng, rồng tan); vẽ dưới nhân vật. Cỡ thật ~44 logic ở khung cuối. Đặc mọi khung (khung cuối = cụm vỡ + giọt), không nhân alpha mờ dần.",
+  "don_vi": "px"
+ },
+ "fx/song_quet.png": {
+  "khung": [
+   1024,
+   160
+  ],
+  "khung_px": [
+   1024,
+   160
+  ],
+  "ti_le": 0.25,
+  "cot": 1,
+  "hang": 2,
+  "fps_goi_y": 6,
+  "hoat_canh": {
+   "quet": [
+    0,
+    1
+   ]
+  },
+  "rong_logic": 256,
+  "mep_quet_px": 152,
+  "ghi_chu": "Ngư Tinh đòn D (sóng quét 120 px/s từ trên xuống): dải ngang 256 logic (vừa bề rộng phòng; `texture_repeat` nếu rộng hơn), thân khối mực + mép răng cưa vành son (không chàm: chàm = khe an toàn); mép quét (hitbox sóng) ở y = mep_quet_px của khung; khe an toàn = cắt dải đúng 32 logic (view vẽ hai đoạn). Báo trước 1,0 s: sàn gạch son (fx/gach_son.png) + khe tô fx/gach_cham.png.",
   "don_vi": "px"
  },
  "fx/trung.png": {
@@ -659,6 +1042,29 @@
    ]
   },
   "ghi_chu": "Rắn Nước hộ vệ (thuy_ran_nuoc): vẽ nhìn PHẢI, xoay theo hướng bơi quanh người; tâm khung = pos.",
+  "don_vi": "px"
+ },
+ "ho_ve/rua_vang.png": {
+  "khung": [
+   96,
+   96
+  ],
+  "khung_px": [
+   96,
+   96
+  ],
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 1,
+  "fps_goi_y": 5,
+  "hoat_canh": {
+   "boi": [
+    0,
+    1
+   ]
+  },
+  "ban_kinh_chan": 4,
+  "ghi_chu": "Rùa Vàng hộ vệ (tho_rua_vang; Kim Quy): mai nghệ ≈ 12 × 10 logic (hitbox chặn đạn 8 × 8), vẽ nhìn PHẢI — xoay theo tiếp tuyến quỹ đạo quanh người như ran_nuoc; tâm khung = pos.",
   "don_vi": "px"
  },
  "nhan_vat/long_quan.png": {
@@ -843,6 +1249,36 @@
   "ghi_chu": "HD Khắc gỗ (06 §0): texture ×4, đặt Sprite2D.scale = ti_le (0,25), offset = −tam_hitbox (px texture), lọc Linear + mipmap. Mọi toạ độ (tam_hitbox, chan, neo_tay) là px texture trong khung 312 × 312 (hình ×1,6, hitbox 4 logic giữ). Chỉ số khung đánh theo hàng (cot 6 — 312 px × 6 ≤ 2048; view đọc cot/hang). neo_tay = bàn tay phải để ghép vu_khi_tay (neo_cam). Khung chết không có neo (vũ khí ẩn).",
   "don_vi": "px"
  },
+ "nhan_vat/ong_lao_chai.png": {
+  "ti_le": 0.25,
+  "khung": [
+   256,
+   256
+  ],
+  "khung_px": [
+   256,
+   256
+  ],
+  "cot": 2,
+  "hang": 1,
+  "chan_px": [
+   128.0,
+   232
+  ],
+  "hoat_canh": {
+   "ngoi": [
+    0
+   ],
+   "rit_dieu": [
+    1
+   ]
+  },
+  "fps_goi_y": {
+   "ngoi": 1
+  },
+  "ghi_chu": "Ông Lão Chài (06 §3.1, Chợ phiên 05 §4.6): đặt chân (chan_px) tại giữa đáy ô 'C' (thúng hàng) lệch 1 ô trái, xếp theo y. Luân phiên ngoi ↔ rit_dieu mỗi 3–5 s (ngẫu nhiên) — không động liên tục. Cỡ cùng tỉ lệ Long Quân (×1,6).",
+  "don_vi": "px"
+ },
  "nhan_vat/rong_nuoc.png": {
   "kieu": "xoay",
   "ti_le": 0.25,
@@ -968,9 +1404,10 @@
   ],
   "ti_le": 0.25,
   "cot": 2,
-  "hang": 1,
+  "hang": 2,
   "vu_khi": [
-   "lao_dong"
+   "lao_dong",
+   "no_dong"
   ],
   "cot_ten": [
    "cam",
@@ -991,7 +1428,7 @@
    "nem": "nem khung 0 (gồng)",
    "an": "nem khung 1–2, chet"
   },
-  "ghi_chu": "chỉ số khung = hàng × 2 + cột; neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; lật ngang cùng Long Quân; scale = ti_le. Cán để hở đúng chỗ nắm (bàn tay Long Quân lộ ra như đang nắm).",
+  "ghi_chu": "chỉ số khung = hàng × 2 + cột (hàng = chỉ số trong vu_khi: 0 lao_dong, 1 no_dong); neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; lật ngang cùng Long Quân; scale = ti_le. Cán để hở đúng chỗ nắm (bàn tay Long Quân lộ ra như đang nắm).",
   "don_vi": "px"
  },
  "phong/so.png": {
@@ -1333,6 +1770,29 @@
   "ghi_chu": "khung 2 = ngắm: đầu cúi, càng giơ cao trên đỉnh đầu, kìm mở. HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cũ cho lõi (data/quai.json của B chép, test_ai_quai kiểm) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (đặt bóng fx/bong.png).",
   "don_vi": "logic"
  },
+ "thu_tich/van_hoa.png": {
+  "ti_le": 0.25,
+  "khung": [
+   512,
+   512
+  ],
+  "khung_px": [
+   512,
+   512
+  ],
+  "cot": 3,
+  "hang": 2,
+  "thu_tu": [
+   "van_hoa_lac_long_quan",
+   "van_hoa_trong_dong",
+   "van_hoa_chim_lac",
+   "van_hoa_ho_tay",
+   "van_hoa_oc_tien",
+   "mo_dau"
+  ],
+  "ghi_chu": "Thư Tịch nhóm van_hoa (04 §5.1): ô 128 logic, nền trong suốt (đế tròn giấy in sẵn), thứ tự = '#n' trong data/thu_tich.json (R): 0 Lạc Long Quân, 1 Trống đồng, 2 Chim Lạc, 3 Hồ Tây, 4 Ốc tiền, 5 trang mở đầu.",
+  "don_vi": "px"
+ },
  "tiles/c1_tiles.png": {
   "o": 16,
   "cot": 8,
@@ -1443,13 +1903,506 @@
   "fps_goi_y": 10,
   "dat": "đáy khung trùng đáy hàng tường 0 tại 3 ô 'D' (cửa nhô 8 px lên trên phòng)"
  },
- "tranh/t2_ba_khuc.png": {
+ "tranh/t1_len_bo.png": {
+  "ti_le": 0.25,
   "khung": [
-   256,
-   192
+   1024,
+   768
   ],
-  "loi": "khac_go",
-  "ghi_chu": "mẫu duyệt M0b; phương án còn lại ở tools/out/t2_ba_khuc_<loi>.png"
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t1 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (D2, M2); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Ngư Tinh / Long Quân / sắt nung ghép từ tờ của luồng D.",
+  "don_vi": "px"
+ },
+ "tranh/t2_ba_khuc.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t2 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (D2, M2); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Ngư Tinh / Long Quân / sắt nung ghép từ tờ của luồng D.",
+  "don_vi": "px"
+ },
+ "trum/ngu_tinh.png": {
+  "kieu": "xoay",
+  "ti_le": 0.25,
+  "px_logic": 4.0,
+  "huong": "MỘT hướng: mảnh vẽ nhìn phải (+x = phía trước). View xoay theo hướng mảnh (draw_set_transform góc = atan2 hướng), scale (ti_le, ti_le) — lật dọc (ti_le, −ti_le) khi `lat` và hướng sang trái; ô (x, y, khung) px, gốc mảnh = tam px trong ô",
+  "manh": {
+   "dau_khep": {
+    "x": 680,
+    "y": 736,
+    "khung": [
+     316,
+     316
+    ],
+    "tam": [
+     154,
+     170
+    ],
+    "lat": true
+   },
+   "dau_he": {
+    "x": 344,
+    "y": 736,
+    "khung": [
+     336,
+     328
+    ],
+    "tam": [
+     154,
+     170
+    ],
+    "lat": true
+   },
+   "dau_ha": {
+    "x": 1648,
+    "y": 372,
+    "khung": [
+     316,
+     340
+    ],
+    "tam": [
+     154,
+     170
+    ],
+    "lat": true
+   },
+   "dau_ha_bao": {
+    "x": 0,
+    "y": 736,
+    "khung": [
+     344,
+     336
+    ],
+    "tam": [
+     154,
+     170
+    ],
+    "lat": true
+   },
+   "dau_choang": {
+    "x": 0,
+    "y": 0,
+    "khung": [
+     316,
+     372
+    ],
+    "tam": [
+     154,
+     208
+    ],
+    "lat": true
+   },
+   "dot_a": {
+    "x": 1540,
+    "y": 736,
+    "khung": [
+     168,
+     268
+    ],
+    "tam": [
+     83,
+     133
+    ],
+    "lat": true
+   },
+   "dot_b": {
+    "x": 1708,
+    "y": 736,
+    "khung": [
+     208,
+     268
+    ],
+    "tam": [
+     122,
+     133
+    ],
+    "lat": true
+   },
+   "duoi": {
+    "x": 376,
+    "y": 1072,
+    "khung": [
+     232,
+     224
+    ],
+    "tam": [
+     154,
+     110
+    ],
+    "lat": true
+   },
+   "dau_khep_p2": {
+    "x": 1016,
+    "y": 372,
+    "khung": [
+     316,
+     344
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_he_p2": {
+    "x": 344,
+    "y": 372,
+    "khung": [
+     336,
+     356
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_ha_p2": {
+    "x": 948,
+    "y": 0,
+    "khung": [
+     316,
+     368
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_ha_bao_p2": {
+    "x": 1580,
+    "y": 0,
+    "khung": [
+     344,
+     364
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_choang_p2": {
+    "x": 316,
+    "y": 0,
+    "khung": [
+     316,
+     372
+    ],
+    "tam": [
+     154,
+     208
+    ],
+    "lat": true
+   },
+   "dot_a_p2": {
+    "x": 0,
+    "y": 1072,
+    "khung": [
+     168,
+     268
+    ],
+    "tam": [
+     83,
+     133
+    ],
+    "lat": true
+   },
+   "dot_b_p2": {
+    "x": 168,
+    "y": 1072,
+    "khung": [
+     208,
+     268
+    ],
+    "tam": [
+     122,
+     133
+    ],
+    "lat": true
+   },
+   "duoi_p2": {
+    "x": 608,
+    "y": 1072,
+    "khung": [
+     232,
+     224
+    ],
+    "tam": [
+     154,
+     110
+    ],
+    "lat": true
+   },
+   "dau_khep_p3": {
+    "x": 1332,
+    "y": 372,
+    "khung": [
+     316,
+     344
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_he_p3": {
+    "x": 680,
+    "y": 372,
+    "khung": [
+     336,
+     356
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_ha_p3": {
+    "x": 1264,
+    "y": 0,
+    "khung": [
+     316,
+     368
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_ha_bao_p3": {
+    "x": 0,
+    "y": 372,
+    "khung": [
+     344,
+     364
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dau_choang_p3": {
+    "x": 632,
+    "y": 0,
+    "khung": [
+     316,
+     372
+    ],
+    "tam": [
+     154,
+     208
+    ],
+    "lat": true
+   },
+   "dot_a_p3": {
+    "x": 996,
+    "y": 736,
+    "khung": [
+     168,
+     276
+    ],
+    "tam": [
+     83,
+     139
+    ],
+    "lat": true
+   },
+   "dot_b_p3": {
+    "x": 1164,
+    "y": 736,
+    "khung": [
+     208,
+     276
+    ],
+    "tam": [
+     122,
+     139
+    ],
+    "lat": true
+   },
+   "duoi_p3": {
+    "x": 840,
+    "y": 1072,
+    "khung": [
+     232,
+     224
+    ],
+    "tam": [
+     154,
+     110
+    ],
+    "lat": true
+   },
+   "dot_nhay": {
+    "x": 1372,
+    "y": 736,
+    "khung": [
+     168,
+     276
+    ],
+    "tam": [
+     83,
+     139
+    ],
+    "lat": true
+   },
+   "dau_ngam": {
+    "x": 680,
+    "y": 736,
+    "khung": [
+     316,
+     316
+    ],
+    "tam": [
+     154,
+     170
+    ],
+    "lat": true
+   },
+   "dot": {
+    "x": 1540,
+    "y": 736,
+    "khung": [
+     168,
+     268
+    ],
+    "tam": [
+     83,
+     133
+    ],
+    "lat": true
+   },
+   "dau_ngam_p2": {
+    "x": 1016,
+    "y": 372,
+    "khung": [
+     316,
+     344
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dot_p2": {
+    "x": 0,
+    "y": 1072,
+    "khung": [
+     168,
+     268
+    ],
+    "tam": [
+     83,
+     133
+    ],
+    "lat": true
+   },
+   "dau_ngam_p3": {
+    "x": 1332,
+    "y": 372,
+    "khung": [
+     316,
+     344
+    ],
+    "tam": [
+     154,
+     199
+    ],
+    "lat": true
+   },
+   "dot_p3": {
+    "x": 996,
+    "y": 736,
+    "khung": [
+     168,
+     276
+    ],
+    "tam": [
+     83,
+     139
+    ],
+    "lat": true
+   }
+  },
+  "so_dot": 10,
+  "ban_kinh_goi_y": {
+   "dau": 20,
+   "dot": 12,
+   "duoi": 12
+  },
+  "khoang_dot_goi_y": {
+   "dau_dot": 28,
+   "dot_dot": 20,
+   "dot_duoi": 22
+  },
+  "ti_ve_dot": [
+   1.0,
+   0.978,
+   0.956,
+   0.933,
+   0.911,
+   0.889,
+   0.867,
+   0.844,
+   0.822,
+   0.8
+  ],
+  "ti_ve_duoi": 0.85,
+  "ban_kinh_ve": {
+   "dau": 30.0,
+   "dot": 14.2
+  },
+  "mieng_logic": [
+   18.0,
+   8.0
+  ],
+  "ban_kinh_mieng_ve": 16,
+  "hau_to_pha": {
+   "1": "",
+   "2": "_p2",
+   "3": "_p3"
+  },
+  "mieng_khung": {
+   "khep": "dau_khep",
+   "he": "dau_he",
+   "ha": "dau_ha",
+   "bao_c": "dau_ha_bao",
+   "choang": "dau_choang"
+  },
+  "chan_fps": 6,
+  "mau_hat": [
+   "muc",
+   "son",
+   "nghe"
+  ],
+  "mau_hat_hex": [
+   "#1C1814",
+   "#BE3A26",
+   "#E7A321"
+  ],
+  "ghi_chu": "Ngư Tinh (03 §3.3): đầu + 10 đốt chân rết + đuôi. Tên mảnh = gốc + hau_to_pha[pha] (pha 1 không hậu tố); thiếu tên thì về bản pha 1. Đầu: dau_khep (bơi, nghỉ), dau_he (báo trước phun nước A: miệng hé sáng 0,6 s), dau_ha (lúc bắn A, trồi B, C đang há 2,5/3 s + fx/hut; điểm yếu ×3 tại mieng_logic), dau_ha_bao (báo trước C 0,8 s: miệng đỏ rực, lòng son đặc, vòng son nét đứt — KHÔNG dùng dau_ha cho windup của C), dau_choang (Choáng 4 s sau sắt nung; có đủ _p2/_p3 — choáng chỉ xảy ra ở pha 3 nên phải lấy dau_choang_p3). Cỡ hình khớp hitbox lõi: sọ đặc ≈ 60 × 39 logic quanh hb 20, đĩa đốt r 14,25 → 11,4 quanh hb 12 (gai, vây, râu, chân rết vượt ra ngoài). Đốt: dot_a/dot_b luân phiên chan_fps khi đang trườn (lệch pha theo chỉ số đốt cho sóng chân rết), dot_nhay = Ác Mộng G (0,5 s trước khi đốt bắn). ti_ve_dot[i] = hệ số phóng hình đốt i (thân thuôn dần về đuôi như mockup_trum; chỉ hình), ti_ve_duoi cho đuôi. Vẽ đuôi → đốt → đầu, xoay theo hướng mảnh, lật dọc khi sang trái. Chết: shatter như Thuồng Luồng (đầu, thân, đuôi văng ba hướng) → tranh t2_ba_khuc. Lặn (B): fx/bong_lan.png scale ≈ 2. Chỉ là hình — hitbox do B (data/trum/ngu_tinh.json).",
+  "don_vi": "px"
  },
  "trum/thuong_luong.png": {
   "kieu": "xoay",
@@ -1707,18 +2660,36 @@
    "thuy_nay_tuong",
    "thuy_ran_nuoc",
    "thuy_nuoc_xoay",
+   "moc_hoi_xuan",
+   "moc_mau_cay",
+   "moc_gai_doc",
+   "moc_hut_nhua",
+   "moc_re_troi",
    "hoa_lua_thieu",
    "hoa_hoa_khi",
    "hoa_sat_nung",
    "hoa_chim_lac",
    "hoa_lua_lan",
+   "tho_khien_dat",
+   "tho_da_dong",
+   "tho_nui_vung",
+   "tho_rua_vang",
+   "tho_rung_dat",
    "tr_toc_danh",
    "tr_chi_mang",
    "tr_buoc_nhanh",
    "tr_hoi_rong",
    "tr_tram_yeu",
+   "sk_kim_thuy",
+   "sk_thuy_moc",
+   "sk_moc_hoa",
+   "sk_hoa_tho",
+   "sk_tho_kim",
    "tk_trong_dong",
-   "tk_vay_rong"
+   "tk_vay_rong",
+   "tk_chieng_dong",
+   "tk_long_chim_lac",
+   "tk_ngoc_bien"
   ],
   "bac": {
    "kim_da_tia": "thuong",
@@ -1731,20 +2702,57 @@
    "thuy_nay_tuong": "quy",
    "thuy_ran_nuoc": "quy",
    "thuy_nuoc_xoay": "quy",
+   "moc_hoi_xuan": "thuong",
+   "moc_mau_cay": "thuong",
+   "moc_gai_doc": "thuong",
+   "moc_hut_nhua": "quy",
+   "moc_re_troi": "quy",
    "hoa_lua_thieu": "thuong",
    "hoa_hoa_khi": "thuong",
    "hoa_sat_nung": "quy",
    "hoa_chim_lac": "quy",
    "hoa_lua_lan": "quy",
+   "tho_khien_dat": "thuong",
+   "tho_da_dong": "thuong",
+   "tho_nui_vung": "thuong",
+   "tho_rua_vang": "quy",
+   "tho_rung_dat": "quy",
    "tr_toc_danh": "thuong",
    "tr_chi_mang": "thuong",
    "tr_buoc_nhanh": "thuong",
    "tr_hoi_rong": "thuong",
    "tr_tram_yeu": "quy",
+   "sk_kim_thuy": "than",
+   "sk_thuy_moc": "than",
+   "sk_moc_hoa": "than",
+   "sk_hoa_tho": "than",
+   "sk_tho_kim": "than",
    "tk_trong_dong": "than",
-   "tk_vay_rong": "than"
+   "tk_vay_rong": "than",
+   "tk_chieng_dong": "than",
+   "tk_long_chim_lac": "than",
+   "tk_ngoc_bien": "than"
   },
-  "ghi_chu": "HD khắc gỗ (bang_bieu_tuong.png): ô i ở (i % 8, i // 8) × 128 px, vẽ ở 32 px logic (scale 0,25). Vành theo bậc: Thường mực · Quý vòng chàm · Thần vòng nghệ + răng cưa; Thần khí đĩa nhũ. Ô chưa vẽ trong suốt (M2+)",
+  "ghi_chu": "HD khắc gỗ (bang_bieu_tuong.png): ô i ở (i % 8, i // 8) × 128 px, vẽ ở 32 px logic (scale 0,25). Vành theo bậc: Thường mực · Quý vòng chàm · Thần vòng nghệ + răng cưa; Thần khí đĩa nhũ. M2: đủ 40 ô",
+  "don_vi": "px"
+ },
+ "ui/bieu_tuong_vu_khi.png": {
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 1,
+  "thu_tu": [
+   "lao_dong",
+   "no_dong"
+  ],
+  "ghi_chu": "biểu tượng vũ khí (Lò Đúc, chọn vũ khí trước lượt 05 §4.3): đĩa giấy ố vành mực + hình đồng nghệ; ô i = thu_tu[i]",
   "don_vi": "px"
  },
  "ui/dau_trien.png": {
@@ -1823,6 +2831,1108 @@
   ],
   "axis_stretch": "STRETCH",
   "ghi_chu": "ô i = biến thể i; NinePatch patch_margin 32 px (8 px logic), lòng giấy",
+  "don_vi": "px"
+ },
+ "ui/man/cho.png": {
+  "ti_le": 0.25,
+  "khung": [
+   240,
+   240
+  ],
+  "khung_px": [
+   240,
+   240
+  ],
+  "cot": 4,
+  "hang": 3,
+  "thu_tu": [
+   "met",
+   "met_het_tien",
+   "met_da_mua",
+   "ky_nang_quy",
+   "hoi_mau",
+   "doi_the",
+   "than_khi",
+   ""
+  ],
+  "vung": {
+   "the_gia": [
+    0,
+    480,
+    160,
+    64
+   ],
+   "bong_thoai": [
+    200,
+    480,
+    480,
+    176
+   ]
+  },
+  "le_9_slice": {
+   "the_gia": 24,
+   "bong_thoai": {
+    "trai": 64,
+    "phai": 64,
+    "tren": 30,
+    "duoi": 46
+   }
+  },
+  "ghi_chu": "Bảng Chợ (05 §4.6): mỗi món = mẹt 60 logic (met / met_het_tien khi thiếu sò / met_da_mua có triện) + hình món (cùng tâm, thu ×0,8) + thẻ giá 9-slice dưới (chữ số + ui/tien.png vo_so). Bảng: ui/man/ket_qua.png › to_giay 9-slice; chân dung ui/man/cho_ong_lao.png + bong_thoai (câu thoại 8 câu xoay vòng, chữ mực 9 px logic). Nút Mua / Đi tiếp: ui/nut.png.",
+  "don_vi": "px"
+ },
+ "ui/man/cho_ong_lao.png": {
+  "ti_le": 0.25,
+  "khung": [
+   512,
+   512
+  ],
+  "khung_px": [
+   512,
+   512
+  ],
+  "cot": 1,
+  "hang": 1,
+  "chan_px": [
+   256,
+   470
+  ],
+  "ghi_chu": "chân dung Ông Lão Chài ở bảng Chợ (128 logic, góc trái trên bảng, cạnh bong_thoai)",
+  "don_vi": "px"
+ },
+ "ui/man/chon_chuong.png": {
+  "ti_le": 0.25,
+  "khung": [
+   640,
+   960
+  ],
+  "khung_px": [
+   640,
+   960
+  ],
+  "cot": 3,
+  "hang": 2,
+  "thu_tu": [
+   "chuong_1",
+   "chuong_2",
+   "chuong_3",
+   "chuong_1_khoa",
+   "chuong_2_khoa",
+   "chuong_3_khoa"
+  ],
+  "o_so_px": [
+   44,
+   44,
+   110,
+   106
+  ],
+  "vung_chu_px": [
+   26,
+   750,
+   588,
+   184
+  ],
+  "ghi_chu": "Chọn chương (05 §4.3): thẻ 160 × 240 logic, vuốt ngang (thẻ giữa 1×, hai bên 0,82× lệch). Số chương (I, II, III / 1 2 3) chữ GIAY trong o_so_px (mộc son); tên chương + 'Xa nhất: phòng n' chữ GIAY trong vung_chu_px (băng mực); dấu ✓ (ui/man/chon_chuong_phu.png) góc trên-phải. *_khoa: chưa mở + dòng 'Thắng chương trước để mở'.",
+  "don_vi": "px"
+ },
+ "ui/man/chon_chuong_phu.png": {
+  "ti_le": 0.25,
+  "khung_px": [
+   720,
+   248
+  ],
+  "vung": {
+   "cong_tac_thuong": [
+    0,
+    0,
+    360,
+    120
+   ],
+   "cong_tac_ac_mong": [
+    360,
+    0,
+    360,
+    120
+   ],
+   "tick_thuong": [
+    0,
+    120,
+    128,
+    128
+   ],
+   "tick_ac_mong": [
+    128,
+    120,
+    128,
+    128
+   ]
+  },
+  "ghi_chu": "công tắc Thường / Ác Mộng 90 × 30 logic (chỉ hiện khi chương đã thắng Thường; chữ hai bên do F); dấu ✓ đã thắng 32 logic. Hàng vũ khí: ui/khung_9.png + ui/bieu_tuong_vu_khi.png (luồng D).",
+  "don_vi": "px"
+ },
+ "ui/man/hoi_sinh.png": {
+  "ti_le": 0.25,
+  "khung": [
+   816,
+   640
+  ],
+  "khung_px": [
+   816,
+   640
+  ],
+  "cot": 1,
+  "hang": 3,
+  "hoat_canh": {
+   "gon": [
+    0,
+    1,
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "gon": 4
+  },
+  "tam_px": [
+   408,
+   464
+  ],
+  "ghi_chu": "Hồi sinh? (05 §4.8): tranh 204 × 160 logic giữa màn trên nền trận tối 60%, khung 0–2 gợn nước 4 fps; dưới tranh 3 nút (ui/nut.png): [Xem quảng cáo · hồi 50%] [30 Ngọc] [Thôi]. Không đếm ngược.",
+  "don_vi": "px"
+ },
+ "ui/man/ket_qua.png": {
+  "ti_le": 0.25,
+  "khung_px": [
+   1000,
+   984
+  ],
+  "vung": {
+   "bang_thang": [
+    0,
+    0,
+    1000,
+    280
+   ],
+   "bang_thua": [
+    0,
+    280,
+    1000,
+    280
+   ],
+   "to_giay": [
+    0,
+    560,
+    384,
+    384
+   ],
+   "vach_chia": [
+    0,
+    944,
+    880,
+    40
+   ]
+  },
+  "le_9_slice": {
+   "to_giay": 64,
+   "bang_thang": {
+    "trai": 200,
+    "phai": 200,
+    "tren": 0,
+    "duoi": 0
+   },
+   "bang_thua": {
+    "trai": 120,
+    "phai": 120,
+    "tren": 0,
+    "duoi": 0
+   }
+  },
+  "vung_chu_bang_px": [
+   180,
+   60,
+   640,
+   160
+  ],
+  "ghi_chu": "Kết quả (05 §4.8): bang_thang / bang_thua 250 × 70 logic ở trên (chữ THẮNG / THUA 24 px logic GIAY trong vung_chu_bang_px; giãn ngang 9-slice nếu tiếng Anh dài); to_giay = tờ giấy dó 9-slice (lề 64) chứa các dòng số (chữ mực), vach_chia giữa các nhóm; 'Bị hạ bởi' viết son trên to_giay; thẻ mới dùng ui/khung_9.png; nút Về Làng / +50% vỏ sò: ui/nut.png. Thắng: đóng ui/dau_trien.png › vuong cạnh băng. Cũng dùng to_giay cho bảng Chợ, Thư Tịch.",
+  "don_vi": "px"
+ },
+ "ui/man/khoi_dong.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1080,
+   2400
+  ],
+  "khung_px": [
+   1080,
+   2400
+  ],
+  "cot": 1,
+  "hang": 1,
+  "mau_nen": "#EEE3C8",
+  "ghi_chu": "màn khởi động (05 §4.1 + tồn M1): tờ giấy dó có triện 'LẠC LONG QUÂN'. khoi_dong.png (có chữ 'đang in…') = boot splash Godot (project.godot application/boot_splash/image, bg_color #EEE3C8, show_image, fullsize=false → giữ tỉ lệ, phần dư màu giấy) + splash Android. khoi_dong_trong.png (không 'đang in…') = màn F hiện ngay khi main chạy, F tự viết chữ trạng thái dịch được rồi mờ sang Làng / tranh t1.",
+  "don_vi": "px"
+ },
+ "ui/man/khoi_dong_trong.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1080,
+   2400
+  ],
+  "khung_px": [
+   1080,
+   2400
+  ],
+  "cot": 1,
+  "hang": 1,
+  "mau_nen": "#EEE3C8",
+  "ghi_chu": "màn khởi động (05 §4.1 + tồn M1): tờ giấy dó có triện 'LẠC LONG QUÂN'. khoi_dong.png (có chữ 'đang in…') = boot splash Godot (project.godot application/boot_splash/image, bg_color #EEE3C8, show_image, fullsize=false → giữ tỉ lệ, phần dư màu giấy) + splash Android. khoi_dong_trong.png (không 'đang in…') = màn F hiện ngay khi main chạy, F tự viết chữ trạng thái dịch được rồi mờ sang Làng / tranh t1.",
+  "don_vi": "px"
+ },
+ "ui/man/lang_bien.png": {
+  "ti_le": 0.25,
+  "khung": [
+   320,
+   112
+  ],
+  "khung_px": [
+   320,
+   112
+  ],
+  "cot": 1,
+  "hang": 1,
+  "le_9_slice": {
+   "trai": 64,
+   "phai": 64,
+   "tren": 36,
+   "duoi": 24
+  },
+  "vung_chu_px": [
+   22,
+   32,
+   276,
+   60
+  ],
+  "mau_chu": "#1C1814",
+  "ghi_chu": "biển tên nhà treo dây (9-slice ngang): chữ Be Vietnam Pro Bold 10 px logic màu mực trong vung_chu_px, căn giữa bien_px",
+  "don_vi": "px"
+ },
+ "ui/man/lang_dai.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1216,
+   440
+  ],
+  "khung_px": [
+   1216,
+   440
+  ],
+  "cot": 1,
+  "hang": 1,
+  "mep_tren_px": 26,
+  "ghi_chu": "dải giấy đáy Làng (mép trên xé + hoa văn trống đồng): đặt đáy dải = đáy màn, cắt bề ngang theo màn (căn giữa); lưới ô menu (ui/man/lang_o.png) nằm trên giấy, nhãn chữ mực 7–8 px logic dưới mỗi ô. Cũng dùng làm chân Chợ / Kết quả.",
+  "don_vi": "px"
+ },
+ "ui/man/lang_nen.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1216,
+   2496
+  ],
+  "khung_px": [
+   1216,
+   2496
+  ],
+  "cot": 1,
+  "hang": 1,
+  "goc_man_px": [
+   68,
+   0
+  ],
+  "lq_chan_px": [
+   656,
+   2000
+  ],
+  "lua_px": [
+   [
+    800.0,
+    1976.0
+   ]
+  ],
+  "khoi_px": [
+   [
+    1021,
+    1395
+   ]
+  ],
+  "dai_o_duoi_px": [
+   0,
+   2112,
+   1216,
+   384
+  ],
+  "ghi_chu": "Làng (05 §4.2): căn giữa ngang (cột goc_man_px[0] = x 0 của màn 270 logic; màn rộng hơn lộ thêm tới 304), ĐÁY tờ = đáy màn (màn ngắn cắt trời ở trên; 270 × 480 vẫn thấy cả bến thuyền). Long Quân (trang phục đang chọn) đứng tại lq_chan_px, nhìn xuống. dai_o_duoi_px = dải F đặt lưới 2 × 4 ô (Thành tựu, Trang phục, Thử thách, Rương, Cửa hàng...) — cảnh ở đó chỉ là cát + lá dừa. Lửa bếp: vat_the/lua.png tại lua_px (quầng đã nướng); khói lò: hạt khói mực tại khoi_px. Nhà bấm được: xem ui/man/lang_nha.png",
+  "don_vi": "px"
+ },
+ "ui/man/lang_nha.png": {
+  "ti_le": 0.25,
+  "khung_px": [
+   1908,
+   1763
+  ],
+  "nha": {
+   "chon_chuong": {
+    "vung_mo_px": [
+     0,
+     0,
+     636,
+     285
+    ],
+    "vung_khoa_px": [
+     636,
+     0,
+     636,
+     285
+    ],
+    "vung_sang_px": [
+     1272,
+     0,
+     636,
+     285
+    ],
+    "vi_tri_px": [
+     262,
+     740
+    ],
+    "vung_cham_px": [
+     286,
+     764,
+     587,
+     236
+    ],
+    "bien_px": [
+     600,
+     784
+    ],
+    "cham_do_px": [
+     843,
+     794
+    ],
+    "chan_px": [
+     600,
+     984
+    ]
+   },
+   "mat_trong": {
+    "vung_mo_px": [
+     0,
+     285,
+     607,
+     456
+    ],
+    "vung_khoa_px": [
+     607,
+     285,
+     607,
+     456
+    ],
+    "vung_sang_px": [
+     1214,
+     285,
+     607,
+     456
+    ],
+    "vi_tri_px": [
+     0,
+     1060
+    ],
+    "vung_cham_px": [
+     9,
+     1084,
+     573,
+     407
+    ],
+    "bien_px": [
+     296,
+     1536
+    ],
+    "cham_do_px": [
+     552,
+     1114
+    ],
+    "chan_px": [
+     296,
+     1488
+    ]
+   },
+   "lo_duc": {
+    "vung_mo_px": [
+     0,
+     741,
+     575,
+     584
+    ],
+    "vung_khoa_px": [
+     575,
+     741,
+     575,
+     584
+    ],
+    "vung_sang_px": [
+     1150,
+     741,
+     575,
+     584
+    ],
+    "vi_tri_px": [
+     641,
+     1214
+    ],
+    "vung_cham_px": [
+     665,
+     1238,
+     550,
+     535
+    ],
+    "bien_px": [
+     944,
+     1808
+    ],
+    "cham_do_px": [
+     1185,
+     1268
+    ],
+    "chan_px": [
+     944,
+     1760
+    ]
+   },
+   "thu_tich": {
+    "vung_mo_px": [
+     0,
+     1325,
+     562,
+     438
+    ],
+    "vung_khoa_px": [
+     562,
+     1325,
+     562,
+     438
+    ],
+    "vung_sang_px": [
+     1124,
+     1325,
+     562,
+     438
+    ],
+    "vi_tri_px": [
+     23,
+     1654
+    ],
+    "vung_cham_px": [
+     47,
+     1678,
+     513,
+     389
+    ],
+    "bien_px": [
+     304,
+     1792
+    ],
+    "cham_do_px": [
+     530,
+     1708
+    ],
+    "chan_px": [
+     304,
+     2064
+    ]
+   }
+  },
+  "thu_tu": [
+   "chon_chuong",
+   "mat_trong",
+   "lo_duc",
+   "thu_tich"
+  ],
+  "ghi_chu": "Mỗi nhà: vung_{mo,khoa,sang}_px = vùng trên tờ này; vẽ tại vi_tri_px (px tờ lang_nen, trừ goc_man_px ra toạ độ màn) × ti_le. mo đã nướng trong lang_nen (chỉ cần khi muốn xếp nhà trên Long Quân); khoa = nhà chưa mở (cửa liếp cài then, gạch mực — 05 §7.2 mở dần: Mặt Trống + Thư Tịch sau lượt 1, Lò Đúc khi đủ điều kiện) vẽ ĐÈ lên nền; sang = viền nghệ khi ngón đang đặt (chồng lên). vung_cham_px = hộp chạm (px tờ lang_nen). bien_px = tâm biển tên (ui/man/lang_bien.png, chữ F); cham_do_px = chấm đỏ 'có thứ mới' (ui/nut_nho.png › cham_do). chon_chuong = thuyền Đông Sơn ở bến (LÊN ĐƯỜNG).",
+  "don_vi": "px"
+ },
+ "ui/man/lang_o.png": {
+  "ti_le": 0.25,
+  "khung": [
+   192,
+   192
+  ],
+  "khung_px": [
+   192,
+   192
+  ],
+  "cot": 5,
+  "hang": 1,
+  "thu_tu": [
+   "thanh_tuu",
+   "trang_phuc",
+   "thu_thach",
+   "ruong",
+   "cua_hang"
+  ],
+  "ghi_chu": "ô menu Làng 48 px logic (05 §4.2 lưới dưới; Mặt Trống / Lò Đúc / Thư Tịch / Chọn chương là NHÀ trong cảnh). Ô chưa mở không hiện (05 §7.2). Chấm đỏ: ui/nut_nho.png › cham_do góc trên-phải.",
+  "don_vi": "px"
+ },
+ "ui/man/lo_duc.png": {
+  "ti_le": 0.25,
+  "khung": [
+   256,
+   336
+  ],
+  "khung_px": [
+   256,
+   336
+  ],
+  "cot": 3,
+  "hang": 1,
+  "thu_tu": [
+   "thuong",
+   "dang_chon",
+   "khoa"
+  ],
+  "o_hinh_px": [
+   28,
+   28,
+   200,
+   200
+  ],
+  "vung_chu_px": [
+   22,
+   240,
+   212,
+   74
+  ],
+  "ghi_chu": "thẻ vũ khí 64 × 84 logic, 4 thẻ một hàng: hình (vu_khi_lon thu vào o_hinh_px), tên + 'Cấp n' chữ GIAY trên băng mực vung_chu_px. khoa: thẻ chưa mở (hình bóng)",
+  "don_vi": "px"
+ },
+ "ui/man/lo_duc_nen.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1216,
+   1120
+  ],
+  "khung_px": [
+   1216,
+   1120
+  ],
+  "cot": 1,
+  "hang": 1,
+  "goc_man_px": [
+   68,
+   0
+  ],
+  "lua_px": [
+   [
+    308,
+    1010
+   ]
+  ],
+  "mieng_lo_px": [
+   608,
+   790
+  ],
+  "ghi_chu": "nửa trên màn Lò Đúc (05 §4.10): đặt ngay dưới dải trên (safe_top + 44 logic), căn giữa ngang (cột goc_man_px[0] = x 0 màn 270). Lửa nồi nấu: vat_the/lua.png ×1,8 tại lua_px nhấp 8 fps; miệng lò (nhũ) nhấp alpha 0,85–1 ở 2 Hz. Dưới: 4 thẻ vũ khí (ui/man/lo_duc.png) trên ui/man/man_nen.png, rồi bảng chỉ số + nút Nâng (ui/nut.png).",
+  "don_vi": "px"
+ },
+ "ui/man/man_nen.png": {
+  "ti_le": 0.5,
+  "khung": [
+   608,
+   1248
+  ],
+  "khung_px": [
+   608,
+   1248
+  ],
+  "cot": 1,
+  "hang": 1,
+  "ghi_chu": "nền chung màn meta (Mặt Trống, Lò Đúc, Thư Tịch, Chọn chương, Kết quả khi không có nền trận): vẽ ×2 (ti_le 0,5) phủ kín 304 × 624 logic, căn giữa; như phông mockup_the (biển chàm khắc + mực loang góc).",
+  "don_vi": "px"
+ },
+ "ui/man/mat_trong.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   1024
+  ],
+  "khung_px": [
+   1024,
+   1024
+  ],
+  "cot": 1,
+  "hang": 1,
+  "tam_px": [
+   512.0,
+   512.0
+  ],
+  "ban_kinh_o_px": 46,
+  "o": {
+   "mt_mau": {
+    "vong": 1,
+    "tam_px": [
+     512,
+     88
+    ]
+   },
+   "mt_cong": {
+    "vong": 1,
+    "tam_px": [
+     812,
+     212
+    ]
+   },
+   "mt_toc_danh": {
+    "vong": 1,
+    "tam_px": [
+     936,
+     512
+    ]
+   },
+   "mt_toc_chay": {
+    "vong": 1,
+    "tam_px": [
+     812,
+     812
+    ]
+   },
+   "mt_giap": {
+    "vong": 1,
+    "tam_px": [
+     512,
+     936
+    ]
+   },
+   "mt_hoi_phong": {
+    "vong": 1,
+    "tam_px": [
+     212,
+     812
+    ]
+   },
+   "mt_nhat_so": {
+    "vong": 1,
+    "tam_px": [
+     88,
+     512
+    ]
+   },
+   "mt_chi_mang": {
+    "vong": 1,
+    "tam_px": [
+     212,
+     212
+    ]
+   },
+   "mt_doi_the": {
+    "vong": 2,
+    "tam_px": [
+     635,
+     215
+    ]
+   },
+   "mt_khoi_dau": {
+    "vong": 2,
+    "tam_px": [
+     809,
+     389
+    ]
+   },
+   "mt_long_khi_dau": {
+    "vong": 2,
+    "tam_px": [
+     809,
+     635
+    ]
+   },
+   "mt_phuc_mieu": {
+    "vong": 2,
+    "tam_px": [
+     635,
+     809
+    ]
+   },
+   "mt_cho_re": {
+    "vong": 2,
+    "tam_px": [
+     389,
+     809
+    ]
+   },
+   "mt_sat_trum": {
+    "vong": 2,
+    "tam_px": [
+     215,
+     635
+    ]
+   },
+   "mt_rua_che": {
+    "vong": 2,
+    "tam_px": [
+     215,
+     389
+    ]
+   },
+   "mt_ne_sat": {
+    "vong": 2,
+    "tam_px": [
+     389,
+     215
+    ]
+   },
+   "mt_the_than": {
+    "vong": 3,
+    "tam_px": [
+     596,
+     309
+    ]
+   },
+   "mt_bon_the": {
+    "vong": 3,
+    "tam_px": [
+     715,
+     428
+    ]
+   },
+   "mt_rong_lau": {
+    "vong": 3,
+    "tam_px": [
+     715,
+     596
+    ]
+   },
+   "mt_mau_lon": {
+    "vong": 3,
+    "tam_px": [
+     596,
+     715
+    ]
+   },
+   "mt_cong_lon": {
+    "vong": 3,
+    "tam_px": [
+     428,
+     715
+    ]
+   },
+   "mt_hoi_trum_phu": {
+    "vong": 3,
+    "tam_px": [
+     309,
+     596
+    ]
+   },
+   "mt_tinh_anh_so": {
+    "vong": 3,
+    "tam_px": [
+     309,
+     428
+    ]
+   },
+   "mt_cho_them": {
+    "vong": 3,
+    "tam_px": [
+     428,
+     309
+    ]
+   },
+   "mt_long_mach": {
+    "vong": 4,
+    "tam_px": [
+     603,
+     421
+    ]
+   },
+   "mt_ngu_hanh": {
+    "vong": 4,
+    "tam_px": [
+     603,
+     603
+    ]
+   },
+   "mt_trong_ho_menh": {
+    "vong": 4,
+    "tam_px": [
+     421,
+     603
+    ]
+   },
+   "mt_long_huyet": {
+    "vong": 4,
+    "tam_px": [
+     421,
+     421
+    ]
+   }
+  },
+  "vong": {
+   "1": {
+    "dai_px": [
+     376,
+     470
+    ],
+    "hoa_van": "vong_tiep_tuyen"
+   },
+   "2": {
+    "dai_px": [
+     272,
+     372
+    ],
+    "hoa_van": "chim_lac"
+   },
+   "3": {
+    "dai_px": [
+     172,
+     268
+    ],
+    "hoa_van": "nguoi_long_chim"
+   },
+   "4": {
+    "dai_px": [
+     90,
+     168
+    ],
+    "hoa_van": "tia_mat_troi"
+   }
+  },
+  "ghi_chu": "Mặt Trống Đồng (05 §4.9, 04 §3): 256 × 256 px logic giữa màn. 28 hốc ô tại o[id].tam_px (vòng 1 ngoài → 4 trong, thứ tự id = bảng 04 §3). Trên mỗi hốc vẽ ui/man/mat_trong_o.png: phac_<id> (chưa khắc) hoặc khac_<id> (đã khắc, ≥ cấp 1) + cap_<n> (vạch cấp nhũ dưới ô) + du_tien (vòng nghệ đứt, nhấp 2 Hz khi đủ vỏ sò) / dang_chon (vòng răng cưa khi chạm) / khoa (ô của vòng chưa mở). Vòng chưa mở: phủ ui/man/mat_trong_phu.png khung vong_n_khoa (×2, tâm trùng tâm trống). Khắc: hình khac_ hiện dần 0,4 s (alpha theo vệt quét tròn, không bloom) + tiếng đục đồng.",
+  "don_vi": "px"
+ },
+ "ui/man/mat_trong_o.png": {
+  "ti_le": 0.25,
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "cot": 8,
+  "hang": 8,
+  "thu_tu": [
+   "khoa",
+   "du_tien",
+   "dang_chon",
+   "cap_1",
+   "cap_2",
+   "cap_3",
+   "",
+   "",
+   "phac_mt_mau",
+   "phac_mt_cong",
+   "phac_mt_toc_danh",
+   "phac_mt_toc_chay",
+   "phac_mt_giap",
+   "phac_mt_hoi_phong",
+   "phac_mt_nhat_so",
+   "phac_mt_chi_mang",
+   "phac_mt_doi_the",
+   "phac_mt_khoi_dau",
+   "phac_mt_long_khi_dau",
+   "phac_mt_phuc_mieu",
+   "phac_mt_cho_re",
+   "phac_mt_sat_trum",
+   "phac_mt_rua_che",
+   "phac_mt_ne_sat",
+   "phac_mt_the_than",
+   "phac_mt_bon_the",
+   "phac_mt_rong_lau",
+   "phac_mt_mau_lon",
+   "phac_mt_cong_lon",
+   "phac_mt_hoi_trum_phu",
+   "phac_mt_tinh_anh_so",
+   "phac_mt_cho_them",
+   "phac_mt_long_mach",
+   "phac_mt_ngu_hanh",
+   "phac_mt_trong_ho_menh",
+   "phac_mt_long_huyet",
+   "khac_mt_mau",
+   "khac_mt_cong",
+   "khac_mt_toc_danh",
+   "khac_mt_toc_chay",
+   "khac_mt_giap",
+   "khac_mt_hoi_phong",
+   "khac_mt_nhat_so",
+   "khac_mt_chi_mang",
+   "khac_mt_doi_the",
+   "khac_mt_khoi_dau",
+   "khac_mt_long_khi_dau",
+   "khac_mt_phuc_mieu",
+   "khac_mt_cho_re",
+   "khac_mt_sat_trum",
+   "khac_mt_rua_che",
+   "khac_mt_ne_sat",
+   "khac_mt_the_than",
+   "khac_mt_bon_the",
+   "khac_mt_rong_lau",
+   "khac_mt_mau_lon",
+   "khac_mt_cong_lon",
+   "khac_mt_hoi_trum_phu",
+   "khac_mt_tinh_anh_so",
+   "khac_mt_cho_them",
+   "khac_mt_long_mach",
+   "khac_mt_ngu_hanh",
+   "khac_mt_trong_ho_menh",
+   "khac_mt_long_huyet"
+  ],
+  "tam_px": [
+   64.0,
+   64.0
+  ],
+  "ghi_chu": "ô 128 px (32 logic) — tâm khung = tâm hốc ô trên mat_trong.png. Chỉ số khung = vị trí trong thu_tu (chuỗi rỗng = khung trống).",
+  "don_vi": "px"
+ },
+ "ui/man/mat_trong_phu.png": {
+  "ti_le": 0.5,
+  "khung": [
+   512,
+   512
+  ],
+  "khung_px": [
+   512,
+   512
+  ],
+  "cot": 3,
+  "hang": 2,
+  "thu_tu": [
+   "vong_1_khoa",
+   "vong_2_khoa",
+   "vong_3_khoa",
+   "vong_4_khoa",
+   "mat_troi_sang",
+   ""
+  ],
+  "ghi_chu": "vẽ ×2 so với tờ khác (ti_le 0,5: 512 px = 256 logic, tâm trùng tâm mặt trống). vong_n_khoa: vành tối + gạch của vòng chưa mở (điều kiện mở F viết lên vành); mat_troi_sang: sao 14 cánh nhũ khi đủ 28 ô (thành tựu 'Mặt trời 14 cánh').",
+  "don_vi": "px"
+ },
+ "ui/man/thu_tich.png": {
+  "ti_le": 0.25,
+  "khung_px": [
+   1104,
+   1416
+  ],
+  "vung": {
+   "trang": [
+    0,
+    0,
+    512,
+    512
+   ],
+   "khung_tranh": [
+    0,
+    512,
+    1088,
+    832
+   ],
+   "o_mo": [
+    520,
+    0,
+    192,
+    192
+   ],
+   "o_chua_mo": [
+    712,
+    0,
+    192,
+    192
+   ],
+   "o_moi": [
+    904,
+    0,
+    192,
+    192
+   ],
+   "dai_truyen": [
+    520,
+    256,
+    96,
+    256
+   ],
+   "dai_trum": [
+    616,
+    256,
+    96,
+    256
+   ],
+   "dai_quai": [
+    712,
+    256,
+    96,
+    256
+   ],
+   "dai_ky_vat": [
+    808,
+    256,
+    96,
+    256
+   ],
+   "dai_dia_danh": [
+    904,
+    256,
+    96,
+    256
+   ],
+   "nhan_tuong_truyen": [
+    0,
+    1344,
+    256,
+    72
+   ],
+   "nhan_khao_co": [
+    256,
+    1344,
+    256,
+    72
+   ],
+   "nhan_sang_tao": [
+    512,
+    1344,
+    256,
+    72
+   ]
+  },
+  "le_9_slice": {
+   "trang": {
+    "trai": 96,
+    "phai": 48,
+    "tren": 48,
+    "duoi": 48
+   },
+   "nhan": 24,
+   "khung_tranh": 40
+  },
+  "ghi_chu": "Thư Tịch (05 §4.11): trang = giấy 9-slice gáy khâu bên trái (phủ cả màn trên ui/man/man_nen.png). Lưới 5 nhóm: dải lụa dai_<nhom> treo từ mép trên (truyen chàm, trum son, quai mực, ky_vat nghệ, dia_danh lục — đổi nếu F/R chia nhóm khác) + ô o_mo / o_chua_mo ('?' + gợi ý chữ F) / o_moi. Một trang: khung_tranh (lòng trong suốt, đặt tranh 256 × 192 logic vào giữa) + chữ mực + nhãn nguồn nhan_<loai> (chữ GIAY: 'Tương truyền' / 'Theo khảo cổ' / 'Sáng tạo của game'; bản dev 'Bản nháp' dùng nhan_sang_tao). Nút Luyện trùm: ui/nut.png. Khung tranh cũng dùng cho tranh truyện t1–t8 (05 §4.13).",
+  "don_vi": "px"
+ },
+ "ui/man/vu_khi_lon.png": {
+  "ti_le": 0.25,
+  "khung": [
+   512,
+   512
+  ],
+  "khung_px": [
+   512,
+   512
+  ],
+  "cot": 4,
+  "hang": 2,
+  "thu_tu": [
+   "lao_dong_mo",
+   "lao_dong_khoa",
+   "no_dong_mo",
+   "no_dong_khoa",
+   "riu_xeo_mo",
+   "riu_xeo_khoa",
+   "long_chau_mo",
+   "long_chau_khoa"
+  ],
+  "ghi_chu": "hình vũ khí lớn 128 logic (thẻ 0,45×; chọn → phóng 1×): <id>_mo / <id>_khoa (bóng mực, chưa mở). M2 dùng lao_dong, no_dong; riu_xeo, long_chau chỉ hiện bóng (M3+).",
   "don_vi": "px"
  },
  "ui/num_can.png": {
@@ -2162,6 +4272,38 @@
   ],
   "dat": "chan_px = giữa đáy ô '#' đứng riêng trong phòng Miếu; nhô lên ô trên (xếp theo y)",
   "ghi_chu": "dự phòng khi sơ đồ Miếu chưa nướng; ô '#' vẫn là tường (chặn đi, chặn đạn) — chỉ thay hình",
+  "don_vi": "px"
+ },
+ "vat_the/lo_ren.png": {
+  "khung": [
+   192,
+   224
+  ],
+  "khung_px": [
+   192,
+   224
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "chan_px": [
+   96,
+   196
+  ],
+  "hoat_canh": {
+   "nguoi": [
+    0
+   ],
+   "chay": [
+    1,
+    2
+   ],
+   "hoi": [
+    3
+   ]
+  },
+  "fps_goi_y": 6,
+  "ghi_chu": "Lò rèn `L` (03 §3.3, pha 3 Ngư Tinh): `nguoi` pha 1–2 (miệng mực, không sắt); `chay` [1, 2] 6 fps khi lò có sắt (miệng son lõi nghệ, khối sắt nung trên nóc, tia lửa); `hoi` sau khi Long Quân lấy sắt (lò hồi 6 s: than hồng, không sắt). chan_px = giữa đáy ô L, xếp theo y như vat_the. Nền phòng trùm KHÔNG nướng lửa/sắt ở ô L (đề nghị D2/G).",
   "don_vi": "px"
  },
  "vat_the/lua.png": {

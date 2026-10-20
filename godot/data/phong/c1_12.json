@@ -1,0 +1,82 @@
+{
+  "_ghi_chu": "Lò Rèn Nguội (gốc c1_m8, THIET_KE_MAN §5.8 — 'bể 16–19, ưu tiên phòng 19'; khuôn vet_cheo: lò – đe – đống xỉ xếp chéo). Chủ file: luồng G. M2: cấp 3 — CHỈ phòng 19 Tinh Anh (chuong.so_do_tu_phong 19, cấp 3 + Lò Rèn ×3 — §3.8 'phòng 19: Lò Rèn (ưu tiên)'; lệch §5.8 'bể 16–19' có chủ ý: bể chỉ 3 sơ đồ cấp 3, rút ở 16–18 thì luật tránh 8 sơ đồ gần nhất loại nó khỏi phòng 19 — đo trước khi sửa: c1_12 chỉ 13% phòng 19). Review chéo M2: đống xỉ dời trái 1 cột (9–11, 14–16) để làn phải giữa xỉ và vách rộng 3 ô (§3.6 'lối có quái đi qua ≥ 3 ô', trước 2 ô × 4 hàng); đá 2 × 2 góc dưới trái dời phải 1 cột (4–5, 19–20) cho lối sát vách trái 3 ô. Đo cùng build, cùng seed, phòng 13, 60 lượt trung_binh: −64,9 máu, thua 16/60, 3,18 s/điểm (bể cũ TB −59,2, 9,9/60, 3,24). Mẫu m8 có 4 vò dầu (luật ≤ 3) và gai rải đều kiểu c1_06 — làm lại thành vệt chéo ba khối: lò gạch 3 × 3 liền vách trái, đe 4 × 2 giữa phòng, đống xỉ 3 × 3 phải dưới; hai khe giữa ba khối phủ than hồng `^` (quái đi bộ cũng mất máu; trường dòng chi phí 6 nên quái đi bộ vòng ra ngoài, quái lao thẳng thì dính). Tổ hợp vật mới {than hồng, vò, vò dầu}. Cùng khuôn vet_cheo với c1_03 nhưng yếu tố chính là than hồng (c1_03: vò dầu). Sàn tro, tối 0,85 (bộ nướng có `tro`; THIET_KE_MAN §5.8 ghi 0,72 — nâng TẠM theo review chéo M2 vì than hồng `^` trên nền nướng chỉ là vài cục đen nhỏ trên tro sẫm, khó đọc vùng gây sát thương; D2 vẽ than hồng khắc gỗ riêng — khối than phủ gần hết ô, viền đen, lõi đỏ son/nghệ, vũng sáng ấm — xong thì trả về 0,72).",
+  "id": "c1_12",
+  "chuong": 1,
+  "loai": "chien_dau",
+  "ten": "Lò Rèn Nguội",
+  "cap": 3,
+  "khuon": "vet_cheo",
+  "tu_phong": 19,
+  "yeu_to": [
+    "^",
+    "o",
+    "x"
+  ],
+  "san": "tro",
+  "toi": 0.85,
+  "mot_cau": {
+    "hinh_bong": "Xưởng rèn bỏ hoang: lò gạch lớn liền vách trái, đe sắt giữa phòng, đống xỉ phải dưới — một vệt chéo ba khối như ba nhịp búa.",
+    "co_che": "Hai khe giữa lò, đe và đống xỉ là lối tắt phủ than hồng: đi qua nhanh mà mất máu; quái đi bộ tránh than nên dồn ra vòng ngoài, Cá Kiếm và Ốc Con lao thẳng thì dính than; vò dầu rái cạnh lò và cạnh đống xỉ nổ cả cụm quái đang vòng.",
+    "diem_nhan": "Lò rèn gạch đỏ còn hơi ấm và đe lớn có khối sắt nung — đúng thứ Long Quân sẽ ném vào miệng Ngư Tinh ở phòng 20."
+  },
+  "diem_nhan": [
+    {
+      "loai": "lo_ren",
+      "x": 1,
+      "y": 5,
+      "w": 3,
+      "h": 3,
+      "chinh": true
+    },
+    {
+      "loai": "de_ren",
+      "x": 6,
+      "y": 10,
+      "w": 4,
+      "h": 2
+    },
+    {
+      "loai": "dong_xi",
+      "x": 9,
+      "y": 14,
+      "w": 3,
+      "h": 3
+    }
+  ],
+  "luoi": [
+    "#########DDD####",
+    "#####.........##",
+    "####.s.....s...#",
+    "##.............#",
+    "##.....b....~~~#",
+    "####........~~~#",
+    "####x.......~~~#",
+    "####..^^...s...#",
+    "####...^^......#",
+    "##.s....^....b.#",
+    "##....####....##",
+    "##.b..####^^..##",
+    "##........^^.s.#",
+    "###.......x....#",
+    "###.s....###...#",
+    "##.......###...#",
+    "##.......###...#",
+    "#.....o.....s.##",
+    "#.............##",
+    "#...##....o...##",
+    "#...##....##..##",
+    "##........##...#",
+    "##.............#",
+    "#..............#",
+    "#.......P......#",
+    "################"
+  ],
+  "chu_de_san": "go_vun",
+  "quai_cho_phep": [],
+  "gioi_han": {
+    "cua_da": 2
+  },
+  "uu_tien": {
+    "ca_kiem": 2
+  }
+}

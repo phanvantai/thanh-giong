@@ -5,8 +5,10 @@ extends InputSource
 ## nút ≡ — RunController chép từ `rc.touch` mỗi bước) vào JoystickLogic thật → kiểm được cả luật chạm đúp lẫn vùng chạm 02 §2.1.
 ##
 ## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`,
-## `cho_the`, `cho_mieu`, `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua` (hết giờ 120 s thì báo lỗi — đếm cả lúc World đứng chờ quyết định:
-## mỗi lần hỏi mà bước không tiến tính 1 bước), `chon N` (N từ 1; khi `handle_decisions`; ở Miếu: 1 = Hồi máu, 2 = Thần khí),
+## `cho_the`, `cho_mieu`, `cho_cho` (M2: bảng Chợ), `cho_hanh_trang` (M2: chọn kỹ năng đầu lượt), `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua`
+## (hết giờ 120 s thì báo lỗi — đếm cả lúc World đứng chờ quyết định: mỗi lần hỏi mà bước không tiến tính 1 bước), `chon N` (N từ 1; khi
+## `handle_decisions`; ở Miếu: 1 = Hồi máu, 2 = Thần khí; ở Chợ: món thứ N trong `awaiting_options`, món cuối là "Đi tiếp"; Hành Trang: thẻ N),
+## `mua <id>` (Chợ: mua món id — `ky_nang_quy`, `hoi_mau`, `doi_the`, `than_khi`), `roi_cho` (Chợ: Đi tiếp), `doi_the` (đổi thẻ miễn phí),
 ## `chon_hoi_sinh khong|qc|ngoc` (màn Hồi sinh: "no" / "ad" / "gem"). Đang `cho_the` / `cho_mieu` / `cho_phong` mà người chơi chết
 ## (World chờ Hồi sinh) thì báo lỗi ngay — kịch bản phải tự `cho_hoi_sinh` + `chon_hoi_sinh` nếu muốn đi qua cái chết.
 ## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, và `chon` khi `handle_decisions = false`) phát tín hiệu
@@ -180,6 +182,10 @@ func _blocked(world: World) -> bool:
 			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.CARD
 		"mieu":
 			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.SHRINE
+		"cho":
+			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.MARKET
+		"hanh_trang":
+			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.START_BONUS
 		"phong":
 			ok = world.room_serial != _wait_room_serial
 		"hoi_sinh":
@@ -262,9 +268,9 @@ func _exec(c: Dictionary, world: World) -> void:
 			if not _need(args, 1, line):
 				return
 			_wait_until = now + World.steps(args[0].to_float())
-		"cho_the", "cho_mieu", "cho_phong", "cho_hoi_sinh", "cho_ket_qua":
-			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_phong": "phong", "cho_hoi_sinh": "hoi_sinh",
-				"cho_ket_qua": "ket_qua"}[cmd]
+		"cho_the", "cho_mieu", "cho_cho", "cho_hanh_trang", "cho_phong", "cho_hoi_sinh", "cho_ket_qua":
+			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_cho": "cho", "cho_hanh_trang": "hanh_trang", "cho_phong": "phong",
+				"cho_hoi_sinh": "hoi_sinh", "cho_ket_qua": "ket_qua"}[cmd]
 			_wait_start = now
 			_wait_line = line
 			_wait_room_serial = world.room_serial
@@ -284,6 +290,26 @@ func _exec(c: Dictionary, world: World) -> void:
 				_error(line, "chon_hoi_sinh khi không có màn Hồi sinh")
 				return
 			_pending_decision = RunDecision.new(now, RunDecision.REVIVE, v)
+		"mua", "roi_cho":
+			var item := Market.LEAVE if cmd == "roi_cho" else (args[0] if args.size() > 0 else "")
+			if not handle_decisions:
+				host_command.emit(cmd, args, line)
+				return
+			if not (world.is_awaiting() and world.awaiting_kind == RunDecision.MARKET):
+				_error(line, "%s khi không có bảng Chợ" % cmd)
+				return
+			if not (world.awaiting_options as PackedStringArray).has(item):
+				_error(line, "Chợ không có món '%s' (còn: %s)" % [item, ", ".join(world.awaiting_options as PackedStringArray)])
+				return
+			_pending_decision = RunDecision.new(now, RunDecision.MARKET, item)
+		"doi_the":
+			if not handle_decisions:
+				host_command.emit(cmd, args, line)
+				return
+			if not (world.is_awaiting() and world.awaiting_kind == RunDecision.CARD):
+				_error(line, "doi_the khi không có màn chọn thẻ")
+				return
+			_pending_decision = RunDecision.new(now, RunDecision.REROLL, "free")
 		"chon":
 			if not _need(args, 1, line):
 				return
@@ -299,6 +325,17 @@ func _exec(c: Dictionary, world: World) -> void:
 					_error(line, "Miếu hết Thần khí: chỉ còn chon 1 (hồi máu)")
 					return
 				_pending_decision = RunDecision.new(now, RunDecision.SHRINE, "heal" if k == 1 else "relic")
+				return
+			if world.is_awaiting() and world.awaiting_kind == RunDecision.MARKET:
+				var mo: PackedStringArray = world.awaiting_options
+				var mk := args[0].to_int()
+				if mk < 1 or mk > mo.size():
+					_error(line, "Chợ chỉ có chon 1..%d (%s)" % [mo.size(), ", ".join(mo)])
+					return
+				_pending_decision = RunDecision.new(now, RunDecision.MARKET, mo[mk - 1])
+				return
+			if world.is_awaiting() and world.awaiting_kind == RunDecision.START_BONUS:
+				_pending_decision = RunDecision.new(now, RunDecision.START_BONUS, args[0].to_int() - 1)
 				return
 			if not (world.is_awaiting() and world.awaiting_kind == RunDecision.CARD):
 				_error(line, "chon khi không có màn chọn thẻ")
@@ -370,6 +407,25 @@ static func check_value(world: World, muc: String) -> String:
 			return _props_summary(world)
 		"vo_dau":
 			return _oil_jars(world)
+		"huong_dan":
+			# Bước phòng 0 (05 §7.1): di | ban | vach_do | hoa_rong | ra_cua; "-" ngoài phòng 0.
+			return world.room.tutorial.step_name() if world.room.tutorial != null else "-"
+		"cho":
+			# Chợ: "mo" (đang mở bảng) | "da_roi" | "chua_ghe"; món đã mua sau dấu ":" — vd. "mo:hoi_mau,doi_the"; "-" ngoài Chợ.
+			if not world.room.is_market_room():
+				return "-"
+			var st := "mo" if world.is_awaiting() and world.awaiting_kind == RunDecision.MARKET else (
+				"da_roi" if world.room.market_done else "chua_ghe")
+			return "%s:%s" % [st, ",".join(PackedStringArray(world.state.market_bought))]
+		"doi_the":
+			# Lượt đổi thẻ: "mien_phi:N du_tru:N tra_phi:có|chưa da_dung:N".
+			var s2 := world.state
+			return "mien_phi:%d du_tru:%d tra_phi:%s da_dung:%d" % [s2.rerolls_free, s2.rerolls_reserve,
+				"co" if s2.reroll_paid_used else "chua", s2.rerolls_used]
+		"hoi_sinh":
+			# Quyền hồi sinh đã dùng: "tra_phi:có|chưa long_mach:có|chưa".
+			return "tra_phi:%s long_mach:%s" % ["co" if world.state.revive_paid_used else "chua",
+				"co" if world.state.revive_free_used else "chua"]
 	return "?"
 
 

@@ -11,7 +11,7 @@ extends RefCounted
 ## Phát lại: `RunRecorder.replay(rec)` → {"hash", "world", "ok", "errors"}. Bản ghi khác `RunState.RULES_VERSION` là lỗi.
 
 ## Khóa không thuộc tiêu đề lượt (World.start không đọc).
-const NON_HEADER_KEYS: PackedStringArray = ["input", "decisions", "so_buoc", "bam_cuoi", "dau_phong", "tao_boi"]
+const NON_HEADER_KEYS: PackedStringArray = ["input", "decisions", "so_buoc", "bam_cuoi", "dau_phong", "tao_boi", "dau_van"]
 
 var header: Dictionary = {}
 var inputs: Array = []
@@ -81,6 +81,62 @@ static func load_json(path: String) -> Dictionary:
 
 
 ## Tiêu đề lượt (bỏ input/decisions/kết quả/đầu phòng/tham số sinh).
+## Dấu vân của những gì quyết định diễn biến mô phỏng lúc ghi (review chéo M2): `du_lieu` = SHA-256 mọi `res://data/**/*.json`
+## (theo thứ tự đường dẫn), `loi` = SHA-256 mọi `res://scripts/core/**/*.gd`. Chỉ để chẩn đoán (test phát lại báo "data đổi" / "lõi
+## đổi" thay vì chỉ "lệch ở bước N") — không vào băm, không chặn phát lại. Bản xuất (không có file nguồn .gd) cho `loi` rỗng.
+static func fingerprint() -> Dictionary:
+	return {"du_lieu": _hash_tree("res://data", ".json", NOT_RULES), "loi": _hash_tree("res://scripts/core", ".gd")}
+
+
+## File data lõi không đọc (chữ / truyện — luồng R, F): không vào dấu vân `du_lieu`.
+const NOT_RULES: PackedStringArray = ["truyen.json", "thu_tich.json", "meo.json"]
+
+
+static func _hash_tree(root: String, ext: String, skip: PackedStringArray = PackedStringArray()) -> String:
+	var files := PackedStringArray()
+	_collect(root, ext, files)
+	for i in range(files.size() - 1, -1, -1):
+		if skip.has(files[i].get_file()):
+			files.remove_at(i)
+	if files.is_empty():
+		return ""
+	files.sort()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for f in files:
+		ctx.update(f.trim_prefix(root).to_utf8_buffer())
+		ctx.update(FileAccess.get_file_as_bytes(f))
+	return ctx.finish().hex_encode()
+
+
+static func _collect(dir: String, ext: String, out: PackedStringArray) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		if f.ends_with(ext):
+			out.append(dir + "/" + f)
+	for sub in d.get_directories():
+		_collect(dir + "/" + sub, ext, out)
+
+
+## Lý do có thể của một bản ghi lệch, so `dau_van` lúc ghi với hiện tại: "data đổi (…)", "lõi đổi", "data + lõi đổi", "" (không có dấu
+## vân, hoặc data + lõi y nguyên — khi đó lệch là lỗi tất định thật, không phải đổi luật).
+static func drift_reason(rec: Dictionary) -> String:
+	var old: Variant = rec.get("dau_van")
+	if not (old is Dictionary):
+		return "bản ghi chưa có dau_van (ghi trước M2) — không rõ data hay lõi đổi"
+	var now := fingerprint()
+	var parts := PackedStringArray()
+	if str((old as Dictionary).get("du_lieu", "")) != str(now["du_lieu"]):
+		parts.append("data đổi kể từ lúc ghi")
+	if str((old as Dictionary).get("loi", "")) != str(now["loi"]) and str(now["loi"]) != "":
+		parts.append("lõi (scripts/core) đổi kể từ lúc ghi")
+	if parts.is_empty():
+		return "data + lõi Y NGUYÊN lúc ghi → lệch là lỗi TẤT ĐỊNH (không phải đổi luật)"
+	return " + ".join(parts) + " → chạy tools/phat_lai.gd -- --ghi-lai khi các luồng đã ngừng sửa"
+
+
 static func header_of(rec: Dictionary) -> Dictionary:
 	var h := rec.duplicate(true)
 	for k: String in NON_HEADER_KEYS:

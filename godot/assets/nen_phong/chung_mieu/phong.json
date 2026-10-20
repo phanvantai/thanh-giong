@@ -339,12 +339,12 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  -20,
-  261
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.589,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": false,
+ "giay_nhan": null,
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -376,7 +376,7 @@
   "so_o_vach": 0,
   "thieu": []
  },
- "vram_mb": 17.6,
+ "vram_mb": 14.5,
  "bang_mau_sua": 0,
  "diem_nhan_tu_sinh": [],
  "so_do": {
@@ -429,5 +429,5 @@
  "ghi_chu": [
   "Miếu: mặt trống đồng r 3,5 ô dưới bàn thờ"
  ],
- "bam_nguon": "62d2d7d5"
+ "bam_nguon": "88e4e356"
 }

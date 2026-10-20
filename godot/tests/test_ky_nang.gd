@@ -4,7 +4,6 @@ extends RefCounted
 
 const CORE := "res://tests/test_core.gd"
 const SE := preload("res://scripts/core/skill_effects.gd")
-const M1_ELEMENTS := ["kim", "thuy", "hoa", "trung_tinh"]
 
 
 # ---------------------------------------------------------------- tiện ích
@@ -69,26 +68,28 @@ static func count_type(ev: Array[Dictionary], type: String, source: String = "")
 
 # ---------------------------------------------------------------- dữ liệu
 
-func test_ky_nang_data_m1(t: Object) -> bool:
+func test_ky_nang_data_m2(t: Object) -> bool:
 	var rules := RulesData.get_default()
 	t.eq(rules.skills.size(), 30, "30 kỹ năng (02 §7.2)")
-	var m1 := 0
+	var per_el := {}
 	for id: String in rules.skill_order:
 		var row: Dictionary = rules.skills[id]
 		t.check(row.get("tham_so") is Dictionary and not (row["tham_so"] as Dictionary).is_empty(), "%s có tham_so" % id)
 		var h := str(row["hanh"])
-		if h in M1_ELEMENTS:
-			m1 += 1
-			t.check(float(row.get("trong_so", 10)) > 0.0, "%s (M1) ra thẻ được" % id)
-		else:
-			t.eq(float(row.get("trong_so", 10)), 0.0, "%s (Mộc/Thổ, M2) không ra thẻ ở M1" % id)
-	t.eq(m1, 20, "M1: 15 kỹ năng Kim/Thủy/Hỏa + 5 trung tính")
+		per_el[h] = int(per_el.get(h, 0)) + 1
+		t.check(float(row.get("trong_so", 10)) > 0.0, "%s (M2: đủ 30) ra thẻ được" % id)
+	for h: String in ["kim", "thuy", "moc", "hoa", "tho", "trung_tinh"]:
+		t.eq(int(per_el.get(h, 0)), 5, "5 kỹ năng hành %s (02 §7.2)" % h)
 	var pool := Skills.pool(rules, {}, [])
-	t.eq(pool.size(), 16, "hồ sơ trống: 16 kỹ năng mở sẵn trong bể M1 (4 kỹ năng mở bằng trùm: nuoc_xoay, sat_nung, lua_lan, tram_yeu)")
-	for id in pool:
-		t.check(Skills.element_of(rules, id) in M1_ELEMENTS, "bể M1 chỉ Kim/Thủy/Hỏa/trung tính: " + id)
+	t.eq(pool.size(), 24, "hồ sơ trống: 24 kỹ năng mở sẵn (02 §7.3; 6 kỹ năng mở bằng trùm)")
+	var locked := 0
+	for id: String in rules.skill_order:
+		if (rules.skills[id] as Dictionary).get("mo_khoa") != null:
+			locked += 1
+			t.check(not pool.has(id), "%s chưa mở ở hồ sơ trống" % id)
+	t.eq(locked, 6, "6 kỹ năng mở khi lần đầu hạ trùm (02 §7.3)")
 	var all_unlocked := Skills.pool(rules, {}, ["thuy_nuoc_xoay", "hoa_sat_nung", "hoa_lua_lan", "tr_tram_yeu", "moc_re_troi", "tho_rung_dat"])
-	t.eq(all_unlocked.size(), 20, "mở hết: 20")
+	t.eq(all_unlocked.size(), 30, "mở hết: 30")
 	# 02 §13: trong_so_bot ∈ [0,5 ; 2] × trung bình (của các kỹ năng ra thẻ được).
 	var sum := 0.0
 	for id in all_unlocked:
@@ -97,7 +98,15 @@ func test_ky_nang_data_m1(t: Object) -> bool:
 	for id in all_unlocked:
 		var wb := float((rules.skills[id] as Dictionary).get("trong_so_bot", 10))
 		t.check(wb >= 0.5 * mean - 0.0001 and wb <= 2.0 * mean + 0.0001, "%s: trong_so_bot %.1f trong [0,5; 2] × TB %.2f" % [id, wb, mean])
-	t.eq(rules.relic_order, PackedStringArray(["tk_trong_dong", "tk_vay_rong"]), "M1: 2 Thần khí của Miếu")
+	t.eq(rules.relic_order, PackedStringArray(["tk_trong_dong", "tk_vay_rong", "tk_chieng_dong", "tk_long_chim_lac", "tk_ngoc_bien"]),
+		"M2: 5 Thần khí (02 §7.5)")
+	t.eq(rules.twin_order, PackedStringArray(["sk_kim_thuy", "sk_thuy_moc", "sk_moc_hoa", "sk_hoa_tho", "sk_tho_kim"]), "5 Song Kỹ (02 §7.4)")
+	# Song Kỹ: cặp tương sinh Kim → Thủy → Mộc → Hỏa → Thổ → Kim.
+	var ring := ["kim", "thuy", "moc", "hoa", "tho"]
+	for i in 5:
+		var row: Dictionary = rules.twins[rules.twin_order[i]]
+		t.eq(row.get("cap"), [ring[i], ring[(i + 1) % 5]], "%s: cặp %s sinh %s" % [rules.twin_order[i], ring[i], ring[(i + 1) % 5]])
+	t.check(rules.weapons.has("no_dong"), "có Nỏ Đồng (M2, Lò Đúc)")
 	return true
 
 
@@ -110,7 +119,7 @@ func test_ky_nang_data_m1(t: Object) -> bool:
 ## Mỗi hàng: [bậc, chồng tối đa, {khóa tham_so: số 02}].
 const CHOT_02_KY_NANG := {
 	"kim_da_tia": ["thuong", 3, {"them_tia": 1, "he_so_st": 0.65, "khoang_cach": 6}],
-	"kim_ban_cheo": ["thuong", 2, {"goc": [30, 60], "he_so_st": 0.7}],
+	"kim_ban_cheo": ["thuong", 2, {"goc": [30, 60], "he_so_st": 0.5}],
 	"kim_ban_nguoc": ["thuong", 1, {"he_so_st": 1.2}],
 	"kim_xuyen_giap": ["quy", 1, {"he_so_moi_lan": 0.7, "toi_thieu": 0.4, "xuyen_khien": true}],
 	"kim_lien_xa": ["quy", 2, {"tre": 0.12, "he_so_st": 0.25}],
@@ -223,7 +232,8 @@ func test_lao_dong_levels(t: Object) -> bool:
 		t.near(float(s["attack_speed"]), 1.02, 0.0001, "Lao Đồng 1,2 × 0,85 = 1,02 đòn/s")
 		t.near(w.player.attack_value(), 10.0 * (1.0 + 0.08 * float(lvl - 1)), 0.0001, "cấp %d: +8%%/cấp" % lvl)
 		t.eq(int(s["bullet_pierce"]), 2 if lvl >= 3 else 1, "cấp %d: xuyên %d" % [lvl, 2 if lvl >= 3 else 1])
-		t.near(float(s["crit_bonus"]), 0.5 if lvl >= 5 else 0.0, 0.0001, "cấp %d: chí mạng +50%% chỉ từ cấp 5" % lvl)
+		t.near(float(s.get("crit_bonus_weapon", 0.0)), 0.5 if lvl >= 5 else 0.0, 0.0001, "cấp %d: chí mạng +50%% (chỉ đòn vũ khí) từ cấp 5" % lvl)
+		t.near(float(s["crit_bonus"]), 0.0, 0.0001, "cấp %d: không cộng vào chí mạng chung (hộ vệ)" % lvl)
 	# Xuyên 1 = trúng tối đa 2 quái, không giảm sát thương.
 	var w := arena()
 	var a := dummy(w, w.player.pos + Vector2(0, -40))
@@ -269,7 +279,7 @@ func test_ban_cheo_va_ban_nguoc(t: Object) -> bool:
 	for i in shots:
 		var ang := rad_to_deg(Vector2.UP.angle_to(w.player_bullets.vel[i]))
 		angles.append(roundi(ang))
-		t.near(w.player_bullets.damage[i], 1.3 * (1.0 if absf(ang) < 1.0 else 0.7), 0.0001, "tia chéo 70%")
+		t.near(w.player_bullets.damage[i], 1.3 * (1.0 if absf(ang) < 1.0 else tp("kim_ban_cheo", "he_so_st")), 0.0001, "tia chéo × he_so_st (02 §7.2: 50%)")
 	angles.sort()
 	t.eq(angles, [-30, 0, 30], "góc ±30°")
 	w = arena(["kim_ban_cheo", "kim_ban_cheo", "kim_ban_nguoc", "kim_da_tia"])
@@ -280,7 +290,7 @@ func test_ban_cheo_va_ban_nguoc(t: Object) -> bool:
 	for i in shots:
 		var ang := rad_to_deg(Vector2.UP.angle_to(w.player_bullets.vel[i]))
 		angles.append(absi(roundi(ang)))
-		var expect := 1.3 * tp("kim_da_tia", "he_so_st") * (0.7 if absi(roundi(ang)) in [30, 60] else (1.2 if absi(roundi(ang)) == 180 else 1.0))
+		var expect := 1.3 * tp("kim_da_tia", "he_so_st") * (tp("kim_ban_cheo", "he_so_st") if absi(roundi(ang)) in [30, 60] else (1.2 if absi(roundi(ang)) == 180 else 1.0))
 		t.near(w.player_bullets.damage[i], expect, 0.0001, "hệ số tia góc %d°" % roundi(ang))
 	angles.sort()
 	t.eq(angles, [0, 0, 30, 30, 60, 60, 180], "±30°, ±60°, sau lưng")
@@ -583,7 +593,7 @@ func test_shrine_offers_m1_relic(t: Object) -> bool:
 	w.start(h)
 	w.begin_shrine()
 	var opts: PackedStringArray = w.awaiting_options
-	t.check(opts.size() == 2 and opts[1] in ["tk_trong_dong", "tk_vay_rong"], "Miếu phòng 5: hồi máu hoặc 1 trong 2 Thần khí M1 (%s)" % str(opts))
+	t.check(opts.size() == 2 and RulesData.get_default().relics.has(opts[1]), "Miếu phòng 5: hồi máu hoặc 1 Thần khí (%s)" % str(opts))
 	return true
 
 

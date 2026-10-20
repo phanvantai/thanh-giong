@@ -87,5 +87,33 @@ func progress() -> float:
 	return clampf(1.0 - time_left / time_total, 0.0, 1.0)
 
 
+## Điểm `p` có nằm trong vùng báo trước (nới thêm `margin` px — vd. hitbox người chơi) không. Dùng cho chỗ đáp sau Hóa Rồng (LongKhi),
+## bot / kiểm thử. Vòng: khoảng cách tới tâm; vạch: hình chữ nhật từ `pos` theo `dir` dài `length` rộng `width`; quạt: trong bán kính và
+## trong nửa góc (nới theo `margin`); dải: chữ nhật tâm `pos`.
+func contains(p: Vector2, margin: float = 0.0) -> bool:
+	match kind:
+		RING:
+			return p.distance_squared_to(pos) <= (radius + margin) * (radius + margin)
+		LINE:
+			var d := p - pos
+			var along := d.dot(dir)
+			var side := absf(d.dot(dir.orthogonal()))
+			return along >= -margin and along <= length + margin and side <= width * 0.5 + margin
+		FAN:
+			var d := p - pos
+			var dist := d.length()
+			var reach := maxf(radius, length)
+			if dist > reach + margin:
+				return false
+			if dist <= margin:
+				return true
+			var ang := absf(dir.angle_to(d))
+			return ang <= angle + asin(clampf(margin / dist, 0.0, 1.0))
+		BAND:
+			var d := p - pos
+			return absf(d.dot(dir)) <= length * 0.5 + margin and absf(d.dot(dir.orthogonal())) <= width * 0.5 + margin
+	return false
+
+
 func hash_parts() -> Array:
 	return [uid, kind, pos, dir, radius, length, width, angle, time_left, owner_uid]

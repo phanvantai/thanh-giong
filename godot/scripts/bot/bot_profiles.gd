@@ -88,6 +88,14 @@ var dragon_min_enemies: int = 3   # Hóa Rồng khi ≥ 3 quái trong 96 px ho�
 var dragon_radius: float = 96.0
 var revive: String = "no"         # "no" | "ad" | "gem" — chính sách bảng Hồi sinh? (mô phỏng cân bằng: "no")
 var card_greed: float = 2.0       # chọn thẻ: xác suất ∝ giá_trị^card_greed (1 = theo trọng số; lớn = gần như luôn lấy thẻ tốt nhất)
+var twin_bonus: float = 0.5       # M2: thẻ làm đủ một cặp tương sinh ("→ Song Kỹ", 02 §7.1) × (1 + twin_bonus); thẻ Song Kỹ: trong_so_bot riêng
+# --- Ngư Tinh pha 3: Khối Sắt Nung (M2, 03 §3.3; lõi Iron của luồng A) ---
+var use_iron: bool = true         # lò đang lửa mà chưa mang → đi lấy; đang mang → giữ đường bắn tới miệng (đòn kế là ném)
+var w_iron: float = 10.0          # trọng số đi theo đường BFS tới lò (thay w_path khi đang đi lấy sắt) / lại gần đầu khi mang sắt
+var iron_throw_range: float = 200.0  # px: mang sắt + miệng đang/sắp há → lại gần đầu tới tầm này (khối bay 200 px/s, lõi ném ≤ 360 px)
+# --- Gợi ý chỗ đứng của AI trùm (`bot_goal`, luồng B; vd. khe an toàn sóng quét Ngư Tinh) — "biết cơ chế trùm" (07 §9.3) ---
+var use_boss_goal: bool = true
+var w_goal: float = 14.0
 var reroll_below: float = 0.7     # đổi thẻ miễn phí khi thẻ tốt nhất < hệ số này × giá trị TB của bể (0 = chỉ đổi khi toàn thẻ Hồi)
 
 # --- Gom quái (M1) ---
@@ -136,6 +144,9 @@ static func make(level: String = DEFAULT) -> BotProfiles:
 			p.use_jars = false   # người mới chưa biết dụ quái vào vò dầu
 			p.card_greed = 1.0
 			p.reroll_below = 0.0
+			p.twin_bonus = 0.0   # người mới chưa để ý dấu "→ Song Kỹ"
+			p.use_iron = false   # chưa biết dùng sắt nung (gợi ý pha 3 chỉ hiện một lần)
+			p.use_boss_goal = false   # chưa đọc ra khe an toàn của sóng quét
 		"gioi":
 			p.safety_margin = 8.0
 		"hoan_hao":

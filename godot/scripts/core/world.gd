@@ -13,7 +13,9 @@ extends RefCounted
 ##
 ## M1: Long Khí + Hóa Rồng (LongKhi, Chain), trùm ghép mảnh (Enemy.chain, một trùm = một mục tiêu), pha trùm, trạng thái (Status),
 ## Thần khí (Relics, Miếu), vỏ sò rơi/nhặt (Pickups), rút thẻ theo bậc (Skills), đẩy lùi khi trúng đạn, vật tương tác (Props) + tự ngắm
-## vật thể (`select_aim`), trường dòng cho quái (NavField). API: godot/API.md.
+## vật thể (`select_aim`), trường dòng cho quái (NavField). M2: chương 20 phòng (Chợ — Market, phòng tinh anh 19, trùm chương), Mặt Trống 28 ô
+## + Lò Đúc vào chỉ số (MetaEffects), Hành Trang (`start_bonus`), Long Mạch, chỗ đáp Hóa Rồng an toàn mọi phòng, phòng 0 hướng dẫn (Tutorial).
+## API: godot/API.md.
 
 const DT: float = 1.0 / 60.0
 const STEPS_PER_SECOND: int = 60
@@ -65,12 +67,37 @@ var _events: Array[Dictionary] = []
 var _next_uid: int = 1
 var _next_telegraph_uid: int = 1
 var _pending_room_build: bool = false  # nạp từ lưu khi đang chờ hồi sinh: dựng phòng sau khi hồi sinh
+var _pending_start_bonus: bool = false # đầu lượt đang chờ Hành Trang: dựng phòng đầu sau khi chọn
 var _kind_by_uid: Dictionary = {}      # uid → kind (để "Bị hạ bởi" khi quái bắn đã chết); đặt lại mỗi phòng
 
 
 ## Đổi giây → số bước (làm tròn).
 static func steps(seconds: float) -> int:
 	return maxi(0, roundi(seconds * STEPS_PER_SECOND))
+
+
+static var _skill_effects_pending: bool = false
+
+
+## Đang có lượt nạp nền `skill_effects.gd` (World.prefetch) chờ `World.start` / `restore` kế tiếp nhận (test, đo khởi động).
+static func is_skill_effects_prefetched() -> bool:
+	return _skill_effects_pending
+
+
+## Biên dịch nền (luồng phụ) các script lõi nạp lúc chạy: `skill_effects.gd` + mọi AI quái / trùm của `rules` (EnemyAI.prefetch).
+## Muốn `World.start` đầu tiên không biên dịch `skill_effects.gd` trên luồng chính (Mac ~20 ms, Pixel 3 ×5–8) thì phải gọi TRƯỚC lượt
+## — khi Làng / màn khởi động hiện (`RunController.prefetch_core`, có chốt headless), không gọi ngay trước `start` trong cùng khung: lúc đó
+## `World.start` phải CHỜ lượt nạp nền trên luồng chính (xả hàng đợi lệnh hoãn giữa `_ready` — lỗi Pixel 3 21:55). RunController gọi lại sau
+## `start` chỉ để biên dịch nền AI phòng sau (skill_effects khi đó đã nạp). Không đổi kết quả mô phỏng: nạp nền lỗi thì `_init_common` nạp
+## đồng bộ. Headless (test, bot) không cần gọi. Trả số lượt nạp nền vừa xin. `force` (test): xin cả khi script đã trong bộ đệm.
+static func prefetch(p_rules: RulesData, force: bool = false) -> int:
+	var n := EnemyAI.prefetch(p_rules)
+	if not _skill_effects_pending and ResourceLoader.exists(SKILL_EFFECTS_PATH) \
+			and (force or not ResourceLoader.has_cached(SKILL_EFFECTS_PATH)):
+		if ResourceLoader.load_threaded_request(SKILL_EFFECTS_PATH, "GDScript") == OK:
+			_skill_effects_pending = true
+			n += 1
+	return n
 
 
 # =====================================================================================================
@@ -83,13 +110,24 @@ func start(header: Dictionary, p_rules: RulesData = null) -> void:
 	state = RunState.from_header(header)
 	rng = RngStreams.new(state.seed_value)
 	_init_common()
-	state.rerolls_free = int(RulesData.num(rules.player, "doi_the/mien_phi_goc", 1.0))
-	player.hp_max = int(rules.p("mau_toi_da", 100.0))
+	# Mặt Trống (04 §3): Gieo Quẻ, Thân Rồng / Núi Thân, Rồng Thức; lượt đổi dự trữ của rương thứ Năm (`ho_so.doi_the_du_tru`, 04 §7.1).
+	state.rerolls_free = int(RulesData.num(rules.player, "doi_the/mien_phi_goc", 1.0)) + MetaEffects.extra_free_rerolls(rules, state)
+	state.rerolls_reserve = maxi(0, int(state.profile.get("doi_the_du_tru", 0)))
+	player.hp_max = MetaEffects.start_hp_max(rules, state, int(rules.p("mau_toi_da", 100.0)))
 	player.hp = player.hp_max
 	player.long_khi = 0.0
+	if state.has_tutorial():
+		state.room_index = 0           # phòng 0 hướng dẫn (05 §7.1); Rồng Thức áp khi vào phòng 1
+	else:
+		state.tutorial_done = true
+		player.long_khi = MetaEffects.start_long_khi(rules, state)
 	step_index = 0
 	_apply_debug_start()
-	_enter_room(0)
+	if MetaEffects.start_bonus_tier(rules, state) != "" and not state.start_bonus_done:
+		_begin_start_bonus()
+	else:
+		state.start_bonus_done = true
+		_enter_room(0)
 
 
 ## Cờ kiểm thử trong tiêu đề (`go_loi`, nằm trong bản phát lại): `phong_dau` (bắt đầu ở phòng N), `ky_nang` (mảng id hoặc "a,b"),
@@ -110,6 +148,21 @@ func _apply_debug_start() -> void:
 	if dbg.has("long_khi"):
 		player.long_khi = clampf(float(dbg["long_khi"]), 0.0, float(player.stats.get("lk_max", 100.0)))
 	player.hp = player.hp_max
+
+
+## Hành Trang (Mặt Trống `mt_khoi_dau`, 04 §3): trước khi dựng phòng đầu, chọn 1 trong 3 kỹ năng bậc Thường (cấp 1) / Quý (cấp 2) — quyết định
+## `start_bonus` (0..n-1). Rút bằng luồng `cards`. Lưới trống tới khi chọn (`is_room_pending`).
+func _begin_start_bonus() -> void:
+	_pending_start_bonus = true
+	grid = Grid.new()
+	var tier := MetaEffects.start_bonus_tier(rules, state)
+	var n := maxi(1, MetaEffects.start_bonus_cards(rules, state))
+	var opts := {"tier_only": tier}
+	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, n, opts)
+	var tiers := PackedStringArray()
+	for id in offer:
+		tiers.append(Skills.tier_of(rules, id))
+	_begin_decision(RunDecision.START_BONUS, offer, {"tiers": tiers, "tier": tier})
 
 
 static func _id_list(v: Variant) -> PackedStringArray:
@@ -171,18 +224,32 @@ func _init_common() -> void:
 	awaiting_options = null
 	result = ""
 	_events.clear()
+	_pending_start_bonus = false
 	enemy_bullet_cap = int(rules.chapter(state.chapter).get("tran_dan", 30))
 	skill_effects = null
 	if ResourceLoader.exists(SKILL_EFFECTS_PATH):
-		var scr: GDScript = load(SKILL_EFFECTS_PATH) as GDScript
+		var scr: GDScript = null
+		if _skill_effects_pending:
+			_skill_effects_pending = false
+			var st := ResourceLoader.load_threaded_get_status(SKILL_EFFECTS_PATH)
+			if st == ResourceLoader.THREAD_LOAD_LOADED or st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				scr = ResourceLoader.load_threaded_get(SKILL_EFFECTS_PATH) as GDScript   # nạp nền (World.prefetch) — chờ nếu chưa xong
+		if scr == null or not scr.can_instantiate():
+			# Không prefetch, hoặc nạp nền lỗi / chưa xin: nạp đồng bộ — KHÔNG được chạy thiếu kỹ năng (lệch phát lại headless).
+			scr = load(SKILL_EFFECTS_PATH) as GDScript
 		if scr != null and scr.can_instantiate():
 			skill_effects = scr.new()
+		else:
+			push_error("World: không nạp được %s — lượt chạy thiếu kỹ năng / Thần khí / vũ khí cấp 3–5" % SKILL_EFFECTS_PATH)
 	_recompute_stats()
 
 
 ## Tính lại chỉ số người chơi từ data + vũ khí (+ kỹ năng/Thần khí qua SkillEffects.modify_stats).
 func _recompute_stats() -> void:
 	var w: Dictionary = rules.weapons.get(state.weapon_id, {})
+	if w.is_empty():
+		# Vũ khí chưa có trong vu_khi.json (luồng C thêm dần — Nỏ M2): dùng vũ khí mặc định, cấp vẫn theo hồ sơ.
+		w = rules.weapons.get(str(rules.player.get("vu_khi_mac_dinh", "lao_dong")), {})
 	var dan: Dictionary = w.get("dan", {})
 	var s := {
 		"atk_base": rules.p("cong", 10.0),
@@ -196,6 +263,7 @@ func _recompute_stats() -> void:
 		"crit_chance": rules.p("chi_mang", 0.05),
 		"crit_mult": rules.p("st_chi_mang", 2.0),
 		"crit_bonus": 0.0,
+		"crit_bonus_weapon": 0.0,      # chỉ đòn vũ khí (Lao Đồng cấp 5 "+50% chí mạng", 02 §6) — `_bullet_hits_enemy`, không áp hộ vệ
 		"reduce_pct": 0.0,
 		"reduce_cap": rules.p("tran_giam_st", 0.6),
 		"lk_mult": 1.0,
@@ -206,6 +274,7 @@ func _recompute_stats() -> void:
 		"invuln_after_heavy": rules.p("bat_tu_sau_trung_nang", 1.0),
 		"heavy_hit": rules.p("nguong_trung_nang", 15.0),
 		"near_pad": rules.p("dem_ne", 6.0),
+		"lk_per_near": rules.p("long_khi/moi_ne", 2.0),   # Long Khí mỗi "Né!" (Nước Lách: 3 / 4)
 		"bullet_speed": float(dan.get("toc", 220)),
 		"bullet_radius": float(dan.get("ban_kinh", 3)),
 		"bullet_pierce": int(dan.get("xuyen", 0)),
@@ -221,6 +290,11 @@ func _recompute_stats() -> void:
 		"dragon_speed": rules.p("long_khi/hoa_rong_toc", 170.0),
 		"dragon_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_hoa_rong", 1.0)),
 		"dragon_land_clear": rules.p("long_khi/dap_cach_trum", 48.0),
+		# Chỗ đáp an toàn mọi phòng (M2, chơi thử M1 lượt 4): cách quái, cách đầu trùm, ô thoáng, bất tử thêm sau khi đáp.
+		"dragon_land_clear_enemy": rules.p("long_khi/dap_cach_quai", 40.0),
+		"dragon_land_clear_head": rules.p("long_khi/dap_cach_dau_trum", 96.0),
+		"dragon_land_open": int(rules.p("long_khi/dap_o_thoang", 16.0)),
+		"dragon_land_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_dap", 0.5)),
 		# Hóa Rồng đầy đủ (02 §3) — LongKhi đọc; kỹ năng/meta sửa được (Hơi Rồng, Rồng Lâu: dragon_steps).
 		"dragon_segments": int(rules.p("long_khi/hoa_rong_so_dot", 4.0)),
 		"dragon_gap": rules.p("long_khi/hoa_rong_khoang_dot", 10.0),
@@ -237,7 +311,15 @@ func _recompute_stats() -> void:
 		# Cảm giác đánh (02 §12) + kinh tế trong lượt (04 §2.1).
 		"knockback": rules.p("day_lui", 3.0),
 		"shell_pct": 0.0,
+		# Mặt Trống (MetaEffects): Trảm Tinh, Ngũ Hành (Song Kỹ — luồng C đọc), Rùa Che, Long Huyết.
+		"boss_dmg_pct": 0.0,
+		"twin_mult": 1.0,
+		"first_hit_reduce": 0.0,
+		"low_hp_ratio": 0.0,
+		"low_hp_atk_pct": 0.0,
+		"low_hp_move_pct": 0.0,
 	}
+	MetaEffects.modify_stats(self, s)
 	if skill_effects != null and skill_effects.has_method("modify_stats"):
 		skill_effects.call("modify_stats", self, s)
 	player.stats = s
@@ -280,6 +362,7 @@ func _build_room() -> void:
 	_next_uid = 1
 	_next_telegraph_uid = 1
 	_pending_room_build = false
+	_pending_start_bonus = false
 	phase = Phase.PLAYING
 	awaiting_kind = ""
 	awaiting_options = null
@@ -295,6 +378,11 @@ func _exit_room() -> void:
 		_end_run(RESULT_SLICE)
 		return
 	push_event(Events.ROOM_EXITED, {"room": state.room_index})
+	if state.room_index == 0:
+		# Hết phòng 0 (02 §14): kỹ năng mang sang, Long Khí đặt lại (0 + Rồng Thức), máu đầy khi vào phòng 1.
+		state.tutorial_done = true
+		player.long_khi = MetaEffects.start_long_khi(rules, state)
+		player.hp = player.hp_max
 	state.room_index += 1
 	if state.room_index > int(rules.b("so_phong", 20.0)):
 		state.room_index -= 1
@@ -336,9 +424,22 @@ func is_over() -> bool:
 	return phase == Phase.OVER
 
 
-## Lượt nạp từ bản lưu lúc chờ hồi sinh: chưa dựng phòng (lưới trống) cho tới khi hồi sinh (view vẽ "nước dâng").
+## Chưa dựng phòng (lưới trống): lượt nạp từ bản lưu lúc chờ hồi sinh (view vẽ "nước dâng") hoặc đầu lượt đang chọn Hành Trang.
 func is_room_pending() -> bool:
-	return _pending_room_build
+	return _pending_room_build or _pending_start_bonus
+
+
+## Sự kiện đã sinh trong bước này (chưa trả ra) — chỉ đọc (Tutorial, kỹ năng muốn biết chuyện vừa xảy ra trong bước).
+func pending_events() -> Array[Dictionary]:
+	return _events
+
+
+## Đẩy người chơi một đoạn có va tường (Ngư Tinh há miệng hút 30 / 40 px/s — AI trùm gọi mỗi bước với `motion` = v × DT).
+## Không tác dụng khi đang Hóa Rồng / đã chết.
+func pull_player(motion: Vector2) -> void:
+	if player.state == Player.State.DRAGON or player.state == Player.State.DEAD or motion == Vector2.ZERO:
+		return
+	player.pos = grid.move_circle(player.pos, motion, float(player.stats.get("hb_wall", 5.0)), false)
 
 
 ## Trùm / trùm phụ đang ở phòng (còn trong mảng quái), null nếu không có.
@@ -746,9 +847,9 @@ func _collide_player_bullets() -> void:
 				props.on_bullet(self, pc, "player")
 			if pb.bounces[i] > 0:
 				_bounce_bullet(pb, i)
-				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "bounced": true})
+				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "bounced": true, "cell": pc, "tile": grid.tile(pc)})
 			else:
-				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p})
+				push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "cell": pc, "tile": grid.tile(pc)})
 				pb.remove_at(i)
 			i -= 1
 			continue
@@ -803,7 +904,7 @@ func _bounce_bullet(pb: BulletManager, i: int) -> void:
 func _bullet_hits_enemy(e: Enemy, wk: float, at: Vector2, part: int = 0, bullet_vel: Vector2 = Vector2.ZERO, bullet_flags: int = 0) -> void:
 	var s := player.stats
 	var crit := Damage.roll_crit(rng.combat, float(s["crit_chance"]))
-	var c := Damage.crit_factor(crit, float(s["crit_mult"]), float(s["crit_bonus"]))
+	var c := Damage.crit_factor(crit, float(s["crit_mult"]), float(s["crit_bonus"]) + float(s.get("crit_bonus_weapon", 0.0)))
 	var v := _target_factor(e, at, part)
 	var m := _target_bonus(e, "dan")
 	var raw := Damage.weapon_hit_raw(player.attack_value(), 1.0, wk, c, m, v)
@@ -847,9 +948,12 @@ func _target_factor(e: Enemy, at: Vector2, part: int) -> float:
 
 ## Σ% của M (theo mục tiêu): SkillEffects.target_bonus (Trảm Yêu, Rừng Ngập Mặn, Mặt Trống Trảm Tinh...). Không có móc → 0.
 func _target_bonus(e: Enemy, source: String) -> float:
+	var m := 0.0
+	if e.boss:
+		m += float(player.stats.get("boss_dmg_pct", 0.0))   # Trảm Tinh (Mặt Trống) — trùm phụ và trùm
 	if skill_effects != null and skill_effects.has_method("target_bonus"):
-		return float(skill_effects.call("target_bonus", self, e, source))
-	return 0.0
+		m += float(skill_effects.call("target_bonus", self, e, source))
+	return m
 
 
 ## Gây sát thương cho quái (mọi nguồn; `raw` đã đủ hệ số). Trả Hit (null nếu quái không nhận: đang hiện, bất tử chuyển pha).
@@ -878,6 +982,8 @@ func damage_enemy(e: Enemy, raw: float, crit: bool, source: String, at: Vector2,
 		if e.hp <= th:
 			e.hp = maxf(1.0, th)
 			crossed = true
+	if e.hp_floor > 0.0 and e.hp < e.hp_floor:
+		e.hp = e.hp_floor   # phòng 0: Cá Kiếm chưa chết khi người chơi chưa né được cú húc (Tutorial)
 	# Máu thật sự mất: sau khi kẹp ở ngưỡng pha, không tính phần thừa quá máu còn lại (đo DPS trùm, 02 §13).
 	hit.dealt = roundi(maxf(0.0, hp_before - maxf(0.0, e.hp)))
 	push_event(Events.ENEMY_HIT, {"uid": e.uid, "amount": hit.amount, "dealt": hit.dealt, "crit": crit, "pos": at, "source": source,
@@ -967,6 +1073,7 @@ func shell_base_for(e: Enemy) -> int:
 		n = int(rules.econ(key + "quai", 1.0))
 	if e.elite:
 		n += int(rules.econ(key + "tinh_anh_them", 5.0))
+		n = roundi(float(n) * MetaEffects.elite_shell_mult(rules, state))   # Săn Yêu: Tinh Anh rơi gấp đôi (04 §3)
 	return n
 
 
@@ -1085,7 +1192,7 @@ func _collide_enemy_bullets() -> void:
 				props.on_bullet(self, pc, "enemy")
 			if (fl & BulletManager.F_NEAR) != 0 and (fl & BulletManager.F_NEAR_DONE) == 0:
 				_near_miss(i)
-			push_event(Events.BULLET_BLOCKED, {"side": "enemy", "pos": p})
+			push_event(Events.BULLET_BLOCKED, {"side": "enemy", "pos": p, "cell": pc, "tile": grid.tile(pc)})
 			eb.remove_at(i)
 			i -= 1
 			continue
@@ -1113,7 +1220,7 @@ func _near_miss(i: int) -> void:
 		return
 	player.near_miss_cd_steps = steps(rules.p("ne_noi_nghi", 0.5))
 	push_event(Events.NEAR_MISS, {"pos": enemy_bullets.pos[i]})
-	player.add_long_khi(self, rules.p("long_khi/moi_ne", 2.0))
+	player.add_long_khi(self, float(player.stats.get("lk_per_near", rules.p("long_khi/moi_ne", 2.0))))
 
 
 func _contact_damage() -> void:
@@ -1174,7 +1281,11 @@ func damage_player(raw: float, source: String, at: Vector2, owner_uid: int = 0, 
 	if not player.is_vulnerable():
 		return false
 	if bool(state.debug.get("bat_tu", false)):
-		return false
+		# `go_loi.chet_o_phong = N` (chỉ kiểm thử, cùng `bat_tu`): đòn đầu tiên ở phòng N vẫn hạ người chơi một lần (khi chưa dùng quyền hồi sinh
+		# nào) — bản ghi trọn chương phủ được bảng Hồi sinh? (07 §9.2) mà vẫn bất tử phần còn lại.
+		if int(state.debug.get("chet_o_phong", -1)) != state.room_index or state.revive_paid_used or state.revive_free_used:
+			return false
+		raw = float(player.hp) * 10.0 + 1000.0
 	var hit := Damage.Hit.new()
 	hit.raw = raw
 	hit.source = source
@@ -1185,9 +1296,28 @@ func damage_player(raw: float, source: String, at: Vector2, owner_uid: int = 0, 
 	if hit.blocked or hit.dodged:
 		push_event(Events.PLAYER_DODGED, {"source": source, "how": "block" if hit.blocked else "dodge", "pos": at})
 		return false
+	if player.shield_hits > 0:
+		# Trống Hộ Mệnh (04 §3): khiên chặn trọn N đòn đầu trong phòng trùm phụ / trùm.
+		player.shield_hits -= 1
+		player.invuln_steps = steps(float(player.stats["invuln_after_hit"]))
+		push_event(Events.PLAYER_DODGED, {"source": source, "how": "shield", "pos": at, "left": player.shield_hits})
+		return false
 	var s := player.stats
-	hit.amount = Damage.to_player(raw, 1.0, 1.0, float(s["reduce_pct"]), float(s["reduce_cap"]))
+	var raw_eff := raw
+	var first_cut := float(s.get("first_hit_reduce", 0.0))
+	if not player.room_hit_taken and first_cut > 0.0:
+		# Rùa Che: đòn đầu tiên trúng mỗi phòng giảm 50% (cấp 2: chặn trọn).
+		player.room_hit_taken = true
+		if first_cut >= 1.0:
+			player.invuln_steps = steps(float(s["invuln_after_hit"]))
+			push_event(Events.PLAYER_DODGED, {"source": source, "how": "rua_che", "pos": at})
+			return false
+		raw_eff = raw * (1.0 - first_cut)
+	player.room_hit_taken = true
+	hit.amount = Damage.to_player(raw_eff, 1.0, 1.0, float(s["reduce_pct"]), float(s["reduce_cap"]))
 	player.hp = maxi(0, player.hp - hit.amount)
+	if room != null and room.is_tutorial_room():
+		player.hp = maxi(1, player.hp)   # phòng 0 không thua (05 §7.1)
 	var iframe := float(s["invuln_after_hit"])
 	if float(hit.amount) >= float(s["heavy_hit"]):
 		iframe = maxf(iframe, float(s["invuln_after_heavy"]))
@@ -1221,11 +1351,37 @@ func _on_player_died(source: String) -> void:
 	state.awaiting_revive = true
 	room_snapshot["cho_hoi_sinh"] = true
 	push_event(Events.PLAYER_DIED, {"source": source})
-	# Long Mạch Hộ Mệnh (Mặt Trống) tự hồi sinh — M2.
+	# Long Mạch Hộ Mệnh (Mặt Trống ô vòng 4, 02 §10.1): tự hồi sinh 1 lần mỗi lượt (cả thử thách ngày) với 40% máu, bất tử 1,5 s, sóng xóa mọi đạn địch.
+	var lm := MetaEffects.long_mach(rules, state)
+	if not lm.is_empty() and not state.revive_free_used:
+		_long_mach_revive(lm)
+		return
 	if _can_revive():
 		_begin_decision(RunDecision.REVIVE, _revive_options())
 	else:
 		_end_run("thua")
+
+
+func _long_mach_revive(lm: Dictionary) -> void:
+	state.revive_free_used = true
+	state.awaiting_revive = false
+	room_snapshot["cho_hoi_sinh"] = false
+	room_snapshot["hoi_sinh_long_mach_da_dung"] = true
+	player.state = Player.State.STANDING
+	player.hp = maxi(1, roundi(float(player.hp_max) * float(lm.get("mau", 0.4))))
+	player.invuln_steps = steps(float(lm.get("bat_tu", 1.5)))
+	_cap_saved_hp()
+	clear_enemy_bullets("long_mach")
+	push_event(Events.PLAYER_REVIVED, {"how": "long_mach"})
+
+
+## Hồi sinh giữa phòng (Long Mạch 40%, quảng cáo / ngọc 50%): bản lưu đầu phòng giữ máu = min(máu đầu phòng, máu sau hồi sinh) — tắt app
+## ngay sau hồi sinh rồi mở lại không được về đầu phòng với máu đầu phòng (04 §8: tắt app lúc chết không phải hồi sinh miễn phí).
+func _cap_saved_hp() -> void:
+	if room_snapshot.is_empty():
+		return
+	var saved := int(room_snapshot.get("mau", 0))
+	room_snapshot["mau"] = player.hp if saved <= 0 else mini(saved, player.hp)
 
 
 func _can_revive() -> bool:
@@ -1251,23 +1407,67 @@ func _begin_decision(kind: String, options: Variant, extra: Dictionary = {}) -> 
 	push_event(Events.DECISION_NEEDED, f)
 
 
-## Mời chọn thẻ (RoomRunner gọi sau khi sạch phòng). `min_tier = "quy"`: trùm phụ (cả 3 thẻ Quý trở lên, 02 §1.1).
-## Đổi thẻ rút lại cùng luật (nhớ ở `room.card_min_tier`).
+## Bắt đầu chờ quyết định (Market, Tutorial dùng). `extra` thêm vào sự kiện `decision_needed`.
+func begin_decision_with(kind: String, options: Variant, extra: Dictionary = {}) -> void:
+	_begin_decision(kind, options, extra)
+
+
+## Hết chờ quyết định, trận chạy tiếp.
+func end_decision() -> void:
+	phase = Phase.PLAYING
+	awaiting_kind = ""
+	awaiting_options = null
+
+
+## Mời chọn thẻ (RoomRunner gọi sau khi sạch phòng). `min_tier = "quy"`: trùm phụ (cả 3 thẻ Quý trở lên, 02 §1.1; Bốn Phương: 4 thẻ).
+## Đổi thẻ rút lại cùng luật (nhớ ở `room.card_min_tier` / `card_count` / `card_context`).
 func offer_cards(min_tier: String = "") -> void:
 	room.card_min_tier = min_tier
+	room.card_context = ""
+	room.card_count = 3
+	if min_tier == Skills.QUY:
+		room.card_count = MetaEffects.sub_boss_card_count(rules, state, 3)
 	_offer_cards_now()
+
+
+## Món "kỹ năng Quý" ở Chợ: 2 thẻ đúng bậc Quý (bể Quý hết thì bậc Thường), chọn xong quay lại Chợ.
+func offer_market_cards() -> void:
+	room.card_min_tier = Skills.QUY
+	room.card_context = "market"
+	room.card_count = maxi(1, roundi(rules.econ("cho/ky_nang_quy/so_the", 2.0)))
+	_offer_cards_now()
+
+
+## Phòng 0: bộ thẻ cố định (05 §7.1 "Đa Tia · Tốc Đánh · Máu Cây"); id không có trong data / đã đủ chồng thì bù `tr_hoi_15`. Không đổi thẻ.
+func offer_fixed_cards(ids: PackedStringArray) -> void:
+	room.card_context = "co_dinh"
+	room.card_count = ids.size()
+	var offer := PackedStringArray()
+	for id in ids:
+		var ok := rules.skills.has(id) and skills.count(id) < int((rules.skills[id] as Dictionary).get("chong_toi_da", 1))
+		offer.append(id if ok else Skills.HEAL_CARD)
+	_begin_card_decision(offer)
 
 
 func _offer_cards_now() -> void:
 	var opts := {"min_tier": room.card_min_tier,
-		"guarantee_quy": bool(state.rule_settings.get("luot_dau_tien", false)) and state.room_index == 2}
-	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, 3, opts)
+		"guarantee_quy": bool(state.rule_settings.get("luot_dau_tien", false)) and state.room_index == 2,
+		"than_bonus": MetaEffects.than_bonus(rules, state)}
+	if room.card_context == "market":
+		opts = {"tier_only": Skills.QUY, "than_bonus": 0.0}
+	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, room.card_count, opts)
+	_begin_card_decision(offer)
+
+
+func _begin_card_decision(offer: PackedStringArray) -> void:
 	var tiers := PackedStringArray()
 	var twins := PackedStringArray()
 	for id in offer:
 		tiers.append(Skills.tier_of(rules, id))
 		twins.append(Skills.completes_twin(rules, skills.stacks, id))
-	_begin_decision(RunDecision.CARD, offer, {"tiers": tiers, "twins": twins, "min_tier": room.card_min_tier})
+	_begin_decision(RunDecision.CARD, offer, {"tiers": tiers, "twins": twins, "min_tier": room.card_min_tier,
+		"context": room.card_context, "rerolls_free": state.rerolls_free + state.rerolls_reserve,
+		"reroll_paid_used": state.reroll_paid_used, "rerolls_used": state.rerolls_used})
 
 
 ## Miếu (RoomRunner gọi khi người chơi tới bàn thờ / chạm cửa mà chưa dâng hương): "Hồi 40% máu" hoặc 1 Thần khí ngẫu nhiên chưa có
@@ -1281,7 +1481,7 @@ func begin_shrine() -> void:
 
 
 func shrine_heal_amount() -> int:
-	return roundi(float(player.hp_max) * rules.p("mieu/hoi_mau", 0.4))
+	return roundi(float(player.hp_max) * MetaEffects.shrine_heal_pct(rules, state, rules.p("mieu/hoi_mau", 0.4)))   # + Hương Khói
 
 
 ## Áp một quyết định. Chỉ nhận quyết định hợp lệ với trạng thái chờ hiện tại (sai: trả false, `strict` thì push_error).
@@ -1308,6 +1508,13 @@ func apply_decision(d: RunDecision) -> bool:
 			return _apply_revive(d)
 		RunDecision.SHRINE:
 			return _apply_shrine(d)
+		RunDecision.MARKET:
+			if awaiting_kind != RunDecision.MARKET:
+				return _reject("không đang ở Chợ")
+			var why := Market.apply(self, str(d.value))
+			return true if why == "" else _reject(why)
+		RunDecision.START_BONUS:
+			return _apply_start_bonus(d)
 	return _reject("loại quyết định chưa hỗ trợ ở trạng thái '%s': %s" % [awaiting_kind, d.kind])
 
 
@@ -1335,26 +1542,58 @@ func _apply_card(d: RunDecision) -> bool:
 			skill_effects.call("on_pick", self, id)
 		_recompute_stats()
 		push_event(Events.SKILL_TAKEN, {"id": id, "stacks": n, "tier": Skills.tier_of(rules, id)})
+	end_decision()
+	if room.card_context == "market":
+		room.card_context = ""
+		Market.open(self)   # món kỹ năng Quý xong → quay lại bảng Chợ
+		return true
 	room.card_taken = true
-	phase = Phase.PLAYING
-	awaiting_kind = ""
-	awaiting_options = null
+	return true
+
+
+func _apply_start_bonus(d: RunDecision) -> bool:
+	if awaiting_kind != RunDecision.START_BONUS:
+		return _reject("không đang chọn Hành Trang")
+	var offer: PackedStringArray = awaiting_options
+	if not (d.value is int) or int(d.value) < 0 or int(d.value) >= offer.size():
+		return _reject("chỉ số Hành Trang sai: %s" % str(d.value))
+	var id := offer[int(d.value)]
+	push_event(Events.DECISION_APPLIED, {"kind": d.kind, "value": d.value})
+	if id != Skills.HEAL_CARD:
+		var n := skills.add(id)
+		state.skills = skills.to_dict()
+		if skill_effects != null and skill_effects.has_method("on_pick"):
+			skill_effects.call("on_pick", self, id)
+		_recompute_stats()
+		push_event(Events.SKILL_TAKEN, {"id": id, "stacks": n, "tier": Skills.tier_of(rules, id)})
+	state.start_bonus_done = true
+	end_decision()
+	_pending_start_bonus = false
+	player.hp = player.hp_max
+	_enter_room(step_index)
 	return true
 
 
 func _apply_reroll(d: RunDecision) -> bool:
 	if awaiting_kind != RunDecision.CARD:
 		return _reject("đổi thẻ chỉ khi đang chọn thẻ")
+	if room.card_context == "co_dinh":
+		return _reject("phòng 0: bộ thẻ cố định, không đổi")
 	var max_total := int(RulesData.num(rules.player, "doi_the/toi_da", 4.0))
 	if state.rerolls_used >= max_total:
 		return _reject("hết lượt đổi thẻ")
 	match str(d.value):
 		"free":
-			if state.rerolls_free <= 0:
-				return _reject("hết lượt đổi miễn phí")
-			state.rerolls_free -= 1
-		"ad", "gem":
+			# Lượt miễn phí (gốc + Gieo Quẻ + mua ở Chợ) trước, rồi lượt dự trữ của rương (chỉ trừ khi thật dùng, 02 §14).
 			if state.rerolls_free > 0:
+				state.rerolls_free -= 1
+			elif state.rerolls_reserve > 0:
+				state.rerolls_reserve -= 1
+				state.rerolls_reserve_used += 1
+			else:
+				return _reject("hết lượt đổi miễn phí")
+		"ad", "gem":
+			if state.rerolls_free > 0 or state.rerolls_reserve > 0:
 				return _reject("phải dùng lượt miễn phí trước")
 			if state.reroll_paid_used:
 				return _reject("đã dùng lượt đổi trả phí")
@@ -1425,6 +1664,7 @@ func _apply_revive(d: RunDecision) -> bool:
 		player.state = Player.State.STANDING
 		player.hp = hp_back
 		player.invuln_steps = steps(RulesData.num(rules.player, "hoi_sinh/bat_tu", 2.0))
+		_cap_saved_hp()
 		clear_enemy_bullets("hoi_sinh")
 		phase = Phase.PLAYING
 		awaiting_kind = ""
@@ -1441,7 +1681,8 @@ func _apply_revive(d: RunDecision) -> bool:
 func state_hash() -> String:
 	var parts: Array = [step_index, phase, awaiting_kind, var_to_str(awaiting_options), result,
 		state.to_dict(), skills.stacks, player.hash_parts(), grid.door_open, grid.cells, room.hash_parts(),
-		rng.rule_state(), _next_uid, _next_telegraph_uid, boss_uid, pickups.hash_parts(), props.hash_parts(), grid.tide_wet]
+		rng.rule_state(), _next_uid, _next_telegraph_uid, boss_uid, pickups.hash_parts(), props.hash_parts(), grid.tide_wet,
+		_pending_start_bonus]
 	for e in enemies:
 		parts.append(e.hash_parts())
 		for a in e.ai:

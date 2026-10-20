@@ -21,12 +21,16 @@ const TO_D: PackedStringArray = [
 	"fx/trung.png", "fx/chet.png", "fx/no.png", "fx/long_khi.png", "fx/nhat.png", "fx/song_nuoc.png", "fx/vet_nuoc.png", "fx/bong_lan.png",
 	"fx/bao_truoc.png", "fx/gach_son.png", "fx/dau_trang_thai.png", "fx/xoay_nuoc.png", "vat_pham/vo_so.png", "ho_ve/ran_nuoc.png", "ho_ve/chim_lac.png",
 	"fx/no_vo_dau.png", "fx/chay_sem.png", "fx/bot_troi.png",
+	# M2 (luồng D): Ngư Tinh pha 3, Nỏ, kỹ năng Mộc / Thổ / Song Kỹ, đòn Ngư Tinh
+	"vat_the/lo_ren.png", "dan/sat_nung.png", "dan/no.png", "dan/no_sat_nung.png", "dan/manh_dong.png", "ho_ve/rua_vang.png",
+	"fx/khien_dat.png", "fx/rung_dat.png", "fx/hoi_mau.png", "fx/re_troi.png", "fx/mua_bac.png", "fx/dung_nham.png", "fx/hut.png",
+	"fx/song_quet.png", "fx/gach_cham.png", "fx/chem.png",
 ]
-const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png"]
+const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png"]
 ## Thư mục asset của luồng D: mọi PNG trong đó phải có mục khung_hinh.json (06: mọi hình sinh bằng code — mục json do mã sinh ghi).
 const THU_MUC_D: PackedStringArray = ["nhan_vat", "quai", "trum", "dan", "fx", "ho_ve", "vat_pham"]
 ## Thư mục nén VRAM (khớp tools/sinh_hinh/kg_import.py NEN_VRAM_THU_MUC; dan/ để nguyên — view cắt khung, màu lõi đạn dành riêng).
-const THU_MUC_NEN: PackedStringArray = ["nhan_vat", "quai", "trum", "fx", "ho_ve", "vat_pham"]
+const THU_MUC_NEN: PackedStringArray = ["nhan_vat", "quai", "trum", "fx", "ho_ve", "vat_pham", "ui", "vat_the", "tranh", "thu_tich"]
 ## Trần cạnh tờ (HUONG §11: atlas 2048²) — mọi tờ của D, kể cả tờ 16 hướng (view F đọc `cot`/`hang`: lao 8 × 2, chuỗi đốt xếp theo khối).
 const CANH_TOI_DA: int = 2048
 ## Tờ chuỗi đốt được in thưa hơn ×4 để vừa 2048² (`px_logic`, ti_le = 1 / px_logic) — không dưới 3 px/logic (Pixel 3 vẽ 4 px/logic).
@@ -317,15 +321,17 @@ func test_dan_dia_3_vong(t: Object) -> bool:
 			var vua: int = int((e.get("khung_theo_hang", [co.x, co.x, co.x]) as Array)[h])
 			t.check(vua >= 2 * r + 2 and vua <= co.x, "%s hàng %d: ô vừa khít %d chứa đĩa bán kính %d" % [cap[0], h, vua, r])
 		t.eq(float(e.get("ti_le_hien", 0.0)), 1.0, "%s: vẽ 1 : 1 (không nhân thêm hệ số hiển thị)" % cap[0])
-	for rel: String in ["dan/lao.png", "dan/lao_sat_nung.png"]:
+	for rel: String in ["dan/lao.png", "dan/lao_sat_nung.png", "dan/no.png", "dan/no_sat_nung.png", "dan/manh_dong.png"]:
 		var e2: Dictionary = k.get(rel, {}) as Dictionary
 		t.eq(int(e2.get("so_huong", 0)), 16, "%s: 16 hướng" % rel)
-	# 06 §3.2: dan/sat_nung.png để dành cho khối sắt ném vào miệng Ngư Tinh (M2) — lao kỹ năng dùng tên khác
-	t.check(not k.has("dan/sat_nung.png") and not FileAccess.file_exists("res://assets/dan/sat_nung.png"),
-			"dan/sat_nung.png dành cho khối sắt Ngư Tinh (M2); lao Sắt Nung là dan/lao_sat_nung.png")
-	# đòn ta không dùng son (HUONG §4/§6.3: son = nguy hiểm): lao sắt nung không có pixel son
-	var ln: Image = _anh("dan/lao_sat_nung.png")
-	if ln != null:
+	# 06 §3.2: dan/sat_nung.png = Khối Sắt Nung ném vào miệng Ngư Tinh (M2, kg_ngu_tinh) — lao kỹ năng là dan/lao_sat_nung.png
+	t.check((k.get("dan/sat_nung.png", {}) as Dictionary).has("hoat_canh") and not (k.get("dan/sat_nung.png", {}) as Dictionary).has("so_huong"),
+			"dan/sat_nung.png là khối sắt Ngư Tinh (mang / bay / tan), không phải lao 16 hướng")
+	# đòn ta không dùng son (HUONG §4/§6.3: son = nguy hiểm): lao / tên nỏ sắt nung không có pixel son
+	for rel_n: String in ["dan/lao_sat_nung.png", "dan/no_sat_nung.png"]:
+		var ln: Image = _anh(rel_n)
+		if ln == null:
+			continue
 		var son := Color("#BE3A26")
 		var dem_son: int = 0
 		for y in range(0, ln.get_height(), 2):
@@ -333,7 +339,7 @@ func test_dan_dia_3_vong(t: Object) -> bool:
 				var c: Color = ln.get_pixel(x, y)
 				if c.a > 0.5 and absf(c.r - son.r) + absf(c.g - son.g) + absf(c.b - son.b) < 0.18:
 					dem_son += 1
-		t.eq(dem_son, 0, "lao_sat_nung: không có pixel son (đòn ta = nghệ/trắng)")
+		t.eq(dem_son, 0, "%s: không có pixel son (đòn ta = nghệ/trắng)" % rel_n)
 	return true
 
 
@@ -366,9 +372,10 @@ func test_mipmap_bat(t: Object) -> bool:
 	return true
 
 
-## 07 §10 (APK ≤ 80 MB): `nen_phong/*/nen.png` nhập WebP lossy (kg_import.py mục 3) — lossless cũ 40% APK (debug 94,6 MB).
-## Lớp khác (dao_cu trùng từng pixel với nền, trieu sát lõi đạn A) giữ lossless.
-func test_nen_phong_webp(t: Object) -> bool:
+## Tồn M1 (Pixel 3 PSS 432 MB > 250, 07 §10) → M2: `nen.png` + `dao_cu.png` nén VRAM (`compress/mode=2`: ETC2 4/8 bit/px hoặc ASTC 4×4
+## 8 bit/px) KHI bản đã giải vẫn đạt kiem_mau, không thì lossless (kg_import.py mục 5; test_nen_phong_vram_giai kiểm bản đã giải);
+## truoc / trieu lossless (APK ≤ 80 MB); tắt mipmap mọi lớp.
+func test_nen_phong_vram(t: Object) -> bool:
 	var goc := "res://assets/nen_phong/"
 	var dem := 0
 	for d: String in DirAccess.get_directories_at(goc):
@@ -380,12 +387,11 @@ func test_nen_phong_webp(t: Object) -> bool:
 				t.check(false, "nen_phong/%s/%s chưa nhập (--import)" % [d, f])
 				continue
 			var imp: String = FileAccess.get_file_as_string(p)
-			# D lượt 2 (PSS Pixel 3): nền vẽ 1 : 1, không cuộn → không mipmap (+33% VRAM vô ích)
 			t.check(imp.find("mipmaps/generate=false") >= 0, "nen_phong/%s/%s: tắt mipmap (kg_import.py)" % [d, f])
-			if f == "nen.png":
-				dem += 1
-				t.check(imp.find("compress/mode=1") >= 0,
-						"nen_phong/%s/nen.png: chưa nén WebP lossy (python3 tools/sinh_hinh/kg_import.py rồi --import)" % d)
+			if f == "nen.png" or f == "dao_cu.png":
+				dem += 1 if f == "nen.png" else 0
+				t.check(imp.find("compress/mode=2") >= 0 or imp.find("compress/mode=0") >= 0,
+						"nen_phong/%s/%s: chỉ VRAM hoặc lossless (python3 tools/sinh_hinh/kg_import.py rồi --import)" % [d, f])
 			else:
 				t.check(imp.find("compress/mode=0") >= 0,
 						"nen_phong/%s/%s: lớp phụ phải lossless (python3 tools/sinh_hinh/kg_import.py rồi --import)" % [d, f])
@@ -393,7 +399,155 @@ func test_nen_phong_webp(t: Object) -> bool:
 	return true
 
 
-## HUONG §11: cạnh tờ ≤ 2048 — mọi tờ của D (kể cả tờ 16 hướng).
+## Review chéo M2: kiem_mau chỉ quét PNG gốc, mà ETC2 của nền kéo lõi đạn A từ ΔE00 26,6 xuống 14,8 (07 §9.1 không đo texture chạy trên
+## Pixel 3). Giải `.ctex` điện thoại (ETC2 / ASTC) của mọi lớp nen_phong nén VRAM (tools/sinh_hinh/giai_vram.gd › giai_ctex) ra
+## user://kiem_vram/ rồi `kiem_mau.py --tep`: luật 1 (lõi A/B, cả sau Ác Mộng) + luật 2 (tách nền) trên BẢN ĐÃ GIẢI, ngưỡng 20, không điểm
+## ảnh nào trượt. Không có Python: như test_kiem_mau_hd.
+func test_nen_phong_vram_giai(t: Object) -> bool:
+	var goc_tools: String = ProjectSettings.globalize_path("res://").path_join("../tools").simplify_path()
+	var py: String = goc_tools.path_join("kiem_mau.py")
+	var gv: String = goc_tools.path_join("sinh_hinh/giai_vram.gd")
+	if not FileAccess.file_exists(py) or not FileAccess.file_exists(gv):
+		push_warning("bỏ qua kiểm nền VRAM đã giải: thiếu " + py + " / " + gv)
+		return true
+	var giai: Script = load(gv) as Script
+	t.check(giai != null, "không nạp được giai_vram.gd")
+	if giai == null:
+		return true
+	var ra: String = ProjectSettings.globalize_path("user://kiem_vram")
+	var ds: PackedStringArray = []
+	var goc := "res://assets/nen_phong/"
+	for d: String in DirAccess.get_directories_at(goc):
+		for f: String in ["nen.png", "dao_cu.png"]:
+			var res := goc + d + "/" + f
+			if not FileAccess.file_exists(res + ".import") or FileAccess.get_file_as_string(res + ".import").find("compress/mode=2") < 0:
+				continue
+			var img: Variant = giai.call("giai_ctex", res)
+			t.check(img is Image, "nen_phong/%s/%s: không giải được .ctex: %s" % [d, f, str(img)])
+			if img is Image:
+				var p := ra.path_join("nen_phong/%s/%s" % [d, f])
+				DirAccess.make_dir_recursive_absolute(p.get_base_dir())
+				(img as Image).save_png(p)
+				ds.append(p)
+	if ds.is_empty():
+		return true    # mọi lớp đều lossless — luật màu trên PNG gốc (test_kiem_mau_hd) là đủ
+	var out: Array = []
+	var code: int = OS.execute("python3", PackedStringArray([py, "--tep"]) + ds, out, true)
+	if code == -1 or (out.size() > 0 and str(out[0]).find("ModuleNotFoundError") >= 0):
+		if OS.get_environment("CI") != "":
+			t.check(false, "CI: không chạy được python3 tools/kiem_mau.py --tep (kiểm nền VRAM đã giải bắt buộc)")
+		else:
+			push_warning("bỏ qua kiểm nền VRAM đã giải: không chạy được python3 / thiếu Pillow, numpy")
+		return true
+	var kq: Variant = JSON.parse_string(str(out[0]) if out.size() > 0 else "")
+	t.check(kq is Dictionary, "kiem_mau.py --tep không in JSON hợp lệ: %s" % str(out).left(400))
+	if kq is Dictionary:
+		for p: String in ds:
+			var v: Dictionary = (kq as Dictionary).get(p, {}) as Dictionary
+			t.check(bool(v.get("dat", false)), "%s: bản VRAM ĐÃ GIẢI trượt kiem_mau (%s) — chạy python3 tools/sinh_hinh/kg_import.py (chọn lại ETC2 → ASTC → lossless) rồi --import"
+					% [p.trim_prefix(ra + "/"), JSON.stringify(v)])
+	return true
+
+
+## Ngư Tinh (03 §3.3, M2): đủ mảnh 3 pha (đầu khép / hé / há / báo trước C, choáng, đốt chân rết 2 khung, đuôi) + Ác Mộng G; bí danh cho
+## ChainView; pha khác nhau NHÌN THẤY (≥ 8% điểm ảnh đặc của đầu khép đổi giữa các pha); hình KHỚP HITBOX lõi (review chéo M2 / tồn M1 "hình to
+## hơn hitbox"): ≥ 60% mảng mực đặc của đầu nằm trong hb đầu, ≥ 70% của đốt / đuôi trong hb 12 (hb đọc từ data/trum/ngu_tinh.json); hợp đồng B/F.
+func test_ngu_tinh(t: Object) -> bool:
+	var k: Dictionary = _khung()
+	var e: Dictionary = k.get("trum/ngu_tinh.png", {}) as Dictionary
+	t.check(not e.is_empty(), "thiếu trum/ngu_tinh.png (python3 tools/sinh_hinh/kg_ngu_tinh.py)")
+	if e.is_empty():
+		return true
+	var manh: Dictionary = e["manh"] as Dictionary
+	for h: String in ["", "_p2", "_p3"]:
+		for g: String in ["dau_khep", "dau_he", "dau_ha", "dau_ha_bao", "dau_choang", "dot_a", "dot_b", "duoi"]:
+			t.check(manh.has(g + h), "Ngư Tinh: thiếu mảnh %s%s" % [g, h])
+	for ten: String in ["dau_choang", "dot_nhay", "dau_ngam", "dot"]:
+		t.check(manh.has(ten), "Ngư Tinh: thiếu mảnh %s" % ten)
+	t.eq((e.get("ti_ve_dot", []) as Array).size(), 10, "Ngư Tinh: ti_ve_dot cho 10 đốt (03)")
+	t.eq((e.get("mieng_logic", []) as Array).size(), 2, "Ngư Tinh: mieng_logic (điểm yếu miệng ×3)")
+	var img: Image = _anh("trum/ngu_tinh.png")
+	if img == null:
+		return true
+	var dau := _v2((manh["dau_khep"] as Dictionary)["khung"])
+	t.eq((e.get("mieng_khung", {}) as Dictionary).get("bao_c", ""), "dau_ha_bao", "Ngư Tinh: mieng_khung.bao_c (báo trước C ≠ dau_ha)")
+	var hb := _hb_ngu_tinh(e)
+	for ten: String in ["dau_khep", "dau_khep_p2", "dau_khep_p3", "dau_ha", "dau_ha_p3"]:
+		var tl := _mang_trong_hb(img, manh[ten] as Dictionary, hb.x)
+		t.check(tl >= 0.6, "Ngư Tinh: %s chỉ %.0f%% mảng mực đặc trong hitbox đầu r %.0f (cần ≥ 60%%)" % [ten, 100.0 * tl, hb.x])
+	for ten: String in ["dot_a", "dot_a_p3", "duoi"]:
+		var tl := _mang_trong_hb(img, manh[ten] as Dictionary, hb.y)
+		t.check(tl >= 0.7, "Ngư Tinh: %s chỉ %.0f%% mảng mực đặc trong hitbox r %.0f (cần ≥ 70%%)" % [ten, 100.0 * tl, hb.y])
+	var goc: Image = img.get_region(Rect2i(int(manh["dau_khep"]["x"]), int(manh["dau_khep"]["y"]), dau.x, dau.y))
+	for h: String in ["_p2", "_p3"]:
+		var m: Dictionary = manh["dau_khep" + h] as Dictionary
+		var co := _v2(m["khung"])
+		var o: Image = img.get_region(Rect2i(int(m["x"]), int(m["y"]), co.x, co.y))
+		var khac := 0
+		var dac := 0
+		var tx := int((manh["dau_khep"]["tam"] as Array)[0]) - int((m["tam"] as Array)[0])
+		var ty := int((manh["dau_khep"]["tam"] as Array)[1]) - int((m["tam"] as Array)[1])
+		for y in range(0, co.y, 3):
+			for x in range(0, co.x, 3):
+				var c := o.get_pixel(x, y)
+				if c.a < 0.5:
+					continue
+				dac += 1
+				var gx := x + tx
+				var gy := y + ty
+				var c0 := goc.get_pixel(gx, gy) if gx >= 0 and gy >= 0 and gx < dau.x and gy < dau.y else Color(0, 0, 0, 0)
+				if c0.a < 0.5 or absf(c.r - c0.r) + absf(c.g - c0.g) + absf(c.b - c0.b) > 0.25:
+					khac += 1
+		t.check(dac > 0 and float(khac) / float(dac) >= 0.08, "Ngư Tinh: pha %s khác pha 1 chưa đủ (%.1f%%)" % [h, 100.0 * khac / maxf(1.0, dac)])
+	var lr: Dictionary = k.get("vat_the/lo_ren.png", {}) as Dictionary
+	for ten: String in ["nguoi", "chay", "hoi"]:
+		t.check((lr.get("hoat_canh", {}) as Dictionary).has(ten), "lò rèn: hoat_canh.%s" % ten)
+	var sn: Dictionary = k.get("dan/sat_nung.png", {}) as Dictionary
+	for ten: String in ["mang", "bay", "tan"]:
+		t.check((sn.get("hoat_canh", {}) as Dictionary).has(ten), "khối sắt nung: hoat_canh.%s" % ten)
+	var vk: Dictionary = k.get("nhan_vat/vu_khi_tay.png", {}) as Dictionary
+	t.eq(vk.get("vu_khi", []), ["lao_dong", "no_dong"], "vu_khi_tay: hàng 0 lao, hàng 1 nỏ")
+	return true
+
+
+## Bán kính hitbox (đầu, đốt) của Ngư Tinh theo lõi (data/trum/ngu_tinh.json, luồng B); thiếu thì theo gợi ý trong tờ.
+func _hb_ngu_tinh(e: Dictionary) -> Vector2:
+	var goi_y: Dictionary = e.get("ban_kinh_goi_y", {}) as Dictionary
+	var hb := Vector2(float(goi_y.get("dau", 20)), float(goi_y.get("dot", 12)))
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/trum/ngu_tinh.json")) if FileAccess.file_exists("res://data/trum/ngu_tinh.json") else null
+	if d is Dictionary:
+		for m: Variant in (d as Dictionary).get("manh", []) as Array:
+			var md := m as Dictionary
+			if str(md.get("loai", "")) == "chinh":
+				hb.x = float(md.get("hb", hb.x))
+			elif str(md.get("loai", "")) == "dot":
+				hb.y = float(md.get("hb", hb.y))
+	return hb
+
+
+## Tỉ lệ điểm ảnh MỰC ĐẶC (đục, tối, và ±5 px bốn phía cũng mực — bỏ nét mảnh: gai, râu, chân rết, viền vây) của một mảnh nằm trong vòng
+## bán kính `r_logic` quanh gốc mảnh (= tâm hitbox).
+func _mang_trong_hb(img: Image, m: Dictionary, r_logic: float) -> float:
+	var co := _v2(m["khung"])
+	var o: Image = img.get_region(Rect2i(int(m["x"]), int(m["y"]), co.x, co.y))
+	var tam := Vector2(float((m["tam"] as Array)[0]), float((m["tam"] as Array)[1]))
+	var r2 := (r_logic / TI_LE) * (r_logic / TI_LE)
+	var toi := func(x: int, y: int) -> bool:
+		if x < 0 or y < 0 or x >= co.x or y >= co.y:
+			return false
+		var c := o.get_pixel(x, y)
+		return c.a > 0.5 and maxf(c.r, maxf(c.g, c.b)) < 110.0 / 255.0
+	var dac := 0
+	var trong := 0
+	for y in range(0, co.y, 2):
+		for x in range(0, co.x, 2):
+			if toi.call(x, y) and toi.call(x - 5, y) and toi.call(x + 5, y) and toi.call(x, y - 5) and toi.call(x, y + 5):
+				dac += 1
+				if Vector2(x, y).distance_squared_to(tam) <= r2:
+					trong += 1
+	return float(trong) / float(maxi(1, dac))
+
+
 func test_co_to_trong_tran(t: Object) -> bool:
 	for rel: String in TO_D + CHUOI_D:
 		var img: Image = _anh(rel)
@@ -573,7 +727,17 @@ func test_kiem_mau_hd(t: Object) -> bool:
 	t.check(kq is Dictionary, "kiem_mau.py không in JSON hợp lệ: %s" % str(out))
 	t.eq(code, 0, "kiem_mau.py KHÔNG ĐẠT (python3 tools/kiem_mau.py để xem)")
 	if kq is Dictionary:
-		t.check(bool((kq as Dictionary).get("dat", false)), "kiem_mau.py: dat = false")
+		# in lý do (luật trượt, PNG đang ghi, PNG hỏng) — trước đây chỉ "dat = false", không biết lỗi thật hay tệp luồng khác ghi dở
+		var ly_do: PackedStringArray = []
+		for m: Variant in (kq as Dictionary).get("muc", []) as Array:
+			var md := m as Dictionary
+			if not bool(md.get("dat", true)):
+				ly_do.append("%s %s" % [md.get("ten", ""), JSON.stringify((md.get("truot", []) as Array).slice(0, 3))])
+		for k: String in ["vi_pham_mau_rieng", "loi_doc", "png_dang_ghi"]:
+			if not ((kq as Dictionary).get(k, []) as Array).is_empty():
+				ly_do.append("%s %s" % [k, JSON.stringify(((kq as Dictionary)[k] as Array).slice(0, 5))])
+		t.check(bool((kq as Dictionary).get("dat", false)), "kiem_mau.py: dat = false (lần quét %s): %s"
+				% [str((kq as Dictionary).get("lan_quet", 1)), "; ".join(ly_do)])
 		var ten: PackedStringArray = []
 		for m: Variant in (kq as Dictionary).get("muc", []) as Array:
 			ten.append(str((m as Dictionary).get("ten", "")))

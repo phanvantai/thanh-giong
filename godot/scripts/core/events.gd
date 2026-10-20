@@ -16,7 +16,11 @@ const ROOM_EXITED := "room_exited"            # room: int
 const RUN_ENDED := "run_ended"                # result: "thang" | "thua" | "bo" | "het_lat_cat" (World.RESULT_SLICE: hết lát cắt M1 ở phòng `cai_dat_luat.het_sau`), room: int
 const DECISION_NEEDED := "decision_needed"    # kind: String, options: Variant (card → PackedStringArray id thẻ; shrine → ["heal", id Thần khí?]);
                                               #   card thêm: tiers: PackedStringArray (bậc từng thẻ: thuong|quy|than|""), twins: PackedStringArray
-                                              #   (Song Kỹ sẽ đủ nếu lấy thẻ đó, "" nếu không), min_tier: String; shrine thêm: heal_amount: int, relic: String
+                                              #   (Song Kỹ sẽ đủ nếu lấy thẻ đó, "" nếu không), min_tier: String, context: "" | "market" (thẻ Quý mua ở Chợ) | "co_dinh" (phòng 0,
+                                              #   không đổi), rerolls_free: int (miễn phí + dự trữ còn), reroll_paid_used: bool, rerolls_used: int;
+                                              #   shrine thêm: heal_amount: int, relic: String;
+                                              #   market (M2): options = id món chưa mua + "leave"; items: [{id, price, bought, can_buy, relic}], shells: int;
+                                              #   start_bonus (M2, Hành Trang): options = id kỹ năng; tiers, tier ("thuong"|"quy")
 const DECISION_APPLIED := "decision_applied"  # kind: String, value: Variant (giá trị đã áp), requested?: Variant (chỉ khi World áp khác giá trị gửi: Miếu "relic" hết Thần khí, ngoài strict)
 const SKILL_TAKEN := "skill_taken"            # id: String, stacks: int, tier: String
 const RELIC_GAINED := "relic_gained"          # id: String (Thần khí — Miếu)
@@ -28,7 +32,8 @@ const ATTACK_CANCELLED := "attack_cancelled"  # reason: "move" (di chuyển tron
 const ATTACK_FIRED := "attack_fired"          # count: int (số tia), dir: Vector2
 const PLAYER_HIT := "player_hit"              # amount: int, source: String ("dan" | "cham:<kind>" | "gai" | id đòn), pos: Vector2, hp: int,
                                               #   owner_kind: String (quái/trùm gây đòn, "" nếu không rõ), attack: String (id đòn nếu AI ghi)
-const PLAYER_DODGED := "player_dodged"        # source: String, how: "dodge" (Thủy Độn — "Độn!") | "block" (khiên chặn trọn), pos: Vector2
+const PLAYER_DODGED := "player_dodged"        # source: String, how: "dodge" (Thủy Độn — "Độn!") | "block" (khiên chặn trọn) | "shield" (Trống Hộ Mệnh, +left: int)
+                                              #   | "rua_che" (Rùa Che cấp 2 chặn đòn đầu phòng), pos: Vector2
 const PLAYER_HEALED := "player_healed"        # amount: int, hp: int
 const PLAYER_DIED := "player_died"            # source: String
 const PLAYER_REVIVED := "player_revived"      # how: "ad" | "gem" | "long_mach" (RunController ghi lại bản lưu đầu phòng)
@@ -60,8 +65,8 @@ const PHASE_CHANGED := "phase_changed"              # uid: int, kind: String, ph
 
 # --- Đạn, vật phẩm ---
 const BULLET_SPAWNED := "bullet_spawned"      # side: "enemy" | "player", count: int (gộp theo loạt)
-const BULLET_BLOCKED := "bullet_blocked"      # side: String, pos: Vector2 (đạn chạm tường — hướng dẫn "đứng sau đá")
-const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int, reason?: "hoa_rong" | "pha" | "sach_phong" | "hoi_sinh"
+const BULLET_BLOCKED := "bullet_blocked"      # side: String, pos: Vector2, cell: Vector2i, tile: int (Grid.*; ô chặn — vắng ở chặn do kỹ năng `by`). Hướng dẫn "đứng sau đá" chỉ nhận ô trong phòng (không phải tường bao)
+const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int, reason?: "hoa_rong" | "pha" | "sach_phong" | "hoi_sinh" | "long_mach"
 const PICKUP_SPAWNED := "pickup_spawned"      # id: int, kind: "vo_so", pos: Vector2, amount: int (số gốc)
 const PICKUPS_ATTRACTED := "pickups_attracted"  # count: int, seconds: float (mọi vỏ sò bay về người chơi)
 const PICKUP_COLLECTED := "pickup_collected"  # kind: "vo_so", amount: int (vỏ sò cộng thêm trên HUD, đã nhân hệ số), count: int (số vật phẩm gộp
@@ -77,6 +82,12 @@ const TIDE_CHANGED := "tide_changed"          # state: "kho" | "bao_truoc" (bọ
                                               #   seconds: float (tới lần đổi kế; −1 = dừng hẳn sau sạch phòng)
 const CLAM_CHANGED := "clam_changed"          # state: "khep" | "he" | "mo" (mọi sò tai tượng của phòng chung một nhịp)
 const CLAM_PEARL := "clam_pearl"              # cell: Vector2i, pos: Vector2, amount: float (Long Khí, trước × lk_mult)
+
+# --- M2 ---
+const MARKET_BOUGHT := "market_bought"        # id: String (món Chợ), price: int, shells: int (vỏ sò còn), relic: String (món Thần khí của Chợ Lớn)
+const TUTORIAL_HINT := "tutorial_hint"        # step: "di"|"ban"|"vach_do"|"hoa_rong"|"ra_cua" (phòng 0, 05 §7.1), hint: String (khóa dịch dải chữ),
+                                              #   pause: float (> 0: RunController đứng hình thật bấy nhiêu giây — vạch đỏ đầu tiên 0,3 s)
+# (Sắt nung Ngư Tinh: luồng B làm trọn trong `boss/ngu_tinh.gd`, báo bằng `enemy_action` — nhat_sat, nem_sat, sat_trung, sat_truot, lo_ren_bat.)
 
 
 static func make(type: String, fields: Dictionary = {}) -> Dictionary:

@@ -39,6 +39,12 @@ var phase_thresholds: PackedFloat32Array = PackedFloat32Array()  # `nguong_pha` 
 var invuln_steps: int = 0          # không nhận sát thương (bất tử chuyển pha 1,5 s; AI tự đặt khi cần)
 var chain: Chain = null            # trùm ghép mảnh (null = một thân tròn)
 var last_hit_part: int = -1        # mảnh vừa trúng (AI đọc trong damage_factor/on_damaged); -1 = thân / không rõ
+## Điểm yếu (02 §2.2: "điểm yếu đang mở luôn được ưu tiên nếu có đường bắn" — lõi Mộc Tinh khi phá giáp M4; miệng Ngư Tinh nằm ở mảnh chính
+## nên không cần) — AI trùm (luồng B) đặt, tùy chọn. `weak_open` = đang mở: tự ngắm ưu tiên mảnh `weak_part` (chỉ số trong `chain`) khi có đường bắn.
+var weak_open: bool = false
+var weak_part: int = -1
+## Máu không xuống dưới số này (0 = không kẹp) — phòng 0 hướng dẫn giữ Cá Kiếm sống tới khi người chơi né được một cú húc (05 §7.1 bước 3b).
+var hp_floor: float = 0.0
 
 # --- Trạng thái (02 §4.4, Status) ---
 var slow: float = 0.0
@@ -97,6 +103,9 @@ func aim_point() -> Vector2:
 func aim_point_from(grid: Grid, from: Vector2) -> Vector2:
 	if chain == null or chain.size() == 0:
 		return pos
+	if weak_open and weak_part >= 0 and weak_part < chain.size() and chain.enabled[weak_part] != 0 \
+			and grid.line_of_sight(from, chain.pos[weak_part]):
+		return chain.pos[weak_part]   # điểm yếu đang mở luôn được ưu tiên khi có đường bắn (02 §2.2)
 	var main := chain.main_index
 	if chain.enabled[main] != 0 and grid.line_of_sight(from, chain.pos[main]):
 		return chain.pos[main]
@@ -161,4 +170,4 @@ func hash_parts() -> Array:
 	return [uid, kind, pos, vel, facing, radius, hp, hp_max, contact_damage, bullet_damage, speed, flying, elite, minion,
 		boss, sub_boss, alive, spawn_steps, contact_enabled, targetable, anim, World.canonical(vars), group, phase, phase_thresholds,
 		invuln_steps, last_hit_part, slow, slow_steps, burn_coef, burn_steps, burn_tick, poison_coef, poison_steps, poison_tick,
-		root_steps, root_cd_steps, stun_steps, chain.hash_parts() if chain != null else null]
+		root_steps, root_cd_steps, stun_steps, chain.hash_parts() if chain != null else null, weak_open, weak_part, hp_floor]

@@ -1,0 +1,93 @@
+{
+  "_ghi_chu": "Hồ sơ mẫu `giua_game` (02 §11.1, §13): vòng 1 đầy + vòng 2 một nửa (10/16 cấp, Trảm Tinh cấp 1; ≈ 16.000 vỏ sò, ≈ 6–8 giờ), Lao cấp 3; đã thắng chương 1–2. Chuẩn chương 3 (25–35%) từ M4. Chủ file: luồng C.",
+  "ac_mong_thang": [],
+  "cai_dat": {
+    "an_can": false,
+    "ban_kinh_can": 28,
+    "hien_so": true,
+    "hieu_ung": 0.9,
+    "hoa_rong_tu_dong": false,
+    "ngon_ngu": "vi",
+    "nhac": 0.7,
+    "rung": true,
+    "rung_man": 1.0
+  },
+  "chuong_thang": [
+    1,
+    2
+  ],
+  "dem": {
+    "hoa_rong": 0,
+    "khong_xuoc_lien": 0,
+    "quai_ha": 0,
+    "thu_thach_thang": 0
+  },
+  "doi_the_du_tru": 0,
+  "goi_y_da_hien": [],
+  "huong_dan_xong": true,
+  "ky_luc_phong": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+  },
+  "ky_nang_mo": [
+    "thuy_nuoc_xoay",
+    "hoa_sat_nung",
+    "hoa_lua_lan",
+    "moc_re_troi"
+  ],
+  "mat_trong": {
+    "mt_mau": 3,
+    "mt_cong": 3,
+    "mt_toc_danh": 3,
+    "mt_toc_chay": 3,
+    "mt_giap": 3,
+    "mt_hoi_phong": 3,
+    "mt_nhat_so": 3,
+    "mt_chi_mang": 3,
+    "mt_doi_the": 2,
+    "mt_khoi_dau": 1,
+    "mt_long_khi_dau": 1,
+    "mt_phuc_mieu": 1,
+    "mt_cho_re": 1,
+    "mt_sat_trum": 1,
+    "mt_rua_che": 2,
+    "mt_ne_sat": 1
+  },
+  "ngoc_trai": 0,
+  "quang_cao_hom_nay": {
+    "ngay": "",
+    "so": 0
+  },
+  "quyen_mua": [],
+  "ruong_ngay": "",
+  "save_version": 1,
+  "so_luot": 30,
+  "thanh_tuu": {},
+  "thu_thach": {
+    "ngay_phong10": "",
+    "ngay_thuong": ""
+  },
+  "thu_tich": [],
+  "thu_tich_moi": [],
+  "trang_phuc_co": [],
+  "trang_phuc_dung": "",
+  "tranh_da_xem": [],
+  "trum_da_gap": [
+    "thuong_luong",
+    "ngu_tinh",
+    "cao_ba_duoi",
+    "ho_tinh"
+  ],
+  "trum_da_ha": [
+    "thuong_luong",
+    "ngu_tinh",
+    "cao_ba_duoi",
+    "ho_tinh"
+  ],
+  "vo_so": 500,
+  "vu_khi": {
+    "lao_dong": 3,
+    "no_dong": 1
+  }
+}

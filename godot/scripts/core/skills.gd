@@ -124,7 +124,8 @@ static func tier_rates(rules: RulesData, than_bonus: float = 0.0) -> Dictionary:
 
 
 ## Rút `n` thẻ khác nhau (luồng RNG `cards`). `opts`: `min_tier` ("" | "quy"), `guarantee_quy` (bool: ≥ 1 thẻ Quý trở lên),
-## `than_bonus` (float). Mỗi ô: 1 lần randf chọn bậc + 1 lần randf chọn thẻ (nếu bậc có thẻ).
+## `than_bonus` (float), `tier_only` ("thuong" | "quy": mọi ô đúng bậc đó, hết thẻ thì bậc kia — Chợ "kỹ năng Quý", Hành Trang; không rút bậc).
+## Mỗi ô: 1 lần randf chọn bậc (trừ khi `tier_only`) + 1 lần randf chọn thẻ (nếu bậc có thẻ).
 static func draw_offer(rules: RulesData, owned: Dictionary, unlocked: Array, rng: RandomNumberGenerator, n: int = 3,
 		opts: Dictionary = {}) -> PackedStringArray:
 	var g_thuong := PackedStringArray()
@@ -137,9 +138,10 @@ static func draw_offer(rules: RulesData, owned: Dictionary, unlocked: Array, rng
 	var groups := {THUONG: g_thuong, QUY: g_quy, THAN: eligible_twins(rules, owned)}
 	var rates := tier_rates(rules, float(opts.get("than_bonus", 0.0)))
 	var min_tier := str(opts.get("min_tier", ""))
+	var tier_only := str(opts.get("tier_only", ""))
 	var out := PackedStringArray()
 	for _slot in n:
-		var tier := _roll_tier(rates, min_tier, rng)
+		var tier := tier_only if tier_only == THUONG or tier_only == QUY else _roll_tier(rates, min_tier, rng)
 		var id := _pick_in_tiers(rules, groups, _fallback_order(tier, min_tier), out, rng)
 		if id == "":
 			break

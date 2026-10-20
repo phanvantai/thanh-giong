@@ -1,0 +1,91 @@
+{
+  "_ghi_chu": "Hai Hồ (03 §3.1 c1_11 'hai hồ ~ hai bên, Sứa Lửa ưu tiên hiện trên hồ'; làm lại theo THIET_KE_MAN §3, khuôn vong_dao — vòng số 8). Chủ file: luồng G. M2: cấp 3 — rút từ phòng 16 (chuong.so_do_tu_phong: đoạn 16–18, 'ưu tiên cấp 3 ×2' — mỗi sơ đồ cấp 3 giữ cho một đoạn, xem chuong.json). Tổ hợp vật mới {nước nông, sò tai tượng, vò dầu}. Hồ trái sâu cột 4–6 (hàng 6–13), hồ phải sâu cột 10–11 (hàng 9–13) phình ra cột 9–11 ở hàng 14–16 (chỗ hồ trái đã hết — đủ 3 ô cho điểm b (10,15) giữa nước), so le ba hàng (hồ phải thấp hơn) — ba làn đều rộng 3 ô (THIET_KE_MAN §3.6 'lối có quái đi qua ≥ 3 ô'; review chéo M2: làn ngoài 2 ô cũ), mép làn là nước nông; hai sảnh trên/dưới để quay vòng. Cùng khuôn với c1_02 (gai) và c1_08 (lưới) nhưng yếu tố chính là nước nông, đảo là NƯỚC (đạn bay qua) chứ không phải đá. Sửa theo review chéo M2 (đo cùng build, cùng seed, phòng 13, 60 lượt trung_binh: Hai Hồ dễ nhất bể — −43,9 máu, thua 1/60; bể cũ TB −59,2, thua 9,9/60): đá 2 × 2 giữa sảnh trên (8–9, 4–5; dưới hàng 3 để lối trên vẫn 3 ô) và đá 2 × 2 sảnh dưới trái (3–4, 16–17) cho quái chỗ nấp mà tiến xuống, hai sò dời khỏi làn ra đầu hồ phải (11,6) và sảnh dưới (9,19) — không còn hẹp làn; thêm điểm hiện (13,15) cạnh hồ phải cho đợt 2 hiện nửa dưới; Cua Đá ưu tiên ×3 (thân to đi làn 3 ô, kẹp vòng đỏ ở mép nước), Ốc Mượn Hồn ×2 (ốc con bò quanh mép hồ). Đo lại cùng cấu hình: −54,0 máu, thua 8/60, 3,23 s/điểm (bể cũ 3,03–3,48 s/điểm, TB 3,24; máu TB −59,2). Góc trên phải là biển (Sứa thứ ba).",
+  "id": "c1_11",
+  "chuong": 1,
+  "loai": "chien_dau",
+  "ten": "Hai Hồ",
+  "cap": 3,
+  "khuon": "vong_dao",
+  "tu_phong": 16,
+  "yeu_to": [
+    ",",
+    "x",
+    "z"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Hai hồ nước triều sâu so le như hai mắt cá nhìn lên trời, viền nước nông; góc trên phải mở ra biển.",
+    "co_che": "Chạy số 8 quanh hai hồ: Sứa Lửa hiện giữa hồ, chân không với tới mà đạn bay xuyên mặt nước hai phía — làn giữa bị kẹp hai vòng đạn, làn ngoài là nước nông (chậm nhưng đánh nhanh hơn); sò tai tượng mép hồ thưởng người dám đứng sát nước; vò dầu giữa sảnh dưới chờ quái dồn từ hai làn xuống.",
+    "diem_nhan": "Hai vòng xoáy nước giữa hai hồ, ngọc trai nằm đáy hồ trái; dấu chân cua quanh mép nước."
+  },
+  "diem_nhan": [
+    {
+      "loai": "dam_ngoc_trai",
+      "x": 4,
+      "y": 8,
+      "w": 3,
+      "h": 4,
+      "chinh": true
+    },
+    {
+      "loai": "xoay_nuoc",
+      "x": 10,
+      "y": 9,
+      "w": 2,
+      "h": 5
+    },
+    {
+      "loai": "vung_sao_bien",
+      "x": 4,
+      "y": 13,
+      "w": 4,
+      "h": 3
+    }
+  ],
+  "luoi": [
+    "#DDD########~~~~",
+    "#...........~~~~",
+    "#..s......s.~~b~",
+    "#............~~~",
+    "#.s.....##s....#",
+    "#.....,.##.....#",
+    "#...,~~,...z...#",
+    "#..,~~~,.......#",
+    "#..,~~~,..,,...#",
+    "#..,~b~,.,~~,..#",
+    "#..,~~~,.,~~,..#",
+    "#..,~~~,.,~~,..#",
+    "#..,~~~,.,~~,..#",
+    "#...,~~,.,~~,..#",
+    "#....,,.,~~~,..#",
+    "#.s.....,~b~,s.#",
+    "#..##...,~~~,..#",
+    "#..##....,,,...#",
+    "#..s...x.....s.#",
+    "#........z.....#",
+    "#...##.....##..#",
+    "#...##.....##..#",
+    "#..............#",
+    "#..............#",
+    "#.......P......#",
+    "################"
+  ],
+  "chu_de_san": "vet_cua",
+  "quai_cho_phep": [],
+  "gioi_han": {
+    "ca_kiem": 2
+  },
+  "uu_tien": {
+    "sua_lua": {
+      "trong_so": 3,
+      "diem": "b"
+    },
+    "cua_da": {
+      "trong_so": 3
+    },
+    "oc_muon_hon": {
+      "trong_so": 2
+    }
+  }
+}

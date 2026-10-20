@@ -1,0 +1,101 @@
+{
+  "_ghi_chu": "Bến Chài (gốc c1_m7, THIET_KE_MAN §5.7; khuôn loi_nuoc — khuôn thứ 7, M1 chưa có). Chủ file: luồng G. M2: cấp 3 — chỉ rút từ phòng 12 (chuong.cap_toi_da_theo_phong: 6–9 = 2, 12–19 = 3; RoomRunner.pick_map lọc cấp); là sơ đồ cấp 3 của đoạn 12–14 (c1_11 từ 16, c1_12 chỉ phòng 19 — chuong.so_do_tu_phong). Tổ hợp vật mới {lưới, vò, vò dầu} (M1 chưa sơ đồ nào có cả ba). Cầu dọc rộng 6 ô (bot 16 hướng chết nhiều trên cầu hẹp 3 ô của mẫu m7 — §7.4: nới ≥ 4), hai cầu ngang cao 4–5 ô: vật chặn chỉ đặt ở chỗ cầu rộng (kiện hàng 2 × 2 trên bến trên (cột 7–8), thuyền chài neo bên trái bến trên, hai kiện hàng 2 × 2 trên bãi dưới — nền nướng vẽ kiện hàng) để không tạo khe 1 ô. Sứa hiện trên sóng ở bốn khoảng nước (b giữa nước); quái bò chỉ đi trên ván nên dồn qua cầu dọc — vò dầu (10,17) ở chân cầu dọc, (5,8) ở đầu cầu trên. Lưới chài phơi mạn trái cầu dưới: đường vòng trái chậm. Sửa theo review chéo M2 (quái dồn hàng qua cầu dọc là mồi của kỹ năng xuyên; đo cùng build, cùng seed, phòng 13, 60 lượt trung_binh: −48,1 máu, thua 4/60, 3,15 s/điểm; bể cũ TB −59,2, thua 9,9/60, 3,24 s/điểm): Cá Kiếm ưu tiên ×2 (húc thẳng dọc cầu, không dồn hàng), thêm hai điểm hiện (3,19) và (12,19) trên bến dưới cạnh hai kiện hàng — đợt 2 hiện sát người chơi, không phải đi qua cầu. Kiện hàng bến trên dời phải 1 cột (7–8, 3–4) để lối giữa thuyền chài và kiện hàng rộng 3 ô (§3.6, test_phong::test_lan_quai_rong_3). Đo lại: −64,7 máu, thua 14/60, 3,21 s/điểm.",
+  "id": "c1_10",
+  "chuong": 1,
+  "loai": "chien_dau",
+  "ten": "Bến Chài",
+  "cap": 3,
+  "khuon": "loi_nuoc",
+  "tu_phong": 12,
+  "yeu_to": [
+    "n",
+    "o",
+    "x"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Cầu tàu gỗ hình chữ thập kép giữa biển mở: bến trên ở cửa, cầu dọc rộng nối hai cầu ngang, bãi đá dưới chân; thuyền chài neo sát bến trên.",
+    "co_che": "Lối đi trên nước: quái bò chỉ đi trên ván nên dồn hàng qua cầu dọc (kỹ năng xuyên, nảy ăn cả hàng), Sứa Lửa lượn trên sóng hai bên bắn vào — áp lực hai lớp đất và bay; vò dầu rái ở hai đầu cầu dọc nổ cả cụm đang dồn; lưới chài phơi mạn trái cầu dưới làm chậm cả người lẫn quái.",
+    "diem_nhan": "Thuyền chài neo bên bến trên, thuyền thúng trôi giữa sóng; bóng Ngư Tinh khổng lồ lướt dưới gầm cầu — rợn trước trùm."
+  },
+  "diem_nhan": [
+    {
+      "loai": "than_thuyen",
+      "x": 2,
+      "y": 2,
+      "w": 2,
+      "h": 4,
+      "chinh": true
+    },
+    {
+      "loai": "cau_tau",
+      "x": 1,
+      "y": 1,
+      "w": 14,
+      "h": 24
+    },
+    {
+      "loai": "thuyen_thung",
+      "x": 12,
+      "y": 13,
+      "w": 2,
+      "h": 2
+    },
+    {
+      "loai": "thuyen_thung",
+      "x": 1,
+      "y": 12,
+      "w": 2,
+      "h": 2
+    },
+    {
+      "loai": "bong_ngu_tinh",
+      "x": 0,
+      "y": 10,
+      "w": 16,
+      "h": 5
+    }
+  ],
+  "luoi": [
+    "~~~~~~#DDD#~~~~~",
+    "~~~~........~~~~",
+    "~~##.s....s.~~b~",
+    "~~##...##...~~~~",
+    "~~##...##..o~~~~",
+    "~~##...........~",
+    "~..............~",
+    "~.s..........s.~",
+    "~....x.........~",
+    "~..............~",
+    "~~~~~......~~~~~",
+    "~~b~~..s...~~~~~",
+    "~~~~~......~~b~~",
+    "~~~~~......~~~~~",
+    "~~~~~......~~~~~",
+    "~..............~",
+    "~.s.nn.......s.~",
+    "~...nn....x....~",
+    "~..............~",
+    "~~.s........s.~~",
+    "~~..##....##..~~",
+    "~~..##....##..~~",
+    "~~o...........~~",
+    "~~............~~",
+    "~~......P.....~~",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {
+    "cua_da": 2
+  },
+  "uu_tien": {
+    "sua_lua": {
+      "trong_so": 3,
+      "diem": "b"
+    },
+    "ca_kiem": {
+      "trong_so": 2
+    }
+  }
+}

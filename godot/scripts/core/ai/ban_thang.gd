@@ -180,7 +180,10 @@ func _tick_move(enemy: Enemy, world: World) -> void:
 		nav_steps -= 1
 		if nav_steps <= 0 or here != nav_cell or los != nav_los or nav_fwd == Vector2.ZERO:
 			var fwd := Vector2.ZERO
-			if not los:
+			# Xa quá `far` cũng đi theo trường "chỗ có đường bắn" (không chỉ khi bị che): đường bắn chập chờn ở mép một góc đá (vd. c1_10 M2:
+			# đứng ô (5, 2), người chơi ở P) mà mỗi bước đổi qua lại giữa trường ô bắn (xuống trái) và trường tới người chơi (sang phải) thì
+			# Tôm Binh đứng rung tại chỗ mãi (test_tom_binh_ban_duoc_moi_so_do). Một đích duy nhất khi còn xa → không rung.
+			if not los or dist > far:
 				fwd = AIKit.shoot_spot_dir(world, enemy, spot_cell, near, far)
 			if fwd == Vector2.ZERO:
 				fwd = AIKit.nav_dir(world, enemy.pos, target, enemy.flying, enemy.radius)

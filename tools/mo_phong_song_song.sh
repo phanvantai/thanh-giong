@@ -27,6 +27,8 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/mo_phong.XXXXXX")"
 PER=$(( (LAN + N - 1) / N ))
 PIDS=()
 FILES=()
+# Bị ngắt (Ctrl-C, kill) thì tắt luôn mọi tiến trình con — không để mo_phong mồ côi (tồn M1). Mỗi mo_phong còn tự canh hạn giờ (--han-giay).
+trap 'for p in "${PIDS[@]+"${PIDS[@]}"}"; do kill "$p" 2>/dev/null; done; exit 130' INT TERM HUP
 s=$SEED
 left=$LAN
 for i in $(seq 1 "$N"); do

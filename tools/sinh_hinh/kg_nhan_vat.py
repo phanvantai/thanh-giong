@@ -390,8 +390,38 @@ def _giao(H: Hinh, p0, p1, tua=True, ho_nam=None):
     H.phan(tron(p0[0], p0[1], 0.9, n=8), NGHE, vien=0.45)
 
 
+def _no(H: Hinh, p0, p1, ho_nam=(0.0, 0.0, 1.25)):
+    """Nỏ đồng Âu Lạc (M2, `no_dong`): báng gỗ mực từ p0 (đuôi báng) tới p1 (đầu nỏ), lẫy đồng nghệ ở chỗ nắm, cánh cung nghệ cong ở đầu
+    (vuông góc báng) + dây giấy, tên lắp sẵn mũi nghệ. Chừa chỗ nắm như giáo."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    nx, ny = -uy, ux
+    hx, hy, r = ho_nam
+    t = (hx - p0[0]) * ux + (hy - p0[1]) * uy
+    P = lambda u, v: (p0[0] + ux * u + nx * v, p0[1] + uy * u + ny * v)
+    # cánh cung (sau báng): nghệ dày, mũi cánh mực
+    cung_ = [P(L - 1.2, -9.5), P(L + 1.6, -6.0), P(L + 2.6, 0.0), P(L + 1.6, 6.0), P(L - 1.2, 9.5)]
+    H.phan(net_poly(muot(cung_, 4), 1.9, 1.9), NGHE, vien=0.65)
+    for c in (cung_[0], cung_[-1]):
+        H.phan(tron(c[0], c[1], 0.9, n=8), MUC, vien=0.0)
+    # dây
+    H.net([cung_[0], P(L - 4.5, 0.0), cung_[-1]], 0.45, 0.45)
+    # báng (hở chỗ nắm)
+    H.khoi(net_poly([P(0, 0), P(t - r, 0)], 2.2, 2.0))
+    H.khoi(net_poly([P(t + r, 0), P(L + 0.8, 0)], 2.0, 1.8))
+    H.khac([P(t + r + 1.2, -0.3), P(L - 1.0, -0.3)], 0.45, 0.45, het=True)     # rãnh tên đục sáng dọc báng
+    # lẫy đồng (trước chỗ nắm) + đuôi báng
+    H.phan([P(t + r + 0.4, -1.4), P(t + r + 3.4, -1.6), P(t + r + 3.4, 1.6), P(t + r + 0.4, 1.4)], NGHE, vien=0.55)
+    H.phan(tron(*P(0, 0), 1.0, n=8), NGHE, vien=0.45)
+    # tên lắp: cán mảnh + mũi nghệ vượt đầu nỏ
+    H.net([P(L - 4.5, 0.0), P(L + 4.0, 0.0)], 0.55, 0.55)
+    tip = P(L + 7.4, 0.0)
+    H.phan([P(L + 3.6, 0), P(L + 4.8, 1.5), tip, P(L + 4.8, -1.5)], NGHE, vien=0.6)
+
+
 def sinh_vu_khi():
-    """vu_khi_tay.png: hàng 0 = lao_dong; cột 0 cầm (dựng đứng), cột 1 ném (gồng, chéo qua vai)."""
+    """vu_khi_tay.png: hàng 0 = lao_dong, hàng 1 = no_dong (M2); cột 0 cầm (dựng đứng), cột 1 ném / bắn."""
     gx, gy = NEO_CAM[0]
     ks = []
     for cot, (a, b) in enumerate([((0.0, 16.5), (0.0, -15.5)), ((-6.5, 9.0), (6.0, -10.5))]):
@@ -403,13 +433,23 @@ def sinh_vu_khi():
         k = KK.khung(VK_W, VK_H, ve, seed=13)
         assert not KK.cham_mep(k), "vu_khi_tay chạm mép"
         ks.append(k)
+    # nỏ: cầm = dựng chếch (đầu nỏ lên trên), bắn = giương ngang ra trước (+x, lật cùng Long Quân)
+    for cot, (a, b) in enumerate([((-1.5, 6.5), (1.2, -11.0)), ((-5.5, 1.5), (11.5, -1.2))]):
+        def ve(tr, a=a, b=b):
+            T = Bien(gx, gy, KH)
+            H = Hinh(T, vien=VIEN, seed=44 + cot)
+            _no(H, a, b)
+            H.in_len(tr, nen_giay=True)
+        k = KK.khung(VK_W, VK_H, ve, seed=14)
+        assert not KK.cham_mep(k), "vu_khi_tay (nỏ) chạm mép"
+        ks.append(k)
     to = KK.to(ks, 2)
     rel = "nhan_vat/vu_khi_tay.png"
     chung.luu(to, rel)
-    chung.dang_ky(rel, khung=[VK_W, VK_H], khung_px=[VK_W, VK_H], ti_le=KK.TI_LE, cot=2, hang=1, vu_khi=["lao_dong"],
+    chung.dang_ky(rel, khung=[VK_W, VK_H], khung_px=[VK_W, VK_H], ti_le=KK.TI_LE, cot=2, hang=2, vu_khi=["lao_dong", "no_dong"],
                   cot_ten=["cam", "nem"], neo_cam=NEO_CAM,
                   dung_theo_khung_long_quan={"cam": "dung, chay, trung", "nem": "nem khung 0 (gồng)", "an": "nem khung 1–2, chet"},
-                  ghi_chu=("chỉ số khung = hàng × 2 + cột; neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; "
+                  ghi_chu=("chỉ số khung = hàng × 2 + cột (hàng = chỉ số trong vu_khi: 0 lao_dong, 1 no_dong); neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; "
                            "lật ngang cùng Long Quân; scale = ti_le. Cán để hở đúng chỗ nắm (bàn tay Long Quân lộ ra như đang nắm)."))
     return to
 

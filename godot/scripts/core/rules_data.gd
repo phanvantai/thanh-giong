@@ -5,7 +5,7 @@ extends RefCounted
 ## Mỗi file JSON là object; danh sách hàng nằm dưới khóa trùng tên file (vd. "quai": [...]) hoặc là mảng gốc.
 ## File bắt buộc (thiếu là lỗi trong `errors`): nguoi_choi, vu_khi, quai, ky_nang, ngan_sach, chuong.
 ## File tùy chọn (luồng khác thêm dần, thiếu thì bảng rỗng + mặc định trong code = số tài liệu): than_khi, song_ky, kinh_te, trum/<id>,
-## vat_the (số vật tương tác + trường dòng, THIET_KE_MAN §3.4 / §7.3).
+## vat_the (số vật tương tác + trường dòng, THIET_KE_MAN §3.4 / §7.3), mat_trong (28 ô Mặt Trống, 04 §3 — luồng F; thiếu thì MetaEffects.DEFAULTS).
 
 const DATA_DIR := "res://data"
 
@@ -21,6 +21,8 @@ var twin_order: PackedStringArray = PackedStringArray()
 var relics: Dictionary = {}        # id → hàng than_khi.json
 var relic_order: PackedStringArray = PackedStringArray()
 var economy: Dictionary = {}       # kinh_te.json (vỏ sò trong lượt, giá Chợ...) — luồng F
+var drum: Dictionary = {}          # id ô → hàng mat_trong.json (luồng F; {} nếu chưa có — MetaEffects dùng số 04 §3)
+var drum_meta: Dictionary = {}     # phần ngoài danh sách của mat_trong.json (điều kiện mở vòng...)
 var props: Dictionary = {}         # vat_the.json (vò, vò dầu, lưới, nước nông, triều, sò, gai với quái, tự ngắm vật thể, trường dòng)
 var bosses: Dictionary = {}        # id → data/trum/<id>.json (nạp lười; {} nếu không có)
 var budget: Dictionary = {}        # ngan_sach.json
@@ -73,6 +75,12 @@ static func load_dir(dir: String) -> RulesData:
 		d.relics[id] = row
 		d.relic_order.append(id)
 	d.economy = d._read_optional("kinh_te.json")
+	var mt := d._read_optional("mat_trong.json")
+	for row: Dictionary in rows_of(mt, "mat_trong"):
+		d.drum[str(row.get("id", ""))] = row
+	for k: String in mt:
+		if k != "mat_trong":
+			d.drum_meta[k] = mt[k]
 	d.props = d._read_optional("vat_the.json")
 	d.budget = d._read_obj("ngan_sach.json")
 	for row: Dictionary in rows_of(d._read_obj("chuong.json"), "chuong"):

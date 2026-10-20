@@ -1,10 +1,10 @@
 {
-  "_ghi_chu": "Cọc Đáy (gốc c1_m3, THIET_KE_MAN §5.3; thay Đầm Muối cũ). Chủ file: luồng G. Cọc '|' mở từ phòng 6 (bể 6–9 như §5.3), lưới 'n' từ phòng 2 (chuong.yeu_to_tu_phong). Cửa cột 6–8 như mẫu m3: túi lưới (đăng đáy, cột 7–8, hàng 5–8) ở đầu phễu nằm ngay dưới cửa, nên lối thẳng nhất tới cửa đi qua lưới. Hai tảng đá 2 × 2 hàng 19–20 dưới miệng phễu che đạn Tôm ở nửa dưới. Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm.",
+  "_ghi_chu": "Cọc Đáy (gốc c1_m3, THIET_KE_MAN §5.3; thay Đầm Muối cũ). Chủ file: luồng G. Cọc '|' mở từ phòng 6 (bể 6–9 như §5.3), lưới 'n' từ phòng 2 (chuong.yeu_to_tu_phong). Cửa cột 6–8 như mẫu m3: túi lưới (đăng đáy, cột 7–8, hàng 5–8) ở đầu phễu nằm ngay dưới cửa, nên lối thẳng nhất tới cửa đi qua lưới. Hai tảng đá 2 × 2 hàng 19–20 dưới miệng phễu che đạn Tôm ở nửa dưới. Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm. M2 (20/10): cấp 3 → 2 như mẫu m3 (THIET_KE_MAN §5.3 'cấp 2, bể 6–9 và 12–18'); cap_toi_da_theo_phong 6–9 = 2 để ba sơ đồ cấp 3 mới chỉ vào bể từ phòng 12. M2 (20/10, tồn M1 phòng 4–6): bỏ 2 điểm s hàng 18 dưới miệng phễu (cách P 7–8 ô); còn 7 s + 4 b, quái hiện trong / quanh phễu.",
   "id": "c1_09",
   "chuong": 1,
   "loai": "chien_dau",
   "ten": "Cọc Đáy",
-  "cap": 3,
+  "cap": 2,
   "khuon": "pheu_coc",
   "yeu_to": [
     "n",
@@ -54,7 +54,7 @@
     "#..|........|..#",
     "#~.....b......~#",
     "#~............~#",
-    "#~.s........s.~#",
+    "#~............~#",
     "#~~##......##~~#",
     "#~~##......##~~#",
     "#~....o..o....~#",

@@ -11,6 +11,9 @@ trùm (tỉ lệ hạ, thời gian hạ trung vị, DPS hiệu dụng trung vị
 "có − không" chỉ trong lượt vào được phòng 10, bỏ thiên lệch sống sót),
 theo sơ đồ (số phòng, giây sạch trung vị, máu mất TB, tỉ lệ chết; THIET_KE_MAN §7.3: mỗi sơ đồ trong ±30% trung vị bể),
 quái kẹt (% quái thường từng kẹt ≥ 3 s, BotSim._sample_stuck).
+M2 (20/10): tiêu chí M2 (1) (thắng chương 25–35%, phòng chết trung vị 11–14); theo kỹ năng — tỉ lệ thắng chương (build lúc vào phòng 11,
+"có − không" chỉ trong lượt tới phòng 11; 02 §13 ±15); theo Song Kỹ (số lượt lấy, thắng khi lấy, "có − không" trong lượt tới phòng 20);
+Khối Sắt Nung (trận trùm tới pha 3 có ném trúng ≥ 1 lần — 02 §13: ≥ 60%); món Chợ đã mua.
 Chỉ dùng thư viện chuẩn. Mã thoát 0; 1 nếu không đọc được file nào; 2 nếu các file khác cấu hình (bot/chương/độ khó/luật).
 """
 import json
@@ -118,6 +121,86 @@ def summarize(runs):
     return out
 
 
+def with_without(runs, key, twins):
+    ids = set()
+    for r in runs:
+        for k in r.get(key, {}):
+            if k.startswith("sk_") == twins:
+                ids.add(k)
+    out = {}
+    for sid in ids:
+        a = [r.get("ket_qua") == "thang" for r in runs if sid in r.get(key, {})]
+        b = [r.get("ket_qua") == "thang" for r in runs if sid not in r.get(key, {})]
+        ra = sum(a) / len(a) if a else 0.0
+        rb = sum(b) / len(b) if b else 0.0
+        out[sid] = {"so_luot": len(a), "ti_le_thang": ra, "co_khong": (ra - rb) * 100.0 if a and b else 0.0}
+    return out
+
+
+def summarize_m2(runs):
+    r11 = [r for r in runs if r.get("ky_nang_den_11")]
+    r20 = [r for r in runs if r.get("ky_nang_den_20")]
+    twins = with_without(r20, "ky_nang_den_20", True)
+    taken, won = {}, {}
+    shop = {}
+    iron = {"nhat": 0, "nem": 0, "trung": 0, "tran_toi_pha_3": 0, "tran_trung_it_nhat_1": 0}
+    for r in runs:
+        for t in r.get("song_ky", []):
+            taken[t] = taken.get(t, 0) + 1
+            won[t] = won.get(t, 0) + (1 if r.get("ket_qua") == "thang" else 0)
+        for m in r.get("cho_mua", []):
+            shop[m] = shop.get(m, 0) + 1
+        for k in ("nhat", "nem", "trung"):
+            iron[k] += int(r.get("sat_nung", {}).get(k, 0))
+        for b in r.get("trum", []):
+            if not b.get("phu") and int(b.get("pha_cuoi", 1)) >= 3:
+                iron["tran_toi_pha_3"] += 1
+                iron["tran_trung_it_nhat_1"] += 1 if int(b.get("sat_nung_trung", 0)) > 0 else 0
+    for t, c in taken.items():
+        twins.setdefault(t, {})
+        twins[t]["so_luot_lay"] = c
+        twins[t]["ti_le_thang_khi_lay"] = won[t] / c
+    iron["ti_le"] = iron["tran_trung_it_nhat_1"] / max(1, iron["tran_toi_pha_3"])
+    # Chặng chết (lượt thua theo phòng chết: ≤ 10 / 11–19 / 20) và vỏ sò lúc vào phòng 11 (02 §1.3: ≈ 110–150) — M2, 20/10.
+    lost = [int(r["phong"]) for r in runs if r.get("ket_qua") == "thua"]
+    stages = {"<=10": sum(1 for p in lost if p <= 10), "11-19": sum(1 for p in lost if 11 <= p <= 19), "20": sum(1 for p in lost if p >= 20)}
+    shells11 = [int(r["vo_so_den_11"]) for r in runs if int(r.get("vo_so_den_11", -1)) >= 0]
+    return {"theo_ky_nang_thang": with_without(r11, "ky_nang_den_11", False), "theo_song_ky": twins, "sat_nung": iron,
+            "cho_mua": shop, "so_luot_toi_11": len(r11), "so_luot_toi_20": len(r20), "chang_chet": stages,
+            "vo_so_den_11_trung_vi": median(shells11) if shells11 else None}
+
+
+def show_m2(s):
+    pk = s.get("theo_ky_nang_thang", {})
+    if pk:
+        print(f"Theo kỹ năng — thắng chương (build lúc vào phòng 11, {s['so_luot_toi_11']} lượt tới 11; thắng khi có · có − không, 02 §13 ±15):")
+        for k, v in sorted(pk.items(), key=lambda x: -x[1]["co_khong"]):
+            flag = "  ← lệch quá 15" if abs(v["co_khong"]) > 15 and v["so_luot"] >= 20 else ""
+            print(f"  {k:<16} {v['so_luot']:4d} lượt · {v['ti_le_thang'] * 100:5.1f}% · {v['co_khong']:+5.1f}{flag}")
+    pt = s.get("theo_song_ky", {})
+    if pt:
+        print(f"Theo Song Kỹ (lấy · thắng khi lấy · [có − không trong {s['so_luot_toi_20']} lượt tới phòng 20]):")
+        for k, v in sorted(pt.items()):
+            print(f"  {k:<12} lấy {v.get('so_luot_lay', 0):4d} lượt · thắng {v.get('ti_le_thang_khi_lay', 0) * 100:5.1f}% · [{v.get('co_khong', 0):+5.1f}]")
+    sn = s.get("sat_nung", {})
+    if sn.get("tran_toi_pha_3") or sn.get("nhat"):
+        print(f"Khối Sắt Nung: nhặt {sn['nhat']} · ném {sn['nem']} · trúng {sn['trung']} · trận tới pha 3: {sn['tran_toi_pha_3']}, "
+              f"ném trúng ≥ 1 lần {sn['tran_trung_it_nhat_1']} ({sn['ti_le'] * 100:.0f}% — 02 §13: ≥ 60%)")
+    if s.get("cho_mua"):
+        print("Chợ đã mua:", top(s["cho_mua"]))
+    if s.get("vo_so_den_11_trung_vi") is not None:
+        print(f"Vỏ sò lúc vào phòng 11 (trung vị, 02 §1.3: ≈ 110–150): {s['vo_so_den_11_trung_vi']}")
+    cs = s.get("chang_chet")
+    if cs:
+        lost = max(1, sum(cs.values()))
+        print(f"Lượt thua theo chặng: ≤ 10: {cs['<=10']} ({cs['<=10'] * 100 / lost:.0f}%) · 11–19: {cs['11-19']} · 20: {cs['20']} "
+              f"(trung vị ≥ 11 cần chặng ≤ 10 < 50% lượt thua)")
+    w = s["ti_le_thang"]
+    d = s["phong_chet_trung_vi"] or 0
+    print(f"Tiêu chí M2 (1) — thắng chương 25–35%: {'ĐẠT' if 0.25 <= w <= 0.35 else 'CHƯA'} ({w * 100:.1f}%) · "
+          f"phòng chết trung vị 11–14: {'ĐẠT' if 11 <= d <= 14 else 'CHƯA'} ({d})")
+
+
 def top(d, k=8):
     return ", ".join(f"{a} {b}" for a, b in sorted(d.items(), key=lambda x: -x[1])[:k]) or "—"
 
@@ -185,7 +268,9 @@ def main(argv):
             print(f"các file khác cấu hình: {first} ≠ {({k: c.get(k) for k in keys})}", file=sys.stderr)
             return 2
     s = summarize(runs)
+    s.update(summarize_m2(runs))
     show(s)
+    show_m2(s)
     if out_path:
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump({"cau_hinh": cfgs[0], "tong_hop": s, "luot": runs}, f, ensure_ascii=False, indent=1)

@@ -7,8 +7,9 @@ Hình nguyên thuỷ + 35 hình port nguyên từ `bao-cao/phong-cach/khac-go-mu
 + 2 Thần khí M1 (tk_trong_dong, tk_vay_rong) + biểu tượng Hồi máu.
 
 Xuất (godot/assets/, ×4, ti_le 0,25):
-  ui/bieu_tuong_ky_nang.png  ô 128 × 128, 8 cột × 5 hàng, thứ tự CỐ ĐỊNH `chi_so` (giữ như bản pixel). M1 vẽ: 15 Kim/Thủy/Hỏa + 5 trung tính
-                             + tk_trong_dong, tk_vay_rong (`da_ve`); ô khác trong suốt (M2+).
+  ui/bieu_tuong_ky_nang.png  ô 128 × 128, 8 cột × 5 hàng, thứ tự CỐ ĐỊNH `chi_so` (giữ như bản pixel). M2: đủ 40 ô (30 kỹ năng + 5 Song Kỹ
+                             + 5 Thần khí; `da_ve`) — M2 thêm tk_chieng_dong, tk_long_chim_lac, tk_ngoc_bien (luồng D).
+  ui/bieu_tuong_vu_khi.png   ô 128 × 128 × 2: lao_dong, no_dong (Lò Đúc M2).
   ui/bieu_tuong_hanh.png     ô 64 × 64 × 6: kim, thuy, moc, hoa, tho, tr (ký hiệu hành trên đĩa nhỏ)
   ui/bieu_tuong_hoi_mau.png  128 × 128: thẻ "Hồi máu" ở Miếu (thay fx/the_hoi_mau.png pixel)
 Chạy: python3 tools/sinh_hinh/kgd_bieu_tuong.py
@@ -301,6 +302,43 @@ def _gl_them(id_):
                    (x, y + s * 1.05), (x - s * 0.5, y + s * 0.75), (x - s * 0.95, y + s * 0.15)]
             G.poly(muot(pts, 2, kin=True), CHAM_SANG)
             G.net([(x - s * 0.45, y + s * 0.05), (x, y + s * 0.55), (x + s * 0.45, y + s * 0.05)], 0.06)
+    elif id_ == "tk_chieng_dong":
+        # chiêng đồng treo dây: mặt chiêng nghệ có núm giữa (khác Trống Đồng: không sao), hai vòng gờ, dây treo + dùi
+        G.net([(-0.42, -0.62), (0.0, -0.95), (0.42, -0.62)], 0.07)
+        G.tron(0, 0.08, 0.72, NGHE)
+        G.vong(0, 0.08, 0.5, 0.07)
+        G.tron(0, 0.08, 0.24, GIAY)
+        G.vong(0, 0.08, 0.24, 0.06)
+        for a in (-2.6, -2.0, -1.4):
+            G.net([(math.cos(a) * 0.82, 0.08 + math.sin(a) * 0.82), (math.cos(a) * 0.97, 0.08 + math.sin(a) * 0.97)], 0.06)
+        G.net([(0.55, 0.85), (0.95, 0.35)], 0.09)
+        G.tron(0.95, 0.35, 0.1)
+    elif id_ == "tk_long_chim_lac":
+        # lông chim Lạc dài cong (mũ lông Long Quân): phiến lông giấy, sống lông nghệ, khía đục, ngọn nghệ
+        pts = [(-0.55 + 1.15 * t, 0.75 - 1.55 * t + 0.35 * math.sin(math.pi * t)) for t in [i / 12 for i in range(13)]]
+        G.poly(net_poly(pts, 0, wfn=lambda t: 0.5 * math.sin(math.pi * min(1.0, t * 1.08)) ** 0.7 + 0.03))
+        G.net(pts[:11], 0.07, 0.04, mau=NGHE)
+        for t in (0.3, 0.5, 0.7):
+            i = int(t * 12)
+            x, y = pts[i]
+            G.net([(x, y), (x + 0.22, y + 0.12)], 0.05, mau=GIAY_TOI)
+        G.poly([(pts[10][0] - 0.08, pts[10][1]), (pts[12][0] + 0.06, pts[12][1] - 0.06), (pts[10][0] + 0.12, pts[10][1] + 0.04)], NGHE)
+    elif id_ == "tk_ngoc_bien":
+        # ngọc trai trong vỏ sò mở: vỏ dưới giấy ố gân quạt, ngọc trắng điệp có chấm sáng, sóng dưới
+        G.poly(muot([(-0.8, 0.15), (-0.55, 0.62), (0.0, 0.78), (0.55, 0.62), (0.8, 0.15)], 3, kin=True), GIAY_TOI)
+        G.poly(muot([(-0.75, 0.0), (-0.5, -0.5), (0.0, -0.68), (0.5, -0.5), (0.75, 0.0), (0.0, -0.12)], 3, kin=True), GIAY_TOI)
+        G.tron(0, 0.16, 0.3)
+        G.tron(-0.09, 0.07, 0.07, NGHE)
+        song(G, 0.92, -0.55, 0.55, 0.06, 0.07, n=2)
+    elif id_ == "lao_dong":
+        lao(G, 0, 0, -math.pi / 4, 1.85, 0.13)
+    elif id_ == "no_dong":
+        # nỏ đồng Âu Lạc: thân gỗ dọc, cánh cung nghệ cong, dây giấy, tên mũi nghệ
+        G.net([(0.0, 0.85), (0.0, -0.25)], 0.17, mau=GIAY_TOI)
+        G.net([(-0.8, 0.05), (-0.45, -0.32), (0.0, -0.42), (0.45, -0.32), (0.8, 0.05)], 0.16, mau=NGHE, muot_n=4)
+        G.net([(-0.8, 0.05), (0.0, 0.32), (0.8, 0.05)], 0.05)
+        lao(G, 0.0, -0.18, -math.pi / 2, 1.25, 0.08)
+        G.poly([(-0.14, 0.42), (0.14, 0.42), (0.14, 0.6), (-0.14, 0.6)], NGHE)
     elif id_ == "hoi_mau":
         tim(G, 0, 0.12, 0.85, mau=SON)
         G.net([(0.0, -0.32), (0.0, 0.38)], 0.16)
@@ -417,8 +455,9 @@ DANH_SACH = [
     ("tk_chieng_dong", "tr", "than"), ("tk_long_chim_lac", "tr", "than"), ("tk_ngoc_bien", "tr", "than"),
 ]
 SONG_KY_H2 = {"sk_kim_thuy": "thuy", "sk_thuy_moc": "moc", "sk_moc_hoa": "hoa", "sk_hoa_tho": "tho", "sk_tho_kim": "kim"}
-# M1 (08 §1): 15 Kim/Thủy/Hỏa + 5 trung tính + 2 Thần khí. Mộc/Thổ/Song Kỹ/3 Thần khí còn lại: M2+.
-M1 = [i for (i, h, b) in DANH_SACH if h in ("kim", "thuy", "hoa", "tr") and not i.startswith(("sk_", "tk_"))] + ["tk_trong_dong", "tk_vay_rong"]
+# M2 (08 §1): đủ 30 kỹ năng + 5 Song Kỹ + 5 Thần khí (M1 có 22 ô; M2 thêm 10 Mộc/Thổ, 5 Song Kỹ, 3 Thần khí — luồng D).
+DA_VE = [i for (i, _, _) in DANH_SACH]
+VU_KHI = [("lao_dong", "Lao Đồng"), ("no_dong", "Nỏ Đồng")]   # Lò Đúc M2 (05 §4.3); Rìu Xéo, Long Châu: M3+
 O = 128
 
 
@@ -439,21 +478,23 @@ def _hanh_nho(tr, h):
 
 
 def sinh() -> list:
-    rong = np.zeros((O, O, 4), np.uint8)
     o = []
     bac_ = {}
     for (i, h, b) in DANH_SACH:
-        if i in M1:
-            o.append(o_bieu_tuong(i, h, b))
-            bac_[i] = b
-        else:
-            o.append(rong)
+        o.append(o_bieu_tuong(i, h, b))
+        bac_[i] = b
     to = KK.to(o, 8)
     chung.luu(to, "ui/bieu_tuong_ky_nang.png")
     chi_so = {i: n for n, (i, _, _) in enumerate(DANH_SACH)}
-    chung.dang_ky("ui/bieu_tuong_ky_nang.png", khung=[O, O], khung_px=[O, O], ti_le=1.0 / K, cot=8, hang=5, chi_so=chi_so, da_ve=M1, bac=bac_,
+    chung.dang_ky("ui/bieu_tuong_ky_nang.png", khung=[O, O], khung_px=[O, O], ti_le=1.0 / K, cot=8, hang=5, chi_so=chi_so, da_ve=DA_VE, bac=bac_,
                   ghi_chu="HD khắc gỗ (bang_bieu_tuong.png): ô i ở (i % 8, i // 8) × 128 px, vẽ ở 32 px logic (scale 0,25). Vành theo bậc: "
-                          "Thường mực · Quý vòng chàm · Thần vòng nghệ + răng cưa; Thần khí đĩa nhũ. Ô chưa vẽ trong suốt (M2+)")
+                          "Thường mực · Quý vòng chàm · Thần vòng nghệ + răng cưa; Thần khí đĩa nhũ. M2: đủ 40 ô")
+    vk = [KK.khung(O, O, lambda t, i=i: bieu_tuong(t, i, "tr", "thuong", O / 2, O / 2, 46, dia=GIAY_TOI), seed=10) for i, _ in VU_KHI]
+    tvk = KK.to(vk, len(vk))
+    chung.luu(tvk, "ui/bieu_tuong_vu_khi.png")
+    chung.dang_ky("ui/bieu_tuong_vu_khi.png", khung=[O, O], khung_px=[O, O], ti_le=1.0 / K, cot=len(vk), hang=1,
+                  thu_tu=[i for i, _ in VU_KHI],
+                  ghi_chu="biểu tượng vũ khí (Lò Đúc, chọn vũ khí trước lượt 05 §4.3): đĩa giấy ố vành mực + hình đồng nghệ; ô i = thu_tu[i]")
     hanh = [KK.khung(64, 64, lambda t, h=h: _hanh_nho(t, h), seed=9) for h in ("kim", "thuy", "moc", "hoa", "tho", "tr")]
     th = KK.to(hanh, 6)
     chung.luu(th, "ui/bieu_tuong_hanh.png")
@@ -463,7 +504,7 @@ def sinh() -> list:
     chung.luu(hm, "ui/bieu_tuong_hoi_mau.png")
     chung.dang_ky("ui/bieu_tuong_hoi_mau.png", khung=[O, O], khung_px=[O, O], ti_le=1.0 / K, cot=1, hang=1,
                   ghi_chu="thẻ 'Hồi máu' ở Miếu — cùng luật biểu tượng kỹ năng (đĩa trung tính, tim son); thay fx/the_hoi_mau.png")
-    return [("ui/bieu_tuong_ky_nang.png", to), ("ui/bieu_tuong_hanh.png", th), ("ui/bieu_tuong_hoi_mau.png", hm)]
+    return [("ui/bieu_tuong_ky_nang.png", to), ("ui/bieu_tuong_hanh.png", th), ("ui/bieu_tuong_hoi_mau.png", hm), ("ui/bieu_tuong_vu_khi.png", tvk)]
 
 
 def main() -> int:

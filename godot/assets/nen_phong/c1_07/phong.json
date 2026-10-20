@@ -591,12 +591,16 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  -20,
-  279
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.777,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -629,8 +633,16 @@
   "so_o_vach": 7,
   "thieu": []
  },
- "vram_mb": 15.2,
- "bang_mau_sua": 1,
+ "vram_mb": 14.9,
+ "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 23,
+  "lan": 4,
+  "astc": 0,
+  "etc2": 6192,
+  "so_mau_sua": 4,
+  "dich_max": 4.7
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -682,5 +694,5 @@
  "ghi_chu": [
   "chủ đề sàn: rong_kho (47 nét)"
  ],
- "bam_nguon": "552512b8"
+ "bam_nguon": "68fa152c"
 }

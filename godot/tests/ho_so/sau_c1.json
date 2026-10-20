@@ -1,0 +1,76 @@
+{
+  "_ghi_chu": "Hồ sơ tiến độ: vừa thắng chương 1 lần đầu (≈ lượt 3–5, ≈ 1.000 vỏ sò đã tiêu — 04 §9): 6 ô vòng 1 cấp 1 (900 sò), Nỏ Đồng mở (02 §6), mở Nước Xoáy + Sắt Nung (đã hạ Thuồng Luồng, Ngư Tinh). Chủ file: luồng C (bot/mô phỏng, docs/07 §9.3).",
+  "ac_mong_thang": [],
+  "cai_dat": {
+    "an_can": false,
+    "ban_kinh_can": 28,
+    "hien_so": true,
+    "hieu_ung": 0.9,
+    "hoa_rong_tu_dong": false,
+    "ngon_ngu": "vi",
+    "nhac": 0.7,
+    "rung": true,
+    "rung_man": 1.0
+  },
+  "chuong_thang": [
+    1
+  ],
+  "dem": {
+    "hoa_rong": 0,
+    "khong_xuoc_lien": 0,
+    "quai_ha": 0,
+    "thu_thach_thang": 0
+  },
+  "doi_the_du_tru": 0,
+  "goi_y_da_hien": [],
+  "huong_dan_xong": true,
+  "ky_luc_phong": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+  },
+  "ky_nang_mo": [
+    "thuy_nuoc_xoay",
+    "hoa_sat_nung"
+  ],
+  "mat_trong": {
+    "mt_mau": 1,
+    "mt_cong": 1,
+    "mt_toc_danh": 1,
+    "mt_giap": 1,
+    "mt_hoi_phong": 1,
+    "mt_chi_mang": 1
+  },
+  "ngoc_trai": 0,
+  "quang_cao_hom_nay": {
+    "ngay": "",
+    "so": 0
+  },
+  "quyen_mua": [],
+  "ruong_ngay": "",
+  "save_version": 1,
+  "so_luot": 4,
+  "thanh_tuu": {},
+  "thu_thach": {
+    "ngay_phong10": "",
+    "ngay_thuong": ""
+  },
+  "thu_tich": [],
+  "thu_tich_moi": [],
+  "trang_phuc_co": [],
+  "trang_phuc_dung": "",
+  "tranh_da_xem": [],
+  "trum_da_gap": [
+    "thuong_luong",
+    "ngu_tinh"
+  ],
+  "trum_da_ha": [
+    "thuong_luong",
+    "ngu_tinh"
+  ],
+  "vo_so": 120,
+  "vu_khi": {
+    "lao_dong": 1,
+    "no_dong": 1
+  }
+}

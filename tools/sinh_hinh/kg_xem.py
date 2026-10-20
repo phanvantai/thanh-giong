@@ -187,7 +187,7 @@ def _o_xoay(rel: str, ten: str, goc: float, k: float = 1.0) -> tuple[np.ndarray,
     return np.asarray(im).copy(), (im.width / 2, im.height / 2)
 
 
-def _chuoi(a, rel, duong_px, khoang_px, ten_dau, ten_dot, ten_duoi, so_dot):
+def _chuoi(a, rel, duong_px, khoang_px, ten_dau, ten_dot, ten_duoi, so_dot, ti=None):
     """Ghép chuỗi theo vết: đầu ở duong[0], các mảnh sau cách khoang_px theo cung (tờ một hướng: xoay theo hướng tới mảnh trước,
     như ChainView). ten_dot: tên mảnh đốt (hoặc danh sách, lặp phần tử cuối)."""
     tai, _ = _vet(duong_px)
@@ -201,7 +201,7 @@ def _chuoi(a, rel, duong_px, khoang_px, ten_dau, ten_dot, ten_duoi, so_dot):
         q = diem[i - 1] if i > 0 else (2 * diem[0][0] - diem[1][0], 2 * diem[0][1] - diem[1][1])
         g = math.atan2(q[1] - p[1], q[0] - p[0])
         if xoay:
-            o, tam = _o_xoay(rel, ten[i], g)
+            o, tam = _o_xoay(rel, ten[i], g, ti[i] if ti else 1.0)
             _dat(a, o, p[0], p[1], tam)
         else:
             _dat(a, _manh(rel, ten[i], int(round(g / (math.tau / 16))) % 16), p[0], p[1])
@@ -473,10 +473,83 @@ def xem_tran() -> str:
     return p
 
 
+def xem_ngu_tinh() -> str:
+    """Tờ soát Ngư Tinh (M2) cạnh mockup_trum ở CÙNG cỡ (1 px = 1 px máy 1080, 4 px/logic): trái = mockup_trum; giữa = khoảnh khắc trận ghép từ
+    sprite thật (biển chàm + bờ cát, Ngư Tinh pha 2 há miệng + 10 đốt chân rết theo vết, rồng Hóa Rồng lao vào, 2 lò rèn, Long Quân);
+    phải = ba pha (đầu khép/hé/há, đốt, đuôi) + choáng + Ác Mộng G + lò rèn 4 khung + khối sắt nung. Kèm _33 (cỡ trang store / điện thoại)."""
+    rel = "trum/ngu_tinh.png"
+    if rel not in chung._KHUNG:
+        return ""
+    mau = Image.open(os.path.join(DIR_MAU, "mockup_trum.png")).convert("RGBA")
+    W, H = 1080 * 2 + 980, 1920
+    a = KK.nen(W, H, "giay", seed=12)
+    chung.chong_pha(a, np.asarray(mau), 0, 0)
+    # cảnh giữa: biển chàm trên, cát dưới
+    x0 = 1100
+    bien = KK.nen(1080, 900, "cham", seed=7)
+    cat = KK.nen(1080, 1020, "cat", seed=8)
+    chung.chong_pha(a, bien, x0, 0)
+    chung.chong_pha(a, cat, x0, 900)
+    ve = chung._KHUNG[rel]
+    kd = ve["khoang_dot_goi_y"]
+    for lx in (x0 + 200, x0 + 880):
+        lo = _o("vat_the/lo_ren.png", 1)
+        _dat(a, lo, lx, 1640)
+    duong = _duong((x0 + 640, 760), (x0 + 900, 560), (x0 + 300, 380), (x0 + 120, 520))
+    _chuoi(a, rel, duong, (kd["dau_dot"] * K, kd["dot_dot"] * K), "dau_ha_p2", ["dot_a_p2", "dot_b_p2"] * 5, "duoi_p2", 10,
+           ti=[1.0] + ve["ti_ve_dot"] + [ve["ti_ve_duoi"]])
+    _rong(a, _duong((x0 + 520, 1020), (x0 + 300, 1250), (x0 + 700, 1450), (x0 + 380, 1700)), 0.3)
+    _dat(a, _o("nhan_vat/long_quan.png", 0), x0 + 860, 1400)
+    # bảng mảnh bên phải
+    x1, y = x0 + 1100, 30
+    hang = [["dau_khep", "dau_he", "dau_ha", "dau_ha_bao"], ["dau_khep_p2", "dau_ha_p2", "dau_ha_bao_p2", "dau_choang_p2"],
+            ["dau_khep_p3", "dau_ha_p3", "dau_ha_bao_p3", "dau_choang_p3"]]
+    vong = []    # (x, y, r px) — vòng hitbox lõi vẽ đè (review chéo M2: hình đầu phải khớp hitbox)
+    hb = ve.get("ban_kinh_goi_y", {})
+    for hh in hang:
+        x = x1
+        for ten in hh:
+            o, tam = _o_xoay(rel, ten, 0.0, 0.62)
+            _dat(a, o, x + 110, y + 130, tam)
+            vong.append((x + 110, y + 130, hb.get("dau", 20) * K * 0.62))
+            x += 235
+        y += 290
+    x = x1
+    for ten in ("dot_a", "dot_b", "dot_a_p2", "dot_a_p3", "dot_nhay"):
+        o, tam = _o_xoay(rel, ten, 0.0, 0.62)
+        _dat(a, o, x + 70, y + 90, tam)
+        vong.append((x + 70, y + 90, hb.get("dot", 12) * K * 0.62))
+        x += 185
+    y += 230
+    x = x1
+    for ten in ("duoi", "duoi_p2", "duoi_p3"):
+        o, tam = _o_xoay(rel, ten, 0.0, 0.8)
+        _dat(a, o, x + 120, y + 90, tam)
+        x += 300
+    y += 220
+    for i in range(4):
+        _dat(a, _o("vat_the/lo_ren.png", i), x1 + 110 + i * 215, y + 110)
+    y += 260
+    for i in range(6):
+        _dat(a, _o("dan/sat_nung.png", i), x1 + 70 + i * 150, y + 60)
+    im = Image.fromarray(a)
+    from PIL import ImageDraw
+    dv = ImageDraw.Draw(im)
+    for vx, vy, vr in vong:
+        dv.ellipse((vx - vr, vy - vr, vx + vr, vy + vr), outline=(0, 160, 255), width=2)
+    _chu(im, "mockup_trum", (16, 1880), 26, (250, 244, 228))
+    _chu(im, "sprite thật (cùng cỡ): Ngư Tinh pha 2 + rồng + lò rèn", (x0 + 16, 1880), 26, (28, 24, 20))
+    _chu(im, "khép · há · báo C · choáng × pha 1/2/3 · đốt a/b/p2/p3/Ác Mộng G · đuôi · lò · sắt (×0,62; vòng xanh = hitbox lõi)", (x1, 8), 20, (28, 24, 20))
+    p = chung.luu_out(im, "xem_ngu_tinh_kg.png")
+    im.resize((W // 3, H // 3), Image.LANCZOS).save(p.replace(".png", "_33.png"))
+    return p
+
+
 def sinh(nhom_muc: dict) -> list[str]:
     out = [tong_hop(n, m) for n, m in nhom_muc.items()]
     out.append(so_sanh())
     out.append(xem_tran())
     out.append(xem_tinh_anh())
     out.append(xem_rong())
+    out.append(xem_ngu_tinh())
     return out

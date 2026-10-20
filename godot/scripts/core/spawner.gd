@@ -201,7 +201,11 @@ static func make_boss(world: World, id: String, p: Vector2, is_sub: bool) -> Ene
 
 
 ## Chọn điểm hiện cho một quái: đúng loại điểm, cách người chơi ≥ khoảng tối thiểu, chưa dùng trong đợt.
-static func pick_point(world: World, flying: bool, used: Array[Vector2i], preferred: String, rng: RandomNumberGenerator) -> Vector2i:
+## `away_from` (≠ INF, `chuong.dot2_nua_doi_dien`, THIET_KE_MAN §3.7): chỉ lấy điểm ở nửa phòng đối diện điểm này so với người chơi
+## (đường chia đi qua người chơi, vuông góc hướng người chơi → `away_from`); lọc hết thì thử đường chia qua tâm phòng, hết nữa thì bỏ lọc.
+## Lọc không tiêu RNG (vẫn đúng một `randi_range`).
+static func pick_point(world: World, flying: bool, used: Array[Vector2i], preferred: String, rng: RandomNumberGenerator,
+		away_from: Vector2 = Vector2.INF) -> Vector2i:
 	var g := world.grid
 	var pts: Array[Vector2i] = []
 	match preferred:
@@ -227,11 +231,35 @@ static func pick_point(world: World, flying: bool, used: Array[Vector2i], prefer
 	var choose: Array[Vector2i] = free if not free.is_empty() else far
 	if choose.is_empty():
 		return Vector2i(-1, -1)
+	if away_from != Vector2.INF:
+		var room_mid := Vector2(Grid.W * Grid.TILE, Grid.H * Grid.TILE) * 0.5
+		for pivot: Vector2 in [world.player.pos, room_mid]:
+			var dir := away_from - pivot
+			if dir.length_squared() < 1.0:
+				continue
+			var side: Array[Vector2i] = []
+			for c in choose:
+				if (Grid.cell_center(c) - pivot).dot(dir) < 0.0:
+					side.append(c)
+			if not side.is_empty():
+				choose = side
+				break
 	return choose[rng.randi_range(0, choose.size() - 1)]
 
 
-## Hiện cả đợt. Trả số quái đã thêm.
-static func spawn_wave(world: World, units: PackedStringArray, room_row: Dictionary) -> int:
+## Tâm các ô đã dùng của một đợt (INF nếu rỗng) — RoomRunner nhớ tâm đợt 1 cho `dot2_nua_doi_dien`.
+static func cells_center(cells: Array[Vector2i]) -> Vector2:
+	if cells.is_empty():
+		return Vector2.INF
+	var sum := Vector2.ZERO
+	for c in cells:
+		sum += Grid.cell_center(c)
+	return sum / float(cells.size())
+
+
+## Hiện cả đợt. Trả số quái đã thêm. `away_from` → `pick_point`; `out_cells` (nếu truyền) nhận các ô điểm hiện đã dùng.
+static func spawn_wave(world: World, units: PackedStringArray, room_row: Dictionary, away_from: Vector2 = Vector2.INF,
+		out_cells: Array[Vector2i] = []) -> int:
 	var rng := world.rng.spawn
 	var rate := elite_rate(world.rules, world.state.room_index, world.state.difficulty)
 	var room_type := str(world.room.room_type) if world.room != null else "chien_dau"
@@ -248,10 +276,11 @@ static func spawn_wave(world: World, units: PackedStringArray, room_row: Diction
 		var preferred := ""
 		if prio.has(kind) and prio[kind] is Dictionary:
 			preferred = str((prio[kind] as Dictionary).get("diem", ""))
-		var c := pick_point(world, bool(row.get("bay", false)), used, preferred, rng)
+		var c := pick_point(world, bool(row.get("bay", false)), used, preferred, rng, away_from)
 		if c.x < 0:
 			continue
 		used.append(c)
+		out_cells.append(c)
 		var elite := rng.randf() < rate
 		added += spawn_unit(world, kind, Grid.cell_center(c), elite)
 	return added

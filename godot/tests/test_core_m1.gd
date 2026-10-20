@@ -201,7 +201,7 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 					wave_hits[int(e2["uid"])] = int(e2["amount"])
 			t.eq(int(wave_hits.get(near.uid, 0)), 30, "sóng 300% ATK (10 × 3) lên quái gần")
 			t.check(not wave_hits.has(far.uid), "quái xa 200 px không trúng sóng")
-			t.eq(p.invuln_steps, 60, "+1,0 s bất tử sau Hóa Rồng (02 §3, chơi thử M1 lượt 1)")
+			t.eq(p.invuln_steps, 90, "+1,0 s bất tử sau Hóa Rồng + 0,5 s sau khi đáp (02 §3, chơi thử M1 lượt 1 + lượt 4)")
 			break
 	t.eq(amounts.keys(), [15], "chạm thân: 150% ATK = 15, không chí mạng")
 	t.check(hits_near >= 11 and hits_near <= 13, "mỗi 0,25 s một lần mỗi quái trong 3 s (%d lần)" % hits_near)
@@ -777,7 +777,7 @@ func test_elite_scaling(t: Object) -> bool:
 	t.check(not mi.elite, "quái phụ không bao giờ là Tinh Anh")
 	var rules := RulesData.get_default()
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.2, 0.0001, "phòng 7 Thường 20% (02 §8, bậc thang 10/20/45% của C 20/10; trước 30%)")
+	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.3, 0.0001, "phòng 7 Thường 30% (02 §8, bậc thang 20/30/60% của C M2 20/10)")
 	t.near(Spawner.elite_rate(rules, 19, "thuong"), 0.5, 0.0001, "phòng 19: 50%")
 	t.near(Spawner.elite_rate(rules, 3, "ac_mong"), 0.1, 0.0001, "Ác Mộng phòng 1–4: 10%")
 	return true
@@ -1079,7 +1079,9 @@ func test_dragon_over_deep_water_and_lands(t: Object) -> bool:
 	t.eq(w.grid.tile(Grid.cell_of(head)), Grid.DEEP, "đầu rồng hết trên nước sâu")
 	t.check(bool(ended.get("landed", false)), "landed = true")
 	t.check(not w.grid.circle_blocked(p.pos, float(p.stats["hb_wall"]), false), "Long Quân đứng được (không kẹt trong nước)")
-	t.check(p.pos.distance_to(head) <= 3.5 * Grid.TILE, "đáp bờ gần nhất (%.0f px)" % p.pos.distance_to(head))
+	# M2: chỗ đáp còn phải cách mép mọi quái ≥ 40 px (quái giữa hồ) → bờ gần nhất đủ xa quái, không phải sát mép nước.
+	t.check(p.pos.distance_to(head) <= 6.0 * Grid.TILE, "đáp bờ gần (%.0f px)" % p.pos.distance_to(head))
+	t.check(p.pos.distance_to(lake.pos) - lake.radius >= 40.0, "cách quái ≥ 40 px (%.0f)" % (p.pos.distance_to(lake.pos) - lake.radius))
 	t.eq(ended.get("pos", Vector2.ZERO), p.pos, "DRAGON_ENDED.pos = chỗ đáp")
 	# Hết rồng trên sàn: không dời.
 	p.pos = Grid.cell_center(Vector2i(2, 20))
@@ -1216,7 +1218,9 @@ func test_dragon_lands_away_from_boss_lake(t: Object) -> bool:
 	t.check(min_deep >= need, "cách mép nước sâu ≥ 48 px (%.0f)" % min_deep)
 	for i in boss.chain.size():
 		t.check(p.pos.distance_to(boss.chain.pos[i]) - boss.chain.radius[i] >= need, "cách mảnh trùm %d ≥ 48 px" % i)
-	t.check(p.pos.distance_to(shore) <= 64.0, "kéo về ô gần nhất thỏa điều kiện (%.0f px)" % p.pos.distance_to(shore))
+	# M2: cách đầu trùm ≥ 96 px (`dap_cach_dau_trum`) + không góc kẹt → xa hơn M1 (≤ 64 px).
+	t.check(p.pos.distance_to(boss.chain.pos[0]) >= 96.0, "cách đầu trùm ≥ 96 px (%.0f)" % p.pos.distance_to(boss.chain.pos[0]))
+	t.check(p.pos.distance_to(shore) <= 128.0, "kéo về ô gần nhất thỏa điều kiện (%.0f px)" % p.pos.distance_to(shore))
 	# Đã đủ xa: giữ nguyên.
 	var keep := p.pos
 	t.check(not LongKhi.land_player(w, p), "đã cách ≥ 48 px → không dời")

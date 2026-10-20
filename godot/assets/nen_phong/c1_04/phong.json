@@ -731,12 +731,16 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  214,
-  262
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.725,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "trieu.png",
  "trieu_bot": "trieu_bot.png",
  "trieu_goc": [
@@ -772,8 +776,16 @@
   "so_o_vach": 17,
   "thieu": []
  },
- "vram_mb": 19.8,
+ "vram_mb": 19.3,
  "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 16,
+  "lan": 3,
+  "astc": 0,
+  "etc2": 3442,
+  "so_mau_sua": 1,
+  "dich_max": 3.2
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -781,7 +793,7 @@
    "##...........###",
    "##.s...b....s###",
    "##...........###",
-   "##...........###",
+   "##.....s.....###",
    "#.s..........s.#",
    "#..............#",
    "#..##..s...##..#",
@@ -793,7 +805,7 @@
    "#~~...~~~~...~~#",
    "#tt...tttt...tt#",
    "#.t..z.tt.z..t.#",
-   "#.s....s......##",
+   "#.s...........##",
    "~~............##",
    "~~............##",
    "~~~.....##....##",
@@ -823,8 +835,8 @@
   ]
  },
  "ghi_chu": [
-  "điểm nhấn sàn tự sinh: luoi_phoi (6,4 5×3)",
-  "chủ đề sàn: xuong_vun (41 nét)"
+  "điểm nhấn sàn tự sinh: luoi_phoi (8,4 5×3)",
+  "chủ đề sàn: xuong_vun (44 nét)"
  ],
- "bam_nguon": "e9b9d47f"
+ "bam_nguon": "fabd08bf"
 }

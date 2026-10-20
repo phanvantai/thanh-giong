@@ -1,0 +1,139 @@
+{
+  "_ghi_chu": "8 tranh truyện (docs/03 §1.3, 05 §4.13, 07 §5). Chủ file: luồng R (lời, nhãn, nguồn). Luồng F đọc để hiện tranh và có thể thêm khóa hiển thị, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization/chuoi.csv thì chép đúng theo khoa.ten / khoa.loi. Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md. t1–t2 đã ký ở M2 (20/10/2026). t3–t8 giữ bản nháp 03 §1.3, nhãn chua_doi_chieu, en = null; luồng R ký trước khi khóa lời ở M4 (ghi chú sơ bộ ở doi-chieu-lncq.md §6: t5–t7 lệch nguồn). Build release lỗi nếu còn mục chua_doi_chieu (07 §9.1, kiem_du_lieu.gd --release).",
+  "_luoc_do": {
+    "tranh[].id": "id tranh (03 §1.3), cũng là tên tệp hình assets/<hinh>",
+    "tranh[].thu_tu": "1–8, thứ tự kể",
+    "tranh[].luc_hien": "khoi_dong (lần mở app đầu tiên, TRƯỚC phòng 0: Khởi động → t1 → Phòng 0, 05 §7.1; trang mo_trang của t1 mở cùng lúc) | thang_chuong_1 | truoc_chuong_2 | thang_chuong_2 | truoc_chuong_3 | thang_chuong_3 | sau_t6 | sau_t7 — chỉ hiện lần đầu, xem lại trong Thư Tịch (03 §1.3)",
+    "tranh[].hinh": "đường dẫn trong godot/assets/ (tranh 256 × 192 logic, 06 §5); luồng D vẽ",
+    "tranh[].ten": "{vi, en} tên tranh (tiêu đề, không mang nhãn riêng)",
+    "tranh[].loi": "{vi, en} lời dưới tranh, ≤ 40 chữ vi (03 §1.1), tối đa 4 dòng 12 px (05 §4.13) ở bề rộng 256 px với BeVietnamPro-Regular, cả vi và en (tests/test_truyen.gd đo bằng font thật; thường ≈ 160 ký tự); en = null khi chưa khóa; lời đầy đủ hơn để ở trang Thư Tịch",
+    "tranh[].nhan": "tuong_truyen | khao_co | sang_tao | chua_doi_chieu (03 §1.2) — nhãn của LỜI tranh, hiện ở góc tranh",
+    "tranh[].khoa": "{ten, loi}: khóa dịch theo 05 §9 (truyen.t<n>.ten / .loi)",
+    "tranh[].mo_trang": "id trang thu_tich.json mở khi xem tranh này (04 §5.1), null nếu không có",
+    "tranh[].nguon": "mã nguồn trong khóa nguon bên dưới",
+    "tranh[].doi_chieu": "mục trong docs/nghien-cuu/doi-chieu-lncq.md",
+    "nguon": "mã → {ten, nguoi_dich?, url?, trang?, truy_cap}"
+  },
+  "tranh": [
+    {
+      "id": "t1_len_bo",
+      "thu_tu": 1,
+      "luc_hien": "khoi_dong",
+      "hinh": "tranh/t1_len_bo.png",
+      "ten": {"vi": "Lên bờ", "en": "Ashore"},
+      "loi": {
+        "vi": "Lạc Long Quân quen ở thủy phủ. Biển Đông có Ngư Tinh dài hơn năm mươi trượng, chân như rết, hại thuyền, ăn người. Long Quân thương dân, đi trừ yêu.",
+        "en": "Lạc Long Quân dwelt in the Water Palace. An East Sea Fish Demon, centipede-legged and over fifty trượng long, wrecked boats and ate people. He went to slay it."
+      },
+      "nhan": "tuong_truyen",
+      "khoa": {"ten": "truyen.t1.ten", "loi": "truyen.t1.loi"},
+      "mo_trang": "van_hoa_lac_long_quan",
+      "nguon": ["n1_hong_bang", "n1_ngu_tinh", "n2_hong_bang", "n2_ngu_tinh", "n3_ngu_tinh"],
+      "doi_chieu": "§3 dòng 1–5, 11; §4"
+    },
+    {
+      "id": "t2_ba_khuc",
+      "thu_tu": 2,
+      "luc_hien": "thang_chuong_1",
+      "hinh": "tranh/t2_ba_khuc.png",
+      "ten": {"vi": "Ba khúc", "en": "Three Pieces"},
+      "loi": {
+        "vi": "Long Quân ném sắt nung đỏ vào miệng Ngư Tinh, chặt đuôi, phủ da lên núi, nay gọi Bạch Long Vĩ. Đầu hóa chó, bị chém, thành núi Cẩu Đầu; thân trôi tới Mạn Cầu.",
+        "en": "Long Quân fed the demon red-hot iron, cut off its tail, laid its skin on a mountain, now Bạch Long Vĩ. Its head became Mount Cẩu Đầu; its body drifted to Mạn Cầu."
+      },
+      "nhan": "tuong_truyen",
+      "khoa": {"ten": "truyen.t2.ten", "loi": "truyen.t2.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_ngu_tinh", "n2_ngu_tinh", "n3_ngu_tinh"],
+      "doi_chieu": "§3 dòng 6–10; §4"
+    },
+    {
+      "id": "t3_hang_cao",
+      "thu_tu": 3,
+      "luc_hien": "truoc_chuong_2",
+      "hinh": "tranh/t3_hang_cao.png",
+      "ten": {"vi": "Hang cáo", "en": null},
+      "loi": {"vi": "Phía tây thành Long Biên, cáo chín đuôi sống hơn nghìn năm trong hang đá, hóa người lẫn vào dân, bắt người đem đi. Dân kêu cứu, Long Quân lại lên đường.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t3.ten", "loi": "truyen.t3.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_ho_tinh"],
+      "doi_chieu": "§6 (sơ bộ, chưa ký)"
+    },
+    {
+      "id": "t4_dam_xac_cao",
+      "thu_tu": 4,
+      "luc_hien": "thang_chuong_2",
+      "hinh": "tranh/t4_dam_xac_cao.png",
+      "ten": {"vi": "Đầm Xác Cáo", "en": null},
+      "loi": {"vi": "Long Quân dâng nước phá hang, diệt Hồ Tinh. Chỗ ấy thành đầm sâu, dân gọi là Đầm Xác Cáo; về sau là Hồ Tây giữa Hà Nội.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t4.ten", "loi": "truyen.t4.loi"},
+      "mo_trang": "van_hoa_ho_tay",
+      "nguon": ["n1_ho_tinh"],
+      "doi_chieu": "§6 (sơ bộ, chưa ký)"
+    },
+    {
+      "id": "t5_cay_quy",
+      "thu_tu": 5,
+      "luc_hien": "truoc_chuong_3",
+      "hinh": "tranh/t5_cay_quy.png",
+      "ten": {"vi": "Cây quỷ", "en": null},
+      "loi": {"vi": "Trong rừng núi phía tây có cây chiên đàn cổ thụ nghìn năm hóa thành Mộc Tinh, hay hại người qua rừng. Rễ nó lan khắp nơi, cây con theo hầu.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t5.ten", "loi": "truyen.t5.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_moc_tinh"],
+      "doi_chieu": "§6 (sơ bộ, chưa ký — lệch nguồn: nguồn ghi đất Phong Châu, người khuất phục là Kinh Dương Vương)"
+    },
+    {
+      "id": "t6_chieng_trong",
+      "thu_tu": 6,
+      "luc_hien": "thang_chuong_3",
+      "hinh": "tranh/t6_chieng_trong.png",
+      "ten": {"vi": "Chiêng trống", "en": null},
+      "loi": {"vi": "Long Quân cho quân đánh chiêng trống vang rừng. Mộc Tinh khiếp tiếng chiêng trống, bỏ chạy về phương tây nam.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t6.ten", "loi": "truyen.t6.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_moc_tinh"],
+      "doi_chieu": "§6 (sơ bộ, chưa ký — lệch nguồn: chiêng trống là của pháp sư thời Đinh Tiên Hoàng (N1 文俞祥 Văn Du Tường; N2 ghi Du Văn Tường; N3 愈文牟), không phải quân Long Quân)"
+    },
+    {
+      "id": "t7_day_dan",
+      "thu_tu": 7,
+      "luc_hien": "sau_t6",
+      "hinh": "tranh/t7_day_dan.png",
+      "ten": {"vi": "Dạy dân", "en": null},
+      "loi": {"vi": "Yêu đã trừ, Long Quân dạy dân trồng lúa, ăn ở có lễ nghĩa, rồi về thủy phủ. Ngài dặn: hễ có việc thì gọi, ta sẽ về.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t7.ten", "loi": "truyen.t7.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_hong_bang"],
+      "doi_chieu": "§6 (sơ bộ, chưa ký — câu 'Ngài dặn' ghép hai chỗ của nguồn)"
+    },
+    {
+      "id": "t8_au_co",
+      "thu_tu": 8,
+      "luc_hien": "sau_t7",
+      "hinh": "tranh/t8_au_co.png",
+      "ten": {"vi": "Gặp Âu Cơ", "en": null},
+      "loi": {"vi": "Một ngày, Long Quân gặp nàng Âu Cơ giữa núi rừng. Từ cuộc gặp ấy, giống Rồng – Tiên bắt đầu. Còn tiếp: Bọc trăm trứng.", "en": null},
+      "nhan": "chua_doi_chieu",
+      "khoa": {"ten": "truyen.t8.ten", "loi": "truyen.t8.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_hong_bang"],
+      "doi_chieu": "chưa đối chiếu"
+    }
+  ],
+  "nguon": {
+    "n1_hong_bang": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳", "phien_ban": "133455", "truy_cap": "2026-10-20"},
+    "n1_ngu_tinh": {"ten": "嶺南摭怪 卷之一・魚精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/魚精傳", "phien_ban": "133458", "truy_cap": "2026-10-20"},
+    "n1_ho_tinh": {"ten": "嶺南摭怪 卷之一・狐精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/狐精傳", "phien_ban": "133459", "truy_cap": "2026-10-20"},
+    "n1_moc_tinh": {"ten": "嶺南摭怪 卷之一・木精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳", "phien_ban": "133457", "truy_cap": "2026-10-20"},
+    "n1_loi_tua": {"ten": "嶺南摭怪列傳序 (Vũ Quỳnh, 1492), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/嶺南摭怪列傳序", "phien_ban": "345271", "truy_cap": "2026-10-20"},
+    "n2_hong_bang": {"ten": "Lĩnh Nam Chích Quái – Truyện họ Hồng Bàng", "nguoi_dich": "Nguyễn Hữu Vinh (theo Việt Nam Hán văn tiểu thuyết tùng san, Trần Khánh Hạo chủ biên, Học Sinh Thư Cục, Đài Bắc, 1992)", "url": "https://dotchuoinon.com/2010/02/26/linh-nam-chich-quai-truyện-họ-hồng-bang/", "truy_cap": "2026-10-20"},
+    "n2_ngu_tinh": {"ten": "Lĩnh Nam Chích Quái – Cá tinh, Chồn tinh và Cây tinh", "nguoi_dich": "Nguyễn Hữu Vinh", "url": "https://dotchuoinon.com/2010/03/05/linh-nam-chich-quai-ca-tinh-chồn-tinh-va-cay-tinh/", "truy_cap": "2026-10-20"},
+    "n3_ngu_tinh": {"ten": "Plucked-up Tales, Book Three: 1. The Tale of the Fish Demon (LNCQ Narrative 2), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "544–546", "truy_cap": "2026-10-20"}
+  }
+}

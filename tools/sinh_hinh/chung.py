@@ -356,18 +356,31 @@ def bo_dang_ky(rel: str) -> None:
 
 
 def ghi_khung_json() -> str:
-    """Gộp các mục đã đăng ký vào khung_hinh.json (giữ mục của script khác, bỏ mục đã `bo_dang_ky`)."""
+    """Gộp các mục đã đăng ký vào khung_hinh.json (giữ mục của script khác, bỏ mục đã `bo_dang_ky`).
+    Nhiều luồng (D, D2) chạy song song cùng ghi tệp này (M2: gặp tệp đang ghi dở → JSONDecodeError): đọc lại tới 20 lần khi tệp hỏng,
+    ghi ra tệp tạm rồi `os.replace` (nguyên tử — luồng khác không bao giờ đọc phải tệp ghi dở)."""
+    import time
     cu: dict[str, dict] = {}
-    if os.path.exists(FILE_KHUNG):
-        with open(FILE_KHUNG, encoding="utf-8") as f:
-            cu = json.load(f)
+    for lan in range(20):
+        if not os.path.exists(FILE_KHUNG):
+            break
+        try:
+            with open(FILE_KHUNG, encoding="utf-8") as f:
+                cu = json.load(f)
+            break
+        except json.JSONDecodeError:
+            if lan == 19:
+                raise
+            time.sleep(0.5)
     cu.update(_KHUNG)
     for rel in _BO:
         cu.pop(rel, None)
     _dam_bao_thu_muc(FILE_KHUNG)
-    with open(FILE_KHUNG, "w", encoding="utf-8") as f:
+    tam = FILE_KHUNG + ".%d.tmp" % os.getpid()
+    with open(tam, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(cu.items())), f, ensure_ascii=False, indent=1)
         f.write("\n")
+    os.replace(tam, FILE_KHUNG)
     return FILE_KHUNG
 
 

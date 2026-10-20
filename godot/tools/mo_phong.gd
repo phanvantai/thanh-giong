@@ -27,7 +27,8 @@ extends SceneTree
 ##   --bot-tham-so=k=v,k=v   ghi đè tham số mức bot (BotProfiles.tuning; vd. lapse_rate=0.5,lapse_s=0.6,lapse_freeze=true) — thử chỉnh bot
 ##   --so-do-thu=<file.json>  thử bể sơ đồ CHƯA nhập vào data/phong (vd. ../bao-cao/phong-cach/thiet-ke-man/mau_phong_c1.json — mảng hàng
 ##                      cùng lược đồ data/phong): nạp vào RulesData trong bộ nhớ, thay `so_do_chien_dau` của chương; phòng 1 = sơ đồ `cap` 1 đầu tiên
-##   --ky-nang-thu=<file.json>  thử bộ số kỹ năng KHÁC (cùng lược đồ data/ky_nang.json) trong bộ nhớ, không ghi file — so A/B hai bộ số
+##   --ky-nang-thu=<file.json>  thử bộ số kỹ năng KHÁC (cùng lược đồ data/ky_nang.json; M2: thêm mảng `song_ky` cùng lược đồ
+##                      data/song_ky.json) trong bộ nhớ, không ghi file — so A/B hai bộ số
 ##                      cùng lúc trên cùng trạng thái data của các luồng khác (data quái / trùm đổi liên tục khi nhiều agent chạy song song)
 ##   --du-lieu-thu=<file.json>  thử số ngân sách / người chơi / vật thể KHÁC trong bộ nhớ, không ghi file: đối tượng {"ngan_sach": {...},
 ##                      "nguoi_choi": {...}, "vat_the": {...}} — mỗi khóa trộn sâu (đè từng lá) vào data tương ứng; so A/B như --ky-nang-thu
@@ -35,6 +36,10 @@ extends SceneTree
 ##   --ghi=<thư mục>    ghi bản phát lại từng lượt (định dạng 07 §7, tao_boi.cong_cu = "BotInput")
 ##   --kiem-phat-lai    phát lại từng lượt bằng RunRecorder.replay, so băm (kiểm tất định; tốn thêm ≈ thời gian mô phỏng)
 ##   --im               không in từng lượt
+##   --han-giay=S       hạn giờ chạy THẬT của cả tiến trình (giây; 0 = tắt). Mặc định 300 + (số lượt × phút mỗi lượt × 60) / 10 (headless chạy
+##                      ≥ ×30 thời gian thực, hạn này chừa ×3) — quá hạn thì tiến trình canh (/bin/sh) in lỗi và `kill -9` tiến trình này.
+##                      Sau khi xong việc còn canh thêm `HAN_THOAT_S` giây cho bước thoát (quit) — không còn tiến trình mồ côi (tồn M1: pid 18791
+##                      `--phut=0.5 --kiem-phat-lai` treo 3 giờ ở 1,6% CPU). Tiến trình canh tự thoát ngay khi tiến trình này thoát.
 ## In: mỗi lượt một dòng; tổng hợp (tỉ lệ thắng, **tỉ lệ qua phòng 10**, phòng chết trung vị, thời gian phòng, sát thương nhận; trùm: tỉ lệ
 ## hạ / thời gian / DPS hiệu dụng = máu trùm thật mất ÷ thời gian trận; nguồn đòn trúng và đòn kết liễu; **theo kỹ năng**: số lượt có kỹ năng
 ## trong build lúc vào phòng 10, tỉ lệ qua phòng 10 khi có, lệch so với trung bình — 02 §13 "±15 điểm %"); thời gian chạy thật,
@@ -42,7 +47,15 @@ extends SceneTree
 ## chết — THIET_KE_MAN §7.3: mỗi sơ đồ trong ±30% trung vị bể) và **% quái kẹt** (quái thường đứng yên ≥ 3 s mà không đường bắn / không áp
 ## sát người chơi — BotSim._sample_stuck). Mã thoát 1 nếu có lượt lỗi/kẹt hoặc phát lại lệch băm;
 ## mã 2 nếu cờ sai (mức bot / vũ khí / chương / độ khó / hồi sinh lạ, --phut ≤ 0, --tong-phut < 0) — không chạy gì cả.
+## M2 (20/10) thêm vào tổng hợp: **chương 1** — tỉ lệ thắng (tiêu chí M2 (1): 25–35%), phòng chết trung vị (11–14), qua phòng 10 (M1: 45–65%);
+## **theo kỹ năng** (build lúc vào phòng 11; tỉ lệ thắng khi có, và "có − không" chỉ trong lượt vào được phòng 11 — 02 §13 ±15);
+## **theo Song Kỹ** (số lượt lấy, tỉ lệ thắng khi có, "có − không" trong lượt vào được phòng 20 theo build lúc vào phòng 20);
+## **Khối Sắt Nung** (trận Ngư Tinh tới pha 3: % trận ném trúng ≥ 1 lần — 02 §13: ≥ 60%); **Chợ** (món đã mua).
 ## Chưa có (M4): --chuoi-luot, --tieu-tien, --quang-cao.
+
+
+## Giây canh thêm sau khi xong việc, cho bước thoát của engine (quit) — quá thì tiến trình canh `kill -9`.
+const HAN_THOAT_S := 30
 
 
 func _init() -> void:
@@ -51,10 +64,39 @@ func _init() -> void:
 		if a.begins_with("--"):
 			var kv := a.substr(2).split("=", true, 1)
 			args[kv[0]] = kv[1] if kv.size() > 1 else "true"
+	var dog := _watchdog(_deadline_s(args))
 	var code := _main(args)
 	RulesData.reset_default()
 	EnemyAI.clear_cache()
+	if dog > 0:
+		OS.kill(dog)
+		_watchdog(HAN_THOAT_S)
 	quit(code)
+
+
+## Hạn giờ chạy thật (giây) của cả tiến trình theo cờ; 0 = không canh.
+static func _deadline_s(args: Dictionary) -> int:
+	if args.has("han-giay"):
+		return maxi(0, int(str(args["han-giay"]).to_float()))
+	var runs := maxi(1, str(args.get("lan", "1")).to_int())
+	var per_min := maxf(0.0, str(args.get("phut", "20")).to_float())
+	var total_min := maxf(0.0, str(args.get("tong-phut", "0")).to_float())
+	var sim_s := total_min * 60.0 if total_min > 0.0 else float(runs) * per_min * 60.0
+	if args.has("kiem-phat-lai"):
+		sim_s *= 2.0
+	return 300 + ceili(sim_s / 10.0)
+
+
+## Tiến trình canh: `/bin/sh` hỏi tiến trình này còn sống mỗi giây; quá `limit_s` giây thì in lỗi ra stderr và `kill -9`. Tự thoát khi
+## tiến trình này thoát. Trả pid tiến trình canh (0 = không canh: limit 0, không có /bin/sh).
+static func _watchdog(limit_s: int) -> int:
+	if limit_s <= 0 or not FileAccess.file_exists("/bin/sh"):
+		return 0
+	var script := "p=$1; lim=$2; t=0; while kill -0 \"$p\" 2>/dev/null; do if [ \"$t\" -ge \"$lim\" ]; then " \
+		+ "echo \"mo_phong: quá hạn $lim s chạy thật — tự tắt tiến trình $p (--han-giay)\" >&2; kill -9 \"$p\"; exit 1; fi; " \
+		+ "sleep 1; t=$((t+1)); done"
+	var pid := OS.create_process("/bin/sh", ["-c", script, "canh_mo_phong", str(OS.get_process_id()), str(limit_s)])
+	return maxi(0, pid)
 
 
 func _main(args: Dictionary) -> int:
@@ -313,17 +355,21 @@ func _deep_merge(dst: Dictionary, src: Dictionary) -> void:
 ## `--ky-nang-thu`: thay hàng kỹ năng của `rules.skills` bằng hàng cùng id trong `path` (bộ nhớ, không ghi file). "" nếu được.
 func _load_trial_skills(rules: RulesData, path: String) -> String:
 	var v: Variant = RulesData.read_json(path)
-	if not (v is Dictionary) or not ((v as Dictionary).get("ky_nang") is Array):
-		return "--ky-nang-thu: %s không có mảng ky_nang" % path
+	if not (v is Dictionary) or not ((v as Dictionary).get("ky_nang", []) is Array) or not ((v as Dictionary).get("song_ky", []) is Array) \
+			or not ((v as Dictionary).has("ky_nang") or (v as Dictionary).has("song_ky")):
+		return "--ky-nang-thu: %s không có mảng ky_nang / song_ky" % path
 	var n := 0
-	for row: Variant in (v as Dictionary)["ky_nang"]:
-		if not (row is Dictionary):
-			return "--ky-nang-thu: hàng không phải đối tượng"
-		var id := str((row as Dictionary).get("id", ""))
-		if not rules.skills.has(id):
-			return "--ky-nang-thu: kỹ năng lạ '%s'" % id
-		rules.skills[id] = row
-		n += 1
+	# M2: mảng `song_ky` (cùng lược đồ data/song_ky.json) thay hàng Song Kỹ cùng id trong `rules.twins`.
+	for key: String in ["ky_nang", "song_ky"]:
+		var table: Dictionary = rules.skills if key == "ky_nang" else rules.twins
+		for row: Variant in (v as Dictionary).get(key, []):
+			if not (row is Dictionary):
+				return "--ky-nang-thu: hàng không phải đối tượng"
+			var id := str((row as Dictionary).get("id", ""))
+			if not table.has(id):
+				return "--ky-nang-thu: %s lạ '%s'" % ["kỹ năng" if key == "ky_nang" else "Song Kỹ", id]
+			table[id] = row
+			n += 1
 	print("Kỹ năng thử (%s): %d hàng" % [path.get_file(), n])
 	return ""
 
@@ -467,6 +513,7 @@ func _summarize(reports: Array, sim_steps: int, wall_us: int) -> Dictionary:
 			if passed:
 				skill_pass[id] = int(skill_pass.get(id, 0)) + 1
 	var rate10 := float(pass10) / maxf(1.0, n)
+	var m2 := _summarize_m2(reports)
 	var per_skill := {}
 	for id: String in skill_runs:
 		var k := int(skill_runs[id])
@@ -513,11 +560,104 @@ func _summarize(reports: Array, sim_steps: int, wall_us: int) -> Dictionary:
 		"ti_le_quai_ket": snappedf(float(stuck) / maxf(1.0, float(met)), 0.0001),
 		"giay_ket": snappedf(stuck_s, 0.1),
 		"vo_dau": jars,
+		"theo_ky_nang_thang": m2["theo_ky_nang_thang"],
+		"theo_song_ky": m2["theo_song_ky"],
+		"sat_nung": m2["sat_nung"],
+		"cho_mua": m2["cho_mua"],
+		"so_luot_toi_11": m2["toi_11"],
+		"so_luot_toi_20": m2["toi_20"],
+		"chang_chet": m2["chang_chet"],
+		"vo_so_den_11_trung_vi": m2["vo_so_den_11_trung_vi"],
 		"phut_mo_phong": snappedf(sim_s / 60.0, 0.01),
 		"thoi_gian_chay_s": snappedf(wall_s, 0.01),
 		"nhanh_hon_thuc": snappedf(sim_s / maxf(0.000001, wall_s), 0.1),
 		"ms_moi_buoc": snappedf(wall_us / 1000.0 / maxf(1.0, sim_steps), 0.0001),
 	}
+
+
+## Phần M2 của tổng hợp: theo kỹ năng (tỉ lệ thắng chương, build lúc vào phòng 11), theo Song Kỹ, Khối Sắt Nung, Chợ.
+## "co_khong" = tỉ lệ thắng có − không, CHỈ trong lượt vào được phòng 11 (kỹ năng) / 20 (Song Kỹ) — bỏ thiên lệch sống sót (lượt chết sớm
+## có ít kỹ năng hơn nên kỹ năng nào cũng "có lợi" ở cột lệch thô).
+func _summarize_m2(reports: Array) -> Dictionary:
+	var reach11: Array = []
+	var reach20: Array = []
+	var twins_taken := {}
+	var twins_won := {}
+	var shop := {}
+	var iron_fights := 0
+	var iron_hit_fights := 0
+	var iron := {"nhat": 0, "nem": 0, "trung": 0}
+	for r: Dictionary in reports:
+		if not (r.get("ky_nang_den_11", {}) as Dictionary).is_empty():
+			reach11.append(r)
+		if not (r.get("ky_nang_den_20", {}) as Dictionary).is_empty():
+			reach20.append(r)
+		var won := str(r["ket_qua"]) == "thang"
+		for id: String in r.get("song_ky", []):
+			twins_taken[id] = int(twins_taken.get(id, 0)) + 1
+			if won:
+				twins_won[id] = int(twins_won.get(id, 0)) + 1
+		for id: String in r.get("cho_mua", []):
+			shop[id] = int(shop.get(id, 0)) + 1
+		var sn: Dictionary = r.get("sat_nung", {})
+		for k: String in iron:
+			iron[k] = int(iron[k]) + int(sn.get(k, 0))
+		for b: Dictionary in r.get("trum", []):
+			if not bool(b.get("phu", false)) and int(b.get("pha_cuoi", 1)) >= 3:
+				iron_fights += 1
+				if int(b.get("sat_nung_trung", 0)) > 0:
+					iron_hit_fights += 1
+	var per_skill := _with_without(reach11, "ky_nang_den_11")
+	var per_twin := _with_without(reach20, "ky_nang_den_20", true)
+	for id: String in twins_taken:
+		var d: Dictionary = per_twin.get(id, {})
+		d["so_luot_lay"] = int(twins_taken[id])
+		d["ti_le_thang_khi_lay"] = snappedf(float(twins_won.get(id, 0)) / maxf(1.0, float(twins_taken[id])), 0.001)
+		per_twin[id] = d
+	iron["tran_toi_pha_3"] = iron_fights
+	iron["tran_trung_it_nhat_1"] = iron_hit_fights
+	iron["ti_le"] = snappedf(float(iron_hit_fights) / maxf(1.0, float(iron_fights)), 0.001)
+	# Chặng chết của lượt thua (≤ 10 / 11–19 / 20) và vỏ sò lúc vào phòng 11 (02 §1.3: ≈ 110–150).
+	var stages := {"<=10": 0, "11-19": 0, "20": 0}
+	var shells11: Array = []
+	for r: Dictionary in reports:
+		if str(r["ket_qua"]) == "thua":
+			var pr := int(r["phong"])
+			var key := "<=10" if pr <= 10 else ("11-19" if pr <= 19 else "20")
+			stages[key] = int(stages[key]) + 1
+		if int(r.get("vo_so_den_11", -1)) >= 0:
+			shells11.append(int(r["vo_so_den_11"]))
+	return {"theo_ky_nang_thang": per_skill, "theo_song_ky": per_twin, "sat_nung": iron, "cho_mua": shop,
+		"toi_11": reach11.size(), "toi_20": reach20.size(), "chang_chet": stages,
+		"vo_so_den_11_trung_vi": _median(shells11) if not shells11.is_empty() else -1}
+
+
+## {id: {so_luot (có), ti_le_thang (khi có), co_khong (điểm %: thắng có − không)}} trong `runs` theo build ở khóa `key`.
+func _with_without(runs: Array, key: String, twins_only: bool = false) -> Dictionary:
+	var ids := {}
+	for r: Dictionary in runs:
+		for id: String in r.get(key, {}):
+			if twins_only != RulesData.get_default().twins.has(id):
+				continue
+			ids[id] = true
+	var out := {}
+	for id: String in ids:
+		var a := 0
+		var aw := 0
+		var b := 0
+		var bw := 0
+		for r: Dictionary in runs:
+			var won := str(r["ket_qua"]) == "thang"
+			if (r.get(key, {}) as Dictionary).has(id):
+				a += 1
+				aw += 1 if won else 0
+			else:
+				b += 1
+				bw += 1 if won else 0
+		var ra := float(aw) / maxf(1.0, a)
+		var rb := float(bw) / maxf(1.0, b)
+		out[id] = {"so_luot": a, "ti_le_thang": snappedf(ra, 0.001), "co_khong": snappedf((ra - rb) * 100.0, 0.1) if a > 0 and b > 0 else 0.0}
+	return out
 
 
 func _print_summary(s: Dictionary, replay: bool) -> void:
@@ -597,6 +737,39 @@ func _print_summary(s: Dictionary, replay: bool) -> void:
 		for id: Variant in ids:
 			var d: Dictionary = ps[id]
 			print("  %-16s %4d lượt · %5.1f%% · %+5.1f" % [str(id), int(d["so_luot"]), float(d["ti_le_qua_10"]) * 100.0, float(d["lech_diem"])])
+	var pk: Dictionary = s.get("theo_ky_nang_thang", {})
+	if not pk.is_empty():
+		var ids: Array = pk.keys()
+		ids.sort_custom(func(a: Variant, b: Variant) -> bool: return float(pk[a]["co_khong"]) > float(pk[b]["co_khong"]))
+		print("Theo kỹ năng — thắng chương (build lúc vào phòng 11, %d lượt tới 11; tỉ lệ thắng khi có · có − không, điểm %% — 02 §13 ±15):" % int(s.get("so_luot_toi_11", 0)))
+		for id: Variant in ids:
+			var d: Dictionary = pk[id]
+			print("  %-16s %4d lượt · %5.1f%% · %+5.1f%s" % [str(id), int(d["so_luot"]), float(d["ti_le_thang"]) * 100.0, float(d["co_khong"]),
+				"  ← lệch quá 15" if absf(float(d["co_khong"])) > 15.0 and int(d["so_luot"]) >= 20 else ""])
+	var pt: Dictionary = s.get("theo_song_ky", {})
+	if not pt.is_empty():
+		print("Theo Song Kỹ (lấy · thắng khi lấy · [có − không trong %d lượt tới phòng 20]):" % int(s.get("so_luot_toi_20", 0)))
+		for id: Variant in pt:
+			var d: Dictionary = pt[id]
+			print("  %-12s lấy %4d lượt · thắng %5.1f%% · [%+5.1f]" % [str(id), int(d.get("so_luot_lay", 0)), float(d.get("ti_le_thang_khi_lay", 0.0)) * 100.0,
+				float(d.get("co_khong", 0.0))])
+	var sn: Dictionary = s.get("sat_nung", {})
+	if int(sn.get("tran_toi_pha_3", 0)) > 0 or int(sn.get("nhat", 0)) > 0:
+		print("Khối Sắt Nung: nhặt %d · ném %d · trúng %d · trận trùm tới pha 3: %d, ném trúng ≥ 1 lần %d (%.0f%% — 02 §13: ≥ 60%%)" % [
+			int(sn.get("nhat", 0)), int(sn.get("nem", 0)), int(sn.get("trung", 0)), int(sn.get("tran_toi_pha_3", 0)),
+			int(sn.get("tran_trung_it_nhat_1", 0)), float(sn.get("ti_le", 0.0)) * 100.0])
+	if not (s.get("cho_mua", {}) as Dictionary).is_empty():
+		print("Chợ đã mua: " + _top(s["cho_mua"], 8))
+	if float(s.get("vo_so_den_11_trung_vi", -1)) >= 0.0:
+		print("Vỏ sò lúc vào phòng 11 (trung vị, 02 §1.3: ≈ 110–150): %s" % str(s["vo_so_den_11_trung_vi"]))
+	var cs: Dictionary = s.get("chang_chet", {})
+	if not cs.is_empty():
+		var lost := maxi(1, int(cs["<=10"]) + int(cs["11-19"]) + int(cs["20"]))
+		print("Lượt thua theo chặng: ≤ 10: %d (%.0f%%) · 11–19: %d · 20: %d (trung vị ≥ 11 cần chặng ≤ 10 < 50%% lượt thua)" % [
+			int(cs["<=10"]), float(cs["<=10"]) * 100.0 / float(lost), int(cs["11-19"]), int(cs["20"])])
+	print("Tiêu chí M2 (1) — thắng chương 25–35%%: %s (%.1f%%) · phòng chết trung vị 11–14: %s (%s)" % [
+		"ĐẠT" if float(s["ti_le_thang"]) >= 0.25 and float(s["ti_le_thang"]) <= 0.35 else "CHƯA", float(s["ti_le_thang"]) * 100.0,
+		"ĐẠT" if float(s["phong_chet_trung_vi"]) >= 11.0 and float(s["phong_chet_trung_vi"]) <= 14.0 else "CHƯA", str(s["phong_chet_trung_vi"])])
 	var sim_min := float(s["phut_mo_phong"])
 	var wall := float(s["thoi_gian_chay_s"])
 	print("Thời gian: %.2f phút mô phỏng trong %.2f s chạy thật (×%.0f thời gian thực, %.4f ms/bước)%s" % [sim_min, wall,

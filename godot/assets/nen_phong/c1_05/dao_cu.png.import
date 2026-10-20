@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cql7nug7yqvre"
-path="res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.ctex"
+path.s3tc="res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.s3tc.ctex"
+path.etc2="res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/nen_phong/c1_05/dao_cu.png"
-dest_files=["res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.ctex"]
+dest_files=["res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.s3tc.ctex", "res://.godot/imported/dao_cu.png-736565ab9764e93aff98f04c9e421244.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

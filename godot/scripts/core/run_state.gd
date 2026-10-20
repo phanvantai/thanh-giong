@@ -5,7 +5,9 @@ extends RefCounted
 ## `to_dict()` dùng khóa tiếng Việt không dấu (dữ liệu lưu); lưu bằng var_to_str (giữ int 64 bit cho seed, trạng thái RNG).
 
 ## 1 = M0b. 2 = M1 (Hóa Rồng đầy đủ, vỏ sò rơi/nhặt, Miếu, trùm phụ, rút thẻ theo bậc, đẩy lùi khi trúng đạn, trạng thái).
-const RULES_VERSION: int = 3
+## 3 = M1 + vật tương tác. 4 = M2 (chương 20 phòng: Chợ, phòng 19, trùm chương; Mặt Trống 28 ô + Lò Đúc vào chỉ số đầu lượt; Hành Trang;
+## Long Mạch; chỗ đáp Hóa Rồng an toàn mọi phòng + 0,5 s bất tử sau đáp; phòng 0 hướng dẫn; sắt nung; lọc `cap`/`khuon` khi rút sơ đồ).
+const RULES_VERSION: int = 4
 
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
@@ -27,12 +29,17 @@ var hp_max: int = 0
 var long_khi: float = 0.0
 var shells: int = 0                    # vỏ sò nhặt trong lượt (HUD) = floor(shells_milli / 1000)
 var shells_milli: int = 0              # vỏ sò × 1000 (giữ phần lẻ của hệ số chương 1,4 / 1,8, Ác Mộng 1,5 — số nguyên để lưu chính xác)
-var rerolls_free: int = 1
+var rerolls_free: int = 1             # lượt đổi miễn phí còn (1 gốc + Gieo Quẻ + mua ở Chợ)
+var rerolls_reserve: int = 0          # lượt dự trữ từ rương thứ Năm (`ho_so.doi_the_du_tru`) — dùng sau lượt miễn phí, chỉ trừ khi thật dùng
+var rerolls_reserve_used: int = 0     # số lượt dự trữ đã dùng trong lượt (hồ sơ trừ đi khi hết lượt, 04 §7.1)
 var reroll_paid_used: bool = false
 var rerolls_used: int = 0
 var revive_paid_used: bool = false
 var revive_free_used: bool = false     # Long Mạch Hộ Mệnh (M2)
-var market_bought: Array = []
+var market_bought: Array = []         # id món đã mua ở Chợ (mỗi món tối đa 1 lần, 02 §1.3)
+var shells_spent: int = 0             # vỏ sò đã tiêu ở Chợ trong lượt (Kết quả: "bị trừ trước khi tính thưởng", 04 §2.1)
+var start_bonus_done: bool = false    # đã chọn Hành Trang (Mặt Trống `mt_khoi_dau`) đầu lượt
+var tutorial_done: bool = false       # đã qua phòng 0 (lượt có `cai_dat_luat.huong_dan`)
 var recent_maps: Array = []            # sơ đồ chiến đấu gần đây (không trùng 5 cái gần nhất)
 var rng_state: Dictionary = {}         # trạng thái RngStreams ở đầu phòng
 var awaiting_revive: bool = false      # `cho_hoi_sinh` (04 §8)
@@ -47,6 +54,17 @@ func weapon_level() -> int:
 
 func unlocked_skills() -> Array:
 	return profile.get("ky_nang_mo", [])
+
+
+## Cấp ô Mặt Trống `id` trong hồ sơ của lượt (`ho_so.mat_trong`, 04 §3); 0 = chưa khắc.
+func drum_level(id: String) -> int:
+	var mt: Variant = profile.get("mat_trong", {})
+	return int((mt as Dictionary).get(id, 0)) if mt is Dictionary else 0
+
+
+## Lượt có phòng 0 hướng dẫn (`cai_dat_luat.huong_dan`, 05 §7.1 — lần mở đầu tiên).
+func has_tutorial() -> bool:
+	return bool(rule_settings.get("huong_dan", false))
 
 
 ## Phòng cuối của lát cắt (`cai_dat_luat.het_sau`, main.gd `--het-sau=N`; M1 = 10 — docs/08 §1). 0 = chơi tới `so_phong`.
@@ -113,11 +131,16 @@ func to_dict() -> Dictionary:
 		"vo_so": shells,
 		"vo_so_phan_nghin": shells_milli,
 		"doi_the_mien_phi": rerolls_free,
+		"doi_the_du_tru": rerolls_reserve,
+		"doi_the_du_tru_da_dung": rerolls_reserve_used,
 		"doi_the_tra_phi_da_dung": reroll_paid_used,
 		"doi_the_da_dung": rerolls_used,
 		"hoi_sinh_tra_phi_da_dung": revive_paid_used,
 		"hoi_sinh_long_mach_da_dung": revive_free_used,
 		"cho_da_mua": market_bought.duplicate(),
+		"vo_so_da_tieu": shells_spent,
+		"hanh_trang_xong": start_bonus_done,
+		"huong_dan_xong": tutorial_done,
 		"so_do_gan_day": recent_maps.duplicate(),
 		"rng": rng_state.duplicate(),
 		"cho_hoi_sinh": awaiting_revive,
@@ -161,11 +184,16 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.shells = int(d.get("vo_so", 0))
 	s.shells_milli = int(d.get("vo_so_phan_nghin", s.shells * 1000))
 	s.rerolls_free = int(d.get("doi_the_mien_phi", 1))
+	s.rerolls_reserve = int(d.get("doi_the_du_tru", 0))
+	s.rerolls_reserve_used = int(d.get("doi_the_du_tru_da_dung", 0))
 	s.reroll_paid_used = bool(d.get("doi_the_tra_phi_da_dung", false))
 	s.rerolls_used = int(d.get("doi_the_da_dung", 0))
 	s.revive_paid_used = bool(d.get("hoi_sinh_tra_phi_da_dung", false))
 	s.revive_free_used = bool(d.get("hoi_sinh_long_mach_da_dung", false))
 	s.market_bought = (d.get("cho_da_mua", []) as Array).duplicate()
+	s.shells_spent = int(d.get("vo_so_da_tieu", 0))
+	s.start_bonus_done = bool(d.get("hanh_trang_xong", true))   # bản lưu cũ (không khóa) = đã qua đầu lượt
+	s.tutorial_done = bool(d.get("huong_dan_xong", true))
 	s.recent_maps = (d.get("so_do_gan_day", []) as Array).duplicate()
 	s.rng_state = (d.get("rng", {}) as Dictionary).duplicate()
 	s.awaiting_revive = bool(d.get("cho_hoi_sinh", false))

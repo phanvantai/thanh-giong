@@ -144,13 +144,18 @@ func test_replay_files(t: Object) -> bool:
 			if str(d[1]) == "card":
 				has_card = true
 		var hashes := PackedStringArray()
+		var why := ""
 		for i in 3:
 			var r := RunRecorder.replay(rec)
 			hashes.append(str(r["hash"]))
-			t.eq((r["errors"] as PackedStringArray).size(), 0, "%s: phát lại không lỗi %s" % [f, ", ".join(r["errors"])])
+			if (r["errors"] as PackedStringArray).size() > 0 and why == "":
+				why = RunRecorder.drift_reason(rec)
+			t.eq((r["errors"] as PackedStringArray).size(), 0, "%s: phát lại không lỗi %s [%s]" % [f, ", ".join(r["errors"]), why])
 		t.check(hashes[0] == hashes[1] and hashes[1] == hashes[2], "%s: 3 lần cùng băm" % f)
+		if hashes[0] != str(rec.get("bam_cuoi", "")) and why == "":
+			why = RunRecorder.drift_reason(rec)
 		t.eq(hashes[0], str(rec.get("bam_cuoi", "")),
-			"%s: băm khớp bam_cuoi (đổi luật có chủ ý: tools/phat_lai.gd -- --ghi-lai)" % f)
+			"%s: băm khớp bam_cuoi [%s]" % [f, why if why != "" else "đổi luật có chủ ý: tools/phat_lai.gd -- --ghi-lai"])
 	t.check(n >= 1, "có ít nhất 1 bản ghi")
 	t.check(has_card, "có bản ghi chọn thẻ qua RunDecision")
 	return true
@@ -304,6 +309,7 @@ func test_revive_in_place_is_saved(t: Object) -> bool:
 	var rc := RunController.new()
 	rc.record_to_disk = false
 	rc.start_new(header(17))
+	rc.advance(0.0)   # M2: lưu đầu phòng hoãn sang khung kế (RunController._save_pending)
 	t.check(SaveIO.has_run(), "ghi đầu phòng 1")
 	rc.world.player.hp = 1
 	rc.world.spawn_enemy_bullet(rc.world.player.pos, Vector2.ZERO, 3.0, 8.0)

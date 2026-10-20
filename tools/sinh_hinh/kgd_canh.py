@@ -524,8 +524,13 @@ def in_cat(tr, m: np.ndarray, seed: int, mat_do: float = 1.0):
     in_vung(tr, cm * m, MUC, 0.38, mep=0.2, lo=0.3)
 
 
-def in_san_da(tr, m: np.ndarray, seed: int, o: float = 110.0, toi: bool = False):
-    """Sàn đá phiến (Voronoi méo, mép mực dưới-phải đậm) — sàn hang, sân Miếu, sàn tro."""
+KHE_NHAT = "#A38F69"     # khe đá in giấy tối (không mực) — vùng đi lại sàn tro (THIET_KE_MAN §3.5: sàn sáng vừa, tương phản thấp)
+
+
+def in_san_da(tr, m: np.ndarray, seed: int, o: float = 110.0, toi: bool = False, nhat: bool = False):
+    """Sàn đá phiến (Voronoi méo, mép mực dưới-phải đậm) — sàn hang, sân Miếu, sàn tro.
+    `nhat` (review chéo M2, c1_12): bản TƯƠNG PHẢN THẤP cho vùng đi lại — ít phiến tô, khe mảnh in giấy tối KHE_NHAT thay mực.
+    Cùng seed + `o` thì lưới phiến trùng bản đậm → ghép hai bản theo hai mặt nạ không lệch khe."""
     from scipy.spatial import Voronoi
     rnd = random.Random(seed)
     ys, xs = np.nonzero(m > 0.5)
@@ -563,10 +568,10 @@ def in_san_da(tr, m: np.ndarray, seed: int, o: float = 110.0, toi: bool = False)
 
     def to(v):
         for poly, cx, cy in cells:
-            if rnd.random() < 0.4:
+            if rnd.random() < (0.22 if nhat else 0.4):
                 v.poly(muot(poly, 2, kin=True))
     tm = ve_ca_to(tr, to, 2)
-    in_vung(tr, tm * m, GIAY_TOI, 0.65, van=0.5)
+    in_vung(tr, tm * m, GIAY_TOI, 0.45 if nhat else 0.65, van=0.5)
 
     def khe(v):
         for poly, cx, cy in cells:
@@ -575,11 +580,14 @@ def in_san_da(tr, m: np.ndarray, seed: int, o: float = 110.0, toi: bool = False)
                 p, q = P[i], P[(i + 1) % len(P)]
                 mx, my = (p[0] + q[0]) / 2 - cx, (p[1] + q[1]) / 2 - cy
                 if mx * 0.7 + my * 0.7 > 0:
-                    v.duong([p, q], 4.2)
-                elif rnd.random() < 0.55:
-                    v.duong([p, q], 1.8)
+                    v.duong([p, q], 2.0 if nhat else 4.2)
+                elif rnd.random() < (0.3 if nhat else 0.55):
+                    v.duong([p, q], 1.0 if nhat else 1.8)
     km = ve_ca_to(tr, khe, 2)
-    in_vung(tr, km * m, MUC, 0.85 if not toi else 0.7, mep=0.4, lo=0.4)
+    if nhat:
+        in_vung(tr, km * m, KHE_NHAT, 0.7, mep=0.3, lo=0.3)
+    else:
+        in_vung(tr, km * m, MUC, 0.85 if not toi else 0.7, mep=0.4, lo=0.4)
 
 
 # ---------------------------------------------------------------- khối 3/4 (đá, vách)

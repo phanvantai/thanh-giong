@@ -552,6 +552,13 @@
  "truoc": "",
  "truoc_goc": null,
  "truoc_thay": 0.0,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -663,5 +670,5 @@
  "ghi_chu": [
   "chủ đề sàn: go_vun (45 nét)"
  ],
- "bam_nguon": "b292affa"
+ "bam_nguon": "99829bf6"
 }

@@ -20,6 +20,19 @@ File `.import` do Godot tạo khi nhập lần đầu → quy trình:
    bằng vành mực / quầng) trên bản đã giải vẫn ≥ 33. Pha song tuyến ½ px của bản lossless cũng đã xuống 14,8 (trieu.png).
    Lớp nhỏ (`dao_cu`, `truoc`, `trieu`, `trieu_bot`) GIỮ lossless: `dao_cu` phải trùng từng pixel với nền, `trieu` sát lõi A nhất (20,5).
    Bộ nhớ lúc chạy không đổi (giải về RGBA như lossless).
+4. M2 (tồn M1: Pixel 3 PSS 432 MB > 250, Graphics 257 MB): `nen.png` NÉN VRAM (`compress/mode=2`, `high_quality=false` → ETC2 RGB
+   4 bit/px trên điện thoại / S3TC DXT1 trên máy tính): 12,1 MB RGBA → 1,5 MB mỗi tấm trong bộ nhớ (WebP lossy giải về RGBA nên
+   KHÔNG bớt bộ nhớ). APK +0,6 MB mỗi phòng (ETC2 lưu thô 1,52 MB so với WebP 0,92). `dao_cu` (tờ mảnh 2048 × 284–600, RGBA 2,3–5 MB)
+   cũng ETC2 RGBA 8 bit/px (÷ 4 RAM, APK +0,27 MB/phòng; cùng kiểu nén khối với nền nên mép mảnh khớp; world_view `decompress()` trước
+   khi đọc alpha). `truoc`, `trieu`, `trieu_bot` GIỮ lossless: ETC2 cả ba thì APK thêm ≈ 0,8 MB/phòng (24 sơ đồ ≈ +19 MB, 07 §10 APK
+   ≤ 80 MB) mà chỉ bớt ≈ 1–3 MB RAM; `trieu` sát lõi đạn A nhất (20,5). kiem_mau quét PNG gốc.
+   Thư mục `tranh/`, `thu_tich/` (HD, D2) cũng nén VRAM chất lượng cao như `ui/`.
+5. Review chéo M2: ETC2 của nền kéo lõi đạn A từ ΔE00 26,6 (PNG) xuống 14,8 trên BẢN ĐÃ GIẢI (1.270–14.975 px < 20 mỗi tấm) — kiem_mau quét
+   PNG gốc nên không thấy. Nay nen.png / dao_cu.png CHỌN KIỂU NÉN THEO BẢN ĐÃ GIẢI (`chon_kieu_nen`): thử ETC2 (4 bit/px RGB, 8 RGBA) →
+   nếu trượt thì ASTC 4×4 (`high_quality=true`, 8 bit/px) → nếu vẫn trượt thì LOSSLESS (32 bit/px). "Trượt" = `kiem_mau.kiem_tep` (luật 1 lõi
+   A/B cả sau Ác Mộng + luật 2 tách nền, ngưỡng 20, ΔE00 thuần) có ≥ 1 điểm ảnh dưới ngưỡng. Thử nén bằng Godot headless
+   (`giai_vram.gd thu`, cùng etcpak / astcenc với trình nhập); kết quả nhớ theo md5 PNG + md5 luật (kiem_mau.py, kg_mau.py, giai_vram.gd: `_khoa_luat`) trong tools/out/vram_nen.json. Không có Godot (CI)
+   → GIỮ nguyên kiểu nén trong .import. tests/test_hinh_kg.gd::test_nen_phong_vram_giai giải .ctex đã nhập và kiểm lại.
 Mã thoát 0; in "cần nhập lại" nếu có file vừa sửa. Dùng chung cho D2 (tờ HD nào có `ti_le` trong khung_hinh.json đều được bật).
 Đề nghị luồng A: đặt mặc định nhập texture trong project.godot (`importer_defaults/texture` › mipmaps/generate=true) thì không cần bước này.
 """
@@ -46,7 +59,7 @@ def danh_sach_hd() -> list[str]:
 
 # Pixel 3 lượt 2 (PSS 403–500 MB, Graphics 286 > 250): thêm `ui/` (thẻ, bánh xe Ngũ hành, HUD ~17 MB RGBA) và `vat_the/` (cửa, vò, lưới)
 # — không view nào đọc pixel của hai thư mục này (get_image chỉ ở dan/ và nen_phong/*/dao_cu).
-NEN_VRAM_THU_MUC = ("nhan_vat", "quai", "trum", "fx", "ho_ve", "vat_pham", "ui", "vat_the")
+NEN_VRAM_THU_MUC = ("nhan_vat", "quai", "trum", "fx", "ho_ve", "vat_pham", "ui", "vat_the", "tranh", "thu_tich")
 
 
 def can_nen(rel: str) -> bool:
@@ -65,6 +78,8 @@ def _xoa_md5(s: str) -> None:
 def bat_mipmap(rels: list[str]) -> tuple[int, list[str]]:
     sua, thieu = 0, []
     for rel in rels:
+        if rel.startswith("ui/man/"):   # D2 tự đặt (kgd_man.nhap_man: tắt mipmap, tờ kín ETC2) — chạy kg_import.py riêng lẻ không được đè
+            continue
         p = os.path.join(chung.DIR_ASSETS, rel + ".import")
         if not os.path.exists(p):
             thieu.append(rel)
@@ -95,22 +110,135 @@ def la_nen_lossy(rel: str) -> bool:
     return os.path.basename(rel) == "nen.png"
 
 
+def la_lop_nen_vram(rel: str) -> bool:
+    """Lớp nền phòng được cân nhắc nén VRAM (mục 4–5): nen.png, dao_cu.png."""
+    return os.path.basename(rel) in ("nen.png", "dao_cu.png")
+
+
+GODOT = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot")
+FILE_CHON = os.path.join(chung.DIR_OUT, "vram_nen.json")
+KIEU_THU = ("etc2", "astc")    # thứ tự thử; hết thì lossless
+PHIEN_BAN_CHON = 2             # 2: thử nén có fix_alpha_edges (khớp trình nhập process/fix_alpha_border)
+
+
+def _md5(p: str) -> str:
+    import hashlib
+    with open(p, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+
+def _khoa_luat() -> str:
+    """md5 gộp của mã quyết định "đạt / trượt" (kiem_mau.py, kg_mau.py, giai_vram.gd) — một phần khoá cache vram_nen.json."""
+    import hashlib
+    h = hashlib.md5()
+    for p in (os.path.join(chung.DIR_TOOLS, "kiem_mau.py"), os.path.join(DIR, "kg_mau.py"), os.path.join(DIR, "giai_vram.gd")):
+        try:
+            with open(p, "rb") as f:
+                h.update(f.read())
+        except OSError:
+            h.update(b"-")
+    return h.hexdigest()
+
+
+def _thu_nen(rels: list[str], kieu: str, ra: str) -> dict[str, dict]:
+    """Nén thử `rels` bằng Godot headless (giai_vram.gd thu) rồi kiem_mau.kiem_tep bản đã giải → {rel: kết quả}. Lỗi Godot → {}."""
+    import subprocess
+    sys.path.insert(0, chung.DIR_TOOLS)
+    import kiem_mau
+    ds = os.path.join(ra, f"ds_{kieu}.txt")
+    with open(ds, "w", encoding="utf-8") as f:
+        f.write("\n".join(os.path.join(chung.DIR_ASSETS, r) for r in rels))
+    lenh = [GODOT, "--headless", "--path", os.path.dirname(chung.DIR_ASSETS), "-s", os.path.join(DIR, "giai_vram.gd"), "--", "thu", ra, kieu, "@" + ds]
+    try:
+        subprocess.run(lenh, check=False, capture_output=True, timeout=900)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"  kg_import: không chạy được Godot để thử nén ({e}) — giữ kiểu nén cũ")
+        return {}
+    kq = {}
+    for r in rels:
+        p = os.path.join(ra, kieu, r)
+        if os.path.exists(p):
+            kq[r] = kiem_mau.kiem_tep(p, nen=True)
+    return kq
+
+
+def chon_kieu_nen(rels: list[str]) -> dict[str, str]:
+    """Mục 5: rel → "etc2" | "astc" | "lossless" theo bản ĐÃ GIẢI (kiem_mau luật 1 + 2). Nhớ theo md5 PNG (tools/out/vram_nen.json).
+    Rel không quyết được (không có Godot) thì không có trong kết quả."""
+    import shutil
+    import tempfile
+    try:
+        with open(FILE_CHON, encoding="utf-8") as f:
+            nho = json.load(f)
+    except (OSError, ValueError):
+        nho = {}
+    luat = _khoa_luat()
+    if nho.get("_phien_ban") != PHIEN_BAN_CHON or nho.get("_luat") != luat:
+        # đổi cách thử nén (vd. thêm fix_alpha_edges như trình nhập) HOẶC đổi luật kiểm (kiem_mau.py, màu đạn kg_mau.py, giai_vram.gd)
+        # → thử lại hết (review chéo M2: kiem_mau đổi 05:01 mà cache chỉ nhớ md5 PNG → c1_03/dao_cu giữ ASTC đã trượt luật mới)
+        nho = {}
+    nho["_phien_ban"] = PHIEN_BAN_CHON
+    nho["_luat"] = luat
+    md5 = {r: _md5(os.path.join(chung.DIR_ASSETS, r)) for r in rels if os.path.exists(os.path.join(chung.DIR_ASSETS, r))}
+    chon = {r: nho[r]["kieu"] for r in md5 if r in nho and nho[r].get("md5") == md5[r]}
+    can = [r for r in md5 if r not in chon]
+    if can and not os.path.exists(GODOT):
+        print(f"  kg_import: không có Godot ({GODOT}; đặt biến GODOT) — {len(can)} lớp nền giữ kiểu nén cũ")
+        can = []
+    ra = tempfile.mkdtemp(prefix="kg_import_vram_")
+    try:
+        for kieu in KIEU_THU:
+            if not can:
+                break
+            kq = _thu_nen(can, kieu, ra)
+            if not kq:
+                can = []
+                break
+            for r, v in kq.items():
+                if v.get("dat"):
+                    chon[r] = kieu
+                if nho.get(r, {}).get("md5") != md5[r]:
+                    nho[r] = {}
+                nho[r].update({"md5": md5[r], "kieu": chon.get(r, "lossless"), kieu: {k: v.get(k) for k in ("px_truot", "a", "b", "a_am", "tach")}})
+            can = [r for r in can if r not in chon]
+        for r in can:
+            chon[r] = "lossless"
+    finally:
+        shutil.rmtree(ra, ignore_errors=True)
+    for r in md5:
+        if r in chon:
+            nho.setdefault(r, {})
+            nho[r].update({"md5": md5[r], "kieu": chon[r]})
+    os.makedirs(os.path.dirname(FILE_CHON), exist_ok=True)
+    with open(FILE_CHON, "w", encoding="utf-8") as f:
+        json.dump(nho, f, ensure_ascii=False, indent=1, sort_keys=True)
+    return chon
+
+
 def nen_lossy(rels: list[str]) -> tuple[int, list[str]]:
-    """Nền phòng: `nen.png` WebP lossy, lớp khác lossless (mục 3). TẮT mipmap mọi lớp (vẽ 1 : 1, không cuộn — D lượt 2)."""
+    """Nền phòng: `nen.png` + `dao_cu.png` nén VRAM theo kiểu `chon_kieu_nen` (mục 5: ETC2 → ASTC → lossless, theo bản đã giải), lớp khác
+    lossless — tên hàm giữ cho nơi gọi cũ. TẮT mipmap mọi lớp."""
     sua, thieu = 0, []
+    chon = chon_kieu_nen([r for r in rels if la_lop_nen_vram(r)])
     for rel in rels:
         p = os.path.join(chung.DIR_ASSETS, rel + ".import")
         if not os.path.exists(p):
             thieu.append(rel)
             continue
         s = open(p, encoding="utf-8").read()
-        if la_nen_lossy(rel):
-            moi = re.sub(r"compress/mode=\d+", "compress/mode=1", s)
-            moi = re.sub(r"compress/lossy_quality=[0-9.]+", "compress/lossy_quality=" + NEN_PHONG_CHAT_LUONG, moi)
+        if la_lop_nen_vram(rel):
+            kieu = chon.get(rel)
+            if kieu is None:          # không quyết được (không có Godot): giữ kiểu nén cũ
+                moi = s
+            elif kieu == "lossless":
+                moi = re.sub(r"compress/mode=\d+", "compress/mode=0", s)
+            else:
+                moi = re.sub(r"compress/mode=\d+", "compress/mode=2", s)
+                hq = "true" if kieu == "astc" else "false"
+                moi = re.sub(r"compress/high_quality=\w+", "compress/high_quality=" + hq, moi)
         else:
-            moi = s.replace("compress/mode=1", "compress/mode=0")
+            moi = re.sub(r"compress/mode=\d+", "compress/mode=0", s)
         # D lượt 2 (PSS Pixel 3 > 250 MB): nền phòng đứng yên, vẽ 1 : 1 trên máy 1080 (ti_le 0,25 × 4) → mipmap chỉ tốn +33% VRAM
-        # (≈ 4 MB / tấm nen, ×2 phòng thường trú). Máy nhỏ hơn (0,67×) lọc Linear vẫn mịn vì nền không cuộn.
         moi = moi.replace("mipmaps/generate=true", "mipmaps/generate=false")
         if moi != s:
             open(p, "w", encoding="utf-8").write(moi)
@@ -124,7 +252,7 @@ def main() -> int:
     sua_n, thieu_n = nen_lossy(danh_sach_nen_phong())
     sua += sua_n
     thieu += thieu_n
-    print(f"kg_import: sửa tham số nhập (mipmap / nén VRAM / nền phòng WebP) {sua} file" + (" — cần nhập lại (GODOT --headless --path godot --import)" if sua else ""))
+    print(f"kg_import: sửa tham số nhập (mipmap / nén VRAM / nền phòng ETC2·ASTC·lossless theo bản đã giải) {sua} file" + (" — cần nhập lại (GODOT --headless --path godot --import)" if sua else ""))
     if thieu:
         print("  chưa có .import (chạy --import trước):", ", ".join(thieu))
     return 0

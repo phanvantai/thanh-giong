@@ -745,12 +745,16 @@
    "y_sap": 416
   }
  ],
- "truoc": "truoc.png",
- "truoc_goc": [
-  -22,
-  304
- ],
+ "truoc": "",
+ "truoc_goc": null,
  "truoc_thay": 0.75,
+ "truoc_da_nuong": true,
+ "giay_da_nuong": true,
+ "giay_nhan": [
+  1.0,
+  0.985,
+  0.955
+ ],
  "trieu": "",
  "trieu_bot": "",
  "trieu_goc": null,
@@ -800,8 +804,16 @@
   "so_o_vach": 2,
   "thieu": []
  },
- "vram_mb": 15.0,
+ "vram_mb": 14.6,
  "bang_mau_sua": 0,
+ "bang_mau_vram": {
+  "vung": 21,
+  "lan": 7,
+  "astc": 0,
+  "etc2": 3933,
+  "so_mau_sua": 3,
+  "dich_max": 3.7
+ },
  "diem_nhan_tu_sinh": [],
  "so_do": {
   "luoi": [
@@ -818,12 +830,12 @@
    "#.s...~~~~..s..#",
    "#.....~~b~.....#",
    "#.....~~~~.....#",
-   "#..............#",
+   "#.s....b....s..#",
    "#..#........#..#",
    "#..#^......^#..#",
    "#..###....###..#",
    "#..............~",
-   "#.s....b...s..~~",
+   "#.............~~",
    "#............~~~",
    "#...o.......~~~~",
    "##.........~~~~~",
@@ -860,5 +872,5 @@
  "ghi_chu": [
   "chủ đề sàn: rong_kho (29 nét)"
  ],
- "bam_nguon": "8a44dc0c"
+ "bam_nguon": "baf751a8"
 }

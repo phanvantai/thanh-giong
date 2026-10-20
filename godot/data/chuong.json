@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1, docs/03 §3.1; thiết kế màn bao-cao/phong-cach/thiet-ke-man/THIET_KE_MAN.md §3.7, §5, docs/06 §0.3). Chủ file: luồng G. M1: chương 1 phòng 1–10 — 9 sơ đồ chiến đấu c1_01–c1_09 (12 sơ đồ đủ ở M2: c1_10 Bến Chài, c1_11 Hai Hồ, c1_12 Lò Rèn Nguội), Miếu chung_mieu, trùm phụ c1_phu; chung_cho / c1_tru (phòng 11, 20) là M2. Ngân sách B(r) và tỉ lệ Tinh Anh theo phòng nằm ở ngan_sach.json (luồng C), không chép lại ở đây. Nhịp căng–thả phòng 1–10 (THIET_KE_MAN §3.7) điều bằng yeu_to_tu_phong (đã cài: RoomRunner.pick_map chỉ rút sơ đồ có mọi ký tự vật thể đã mở, rồi tránh 8 sơ đồ gần nhất): 1 làm quen (c1_01 cố định: vò + triều, khuôn bai_mo) → 2–4 leo dốc nhẹ: phòng 2 rút c1_03 (vò dầu 'x', cấp 2, vet_cheo) hoặc c1_08 (lưới 'n', cấp 1, vong_dao); c1_07 (nước nông ',', cấp 1, bai_mo) vào bể từ phòng 3 để phòng 2 không cùng khuôn c1_01 — ba sơ đồ này luôn hiện đủ ở 2–4 theo thứ tự ngẫu nhiên, nên mỗi phòng mở đúng 1 yếu tố mới, có đúng 1 phòng cấp 2, ba khuôn khác nhau → 5 thả (Miếu) → 6–9 căng dần: 'z', '|', '^' mở ở 6, bể là c1_02 (vong_dao), c1_04 (song_cau), c1_05 (dong_ho_cat), c1_06 (bai_mo), c1_09 (pheu_coc, cấp 3 duy nhất) — năm khuôn khác nhau, rút 4, mỗi sơ đồ đem ≤ 1 yếu tố mới vì 'x' 'n' ',' đã gặp chắc chắn ở 2–4; Tinh Anh 8%; Sứa Lửa từ phòng 7 → 10 đỉnh (Thuồng Luồng). Luật 'không hai phòng liền nhau cùng khuôn' (§3.7) và 'mỗi phòng tối đa 1 yếu tố mới' đúng cho MỌI chuỗi rút được ở phòng 1–10 nhờ cách xếp bể này — test_phong::test_chuoi_rut_phong_1_10 liệt kê hết các chuỗi. Khác THIET_KE_MAN §3.7 ('|':3, 'n':3, 'z':3, không có ',') có chủ ý, lý do ở bao-cao/giao-viec.md mục G 19/10 (review chéo lượt 2). quai_tu_phong: phòng đầu tiên mỗi loại quái được rút (giới thiệu từng quái một). cap_toi_da_theo_phong (20 số, 0 = phòng không rút sơ đồ chiến đấu) và tranh_khuon_lien_ke là đề xuất của G cho pick_map (lõi chưa đọc; cần ở M2 khi bể 12 sơ đồ và phòng 12–19 rút lại sơ đồ — ở M1 dữ liệu tự đúng, test kiểm).",
+  "_ghi_chu": "Chương (docs/07 §5, docs/02 §1.1, docs/03 §3.1; thiết kế màn bao-cao/phong-cach/thiet-ke-man/THIET_KE_MAN.md §3.7, §5, docs/06 §0.3). Chủ file: luồng G. M2: chương 1 đủ 20 phòng — 12 sơ đồ chiến đấu c1_01–c1_12 (phủ cả 7 khuôn §3.2), Miếu chung_mieu (5, 15), trùm phụ c1_phu (10), Chợ chung_cho (11), Tinh Anh (19) rút trong bể chiến đấu, trùm c1_tru Cửa Biển (20). Ngân sách B(r), chia đợt và tỉ lệ Tinh Anh theo phòng nằm ở ngan_sach.json (luồng C), không chép lại ở đây. Nhịp căng–thả (THIET_KE_MAN §3.7) điều bằng ba bộ lọc của RoomRunner.pick_map: yeu_to_tu_phong (sơ đồ chỉ được rút khi mọi ký tự vật thể đã mở), cap_toi_da_theo_phong (20 số, 0 = phòng không rút sơ đồ chiến đấu) và tranh_khuon_lien_ke (không cùng khuôn với phòng chiến đấu liền trước), rồi tránh 8 sơ đồ gần nhất. Phòng 1 làm quen (c1_01 cố định: vò + triều, bai_mo) → 2–4 leo dốc nhẹ (cấp ≤ 2): c1_03 (vò dầu 'x', cấp 2, vet_cheo), c1_08 (lưới 'n', cấp 1, vong_dao), c1_07 (nước nông ',', cấp 1, bai_mo; mở từ phòng 3) — luôn hiện đủ ba, mỗi phòng mở đúng 1 yếu tố mới, đúng 1 phòng cấp 2 → 5 thả (Miếu) → 6–9 căng dần (cấp ≤ 2): 'z', '|', '^' mở ở 6, bể c1_02 (vong_dao), c1_04 (song_cau), c1_05 (dong_ho_cat), c1_06 (bai_mo), c1_09 (pheu_coc; M2 về cấp 2 như THIET_KE_MAN §5.3) — rút 4, mỗi sơ đồ đem ≤ 1 yếu tố mới → 10 đỉnh 1 (Thuồng Luồng) → 11 thả (Chợ) → 12–14 căng, 2 đợt (cấp ≤ 3): bể 12 sơ đồ, ba sơ đồ cấp 3 mới c1_10 Bến Chài (loi_nuoc, lưới + vò + vò dầu), c1_11 Hai Hồ (vong_dao số 8, nước nông + sò + vò dầu), c1_12 Lò Rèn Nguội (vet_cheo, than hồng + vò + vò dầu) chỉ vào bể từ phòng 12 nhờ cap_toi_da_theo_phong 6–9 = 2 → 15 thả (Miếu) → 16–18 đỉnh 2 → 19 Tinh Anh → 20 đỉnh 3 (Ngư Tinh). Luật 'không hai phòng liền nhau cùng khuôn' và 'mỗi phòng tối đa 1 yếu tố mới' đúng cho MỌI chuỗi rút được ở phòng 1–10 — test_phong::test_chuoi_rut_phong_1_10 liệt kê hết các chuỗi; phòng 12–19: test_phong::test_chuoi_rut_phong_12_19. Khác THIET_KE_MAN §3.7 ('|':3, 'n':3, 'z':3, không có ',') có chủ ý, lý do ở bao-cao/giao-viec.md mục G 19/10 (review chéo lượt 2). quai_tu_phong: phòng đầu tiên mỗi loại quái được rút. Khóa M2 lõi đã đọc (A 04:55): so_do_tu_phong, trong_so_so_do, dot2_nua_doi_dien (đợt 2 hiện ở nửa phòng đối diện đợt 1, §3.7). Nhịp 12–19 (sửa theo review chéo M2, 20/10 ~05:30 — đo 4000 lượt bằng pick_map thật: trước đây cấp 1 chiếm 35–53% phòng 16–18, phòng 19 chỉ 15% cấp 3 / 13% Lò Rèn): bể chỉ có 3 sơ đồ cấp 3 cho 7 phòng 12–19 và luật tránh 8 sơ đồ gần nhất loại sơ đồ đã ra, nên mỗi sơ đồ cấp 3 được GIỮ cho một đoạn bằng so_do_tu_phong — c1_10 Bến Chài từ 12 (đoạn 12–14), c1_11 Hai Hồ từ 16 (đoạn 16–18, cấp 3 ×2), c1_12 Lò Rèn Nguội chỉ phòng 19 (§3.8 'phòng 19: Lò Rèn (ưu tiên)', ×3; lệch §5.8 'bể 16–19' vì rút ở 16–18 thì luật gần đây loại nó khỏi phòng 19). cap_toi_thieu_theo_phong (12–14, 16–18 ≥ 2; 19 = 3; 0 = không lọc; lọc hết thì bỏ lọc — ĐỀ NGHỊ G → A, lõi chưa đọc thì test_phong cảnh báo CHỜ A) là chặn dưới §3.7 '12–18 cấp 2–3, 19 cấp 3' trước luật gần đây; trong_so_so_do cấp 1 ×0 ở 12–19 và cấp 2 ×0 ở 19 là lớp đỡ khi lõi chưa đọc chặn dưới (chỉ tác dụng khi còn ứng viên cấp cao hơn). Số đo pick_map 4000 lượt có chặn dưới: phòng 12–19 cấp 1 = 0%, phòng 16 cấp 3 90%, phòng 19 c1_12 100%; chưa có chặn dưới: phòng 19 c1_12 95%, cấp 1 ở 16–18 còn 11–54%.",
   "chuong": [
     {
       "id": 1,
@@ -9,7 +9,7 @@
                        "chien_dau", "chien_dau", "chien_dau", "tinh_anh", "trum"],
       "so_dot": [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0],
       "so_do_phong_1": "c1_01",
-      "so_do_chien_dau": ["c1_01", "c1_02", "c1_03", "c1_04", "c1_05", "c1_06", "c1_07", "c1_08", "c1_09"],
+      "so_do_chien_dau": ["c1_01", "c1_02", "c1_03", "c1_04", "c1_05", "c1_06", "c1_07", "c1_08", "c1_09", "c1_10", "c1_11", "c1_12"],
       "so_do_mieu": "chung_mieu",
       "so_do_cho": "chung_cho",
       "so_do_phu": "c1_phu",
@@ -19,8 +19,17 @@
       "quai": ["tom_binh", "oc_muon_hon", "ca_kiem", "cua_da", "sua_lua"],
       "quai_tu_phong": { "tom_binh": 1, "oc_muon_hon": 2, "ca_kiem": 3, "cua_da": 4, "sua_lua": 7 },
       "yeu_to_tu_phong": { "o": 1, "t": 1, "x": 2, "n": 2, ",": 3, "z": 6, "|": 6, "^": 6 },
-      "cap_toi_da_theo_phong": [1, 2, 2, 2, 0, 3, 3, 3, 3, 0, 0, 3, 3, 3, 0, 3, 3, 3, 3, 0],
+      "cap_toi_da_theo_phong": [1, 2, 2, 2, 0, 2, 2, 2, 2, 0, 0, 3, 3, 3, 0, 3, 3, 3, 3, 0],
+      "cap_toi_thieu_theo_phong": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 2, 2, 2, 3, 0],
       "tranh_khuon_lien_ke": true,
+      "so_do_tu_phong": { "c1_11": 16, "c1_12": 19 },
+      "trong_so_so_do": [
+        { "phong": [12, 19], "cap": 1, "nhan": 0 },
+        { "phong": [16, 18], "cap": 3, "nhan": 2.0 },
+        { "phong": [19, 19], "cap": 2, "nhan": 0 },
+        { "phong": [19, 19], "so_do": "c1_12", "nhan": 3.0 }
+      ],
+      "dot2_nua_doi_dien": true,
       "nhac": "nh_c1",
       "he_so_so": 1.0,
       "tran_dan": 30,

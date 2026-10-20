@@ -27,6 +27,9 @@ var spike_steps: int = 0        # số bước đứng liên tục trên gai
 var target_uid: int = 0         # mục tiêu của đòn đang ra tay (quái; 0 khi ngắm vật thể)
 var target_cell: Vector2i = Vector2i(-1, -1)  # ô vật thể đang ngắm (vò, vò dầu, sò mở — World.select_aim); (-1, -1) = ngắm quái
 var shots_fired: int = 0        # số đòn chính đã bắn trong lượt (Sắt Nung "mỗi đòn thứ 4", M1)
+# --- M2 ---
+var shield_hits: int = 0        # Trống Hộ Mệnh (Mặt Trống): số đòn khiên còn chặn trong phòng trùm phụ / trùm
+var room_hit_taken: bool = false  # đã mất máu trong phòng này chưa (Rùa Che: đòn đầu tiên mỗi phòng giảm 50% / 100%)
 
 # --- Hóa Rồng (LongKhi) ---
 var dragon_chain: Chain = null  # thân rồng nước (đốt 0 = đầu = pos); null khi không hóa
@@ -54,10 +57,19 @@ func is_attacking_state() -> bool:
 	return state == State.ATTACKING or state == State.WINDUP
 
 
-## ATK hiện tại (02 §11).
+## ATK hiện tại (02 §11). Long Huyết (Mặt Trống): dưới `low_hp_ratio` máu thì Σ%công + `low_hp_atk_pct`.
 func attack_value() -> float:
-	return Damage.attack(stats.get("atk_base", 10.0), stats.get("atk_flat", 0.0), stats.get("atk_pct", 0.0),
+	var pct: float = stats.get("atk_pct", 0.0)
+	if is_low_hp():
+		pct += float(stats.get("low_hp_atk_pct", 0.0))
+	return Damage.attack(stats.get("atk_base", 10.0), stats.get("atk_flat", 0.0), pct,
 		int(stats.get("weapon_level", 1)), stats.get("level_coef", 0.08))
+
+
+## Long Huyết: máu dưới ngưỡng (`stats.low_hp_ratio`, 0 = không có ô).
+func is_low_hp() -> bool:
+	var r: float = stats.get("low_hp_ratio", 0.0)
+	return r > 0.0 and float(hp) < float(hp_max) * r
 
 
 ## Một bước của người chơi. Thứ tự: hẹn giờ → di chuyển → tự đánh → Long Khí → Hóa Rồng.
@@ -85,6 +97,8 @@ func tick(world: World, f: InputFrame) -> void:
 
 func _tick_move(world: World, move: Vector2) -> void:
 	var speed: float = stats.get("move_speed", 72.0) * world.props.player_speed_mult(world.grid, pos)
+	if is_low_hp():
+		speed *= 1.0 + float(stats.get("low_hp_move_pct", 0.0))
 	var target := move * speed
 	var accel_time: float = stats["accel_time"]
 	var stop_time: float = stats["stop_time"]
@@ -188,6 +202,8 @@ func reset_for_room(start: Vector2) -> void:
 	spike_steps = 0
 	target_uid = 0
 	target_cell = Vector2i(-1, -1)
+	shield_hits = 0
+	room_hit_taken = false
 	dragon_chain = null
 	dragon_hits = {}
 	dragon_retarget = 0
@@ -198,4 +214,4 @@ func hash_parts() -> Array:
 	return [pos, vel, state, hp, hp_max, long_khi, stand_steps, windup_steps, cooldown, invuln_steps,
 		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired, facing, target_uid, target_cell,
 		dragon_chain.hash_parts() if dragon_chain != null else null, World.canonical(dragon_hits), dragon_retarget,
-		dragon_goal, dragon_has_goal]
+		dragon_goal, dragon_has_goal, shield_hits, room_hit_taken]
