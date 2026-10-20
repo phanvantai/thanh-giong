@@ -147,7 +147,7 @@ func test_dieu_kien_so(t: Object) -> bool:
 	return true
 
 
-## Đường dẫn tuyệt đối tới games/lac-long-quan/ (cha của godot/).
+## Đường dẫn tuyệt đối tới gốc repo (cha của godot/).
 func _game_dir() -> String:
 	return ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 

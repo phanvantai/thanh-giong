@@ -1,5 +1,5 @@
 extends SceneTree
-## Đo hiệu năng mô phỏng (docs/07 §10, docs/08 M0b tiêu chí 3 và phần mô phỏng của 5). Chạy trong games/lac-long-quan/godot/:
+## Đo hiệu năng mô phỏng (docs/07 §10, docs/08 M0b tiêu chí 3 và phần mô phỏng của 5). Chạy trong godot/:
 ##
 ##   GODOT --headless --path . -s res://tools/do_hieu_nang.gd                  # cả hai phần
 ##   GODOT --headless --path . -s res://tools/do_hieu_nang.gd -- --phut=10 --buoc-canh=600 --lan=3

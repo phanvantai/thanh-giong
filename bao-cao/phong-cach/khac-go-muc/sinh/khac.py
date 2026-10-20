@@ -7,6 +7,7 @@ Quy trình giống in tranh khắc gỗ thật:
 Mọi toạ độ là pixel ảnh cuối. Mỗi hình được vẽ trong khung bao riêng ở độ phân giải ss lần rồi thu nhỏ.
 """
 import math
+import os
 import random
 
 import numpy as np
@@ -15,8 +16,9 @@ from scipy import ndimage
 
 from mau import GIAY, MUC, TRANG
 
-PHONG_DAM = "/Users/november/Project/games/asset-gamemaker/.claude/worktrees/lac-long-quan/games/lac-long-quan/godot/assets/phong/BeVietnamPro-Bold.ttf"
-PHONG_THUONG = "/Users/november/Project/games/asset-gamemaker/.claude/worktrees/lac-long-quan/games/lac-long-quan/godot/assets/phong/BeVietnamPro-Regular.ttf"
+_PHONG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../godot/assets/phong")
+PHONG_DAM = os.path.join(_PHONG, "BeVietnamPro-Bold.ttf")
+PHONG_THUONG = os.path.join(_PHONG, "BeVietnamPro-Regular.ttf")
 
 
 def hex2f(h):

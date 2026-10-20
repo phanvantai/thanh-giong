@@ -1,7 +1,7 @@
 # TESTING — Lạc Long Quân: Trừ Yêu
 
 Dành cho **agent kiểm thử** (luồng Q) và chủ dự án khi chơi thử. Khung đầu do luồng A viết ở M0b; chủ file: luồng Q (cập nhật mỗi mốc).
-Mọi lệnh chạy trong `games/lac-long-quan/godot/`; `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. Báo cáo vào `../bao-cao/YYYY-MM-DD-<việc>.md`.
+Mọi lệnh chạy trong `godot/`; `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. Báo cáo vào `../bao-cao/YYYY-MM-DD-<việc>.md`.
 
 ## 1. Kiểm thử tự động (headless)
 

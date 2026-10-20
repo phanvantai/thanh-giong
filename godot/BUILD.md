@@ -13,7 +13,7 @@ Khung đầu do luồng A viết ở M0b; chủ file từ M2: luồng M (xuất 
 | Export templates | `Godot_v4.7.2-stable_export_templates.tpz` (đã cài ở `~/Library/Application Support/Godot/export_templates/4.7.2.stable`) | như trên |
 
 Kiểm tra: `GODOT --version` phải in `4.7.2.stable.official.ed1daf0bf`.
-`GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. Mọi lệnh chạy trong `games/lac-long-quan/godot/`.
+`GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. Mọi lệnh chạy trong `godot/`.
 
 ## 2. Lần đầu / sau khi thêm asset: nhập tài nguyên
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Mô phỏng nhanh không hình bằng bot (docs/07 §9.3). Chạy trong games/lac-long-quan/godot/:
+## Mô phỏng nhanh không hình bằng bot (docs/07 §9.3). Chạy trong godot/:
 ##
 ##   GODOT --headless --path . -s res://tools/mo_phong.gd -- --lan=20 --seed=1 --bot=trung_binh
 ##   GODOT --headless --path . -s res://tools/mo_phong.gd -- --tong-phut=10 --bat-tu          # tiêu chí M0b (3): 10 phút mô phỏng < 20 s

@@ -13,7 +13,7 @@
 ## 2. Cấu trúc thư mục
 
 ```
-games/lac-long-quan/
+lac-long-quan/                         # gốc repo
 ├─ README.md, docs/                    # tài liệu
 ├─ bao-cao/                            # báo cáo mô phỏng, kiểm thử, chơi thử (YYYY-MM-DD-<việc>.md / .json)
 ├─ tools/
@@ -266,7 +266,7 @@ mô phỏng để mượt trên màn 90/120 Hz.
 
 ## 9. Kiểm thử
 
-Mọi lệnh chạy trong `games/lac-long-quan/godot/`. Chi tiết từng bước và giá trị mong đợi sẽ ở `godot/TESTING.md` (viết ở M0, cập nhật mỗi mốc).
+Mọi lệnh chạy trong `godot/`. Chi tiết từng bước và giá trị mong đợi sẽ ở `godot/TESTING.md` (viết ở M0, cập nhật mỗi mốc).
 
 ### 9.1. Test tự động headless
 ```bash

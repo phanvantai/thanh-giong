@@ -1,7 +1,7 @@
 # Chơi thử trên Pixel 3 thật (USB)
 
 Dành cho agent chơi thử và chủ dự án. Máy: Pixel 3 (Android 12, 1080 × 2160, không tai thỏ), adb serial `89NX0C3U2`.
-Mọi lệnh gọi `games/lac-long-quan/godot/tools/pixel3.sh` (gọi từ thư mục nào cũng được; dưới đây viết tắt `P3=.../godot/tools/pixel3.sh`).
+Mọi lệnh gọi `godot/tools/pixel3.sh` (gọi từ thư mục nào cũng được; dưới đây viết tắt `P3=.../godot/tools/pixel3.sh`).
 Chạy `$P3` không đối số để in danh sách lệnh. Đổi máy: `ADB_SERIAL=<serial> $P3 ...`.
 
 **Không** gỡ / xóa dữ liệu app khác trên máy (đang có `com.example.tayson` của quang-trung và app Godot khác). Script chỉ đụng gói

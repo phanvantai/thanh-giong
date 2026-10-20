@@ -3,7 +3,7 @@
 **SINH RA bằng code** — không sửa tay. Nguồn: `tools/sinh_am/` (06 §7). Chạy lại:
 
 ```bash
-python3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ games/lac-long-quan/)
+python3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ gốc repo)
 python3 tools/sinh_am/kiem_am.py     # chỉ kiểm: đỉnh, RMS, LUFS, clipping, chỗ nối lặp
 ```
 

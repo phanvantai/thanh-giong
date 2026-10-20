@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # pixel3.sh — build / cài / chạy "Lạc Long Quân: Trừ Yêu" trên Pixel 3 thật qua USB (bao-cao/choi-thu/PIXEL3.md).
-# Chạy từ bất kỳ đâu:  games/lac-long-quan/godot/tools/pixel3.sh <lệnh> [...]
+# Chạy từ bất kỳ đâu:  godot/tools/pixel3.sh <lệnh> [...]
 #
 #   choi [cờ...]            build + cai + chay (một lệnh cho agent chơi thử)
 #   build                   xuất APK debug arm64 → godot/export/android/lac_long_quan_debug.apk

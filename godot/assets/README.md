@@ -4,7 +4,7 @@
 quái, trùm, đạn, hiệu ứng, shader) và luồng D2 (nền phòng, vật tương tác, giao diện — `nen_phong/`, `vat_the/`, `ui/`, `phong/so_vien.*`, tile cũ).
 
 ```bash
-python3 tools/sinh_hinh/tat_ca.py              # (từ games/lac-long-quan/) sinh lại mọi hình + tờ xem thử + kiểm màu
+python3 tools/sinh_hinh/tat_ca.py              # (từ gốc repo) sinh lại mọi hình + tờ xem thử + kiểm màu
 python3 tools/sinh_hinh/tat_ca.py --chi=D      # chỉ nhóm luồng D (giữ mục khung_hinh.json của D2)
 python3 tools/sinh_hinh/kg_import.py           # bật mipmap cho tờ HD + nén VRAM tờ của D (sau lần --import đầu), rồi --import lại
 python3 tools/kiem_mau.py                      # kiểm màu đạn dành riêng (06 §2, HUONG §6.1); --json cho test

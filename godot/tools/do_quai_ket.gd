@@ -1,5 +1,5 @@
 extends SceneTree
-## Đo % quái kẹt theo sơ đồ (THIET_KE_MAN §7.2–§7.3, docs/06 §0.3). Chạy trong games/lac-long-quan/godot/:
+## Đo % quái kẹt theo sơ đồ (THIET_KE_MAN §7.2–§7.3, docs/06 §0.3). Chạy trong godot/:
 ##
 ##   GODOT --headless --path . -s res://tools/do_quai_ket.gd                 # mọi sơ đồ chiến đấu + 8 mẫu, cách 3 ô
 ##   GODOT --headless --path . -s res://tools/do_quai_ket.gd -- --cach=2 --hb=6,8

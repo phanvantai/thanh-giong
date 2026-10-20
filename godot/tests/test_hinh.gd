@@ -53,6 +53,10 @@ func test_khung_hinh_nap_duoc(t: Object) -> bool:
 	t.check(not k.is_empty(), "thiếu assets/khung_hinh.json (chạy tools/sinh_hinh/tat_ca.py)")
 	for rel: String in k:
 		var e: Dictionary = k[rel] as Dictionary
+		if e.has("fnt"):
+			# atlas của phông bitmap: importer="skip", chỉ nạp qua .fnt (bản clone sạch không có texture riêng)
+			t.check(load("res://assets/" + str(e["fnt"])) is FontFile, "không nạp được %s (chạy --import?)" % e["fnt"])
+			continue
 		var tex: Texture2D = load("res://assets/" + rel) as Texture2D
 		t.check(tex != null, "không nạp được %s (chạy --import?)" % rel)
 		if tex == null:

@@ -3,7 +3,7 @@
 ## 1. Các mốc
 
 Mỗi mốc có **tiêu chí xong đo được**; chưa đạt thì chưa sang mốc sau. Ước lượng tính bằng **phiên** (một lượt giao việc lớn cho một nhóm agent,
-có commit) — chỉ là ước lượng thô. Mọi việc làm trên branch `worktree-lac-long-quan`, thư mục `games/lac-long-quan/`.
+có commit) — chỉ là ước lượng thô. Repo riêng `phanvantai/lac-long-quan` (tách từ `asset-gamemaker/games/lac-long-quan` ngày 20/10/2026, giữ lịch sử).
 
 | Mốc | Nội dung | Tiêu chí xong | Ước lượng |
 |---|---|---|---|

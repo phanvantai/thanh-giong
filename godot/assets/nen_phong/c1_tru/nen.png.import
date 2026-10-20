@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdxupfl5t4g04"
-path="res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.ctex"
+path.bptc="res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.bptc.ctex"
+path.astc="res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/nen_phong/c1_tru/nen.png"
-dest_files=["res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.ctex"]
+dest_files=["res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.bptc.ctex", "res://.godot/imported/nen.png-1c80f0ae561452aeb635a423bd8042bd.astc.ctex"]
 
 [params]
 

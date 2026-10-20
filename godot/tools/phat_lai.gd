@@ -1,5 +1,5 @@
 extends SceneTree
-## Phát lại / ghi bản ghi lượt chơi (docs/07 §7, §9.2). Chạy trong games/lac-long-quan/godot/:
+## Phát lại / ghi bản ghi lượt chơi (docs/07 §7, §9.2). Chạy trong godot/:
 ##
 ##   GODOT --headless --path . -s res://tools/phat_lai.gd                       # phát lại mọi tests/phat_lai/*.json 3 lần, so bam_cuoi
 ##   GODOT --headless --path . -s res://tools/phat_lai.gd -- --tep=<file.json> --lan=3

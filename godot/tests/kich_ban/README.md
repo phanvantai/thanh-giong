@@ -1,6 +1,6 @@
 # Kịch bản chạm (docs/07 §9.4) — giá trị mong đợi
 
-Chủ thư mục: luồng Q. Chạy trong `games/lac-long-quan/godot/`, `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`:
+Chủ thư mục: luồng Q. Chạy trong `godot/`, `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`:
 
 ```bash
 tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/<file>.txt <cờ> [--toc=4] && tools/pixel3.sh doi

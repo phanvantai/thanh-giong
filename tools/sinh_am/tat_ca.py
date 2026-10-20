@@ -207,7 +207,7 @@ def ghi_readme(ds: dict) -> None:
     d = []
     d.append("# Âm thanh — `godot/assets/am/`\n")
     d.append("**SINH RA bằng code** — không sửa tay. Nguồn: `tools/sinh_am/` (06 §7). Chạy lại:\n")
-    d.append("```bash\npython3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ games/lac-long-quan/)\n"
+    d.append("```bash\npython3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ gốc repo)\n"
              "python3 tools/sinh_am/kiem_am.py     # chỉ kiểm: đỉnh, RMS, LUFS, clipping, chỗ nối lặp\n```\n")
     d.append("Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) **tự nghe** mọi `RunController` vào cây cảnh "
              "(`events_emitted`): hiệu ứng theo sự kiện, đổi nhạc theo loại phòng, lớp 2 nhạc trùm, Ác Mộng, cận chết — "

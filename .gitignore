@@ -10,3 +10,7 @@ bao-cao/anh-2026-10-19-m1-choi-thu-nguoi-choi-1-lan1/
 bao-cao/anh-2026-10-19-m1-tich-hop/
 bao-cao/anh-2026-10-19-m1-tich-hop-pixel3/
 *.log
+# macOS, Python (trước đây nằm ở .gitignore gốc của asset-gamemaker)
+.DS_Store
+._*
+*.pyc
