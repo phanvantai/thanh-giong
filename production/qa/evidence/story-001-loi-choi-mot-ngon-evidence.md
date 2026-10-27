@@ -84,3 +84,25 @@ Theo `bao-cao/2026-10-27-de-xuat-luot3-story001.md` (game-designer), đo nền `
 **Đo lại (headless):** `trung_binh` 200 seed qua phòng 10 **76,5%** (nền 71,5%; trần M1 65% — **tiêu chí 7 chưa đạt**, cân bằng chương 1 làm ở story 002/003 theo mục tiêu M2); trận Thuồng Luồng trung vị 61,8 s; `hoan_hao` 0/20 chết (Thường 71,5 s, Ác Mộng 108,4 s).
 
 **Test:** 476 test, 35 lỗi — chỉ lỗi đã biết (`test_hinh_man` 34 → story 004, `test_spawner_budget` 1 → story 002), 0 SCRIPT ERROR.
+
+## Lượt 3 — chơi thử (28/10/2026, Mac headless; Pixel 3 bận)
+
+B3 (`bao-cao/2026-10-27-choi-thu-story001-b3.md`): **6 / 8 / 7**, chưa đạt. Chấm bằng số đo headless + nhật ký `AM`; phần chỉ nhìn được (nhấp nháy, khựng, rung, cỡ chữ "Né!") **NOT ASSESSED** — mở cửa sổ Godot trên Mac bị chặn (agent giữ luật dự án; lệnh của phiên chính bị bộ phân quyền chặn).
+- Sóng Cú Đáp Rồng **không với tới trùm**: bán kính 64 px trong khi chỗ đáp cách đầu trùm ≥ 96 px, mảnh ≥ 48 px → 6/8 lần đáp ở phòng trùm sóng không trúng gì.
+- Phòng 7 seed 4 vẫn đáp (56, 200); ốc bò vào trong lúc bất tử, cắn đúng 1,50 s.
+- Trùm phụ với 8 thẻ (`--the-tu-dong`): bot giỏi hạ trong 62–70 s, không mất máu.
+- Đạt: vạch báo đuôi (200/201), không bắn sát chỗ đáp, mở đầu ngắn (lan_troi đầu ≈ 16,4 s), "Né!" kích hoạt (`AM sfx_ne`), tiếng kết thúc Hóa Rồng đúng bước đáp.
+
+A3 (`bao-cao/2026-10-27-choi-thu-story001-a3.md`, cửa sổ Mac, 6 lượt tự thoát; không có tiếng thật, chấm tiếng qua `AM`): **7 / 7 / 7** — đạt tạm theo §9.7, cần xác nhận trên Pixel 3.
+- Đạt: phòng 2 không mất máu 10 s đầu; mũi tên cửa ra lối thoáng; "Né!" thấy rõ cả trong hang; Cú Đáp Rồng có số to, hai quái chết cùng khung đáp, không mất máu khi đáp; hang tối phòng 9 đọc được, bot dễ lần đầu qua phòng 9 và hạ Thuồng Luồng.
+- Còn: phòng 1 lượt đầu tự sạch 4,8 s khi chưa chạm; mẹo phòng 1 chỉ hiện ~2,5 s rồi bị mẹo "sau đá" thay; vòng nước của Cú Đáp Rồng mờ; vòng chớp "Né!" quá ngắn để thấy; Chiêng Đồng kêu như cửa mở mỗi 10 s.
+
+**Tổng lượt 3:** A 7/7/7 (đạt tạm), B 6/8/7 (chưa; phần nhìn chưa chấm). Story 001 **chưa xong**.
+
+## Việc cho lượt 4
+1. Sóng Cú Đáp Rồng với tới trùm (B): bán kính riêng khi có trùm, ≥ 96 px + dư.
+2. Ốc bò vào lúc bất tử rồi cắn đúng lúc hết (B, phòng 7): sóng đẩy lùi quái quanh chỗ đáp.
+3. Mẹo phòng 1 hiện đủ lâu, không bị mẹo khác đè trong phòng 1 (A).
+4. Vòng nước Cú Đáp Rồng và vòng chớp "Né!" thấy được (A).
+5. Xác nhận trên Pixel 3 (phần nhìn của B).
+Để story 003: trùm phụ quá dễ khi có 8 thẻ; tỉ lệ qua phòng 10 76,5%.
