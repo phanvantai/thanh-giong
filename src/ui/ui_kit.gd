@@ -11,9 +11,9 @@ const FONT_REGULAR := "res://assets/phong/BeVietnamPro-Regular.ttf"
 const FONT_BOLD := "res://assets/phong/BeVietnamPro-Bold.ttf"
 const FONT_NUMBER := "res://assets/phong/so_vien.ttf"   # MSDF có viền (D2) — thay phông số pixel so.fnt
 const NUMBER_SETTINGS := {
-	"thuong": "res://assets/phong/so_vien_thuong.tres",      # 15 px trắng điệp viền mực 6 — số sát thương (chơi thử lượt 1: to hơn 20%, viền dày như mockup)
-	"chi_mang": "res://assets/phong/so_vien_chi_mang.tres",  # 20 px viền 7 + bóng — chí mạng (trên mộc son)
-	"vang": "res://assets/phong/so_vien_vang.tres",          # 10 px nghệ viền 4 — "Cháy", "Né!"
+	"thuong": "res://assets/phong/so_vien_thuong.tres",      # 16 px trắng điệp viền mực 4 — số sát thương (story 001 chơi thử lượt 1: 12 → 16 px, cỡ sinh ở kgd_so.py)
+	"chi_mang": "res://assets/phong/so_vien_chi_mang.tres",  # 22 px viền 5 + bóng — chí mạng (trên mộc son)
+	"vang": "res://assets/phong/so_vien_vang.tres",          # 11 px nghệ viền 3 — "Cháy", "Né!"
 	"hud": "res://assets/phong/so_vien_hud.tres",            # 10 px — số trên HUD
 }
 const FRAME_9 := "res://assets/ui/khung_9.png"

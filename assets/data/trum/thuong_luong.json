@@ -39,7 +39,7 @@
     {"id": "duoi", "loai": "duoi", "hinh": [16, 16], "hb": 8, "he_so_nhan": 0.5, "cham": 8, "khoang": 9}
   ],
   "don": {
-    "A": {"ten": "boi_vong", "bao_truoc": 0, "st": 8, "thoi_gian": 3.0, "nhip": 1.0, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1, "tranh_diem_dap": 2.0, "cach_diem_dap": 80},
+    "A": {"ten": "boi_vong", "bao_truoc": 0.6, "dai_vach_toi_da": 320, "st": 8, "thoi_gian": 3.0, "nhip": 1.0, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1, "tranh_diem_dap": 2.0, "cach_diem_dap": 80},
     "B": {"ten": "lan_troi", "bao_truoc": 0.75, "bong": 1.15, "toc_bong": 260, "toc_bong_toi_da": 900, "st": 20, "ban_kinh": 20, "so_vien": 10, "toc_dan": 90, "st_vien": 10, "ban_kinh_dan": 4, "loai_dan": 0, "noi": 0.6, "tre_vien": 0.15, "cho_sau_rong": 1.2, "tranh_diem_dap": 2.0, "cach_diem_dap": 40, "duoi_them_toi_da": 0.4},
     "C": {"ten": "quay_duoi", "bao_truoc": 0.7, "st": 22, "goc": 90, "ban_kinh": 64, "toc_luot": 160, "luot_toi_da": 1.2}
   },

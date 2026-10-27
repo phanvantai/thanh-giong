@@ -10,7 +10,7 @@ extends RefCounted
 ## (tính lại mỗi 0,3 s); trượt dọc tường, không xuyên tường. Rồng **bay trên nước sâu `~` và cọc `|`** (kiểu đi "bay" của Grid —
 ## chỉ tường, vò, sò, trống... chặn), nên tới được trùm nằm giữa hồ (Thuồng Luồng, c1_phu); hết rồng mà đang trên ô đi bộ không được
 ## (nước sâu) — hoặc chỗ đó không an toàn — thì Long Quân đáp xuống ô an toàn gần nhất (`land_player`, M2: ở **mọi** phòng cách mọi quái
-## ≥ 40 px, không góc kẹt, không trong vùng đòn sắp tới; phòng trùm thêm ≥ 48 px tới hồ/mảnh trùm và ≥ 96 px tới đầu trùm). Chạm quái: 150% ATK mỗi 0,25 s mỗi quái (bán kính đốt 14 px);
+## ≥ 40 px, không góc kẹt / hốc tường, không trong vùng đòn sắp tới; phòng trùm thêm ≥ 48 px tới hồ/mảnh trùm và ≥ 96 px tới đầu trùm). Chạm quái: 150% ATK mỗi 0,25 s mỗi quái (bán kính đốt 14 px);
 ## kết thúc: sóng nước bán kính 40 px, 300% ATK. Không nhân W, không chí mạng (`ATK × hệ_số × M × V`). Bất tử; xóa đạn địch trong
 ## 16 px quanh đầu; +1,0 s bất tử sau khi kết thúc (`long_khi.bat_tu_sau_hoa_rong`) + 0,5 s sau khi đáp (`long_khi.bat_tu_sau_dap`). Không tự đánh bằng vũ khí; hộ vệ (SkillEffects.tick) vẫn chạy.
 ## "Hóa Rồng tự động" (`cai_dat_luat.hoa_rong_tu_dong`): tự kích hoạt khi đầy và có ≥ 3 quái trong 96 px hoặc đang đánh trùm.
@@ -142,9 +142,13 @@ static func end_dragon(world: World, p: Player, wave: bool) -> void:
 ##       **đầu** trùm (mảnh chính) ≥ `stats.dragon_land_clear_head` (`long_khi.dap_cach_dau_trum`, 96 px) — đầu trồi / bắn `boi_vong` từ mép hồ;
 ##   (4) không nằm trong vùng đòn sắp tới: mọi báo trước đang chạy (`Telegraph.contains`, nới hitbox + 6 px), đường bay 0,6 s tới của mọi đạn
 ##       địch (nới hitbox + bán kính đạn + 6 px), và vùng AI trùm tự báo qua móc tùy chọn `landing_unsafe(enemy, world, q) -> bool` (luồng B);
-##   (5) không góc kẹt: trong 5 × 5 ô quanh có ≥ `long_khi.dap_o_thoang` (16) ô đứng được, và không bị chặn cùng lúc một phía dọc + một phía ngang;
+##   (5) không góc kẹt: trong 5 × 5 ô quanh có ≥ `long_khi.dap_o_thoang` (16) ô đứng được, không bị chặn cùng lúc một phía dọc + một phía ngang,
+##       và không phải hốc / góc phòng: dò thẳng 4 hướng tới `long_khi.dap_goc_ban_kinh` (48 px = 3 ô), gặp ô chặn đi bộ (tường, nước sâu, ngoài
+##       lưới) ở ≥ `long_khi.dap_goc_so_phia` (2) hướng là góc (story 001 chơi thử B: đáp (56, 40), (40, 56), (40, 360) ở c1_phu — cách tường 2–3 ô
+##       nên luật kề ô cũ không bắt; góc đó vừa làm cao trào Hóa Rồng hụt vừa là chỗ núp gần như không bị đánh);
 ##   (6) không gai (gai chỉ khi không còn ô nào trong 64 px — như M1).
-## Chỗ đầu rồng hết đã tốt thì giữ nguyên (không dời). Không thì đặt vào tâm ô **tốt gần nhất**; không có ô tốt thì nới dần: bỏ (5) → bỏ (4) và
+## Chỗ đầu rồng hết đã tốt thì giữ nguyên (không dời). Không thì đặt vào tâm ô **tốt gần nhất**; không có ô tốt thì nới dần: bỏ (5) → bỏ dư
+## đầu trùm (`long_khi.dap_cach_dau_du`, 16 px — đầu trùm còn đi trong bước đáp, tới 900 px/s ÷ 60) nhưng giữ ≥ 96 px → bỏ (4) và
 ## đầu trùm → chỉ còn (1); bậc cuối cùng chọn ô **thoáng nhất** (xa vật nguy nhất). Trả true khi đã dời. Hàm thuần của lưới + quái + đạn (tất định).
 ## Sau khi đáp: bất tử `dragon_invuln_steps` (1,0 s) + `dragon_land_invuln_steps` (`long_khi.bat_tu_sau_dap`, 0,5 s) — `end_dragon`.
 static func land_player(world: World, p: Player) -> bool:
@@ -165,7 +169,8 @@ static func land_player(world: World, p: Player) -> bool:
 	if cells.is_empty():
 		return false
 	var clean: Array[Vector3] = []
-	var mid: Array[Vector3] = []     # bad2 (gần đầu trùm / vùng đòn / đường đạn) — bậc 2
+	var mid: Array[Vector3] = []     # bad2 = 1 (gần đầu trùm / vùng đòn / đường đạn) — bậc 2
+	var band: Array[Vector3] = []    # bad2 = 2 (chỉ trong dải dư đầu trùm) — sau bậc 1, trước bậc 2
 	var any_low := false
 	for idx in cells:
 		if ctx.bad3[idx] != 0:
@@ -178,7 +183,9 @@ static func land_player(world: World, p: Player) -> bool:
 		var key := dx * dx + dy * dy
 		if spikes[idx] != 0:
 			key += 64.0 * 64.0   # gai: chỉ chọn khi không còn ô nào trong 64 px
-		if ctx.bad2[idx] != 0:
+		if ctx.bad2[idx] == 2:
+			band.append(Vector3(key, cx, cy))
+		elif ctx.bad2[idx] != 0:
 			mid.append(Vector3(key, cx, cy))
 		else:
 			clean.append(Vector3(key, cx, cy))
@@ -197,12 +204,31 @@ static func land_player(world: World, p: Player) -> bool:
 				if v < min2:
 					min2 = v
 				continue
-			if ctx.threat and _corner_at(g, cache, c, ctx.open_min):
+			if ctx.threat and _corner_at(g, cache, c, ctx.open_min, ctx.pocket_reach, ctx.pocket_sides):
 				if first1 == Vector3.INF:
 					first1 = v
 				continue
 			best = q   # bậc 0 gần nhất
 			break
+		if not best.is_finite() and first1 == Vector3.INF and not band.is_empty():
+			# Không ô bậc 0 / 1: ô dải dư đầu trùm (vẫn ≥ need_head) — thoáng trước, góc sau; móc AI chặn thì về bậc 2.
+			band.sort()
+			var band1 := Vector3.INF
+			for v in band:
+				var c := Vector2i(int(v.y), int(v.z))
+				var q := Grid.cell_center(c)
+				if ctx.ai_unsafe(q):
+					if v < min2:
+						min2 = v
+					continue
+				if ctx.threat and _corner_at(g, cache, c, ctx.open_min, ctx.pocket_reach, ctx.pocket_sides):
+					if band1 == Vector3.INF:
+						band1 = v
+					continue
+				best = q
+				break
+			if not best.is_finite() and band1 != Vector3.INF:
+				best = Grid.cell_center(Vector2i(int(band1.y), int(band1.z)))
 		if not best.is_finite():
 			var pick := first1 if first1 != Vector3.INF else min2
 			if pick != Vector3.INF:
@@ -278,17 +304,18 @@ static func _stand_cells(g: Grid, r: float) -> Array:
 	return _st_cache
 
 
-## `cornered(g, c, open_min)` tra trên mặt nạ chặn đệm sẵn, nhớ kết quả theo ô (đệm cùng `_stand_cells`).
-static func _corner_at(_g: Grid, cache: Array, c: Vector2i, open_min: int) -> bool:
+## `cornered(g, c, open_min, reach, sides)` tra trên mặt nạ chặn đệm sẵn, nhớ kết quả theo ô (đệm cùng `_stand_cells`, khóa (open_min, reach, sides)).
+static func _corner_at(_g: Grid, cache: Array, c: Vector2i, open_min: int, reach: int = 0, sides: int = 2) -> bool:
 	var memo_all: Dictionary = cache[3]
+	var mk := Vector3i(open_min, reach, sides)
 	var memo: PackedByteArray
-	if memo_all.has(open_min):
-		memo = memo_all[open_min]
+	if memo_all.has(mk):
+		memo = memo_all[mk]
 	else:
 		memo = PackedByteArray()
 		memo.resize(Grid.W * Grid.H)
 		memo.fill(0)
-		memo_all[open_min] = memo
+		memo_all[mk] = memo
 	var idx := c.y * Grid.W + c.x
 	if memo[idx] != 0:
 		return memo[idx] == 1
@@ -306,8 +333,17 @@ static func _corner_at(_g: Grid, cache: Array, c: Vector2i, open_min: int) -> bo
 				if (ox != 0 or oy != 0) and blk[row + ox] != 0:
 					blocked += 1
 		kept = blocked > 24 - open_min or 24 - blocked < open_min
+	if not kept and reach > 0:
+		var hit := 0
+		for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			for k in range(1, reach + 1):
+				var n := c + d * k
+				if n.x < 0 or n.y < 0 or n.x >= Grid.W or n.y >= Grid.H or blk[(n.y + 2) * bw + n.x + 2] != 0:
+					hit += 1
+					break
+		kept = hit >= sides
 	memo[idx] = 1 if kept else 2
-	memo_all[open_min] = memo   # PackedByteArray chép khi gán — ghi lại bản đã sửa
+	memo_all[mk] = memo   # PackedByteArray chép khi gán — ghi lại bản đã sửa
 	return kept
 
 
@@ -329,16 +365,20 @@ class LandContext:
 	var need_foe: float = 40.0
 	var need_hz: float = 48.0
 	var need_head: float = 96.0
+	var head_margin: float = 16.0  # dư khoảng cách đầu trùm (`long_khi.dap_cach_dau_du`): đầu trùm còn đi trong chính bước đáp (`_tick_enemies` chạy sau `player.tick`)
 	var open_min: int = 16
+	var pocket_reach: int = 3      # ô dò thẳng mỗi hướng tìm tường (`long_khi.dap_goc_ban_kinh` / 16)
+	var pocket_sides: int = 2      # số hướng gặp tường thì là hốc / góc (`long_khi.dap_goc_so_phia`)
 	var hb: float = 4.0
 	var threat: bool = false
 	## Mặt nạ theo ô (tâm ô), tô một lần từ từng vật nguy thay vì hỏi mọi vật nguy ở mọi ô (Mac: 56 → vài ms lúc không còn ô bậc 0):
-	## `bad3` = sát quái / hồ / mảnh trùm; `bad2` = gần đầu trùm / trong báo trước / trên đường đạn.
+	## `bad3` = sát quái / hồ / mảnh trùm; `bad2` = 1: gần đầu trùm (< need_head) / trong báo trước / trên đường đạn;
+	## 2: chỉ nằm trong dải dư `need_head ≤ d < need_head + head_margin` (vẫn đúng luật cứng ≥ need_head, chọn trước mọi ô `bad2` = 1).
 	var bad3: PackedByteArray = PackedByteArray()
 	var bad2: PackedByteArray = PackedByteArray()
 
-	## Tô các ô có tâm cách (x, y) < `rad` vào `mask` (tâm ô = (cx·16 + 8, cy·16 + 8)).
-	func paint_disc(mask: PackedByteArray, x: float, y: float, rad: float) -> void:
+	## Tô `val` vào các ô có tâm cách (x, y) < `rad` trong `mask` (tâm ô = (cx·16 + 8, cy·16 + 8)).
+	func paint_disc(mask: PackedByteArray, x: float, y: float, rad: float, val: int = 1) -> void:
 		var r2 := rad * rad
 		var y0 := maxi(0, floori((y - rad) / 16.0))
 		var y1 := mini(Grid.H - 1, floori((y + rad) / 16.0))
@@ -350,7 +390,7 @@ class LandContext:
 			for cx in range(x0, x1 + 1):
 				var dx := float(cx * 16 + 8) - x
 				if dx * dx + dy * dy < r2:
-					mask[row + cx] = 1
+					mask[row + cx] = val
 
 	func build_masks() -> void:
 		bad2.resize(Grid.W * Grid.H)
@@ -365,7 +405,8 @@ class LandContext:
 		for f in parts:
 			paint_disc(bad3, f.x, f.y, need_hz + f.z)
 		if head.is_finite():
-			paint_disc(bad2, head.x, head.y, need_head)
+			paint_disc(bad2, head.x, head.y, need_head + head_margin, 2)
+			paint_disc(bad2, head.x, head.y, need_head, 1)
 		var m := hb + 6.0
 		for t in world.telegraphs:
 			var reach := maxf(maxf(t.radius, t.length), t.width) + m
@@ -378,7 +419,7 @@ class LandContext:
 			for cy in range(maxi(0, floori((c0.y - reach) / 16.0)), mini(Grid.H - 1, floori((c0.y + reach) / 16.0)) + 1):
 				for cx in range(maxi(0, floori((c0.x - reach) / 16.0)), mini(Grid.W - 1, floori((c0.x + reach) / 16.0)) + 1):
 					var i := cy * Grid.W + cx
-					if bad2[i] == 0 and t.contains(Vector2(cx * 16 + 8, cy * 16 + 8), m):
+					if bad2[i] != 1 and t.contains(Vector2(cx * 16 + 8, cy * 16 + 8), m):
 						bad2[i] = 1
 		for i in shots_a.size():
 			var a := shots_a[i]
@@ -537,7 +578,10 @@ static func landing_context(world: World, p: Player) -> LandContext:
 	ctx.need_foe = float(s.get("dragon_land_clear_enemy", 40.0))
 	ctx.need_hz = float(s.get("dragon_land_clear", 48.0))
 	ctx.need_head = float(s.get("dragon_land_clear_head", 96.0))
+	ctx.head_margin = maxf(0.0, float(s.get("dragon_land_clear_head_margin", 16.0)))
 	ctx.open_min = int(s.get("dragon_land_open", 16))
+	ctx.pocket_reach = maxi(0, floori(float(s.get("dragon_land_pocket", 48.0)) / float(Grid.TILE)))
+	ctx.pocket_sides = int(s.get("dragon_land_pocket_sides", 2))
 	ctx.hb = float(s.get("hb_bullet", 4.0))
 	for e in world.enemies:
 		if not e.alive:
@@ -585,19 +629,31 @@ static func landing_tier(ctx: LandContext, q: Vector2, c: Vector2i) -> int:
 	else:
 		if ctx.near_foe(q) or ctx.near_hazard(q):
 			return 3
-		if (ctx.head.is_finite() and ctx.head.distance_squared_to(q) < ctx.need_head * ctx.need_head) or ctx.in_attack(q):
+		var nh := ctx.need_head + ctx.head_margin
+		if (ctx.head.is_finite() and ctx.head.distance_squared_to(q) < nh * nh) or ctx.in_attack(q):
 			return 2
-	if ctx.threat and cornered(ctx.grid, c, ctx.open_min):
+	if ctx.threat and cornered(ctx.grid, c, ctx.open_min, ctx.pocket_reach, ctx.pocket_sides):
 		return 1   # góc kẹt chỉ đáng kể khi còn quái / trùm (phòng trống đứng sát hồ / tường vẫn an toàn)
 	return 0
 
 
-## Góc kẹt: ít ô đứng được quanh (5 × 5, trừ chính nó) hoặc bị chặn cùng lúc một phía dọc và một phía ngang (góc chữ L).
-static func cornered(g: Grid, c: Vector2i, open_min: int) -> bool:
+## Góc kẹt: ít ô đứng được quanh (5 × 5, trừ chính nó), bị chặn cùng lúc một phía dọc và một phía ngang (góc chữ L), hoặc — khi
+## `reach` > 0 — hốc / góc phòng: dò thẳng 4 hướng tới `reach` ô, gặp ô chặn đi bộ ở ≥ `sides` hướng (`long_khi.dap_goc_*`).
+## Ví dụ: `LongKhi.cornered(world.grid, Vector2i(3, 2), 16, 3, 2)` → true ở c1_phu (tường trên cách 2 ô, tường trái cách 3 ô).
+static func cornered(g: Grid, c: Vector2i, open_min: int, reach: int = 0, sides: int = 2) -> bool:
 	var v := g.blocks_walk(c + Vector2i(0, -1), false) or g.blocks_walk(c + Vector2i(0, 1), false)
 	var h := g.blocks_walk(c + Vector2i(-1, 0), false) or g.blocks_walk(c + Vector2i(1, 0), false)
 	if v and h:
 		return true
+	if reach > 0:
+		var hit := 0
+		for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			for k in range(1, reach + 1):
+				if g.blocks_walk(c + d * k, false):
+					hit += 1
+					break
+		if hit >= sides:
+			return true
 	var n := 0
 	var blocked := 0
 	var max_blocked := 24 - open_min

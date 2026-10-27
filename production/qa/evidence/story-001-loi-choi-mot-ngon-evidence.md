@@ -35,3 +35,32 @@ Ngoài phạm vi story 001: chưa có hướng dẫn điều khiển cho hồ s�
 ## Duyệt
 
 Chưa duyệt — lượt 1 chưa đạt. Âm thanh chưa chấm được (quay màn bằng adb không có tiếng).
+
+---
+
+# Lượt 2 (27/10/2026, máy nguội, nhiệt 0)
+
+**Kết luận: CHƯA ĐẠT** (đã tay vẫn 6 ở cả hai), tiến bộ rõ.
+
+| Agent | Đã tay | Đọc được | Công bằng khi chết | Lỗi chặn |
+|---|---|---|---|---|
+| A2 — người mới | 6 | 7 (từ 6) | 6 | 0 |
+| B2 — người chơi roguelite | 6 | 8 (từ 7) | 7 (từ 6) | 0 |
+
+Báo cáo: `bao-cao/2026-10-27-choi-thu-story001-a2.md`, `-b2.md`.
+
+## Đã sửa ở lượt 2 và kết quả
+- Chỗ đáp: luật hốc / góc mới (dò thẳng 3 ô, ≥ 2 hướng chặn) + dư 16 px quanh đầu trùm (`long_khi.dap_goc_*`, `dap_cach_dau_du`). Hết "luôn góc trên trái"; **còn** 2/4 lần đáp vào hốc (phòng 7 seed 4 ô (3,12); phòng trùm seed 7 ô (12,24)) — chưa rõ vì sao.
+- Bất tử 1,5 s sau khi đáp: **không có lỗi** (A, B đo lại theo giờ trong game: trúng ở 1,50 s do viên đạn đè sẵn lên người chơi).
+- `boi_vong` có vạch báo 0,6 s: đạt (B); đứng ô P 7–11 s không còn mất máu.
+- Cửa mở có vầng nghệ + mũi tên: tìm lối ra từ ~4 phút còn ~15 s (A).
+- Số sát thương 16 / 22 / ~33 px: đọc rõ (A, B).
+- Nền HD phòng trùm phụ + c1_10–12: đạt (A, B).
+
+## Việc cho lượt 3
+1. Chỗ đáp vẫn vào hốc 2/4 lần (B) — tìm nguyên nhân.
+2. Hết bất tử mà viên đạn đè sẵn trúng ngay (B, nhỏ nhưng thấy bất công) — gỡ đạn đè người lúc hết bất tử.
+3. Đã tay 6: hết Hóa Rồng thiếu cao trào; chưa thấy "Né!" lần nào; phòng 1 tự sạch trong 9 s khi chưa chạm; trùm phụ đánh lâu, lặp (bot giỏi chưa thắng sau 85 s).
+4. Vào phòng 2 mất 6 máu trong ~3 s đầu (A).
+5. Đường tới cửa phòng 1 bị xương cá voi + đá mỏ neo chắn; mũi tên đè lên mỏ neo (A).
+6. Hang tối phòng 9 khó thấy quái nhỏ; cầu gai đen phòng 7 trông như bẫy (A, B); 2–3 vạch cùng hướng chập thành một dải (B).

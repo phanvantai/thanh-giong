@@ -293,7 +293,12 @@ func _recompute_stats() -> void:
 		# Chỗ đáp an toàn mọi phòng (M2, chơi thử M1 lượt 4): cách quái, cách đầu trùm, ô thoáng, bất tử thêm sau khi đáp.
 		"dragon_land_clear_enemy": rules.p("long_khi/dap_cach_quai", 40.0),
 		"dragon_land_clear_head": rules.p("long_khi/dap_cach_dau_trum", 96.0),
+		# Dư cho đầu trùm đi tiếp trong chính bước đáp (_tick_enemies sau player.tick; nhanh nhất 900 px/s ÷ 60 = 15 px): luật cứng ≥ 96 px đo SAU bước.
+		"dragon_land_clear_head_margin": rules.p("long_khi/dap_cach_dau_du", 16.0),
 		"dragon_land_open": int(rules.p("long_khi/dap_o_thoang", 16.0)),
+		# Hốc / góc phòng (story 001 chơi thử B: đáp (56, 40), (40, 56), (40, 360) ở phòng trùm phụ): ô bị chặn ở ≥ 2 phía trong 48 px là góc.
+		"dragon_land_pocket": rules.p("long_khi/dap_goc_ban_kinh", 48.0),
+		"dragon_land_pocket_sides": int(rules.p("long_khi/dap_goc_so_phia", 2.0)),
 		"dragon_land_invuln_steps": steps(rules.p("long_khi/bat_tu_sau_dap", 0.5)),
 		# Hóa Rồng đầy đủ (02 §3) — LongKhi đọc; kỹ năng/meta sửa được (Hơi Rồng, Rồng Lâu: dragon_steps).
 		"dragon_segments": int(rules.p("long_khi/hoa_rong_so_dot", 4.0)),

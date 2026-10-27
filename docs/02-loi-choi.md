@@ -170,7 +170,7 @@ Mỗi viên đạn chỉ tính một lần; nội nghỉ 0,5 s. Không tính "N�
 1. Báo trước (vạch, vòng, bóng, chớp sáng), tính trên sát thương trước nhân độ khó:
    - Đòn của **trùm chương** gây > 15 sát thương: báo ≥ **0,6 s**.
    - Mọi đòn khác gây > 15 (quái thường, trùm phụ): báo ≥ **0,45 s**.
-   - Mọi đòn ≤ 15 **có** báo trước: báo ≥ 0,45 s (đòn ≤ 15 được phép không báo, ví dụ đạn chậm của Thuồng Luồng A).
+   - Mọi đòn ≤ 15 **có** báo trước: báo ≥ 0,45 s (đòn ≤ 15 được phép không báo; Thuồng Luồng A nay có vạch 0,6 s — chơi thử story 001 lượt 1, 27/10: mất máu không rõ nguồn).
    Sát thương chạm thân không cần báo trước, nhưng mảnh/quái có sát thương chạm > 15 phải chạy ≤ 40 px/s (Mộc Nhân, Mộc Tinh pha 3) hoặc chỉ gây
    chạm trong đòn đã báo (húc, vồ). Sát thương chạm của từng trùm và từng mảnh ở 03 §6.
 2. Đạn địch dùng **2 màu lõi dành riêng** (hồng tươi, xanh chanh) không có trong bảng màu nền, có viền sáng 1 px (06 §2), vẽ ở lớp trên cùng (trên quái, dưới HUD).

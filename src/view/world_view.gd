@@ -91,9 +91,9 @@ void fragment() {
 ## trùm): LAND_MARK_S giây in lại Long Quân đủ màu + viền nghệ trên mọi lớp quái / trùm.
 const LAND_MARK_S := 0.7
 ## Số sát thương Hóa Rồng (nc lượt 3: chỉ "8" nhỏ như đòn thường; mockup_trum "450" mộc son lớn): mọi đòn rồng / sóng rồng vào một quái
-## trong DRAGON_MERGE_S cộng vào MỘT số, kiểu chí mạng (mộc son), ×DRAGON_NUM_SCALE (18 px → ~25 px, ≥ 2× số thường 12 px).
+## trong DRAGON_MERGE_S cộng vào MỘT số, kiểu chí mạng (mộc son), ×DRAGON_NUM_SCALE (22 px → 33 px, ≈ 2× số thường 16 px).
 const DRAGON_MERGE_S := 0.5
-const DRAGON_NUM_SCALE := 1.4
+const DRAGON_NUM_SCALE := 1.5
 ## Lần đầu Long Khí đầy trong lượt: mẩu giấy "Chạm đúp để Hóa Rồng" trên đầu Long Quân LK_TIP_S giây (nc lượt 3: người mới không biết).
 const LK_TIP_S := 2.0
 ## Hạ trùm / trùm phụ (GĐMT + nc lượt 3: "trùm biến mất 0,6 s, không cao trào"): mực loang trên hồ, thân vỡ thành đốt chìm (ChainView),
@@ -251,6 +251,12 @@ var _water_frame: int = -1
 var _t: float = 0.0
 var _bottom_vp: Vector2 = Vector2.ZERO
 var _door_open_t: float = -1.0
+## Chỉ lối ra (story 001 chơi thử lượt 1, người chơi A: sạch phòng 1 rồi lạc ~4 phút vì cửa mở trông như cửa đóng trên màn 6"):
+## cửa đã mở, không chờ chọn, Long Quân cách tâm cửa > DOOR_HINT_FAR px → vầng nghệ nhấp nháy ở cửa + mũi tên chỉ lên dưới cửa.
+const DOOR_HINT_FAR := 56.0
+const DOOR_HINT_HZ := 1.2
+var _door_hint_on := false
+var _door_hint_at := Vector2.ZERO
 var _player_state: int = -1
 var _player_state_t: float = 0.0
 var _player_hit_t: float = -10.0
@@ -1476,6 +1482,7 @@ func _update_door(w: World) -> void:
 	var g := w.grid
 	if g == null or g.door_cells.is_empty() or _pending or _door.texture == null:
 		_door.visible = false
+		_door_hint_on = false
 		return
 	var dinfo: Dictionary = frames.get(KEY_DOOR, {})
 	var chan := _vec(dinfo.get("chan_px", [160, 192]))
@@ -1489,6 +1496,8 @@ func _update_door(w: World) -> void:
 		cx = float(cua.get("x", cx))
 		cy = float(cua.get("y", cy))
 	var ys := float(cua.get("y_sap", cy + 1.0))
+	_door_hint_at = Vector2(cx, cy)
+	_door_hint_on = g.door_open and not w.is_awaiting() and _player_base.distance_to(_door_hint_at) > DOOR_HINT_FAR
 	_door.visible = true
 	_door.position = Vector2(cx, ys)
 	_door.offset = -chan + Vector2(0, (cy - ys) / _door.scale.y)
@@ -1507,6 +1516,19 @@ func _update_door(w: World) -> void:
 # =====================================================================================================
 # Vẽ lớp (draw callbacks)
 # =====================================================================================================
+
+## Vầng nghệ nhấp nháy ở cửa đã mở + mũi tên mực viền nghệ chỉ lên, nhấp nhô ±3 px (DOOR_HINT_HZ). Gọi từ _draw_overlay.
+func _draw_door_hint() -> void:
+	var nhip := 0.5 + 0.5 * sin(_t * TAU * DOOR_HINT_HZ)
+	var a := 0.35 + 0.45 * nhip
+	_overlay.draw_circle(_door_hint_at - Vector2(0, 10), 18.0, Color(UiKit.NGHE, a * 0.5))
+	var dinh := _door_hint_at + Vector2(0, 10.0 + 3.0 * sin(_t * TAU * DOOR_HINT_HZ))
+	var mui := PackedVector2Array([dinh, dinh + Vector2(7, 7), dinh + Vector2(3, 7), dinh + Vector2(0, 4), dinh + Vector2(-3, 7), dinh + Vector2(-7, 7)])
+	_overlay.draw_colored_polygon(mui, Color(UiKit.NGHE, minf(1.0, a + 0.2)))
+	var vien := mui.duplicate()
+	vien.append(mui[0])
+	_overlay.draw_polyline(vien, UiKit.MUC, 1.0)
+
 
 ## Lấp ngoài tờ nền (máy rộng hơn 304 px logic — máy tính bảng): mực, như vách hai bên phòng.
 func _draw_backdrop() -> void:
@@ -1895,6 +1917,8 @@ func _draw_overlay() -> void:
 	if rc == null or rc.world == null:
 		return
 	var w := rc.world
+	if _door_hint_on:
+		_draw_door_hint()
 	for i in _drawn_enemies.size():
 		var e := _drawn_enemies[i]
 		var s := _enemy_sprites[i]

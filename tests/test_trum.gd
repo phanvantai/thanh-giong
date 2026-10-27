@@ -322,7 +322,12 @@ func test_don_a_duoi_tha_dan(t: Object) -> bool:
 	var evs := BT.run(w, 180)
 	var shots := BT.of_type(evs, Events.BULLET_SPAWNED, "enemy")
 	t.eq(shots.size(), 3, "3 viên trong 3 s (mỗi 1,0 s)")
-	t.check(BT.of_type(evs, Events.TELEGRAPH_STARTED).is_empty(), "A không báo trước (≤ 15, 02 §5.1)")
+	# Chơi thử story 001 lượt 1 (27/10): A có báo trước — mỗi viên một vạch từ đuôi ≥ 0,45 s (02 §5.1; 01 trụ cột 2).
+	var tele := BT.of_type(evs, Events.TELEGRAPH_STARTED)
+	t.eq(tele.size(), 3, "A: mỗi viên một vạch báo trước")
+	for e in tele:
+		t.eq(str(e["kind"]), Telegraph.LINE, "A: báo bằng vạch")
+		t.eq(int(e["owner"]), b.uid, "A: vạch của trùm")
 	var tail := b.chain.pos[b.chain.size() - 1]
 	var found := false
 	for i in w.enemy_bullets.count:
@@ -654,13 +659,14 @@ func test_mo_dau_20s_chi_don_a(t: Object) -> bool:
 		var evs := w.step(InputFrame.new())
 		if ai.fight_steps <= 60 * 20:
 			for e in BT.of_type(evs, Events.TELEGRAPH_STARTED):
-				if int(e["owner"]) == b.uid:
+				if int(e["owner"]) == b.uid and str(e["kind"]) != Telegraph.LINE:
 					tele_before += 1
 			t.check(ai.current == "" or ai.current == "A", "20 s đầu chỉ A (bước %d: %s)" % [s, ai.current])
 		if ai.current == "B" and first_b < 0:
 			first_b = ai.fight_steps
 			break
-	t.eq(tele_before, 0, "20 s đầu không báo trước nào (chỉ đạn bơi vòng)")
+	# A có vạch báo từ chơi thử story 001 lượt 1 (27/10) → 20 s đầu chỉ có vạch của đạn bơi vòng, không vòng / quạt.
+	t.eq(tele_before, 0, "20 s đầu chỉ vạch của đạn bơi vòng (không vòng / quạt)")
 	t.check(first_b > 60 * 20 and first_b <= 60 * 26, "đòn B đầu tiên ngay sau chu kỳ mở đầu (%d bước)" % first_b)
 	return true
 

@@ -18,8 +18,11 @@ extends BossBase
 ## trước, rồi mới gặp đòn trồi); hết giờ vào thẳng B. Ác Mộng tắt (`ac_mong_them.mo_dau.chu_ky` rỗng).
 ## Chu kỳ A → B → A → C, nghỉ `nghi_giua_don` (1,3 s; lượt thử 1 19/10: ≥ 1,2 s giữa hai đòn có hitbox thân) giữa các đòn. Ác Mộng: A → B → D → A → C (`ac_mong_them`).
 ##   A "boi_vong" — bơi quanh mép hồ `thoi_gian` (3 s) ở `di_chuyen.toc_boi`; đuôi thả 1 viên về phía người chơi mỗi `nhip` (1,0 s → 3 viên),
-##     60 px/s, 8 (lượt thử 1: bơi vòng là nguồn trúng số 1 — từ 6 viên × 10). Không báo trước (≤ 15, 02 §5.1). `tranh_diem_dap` (2 s) sau
-##     khi rồng hết: đầu hoặc đuôi trong `cach_diem_dap` (80 px) quanh chỗ đáp thì không thả (tồn M1 lượt 4).
+##     60 px/s, 8 (lượt thử 1: bơi vòng là nguồn trúng số 1 — từ 6 viên × 10). **Có báo trước** (chơi thử story 001 lượt 1, 27/10: đứng ô P
+##     mất 8–24 máu không biết đòn từ đâu — 01 trụ cột 2): mỗi viên có vạch `bao_truoc` (0,6 s, như D; ≥ 0,45 s — 02 §5.1) mọc từ đuôi,
+##     hướng chốt lúc mọc về phía người chơi, dài tới ô chặn đạn (≤ `dai_vach_toi_da`); vạch bám đuôi lúc bơi, viên ra theo đúng hướng vạch
+##     (nhịp thả giữ nguyên 1,0 / 2,0 / 3,0 s). `bao_truoc` 0 → cách cũ. `tranh_diem_dap` (2 s) sau khi rồng hết: đầu hoặc đuôi trong
+##     `cach_diem_dap` (80 px) quanh chỗ đáp thì không mọc vạch, không thả (tồn M1 lượt 4); không có vạch thì không thả.
 ##   B "lan_troi" — lặn (`targetable = false`, mọi đốt tắt hitbox/chạm, `enemy_action "lan"`); bóng (`enemy.pos`) đuổi **tới chỗ người
 ##     chơi** trong `bong − bao_truoc` (0,4 s). Người chơi đang Hóa Rồng hoặc rồng mới hết chưa đủ `cho_sau_rong` (1,2 s): bóng **không chọn
 ##     đích**, nằm im chờ; đủ rồi mới đuổi lại trọn 0,4 s (vòng đỏ không bao giờ mọc trên con rồng / dưới chân người vừa hiện lại).
@@ -80,6 +83,7 @@ var jet_dirs: PackedVector2Array = PackedVector2Array()
 var intro_steps: int = 0          # còn bao nhiêu bước gầm mở đầu (−1 = chưa bắt đầu)
 var calm_steps: int = 1 << 20     # số bước liền người chơi KHÔNG ở dạng rồng
 var land_pos: Vector2 = Vector2.ZERO  # chỗ Long Quân hiện lại khi rồng vừa hết (đòn B tránh trồi ở đây `tranh_diem_dap` s)
+var tail_tele: Telegraph = null  # đòn A: vạch báo viên sắp thả (bám đuôi, hướng chốt lúc mọc); null = không viên nào đang báo
 var ring_pending: bool = false    # đòn B: vòng đạn chưa tỏa (chờ `tre_vien` sau khi trồi)
 var struck: bool = false          # đòn B: trồi đã trúng người chơi → đầu tắt chạm lúc nổi
 var contact_base: PackedFloat32Array = PackedFloat32Array()  # sát thương chạm gốc từng mảnh (đã nhân độ khó) — để trả lại sau ân hạn
@@ -379,6 +383,10 @@ func _tick_attack(enemy: Enemy, world: World, id: String, _step: int) -> bool:
 		Stage.BOI:
 			_swim(enemy, swim_speed * enemy.speed_mult() * World.DT)
 			var every := maxi(1, steps_of(id, "nhip", 0.5))
+			var lead := mini(steps_of(id, "bao_truoc", 0.0), every - 1)
+			if lead > 0 and (stage_steps + lead) % every == 0 and stage_steps + lead <= stage_len:
+				_tail_warn(enemy, world, id, lead)
+			_tail_follow(enemy, world, id)
 			if stage_steps % every == 0:
 				_tail_drop(enemy, world, id)
 			return stage_steps >= stage_len
@@ -477,6 +485,7 @@ func _abort_attack(enemy: Enemy, world: World, _id: String) -> void:
 	if submerged:
 		_set_submerged(enemy, false)
 		_arm_contact(enemy, world)
+	_tail_unwarn(world)
 	ring_pending = false
 	struck = false
 	enemy.contact_enabled = true
@@ -486,7 +495,8 @@ func _abort_attack(enemy: Enemy, world: World, _id: String) -> void:
 	enemy.vel = Vector2.ZERO
 
 
-func _finish_attack(enemy: Enemy, _world: World, _id: String) -> void:
+func _finish_attack(enemy: Enemy, world: World, _id: String) -> void:
+	_tail_unwarn(world)
 	stage = Stage.NONE
 	stage_steps = 0
 	enemy.anim = "idle"
@@ -494,21 +504,67 @@ func _finish_attack(enemy: Enemy, _world: World, _id: String) -> void:
 
 # ---------------------------------------------------------------- A: đuôi thả đạn
 
+func _tail_pos(enemy: Enemy) -> Vector2:
+	return enemy.chain.pos[enemy.chain.size() - 1] if enemy.chain != null and enemy.chain.size() > 0 else enemy.pos
+
+
 ## Không bắn vào chỗ người chơi vừa đáp (tồn M1 lượt 4, người chơi 1: hết rồng ở dải bờ hẹp, `boi_vong` từ thân cách 1–2 ô tới người
 ## dưới 0,3 s): `tranh_diem_dap` s (2,0) đầu sau khi rồng hết, đầu **hoặc** đuôi (gốc viên) trong `cach_diem_dap` (80 px) quanh chỗ đáp
-## (`land_pos`) thì nhịp thả đó bỏ qua (vẫn tính nhịp — không dồn viên).
-func _tail_drop(enemy: Enemy, world: World, id: String) -> void:
-	var tail := enemy.chain.pos[enemy.chain.size() - 1] if enemy.chain != null and enemy.chain.size() > 0 else enemy.pos
+## (`land_pos`).
+func _near_landing(enemy: Enemy, id: String, tail: Vector2) -> bool:
 	var keep := num(id, "cach_diem_dap", 0.0)
-	if keep > 0.0 and calm_steps <= steps_of(id, "tranh_diem_dap", 0.0) \
-			and (tail.distance_to(land_pos) <= keep or enemy.pos.distance_to(land_pos) <= keep):
-		shots += 1
+	return keep > 0.0 and calm_steps <= steps_of(id, "tranh_diem_dap", 0.0) \
+			and (tail.distance_to(land_pos) <= keep or enemy.pos.distance_to(land_pos) <= keep)
+
+
+## Mọc vạch báo viên kế tiếp `lead` bước trước nhịp thả: từ đuôi, hướng chốt về người chơi lúc này, rộng = đường kính viên.
+## Gần chỗ đáp (`_near_landing`) thì không mọc → nhịp đó không thả.
+func _tail_warn(enemy: Enemy, world: World, id: String, lead: int) -> void:
+	_tail_unwarn(world)
+	var tail := _tail_pos(enemy)
+	if _near_landing(enemy, id, tail):
 		return
 	var d := world.player.pos - tail
 	if d.length_squared() < 0.0001:
 		d = Vector2.DOWN
-	shoot(enemy, world, tail, d, num(id, "toc_dan", 60.0), num(id, "ban_kinh_dan", 4.0), dmg(world, id), int(num(id, "loai_dan", 1.0)), _name(id))
+	var dv := d.normalized()
+	var length := AIKit.ray_length(world.grid, tail, dv, num(id, "dai_vach_toi_da", 320.0))
+	tail_tele = world.add_telegraph(Telegraph.line(tail, dv, length, num(id, "ban_kinh_dan", 4.0) * 2.0, tele_seconds(lead), enemy.uid,
+		dmg(world, id)))
+
+
+## Vạch bám đuôi đang bơi (hướng giữ nguyên), dài lại tới ô chặn đạn từ chỗ mới.
+func _tail_follow(enemy: Enemy, world: World, id: String) -> void:
+	if tail_tele == null:
+		return
+	var tail := _tail_pos(enemy)
+	tail_tele.pos = tail
+	tail_tele.length = AIKit.ray_length(world.grid, tail, tail_tele.dir, num(id, "dai_vach_toi_da", 320.0))
+
+
+## Gỡ vạch đang báo (đòn hủy / bỏ nhịp thả). Vạch đã hết giờ thì world đã tự xóa — `erase` không làm gì.
+func _tail_unwarn(world: World) -> void:
+	if tail_tele != null:
+		world.telegraphs.erase(tail_tele)
+		tail_tele = null
+
+
+## Thả một viên từ đuôi (mỗi `nhip`; vẫn tính nhịp khi bỏ qua — không dồn viên). Có `bao_truoc`: chỉ thả khi vạch báo của nhịp này
+## đã mọc, theo đúng hướng vạch; gần chỗ đáp lúc thả thì gỡ vạch, không thả. `bao_truoc` 0: ngắm người chơi lúc thả (cách cũ).
+func _tail_drop(enemy: Enemy, world: World, id: String) -> void:
 	shots += 1
+	var tail := _tail_pos(enemy)
+	var warned := steps_of(id, "bao_truoc", 0.0) > 0
+	if (warned and tail_tele == null) or _near_landing(enemy, id, tail):
+		_tail_unwarn(world)
+		return
+	var d := world.player.pos - tail
+	if warned:
+		d = tail_tele.dir
+		tail_tele = null  # vạch hết giờ đúng bước này (world xóa sau lượt quái)
+	if d.length_squared() < 0.0001:
+		d = Vector2.DOWN
+	shoot(enemy, world, tail, d, num(id, "toc_dan", 60.0), num(id, "ban_kinh_dan", 4.0), dmg(world, id), int(num(id, "loai_dan", 1.0)), _name(id))
 
 
 # ---------------------------------------------------------------- B: lặn – trồi
@@ -603,4 +659,4 @@ func _fire_jets(enemy: Enemy, world: World, id: String) -> void:
 
 func _hash_extra() -> Array:
 	return [s, home, submerged, stage, stage_steps, stage_len, aim, apex, target_s, shots, jet_dirs, intro_steps, calm_steps, ring_pending,
-		struck, grace, land_pos]
+		struck, grace, land_pos, tail_tele.uid if tail_tele != null else 0]
