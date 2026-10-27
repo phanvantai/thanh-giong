@@ -16,7 +16,7 @@ from scipy import ndimage
 
 from mau import GIAY, MUC, TRANG
 
-_PHONG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../godot/assets/phong")
+_PHONG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../assets/phong")
 PHONG_DAM = os.path.join(_PHONG, "BeVietnamPro-Bold.ttf")
 PHONG_THUONG = os.path.join(_PHONG, "BeVietnamPro-Regular.ttf")
 

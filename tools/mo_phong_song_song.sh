@@ -36,7 +36,7 @@ for i in $(seq 1 "$N"); do
   k=$(( left < PER ? left : PER ))
   f="$TMP/mp_$i.json"
   FILES+=("$f")
-  "$GODOT" --headless --path "$DIR/godot" -s res://tools/mo_phong.gd -- --im --lan="$k" --seed-dau="$s" --ra="$f" "${PASS[@]+"${PASS[@]}"}" \
+  "$GODOT" --headless --path "$DIR" -s res://tools/mo_phong.gd -- --im --lan="$k" --seed-dau="$s" --ra="$f" "${PASS[@]+"${PASS[@]}"}" \
     > "$TMP/log_$i.txt" 2>&1 &
   PIDS+=($!)
   s=$(( s + k ))

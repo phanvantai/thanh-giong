@@ -3,7 +3,7 @@
 """Bảng màu chủ 32 màu + màu đạn dành riêng (docs/06 §2).
 
 Mọi script sinh hình lấy màu ở đây. Tên màu là tiếng Việt không dấu.
-Chạy trực tiếp: xuất godot/assets/bang_mau.png (32 × 1, đúng thứ tự BANG_CHU).
+Chạy trực tiếp: xuất assets/bang_mau.png (32 × 1, đúng thứ tự BANG_CHU).
 """
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def mau_chuong() -> list[tuple[str, tuple[int, int, int]]]:
 
 
 def xuat_png() -> str:
-    """Xuất godot/assets/bang_mau.png 32 × 1."""
+    """Xuất assets/bang_mau.png 32 × 1."""
     from PIL import Image
     import chung
     img = Image.new("RGBA", (len(BANG_CHU), 1))

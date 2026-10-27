@@ -121,7 +121,7 @@ Hình to hơn hitbox nhưng **hitbox vẫn vẽ ở giữa ngực hoặc thân**
 ```
 sm_core   Canvas premultiplied · mask đa giác supersample ×4 trong khung bao · Pen (đv logic → px, xoay, lật)
           chất liệu: tex_then (fbm mài), tex_vang/tex_bac (tờ lá vuông + loang), tex_trung (Voronoi 2 tầng), rac_vang
-          lacquer(): 3 nấc + bóng sắc từ distanceTransform · outline_under() · rim_outer() · chữ Be Vietnam Pro (OFL, có sẵn trong godot/assets/phong)
+          lacquer(): 3 nấc + bóng sắc từ distanceTransform · outline_under() · rim_outer() · chữ Be Vietnam Pro (OFL, có sẵn trong assets/phong)
 sm_nv     ve_long_quan(s, tu_the) · ve_rong_dau/dot · 5 quái · ve_thuong_luong_dau(ha) · ve_ngu_tinh_dau/dot/duoi · đạn · vỏ sò · lò rèn
 sm_canh   ve_nuoc (tầng + chỉ vàng + bọt trứng + lân tinh) · ve_cat (đường triều) · ve_da (vân tầng) · ve_loi_da · thuyền Đông Sơn ·
           cột đồng + lửa · cửa đồng · cọc tre · lưới · san hô · rong · sỏi · den() · bloom/grade/vignette

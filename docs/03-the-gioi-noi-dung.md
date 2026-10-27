@@ -348,7 +348,7 @@ Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thờ
 | Rết Tinh | Đầu 14 | Đốt 8 | Trồi lên (B) 26 là đòn đã báo |
 | Mộc Tinh | Thân 12 (pha 1–2, đứng yên); **30 ở pha 3** (đuổi 28 px/s ≤ 40) | Cành 0 ngoài đòn D (cành quét 28 là đòn đã báo); rễ trồi chỉ gây sát thương trong đòn A | Mầm Gỗ chạm 15 (bảng §2.3) |
 
-Lược đồ `data/trum/<id>.json` có `manh[].cham` cho từng mảnh (07 §5).
+Lược đồ `assets/data/trum/<id>.json` có `manh[].cham` cho từng mảnh (07 §5).
 
 ## 7. Nguồn và chỗ sáng tạo
 

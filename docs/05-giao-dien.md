@@ -95,7 +95,7 @@ Cài đặt, **Lưu và về Làng** (lượt được giữ ở đầu phòng h
 - **Kết quả**: THẮNG / THUA, chương, phòng xa nhất, thời gian, quái hạ, vỏ sò (nhặt + đường xa + thắng, chạy số), nút **+50% vỏ sò (quảng cáo)**,
   nút **Về Làng**. Trang Thư Tịch mới, kỹ năng mới mở, thành tựu mới hiện dạng thẻ nhỏ.
 - Khi thua: dòng **"Bị hạ bởi: Cá Kiếm (húc)"** (tên quái/trùm + tên đòn, lấy từ sự kiện `PlayerHit` cuối cùng) và **một mẹo theo nguyên nhân**
-  (bảng `data/meo.json`, xoay vòng): đòn có vạch/vòng đỏ → "Vạch đỏ là đòn sắp tới — chạy khỏi vạch"; đạn → "Đứng sau đá để chặn đạn";
+  (bảng `assets/data/meo.json`, xoay vòng): đòn có vạch/vòng đỏ → "Vạch đỏ là đòn sắp tới — chạy khỏi vạch"; đạn → "Đứng sau đá để chặn đạn";
   chạm thân → "Giữ khoảng cách, quái chạm vào cũng mất máu"; gai/mây độc → "Ô gai và mây độc gây sát thương liên tục"; trùm → cơ chế của trùm đó
   (sắt nung, nước dâng, bốn trống).
 

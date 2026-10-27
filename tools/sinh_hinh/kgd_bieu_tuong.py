@@ -6,7 +6,7 @@
 Hình nguyên thuỷ + 35 hình port nguyên từ `bao-cao/phong-cach/khac-go-muc/sinh/bieu_tuong.py` (lõi chung kg_khac/kg_mau)
 + 2 Thần khí M1 (tk_trong_dong, tk_vay_rong) + biểu tượng Hồi máu.
 
-Xuất (godot/assets/, ×4, ti_le 0,25):
+Xuất (assets/, ×4, ti_le 0,25):
   ui/bieu_tuong_ky_nang.png  ô 128 × 128, 8 cột × 5 hàng, thứ tự CỐ ĐỊNH `chi_so` (giữ như bản pixel). M2: đủ 40 ô (30 kỹ năng + 5 Song Kỹ
                              + 5 Thần khí; `da_ve`) — M2 thêm tk_chieng_dong, tk_long_chim_lac, tk_ngoc_bien (luồng D).
   ui/bieu_tuong_vu_khi.png   ô 128 × 128 × 2: lao_dong, no_dong (Lò Đúc M2).

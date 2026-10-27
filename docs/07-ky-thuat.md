@@ -6,56 +6,53 @@
   (dưới đây gọi là `GODOT`). Export template Android + iOS 4.7.2 đã cài ở `~/Library/Application Support/Godot/export_templates/4.7.2.stable`.
 - **GDScript có khai báo kiểu**; bật cảnh báo `untyped_declaration` = Error. Renderer **Compatibility** (`gl_compatibility`) cho mọi nền tảng.
 - Python 3 + Pillow 12 + numpy 2 + scipy (đã có) cho sinh hình/âm; `oggenc` (đã có) mã hóa nhạc.
-- Bộ chạy test tự viết, không thư viện ngoài (như `games/quang-trung/godot/tests/run_tests.gd`).
+- Bộ chạy test tự viết, không thư viện ngoài (như `games/quang-trung/tests/run_tests.gd`).
 - Quy ước tên: **lớp, hàm, biến bằng tiếng Anh** (`World`, `BulletManager`, `InputSource`); **id dữ liệu, tên file nội dung, khóa dịch bằng tiếng Việt
   không dấu** (`kim_da_tia`, `c1_tom_binh.png`); chú thích bằng tiếng Việt.
 
 ## 2. Cấu trúc thư mục
 
 ```
-lac-long-quan/                         # gốc repo
-├─ README.md, docs/                    # tài liệu
+lac-long-quan/                         # gốc repo = project Godot (bố cục Claude Code Game Studios)
+├─ project.godot, export_presets.cfg, project.yaml, CLAUDE.md
+├─ README.md, docs/                    # tài liệu (docs/BUILD.md, docs/TESTING.md, docs/API.md)
 ├─ bao-cao/                            # báo cáo mô phỏng, kiểm thử, chơi thử (YYYY-MM-DD-<việc>.md / .json)
-├─ tools/
-│  ├─ sinh_hinh/                       # bang_mau.py, hoa_van.py, chung.py, nhan_vat.py, quai.py, trum.py, tiles.py, ui.py, tranh.py, icon.py, tat_ca.py
-│  ├─ sinh_am/                         # nhac_cu.py, nhac.py, hieu_ung.py, tat_ca.py
-│  ├─ sinh_phong_so.py                 # phông số pixel → godot/assets/phong/
-│  ├─ kiem_mau.py, kiem_doc_duoc.py    # kiểm màu đạn dành riêng, kiểm đọc được ở 50%
-│  ├─ mo_phong_song_song.sh, tong_hop_mo_phong.py
-│  └─ out/                             # tờ tổng hợp (gitignore)
-└─ godot/
-   ├─ project.godot, export_presets.cfg, features.cfg, BUILD.md, TESTING.md
-   ├─ data/                            # mọi nội dung và số liệu (§5)
-   ├─ scripts/
-   │  ├─ core/                         # MÔ PHỎNG THUẦN: không Node, không đọc thời gian thật
-   │  │  ├─ world.gd, rng_streams.gd, grid.gd, events.gd, run_state.gd, room_runner.gd, spawner.gd, input_frame.gd, run_decision.gd
-   │  │  ├─ player.gd, enemy.gd, bullet_manager.gd, chain.gd, damage.gd, status.gd, long_khi.gd
-   │  │  ├─ skills.gd, skill_effects.gd, relics.gd
-   │  │  ├─ ai/                        # lao.gd, huc.gd, ban_thang.gd, ban_toa.gd, nem_vong.gd, tach.gd, bay.gd, don_tho.gd, khien.gd
-   │  │  └─ boss/                      # boss_base.gd, thuong_luong.gd, ngu_tinh.gd, cao_ba_duoi.gd, ho_tinh.gd, ret_tinh.gd, moc_tinh.gd
-   │  ├─ run/                          # run_controller.gd (đồng hồ 60 Hz, khựng hình, tạm dừng), run_recorder.gd (ghi/phát lại)
-   │  ├─ input/                        # input_source.gd, joystick_logic.gd, touch_input.gd, keyboard_input.gd, script_input.gd, bot_input.gd
-   │  ├─ bot/                          # bot_brain.gd, bot_profiles.gd
-   │  ├─ meta/                         # data_db.gd, profile.gd, save_io.gd, economy.gd, unlocks.gd, achievements.gd, daily.gd
-   │  ├─ monetization/                 # monetization.gd, ads_provider.gd, store_provider.gd, stub_ads.gd, stub_store.gd, analytics.gd
-   │  ├─ view/                         # world_view.gd, enemy_view.gd, bullet_view.gd, chain_view.gd, telegraph_view.gd, fx.gd, juice.gd
-   │  ├─ ui/                           # hud.gd, card_pick.gd, pause.gd, revive.gd, result.gd, village.gd, chapter_select.gd, drum_tree.gd,
-   │  │                                #   forge.gd, codex.gd, achievements_ui.gd, outfits.gd, shop.gd, daily_ui.gd, settings.gd, story.gd, shrine.gd, market.gd
-   │  ├─ audio.gd                      # autoload AmThanh
-   │  └─ main.gd                       # điều hướng màn hình + cờ dòng lệnh
-   ├─ scenes/                          # main.tscn, run.tscn, village.tscn, ... (mỏng; logic ở scripts/)
-   ├─ shaders/                         # chop_trang, tinh_anh, ac_mong, bang_mau_trang_phuc
-   ├─ assets/                          # SINH RA bởi tools/ (commit vào repo để build không cần Python)
-   ├─ localization/chuoi.csv
-   ├─ tests/                           # run_tests.gd, test_*.gd, kich_ban/, ho_so/ (hồ sơ mẫu), phat_lai/ (lượt ghi sẵn)
-   └─ tools/                           # mo_phong.gd, phat_lai.gd, do_hieu_nang.gd, kiem_du_lieu.gd
+├─ design/, production/                # tài liệu của Claude Code Game Studios
+├─ src/
+│  ├─ core/                            # MÔ PHỎNG THUẦN: không Node, không đọc thời gian thật
+│  │  ├─ world.gd, rng_streams.gd, grid.gd, events.gd, run_state.gd, room_runner.gd, spawner.gd, input_frame.gd, run_decision.gd
+│  │  ├─ player.gd, enemy.gd, bullet_manager.gd, chain.gd, damage.gd, status.gd, long_khi.gd
+│  │  ├─ skills.gd, skill_effects.gd, relics.gd
+│  │  ├─ ai/                           # lao.gd, huc.gd, ban_thang.gd, ban_toa.gd, nem_vong.gd, tach.gd, bay.gd, don_tho.gd, khien.gd
+│  │  └─ boss/                         # boss_base.gd, thuong_luong.gd, ngu_tinh.gd, cao_ba_duoi.gd, ho_tinh.gd, ret_tinh.gd, moc_tinh.gd
+│  ├─ run/                             # run_controller.gd (đồng hồ 60 Hz, khựng hình, tạm dừng), run_recorder.gd (ghi/phát lại)
+│  ├─ input/                           # input_source.gd, joystick_logic.gd, touch_input.gd, keyboard_input.gd, script_input.gd, bot_input.gd
+│  ├─ bot/                             # bot_brain.gd, bot_profiles.gd
+│  ├─ meta/                            # data_db.gd, profile.gd, save_io.gd, economy.gd, unlocks.gd, achievements.gd, daily.gd
+│  ├─ monetization/                    # monetization.gd, ads_provider.gd, store_provider.gd, stub_ads.gd, stub_store.gd, analytics.gd
+│  ├─ view/                            # world_view.gd, enemy_view.gd, bullet_view.gd, chain_view.gd, telegraph_view.gd, fx.gd, juice.gd
+│  ├─ ui/                              # hud.gd, card_pick.gd, pause.gd, revive.gd, result.gd, village.gd, chapter_select.gd, drum_tree.gd,
+│  │                                   #   forge.gd, codex.gd, achievements_ui.gd, outfits.gd, shop.gd, daily_ui.gd, settings.gd, story.gd, shrine.gd, market.gd
+│  ├─ audio.gd                         # autoload AmThanh
+│  └─ main.gd                          # điều hướng màn hình + cờ dòng lệnh
+├─ scenes/                             # main.tscn, run.tscn, village.tscn, ... (mỏng; logic ở src/)
+├─ assets/                             # SINH RA bởi tools/ (commit vào repo để build không cần Python)
+│  ├─ data/                            # mọi nội dung và số liệu (§5)
+│  └─ shaders/                         # chop_trang, tinh_anh, ac_mong, bang_mau_trang_phuc
+├─ localization/chuoi.csv
+├─ tests/                              # run_tests.gd, test_*.gd, kich_ban/, ho_so/ (hồ sơ mẫu), phat_lai/ (lượt ghi sẵn)
+└─ tools/                              # Godot: mo_phong.gd, phat_lai.gd, do_hieu_nang.gd, do_quai_ket.gd, pixel3.sh
+   ├─ sinh_hinh/                       # Python sinh hình (.gdignore)
+   ├─ sinh_am/                         # Python sinh âm (.gdignore)
+   ├─ sinh_phong_so.py, kiem_mau.py, sinh_duong_boi.py, mo_phong_song_song.sh, tong_hop_mo_phong.py
+   └─ out/                             # tờ tổng hợp (gitignore)
 ```
 
 ## 3. Kiến trúc
 
 ### 3.1. Mô phỏng tách khỏi hiển thị
 
-- `scripts/core/` chứa **toàn bộ luật** dưới dạng `RefCounted`: `World` giữ người chơi, quái, đạn, vật thể, lưới ô, RNG, đồng hồ bước.
+- `src/core/` chứa **toàn bộ luật** dưới dạng `RefCounted`: `World` giữ người chơi, quái, đạn, vật thể, lưới ô, RNG, đồng hồ bước.
   `World.step(input: InputFrame)` tiến **đúng 1 bước = 1/60 s**. Không dùng `delta`, `Time`, `randf()` toàn cục hay engine vật lý trong `core/`.
 - Mỗi bước trả danh sách **sự kiện** (`EnemyHit`, `EnemyKilled`, `PlayerHit`, `NearMiss`, `BulletSpawned`, `TelegraphStarted`, `PhaseChanged`, `RoomCleared`,
   `PickupCollected`...). Lớp `view/` và `ui/` chỉ đọc trạng thái + nghe sự kiện để vẽ, phát âm, rung.
@@ -64,7 +61,7 @@ lac-long-quan/                         # gốc repo
   `awaiting_decision` thì `step()` không tiến đồng hồ). UI, bot và kịch bản đều tạo `RunDecision`; UI không bao giờ sửa trạng thái World trực tiếp.
 - **Tất định**: cùng **tiêu đề lượt** (seed + cài đặt ảnh hưởng luật, §7) + cùng chuỗi `InputFrame` + cùng chuỗi `RunDecision` → cùng kết quả bit-đúng.
   Nhờ vậy: chạy headless nhanh (không vẽ), phát lại trọn một lượt, test hồi quy.
-- **Khựng hình, chậm thời gian, tạm dừng** làm ở lớp điều khiển (`scripts/run/run_controller.gd`): đơn giản là không gọi / gọi ít `step()` trong vài khung hình thật.
+- **Khựng hình, chậm thời gian, tạm dừng** làm ở lớp điều khiển (`src/run/run_controller.gd`): đơn giản là không gọi / gọi ít `step()` trong vài khung hình thật.
   Mô phỏng không biết tới chúng → headless bỏ qua hoàn toàn.
 - **RNG tách luồng** (`RngStreams`, mỗi luồng một `RandomNumberGenerator` seed từ seed lượt + hằng số): `map` (chọn sơ đồ), `spawn` (điểm hiện, Tinh Anh),
   `cards` (rút thẻ, Miếu, Chợ), `combat` (chí mạng, né, Rễ Trói), `ai` (lựa chọn của quái/trùm), `fx` (chỉ cho hiển thị, không ảnh hưởng luật).
@@ -72,13 +69,13 @@ lac-long-quan/                         # gốc repo
 
 ### 3.2. Autoload
 
-Chỉ hai: `AmThanh` (`scripts/audio.gd`, bus `Nhac` / `HieuUng` / `GiaoDien`) và `Monetization` (§11). Dữ liệu (`DataDB`), hồ sơ (`Profile`),
+Chỉ hai: `AmThanh` (`src/audio.gd`, bus `Nhac` / `HieuUng` / `GiaoDien`) và `Monetization` (§11). Dữ liệu (`DataDB`), hồ sơ (`Profile`),
 lưu (`SaveIO`) là **lớp tĩnh nạp lười** để test headless (`-s`) dùng được không cần cây cảnh (cách làm của quang-trung).
 
 ### 3.3. Luồng màn hình
 
 `main.gd` là bộ điều hướng: một `Control` gốc thay cảnh con (`village.tscn`, `chapter_select.tscn`, `run.tscn`, ...) và xếp lớp phủ (tạm dừng, chọn thẻ).
-`run.tscn` = `RunController` (`scripts/run/run_controller.gd`: giữ `World`, gọi `step` theo đồng hồ cố định 60 Hz tích lũy, chuyển `RunDecision`
+`run.tscn` = `RunController` (`src/run/run_controller.gd`: giữ `World`, gọi `step` theo đồng hồ cố định 60 Hz tích lũy, chuyển `RunDecision`
 từ lớp phủ vào World, đưa cả hai luồng vào `RunRecorder`) + `WorldView` + `HUD` + lớp phủ.
 
 ## 4. Thiết lập project
@@ -98,7 +95,7 @@ từ lớp phủ vào World, đưa cả hai luồng vào `RunRecorder`) + `World
 | Boot splash | `assets/ui/khoi_dong.png`, nền `#1E1A16`, tắt logo Godot |
 | Internationalization | `localization/chuoi.csv` (vi, en) |
 
-## 5. Dữ liệu (`godot/data/`)
+## 5. Dữ liệu (`assets/data/`)
 
 Mọi số liệu ở 02–04 nằm ở đây; code không chứa số cân bằng. `tools/kiem_du_lieu.gd` (và test) kiểm: id trùng, tham chiếu không tồn tại, khóa dịch thiếu,
 giá trị ngoài khoảng, sơ đồ phòng sai (§6). JSON của Godot đọc mọi số thành `float` → khi cần `int` thì ép `int()` ở `DataDB`; **không** lưu seed bằng JSON.
@@ -109,7 +106,7 @@ giá trị ngoài khoảng, sơ đồ phòng sai (§6). JSON của Godot đọc 
 | `song_ky.json` | 5 Song Kỹ: `id, cap [hanh_a, hanh_b], trong_so?, tham_so` |
 | `than_khi.json` | 5 Thần khí: `id, trong_so?, tham_so` |
 | `vu_khi.json` | `he_so_moi_cap` (0,08) + `vu_khi: [...]` 4 vũ khí: `id, he_so_st, he_so_toc, dan {loai, toc, xuyen, ban_kinh, hinh}, cap3 {...}, cap5 {...}, mo_khoa, gia_nang [600,1200,2200,3500]` |
-| `nguoi_choi.json` | Chỉ số gốc 02 §4.1 (`mau_toi_da, cong, toc_danh, toc_chay, chi_mang, st_chi_mang, hb_dan, hb_tuong, bat_tu_sau_trung, tran_giam_st, tang_toc, dung, dung_yen_de_danh, ra_tay, dem_ne, ne_noi_nghi, vu_khi_mac_dinh`), `long_khi {...}` 02 §3 (M2 thêm chỗ đáp: `dap_cach_quai` 40, `dap_cach_dau_trum` 96, `dap_o_thoang` 16, `bat_tu_sau_dap` 0,5), `can_dieu_khien {...}` 02 §2.1/§2.3, `hoi_sinh {mau, bat_tu, so_lan_tra_phi}` 02 §10, `doi_the {mien_phi_goc, toi_da}` 02 §7.1, `the_hoi_mau` 02 §14, `day_lui` 02 §12, `mieu {hoi_mau, ban_kinh}`, `trum_phu_hoi_mau` 02 §1.1 (khóa đầy đủ + mặc định: `godot/API.md` §14) |
+| `nguoi_choi.json` | Chỉ số gốc 02 §4.1 (`mau_toi_da, cong, toc_danh, toc_chay, chi_mang, st_chi_mang, hb_dan, hb_tuong, bat_tu_sau_trung, tran_giam_st, tang_toc, dung, dung_yen_de_danh, ra_tay, dem_ne, ne_noi_nghi, vu_khi_mac_dinh`), `long_khi {...}` 02 §3 (M2 thêm chỗ đáp: `dap_cach_quai` 40, `dap_cach_dau_trum` 96, `dap_o_thoang` 16, `bat_tu_sau_dap` 0,5), `can_dieu_khien {...}` 02 §2.1/§2.3, `hoi_sinh {mau, bat_tu, so_lan_tra_phi}` 02 §10, `doi_the {mien_phi_goc, toi_da}` 02 §7.1, `the_hoi_mau` 02 §14, `day_lui` 02 §12, `mieu {hoi_mau, ban_kinh}`, `trum_phu_hoi_mau` 02 §1.1 (khóa đầy đủ + mặc định: `docs/API.md` §14) |
 | `quai.json` | `quai: [...]` 17 quái (15 + 2 quái phụ): `id, chuong, hinh, hb, mau, cham, dan, toc, gia` (null = quái phụ), `ai` (chuỗi hoặc mảng kiểu), `bay` (bool), `bay_dan` ([min, max] nếu hiện theo bầy), `tham_so_ai {...}` |
 | `trum/<id>.json` | Mỗi trùm: `mau, v_tb, nguong_pha [0.66, 0.33], ten_pha? [khóa dịch theo pha], bat_tu_chuyen_pha? (1,5), manh [{id, loai: chinh\|dot\|duoi\|canh, hinh, hb, he_so_nhan (1 / 0.5), cham, khoang?}], don {id: {bao_truoc, st, ...}}, chu_ky_pha [[...], ...], ac_mong_them` |
 | `chuong.json` | Mỗi chương: `thu_tu_phong` (20 loại), `so_do_phong_1` (id), `so_do_chien_dau` (12 id, gồm cả `so_do_phong_1`), `so_do_mieu` (`chung_mieu`), `so_do_cho` (`chung_cho`), `so_do_phu`, `so_do_trum`, `so_do_huong_dan` (tùy chọn, mặc định `c0_huong_dan` — phòng 0), `trum_phu`, `trum`, `quai`, `cap_toi_da_theo_phong` (tùy chọn, 20 số: rút sơ đồ chiến đấu có `cap` ≤ số đó, 0 = không lọc — lõi đọc từ M2), `tranh_khuon_lien_ke` (tùy chọn, bool: không rút sơ đồ cùng `khuon` với phòng chiến đấu liền trước — lõi đọc từ M2; mỗi lọc mà lọc hết thì bỏ lọc), `so_do_tu_phong` (tùy chọn, {id sơ đồ: phòng sớm nhất được rút}, vắng = 1, lọc cùng chỗ `yeu_to_tu_phong` — lõi đọc từ M2), `trong_so_so_do` (tùy chọn, mảng luật `{phong: [đầu, cuối], cap?, so_do?, nhan}`: nhân trọng số rút sơ đồ, các luật khớp nhân dồn; vắng / bằng nhau = rút đều — lõi đọc từ M2), `dot2_nua_doi_dien` (tùy chọn, bool: đợt 2+ hiện ở nửa phòng đối diện đợt 1 so với người chơi, lọc hết thì bỏ lọc — lõi đọc từ M2), `quai_tu_phong` ({id: phòng đầu tiên được rút}, vắng = 1), `yeu_to_tu_phong` (tùy chọn, {ký tự vật thể: phòng đầu tiên}, vd. `{"o":1,"t":1,"x":2,"\|":3,"n":3,"z":3,"^":6}` — sơ đồ có ký tự chưa mở thì chưa được rút, THIET_KE_MAN §3.7), `nhac`, `he_so_so`, `tran_dan`, `bang_mau`, `so_dot` (20 số: số đợt mỗi phòng), `gai_st`, `gai_chu_ky` |
@@ -140,7 +137,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
 
 ## 6. Phòng
 
-- Mỗi sơ đồ `data/phong/<id>.json`: `{ "id", "chuong" (0 = dùng chung), "loai": "chien_dau|phu|trum|mieu|cho|huong_dan", "luoi": [26 chuỗi × 16 ký tự],
+- Mỗi sơ đồ `assets/data/phong/<id>.json`: `{ "id", "chuong" (0 = dùng chung), "loai": "chien_dau|phu|trum|mieu|cho|huong_dan", "luoi": [26 chuỗi × 16 ký tự],
   "quai_cho_phep": [...] (mặc định cả chương), "gioi_han": {"ca_kiem": 1}, "uu_tien": {"sua_lua": {"trong_so": 3, "diem": "b"}} }`.
   `uu_tien`: nhân trọng số rút loại quái đó (mặc định ×3; trọng số gốc mỗi loại 10) và tùy chọn chỉ định loại điểm hiện (`s`, `b`, `h`).
   `gioi_han` là giới hạn **cả phòng** (mọi đợt cộng lại — `RoomRunner.wave_counts`).
@@ -148,7 +145,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   (ghi chú — lõi tự suy yếu tố từ ký tự lưới), `"trieu": {"chu_ky", "kho", "bao_truoc"}` (ghi đè nhịp triều `vat_the.json` cho riêng sơ đồ này — lõi đọc),
   và **lớp trang trí chỉ để vẽ** (lõi bỏ qua, không vào băm): `"san": "cat|hang|tro|..."` (bộ tile sàn), `"toi": 0.5–1.0` (độ tối lớp nền, chỉ nhân vào nền),
   `"diem_nhan": [{"loai", "x", "y", "w", "h"}]` (điểm nhấn 8–12 ô vẽ chồng lên ô của nó, 06 §0.3), `"trang_tri": {"cau": [[x, y], ...], ...}` (vật trang trí
-  theo ô: cầu đá...). Đổi lược đồ: luồng A cập nhật mục này + `godot/API.md`.
+  theo ô: cầu đá...). Đổi lược đồ: luồng A cập nhật mục này + `docs/API.md`.
 - **Cửa lệch**: `D` là 3 ô liền ở hàng 0 **ở bất kỳ cột nào** (không bắt buộc cột 6–8); lõi đọc `grid.door_cells` (đích bot / DemoPilot = ô giữa). **Viền** được là
   `#` hoặc `~` (biển mở; đạn bay ra khỏi khung phòng thì tan — ô ngoài lưới chặn đạn).
 - Sơ đồ dùng chung: `c0_huong_dan`, `chung_mieu`, `chung_cho` (03 §3.1).
@@ -175,7 +172,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   Nước nông `,` (và `t` khi dâng): người chơi chậm 25%, **+20% tốc đánh**; chương 1 quái biển không chậm. Gai `^`: **quái đi bộ cũng mất máu** (`vat_the.gai.st_quai`
   mỗi `gai_chu_ky`; `vat_the.gai.bat_quai` = 1, bật từ 19/10) — AI quái đi bộ đi theo `NavField` (chi phí gai 6) nên tránh gai; quái lao/húc
   (Ốc Con, Cá Kiếm) đi thẳng qua thì dính. Ma trận "chặn gì" và số liệu: THIET_KE_MAN §3.3–§3.4; trạng thái động ở `Props`
-  (`scripts/core/props.gd`), có trong băm, dựng lại mỗi đầu phòng (lưu đầu phòng không chép thêm gì).
+  (`src/core/props.gd`), có trong băm, dựng lại mỗi đầu phòng (lưu đầu phòng không chép thêm gì).
 
 - Ví dụ `c1_02` (rút gọn hàng giữa):
   ```
@@ -225,7 +222,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
   | `quit` | `"abandon"` | Bỏ lượt |
 
   World chỉ nhận quyết định hợp lệ với trạng thái chờ hiện tại (sai thì báo lỗi trong test, bỏ qua trong bản phát hành).
-- Ghi lượt: `RunRecorder` (`scripts/run/run_recorder.gd`) ghi `user://phat_lai/<thời điểm>.json`:
+- Ghi lượt: `RunRecorder` (`src/run/run_recorder.gd`) ghi `user://phat_lai/<thời điểm>.json`:
   ```json
   { "phien_ban_luat": 1, "seed": "<int64 dạng chuỗi>", "chuong": 1, "do_kho": "thuong", "thu_thach": null,
     "cai_dat_luat": { "hoa_rong_tu_dong": false, "luot_dau_tien": false },
@@ -234,7 +231,7 @@ Hiệu ứng kỹ năng viết trong `skill_effects.gd`: một bảng `id → đ
     "go_loi": { "bat_tu": true },                 // chỉ kiểm thử (--bat-tu); nằm trong tiêu đề vì đổi luật
     "dau_phong": "<var_to_str trạng thái đầu phòng>",  // chỉ khi lượt được tiếp tục từ bản lưu: phát lại bắt đầu từ đây
     "tao_boi": { "cong_cu": "DemoPilot", "seed": "...", "giay": 150, "bat_tu": true },  // chỉ bản ghi sinh bằng phat_lai.gd --tao
-    "dau_van": { "du_lieu": "<sha256 data/**/*.json>", "loi": "<sha256 scripts/core/**/*.gd>" },  // M2, phat_lai.gd ghi: lệch thì báo "data đổi" / "lõi đổi" / "y nguyên → lỗi tất định"
+    "dau_van": { "du_lieu": "<sha256 assets/data/**/*.json>", "loi": "<sha256 src/core/**/*.gd>" },  // M2, phat_lai.gd ghi: lệch thì báo "data đổi" / "lõi đổi" / "y nguyên → lỗi tất định"
     "input": [[step, mx, my, ult], ...],          // InputFrame nén: chỉ ghi bước có giá trị đổi; mx, my = move × 256
     "decisions": [[step, "card", 1], ...],        // step tuyệt đối; kể cả "quit" lúc đang chơi
     "so_buoc": 9000,                              // bước cuối (phát lại chạy tới đây)
@@ -266,7 +263,7 @@ mô phỏng để mượt trên màn 90/120 Hz.
 
 ## 9. Kiểm thử
 
-Mọi lệnh chạy trong `godot/`. Chi tiết từng bước và giá trị mong đợi sẽ ở `godot/TESTING.md` (viết ở M0, cập nhật mỗi mốc).
+Mọi lệnh chạy ở gốc repo. Chi tiết từng bước và giá trị mong đợi sẽ ở `docs/TESTING.md` (viết ở M0, cập nhật mỗi mốc).
 
 ### 9.1. Test tự động headless
 ```bash
@@ -304,7 +301,7 @@ lượt thật (không `tao_boi`) chỉ chép băm mới khi phát lại vẫn k
   ```bash
   GODOT --headless --path . -s res://tools/mo_phong.gd -- --chuong=1 --lan=100 --bot=trung_binh --ho-so=res://tests/ho_so/trong.json --seed-dau=1 --ra=../bao-cao/mp_c1.json
   ../tools/mo_phong_song_song.sh 8 --chuong=1 --lan=500 --bot=trung_binh --ho-so=res://tests/ho_so/vong1_day.json
-  python3 ../tools/tong_hop_mo_phong.py ../bao-cao/mp_*.json     # bảng: tỉ lệ thắng, phòng chết trung vị, thời gian phòng/trùm, sát thương nhận, tỉ lệ chọn/thắng theo kỹ năng
+  python3 tools/tong_hop_mo_phong.py bao-cao/mp_*.json     # bảng: tỉ lệ thắng, phòng chết trung vị, thời gian phòng/trùm, sát thương nhận, tỉ lệ chọn/thắng theo kỹ năng
   ```
   Mỗi lần đổi số liệu: 100 lượt/chương; trước mỗi mốc: 500 lượt/chương (8 tiến trình song song ≈ 25 phút). Hồ sơ mẫu trong `tests/ho_so/`:
   `trong`, `vong1_day`, `giua_game` (vòng 1 đầy + vòng 2 nửa, vũ khí cấp 3), `day_du`. Báo cáo có thêm: DPS hiệu dụng đo được ở phòng 10/20 (so với 02 §11.1),
@@ -323,7 +320,7 @@ lượt thật (không `tao_boi`) chỉ chép băm mới khi phát lại vẫn k
 ```bash
 tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5   # Pixel 3 (từ 19/10)
 ```
-(Từ 19/10 chủ dự án cấm mở cửa sổ Godot trên Mac: kịch bản / bot có hình / quay chạy trên Pixel 3 qua `godot/tools/pixel3.sh`, Mac chỉ `--headless` — godot/TESTING.md §2, §5.) Lệnh, mỗi dòng một lệnh, `#` là chú thích; toạ độ là px logic màn hình:
+(Từ 19/10 chủ dự án cấm mở cửa sổ Godot trên Mac: kịch bản / bot có hình / quay chạy trên Pixel 3 qua `tools/pixel3.sh`, Mac chỉ `--headless` — docs/TESTING.md §2, §5.) Lệnh, mỗi dòng một lệnh, `#` là chú thích; toạ độ là px logic màn hình:
 
 | Lệnh | Ý nghĩa |
 |---|---|
@@ -337,7 +334,7 @@ tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5   # Pix
 | `cho_cho` / `cho_hanh_trang` / `mua <id>` / `roi_cho` / `doi_the` | (M2) Chờ bảng Chợ / chờ chọn kỹ năng đầu lượt / mua món id ở Chợ / Đi tiếp / đổi thẻ miễn phí |
 | `nut <chữ>` | Chạm nút có đúng chữ đó |
 | `anh <file.png>` | Chụp màn hình vào `user://anh/` (kèm `<file>.json` vị trí đạn để kiểm đọc được) |
-| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, cho, doi_the, hoi_sinh` (đủ danh sách: godot/API.md `ScriptInput.check_value`) |
+| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, cho, doi_the, hoi_sinh` (đủ danh sách: docs/API.md `ScriptInput.check_value`) |
 | `thoat` | Thoát |
 
 Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. Kịch bản tối thiểu: `co_ban.txt` (đi, đứng bắn, chọn thẻ), `cham_dup.txt` (chạm đúp đúng/sai luật),
@@ -350,7 +347,7 @@ Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. K�
 ```bash
 tools/pixel3.sh chay --tu-dong=trung_binh --chuong=1 --toc=4                       # bot chơi có hình trên Pixel 3, tua ×4
 GODOT --path . -- --chuong=3 --phong=20 --seed=2 --tu-dong --cho=40 --anh=moc_tinh.png   # chụp vào user://anh/moc_tinh.png rồi thoát
-python3 ../tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_userdata/<tên project>/anh/moc_tinh.png"
+python3 tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_userdata/<tên project>/anh/moc_tinh.png"
 # thu nhỏ 50%, mỗi viên đạn trong .json phải còn ≥ 1 pixel màu lõi dành riêng; chạy cả với --do-kho=ac_mong (bảng màu đêm).
 # Ảnh Hồ Tinh pha 2: dấu đuôi lửa của bản thật phải còn ≥ 2 pixel màu lửa cáo ở 50% (cả Thường và Ác Mộng).
 ```
@@ -366,7 +363,7 @@ và tải lại không vào phòng; hồ sơ hỏng → đọc `.bak`; `save_ver
 
 ### 9.7. Agent chơi thử
 Ở cuối M1, M2, M3, M4, M5: một agent **khác** agent lập trình chơi bằng kịch bản chạm + bot có hình + xem ảnh, chấm theo phiếu dưới (chép vào
-`godot/TESTING.md` ở M0b): đã tay, đọc được, công bằng khi chết (0–10 mỗi mục), nhịp phòng, độ khó cảm nhận, danh sách lỗi (chặn / thường / nhỏ).
+`docs/TESTING.md` ở M0b): đã tay, đọc được, công bằng khi chết (0–10 mỗi mục), nhịp phòng, độ khó cảm nhận, danh sách lỗi (chặn / thường / nhỏ).
 Báo cáo vào `bao-cao/YYYY-MM-DD-choi-thu-<mốc>.md`. **Đạt** khi ba mục chấm điểm đều ≥ 7 và 0 lỗi chặn.
 
 | Điểm | Đã tay | Đọc được | Công bằng khi chết |
@@ -437,7 +434,7 @@ Monetization (autoload)
 | iOS Simulator | Template chính thức 4.7.2 có lát simulator chỉ x86_64, không chạy trên simulator iOS 27 của máy M1 → phải tự build template arm64 (`scons platform=ios target=template_debug arch=arm64 simulator=yes`); làm ở M6. Mở cửa sổ simulator bằng `open -a DeviceHub` (Xcode 27 không có Simulator.app) |
 | macOS (chơi thử) | Chạy thẳng `GODOT --path .`; không cần xuất bản Mac |
 
-Lệnh và chi tiết từng bước nằm ở `godot/BUILD.md` (M0), theo khuôn của `games/quang-trung/godot/BUILD.md`.
+Lệnh và chi tiết từng bước nằm ở `docs/BUILD.md` (M0), theo khuôn của `games/quang-trung/docs/BUILD.md`.
 
 ## 13. Quy tắc cho agent lập trình
 

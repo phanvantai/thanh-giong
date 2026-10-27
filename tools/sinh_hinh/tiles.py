@@ -426,7 +426,7 @@ def tao_c1_tiles() -> tuple[np.ndarray, dict]:
 CHON_SAN = [0, 0, 0, 1, 1, 0, 2, 3]   # sàn trơn nhiều, gợn vừa, vỏ ốc/sỏi hiếm
 
 
-# Phòng mẫu để xem (không phải dữ liệu phòng thật — sơ đồ thật thuộc luồng G, data/phong/)
+# Phòng mẫu để xem (không phải dữ liệu phòng thật — sơ đồ thật thuộc luồng G, assets/data/phong/)
 PHONG_MAU = [
     "######DDD#######",
     "#..............#",

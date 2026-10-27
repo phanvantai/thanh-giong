@@ -9,7 +9,7 @@ Review chéo M2: t1 chưa có hình; t2 còn là pixel 256 × 192 của M0b (l�
                          trồi trên ngọn sóng (trái) đi trừ yêu.
   tranh/t2_ba_khuc.png   1024 × 768 — "Ba khúc": Long Quân trên thuyền Đông Sơn ném khối sắt nung đỏ vào miệng Ngư Tinh; thân trùm
                          đứt ba khúc (đầu | thân | đuôi, hai vệt chém), đuôi vắt lên núi (da phủ núi, nay gọi Bạch Long Vĩ).
-  thu_tich/van_hoa.png   6 ô 512 × 512 (128 logic, 3 × 2, nền trong suốt) theo thứ tự data/thu_tich.json (R): 0 Lạc Long Quân,
+  thu_tich/van_hoa.png   6 ô 512 × 512 (128 logic, 3 × 2, nền trong suốt) theo thứ tự assets/data/thu_tich.json (R): 0 Lạc Long Quân,
                          1 Trống đồng, 2 Chim Lạc, 3 Hồ Tây, 4 Ốc tiền, 5 trang mở đầu ("Về những truyền thuyết này").
 
 Ngư Tinh, Long Quân, khối sắt nung, vệt chém ghép từ CHÍNH tờ của luồng D (trum/ngu_tinh.png, nhan_vat/long_quan.png, dan/sat_nung.png,
@@ -445,7 +445,7 @@ def sinh() -> list:
     chung.luu(vh, "thu_tich/van_hoa.png")
     chung.dang_ky("thu_tich/van_hoa.png", ti_le=0.25, khung=[VO, VO], khung_px=[VO, VO], cot=3, hang=2, thu_tu=VAN_HOA,
                   ghi_chu="Thư Tịch nhóm van_hoa (04 §5.1): ô 128 logic, nền trong suốt (đế tròn giấy in sẵn), thứ tự = '#n' trong "
-                          "data/thu_tich.json (R): 0 Lạc Long Quân, 1 Trống đồng, 2 Chim Lạc, 3 Hồ Tây, 4 Ốc tiền, 5 trang mở đầu.")
+                          "assets/data/thu_tich.json (R): 0 Lạc Long Quân, 1 Trống đồng, 2 Chim Lạc, 3 Hồ Tây, 4 Ốc tiền, 5 trang mở đầu.")
     M._luu_xem(vh, "kgd_tranh_van_hoa")
     out.append(("thu_tich/van_hoa.png", vh, 0.5))
     return out

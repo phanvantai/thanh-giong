@@ -21,20 +21,20 @@ Tổng ước lượng: 30–42 phiên.
 ## 2. Chia việc cho nhiều agent (ít đụng file)
 
 Mỗi luồng **sở hữu** một nhóm file; sửa file của luồng khác phải để lại ghi chú trong `bao-cao/giao-viec.md` cho chủ luồng đó.
-Hợp đồng chung (`scripts/core/events.gd`, lược đồ `data/`) do luồng A giữ; đổi lược đồ thì cập nhật 07 §5.
+Hợp đồng chung (`src/core/events.gd`, lược đồ `data/`) do luồng A giữ; đổi lược đồ thì cập nhật 07 §5.
 
 | Luồng | Sở hữu | Mốc chính |
 |---|---|---|
-| **A – Lõi mô phỏng** | `scripts/core/` (trừ `ai/`, `boss/`, `skill_effects.gd`), `scripts/input/`, `scripts/run/` (`run_controller.gd`, `run_recorder.gd`), `project.godot`, `tests/run_tests.gd`, `tests/test_core*.gd`, `tests/phat_lai/`, `godot/tools/phat_lai.gd`, `kiem_du_lieu.gd`, `do_hieu_nang.gd` | M0b, M1 |
-| **B – Quái và trùm** | `scripts/core/ai/`, `scripts/core/boss/`, `data/quai.json`, `data/trum/` | M1–M4 |
-| **C – Kỹ năng và cân bằng** | `scripts/core/skill_effects.gd`, `data/ky_nang.json`, `song_ky.json`, `than_khi.json`, `vu_khi.json`, `ngan_sach.json`, `nguoi_choi.json`, `thu_thach.json`, `tests/ho_so/` (hồ sơ mẫu cho bot; lược đồ theo 04 §8, phối hợp F), `scripts/bot/`, `godot/tools/mo_phong.gd`, `tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py` | M1–M4 |
-| **D – Hình** | `tools/sinh_hinh/`, `tools/sinh_phong_so.py`, `tools/kiem_mau.py`, `godot/assets/` (trừ âm), `godot/shaders/` | M0b–M5 |
-| **E – Âm thanh** | `tools/sinh_am/`, `godot/assets/am/`, `scripts/audio.gd` | M1–M5 |
-| **F – Giao diện và meta** | `scripts/ui/`, `scripts/meta/`, `scripts/view/`, `scripts/main.gd`, `scenes/`, `localization/`, `data/mat_trong.json`, `kinh_te.json`, `thanh_tuu.json`, `thu_tich.json`, `trang_phuc.json`, `meo.json` | M1–M5 |
-| **G – Phòng** | `data/phong/`, `data/chuong.json`, `tests/test_phong.gd` | M1–M4 |
-| **R – Nghiên cứu truyền thuyết** | `docs/nghien-cuu/`, `data/truyen.json`, chữ trong `thu_tich.json` (phối hợp F) | M0b–M4 |
-| **M – Kiếm tiền và xuất bản** | `scripts/monetization/`, `features.cfg`, `export_presets.cfg`, `godot/BUILD.md`, `addons/` | M2 (Stub), M5–M6 |
-| **Q – Kiểm thử và chơi thử** | `tests/kich_ban/`, `godot/TESTING.md`, `tools/kiem_doc_duoc.py`, `bao-cao/` — **chỉ đọc** code, không sửa | Mọi mốc |
+| **A – Lõi mô phỏng** | `src/core/` (trừ `ai/`, `boss/`, `skill_effects.gd`), `src/input/`, `src/run/` (`run_controller.gd`, `run_recorder.gd`), `project.godot`, `tests/run_tests.gd`, `tests/test_core*.gd`, `tests/phat_lai/`, `tools/phat_lai.gd`, `kiem_du_lieu.gd`, `do_hieu_nang.gd` | M0b, M1 |
+| **B – Quái và trùm** | `src/core/ai/`, `src/core/boss/`, `assets/data/quai.json`, `assets/data/trum/` | M1–M4 |
+| **C – Kỹ năng và cân bằng** | `src/core/skill_effects.gd`, `assets/data/ky_nang.json`, `song_ky.json`, `than_khi.json`, `vu_khi.json`, `ngan_sach.json`, `nguoi_choi.json`, `thu_thach.json`, `tests/ho_so/` (hồ sơ mẫu cho bot; lược đồ theo 04 §8, phối hợp F), `src/bot/`, `tools/mo_phong.gd`, `tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py` | M1–M4 |
+| **D – Hình** | `tools/sinh_hinh/`, `tools/sinh_phong_so.py`, `tools/kiem_mau.py`, `assets/` (trừ âm), `assets/shaders/` | M0b–M5 |
+| **E – Âm thanh** | `tools/sinh_am/`, `assets/am/`, `src/audio.gd` | M1–M5 |
+| **F – Giao diện và meta** | `src/ui/`, `src/meta/`, `src/view/`, `src/main.gd`, `scenes/`, `localization/`, `assets/data/mat_trong.json`, `kinh_te.json`, `thanh_tuu.json`, `thu_tich.json`, `trang_phuc.json`, `meo.json` | M1–M5 |
+| **G – Phòng** | `assets/data/phong/`, `assets/data/chuong.json`, `tests/test_phong.gd` | M1–M4 |
+| **R – Nghiên cứu truyền thuyết** | `docs/nghien-cuu/`, `assets/data/truyen.json`, chữ trong `thu_tich.json` (phối hợp F) | M0b–M4 |
+| **M – Kiếm tiền và xuất bản** | `src/monetization/`, `features.cfg`, `export_presets.cfg`, `docs/BUILD.md`, `addons/` | M2 (Stub), M5–M6 |
+| **Q – Kiểm thử và chơi thử** | `tests/kich_ban/`, `docs/TESTING.md`, `tools/kiem_doc_duoc.py`, `bao-cao/` — **chỉ đọc** code, không sửa | Mọi mốc |
 
 Quy trình mỗi mốc: (1) trưởng nhóm chia việc theo bảng; (2) các luồng làm song song, mỗi luồng tự chạy `run_tests.gd`; (3) một agent khác **review chéo**
 (đúng tài liệu? test có đủ?); (4) luồng Q chạy kịch bản + bot + ảnh chụp, viết báo cáo; (5) sửa; (6) đối chiếu tiêu chí xong; (7) commit, cập nhật

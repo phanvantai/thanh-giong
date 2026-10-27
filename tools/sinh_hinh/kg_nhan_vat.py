@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lạc Long Quân HD kiểu khắc gỗ (luồng D) → godot/assets/nhan_vat/long_quan.png + nhan_vat/vu_khi_tay.png.
+"""Lạc Long Quân HD kiểu khắc gỗ (luồng D) → assets/nhan_vat/long_quan.png + nhan_vat/vu_khi_tay.png.
 
 Hình theo mã mẫu `bao-cao/phong-cach/khac-go-muc/sinh/nhan_vat.py` (đã duyệt), tham số hoá xương để ra đủ 24 khung (06 §3.1):
 mỗi hướng (xuống = nhìn mặt, lên = quay lưng) đứng 2, chạy 4, ném 3, trúng 1; chết 4. Lật ngang cho trái/phải (view).

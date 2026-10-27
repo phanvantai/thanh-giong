@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """Ngân sách texture theo thư mục (07 §10: APK ≤ 80 MB, bộ nhớ ≤ 250 MB trên Pixel 3) — luồng D, chỉ đọc, không cần máy.
 
-Đọc mọi `godot/assets/**/*.png.import`, lấy tệp `.ctex` mà ĐIỆN THOẠI dùng (`path.etc2` / `path.astc` nếu nén VRAM, không thì `path`
-lossless) trong `godot/.godot/imported/`, rồi cộng theo thư mục cấp 1 (nen_phong, trum, fx, ui, ...):
+Đọc mọi `assets/**/*.png.import`, lấy tệp `.ctex` mà ĐIỆN THOẠI dùng (`path.etc2` / `path.astc` nếu nén VRAM, không thì `path`
+lossless) trong `.godot/imported/`, rồi cộng theo thư mục cấp 1 (nen_phong, trum, fx, ui, ...):
   dia_mb   = cỡ tệp .ctex (≈ phần texture trong APK trước khi zip nén thêm; VRAM khối nén gần như không nén thêm được)
   vram_mb  = bộ nhớ GPU khi nạp: VRAM khối = phần dữ liệu ctex (kể mip); lossless = rộng × cao × 4 (× 4/3 nếu có mip)
   ram_mb   = như vram_mb với ảnh lossless (Godot giải PNG/WebP về RGBA lúc nạp; bản CPU bị bỏ sau khi tải lên GPU — trừ view gọi get_image)
@@ -19,7 +19,7 @@ import struct
 import sys
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-GODOT = os.path.join(os.path.dirname(os.path.dirname(DIR)), "godot")
+GODOT = os.path.dirname(os.path.dirname(DIR))   # gốc repo = project Godot
 ASSETS = os.path.join(GODOT, "assets")
 
 # Ngân sách đề xuất (MB, VRAM lúc chạy / đĩa) — README "Ngân sách texture"; texture nạp cùng lúc ≤ ~60 MB VRAM để PSS 250 còn chỗ cho

@@ -3,7 +3,7 @@
 
 Chạy:  python3 kiem_phong.py            # in bảng kết quả 8 phòng mẫu
        python3 kiem_phong.py --json     # in JSON (ve_so_do.py dùng)
-       python3 kiem_phong.py --hien-tai # chạy cùng bộ kiểm trên c1_01..c1_08 đang có trong godot/data/phong/
+       python3 kiem_phong.py --hien-tai # chạy cùng bộ kiểm trên c1_01..c1_08 đang có trong assets/data/phong/
 Luật nào là BẮT BUỘC (hỏng = sơ đồ bị loại) / CHỈ BÁO (con số để thiết kế cân) ghi ở THIET_KE_MAN.md §7.
 """
 import json
@@ -303,12 +303,12 @@ def check(room):
 
 
 def rooms_hien_tai():
-    """Sơ đồ chương 1 đang có trong godot/data/phong/ (để so mốc)."""
+    """Sơ đồ chương 1 đang có trong assets/data/phong/ (để so mốc)."""
     import glob
     import os
     here = os.path.dirname(os.path.abspath(__file__))
     out = []
-    for f in sorted(glob.glob(os.path.join(here, "../../../godot/data/phong/c1_0*.json"))):
+    for f in sorted(glob.glob(os.path.join(here, "../../../assets/data/phong/c1_0*.json"))):
         d = json.load(open(f, encoding="utf-8"))
         out.append(dict(id=d["id"], luoi=d["luoi"]))
     return out

@@ -1,6 +1,6 @@
-"""8 sơ đồ phòng mẫu chương 1 (đề xuất của nhà thiết kế màn, chưa phải data/phong/ chính thức).
+"""8 sơ đồ phòng mẫu chương 1 (đề xuất của nhà thiết kế màn, chưa phải assets/data/phong/ chính thức).
 
-Lưới 16 x 26 như data/phong/*.json. Ký tự cũ giữ nguyên nghĩa (docs/07 §6); ký tự MỚI (đề xuất, xem THIET_KE_MAN.md §4):
+Lưới 16 x 26 như assets/data/phong/*.json. Ký tự cũ giữ nguyên nghĩa (docs/07 §6); ký tự MỚI (đề xuất, xem THIET_KE_MAN.md §4):
   t  bãi triều: sàn khô <-> nước nông theo chu kỳ triều
   |  cọc đáy / cọc tre: chặn đi, KHÔNG chặn đạn
   o  vò / thùng: chặn đi + chặn đạn, vỡ sau 3 đòn của BẤT KỲ phía nào, rơi vỏ sò

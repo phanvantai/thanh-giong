@@ -1,5 +1,6 @@
 # Tờ tổng hợp, file trung gian của tools/ — sinh lại được
-tools/out/
+tools/out/*
+!tools/out/.gdignore
 __pycache__/
 # Ảnh dẫn chứng của các lượt kiểm thử trung gian (nặng, chỉ giữ trên máy); repo giữ báo cáo .md và ảnh lượt cuối
 bao-cao/anh-*-lan[0-3]/
@@ -14,3 +15,20 @@ bao-cao/anh-2026-10-19-m1-tich-hop-pixel3/
 .DS_Store
 ._*
 *.pyc
+# Claude Code Game Studios (CCGS) — file cục bộ, không commit
+.claude/settings.local.json
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
+.claude/agent-memory/
+.claude/worktrees/
+docs/consistency-failures.md
+# Godot (project nằm ở gốc repo từ 27/10; trước đây ở godot/.gitignore)
+# Bộ đệm import của Godot (sinh lại bằng `GODOT --headless --path . --import`)
+/.godot/
+# Bản xuất (APK/AAB/Xcode) — không commit
+/export/
+# File đo phủ mã của trình biên dịch, sinh lẫn khi chạy công cụ
+*.profraw

@@ -3,7 +3,7 @@
 """Kiểm màu đạn địch dành riêng — bảng Khắc gỗ & Mực HD (docs/06 §0, §2; HUONG.md §4, §6.1), khoảng cách CIEDE2000.
 
 Luật:
-  1. LÕI (DAN_A, DAN_B) so với MỌI màu của: bảng `kg_mau.BANG`, mọi pixel (alpha ≥ 128) của asset sàn đấu trong godot/assets
+  1. LÕI (DAN_A, DAN_B) so với MỌI màu của: bảng `kg_mau.BANG`, mọi pixel (alpha ≥ 128) của asset sàn đấu trong assets
      (nhân vật, quái, trùm, đạn ta, hiệu ứng fx/, vật phẩm, hộ vệ, tile, nền phòng, vật thể... — mọi thư mục trừ KHONG_QUET_LOI,
      mọi file trừ KHONG_QUET_LOI_FILE), viền + khe shader Tinh Anh (SON, TRANG), và các màu đó sau shader Ác Mộng → mỗi khoảng
      cách ≥ 20; hai lõi cách nhau ≥ 20.
@@ -23,7 +23,7 @@ Chạy:  python3 tools/kiem_mau.py              (in bảng, mã thoát 0 = đạ
        (--de00-thuan: cờ cũ, nay là mặc định — vẫn nhận)
        python3 tools/kiem_mau.py --tep a.png b.png  luật 1 (+ luật 2 nếu ảnh nằm dưới tiles/ hoặc nen_phong/) cho từng ảnh, in JSON
                {ảnh: {dat, a, b, a_am, b_am, tach, px_truot}} — kg_import.py dùng để chọn kiểu nén VRAM theo bản đã giải.
-       python3 tools/kiem_mau.py --goc=<thư mục>   quét thư mục khác thay godot/assets — dùng cho bản ĐÃ GIẢI của texture nén
+       python3 tools/kiem_mau.py --goc=<thư mục>   quét thư mục khác thay assets — dùng cho bản ĐÃ GIẢI của texture nén
                VRAM (tools/sinh_hinh/giai_vram.gd ctex <thư mục>; review chéo M2: ETC2 của nền kéo lõi A từ 26,6 xuống 14,8 mà quét PNG gốc
                vẫn ĐẠT). tests/test_hinh_kg.gd::test_kiem_mau_vram chạy cả hai bước. Cùng luật 1–3, cùng ngưỡng.
 Cần Python 3 + Pillow + numpy.
@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(DIR, "sinh_hinh"))
 
 import kg_mau  # noqa: E402
 
-DIR_ASSETS = os.path.join(os.path.dirname(DIR), "godot", "assets")
+DIR_ASSETS = os.path.join(os.path.dirname(DIR), "assets")
 NGUONG = 20.0
 
 # Shader Ác Mộng (06 §2, giữ nguyên): giảm bão hoà 30% rồi nhân #6E7FB0. ac_mong.gdshader phải dùng đúng công thức này.
@@ -52,7 +52,7 @@ KHE_TINH_ANH = kg_mau.TRANG   # tinh_anh.gdshader: khe trắng điệp giữa h�
 
 # Thư mục KHÔNG bao giờ vẽ trên sàn đấu dưới đạn (vẫn bị luật 3 quét). Đạn địch nằm trong dan/ nhưng loại theo tên file.
 KHONG_QUET_LOI = ("ui", "ui_hd", "tranh", "store", "thu_tich", "am", "phong")
-# File lẻ trong thư mục sàn đấu nhưng chỉ hiện trên giao diện (vẫn bị luật 3 quét). Đường dẫn tương đối godot/assets.
+# File lẻ trong thư mục sàn đấu nhưng chỉ hiện trên giao diện (vẫn bị luật 3 quét). Đường dẫn tương đối assets.
 KHONG_QUET_LOI_FILE: tuple[str, ...] = ()
 DAN_DICH = ("dan_dich_a.png", "dan_dich_b.png", "la_cay.png", "bao_tu.png", "lua_cao.png")
 THU_MUC_NEN = ("tiles", "nen_phong")
@@ -192,12 +192,12 @@ def _doc_png(p: str):
 
 def mau_trong_thu_muc(thu_muc: tuple[str, ...], bo_qua: tuple[str, ...] = ()) -> tuple[np.ndarray, list[str]]:
     """Mọi màu đặc (alpha ≥ 128) trong PNG của các thư mục → (mảng màu duy nhất (N, 3), tên file đầu tiên chứa từng màu).
-    Thư mục "" = chỉ các PNG nằm ngay gốc godot/assets (không đệ quy)."""
+    Thư mục "" = chỉ các PNG nằm ngay gốc assets (không đệ quy)."""
     from PIL import Image
     tat_ca: list[np.ndarray] = []
     ten_file: list[str] = []
     for tm in thu_muc:
-        if tm.endswith(".png"):   # một file (tương đối godot/assets)
+        if tm.endswith(".png"):   # một file (tương đối assets)
             a = _doc_png(os.path.join(DIR_ASSETS, tm)) if os.path.exists(os.path.join(DIR_ASSETS, tm)) else None
             if a is not None:
                 px = a[a[:, :, 3] >= 128][:, :3].astype(np.uint32)

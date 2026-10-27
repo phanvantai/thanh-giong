@@ -6,9 +6,9 @@ Quy ước:
 - Ảnh là mảng numpy (cao, rộng, 4) kiểu uint8, RGBA. Pixel art: alpha chỉ 0 hoặc 255
   (trừ bóng đổ và hiệu ứng trong suốt).
 - Toạ độ (x, y) với gốc trên-trái; x sang phải, y xuống dưới.
-- Mọi đầu ra vào godot/assets/<đường dẫn> (tên theo 06 §3); tờ tổng hợp vào tools/out/.
+- Mọi đầu ra vào assets/<đường dẫn> (tên theo 06 §3); tờ tổng hợp vào tools/out/.
 - Thông tin khung (kích thước, số khung, hoạt cảnh, điểm neo) ghi vào
-  godot/assets/khung_hinh.json để luồng hiển thị đọc, không phải đoán.
+  assets/khung_hinh.json để luồng hiển thị đọc, không phải đoán.
 - Tất định: mọi ngẫu nhiên dùng rng(seed) — chạy lại ra đúng file cũ.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from bang_mau import M, VIEN
 DIR_SINH_HINH = os.path.dirname(os.path.abspath(__file__))
 DIR_TOOLS = os.path.dirname(DIR_SINH_HINH)
 DIR_GAME = os.path.dirname(DIR_TOOLS)
-DIR_ASSETS = os.path.join(DIR_GAME, "godot", "assets")
+DIR_ASSETS = os.path.join(DIR_GAME, "assets")
 DIR_OUT = os.path.join(DIR_TOOLS, "out")
 FILE_KHUNG = os.path.join(DIR_ASSETS, "khung_hinh.json")
 
@@ -316,7 +316,7 @@ def luu_pil(img: Image.Image, rel: str) -> str:
 
 
 def luu(a: np.ndarray, rel: str) -> str:
-    """Lưu vào godot/assets/<rel>."""
+    """Lưu vào assets/<rel>."""
     return luu_pil(Image.fromarray(a, "RGBA"), rel)
 
 

@@ -40,7 +40,7 @@ from kg_mau import GIAY_TOI, MUC, NGHE, NGHE_NHAT, SON, TRANG
 from kg_trum import _Phong, _to_xoay
 
 # Cỡ hình KHỚP HITBOX (review chéo M2; tồn M1 "hình đầu/thân vẽ to hơn hitbox nhiều" ở Thuồng Luồng). Quyết định ghi ở 03 §3.3 / HUONG §5:
-# sọ đặc ≈ 60 × 39 logic (+ hàm ≈ 60 × 50 như HUONG §5) quanh hitbox đầu r 20 của lõi (48 × 40, data/trum/ngu_tinh.json) → ≈ 67% mảng sọ
+# sọ đặc ≈ 60 × 39 logic (+ hàm ≈ 60 × 50 như HUONG §5) quanh hitbox đầu r 20 của lõi (48 × 40, assets/data/trum/ngu_tinh.json) → ≈ 67% mảng sọ
 # nằm trong hitbox (bản 1,7: sọ 101 × 65, chỉ 24%); gai lưng, vây ngực, râu được vượt ra ngoài (nét mảnh / son, không phải khối đặc).
 NT_DAU_TI = 1.0     # đơn vị mẫu → logic cho đầu (cả ô kể gai + râu ≈ 66 × 65 logic)
 NT_DOT_TI = 0.95    # đốt: đĩa r 15 u → 14,25 logic ở đốt 1, thuôn tới 11,4 ở đốt 10 (ti_ve_dot 1 → 0,8) quanh hb 12; chân rết là nét mảnh
@@ -306,7 +306,7 @@ def sinh_ngu_tinh():
         bi[f"dot_p{pha}"] = f"dot_a_p{pha}"
     # điểm yếu miệng (logic, trong khung mảnh đầu nhìn phải: +x trước, +y xuống; lật dọc khi sang trái → đổi dấu y)
     mieng = [round((16.0 + 2.0) * NT_DAU_TI, 1), round(8.0 * NT_DAU_TI, 1)]
-    # gợi ý hitbox = đúng số của lõi (data/trum/ngu_tinh.json, luồng B): đầu 20, đốt / đuôi 12, khoảng đầu–đốt 28, đốt–đốt 20, đốt–đuôi 22
+    # gợi ý hitbox = đúng số của lõi (assets/data/trum/ngu_tinh.json, luồng B): đầu 20, đốt / đuôi 12, khoảng đầu–đốt 28, đốt–đốt 20, đốt–đuôi 22
     return _to_xoay("trum/ngu_tinh.png", manh, NT_K, bi_danh=bi, so_dot=10,
                     ban_kinh_goi_y={"dau": 20, "dot": 12, "duoi": 12}, khoang_dot_goi_y={"dau_dot": 28, "dot_dot": 20, "dot_duoi": 22},
                     ti_ve_dot=[round(1.0 - 0.2 * i / 9, 3) for i in range(10)], ti_ve_duoi=0.85,
@@ -322,7 +322,7 @@ def sinh_ngu_tinh():
                              "chan_fps khi đang trườn (lệch pha theo chỉ số đốt cho sóng chân rết), dot_nhay = Ác Mộng G (0,5 s trước khi đốt bắn). "
                              "ti_ve_dot[i] = hệ số phóng hình đốt i (thân thuôn dần về đuôi như mockup_trum; chỉ hình), ti_ve_duoi cho đuôi. "
                              "Vẽ đuôi → đốt → đầu, xoay theo hướng mảnh, lật dọc khi sang trái. Chết: shatter như Thuồng Luồng (đầu, thân, đuôi "
-                             "văng ba hướng) → tranh t2_ba_khuc. Lặn (B): fx/bong_lan.png scale ≈ 2. Chỉ là hình — hitbox do B (data/trum/ngu_tinh.json)."))
+                             "văng ba hướng) → tranh t2_ba_khuc. Lặn (B): fx/bong_lan.png scale ≈ 2. Chỉ là hình — hitbox do B (assets/data/trum/ngu_tinh.json)."))
 
 
 # ---------------------------------------------------------------- lò rèn (vat_the/lo_ren.png)

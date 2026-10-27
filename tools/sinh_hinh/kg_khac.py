@@ -31,7 +31,7 @@ from scipy import ndimage
 from kg_mau import GIAY, MUC, TRANG
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
-_DIR_PHONG = os.path.join(os.path.dirname(os.path.dirname(_DIR)), "godot", "assets", "phong")
+_DIR_PHONG = os.path.join(os.path.dirname(os.path.dirname(_DIR)), "assets", "phong")
 PHONG_DAM = os.path.join(_DIR_PHONG, "BeVietnamPro-Bold.ttf")
 PHONG_THUONG = os.path.join(_DIR_PHONG, "BeVietnamPro-Regular.ttf")
 

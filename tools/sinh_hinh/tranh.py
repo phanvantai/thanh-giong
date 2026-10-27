@@ -11,7 +11,7 @@ trông như clip-art thì chuyển hẳn sang bóng đen).
 Hàm vẽ mảnh hình học: giay_diep, khung_in, mat_troi, may, nui, song, ca_tinh, bong_nguoi,
 khoi_sat_nung, ghenh_da (cay_co_thu để dành cho t5–t8, M4).
 
-Đầu ra: godot/assets/tranh/t2_ba_khuc.png (lối đang chọn LOI_TRANH)
+Đầu ra: assets/tranh/t2_ba_khuc.png (lối đang chọn LOI_TRANH)
         tools/out/t2_ba_khuc_khac_go.png, tools/out/t2_ba_khuc_bong_den.png, tools/out/so_sanh_t2.png
 """
 from __future__ import annotations

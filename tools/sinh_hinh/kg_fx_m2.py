@@ -4,7 +4,7 @@
 đòn TA = nghệ (+ nhũ chỉ cho Song Kỹ bậc Thần), không bao giờ son diện rộng (son = nguy hiểm); không quầng mịn; mọi khung đặc, mép sần.
 Màu hành LUC / BAC / THO chỉ dùng trên giao diện (kg_mau) → Mộc in bằng giấy + mực + nghệ, Kim (bạc) = trắng điệp + chàm sáng, Thổ = giấy ố + mực.
 
-Tờ (godot/assets/, ti_le 0,25, tâm khung = pos trừ khi ghi khác):
+Tờ (assets/, ti_le 0,25, tâm khung = pos trừ khi ghi khác):
   ho_ve/rua_vang.png   Rùa Vàng (tho_rua_vang): mai rùa nghệ vảy lục giác đục, nhìn từ trên, đầu chĩa PHẢI; 2 khung bơi
   fx/khien_dat.png     Khiên Đất (tho_khien_dat): vòng 7 phiến đá 3/4 quanh người — `co` [0, 1] lặp, `vo` [2, 3, 4] khi chặn đòn
   fx/rung_dat.png      Rung Đất (tho_rung_dat, R 40 logic): đất nứt toả + vòng đất văng + vành nghệ; 5 khung một lần

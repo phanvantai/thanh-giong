@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Hiệu ứng HD kiểu khắc gỗ (luồng D) → godot/assets/fx/*.png, vat_pham/vo_so.png, ho_ve/*.png.
+"""Hiệu ứng HD kiểu khắc gỗ (luồng D) → assets/fx/*.png, vat_pham/vo_so.png, ho_ve/*.png.
 
 Luật (HUONG §6, 06 §0.1): không phát sáng kỹ thuật số, không gradient mịn. Đòn/kỹ năng của người chơi = **sao gãy khúc vàng nghệ,
 lõi trắng điệp, vành mực răng cưa**; nguy hiểm = son; chết/hiện = **mực loang**; Hóa Rồng/bậc Thần = **nhũ vàng** (≤ 5% màn).

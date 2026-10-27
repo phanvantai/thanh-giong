@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Vật tương tác + cửa + lửa HD kiểu khắc gỗ (luồng D2; THIET_KE_MAN §3.4, API.md §16 Props). Texture ×4, `ti_le` 0,25.
 
-Tờ (godot/assets/vat_the/, khung_hinh.json theo quy ước HD của luồng D: `khung` = cỡ một khung bằng px texture, neo `_px`):
+Tờ (assets/vat_the/, khung_hinh.json theo quy ước HD của luồng D: `khung` = cỡ một khung bằng px texture, neo `_px`):
   vo_sanh.png      `o` vò sành: 0 nguyên · 1 nứt (hp 2) · 2 nứt nặng (hp 1) · 3 mảnh vỡ (ô đã thành sàn, vẽ theo prop_broken)
   vo_dau.png       `x` vò dầu rái: 0 nguyên · 1 nứt · 2–3 cháy âm ỉ (nhấp, fuse > 0) · 4 vết cháy sau nổ
   so_tai_tuong.png `z` sò tai tượng: 0 khép · 1 hé · 2 mở có ngọc · 3 mở đã nhả ngọc

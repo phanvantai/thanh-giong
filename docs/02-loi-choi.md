@@ -1,7 +1,7 @@
 # 02 — Lối chơi
 
 Đơn vị: khoảng cách tính bằng **điểm ảnh logic** (px, theo khung gốc 270 × 480; 1 ô = 16 px), thời gian bằng giây (s), tốc độ px/s.
-Mọi con số ở đây là **số khởi điểm**: nằm trong `data/*.json` (07 §5), cân bằng lại bằng bot (07 §9) và lượt chơi thử của chủ dự án.
+Mọi con số ở đây là **số khởi điểm**: nằm trong `assets/data/*.json` (07 §5), cân bằng lại bằng bot (07 §9) và lượt chơi thử của chủ dự án.
 Mô phỏng chạy bước cố định **60 bước/giây**.
 
 ## 1. Vòng lặp
@@ -342,7 +342,7 @@ phòng chết trung vị về 11–14 (M2 (1)); số đo ở `bao-cao/2026-10-20
 | **Thử thách ngày** | Sau khi xong 2 lượt | Seed = `YYYYMMDD` theo giờ máy; chương = `1 + seed % 3`, nếu chưa mở thì lấy chương cao nhất đã mở; 2 luật biến đổi rút theo seed (bảng dưới); vũ khí theo luật hoặc tự chọn; **không có bảng Hồi sinh?** (không quảng cáo, không ngọc; ô Mặt Trống "Long Mạch Hộ Mệnh" vẫn có tác dụng vì chơi ra được). Thưởng lần thắng đầu trong ngày: 300 vỏ sò + 10 Ngọc Trai; tới phòng 10: 100 vỏ sò. Chơi lại được, không thưởng thêm |
 | **Luyện trùm** | Thư Tịch, trang của trùm/trùm phụ đã gặp ít nhất một lần | Vào thẳng phòng trùm với build ngẫu nhiên theo seed: số kỹ năng như khi tới phòng đó (8 cho trùm phụ, 16 cho trùm), rút theo `trong_so_bot`, máu đầy, Long Khí 50, Mặt Trống và vũ khí đang có. **Không** thưởng vỏ sò/ngọc, không tính thành tựu, không tính "lần đầu hạ trùm", không mở kỹ năng. Thắng/thua về lại Thư Tịch |
 
-Luật biến đổi của thử thách ngày (`data/thu_thach.json`):
+Luật biến đổi của thử thách ngày (`assets/data/thu_thach.json`):
 
 | id | Tên | Tác dụng |
 |---|---|---|

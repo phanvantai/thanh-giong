@@ -1,18 +1,18 @@
 
 ## Từ luồng E (Âm thanh) — M0b, 18/10/2026
 
-Âm M1 đã có: 24 hiệu ứng + `nh_c1` + `nh_trum` (2 lớp) trong `godot/assets/am/`, danh sách ở `godot/assets/am/README.md`,
-siêu dữ liệu `godot/assets/am/danh_sach.json`. API: `scripts/audio.gd` (autoload `AmThanh`, class_name `AudioDirector`).
+Âm M1 đã có: 24 hiệu ứng + `nh_c1` + `nh_trum` (2 lớp) trong `assets/am/`, danh sách ở `assets/am/README.md`,
+siêu dữ liệu `assets/am/danh_sach.json`. API: `src/audio.gd` (autoload `AmThanh`, class_name `AudioDirector`).
 
 ### → Luồng A (lõi, `project.godot`, `tests/run_tests.gd`, `events.gd`)
-1. Autoload `AmThanh="*res://scripts/audio.gd"` đã có trong `project.godot` — giữ nguyên. Bus `Nhac` / `HieuUng` /
+1. Autoload `AmThanh="*res://src/audio.gd"` đã có trong `project.godot` — giữ nguyên. Bus `Nhac` / `HieuUng` /
    `GiaoDien` **chưa** khai trong `default_bus_layout.tres`: `audio.gd` tự tạo lúc chạy (gửi về Master) + gắn lọc thông thấp
    (Ác Mộng) trên `Nhac` và `AudioEffectHardLimiter` (−0,5 dB) trên Master. Nếu A muốn khai tĩnh thì tạo
-   `godot/default_bus_layout.tres` với đúng 3 tên bus đó — `audio.gd` sẽ dùng bus có sẵn, không tạo trùng.
+   `default_bus_layout.tres` với đúng 3 tên bus đó — `audio.gd` sẽ dùng bus có sẵn, không tạo trùng.
 2. `tests/test_am_thanh.gd` (luồng E viết, 8 test / ~150 kiểm tra) theo quy ước của quang-trung: `RefCounted`, hàm
    `test_*(t) -> bool`, dùng `t.check(cond, msg)` / `t.eq(a, b, msg)`. Nhờ `run_tests.gd` nạp mọi `tests/test_*.gd` theo
    đúng quy ước này (nếu A chọn quy ước khác, báo lại E sửa test). Test cần `--import` trước (nạp `.wav`/`.ogg`).
-3. (Tuỳ chọn) gọi `python3 ../tools/sinh_am/kiem_am.py --json` qua `OS.execute` như `kiem_mau.py` (07 §9.1): mã thoát 0 =
+3. (Tuỳ chọn) gọi `python3 tools/sinh_am/kiem_am.py --json` qua `OS.execute` như `kiem_mau.py` (07 §9.1): mã thoát 0 =
    đạt (đỉnh, LUFS, clipping, chỗ nối lặp). Cần `oggdec` (có sẵn trên máy); không có Python/oggdec thì bỏ qua có cảnh báo.
 4. `events.gd`: đề nghị thêm cho M1 (âm đã sẵn, chỉ thiếu sự kiện để nối):
    - `enemy_dash` (uid, kind) lúc quái bắt đầu húc (Cá Kiếm, Thuồng Luồng) → `sfx_huc`;
@@ -29,7 +29,7 @@ siêu dữ liệu `godot/assets/am/danh_sach.json`. API: `scripts/audio.gd` (aut
    trong 2 s, `room_started` trả lại — F không cần gọi `duck_music` riêng.
 2. Màn chọn thẻ (05 §4.5, 02 §12): mỗi thẻ lật (cách 0,08 s) `AmThanh.play("sfx_the_lat")`; thẻ Quý/Thần thêm
    `AmThanh.play("sfx_the_hiem")`; chạm chọn `AmThanh.play("sfx_chon_the")`. Nút bất kỳ: `AmThanh.play("sfx_ui_cham")`.
-3. Nhạc: vào phòng chương 1 → `AmThanh.play_music(chuong.nhac)` (`"nh_c1"`, đã khớp `data/chuong.json`); phòng trùm phụ/trùm →
+3. Nhạc: vào phòng chương 1 → `AmThanh.play_music(chuong.nhac)` (`"nh_c1"`, đã khớp `assets/data/chuong.json`); phòng trùm phụ/trùm →
    `AmThanh.play_music("nh_trum")`; trùm < 30% máu → `AmThanh.set_boss_layer(true)`; độ khó Ác Mộng →
    `AmThanh.set_nightmare(true)`. Trùm phụ/trùm chết: tự phát `sfx_trum_chet` qua `enemy_killed` có `boss = true` (F không gọi riêng).
 4. Cài đặt (05 §5): thanh Nhạc → `AmThanh.set_music_volume(0..1)` (mặc định 0,7), thanh Hiệu ứng →
@@ -62,18 +62,18 @@ lúc bắt đầu húc → `sfx_huc`. Ngư Tinh (M2) phát `BOSS_ROAR` ở đòn
 đề nghị sửa thành "Cá Kiếm". (2) `test_am_thanh.gd::test_cay_am_thanh` chạy một tiến trình Godot con
 (`OS.get_executable_path() --headless -s res://tests/cay_am_thanh.gd`, ~2–3 s) vì cần frame thật cho tween; `test_kiem_am_python`
 gọi `python3 tools/sinh_am/kiem_am.py --json` (~2,5 s; thiếu python3/oggdec thì bỏ qua có cảnh báo). Hai dòng
-"ObjectDB leaked / resources still in use" cuối `run_tests.gd` hiện là GDScript của `scripts/core/` (không phải âm).
+"ObjectDB leaked / resources still in use" cuối `run_tests.gd` hiện là GDScript của `src/core/` (không phải âm).
 
-→ **Luồng Q** (`godot/TESTING.md`): ghi rằng dưới `--headless` (driver âm Dummy không trộn âm) mọi tiến trình đã phát âm đều
+→ **Luồng Q** (`docs/TESTING.md`): ghi rằng dưới `--headless` (driver âm Dummy không trộn âm) mọi tiến trình đã phát âm đều
 in hai dòng "ObjectDB instances were leaked" / "resources still in use" khi thoát — vô hại, hành vi engine; bot lọc log nên
 bỏ qua hai dòng này (chỉ coi `SCRIPT ERROR` là lỗi). Khi chơi thử M1: chấm riêng (a) `sfx_trung_quai`/`sfx_quai_chet` trên
 loa điện thoại/MacBook có nghe rõ trên nhạc không, (b) lớp 2 nhạc trùm có nghe ra khi Thuồng Luồng < 30% máu, (c) `sfx_ne`
-có chói khi né dày không. Ác Mộng chậm nhịp nhạc 5,6% (cố ý, xem `godot/assets/am/README.md`).
+có chói khi né dày không. Ác Mộng chậm nhịp nhạc 5,6% (cố ý, xem `assets/am/README.md`).
 
 ## Từ luồng D (Hình) — M0b, 18/10/2026
 
-Hình M0b đã có trong `godot/assets/` (danh sách + kích thước khung: `godot/assets/README.md`; số liệu khung, hoạt cảnh,
-điểm neo, luật tile: `godot/assets/khung_hinh.json`). Sinh lại: `python3 tools/sinh_hinh/tat_ca.py`. Test: `tests/test_hinh.gd`
+Hình M0b đã có trong `assets/` (danh sách + kích thước khung: `assets/README.md`; số liệu khung, hoạt cảnh,
+điểm neo, luật tile: `assets/khung_hinh.json`). Sinh lại: `python3 tools/sinh_hinh/tat_ca.py`. Test: `tests/test_hinh.gd`
 (8 test, quy ước như `test_am_thanh.gd`; có gọi `tools/kiem_mau.py --json` qua `OS.execute`, không có Python thì bỏ qua có cảnh báo).
 
 ### → Luồng A (lõi, `project.godot`, `run_tests.gd`)
@@ -115,10 +115,10 @@ Hình M0b đã có trong `godot/assets/` (danh sách + kích thước khung: `go
 
 ## Từ luồng A (Lõi mô phỏng) — M0b, 18/10/2026
 
-Lõi đã có: `scripts/core/` (World, Grid, RngStreams, Events, RunState, RoomRunner, Spawner, InputFrame, RunDecision, Player, Enemy, EnemyAI,
-BulletManager, Telegraph, Damage, Skills, RulesData), `scripts/input/` (InputSource, JoystickLogic, TouchInput, KeyboardInput, ScriptInput),
-`scripts/run/` (RunController, RunRecorder, DemoPilot), `tools/phat_lai.gd`, `tools/do_hieu_nang.gd`, `tests/test_core*.gd`,
-`tests/phat_lai/m0b_c1.json`. **API công khai: `godot/API.md`** (hàm, sự kiện, định dạng bản ghi). `run_tests.gd` nạp mọi `tests/test_*.gd`
+Lõi đã có: `src/core/` (World, Grid, RngStreams, Events, RunState, RoomRunner, Spawner, InputFrame, RunDecision, Player, Enemy, EnemyAI,
+BulletManager, Telegraph, Damage, Skills, RulesData), `src/input/` (InputSource, JoystickLogic, TouchInput, KeyboardInput, ScriptInput),
+`src/run/` (RunController, RunRecorder, DemoPilot), `tools/phat_lai.gd`, `tools/do_hieu_nang.gd`, `tests/test_core*.gd`,
+`tests/phat_lai/m0b_c1.json`. **API công khai: `docs/API.md`** (hàm, sự kiện, định dạng bản ghi). `run_tests.gd` nạp mọi `tests/test_*.gd`
 theo đúng quy ước E/D đang dùng (`test_*(t: Object) -> bool`, `t.check / t.eq / t.near`).
 File của luồng khác mà A phải tạo bản tối thiểu để chạy được — **chủ luồng tiếp quản, giữ các khóa/chữ ký đang dùng** (liệt kê dưới).
 Mọi bản ghi `tests/phat_lai/*.json` sẽ lệch (băm, hoặc cả diễn biến: World chờ thẻ ở bước khác) khi đổi luật/dữ liệu/AI/sơ đồ có chủ ý → chạy
@@ -128,9 +128,9 @@ bản ghi bằng DemoPilot từ tham số lưu trong khóa `tao_boi` của file 
 `RunState.RULES_VERSION`; luồng khác chỉ cần chạy `--ghi-lai`.)
 
 ### → Luồng B (quái)
-1. `data/quai.json`: A tạo bản chỉ có `tom_binh` (số từ 03 §2.1). Khóa lõi đang đọc: `hb, mau, cham, dan, toc, gia` (null = quái phụ), `ai`
+1. `assets/data/quai.json`: A tạo bản chỉ có `tom_binh` (số từ 03 §2.1). Khóa lõi đang đọc: `hb, mau, cham, dan, toc, gia` (null = quái phụ), `ai`
    (chuỗi hoặc mảng), `bay`, `bay_dan` ([min, max] nếu hiện theo bầy), `tham_so_ai`. Thêm khóa riêng cho AI thì tùy B.
-2. Viết `scripts/core/ai/ban_thang.gd` (`extends EnemyAI`, API.md §2): giữ khoảng 64–120 px, ngắm 0,5 s (`Telegraph.line(..., soft = true)`,
+2. Viết `src/core/ai/ban_thang.gd` (`extends EnemyAI`, API.md §2): giữ khoảng 64–120 px, ngắm 0,5 s (`Telegraph.line(..., soft = true)`,
    `enemy.anim = "windup"`), bắn `world.spawn_enemy_bullet(pos, dir * world.enemy_bullet_speed(toc_dan), ban_kinh_dan, enemy.bullet_damage, 0)`,
    nghỉ 2,0 s; RNG chỉ `world.rng.ai`. Chưa có file thì Tôm Binh đứng yên (lớp nền). Có AI rồi → `--ghi-lai` bản ghi (mục trên).
 3. Sự kiện cho E đã có hằng: `Events.ENEMY_DASH`, `Events.BOSS_ROAR` — AI phát bằng `world.push_event(Events.ENEMY_DASH, {"uid": e.uid, "kind": e.kind})`.
@@ -138,23 +138,23 @@ bản ghi bằng DemoPilot từ tham số lưu trong khóa `tao_boi` của file 
 4. M1: A thêm `Chain` + móc trùm ghép mảnh (`aim_point`, tập `da_trung` theo id trùm) — B báo A nếu cần thêm móc vào `EnemyAI`.
 
 ### → Luồng C (kỹ năng, cân bằng, bot)
-1. A tạo bản khởi tạo (C tiếp quản, giữ khóa): `data/nguoi_choi.json` (02 §4.1 + `long_khi`, `can_dieu_khien`, `hoi_sinh`, `doi_the`, `the_hoi_mau`),
-   `data/vu_khi.json` (`he_so_moi_cap` + `vu_khi: [...]`, mới có `lao_dong`; `dan.ban_kinh` = 3, `dan.hinh` = 0 là số A tự đặt — duyệt lại),
-   `data/ngan_sach.json` (B(r), chia đợt, Tinh Anh, độ khó, `tran_toc_dan`, `hien_quai`, `the_sau_khi_sach`...),
-   `data/ky_nang.json` (30 dòng: id/hanh/bac/chong_toi_da/mo_khoa theo 02 §7.2; `trong_so` = `trong_so_bot` = 10; `tham_so` để trống).
+1. A tạo bản khởi tạo (C tiếp quản, giữ khóa): `assets/data/nguoi_choi.json` (02 §4.1 + `long_khi`, `can_dieu_khien`, `hoi_sinh`, `doi_the`, `the_hoi_mau`),
+   `assets/data/vu_khi.json` (`he_so_moi_cap` + `vu_khi: [...]`, mới có `lao_dong`; `dan.ban_kinh` = 3, `dan.hinh` = 0 là số A tự đặt — duyệt lại),
+   `assets/data/ngan_sach.json` (B(r), chia đợt, Tinh Anh, độ khó, `tran_toc_dan`, `hien_quai`, `the_sau_khi_sach`...),
+   `assets/data/ky_nang.json` (30 dòng: id/hanh/bac/chong_toi_da/mo_khoa theo 02 §7.2; `trong_so` = `trong_so_bot` = 10; `tham_so` để trống).
    Khóa đầy đủ: docs/07 §5 (đã cập nhật) + API.md.
-2. `scripts/core/skill_effects.gd`: World tự nạp nếu có; các móc `on_pick, modify_stats, on_fire, on_hit, on_kill, on_damaged, on_room_clear, tick`
+2. `src/core/skill_effects.gd`: World tự nạp nếu có; các móc `on_pick, modify_stats, on_fire, on_hit, on_kill, on_damaged, on_room_clear, tick`
    (API.md §1). Thêm tia bằng cách thêm phần tử vào `volley`; đổi chỉ số qua `stats` trong `modify_stats`.
-3. Bot: A giao `scripts/input/bot_input.gd` cho C (`extends InputSource`: `next_frame(world)`, `poll_decision(world)`); chạy headless bằng
+3. Bot: A giao `src/input/bot_input.gd` cho C (`extends InputSource`: `next_frame(world)`, `poll_decision(world)`); chạy headless bằng
    `DemoPilot.drive(world, bot, so_buoc, recorder)`; có hình bằng `RunController.override_source = bot`. Bot đọc `world.enemy_bullets` (pos/vel/radius),
    `world.telegraphs`, `world.grid.find_path(...)`. `tools/mo_phong.gd` dùng lại `DemoPilot.drive` / `RunRecorder`.
 4. Rút thẻ M0b ở `Skills.draw_offer` chỉ theo `trong_so`. M1 (A làm, C cấp số): rút bậc Thường 62% / Quý 30% / Thần 8% — đề xuất khóa
    `ti_le_bac` trong `ky_nang.json` (object gốc) hoặc `ngan_sach.json`; C chọn chỗ rồi báo A.
 
 ### → Luồng F (giao diện, view, main)
-1. Khung tối thiểu A tạo, F tiếp quản: `scripts/meta/save_io.gd` (giữ `save_run / load_run / has_run / clear_run` — RunController gọi;
+1. Khung tối thiểu A tạo, F tiếp quản: `src/meta/save_io.gd` (giữ `save_run / load_run / has_run / clear_run` — RunController gọi;
    ghi `user://luot_choi.txt` bằng `var_to_str`, `.tmp` → đổi tên, `.bak`). Dữ liệu luật đọc qua `RulesData` (core) — `DataDB` có thể bọc nó.
-2. `project.godot` trỏ `run/main_scene="res://scenes/main.tscn"` — F tạo. `run.tscn`: gốc gắn `scripts/run/run_controller.gd`; WorldView đọc
+2. `project.godot` trỏ `run/main_scene="res://scenes/main.tscn"` — F tạo. `run.tscn`: gốc gắn `src/run/run_controller.gd`; WorldView đọc
    `rc.world` (phòng lệch (7, 40) trên khung 270 × 480; `Player.pos` = tâm hitbox = điểm (12, 14) của khung Long Quân), vẽ đạn bằng MultiMesh từ
    `world.enemy_bullets` / `player_bullets` (`pos, kind, radius, count`), quái từ `world.enemies` (`spawn_steps > 0` = vòng sáng, `hit_flash_steps`,
    `anim`, `elite`), báo trước từ `world.telegraphs`, cần từ `rc.touch.joystick` (`origin, knob, radius, is_active()`), nội suy `rc.interpolation_alpha()`.
@@ -171,7 +171,7 @@ bản ghi bằng DemoPilot từ tham số lưu trong khóa `tao_boi` của file 
 6. `localization/chuoi.csv`: khi có file (đã import), F thêm `internationalization/locale/translations` vào `project.godot` hoặc báo A.
 
 ### → Luồng G (phòng)
-1. `data/phong/c1_01.json` (Bãi Cát, 4 tảng đá 2 ô, 8 `s` + 4 `b`, P (8, 24)) và `data/chuong.json` (chương 1, mới có `so_do_chien_dau: ["c1_01"]`)
+1. `assets/data/phong/c1_01.json` (Bãi Cát, 4 tảng đá 2 ô, 8 `s` + 4 `b`, P (8, 24)) và `assets/data/chuong.json` (chương 1, mới có `so_do_chien_dau: ["c1_01"]`)
    là bản tối thiểu A tạo — G tiếp quản. Khóa mới trong `chuong.json`: `so_dot` (20 số), `gai_st`, `gai_chu_ky` (docs/07 §5 đã cập nhật).
 2. `test_phong.gd` dùng được `Grid.from_rows(luoi)` (lỗi kích thước/ký tự/số ô P ở `errors`), `Grid.find_path(a, b, flying)` cho flood-fill,
    `RulesData.get_default().room_ids()` / `.room(id)`. Thêm sơ đồ vào `so_do_chien_dau` làm lệch bản ghi phát lại → `--ghi-lai`.
@@ -181,10 +181,10 @@ bản ghi bằng DemoPilot từ tham số lưu trong khóa `tao_boi` của file 
   A không tạo `default_bus_layout.tres` (giữ cách `audio.gd` tự tạo bus).
 
 ### → Luồng M (kiếm tiền, xuất bản)
-- `scripts/monetization/monetization.gd` (autoload `Monetization`) là khung rỗng do A tạo; `godot/BUILD.md` khung đầu do A viết — M tiếp quản cả hai.
+- `src/monetization/monetization.gd` (autoload `Monetization`) là khung rỗng do A tạo; `docs/BUILD.md` khung đầu do A viết — M tiếp quản cả hai.
 
 ### → Luồng Q (kiểm thử)
-- `godot/TESTING.md` khung đầu do A viết (lệnh test, phát lại, hiệu năng, phiếu chấm 07 §9.7) — Q tiếp quản. Cần `tests/kich_ban/co_ban.txt`,
+- `docs/TESTING.md` khung đầu do A viết (lệnh test, phát lại, hiệu năng, phiếu chấm 07 §9.7) — Q tiếp quản. Cần `tests/kich_ban/co_ban.txt`,
   `cham_dup.txt` + `tests/kich_ban/README.md`; bộ đọc lệnh đã có và có test headless (`ScriptInput`), chạy có hình cần `main.gd` của F.
 
 ### → Luồng D (hình)
@@ -208,9 +208,9 @@ trước) → đứng yên trên gai thực tế mất 8 mỗi 0,6 s (≈ 13,3/s
 bất tử và không cho bất tử → đúng 16/s) rồi báo A. Cùng chỗ, đề nghị thêm vào 02 §2.2: "mục tiêu chết trong 0,10 s ra tay mà không còn quái
 chọn được thì **hủy đòn** (không bắn, không tốn hồi đòn, không tính là một đòn)" — lõi đã làm vậy.
 
-→ **Luồng Q** (`godot/TESTING.md`): (1) Hai dòng "ObjectDB instances were leaked" / "resources still in use" của `scripts/core/` đã hết; nếu còn
+→ **Luồng Q** (`docs/TESTING.md`): (1) Hai dòng "ObjectDB instances were leaked" / "resources still in use" của `src/core/` đã hết; nếu còn
 thấy thì đó là lỗi thật (báo luồng sở hữu file trong danh sách `--verbose`). Ghi chú của E về `--headless` + âm thanh vẫn giữ nếu còn tái hiện.
-Sửa TESTING.md dòng 16 ("đã biết, bỏ qua") cho khớp; **luồng M** sửa tương tự `godot/BUILD.md` dòng 33.
+Sửa TESTING.md dòng 16 ("đã biết, bỏ qua") cho khớp; **luồng M** sửa tương tự `docs/BUILD.md` dòng 33.
 (2) `ScriptInput` nay lọc chạm như chạm thật: `cham/giu/cham_dup` ở dải HUD (y < 40 px + đệm vùng an toàn) hoặc trong ô nút ≡ **bị bỏ** (ghi một
 dòng `log_lines`: "... nằm ngoài vùng nhận chạm — bị bỏ như chạm thật"). Kịch bản điều khiển phải chạm ở vùng chơi; nút giao diện dùng lệnh `nut`.
 (3) Lượt tiếp tục từ bản lưu nay phát lại được (khóa `dau_phong`), phát lại bản ghi khác `phien_ban_luat` là lỗi có thông báo rõ.
@@ -228,8 +228,8 @@ thì báo A thêm nhánh (`tao_boi = {"cong_cu": "BotInput", "ho_so_bot": ..., .
 
 ## Từ luồng B (Quái) — M0b, 18/10/2026
 
-Đã có: `scripts/core/ai/ban_thang.gd` (`ShooterAI`, kiểu `ban_thang` — Tôm Binh), `scripts/core/ai/ai_kit.gd` (`AIKit`, hàm dùng chung cho
-9 kiểu AI: neo khung hình, tia tới tường, quạt hướng, đi né tường, `move_circle_fast`), `data/quai.json` (Tôm Binh đủ tham số + khóa `_luoc_do`
+Đã có: `src/core/ai/ban_thang.gd` (`ShooterAI`, kiểu `ban_thang` — Tôm Binh), `src/core/ai/ai_kit.gd` (`AIKit`, hàm dùng chung cho
+9 kiểu AI: neo khung hình, tia tới tường, quạt hướng, đi né tường, `move_circle_fast`), `assets/data/quai.json` (Tôm Binh đủ tham số + khóa `_luoc_do`
 mô tả hàng và tham số dự kiến của 8 kiểu AI còn lại), `tests/test_ai_ban_thang.gd` (18 test), `tests/test_ai_kit.gd` (4 test: AIKit, lược đồ +
 luật đọc được 02 §5 cho mọi hàng quai.json). Đã chạy `tools/phat_lai.gd -- --ghi-lai` (bản ghi `m0b_c1.json` sinh lại vì Tôm Binh nay có AI).
 
@@ -269,7 +269,7 @@ AIM 0,5 s (đứng yên, `anim = "windup"`, vạch mờ `Telegraph.line` soft t�
   `world_view.gd` không cản). Vạch ngắm `soft` vẽ nhạt từ `pos` theo `dir` dài `length`.
 
 ### → Luồng D (hình)
-- Neo bắn của Tôm Binh được chép vào `data/quai.json` (`tham_so_ai.neo_ban/tam/khung` = [14,1] / [8,9] / [16,16]) vì lõi không đọc `assets/`;
+- Neo bắn của Tôm Binh được chép vào `assets/data/quai.json` (`tham_so_ai.neo_ban/tam/khung` = [14,1] / [8,9] / [16,16]) vì lõi không đọc `assets/`;
   `test_ai_ban_thang::test_muzzle_matches_frame_sheet` **báo lỗi nếu `khung_hinh.json` đổi** → khi đổi neo/tâm, báo B sửa `quai.json` cùng lúc.
 
 ### → Luồng Q (kiểm thử)
@@ -284,7 +284,7 @@ Chỗ tài liệu chưa nói, B đang hiểu: (a) hướng bắn khóa lúc bắ
 số viên chẵn (Hồ Ly M3, Tinh Anh của kiểu khác): luôn có một viên trên đường ngắm (`AIKit.fan_dirs(..., side)`).
 
 ### Cập nhật sau review chéo (luồng B, 18/10/2026)
-Đã sửa trong `scripts/core/ai/`, `tests/test_ai_ban_thang.gd`, `tests/test_ai_kit.gd` (28 test AI / 325 kiểm tra; toàn bộ 119 test / 1759 kiểm
+Đã sửa trong `src/core/ai/`, `tests/test_ai_ban_thang.gd`, `tests/test_ai_kit.gd` (28 test AI / 325 kiểm tra; toàn bộ 119 test / 1759 kiểm
 tra đạt). Đã chạy lại `tools/phat_lai.gd -- --ghi-lai` (`m0b_c1.json` sinh lại, băm `b55c02f9…`, 3 lần khớp).
 1. Quạt chẵn có viên đúng đường ngắm (điểm (e) trên); test mới `test_elite_hits_standing_player` (Tinh Anh, người chơi đứng yên ở 50/64/70/90/
    105/120 px × 3 góc × 2 bên → luôn trúng; với quạt đối xứng cũ thì trượt 13/18 trường hợp — đã thử).
@@ -312,19 +312,19 @@ tra đạt). Đã chạy lại `tools/phat_lai.gd -- --ghi-lai` (`m0b_c1.json` s
 
 ## Từ luồng C (Bot và mô phỏng) — M0b, 18/10/2026
 
-Đã có: `scripts/bot/bot_profiles.gd` (`BotProfiles`: 4 mức đúng bảng 07 §9.3 + trọng số chấm điểm), `scripts/bot/bot_brain.gd` (`BotBrain`: 16 hướng
+Đã có: `src/bot/bot_profiles.gd` (`BotProfiles`: 4 mức đúng bảng 07 §9.3 + trọng số chấm điểm), `src/bot/bot_brain.gd` (`BotBrain`: 16 hướng
 + đứng yên, dự đoán đạn/thân quái/vùng báo trước trong T, trễ phản xạ = đạn chỉ "thấy" khi tuổi ≥ trễ, nhiễu ±; thẻ theo `trong_so_bot` + thưởng cùng
-hành, máu < 50% lấy thẻ Hồi; Hồi sinh theo `profile.revive`, mặc định `"no"`), `scripts/bot/bot_sim.gd` (`BotSim.run` chạy một lượt headless, trả
-báo cáo + bản ghi), `scripts/input/bot_input.gd` (`BotInput`), `godot/tools/mo_phong.gd`, `tests/test_bot.gd` (16 test), `tests/ho_so/trong.json`.
+hành, máu < 50% lấy thẻ Hồi; Hồi sinh theo `profile.revive`, mặc định `"no"`), `src/bot/bot_sim.gd` (`BotSim.run` chạy một lượt headless, trả
+báo cáo + bản ghi), `src/input/bot_input.gd` (`BotInput`), `tools/mo_phong.gd`, `tests/test_bot.gd` (16 test), `tests/ho_so/trong.json`.
 Bot **chỉ đọc** World, RNG riêng (seed = `RngStreams.derive_seed(seed lượt, 0xB07)`) → lượt bot ghi/phát lại cùng băm (`--kiem-phat-lai`).
 Đo (máy này, đang tải 4–6): `mo_phong.gd -- --tong-phut=10` → **10 phút mô phỏng trong ≈ 4,9 s (×122)** — tiêu chí M0b (3) ĐẠT;
 `hoan_hao` chậm nhất (×86). Cờ sai (`--vu-khi`/`--chuong`/`--do-kho`/`--hoi-sinh` lạ, `--phut ≤ 0`, `--tong-phut < 0`) → mã 2, không chạy. Dữ liệu: `nguoi_choi.json`, `vu_khi.json` đã đối chiếu 02/04 — khớp, giữ nguyên số (chỉ sửa `_ghi_chu`).
 
 ### → Luồng A (lõi)
-1. `scripts/input/bot_input.gd` nằm trong thư mục của A nhưng C viết và giữ (A đã giao). Đề nghị thêm vào `API.md` §5: "**`BotInput`** (luồng C):
+1. `src/input/bot_input.gd` nằm trong thư mục của A nhưng C viết và giữ (A đã giao). Đề nghị thêm vào `API.md` §5: "**`BotInput`** (luồng C):
    `BotInput.new(mức, seed)` / `BotInput.for_world(world, mức)`; `brain: BotBrain` (`profile: BotProfiles`, `last_scores` 17 số = 16 hướng
    `Vector2.RIGHT.rotated(TAU*i/16)` rồi đứng yên, `last_choice`); nghĩ mỗi 3 bước. `BotSim.run(header, mức, số_bước, hồi_sinh = "no", ghi = false)`
-   → báo cáo (khóa ở đầu `scripts/bot/bot_sim.gd`)."
+   → báo cáo (khóa ở đầu `src/bot/bot_sim.gd`)."
 2. `ngan_sach.json` `tinh_anh` thêm `them_vien_quat: 1`, `them_vien_toa: 4` (theo đề nghị B; số = 02 §8, bằng mặc định cũ nên không lệch phát lại) —
    A cập nhật lược đồ 07 §5 (`tinh_anh {mau, st, toc, them_vien_quat, them_vien_toa, ti_le {...}}`).
 3. (Khi muốn đưa lượt bot vào `tests/phat_lai/`) bản ghi `mo_phong.gd --ghi=<thư mục>` có `tao_boi = {cong_cu: "BotInput", bot, seed, giay, hoi_sinh}`;
@@ -338,7 +338,7 @@ Bot **chỉ đọc** World, RNG riêng (seed = `RngStreams.derive_seed(seed lư�
 2. `tests/ho_so/trong.json` sinh từ `Profile.defaults()` (đủ khóa hôm nay); `test_bot::test_sample_profile_trong` báo lỗi nếu F thêm khóa vào
    `Profile.defaults()` mà chưa thêm vào file — thêm khóa thì sửa cả file này (hoặc báo C).
 
-### → Luồng Q (`godot/TESTING.md`)
+### → Luồng Q (`docs/TESTING.md`)
 - Thêm mục mô phỏng: `GODOT --headless --path . -s res://tools/mo_phong.gd -- --tong-phut=10` (mong đợi dòng "Tiêu chí M0b (3) … ĐẠT", 10 phút < 20 s);
   `-- --lan=20 --seed=1 --kiem-phat-lai` (mọi dòng "phát lại khớp", mã thoát 0); cờ đầy đủ ở đầu `tools/mo_phong.gd`. Kết quả `KẸT` / `LỖI` = bot kẹt
   quá 180 s một phòng hoặc quyết định bị từ chối → lỗi thật, báo C.
@@ -363,10 +363,10 @@ Bot **chỉ đọc** World, RNG riêng (seed = `RngStreams.derive_seed(seed lư�
 
 ## Từ luồng F (Giao diện, view, main) — M0b, 18/10/2026
 
-Đã có: `scenes/main.tscn` (`scripts/main.gd`: điều hướng + cờ dòng lệnh), `scenes/run.tscn` (gốc RunController + `WorldView` + `HUD` + `Overlay`),
-`scripts/view/` (`world_view.gd` phòng tile/cửa/viền sóng/bóng/người/quái/số nổi/hạt, `bullet_view.gd` MultiMesh, `telegraph_view.gd`, `juice.gd`,
-`joystick_view.gd`, `perf_probe.gd`), `scripts/ui/` (`ui_kit.gd` phông/màu/theme 9-slice, `hud.gd`, `card_pick.gd`, `run_overlay.gd` tạm dừng/hồi sinh/kết quả),
-`scripts/meta/profile.gd` (hồ sơ `ho_so.json` đủ khóa 04 §8), `localization/chuoi.csv` (vi + en), `tests/test_giao_dien.gd` (6 test: hồ sơ, cờ, khóa dịch,
+Đã có: `scenes/main.tscn` (`src/main.gd`: điều hướng + cờ dòng lệnh), `scenes/run.tscn` (gốc RunController + `WorldView` + `HUD` + `Overlay`),
+`src/view/` (`world_view.gd` phòng tile/cửa/viền sóng/bóng/người/quái/số nổi/hạt, `bullet_view.gd` MultiMesh, `telegraph_view.gd`, `juice.gd`,
+`joystick_view.gd`, `perf_probe.gd`), `src/ui/` (`ui_kit.gd` phông/màu/theme 9-slice, `hud.gd`, `card_pick.gd`, `run_overlay.gd` tạm dừng/hồi sinh/kết quả),
+`src/meta/profile.gd` (hồ sơ `ho_so.json` đủ khóa 04 §8), `localization/chuoi.csv` (vi + en), `tests/test_giao_dien.gd` (6 test: hồ sơ, cờ, khóa dịch,
 phông, băm sàn, dựng run.tscn + chọn thẻ qua UI + MultiMesh). `run_tests.gd` 0 lỗi.
 Cảnh đo có vẽ: `GODOT --path . --always-on-top -- --do-hieu-nang` → Mac M1 Pro: 256 đạn + 12 quái, vsync tắt, **khung TB ≈ 1,5 ms, p99 ≈ 4–5 ms,
 draw call ≤ 22** — tiêu chí M0b (5) ĐẠT. Ảnh chữ: `-- --kiem-chu --cho=1 --anh=/tmp/chu.png` (8/10/12/16 px thường + đậm, phông số) — tiêu chí (6) chờ người duyệt ảnh.
@@ -379,7 +379,7 @@ draw call ≤ 22** — tiêu chí M0b (5) ĐẠT. Ảnh chữ: `-- --kiem-chu --
    `frame_post_draw`) — đề nghị `hold()` / `release()`. Có API thì báo F bỏ chỗ "TẠM" trong `main.gd`.
 2. `project.godot`: thêm `[internationalization] locale/translations=PackedStringArray("res://localization/chuoi.vi.translation", "res://localization/chuoi.en.translation")`
    và `locale/fallback="vi"` (07 §4). main.gd đang nạp hai file này lúc chạy nên không gấp; có rồi thì F bỏ `_load_translations`.
-3. `tools/do_hieu_nang.gd` (ghi chú "Phần khung hình có vẽ … chưa có ở đây"): nay là `main.gd --do-hieu-nang` (`scripts/view/perf_probe.gd`, dựng cảnh
+3. `tools/do_hieu_nang.gd` (ghi chú "Phần khung hình có vẽ … chưa có ở đây"): nay là `main.gd --do-hieu-nang` (`src/view/perf_probe.gd`, dựng cảnh
    giống `_worst_scene`). Cần cửa sổ, không chạy `--headless`. A sửa dòng ghi chú khi tiện.
 4. Cờ 07 §9.5 chưa làm được vì tiêu đề lượt chưa có chỗ: `--chuong=`, `--phong=`, `--ky-nang=a,b`, `--than-khi=` (bắt đầu ở phòng N với kỹ năng sẵn —
    kịch bản `trum_ngu_tinh` M2 cần). Đề nghị `go_loi.phong_dau`, `go_loi.ky_nang` trong tiêu đề (như `bat_tu`), World áp lúc `start`.
@@ -398,7 +398,7 @@ draw call ≤ 22** — tiêu chí M0b (5) ĐẠT. Ảnh chữ: `-- --kiem-chu --
    `quit()` → sạch. Đề nghị ghi vào chú thích `shutdown()` (hoặc cho nó phát tín hiệu "đã nhả" để chờ).
 
 ### → Luồng D (hình)
-1. Chớp trắng quái dùng shader viết trong `world_view.gd` (`FLASH_SHADER`, trộn 90% trắng). Có `shaders/chop_trang.gdshader` (+ `tinh_anh`) thì báo F đổi.
+1. Chớp trắng quái dùng shader viết trong `world_view.gd` (`FLASH_SHADER`, trộn 90% trắng). Có `assets/shaders/chop_trang.gdshader` (+ `tinh_anh`) thì báo F đổi.
 2. HUD còn vẽ tạm bằng code: biểu tượng vỏ sò, nút ≡ (3 vạch), biểu tượng chương, rồng nhỏ "×2" của Long Khí — cần hình (`ui/`, 10–16 px).
 3. Hạt chết đọc `mau_hat` (tên màu) → F chép bảng tên → hex nhỏ trong `WorldView.PALETTE`. Đề nghị `khung_hinh.json` ghi luôn hex (`mau_hat_hex`).
 4. Be Vietnam Pro ở 8–10 px logic: dấu cách gốc ≈ 1,5 px, "Chương 1" trông dính → F thêm `FontVariation.spacing_space = 1` (không đổi file phông).
@@ -414,7 +414,7 @@ draw call ≤ 22** — tiêu chí M0b (5) ĐẠT. Ảnh chữ: `-- --kiem-chu --
   `show_rewarded(placement)` trả kết quả (tín hiệu/await) — F chỉ gửi `RunDecision("ad")` khi kết quả `ok` (07 §7). Ngọc: F trừ `ngoc_trai` trong hồ sơ
   sau khi World nhận quyết định `gem`; M2 chuyển sang `economy.gd`.
 
-### → Luồng Q (kiểm thử, `godot/TESTING.md`, `tests/kich_ban/`)
+### → Luồng Q (kiểm thử, `docs/TESTING.md`, `tests/kich_ban/`)
 1. Lệnh: `GODOT --path . --always-on-top -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 [--toc=4] [--bat-tu]` — xong kịch bản tự thoát, mã 1 nếu
    có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ). Chụp: `-- --seed=5 --cho=3 --anh=/tmp/x.png` (kèm `x.json`:
    `{rong, cao, ti_le, dan: [[x, y, r, loai], ...]}` theo px ảnh, cho `kiem_doc_duoc.py`). Máy tự chơi: `-- --tu-dong[=gioi] --toc=4`.
@@ -455,7 +455,7 @@ hồi sinh xong), vùng chạm nút ≡, bố cục HUD + cửa, alpha báo trư
 tăng tương phản biến thể vàng (sáng hơn / dày hơn / có góc nạm khác) để phân bậc bằng viền (02 §12). F đã thêm viền vàng hoa hoè 1 px nhấp 2 Hz cho
 thẻ Thần (tạm, giữ lại hay bỏ khi có hình mới tuỳ D). Cửa `cua_dong.png` nhô 8 px lên dải HUD: F đã vẽ phần đó trên dải (giữ nguyên luật của D).
 
-→ **Luồng Q** (`godot/TESTING.md`, `tests/kich_ban/`) — thay mục Q.3 cũ:
+→ **Luồng Q** (`docs/TESTING.md`, `tests/kich_ban/`) — thay mục Q.3 cũ:
 1. **Thư mục kiểm thử**: có bất kỳ cờ kiểm thử nào (`--seed, --kich-ban, --anh, --tu-dong, --bat-tu, --do-hieu-nang, --kiem-chu, --ho-so`, kể cả khi kèm
    `--menu`) thì hồ sơ + lượt lưu nằm ở `user://kiem_thu/` (`ho_so.json`, `luot_choi.txt`), không đụng `user://ho_so.json` / `user://luot_choi.txt`
    của người chơi. `--moi` khi đó chỉ xóa thư mục kiểm thử. Lượt không lưu (`--tu-dong`, `--anh`, `--do-hieu-nang`) không cộng `so_luot`.
@@ -486,7 +486,7 @@ thẻ Thần (tạm, giữ lại hay bỏ khi có hình mới tuỳ D). Cửa `c
 ## Từ luồng Q (Kiểm thử) — M0b lượt kiểm 1, 18/10/2026
 
 Báo cáo đầy đủ: `bao-cao/2026-10-18-m0b.md`. 7/7 tiêu chí M0b đạt; dưới đây là lỗi/đề nghị cho từng luồng (không chặn M0b).
-Q đã viết `tests/kich_ban/co_ban.txt`, `cham_dup.txt`, `chon_the_nut.txt`, `tam_dung_bo_luot.txt` + `tests/kich_ban/README.md`, cập nhật `godot/TESTING.md`.
+Q đã viết `tests/kich_ban/co_ban.txt`, `cham_dup.txt`, `chon_the_nut.txt`, `tam_dung_bo_luot.txt` + `tests/kich_ban/README.md`, cập nhật `docs/TESTING.md`.
 
 ### → Luồng F (view)
 1. **(Thường) Số nổi / "Né!" / hạt vẽ ĐÈ lên đạn địch** — trái 02 §5.2 ("đạn địch … vẽ ở lớp trên cùng, trên quái, dưới HUD") và 06 §4 mục 5.
@@ -516,10 +516,10 @@ Q đã viết `tests/kich_ban/co_ban.txt`, `cham_dup.txt`, `chon_the_nut.txt`, `
 ## Từ luồng D (Hình) — trả lời lượt kiểm 1 của Q, 18/10/2026
 
 Đã sửa trong luồng D: khung 9-slice **vàng** (Thần, nút đang nhấn) đổi sang "sơn son thếp vàng" — răng cưa + vòng góc vàng hoa hòe trên
-nền đỏ son, mép trắng ngà (`tools/sinh_hinh/ui.py`, `godot/assets/ui/khung_9.png`); đồng và xanh ngọc giữ nguyên. Không đổi kích thước, lề
+nền đỏ son, mép trắng ngà (`tools/sinh_hinh/ui.py`, `assets/ui/khung_9.png`); đồng và xanh ngọc giữ nguyên. Không đổi kích thước, lề
 9-slice hay thứ tự biến thể → không cần sửa code.
 
-### → Luồng F (`scripts/view/world_view.gd`, `scripts/ui/hud.gd`)
+### → Luồng F (`src/view/world_view.gd`, `src/ui/hud.gd`)
 1. Vạch tối "13" **không phải** lỗi số liệu phông: ô glyph không đè ruột chữ trước; hai chữ liền nhau dùng chung một cột viền
    (`xadvance` = glyph + 1, cố ý để số gọn). Cột chung có màu đặc nên ở alpha 1 không thấy; khi nhãn mờ (`modulate.a < 1`) Godot trộn từng
    glyph riêng → cột chung tô hai lần, sẫm hơn. Ảnh `z_so.png` chụp lúc số nổi đang mờ. Đã thử tăng `xadvance` 1 px (ô không chồng):
@@ -531,12 +531,12 @@ nền đỏ son, mép trắng ngà (`tools/sinh_hinh/ui.py`, `godot/assets/ui/kh
      độ sáng `_lk_hint.modulate = Color(v, v, v, 1)` với `v = 0.6 + 0.4 * absf(sin(_t * 5.0))`.
 2. Ghi chú import: sau khi sinh lại `so.png` + `so.fnt` cùng lúc, một lần `--import` đã tự đặt `so.png.import` thành `importer="skip"`
    (ảnh trang của BMFont) → `test_hinh.gd::test_khung_hinh_nap_duoc` báo "không nạp được phong/so.png". D đã trả về `importer="texture"`.
-   Nếu gặp lại: sửa dòng `importer=` trong `godot/assets/phong/so.png.import` về `"texture"` rồi `--import`.
+   Nếu gặp lại: sửa dòng `importer=` trong `assets/phong/so.png.import` về `"texture"` rồi `--import`.
 
 ## Từ luồng A (Lõi) — trả lời lượt kiểm 1 của Q, 18/10/2026
 
 Đã sửa trong luồng A:
-- **Kẹt góc đá** (`scripts/core/grid.gd`): `Grid.move_circle` bỏ đẩy theo từng trục; mỗi phần bước (≤ 4 px) cộng cả bước rồi `_push_out`
+- **Kẹt góc đá** (`src/core/grid.gd`): `Grid.move_circle` bỏ đẩy theo từng trục; mỗi phần bước (≤ 4 px) cộng cả bước rồi `_push_out`
   đẩy hình tròn ra theo pháp tuyến từ điểm gần nhất — lượt "mặt" (tường phẳng, đẩy một trục) trước, lượt "góc" (đẩy xuyên tâm từ góc ô)
   sau, lặp ≤ 4 vòng (góc lõm). Chỗ nối hai ô tường liền nhau không bị lệch. Kịch bản tái hiện của Q (`--seed=5 --bat-tu`, x = 148 đi lên):
   `148,392` → `148,283` → `148,211` (đang vòng góc) → `149,103` (đã qua). Test mới: `test_core.gd::test_grid_move_circle_corner_slide`,
@@ -579,7 +579,7 @@ trượt qua góc đá (A, kịch bản mới `tests/kich_ban/goc_da.txt`), khun
 
 ## Từ luồng D (Hình) — sửa sau M0b lượt kiểm 2, 18/10/2026
 
-Đã sửa mục D.1 của Q: `godot/assets/phong/BeVietnamPro-Regular.ttf.import` và `BeVietnamPro-Bold.ttf.import` đổi `subpixel_positioning=0` → `2`
+Đã sửa mục D.1 của Q: `assets/phong/BeVietnamPro-Regular.ttf.import` và `BeVietnamPro-Bold.ttf.import` đổi `subpixel_positioning=0` → `2`
 (**một nửa px**), giữ `hinting=1` (nhẹ). Đã thử các mức ở cửa sổ 540 × 960 (hệ số 2), chụp `--kiem-chu`, phóng to dòng 8/10 px:
 - `0` (cũ): "Xá c" hở ở 8 px thường; 8 px đậm "Đầm  Xác" dấu cách rộng.
 - `1` (Auto) cho kết quả như `3` (một phần tư) ở cỡ nhỏ: hết khe "Xác" nhưng hở chỗ khác — "Tin h", "Lon g" ở 8 px. Thêm `hinting=0` cũng không khác.
@@ -600,7 +600,7 @@ Báo cáo: `bao-cao/2026-10-18-m0b-lan3.md`. **7/7 tiêu chí M0b đạt**, khô
 số nổi thôi mờ bằng alpha (F), số nổi xếp chồng không đè nhau (F), hết khe "Xá c" (D). D.1 đã kiểm ở cả hệ số 2 và hệ số 3 (810 × 1440).
 Lối tranh: giữ chốt **khắc gỗ**.
 
-### → Luồng F (`scripts/view/world_view.gd`)
+### → Luồng F (`src/view/world_view.gd`)
 1. (Nhỏ) `popup_tint` tối về 25% nên số nổi gần tắt thành một ô gần đen và đặc (alpha 1), che sprite quái khoảng 0,15 s
    (`bao-cao/anh-2026-10-18-m0b-lan3/z_muon_toi.png`). Tái hiện: `GODOT --path . --always-on-top -- --seed=44 --tu-dong=de --toc=10 --cho=75 --anh=<x>.png`.
    Đề nghị chọn một trong hai cách:
@@ -629,7 +629,7 @@ Lối tranh: giữ chốt **khắc gỗ**.
 
 Đã có: 8 sơ đồ chiến đấu `c1_01`–`c1_08` (Bãi Cát, Rạn San Hô, Thuyền Đắm, Lạch Nước, Hang Ngầm, Bãi Nhím Biển, Vũng Triều, Cột Đá — 03 §3.1;
 `c1_09`–`c1_12` để M2), `chung_mieu` (phòng 5), `c1_phu` (Hồ Thuồng Luồng, phòng 10), `c0_huong_dan` (khung; luồng chạy phòng 0 là M2).
-`data/chuong.json`: `so_do_chien_dau` 8 id, `quai` đủ 5 quái chương 1, khóa mới **`quai_tu_phong`** (phòng đầu tiên mỗi loại được rút:
+`assets/data/chuong.json`: `so_do_chien_dau` 8 id, `quai` đủ 5 quái chương 1, khóa mới **`quai_tu_phong`** (phòng đầu tiên mỗi loại được rút:
 `tom_binh` 1, `oc_muon_hon` 2, `ca_kiem` 3, `cua_da` 4, `sua_lua` 6 — giới thiệu từng quái một; phòng 1 chỉ Tôm Binh). Ngân sách B(r) và tỉ lệ
 Tinh Anh vẫn ở `ngan_sach.json` (C) — không chép. `tests/test_phong.gd`: 6 test (luật 07 §6 cho mọi sơ đồ, ghi chú riêng 03 §3.1, chuong.json
 phòng 1–10, không trùng 5 sơ đồ chiến đấu gần nhất qua World thật 40 seed, `pick_map` thuần, `gioi_han` tính cả phòng).
@@ -647,7 +647,7 @@ phòng (hàng 19–21) có vật chắn ở c1_03 (ván (12,21)), c1_04 (đá (4
    khi B thêm 4 quái vào `quai.json`, phòng 1 rút cả Cua Đá / Sứa Lửa và `test_core.gd::test_room_flow` ("B(1) = 5 Tôm Binh") hỏng;
    `test_wave_two` ("đợt 1 = 7") hỏng ngay cả khi đã lọc (phòng 12 có quái giá 2) — sửa số mong đợi theo giá.
 2. (Đã thấy trong bản A đang sửa, chưa commit — giữ nguyên) `recent_maps` chỉ append ở `_enter_combat`; Miếu/trùm phụ dùng
-   `so_do_mieu` / `so_do_phu` qua `_special_rows`. Lưu ý: phòng `phu` chạy tạm (`placeholder`, chưa có `data/trum/thuong_luong.json`) đang rút
+   `so_do_mieu` / `so_do_phu` qua `_special_rows`. Lưu ý: phòng `phu` chạy tạm (`placeholder`, chưa có `assets/data/trum/thuong_luong.json`) đang rút
    sơ đồ chiến đấu và đẩy vào `recent_maps` — hết tạm thì hết. Giờ đã có `chung_mieu`, `c1_phu` nên không còn dùng `fallback_rows` cho M1.
 3. **`b`/`B` giữa nước**: `Grid.from_rows` đổi mọi ký tự điểm thành `FLOOR`. `c1_phu` có `B` ở (7, 12) giữa hồ → một ô cát giữa hồ (view vẽ sàn,
    AI coi là bờ). Đề nghị: `b`/`B` mà cả 4 ô kề là `~` (hoặc ký tự điểm) → `DEEP`. `test_phong.gd` đã miễn các ô này khỏi luật "bao kín".
@@ -695,8 +695,8 @@ phòng (hàng 19–21) có vật chắn ở c1_03 (ván (12,21)), c1_04 (đá (4
 ## Từ luồng E (Âm thanh) — M1, 18/10/2026
 
 Đã có: 20 hiệu ứng `m1` + 13 `m1_them` (Cá Kiếm húc, hồi máu, Thuồng Luồng gầm/lặn/trồi/quẫy đuôi, thân rồng trúng quái, Lửa Lan,
-Miếu, kỹ năng Quý/Thần + Thần khí, Trống Đồng, cận chết) + `nh_c1`, `nh_trum` (2 lớp); danh sách + số đo: `godot/assets/am/README.md`.
-**`scripts/audio.gd` (AmThanh) nay tự nghe mọi `RunController` vào cây cảnh** (`SceneTree.node_added` → `events_emitted`), bổ sung trường từ
+Miếu, kỹ năng Quý/Thần + Thần khí, Trống Đồng, cận chết) + `nh_c1`, `nh_trum` (2 lớp); danh sách + số đo: `assets/am/README.md`.
+**`src/audio.gd` (AmThanh) nay tự nghe mọi `RunController` vào cây cảnh** (`SceneTree.node_added` → `events_emitted`), bổ sung trường từ
 `rc.world` (kind/boss/elite + `hp_ratio` của quái, `manh` từ `part` + `enemy.chain.role`, `soft`/`owner_kind` của báo trước, `bac` của kỹ năng,
 `hp_max`), tự đổi nhạc theo `room_type` (`phu`/`trum` → `nh_trum`; `mieu`/`cho` chưa có `nh_lang` → nhạc chương −6 dB), lớp 2 khi trùm < 30%,
 Ác Mộng theo `state.difficulty`, tim đập khi máu ≤ 25% (tắt khi > 32%), nhạc tắt dần khi chết / phát lại khi hồi sinh, nhạc nhường chỗ
@@ -705,7 +705,7 @@ khi tiếng lớn phát (trùm chết −8 dB 3 s, Hóa Rồng −5 dB...), ưu 
 `soft`) hết giờ mà chủ còn sống = đòn vừa ra (`telegraph_ended`, luật cho Thuồng Luồng: `quat` → quẫy đuôi, `vong` → trồi, `vach` → phun).
 Test: `tests/test_am_thanh.gd` (12 test) + `tests/cay_am_thanh.gd` (tiến trình con, có gắn RunController thật + DemoPilot).
 
-### → Luồng F (`scripts/view/world_view.gd`, `scripts/ui/card_pick.gd`, `scripts/main.gd`)
+### → Luồng F (`src/view/world_view.gd`, `src/ui/card_pick.gd`, `src/main.gd`)
 1. **Bỏ** ba chỗ nối âm trong `world_view.gd` (nay AmThanh tự làm và là nơi DUY NHẤT điều khiển nhạc trong lượt): `a.call("play_sim_event", e)`
    trong `_on_events`, `a.call("play_music", id)` trong `_on_room_music`, `a.call("set_boss_layer", on)` trong `_update_boss_music`. Từ review
    chéo M1, khi đã gắn RunController cả ba lệnh gọi từ ngoài đều **bị bỏ** (đếm `AmThanh.stats.bo_goi_tay`) — để lại không sai tiếng nhưng là
@@ -718,7 +718,7 @@ Test: `tests/test_am_thanh.gd` (12 test) + `tests/cay_am_thanh.gd` (tiến trìn
 3. Bảng Miếu/các nút: vẫn `UiKit.ui_sound(self)` (`sfx_ui_cham`). Đổi thẻ: phát lại `play_card_flip(bac)` cho 3 thẻ mới như lúc lật.
 4. Cài đặt (M2): `AmThanh.set_music_volume(x)` / `set_sfx_volume(x)` không đổi. Dải dB thực = thanh + trộn bus (`tron_db`: Nhạc −2, Giao diện −2).
 
-### → Luồng A (`scripts/core/events.gd`, `godot/API.md`)
+### → Luồng A (`src/core/events.gd`, `docs/API.md`)
 1. ~~Thêm hằng~~ **XONG** (A đã thêm cả ba; E đã bỏ khỏi `SU_KIEN_DE_NGHI` và sinh lại `danh_sach.json`). Từ review chéo M1:
    `test_tra_su_kien` chỉ **in nhắc** (không tính lỗi) khi một sự kiện đề nghị đã có hằng, và `tools/sinh_am/tat_ca.py` tự bỏ loại đã có hằng
    (đọc `events.gd`) — A thêm hằng E nhờ sẽ không làm đỏ suite của A. Ba hằng đã nhờ:
@@ -733,7 +733,7 @@ Test: `tests/test_am_thanh.gd` (12 test) + `tests/cay_am_thanh.gd` (tiến trìn
 3. `API.md` §6 (RunController): thêm một dòng "AmThanh (luồng E) tự gắn mọi RunController vào cây cảnh và nghe `events_emitted`; view không
    chuyển sự kiện cho âm thanh". §3: thêm `RELIC_GAINED`, `DRAGON_WAVE`, `BOSS_APPEARED`... nếu chưa có (E đã dùng).
 
-### → Luồng B (Thuồng Luồng `data/trum/`, `scripts/core/boss/`; Cá Kiếm, Ốc Mượn Hồn)
+### → Luồng B (Thuồng Luồng `assets/data/trum/`, `src/core/boss/`; Cá Kiếm, Ốc Mượn Hồn)
 1. Âm đòn Thuồng Luồng dựa vào báo trước: B = vòng đỏ `vong` (0,6 s cuối) **hết giờ đúng lúc trồi**; C = quạt `quat` hết giờ đúng lúc quét;
    D (Ác Mộng) = vạch `vach` hết giờ lúc phun. Báo trước của trùm **không** đặt `soft = true` (soft = im, chỉ cho vạch ngắm của quái thường).
    Có `ENEMY_ACTION` (mục A.1) thì phát `{"uid", "kind", "action": "lan"}` lúc bắt đầu lặn (bóng đen) — các `action` khác tùy chọn; khi một trùm đã
@@ -764,9 +764,9 @@ nghe được trên nhạc, có gây khó chịu khi kéo dài không; (d) thẻ
 
 ## Từ luồng D (Hình) — M1, 18/10/2026
 
-Hình M1 đã có (danh sách + cỡ: `godot/assets/README.md` mục "M1"; số liệu khung, neo, mảnh, chỉ số: `godot/assets/khung_hinh.json`).
+Hình M1 đã có (danh sách + cỡ: `assets/README.md` mục "M1"; số liệu khung, neo, mảnh, chỉ số: `assets/khung_hinh.json`).
 Sinh lại: `python3 tools/sinh_hinh/tat_ca.py` (tất định, đã chạy 2 lần cùng băm; `kiem_mau.py` ĐẠT; `tools/out/tong_hop.png` đã sinh lại — mục D.1 lượt 3 của Q).
-Shader: `godot/shaders/tinh_anh.gdshader`, `godot/shaders/chop_trang.gdshader` (đã thử render GL Compatibility: viền vàng + hào quang, chớp trắng giữ alpha).
+Shader: `assets/shaders/tinh_anh.gdshader`, `assets/shaders/chop_trang.gdshader` (đã thử render GL Compatibility: viền vàng + hào quang, chớp trắng giữ alpha).
 Test: `tests/test_hinh.gd` 13 test, đạt.
 
 ### → Luồng F (view/ui)
@@ -780,7 +780,7 @@ Test: `tests/test_hinh.gd` 13 test, đạt.
    bỏ tô `#7CF2C8` tạm cho Long Quân khi `DRAGON`.
 3. **Lao cầm tay** `nhan_vat/vu_khi_tay.png` (hàng 0 = lao_dong; cột 0 cầm, 1 ném): đặt sao cho `neo_cam[cột]` trùng `neo_tay[khung]` của
    Long Quân, lật cùng nhân vật; khung đứng/chạy/trúng → cột 0, khung ném 0 → cột 1, khung ném 1–2 → ẩn.
-4. **Shader**: thay `FLASH_SHADER` bằng `preload("res://shaders/chop_trang.gdshader")`. Tinh Anh: một ShaderMaterial `tinh_anh.gdshader`
+4. **Shader**: thay `FLASH_SHADER` bằng `preload("res://assets/shaders/chop_trang.gdshader")`. Tinh Anh: một ShaderMaterial `tinh_anh.gdshader`
    dùng chung, mỗi sprite đặt `set_instance_shader_parameter("khung_px", Vector2(w, h))` (cỡ MỘT khung, để không lấy mẫu sang khung bên) và
    khi trúng đòn `("chop", 1.0)` 2 khung hình rồi `0.0` (đừng đổi sang material chớp, sẽ mất viền vàng). Tuỳ chọn `("pha", ...)` lệch nhịp.
 5. **Hiệu ứng ↔ sự kiện** (gợi ý): `enemy_hit` → `fx/trung.png` tại điểm trúng · `enemy_killed` → `fx/chet.png` + hạt `mau_hat_hex`
@@ -822,7 +822,7 @@ Test: `tests/test_hinh.gd` 13 test, đạt.
 
 ## Từ luồng A (Lõi mô phỏng) — M1, 18/10/2026
 
-Đã có (hợp đồng đầy đủ: **`godot/API.md`** §1–§14, cập nhật M1): Long Khí + Hóa Rồng đầy đủ (`scripts/core/long_khi.gd`: thân rồng 4 đốt,
+Đã có (hợp đồng đầy đủ: **`docs/API.md`** §1–§14, cập nhật M1): Long Khí + Hóa Rồng đầy đủ (`src/core/long_khi.gd`: thân rồng 4 đốt,
 chạm 150% ATK mỗi 0,25 s mỗi quái, sóng 300% bán kính 40, xóa đạn 16 px, tự lao về chỗ đông quái, tự Hóa Rồng theo cài đặt, vào phòng trùm ≥ 50),
 `Chain` (`chain.gd`), trùm phụ / trùm trong `RoomRunner` (`Spawner.make_boss`, cửa đóng tới khi trùm chết, `boss_appeared`, pha theo `nguong_pha`
 + bất tử 1,5 s + `phase_changed`, quái phụ tan, hồi 20%, thẻ ≥ Quý, phòng 20 thắng lượt), Miếu (`chung_mieu`) + khung Thần khí (`relics.gd`),
@@ -833,8 +833,8 @@ băm `0d6606c6…`, 3 lần khớp. `run_tests.gd`: 180 test, 15.789 kiểm tra,
 `mo_phong.gd -- --lan=6 --seed=1 --kiem-phat-lai`: 6/6 chạy hết 20 phòng, phát lại khớp. `do_hieu_nang.gd`: TB 344 µs, p99 466 µs — ĐẠT.
 
 ### → Luồng B (quái, trùm)
-1. **Trùm**: tạo `data/trum/thuong_luong.json` (07 §5; thêm tùy chọn `ten_pha` [khóa dịch theo pha], `bat_tu_chuyen_pha`, `manh[].khoang`) và
-   `scripts/core/boss/thuong_luong.gd` (`extends EnemyAI`, hoặc BossBase `extends EnemyAI`) — lõi nạp bằng `EnemyAI.create_boss(id, row)`, `params` = cả hàng.
+1. **Trùm**: tạo `assets/data/trum/thuong_luong.json` (07 §5; thêm tùy chọn `ten_pha` [khóa dịch theo pha], `bat_tu_chuyen_pha`, `manh[].khoang`) và
+   `src/core/boss/thuong_luong.gd` (`extends EnemyAI`, hoặc BossBase `extends EnemyAI`) — lõi nạp bằng `EnemyAI.create_boss(id, row)`, `params` = cả hàng.
    Có data là phòng 10 hết chạy tạm (`room.placeholder`) → chạy `tools/phat_lai.gd -- --ghi-lai` (m1_c1 đi qua phòng 10).
    Lõi đã làm: `boss/sub_boss`, máu × độ khó (không nhân phòng), `radius/contact_damage` từ mảnh `chinh`, hiện ở `B`, vòng sáng 0,6 s, cửa,
    Long Khí ≥ 50, `boss_appeared`, **đổi pha theo `nguong_pha`** (máu dừng ở ngưỡng, bất tử, xóa đạn + báo trước của trùm, `ai.on_phase_changed`)
@@ -915,7 +915,7 @@ băm `0d6606c6…`, 3 lần khớp. `run_tests.gd`: 180 test, 15.789 kiểm tra,
 
 ### Từ luồng A — sau review chéo M1 (18/10/2026)
 **→ Luồng C** (bot, cân bằng, `ngan_sach.json`)
-1. **Miếu**: `BotBrain` (`scripts/bot/bot_brain.gd` ~dòng 539) gửi `"relic"` mà không xem `world.awaiting_options`. Nay World `strict` **từ chối** `"relic"` khi
+1. **Miếu**: `BotBrain` (`src/bot/bot_brain.gd` ~dòng 539) gửi `"relic"` mà không xem `world.awaiting_options`. Nay World `strict` **từ chối** `"relic"` khi
    options chỉ có `["heal"]`; ngoài strict vẫn áp hồi máu nhưng `push_warning` + `decision_applied {value "heal", requested "relic"}`. Sửa: chỉ chọn `"relic"`
    khi `(world.awaiting_options as PackedStringArray).size() >= 2` (như `DemoPilot`).
 2. **Đo DPS trùm** (02 §13): dùng `enemy_hit.dealt` (máu thật mất, sau kẹp ngưỡng pha, không tính phần thừa khi chết) thay cho `amount` (số nổi). Có cả `Damage.Hit.dealt`.
@@ -936,14 +936,14 @@ xuống ≤ 8 màu/khung; chim Lạc của thẻ Thần ra khỏi `vung_chu` (sa
 `tk_vay_rong` đặt thẳng lên nền vàng hoa hòe; rồng nước thân sáng (bọt/trắng ngà) + bờm vây ngọc + sừng dày; ảnh dựng thử trận
 `tools/out/xem_phong_c1_phu.png` (Thuồng Luồng + rồng + 6 quái + đạn 6/8/10 px, cỡ thật / ×2 / thu 50%) do `tools/sinh_hinh/xem_tran.py` sinh.
 
-### → Luồng F (`scripts/view/world_view.gd`)
+### → Luồng F (`src/view/world_view.gd`)
 1. **Tinh Anh**: `tinh_anh.gdshader` nay nới quad trong `vertex()` dựa vào `VERTEX_ID` + dấu của `VERTEX` → yêu cầu **gốc Sprite2D nằm trong khung**
    (đúng với cách WorldView đang đặt: `centered = false`, `offset = -tam`). Không dùng shader này với `region_enabled` hay AtlasTexture. Cách gắn
    khác giữ nguyên (mục D.F.4 ở trên: `khung_px`, `chop`, `pha`). Đã thử render GL Compatibility: thường + `flip_h`, hào quang đủ 4 phía, không lệch hình.
 2. **Rồng**: nhắc lại mục D.F.2 — bỏ `_player.modulate = Color("#7CF2C8")` khi `DRAGON`. Rồng mới tách Thuồng Luồng bằng độ sáng (thân trắng ngà/bọt);
    nhân modulate xanh bạc hà làm thân sáng ngả màu ngọc, kéo hai con lại gần nhau.
 
-### → Luồng B (`data/quai.json`, Thuồng Luồng)
+### → Luồng B (`assets/data/quai.json`, Thuồng Luồng)
 - Sửa mục D.B.2: sprite đạn 6 px nay **tự đạt** 02 §12 mục 6 (thu 50% vẫn ra hồng/xanh chanh trên cát và nước). `ban_kinh_dan = 3` dùng được;
   đổi lên 4 hay không là quyết định cân bằng của B, không còn là điều kiện đọc được.
 
@@ -954,12 +954,12 @@ xuống ≤ 8 màu/khung; chim Lạc của thẻ Thần ra khỏi `vung_chu` (sa
 
 ## Từ luồng B (Quái và trùm) — M1, 18/10/2026
 
-Đã có: 5 quái chương 1 + Ốc Con (03 §2.1) trong `data/quai.json` (`tom_binh, cua_da, sua_lua, ca_kiem, oc_muon_hon, oc_con`; neo khung chép từ
-`khung_hinh.json`), 6 kiểu AI dùng lại ở `scripts/core/ai/` (`ban_thang` ShooterAI, `khien` ShellAI, `bay` FlyAI, `ban_toa` BurstAI, `huc` ChargeAI,
+Đã có: 5 quái chương 1 + Ốc Con (03 §2.1) trong `assets/data/quai.json` (`tom_binh, cua_da, sua_lua, ca_kiem, oc_muon_hon, oc_con`; neo khung chép từ
+`khung_hinh.json`), 6 kiểu AI dùng lại ở `src/core/ai/` (`ban_thang` ShooterAI, `khien` ShellAI, `bay` FlyAI, `ban_toa` BurstAI, `huc` ChargeAI,
 `tach` SplitAI, `lao` RushAI — `nem_vong`, `don_tho` là M3/M4), `AIKit` thêm tìm đường (`chase_dir/chase_step`: thấy thẳng → đi thẳng, bị
 chặn → trường BFS 8 hướng tới ô người chơi; bộ đệm là hàm thuần của lưới, không vào băm), `walk_clear`, `walk_ray_length`, `tempo_ticks`
-(Chậm), `fan_telegraph`, `in_ring/in_fan`. Trùm: `scripts/core/boss/boss_base.gd` (BossBase: chu kỳ đòn theo `chu_ky_pha`, nghỉ giữa đòn,
-`ac_mong_them` — chu kỳ/đòn thêm/`gan_vao`/`bi_dong`, hủy đòn khi lõi đổi pha) + `thuong_luong.gd` + `data/trum/thuong_luong.json`
+(Chậm), `fan_telegraph`, `in_ring/in_fan`. Trùm: `src/core/boss/boss_base.gd` (BossBase: chu kỳ đòn theo `chu_ky_pha`, nghỉ giữa đòn,
+`ac_mong_them` — chu kỳ/đòn thêm/`gan_vao`/`bi_dong`, hủy đòn khi lõi đổi pha) + `thuong_luong.gd` + `assets/data/trum/thuong_luong.json`
 (A/B/C, Ác Mộng D). Mọi AI tôn trọng Chậm/Trói/Choáng (tốc × `speed_mult`, hồi × `tempo_mult`; thời gian báo trước theo bước thật).
 Test mới: `tests/test_ai_quai.gd` (19), `tests/test_ai_dieu_huong.gd` (4: không kẹt — 5 quái đuổi × 8 sơ đồ × 3 điểm × 2 đích = 240 lượt;
 đạn không sinh sau tường, không lọt khe chéo, không nằm trong ô chặn — 8 sơ đồ + c1_phu), `tests/test_trum.gd` (14: số liệu 03 §3.2, luật báo
@@ -1031,7 +1031,7 @@ hạ trung vị 45,7 s. Bot `hoan_hao` 20 seed vào thẳng phòng 10: Thường
 
 ## Từ luồng F (Giao diện và cảm giác đánh) — M1, 18/10/2026
 
-Đã có (chỉ `scripts/view/`, `scripts/ui/`, `scripts/main.gd`, `localization/`, `data/meo.json`, test F):
+Đã có (chỉ `src/view/`, `src/ui/`, `src/main.gd`, `localization/`, `assets/data/meo.json`, test F):
 - **Cảm giác đánh 02 §12** — `juice.gd` rung theo **mức** (NHẸ 1 px chí mạng · VỪA 2 px Tinh Anh/trùm phụ chết, Hóa Rồng · MẠNH 3 px trúng đòn, sóng rồng ·
   TRÙM 4 px chuyển pha/trùm chết), khựng 40/60 ms (trần 100 ms/s của RunController), chậm 0,25× 1,2 s theo `boss_defeated`, rung máy 15/30/40 ms,
   tối màn 30% đầu Hóa Rồng, viền đỏ khi trúng, **đỏ viền cận chết** (máu ≤ 25%, nhấp nhịp tim), chớp trắng màn khi trùm chết; Cài đặt Rung màn 0 → không rung.
@@ -1054,16 +1054,16 @@ hạ trung vị 45,7 s. Bot `hoan_hao` 20 seed vào thẳng phòng 10: Thường
 - **Màn Miếu** (`shrine_pick.gd`, mới): "Hồi 40% máu" (`the_hoi_mau.png`) / Thần khí (khung Thần), chống chạm nhầm, chỉ bấm Thần khí khi options có 2.
 - **Tạm dừng**: lưới kỹ năng + Thần khí (chạm xem tên, số chồng, mô tả), 6 chỉ số, Tiếp tục, Bỏ lượt (2 lần chạm).
 - **Kết quả tối thiểu**: THẮNG/THUA/BỎ LƯỢT hoặc **"QUA PHÒNG 10"** (hết lát cắt M1), phòng, thời gian, quái hạ, vỏ sò chạy số, "Bị hạ bởi: <quái>
-  (<đòn>)" + mẹo theo nguyên nhân (`data/meo.json`, vi/en). Vỏ sò nhặt trong lượt cộng vào `ho_so.vo_so` (thưởng đường xa/thắng: M2).
+  (<đòn>)" + mẹo theo nguyên nhân (`assets/data/meo.json`, vi/en). Vỏ sò nhặt trong lượt cộng vào `ho_so.vo_so` (thưởng đường xa/thắng: M2).
 - `main.gd`: bỏ hết chỗ TẠM (`ScriptInput.hold/release/idle_advance/waiting_steps`, `World.is_room_pending`, bản dịch qua project.godot), bỏ gọi âm
   thanh tay; cờ `--phong= --ky-nang= --than-khi= --chuong= --long-khi=` (go_loi), `--het-sau=N` (mặc định 10; 0 = chơi tới 20), `--canh=<tên>`
-  (cảnh trưng bày `scripts/view/showcase.gd`: `tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua`).
+  (cảnh trưng bày `src/view/showcase.gd`: `tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua`).
 - Khóa dịch: mô tả 30 kỹ năng + thẻ Hồi 15%, tên/mô tả 5 Song Kỹ (`sk.<id>.*`) + 5 Thần khí (`tk.<id>.*`), tên 7 quái, tên đòn (`don.<id>`), chữ Miếu /
   Tạm dừng / Kết quả / gợi ý. Test: `tests/test_giao_dien_m1.gd` (10 test) + `test_giao_dien.gd` (16). `--loc=test_giao_dien`: 26 test, 0 lỗi.
   `--do-hieu-nang`: khung TB 1,9 ms, p99 5,5 ms, draw call ≤ 23 — vẫn ĐẠT.
 
 ### → Luồng A (lõi)
-1. Đỏ hiện tại của suite không thuộc F: `test_core_replay` (m0b_c1/m1_c1 lệch sau thay đổi data/AI mới nhất của B/C — cần `phat_lai.gd -- --ghi-lai`
+1. Đỏ hiện tại của suite không thuộc F: `test_core_replay` (m0b_c1/m1_c1 lệch sau thay đổi assets/data/AI mới nhất của B/C — cần `phat_lai.gd -- --ghi-lai`
    lần nữa) và `test_phong::test_gioi_han_tinh_ca_phong` (mục B→A.1).
 2. Hết lát cắt M1 dùng `RunDecision("quit", "abandon")` khi vào phòng 11 → bản ghi/`run_finished` là `"bo"`; F tự hiện "QUA PHÒNG 10". Nếu A muốn
    kết quả riêng (vd. `result = "het_lat_cat"`) thì báo F.
@@ -1107,10 +1107,10 @@ hạ trung vị 45,7 s. Bot `hoan_hao` 20 seed vào thẳng phòng 10: Thường
 
 ## Từ luồng C (Kỹ năng, cân bằng, bot) — M1, 18/10/2026
 
-Đã có: `scripts/core/skill_effects.gd` (`class_name SkillEffects`: 15 kỹ năng Kim/Thủy/Hỏa + 5 trung tính, 2 Thần khí `tk_trong_dong`,
-`tk_vay_rong`, đặc tính cấp 3/5 vũ khí), `data/ky_nang.json` (đủ `tham_so` 30 kỹ năng; **Mộc/Thổ `trong_so = 0` ở M1**), `data/than_khi.json`
-(2 Thần khí), `data/vu_khi.json` (Lao Đồng đủ), `data/ngan_sach.json` + `data/nguoi_choi.json` (thêm khóa lõi API.md §14, số = mặc định),
-bot M1 (`scripts/bot/`: gom quái, né báo trước + vạch húc, thân quái/đốt trùm, đường đi né gai, thẻ theo giá trị build + đổi thẻ, Miếu xem
+Đã có: `src/core/skill_effects.gd` (`class_name SkillEffects`: 15 kỹ năng Kim/Thủy/Hỏa + 5 trung tính, 2 Thần khí `tk_trong_dong`,
+`tk_vay_rong`, đặc tính cấp 3/5 vũ khí), `assets/data/ky_nang.json` (đủ `tham_so` 30 kỹ năng; **Mộc/Thổ `trong_so = 0` ở M1**), `assets/data/than_khi.json`
+(2 Thần khí), `assets/data/vu_khi.json` (Lao Đồng đủ), `assets/data/ngan_sach.json` + `assets/data/nguoi_choi.json` (thêm khóa lõi API.md §14, số = mặc định),
+bot M1 (`src/bot/`: gom quái, né báo trước + vạch húc, thân quái/đốt trùm, đường đi né gai, thẻ theo giá trị build + đổi thẻ, Miếu xem
 `awaiting_options`, rồng lái ra khỏi bầy cuối Hóa Rồng, móc `forecast` cho `hoan_hao`, mô hình lỗi "lơ đãng"), `tools/mo_phong.gd` (qua phòng 10,
 trùm, nguồn đòn, máu theo phòng, theo kỹ năng; `--dung-phong`, `--luyen-trum`, `--phong/--ky-nang/--than-khi`, `--bot-tham-so`),
 `tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py`, `tests/test_ky_nang.gd` (20 test), `tests/test_bot.gd` (21 test).
@@ -1158,7 +1158,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
 - M1 dùng đúng 2 Thần khí D đã vẽ (`tk_trong_dong`, `tk_vay_rong`). Hộ vệ cần hình (nếu chưa có): rắn nước nhỏ (~8 px), chim Lạc lửa (~10 px,
   khung lao), xoáy nước (bán kính 18), vòng sóng trống (bán kính 64), nổ Lửa Lan (bán kính 24 — dùng `fx/no.png` như D đã gợi ý).
 
-### → Luồng Q (kiểm thử, `godot/TESTING.md`)
+### → Luồng Q (kiểm thử, `docs/TESTING.md`)
 - Tiêu chí M1 (3): `../tools/mo_phong_song_song.sh 7 --lan=300 --bot=trung_binh --ho-so=res://tests/ho_so/trong.json --dung-phong=11`
   → dòng "qua phòng 10: X% (M1: 45–65%)" (C đo 57,3%). Một tiến trình: `-s res://tools/mo_phong.gd -- --lan=100 --bot=trung_binh --dung-phong=11`.
 - Tiêu chí M1 (4): `-s res://tools/mo_phong.gd -- --lan=20 --seed=1 --bot=hoan_hao --luyen-trum` → "Trùm thuong_luong: 20 trận, hạ 20", không dòng "thua".
@@ -1182,8 +1182,8 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
 ## Từ luồng D2 (Hình HD: nền phòng, vật tương tác, giao diện, biểu tượng) — M1 Khắc gỗ & Mực, 19/10/2026
 
 Đã có (mã `tools/sinh_hinh/kgd_*.py`, dùng module chung `kg_khac` / `kg_hinh` / `kg_mau` / `kg_khung` của D, không sửa chúng; chi tiết + bảng file ở
-`godot/assets/README.md` mục "Tờ HD của luồng D2"):
-- **Bộ nướng phòng** `kgd_phong.py` (+ `kgd_canh.py` raster khắc gỗ, `kgd_dao_cu.py` đạo cụ vector): đọc mọi `data/phong/*.json` → `assets/nen_phong/<id>/`
+`assets/README.md` mục "Tờ HD của luồng D2"):
+- **Bộ nướng phòng** `kgd_phong.py` (+ `kgd_canh.py` raster khắc gỗ, `kgd_dao_cu.py` đạo cụ vector): đọc mọi `assets/data/phong/*.json` → `assets/nen_phong/<id>/`
   `nen.png` (PNG bảng 256 màu, 1216 × 2496 = phòng + lề 24/64/144 px logic, ×4; tên tờ đọc từ khoá `nen` của phong.json) + `dao_cu.png` (mảnh xếp theo y) + `truoc.png` (lá dừa, không che vùng chơi) + `trieu*.png`
   (ô `t`) + `phong.json`. Đủ 24 loại `diem_nhan` G đang dùng (bảng README). Băm sơ đồ + mã → chạy lại bỏ qua phòng không đổi (`--ep` để ép).
 - **Vật tương tác / cửa / lửa** `kgd_vat_the.py` → `vat_the/vo_sanh.png`, `vo_dau.png`, `so_tai_tuong.png`, `luoi.png` (16 mặt nạ × 2), `cua_trong.png`
@@ -1200,7 +1200,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
   (hàng trên 33%, hàng dưới cắt 100%) — bằng mockup ở cả hai cỡ (D2 tự chấm; cần chủ dự án / Q xác nhận).
 - Test: `tests/test_hinh_phong.gd` (mới; nay 9 hàm test) + `tests/test_hinh.gd::test_bieu_tuong_ky_nang`, `test_the_ky_nang` viết lại cho HD. `kiem_mau.py`: ĐẠT.
 
-### → Luồng F (`scripts/view/world_view.gd`, `scripts/ui/*`) — việc nối, D2 không sửa file của F
+### → Luồng F (`src/view/world_view.gd`, `src/ui/*`) — việc nối, D2 không sửa file của F
 1. **Nền phòng**: khi `room_started` đọc `res://assets/nen_phong/<map_id>/phong.json`; có thì **bỏ** `_draw_tiles` / `_draw_border` / `_draw_shrine_props`
    / `_draw_flood` (ô `#`, `~`, `,`, `^`, cột đèn Miếu, bàn thờ, cột chim Lạc đều đã nướng), vẽ tờ `meta["nen"]` (= `nen.png`): Sprite2D `centered = false`,
    `position = room_offset + Vector2(goc)` (= −24, −64), `scale = ti_le` (0,25). Không có thư mục (sơ đồ mới chưa nướng / phòng `_du_phong_*`) → giữ đường cũ.
@@ -1242,7 +1242,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
 - D2 không sửa `kg_*`. `fx/the_hoi_mau.png` (pixel, thư mục fx của D) không còn dùng — thay bằng `ui/bieu_tuong_hoi_mau.png`; D xoá hay giữ tùy D.
 
 ### → Luồng Q
-- Soát: `tools/out/kgd_so_sanh_tran.png`, `kgd_so_sanh_the.png`; từng phòng `godot/assets/nen_phong/<id>/nen.png`. Test: `-- --loc=test_hinh_phong`, `--loc=test_hinh`.
+- Soát: `tools/out/kgd_so_sanh_tran.png`, `kgd_so_sanh_the.png`; từng phòng `assets/nen_phong/<id>/nen.png`. Test: `-- --loc=test_hinh_phong`, `--loc=test_hinh`.
 
 ### → Trưởng nhóm (tài liệu)
 - 06 §3.5/§3.6/§3.9 (danh sách asset) nay theo bảng README mục D2: nền phòng nướng thay tile + viền; `vat_the/` thêm 7 tờ vật tương tác; `ui/` thêm
@@ -1270,13 +1270,13 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
 
 ## Từ luồng A (Lõi) — M1 Khắc gỗ HD + thiết kế màn mới, 19/10/2026
 
-Đã có (hợp đồng: **`godot/API.md`** §1–§2, §3, §14, **§15 NavField**, **§16 Props**; lược đồ phòng: **docs/07 §5–§6**, hiển thị: **07 §4**):
+Đã có (hợp đồng: **`docs/API.md`** §1–§2, §3, §14, **§15 NavField**, **§16 Props**; lược đồ phòng: **docs/07 §5–§6**, hiển thị: **07 §4**):
 - **Hiển thị HD** (06 §0.3): `project.godot` `scale_mode="fractional"`, `default_texture_filter=3` (Linear + mipmap), tắt `snap_2d_transforms/vertices_to_pixel`.
   Mô phỏng giữ 270 × 480 logic, phòng 16 × 26 ô. Test `test_core_vat_the.gd::test_hien_thi_hd`. (~~Không có test cũ nào giả định pixel~~ — **sai**, review chéo 19/10: `test_hinh.gd` còn kiểm pixel 06 §1 — số màu, cỡ mảnh, lõi đạn px; D đã chuyển phần mình sang `test_hinh_kg.gd`, phần còn lại xem mục "A — sửa review chéo" bên dưới.)
-- **Trường dòng `NavField`** (`scripts/core/nav_field.gd`, `world.nav`): Dial 4 hướng có trọng số (sàn 1, nước nông / lưới / triều dâng 2, gai 6),
-  đệm theo `grid.version` (tăng khi vò vỡ, lưới rách, cửa mở, triều đổi → dựng lại ngay). **Đo kẹt** (`tools/do_quai_ket.gd`, mới): 16 sơ đồ (8 data/phong +
+- **Trường dòng `NavField`** (`src/core/nav_field.gd`, `world.nav`): Dial 4 hướng có trọng số (sàn 1, nước nông / lưới / triều dâng 2, gai 6),
+  đệm theo `grid.version` (tăng khi vò vỡ, lưới rách, cửa mở, triều đổi → dựng lại ngay). **Đo kẹt** (`tools/do_quai_ket.gd`, mới): 16 sơ đồ (8 assets/data/phong +
   8 mẫu thiết kế màn) × hb 6/8 × mọi điểm `s` × chỗ đứng cách 3 ô = 9.514 cặp: **NavField 0%**, AIKit.chase_dir (B) 0%, lái thẳng cũ 16,4% (c1_03 37%, c1_m3 33%).
-- **Vật tương tác** (`scripts/core/props.gd`, `world.props`; số `data/vat_the.json` mới, mặc định = THIET_KE_MAN §3.4): ký tự `o x | n t z` vào `Grid`
+- **Vật tương tác** (`src/core/props.gd`, `world.props`; số `assets/data/vat_the.json` mới, mặc định = THIET_KE_MAN §3.4): ký tự `o x | n t z` vào `Grid`
   (enum thêm cuối: `CRATE, OIL_JAR, STAKE, NET, TIDE, CLAM`), ma trận chặn §3.3, vò 3 đòn (đạn mọi phe), vò dầu 2 đòn → cháy 0,6 s (vòng đỏ r 28) → nổ
   14 / 60 + lan 28 px, cọc đáy, lưới chậm 40% + Hóa Rồng xé, nước nông chậm 25% / +20% tốc đánh, bãi triều 8 / 1 / 5 s lệch pha theo luồng `map`, sò tai tượng,
   gai làm mất máu quái đi bộ. **Tự ngắm có vật thể** `World.select_aim` (vò dầu ưu tiên khi ≥ 2 quái trong 28 px…). Sự kiện mới: `prop_hit, prop_broken,
@@ -1286,7 +1286,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
   8 sơ đồ mẫu `mau_phong_c1.json` dựng được và chạy World thật tất định (test).
 - Sửa review/giao việc cũ: **`gioi_han` tính cả phòng** (`Spawner.plan_wave(..., prior)`, `RoomRunner.wave_counts`) → `test_phong::test_gioi_han_tinh_ca_phong`
   hết đỏ; `Enemy.contact_attack` (id đòn chạm thân); `Damage.Hit.flags` (cờ viên đạn); `Telegraph.fan/band`; `phat_lai --ghi-lai` truyền `tao_boi.dung_phong`.
-- `RunState.RULES_VERSION` = **3**. Đã `tools/phat_lai.gd -- --ghi-lai`: `m0b_c1.json` `012e58b8…`, `m1_c1.json` `50f3f0b4…`, 3 lần khớp (lúc A chạy; data/bot
+- `RunState.RULES_VERSION` = **3**. Đã `tools/phat_lai.gd -- --ghi-lai`: `m0b_c1.json` `012e58b8…`, `m1_c1.json` `50f3f0b4…`, 3 lần khớp (lúc A chạy; assets/data/bot
   của C đang đổi song song — đổi tiếp thì chạy `--ghi-lai` lần nữa, không cần tăng số).
 - Test mới: `tests/test_core_nav.gd` (5), `tests/test_core_vat_the.gd` (16). Có `class_name` mới (`NavField`, `Props`) → `--import` một lần trước `run_tests.gd`.
 
@@ -1309,7 +1309,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
    "bit 5–7 dành cho luồng C". `phat_lai.gd --ghi-lai` truyền `tao_boi.dung_phong` làm `stop_room` của `BotSim.run` (mục C→A.3 cũ).
 2. Bot với vật thể (THIET_KE_MAN §7.4): vòng đỏ vò dầu là `Telegraph` `vong` thật (`owner_uid = 0`, `damage = 14`, không soft) — né như báo trước; bãi triều không
    gây hại (`tide_changed`); phạt sát tường nên tính cả `~` và `|` (cọc không chặn đạn). Tự ngắm có thể bắn vò khi không quái nào có đường bắn (giống người chơi).
-3. `data/vat_the.json` (A tạo, số = tài liệu) — số cân bằng (vò dầu 14/60, triều, sò +8 Long Khí, gai 8 với quái) do G/C chỉnh; đổi số là `--ghi-lai`.
+3. `assets/data/vat_the.json` (A tạo, số = tài liệu) — số cân bằng (vò dầu 14/60, triều, sò +8 Long Khí, gai 8 với quái) do G/C chỉnh; đổi số là `--ghi-lai`.
 4. Gai nay gây 8/0,5 s cho quái đi bộ (c1_06 có 10 gai) — đo lại cân bằng sau khi B đổi AI sang NavField (quái sẽ tránh gai).
 
 ### → Luồng F (view, main)
@@ -1328,7 +1328,7 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
   khác hẳn vật chặn đạn), lưới `n` (+ rách), bãi triều `t` (khô / bọt / ngập), sò `z` (khép / hé / mở + ngọc). Cửa có thể ở bất kỳ cột nào hàng 0; viền có thể là `~`.
 
 ### → Luồng G (phòng)
-1. `Grid.from_rows` nhận đủ ký hiệu `mau_phong_c1.json`; 8 sơ đồ mẫu chạy World tất định (test). Đưa m1–m8 vào `data/phong/` + `so_do_chien_dau` khi duyệt →
+1. `Grid.from_rows` nhận đủ ký hiệu `mau_phong_c1.json`; 8 sơ đồ mẫu chạy World tất định (test). Đưa m1–m8 vào `assets/data/phong/` + `so_do_chien_dau` khi duyệt →
    `--ghi-lai` (bản ghi đi qua phòng mới). Nhịp triều riêng sơ đồ: khóa `trieu {chu_ky, kho, bao_truoc}`. `yeu_to_tu_phong` (§3.7) lõi đã lọc nếu `chuong.json` có.
 2. `test_phong.gd` (của G): nới luật viền (`#`/`~`/`D`), cửa lệch, port luật bắt buộc của `kiem_phong.py` (THIET_KE_MAN §6). Tham khảo `tests/test_core_nav.gd`
    (`combat_rooms`, `measure`) nếu muốn kiểm "không kẹt" trong test của G. (Lúc A chạy, `test_phong.gd` đang không biên dịch — dòng 710 "type inferred from Variant":
@@ -1354,17 +1354,17 @@ Báo cáo số đo: `bao-cao/2026-10-18-m1-can-bang.md`. Tiêu chí M1 (3) **đ�
 ## Từ luồng C (Kỹ năng, cân bằng, bot) — M1 lần 2, 19/10/2026
 
 Báo cáo: `bao-cao/2026-10-19-m1-can-bang.md`. M1 (3) **57,1%** (350 lượt; trên 8 phòng mẫu 58,6%), (4) **20/20** Thường + 20/20 Ác Mộng, 0 lần trúng.
-- `data/ky_nang.json` **về đúng số 02 §7.2**: Đa Tia ×0,85, Liên Xạ 75%, Chim Lạc Lửa 120%, Thủy Độn 8% / 15% (bỏ 4 số chỉnh thử 18/10, chưa ai chốt).
+- `assets/data/ky_nang.json` **về đúng số 02 §7.2**: Đa Tia ×0,85, Liên Xạ 75%, Chim Lạc Lửa 120%, Thủy Độn 8% / 15% (bỏ 4 số chỉnh thử 18/10, chưa ai chốt).
   Độ khó kéo bằng bot: `trung_binh` `lapse_rate` 0,9 → 1,1.
 - Bot dùng vật tương tác (đọc `world.props`, `select_aim`): đứng chỗ bắn được vò dầu "chín" ngoài 48 px, dụ quái đi bộ vòng qua vò, không đứng yên khi tự ngắm
   sắp phí vò dầu chưa chín, tránh tầm nổ vò dầu còn nguyên, dự đoán chậm trên lưới / nước nông, phạt dừng trên lưới. `de` không dùng vò.
-- `mo_phong.gd`: bảng theo sơ đồ, % quái kẹt, số liệu vò dầu, cờ `--so-do-thu=<file.json>` (chạy bot trên sơ đồ chưa nhập data/phong).
+- `mo_phong.gd`: bảng theo sơ đồ, % quái kẹt, số liệu vò dầu, cờ `--so-do-thu=<file.json>` (chạy bot trên sơ đồ chưa nhập assets/data/phong).
 - Đã `tools/phat_lai.gd -- --ghi-lai`: `m0b_c1.json` `12706b01…`, `m1_c1.json` `66e780a4…` (3 lần khớp). `run_tests.gd`: chỉ còn lỗi `test_hinh.gd` (D).
 
 ### → Luồng A
 1. Đã dùng `Damage.Hit.flags` cho Sắt Nung (giữ đường lui `bullet_flags_at` khi `flags = 0`). `BotBrain` gọi `world.select_aim` và đọc `world.props` qua
    `get`/`call` (không gõ kiểu) — đổi tên hàm / trường thì báo C. Số C đọc: `props.oil_radius`, `props.player_speed_mult`, `rules.prop("tu_ngam/vo_dau_cach_nguoi_choi")`.
-2. Ai đổi data/AI/sơ đồ sau 19/10 tối thì chạy `--ghi-lai` lần nữa (data của C không đổi tiếp).
+2. Ai đổi assets/data/AI/sơ đồ sau 19/10 tối thì chạy `--ghi-lai` lần nữa (data của C không đổi tiếp).
 
 ### → Luồng B
 - Đổi AI sang `NavField` xong thì chạy lại lệnh M1 (3) ở báo cáo §2. Hiện quái kẹt đo bằng bot là 0,08% (`AIKit.chase_dir` của B).
@@ -1422,8 +1422,8 @@ Báo cáo: `bao-cao/2026-10-19-m1-can-bang.md`. M1 (3) **57,1%** (350 lượt; t
 
 Khóa mới mỗi sơ đồ (dữ liệu, lõi không đọc trừ khi ghi): `ten` (tên gỡ lỗi, không phải khóa dịch), `cap` 1–3, `khuon` (7 khuôn §3.2), `yeu_to`
 (ký tự vật trong lưới), `san` (`cat` / `hang` / `da_ghenh`), `toi` (độ tối lớp nền: `c1_05` 0,55, `c1_phu` 0,85), `mot_cau`, `diem_nhan`
-(`[{loai, x, y, w, h, chinh?}]`, đúng một `chinh`). **Không ghi `trieu`** trong sơ đồ: nhịp triều lấy mặc định `data/vat_the.json` (`Props.setup` đọc
-`room_row.trieu` khi có). `data/chuong.json`: bể 9 sơ đồ, `yeu_to_tu_phong`, `cap_toi_da_theo_phong`, `tranh_khuon_lien_ke`.
+(`[{loai, x, y, w, h, chinh?}]`, đúng một `chinh`). **Không ghi `trieu`** trong sơ đồ: nhịp triều lấy mặc định `assets/data/vat_the.json` (`Props.setup` đọc
+`room_row.trieu` khi có). `assets/data/chuong.json`: bể 9 sơ đồ, `yeu_to_tu_phong`, `cap_toi_da_theo_phong`, `tranh_khuon_lien_ke`.
 `tests/test_phong.gd`: 9 test (luật 07 §6 + THIET_KE_MAN §3.6 cho mọi sơ đồ, thiết kế màn mới, bể đa dạng, ghi chú riêng, chuong.json, mốc mở yếu tố, 5 gần nhất qua World, gioi_han cả phòng, pick_map).
 
 ### → Luồng A (lõi, API.md, 07 §5–§6)
@@ -1466,7 +1466,7 @@ Khóa mới mỗi sơ đồ (dữ liệu, lõi không đọc trừ khi ghi): `te
 ### → Luồng C (bot, cân bằng)
 - `mo_phong --lan=30 --seed=101 --bot=trung_binh`: qua phòng 10 **50%**, 0/2848 quái kẹt, mọi sơ đồ sạch trong ±30% trung vị (12,6–14,9 s, trung vị
   13,8). Máu mất / phòng: `c1_09` −13,5 và `c1_06` −10,8 cao nhất, `c1_01` −3,6 thấp nhất. `--kiem-phat-lai` 30/30 khớp.
-- `data/vat_the.json` (A ghi "chủ số: G phối hợp C"): G giữ đúng số khởi điểm §3.4, chưa đổi.
+- `assets/data/vat_the.json` (A ghi "chủ số: G phối hợp C"): G giữ đúng số khởi điểm §3.4, chưa đổi.
 
 ### → Luồng Q (kiểm thử)
 - `goc_da.txt` trên `c1_01` mới: 148,283 → 148,211 → 149,103 (đạt). `co_ban.txt`: mọi vị trí khớp README (159,392 · 165,392 · 165,21 · phòng 2
@@ -1485,7 +1485,7 @@ Khóa mới mỗi sơ đồ (dữ liệu, lõi không đọc trừ khi ghi): `te
 `rong_nuoc.png`, `trum/thuong_luong.png`, `quai/c1_*.png` (6), `dan/dan_dich_a|b.png`, `dan/lao.png`, **mới** `dan/sat_nung.png`, `fx/*` (trúng, mực loang,
 nổ + nổ nhũ, Long Khí, nhặt, sóng, vệt nước, bóng lặn, báo trước, bóng), **mới** `fx/gach_son.png`, `fx/dau_trang_thai.png`, `fx/xoay_nuoc.png`,
 `fx/vong_nguoi_choi.png`, `ho_ve/ran_nuoc.png`, `ho_ve/chim_lac.png`, `vat_pham/vo_so.png`; shader `tinh_anh` / `chop_trang` theo phong cách mới.
-Danh sách + cỡ: `godot/assets/README.md`. Sinh lại: `python3 tools/sinh_hinh/tat_ca.py --chi=D` (tất định, 2 lần cùng băm; ~12 s + tờ xem thử).
+Danh sách + cỡ: `assets/README.md`. Sinh lại: `python3 tools/sinh_hinh/tat_ca.py --chi=D` (tất định, 2 lần cùng băm; ~12 s + tờ xem thử).
 Test: `tests/test_hinh_kg.gd` (8 test); `run_tests.gd` toàn bộ 290 test / 20.719 kiểm tra **0 lỗi** lúc D xong. `kiem_mau.py` ĐẠT (đã quét cả `nen_phong/` của D2; PNG đang ghi dở thì thử lại, hỏng hẳn thì KHÔNG ĐẠT).
 Tờ xem thử (`tools/out/`): `so_sanh_bang_nhan_vat.png` (bảng mẫu ↔ sprite thật, 100% và `_33`), `xem_tran_kg.png` (khoảnh khắc trận 1080 × 1920), `tong_hop_kg_*.png`.
 
@@ -1514,10 +1514,10 @@ Tên file giữ nguyên; cái đổi là cỡ texture (×4) — chưa sửa thì
 9. Khi đổi `tam`/neo trong view, nhớ quy ước: mọi khoá hậu tố `_px` và mọi khoá của tờ không phải `quai/*` là px texture.
 
 ### → Luồng B (quái, trùm) — không cần sửa gì
-- Khoá logic `quai/*` (`khung`, `tam`, `neo_ban`, `neo_ban_ds`) **giữ nguyên giá trị** → `data/quai.json` không đổi, phát lại không lệch. Hình HD được đặt để
+- Khoá logic `quai/*` (`khung`, `tam`, `neo_ban`, `neo_ban_ds`) **giữ nguyên giá trị** → `assets/data/quai.json` không đổi, phát lại không lệch. Hình HD được đặt để
   `neo_ban_px = tam_px + 4 × (neo_ban − tam)`: Tôm Binh mũi kìm khung ngắm ở (6, −8) logic từ tâm; Cua Đá hai kìm (−8, −7) / (7, −7); Sứa (0, −2).
   `test_hinh_kg::test_quai_hd_neo` kiểm (khung ra đòn có hình ở neo). Đổi neo/tâm logic thì báo D vẽ lại cho khớp.
-- Thuồng Luồng: hb 9/6/5, khoảng 12/9 như data/trum. Cá Kiếm `ra_don` = húc.
+- Thuồng Luồng: hb 9/6/5, khoảng 12/9 như assets/data/trum. Cá Kiếm `ra_don` = húc.
 
 ### → Luồng A
 - `.import` của tờ HD: D bật `mipmaps/generate=true` bằng `tools/sinh_hinh/kg_import.py` (tat_ca.py tự gọi; ảnh mới thì `--import` → chạy lại → `--import`).
@@ -1539,7 +1539,7 @@ Tên file giữ nguyên; cái đổi là cỡ texture (×4) — chưa sửa thì
 
 ### → Trưởng nhóm (tài liệu)
 1. **06 §3.1–§3.4, §1**: cỡ khung pixel cũ (24 × 24, 16 × 16...) nay là texture HD: Long Quân 192², quái 72–240 px, mảnh chuỗi 112–160 px (bảng trong
-   `godot/assets/README.md`); luật "≤ 8 màu / sprite" không áp cho hình HD. Đề nghị ghi vào 06 §0.3 / 07 §4.
+   `assets/README.md`); luật "≤ 8 màu / sprite" không áp cho hình HD. Đề nghị ghi vào 06 §0.3 / 07 §4.
 2. **06 §2 Tinh Anh**: viền vàng hoa hòe `#E0A93A` → **viền son lệch bản + nét mực** (06 §0.2 chỉ cho nhũ ở Hóa Rồng/Thần/Song Kỹ/lò trùm; nghệ là màu đòn
    người chơi; son = nguy hiểm). Son cách lõi A 26,9, lõi B 72,2.
 3. **06 §2 luật kiểm màu**: (a) viền sáng-với-nền → "tách nền bằng vành mực HOẶC quầng điệp" (HUONG §6.1); (b) khoảng cách = max(ΔE00, 0,3 × ΔE76) vì
@@ -1587,7 +1587,7 @@ trùm phụ thành "chưa". `run_tests.gd`: 290 test, 0 lỗi.
 
 ### → Luồng B (bắt buộc trước khi bật gai với quái)
 1. Mục A → B.1 (19/10) giữ nguyên: AI đi bộ đổi sang `world.nav.dir_toward(...)`; **xong thì xóa** `AIKit._flow_field` / `_nav_mask` / `_mask_cache` /
-   `_flow_cache` (một trường dòng duy nhất — chi phí gai/lưới/triều chỉ ở NavField, khỏi trôi hai nơi), đặt `data/vat_the.json` `gai.bat_quai` = 1,
+   `_flow_cache` (một trường dòng duy nhất — chi phí gai/lưới/triều chỉ ở NavField, khỏi trôi hai nơi), đặt `assets/data/vat_the.json` `gai.bat_quai` = 1,
    `tools/phat_lai.gd -- --ghi-lai`, chạy `tools/do_quai_ket.gd` (cột `aikit` giữ làm mốc tới khi gỡ). Báo A để A bỏ dòng "đang tắt" ở 07 §5/§8, API §15–§16.
 2. Hiệu năng: trên c1_01 mới `move_first_free` tốn ≈ 7× lưới cũ (quái sát hồ/mỏ neo rơi về `grid.move_circle`). `AIKit.move_circle_fast` nên coi
    `Grid.NET`, `Grid.TIDE` là ô nhanh như `Grid._box_clear` (lõi đã làm). Đo bằng `tools/do_hieu_nang.gd` dòng "phòng 1 hiện hành".
@@ -1616,7 +1616,7 @@ trùm phụ thành "chưa". `run_tests.gd`: 290 test, 0 lỗi.
 Đã sửa trong luồng D (sinh lại `python3 tools/sinh_hinh/tat_ca.py --chi=D` → `--import`; `test_hinh_kg.gd` 9 test đạt; `kiem_mau.py` ĐẠT, mọi tờ của D
 đạt cả ΔE00 thuần). Tờ soát mới: `tools/out/xem_tinh_anh_cpu.png` (+ `_33`), `tools/out/xem_rong_kg.png` (+ `_33`); ảnh GPU thật của shader:
 ~~`xem_shader_d.gd` có cửa sổ~~ — **ĐÃ BỎ 19/10 16:20** (công cụ đã xoá, chủ dự án không muốn thấy cửa sổ game trên Mac): kiểm shader bằng mô phỏng CPU + test hằng số; ảnh GPU thật chụp trên Pixel 3 (`tools/pixel3.sh choi --canh=tinh_anh --anh=...`). Xem mục D 19/10 16:20.
-1. **Tinh Anh** (`shaders/tinh_anh.gdshader` + `kg_xem._tinh_anh` cùng thuật toán, test so hằng hai bên): từ trong ra **hình → khe trắng điệp → viền
+1. **Tinh Anh** (`assets/shaders/tinh_anh.gdshader` + `kg_xem._tinh_anh` cùng thuật toán, test so hằng hai bên): từ trong ra **hình → khe trắng điệp → viền
    son lệch bản (nhấp 2 Hz, mép sần) → nét mực**; khoảng cách đo từ hình bóng **làm mịn** (mip 3 > 0,62) nên râu tôm, chân, mỏ kiếm, xúc tu sứa không
    có viền và đè lên vòng → hình bóng loài giữ ở 33%; trên gạch son vẫn tách nhờ nét mực ngoài. `modulate.rgb` của sprite nay nhân lên phần hình
    (trước bị bỏ — Tinh Anh mất màu trạng thái Cháy/Độc).
@@ -1636,7 +1636,7 @@ Bác / để lại (lý do):
 - Review mục 3a "bỏ luật max(ΔE00; 0,3 × ΔE76)": **giữ** sàn ΔE76 làm luật mặc định tới khi trưởng nhóm chốt 06 §2 (CIEDE2000 gãy với cặp gần đối sắc —
   bằng chứng ở giao việc D 19/10 mục Trưởng nhóm 3), nhưng nay phần nới hiện rõ (cột ΔE00 thuần, `chi_dat_nho_san`, cờ `--de00-thuan`). Chạy thuần hiện
   KHÔNG ĐẠT **chỉ** vì `nen_phong/*/dao_cu.png`, `trieu.png` của D2 (min 15,0) — xem mục D2.
-- Review mục 6 "khung thống nhất là px": D **không đổi** nghĩa `khung`/`tam` của quai/* lúc này (hợp đồng với `data/quai.json` + `test_ai_quai`,
+- Review mục 6 "khung thống nhất là px": D **không đổi** nghĩa `khung`/`tam` của quai/* lúc này (hợp đồng với `assets/data/quai.json` + `test_ai_quai`,
   `test_ai_ban_thang` của B — đổi là phá test của luồng khác). Đã làm phần tối thiểu (khoá `don_vi`); bước lâu dài để B quyết (mục B).
 - Rồng: chiều DÀI vẫn kém mẫu ~20% — do lõi (khoảng đốt 10 × 4 mảnh), không phải hình. Đề xuất ở mục C/A.
 
@@ -1654,7 +1654,7 @@ Bác / để lại (lý do):
 5. Thẻ Hồi máu: đổi `UiKit.HEAL_ICON` sang `res://assets/ui/bieu_tuong_hoi_mau.png` (D2, HD, `ti_le` 0,25 → scale 0,25 hoặc khung 128 thu về ô 32) và
    `test_giao_dien_m1.gd:131`; xong báo D xoá `fx/the_hoi_mau.png` (D gọi `chung.bo_dang_ky`, bỏ `sinh_the_hoi_mau_tam`).
 
-### → Luồng C (data/nguoi_choi.json) + A (Chain) — đề xuất, cần trưởng nhóm duyệt
+### → Luồng C (assets/data/nguoi_choi.json) + A (Chain) — đề xuất, cần trưởng nhóm duyệt
 - `hoa_rong_khoang_dot` **10 → 14**: rồng dài ≈ 74 logic như mẫu `bang_nhan_vat` (hiện ≈ 60, trông như cá lớn). Hình đã vẽ kín cho cả 10 lẫn 14 (ống dài 17),
   không phải sinh lại. Đổi số làm thân rồng quét rộng hơn (chạm 14 mỗi đốt) → đo lại cân bằng + `tools/phat_lai.gd -- --ghi-lai`. So sánh: `tools/out/xem_rong_kg.png`
   (2 con trái khoảng 10, 2 con phải khoảng 14).
@@ -1666,7 +1666,7 @@ Bác / để lại (lý do):
 - `fx/the_hoi_mau.png` (pixel) đang được D sinh tạm; bản thay là `ui/bieu_tuong_hoi_mau.png` của D2 (mục F.5).
 
 ### → Luồng B (lâu dài, không gấp)
-- Đề nghị `test_ai_quai` / `test_ai_ban_thang` / `data/quai.json` đối chiếu khoá logic riêng **`khung_logic`, `tam_logic`, `neo_ban_logic`** để `khung`/`tam`
+- Đề nghị `test_ai_quai` / `test_ai_ban_thang` / `assets/data/quai.json` đối chiếu khoá logic riêng **`khung_logic`, `tam_logic`, `neo_ban_logic`** để `khung`/`tam`
   của mọi tờ thống nhất là px texture. B đồng ý thì D ghi cả hai bộ khoá một thời gian, rồi bỏ bộ cũ.
 
 ### → Luồng Q
@@ -1680,7 +1680,7 @@ Bác / để lại (lý do):
    có 5 mảnh (`dau_ngam`, `dau_gam`, `than`, `than_sau`, `duoi`); hộ vệ chim Lạc ô 144 px.
 
 ### Tình trạng `run_tests.gd` lúc D xong (297 test, 10 lỗi — không lỗi nào ở file của D)
-- `test_core_replay` (8): bản ghi `tests/phat_lai/*.json` (10:12) cũ hơn `data/phong/c1_0*.json` (10:33–10:39, G/C đang sửa) → luồng vừa đổi sơ đồ chạy
+- `test_core_replay` (8): bản ghi `tests/phat_lai/*.json` (10:12) cũ hơn `assets/data/phong/c1_0*.json` (10:33–10:39, G/C đang sửa) → luồng vừa đổi sơ đồ chạy
   `tools/phat_lai.gd -- --ghi-lai`. D không đổi luật/data/AI (khung_hinh.json chỉ thêm khoá `don_vi`, lõi không đọc).
 - `test_ai_dieu_huong::test_dan_khong_xuyen_tuong` (2): c1_09 đạn lọt khe chéo (5, 20) → (4, 21) — B/A/G.
 
@@ -1783,7 +1783,7 @@ Sửa theo `bao-cao/2026-10-18-m1-review-chua-sua.md` (13 mục cho D2). Nướn
    82–100%), ô vách mép lộ ra vùng chơi ≥ 50% (68–100%).
 3. **Voronoi vạch thẳng cắt phòng** (`kgd_canh.in_san_da`): bỏ ô có đỉnh ngoài khung điểm hoặc diện tích > 2,2 ô chuẩn. c1_05, `chung_mieu` sạch.
 4. `dong[].anh` = **`vat_the/bong_ngu_tinh.png`** (trước: `vat_the_hd/...` không tồn tại). Test `test_diem_nhan_va_dong`: mọi `anh` nạp được.
-5. **Nền cũ so với sơ đồ**: `phong.json › so_do` {luoi, diem_nhan} chép lúc nướng; `test_moi_so_do_co_nen` so với `data/phong/*.json` → đỏ kèm
+5. **Nền cũ so với sơ đồ**: `phong.json › so_do` {luoi, diem_nhan} chép lúc nướng; `test_moi_so_do_co_nen` so với `assets/data/phong/*.json` → đỏ kèm
    lệnh "chạy `kgd_phong.py <id>`". c1_09 nướng theo lưới hiện tại (khe chéo (5,20)→(4,21) đã khớp). Khi nướng xoá lớp không còn dùng (+ `.import`);
    test: mọi ảnh trong thư mục phòng phải được `phong.json` dùng (c1_07 hết `trieu*.png` sót).
 6. **JPEG gợn màu sát lõi đạn**: nền nay là **`nen.png` bảng 256 màu** (median cut, không hoà sắc — soi 100% không khác JPEG); từng màu của bảng
@@ -1829,7 +1829,7 @@ Bác / để lại (lý do):
 - Số đo để quyết chế độ nén `nen_phong/*/nen.png`: Lossless + mipmap hiện tại 12,1 MB VRAM/nền, `.ctex` 2,9 MB; cả phòng 15,5–20,9 MB VRAM.
   VRAM nén ETC2/ASTC giảm nền còn ~4 MB nhưng đổi màu (không qua được `kiem_mau` trên file nguồn) — nếu bật, cần đo lại màu đạn trên ảnh đã nén.
 
-### → Luồng D (`tools/kiem_mau.py`, `godot/assets/README.md` mục kết quả kiểm màu)
+### → Luồng D (`tools/kiem_mau.py`, `assets/README.md` mục kết quả kiểm màu)
 - Nền phòng nay là PNG nên đã được `kiem_mau` quét — không bắt buộc sửa. Phòng xa: cho `mau_trong_thu_muc` đọc thêm `.jpg`/`.webp` (nếu sau này
   có tờ JPEG thì không lọt).
 - Câu "ΔE00 thuần: KHÔNG ĐẠT chỉ vì `nen_phong/*/dao_cu.png`, `trieu.png` của D2" trong README (mục kiểm màu của D) đã hết đúng: `--de00-thuan` ĐẠT.
@@ -1842,7 +1842,7 @@ Bác / để lại (lý do):
 
 ### → Luồng Q
 - Chấm so mockup (100% và 33%): `tools/out/kgd_so_sanh_tran.png`, `kgd_tran_c1_01.png` (+ `_33`), `kgd_so_sanh_the.png`; từng phòng
-  `godot/assets/nen_phong/<id>/nen.png` (+ `dao_cu.png`, `truoc.png` tại `truoc_goc`). D2 tự chấm: cửa, vách, lá đạt; độ dày vách còn kém (mục G).
+  `assets/nen_phong/<id>/nen.png` (+ `dao_cu.png`, `truoc.png` tại `truoc_goc`). D2 tự chấm: cửa, vách, lá đạt; độ dày vách còn kém (mục G).
 
 ### → Trưởng nhóm (tài liệu)
 - 06 §0.3 / 07 §4: nền phòng là PNG bảng 256 màu (không JPEG); lớp trước / triều cắt theo hộp bao có gốc riêng; cửa trống đồng vẽ trên mảnh hàng 0
@@ -1850,7 +1850,7 @@ Bác / để lại (lý do):
 
 ## Từ luồng E (Âm thanh) — M1 Khắc gỗ & thiết kế màn mới, 19/10/2026
 
-Đã có (sinh bằng `python3 tools/sinh_am/tat_ca.py`, kiểm `python3 tools/sinh_am/kiem_am.py` → 0 lỗi; danh sách + số đo: `godot/assets/am/README.md`):
+Đã có (sinh bằng `python3 tools/sinh_am/tat_ca.py`, kiểm `python3 tools/sinh_am/kiem_am.py` → 0 lỗi; danh sách + số đo: `assets/am/README.md`):
 - **14 hiệu ứng mới, nhóm `m1_vat_the`** (luật trong `danh_sach.json`, AmThanh tự phát theo sự kiện lõi của luồng A — không ai phải gọi tay):
   `prop_hit` → `sfx_vo_go` (cộc gốm; vò dầu trầm hơn; đạn **địch** đập vò nhỏ hơn 3–4 dB) · `prop_broken` vo/vo_dau → `sfx_vo_vo` (sành vỡ + mảnh
   lách cách), luoi → `sfx_luoi_rach` (dây gai đứt) · `prop_ignited` → `sfx_dau_chay` (xèo đúng 0,6 s, dâng tới lúc nổ; `sfx_bao_truoc` của vòng
@@ -1870,7 +1870,7 @@ Bác / để lại (lý do):
 - Test: `tests/test_am_thanh.gd` (+`test_luat_vat_the`, `test_tu_suy_vat_the`), `tests/cay_am_thanh.gd` (lội nước, húc đá/cọc trên World thật,
   Hóa Rồng kèm nhũ, thẻ Thần đủ lớp) — `-- --loc=test_am_thanh` 0 lỗi của E (test_giao_dien lỗi biên dịch là của F đang sửa: `GuardView`, `_popup`).
 
-### → Luồng B (`scripts/core/ai/huc.gd`) — tùy chọn, không chặn
+### → Luồng B (`src/core/ai/huc.gd`) — tùy chọn, không chặn
 - Muốn chính xác hơn phần tự suy: trong `_end_dash(enemy, hit_wall = true)` phát
   `world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "dam", "tile": Grid.TILE_NAMES[<ô chặn>]})`.
   Luật đã sẵn (`dam` + `tile: "coc"` → `sfx_coc`, `dam` → `sfx_dam_da`); thấy sự kiện này một lần thì AmThanh **thôi suy** (không phát đôi).
@@ -1894,7 +1894,7 @@ Chấm thêm: (a) vò dầu: xèo 0,6 s nối liền tiếng nổ, nổ dây chu
 ### → Trưởng nhóm (tài liệu)
 1. 06 §0 dòng "Âm thanh (§7) không đổi" → đề nghị: "§7 giữ nhạc cụ và luật trộn; giao diện đổi sang giấy/mực (lật giấy dó, đóng triện son) và có lớp
    **nhũ vàng** kèm đúng các khoảnh khắc in nhũ (Hóa Rồng, kỹ năng Thần/Song Kỹ, thẻ Thần)."
-2. 06 §7.3 thêm 14 id `m1_vat_the` (bảng trong `godot/assets/am/README.md`) + 2 sự kiện tự suy (`player_waded`, `enemy_crashed`). THIET_KE_MAN §3.4 ghi
+2. 06 §7.3 thêm 14 id `m1_vat_the` (bảng trong `assets/am/README.md`) + 2 sự kiện tự suy (`player_waded`, `enemy_crashed`). THIET_KE_MAN §3.4 ghi
    "cọc đáy không phá được" nên E làm tiếng **húc trúng cọc** (cốc + kẽo kẹt; lớp "rắc" đã bỏ 19/10 để không nghe như gãy), không có "cọc gãy" thật.
 
 ## Từ luồng B (Quái và trùm) — M1 Khắc gỗ: AI quái sang NavField + vật tương tác, sửa review chéo, 19/10/2026
@@ -1991,7 +1991,7 @@ khớp 3/3):
 - `run_tests.gd` khi bật: chỉ đỏ `test_core_vat_the::test_gai_voi_quai_tat_mac_dinh` (2) + `test_core_replay` (bản ghi `m1_c1.json` cần `--ghi-lai`).
 
 ### → Luồng A (lõi) — nhắc lại, kèm số đo
-1. **Bật gai với quái** (THIET_KE_MAN §3.4): đổi cùng lúc `data/vat_the.json` `gai.bat_quai` = 1 (+ `_ghi_chu`), `test_gai_voi_quai_tat_mac_dinh` → "bật mặc
+1. **Bật gai với quái** (THIET_KE_MAN §3.4): đổi cùng lúc `assets/data/vat_the.json` `gai.bat_quai` = 1 (+ `_ghi_chu`), `test_gai_voi_quai_tat_mac_dinh` → "bật mặc
    định", bỏ dòng "đang tắt / AI chưa gọi NavField" ở `props.gd` đầu file, 07 §5/§8, API §14–§16, rồi `tools/phat_lai.gd -- --ghi-lai`. B **không** tự làm:
    `vat_the.json` không thuộc B (08 §2: lược đồ `data/` của A, số của G/C) và test là của A — review chéo cũng chốt "A phải ủy quyền rõ cho B sửa test".
    Số đo ở trên cho thấy đã an toàn để bật. Bật xong báo B/C: B chạy lại `mo_phong` trên bản thật để chốt.
@@ -2031,7 +2031,7 @@ hàng dưới cắt 100%), `f_tran.png`, `f_trum.png`, `f_the.png`, `f_mieu.png`
   `lua[]`, bóng Ngư Tinh cắt theo ô `~`, khói hương, lấp lánh ngọc. Ngọc sò bay về thanh Long Khí. Người chơi và quái đặt gốc ở chân (`chan`/`chan_px`).
   Vòng nghệ dưới chân đọc từ `fx/vong_nguoi_choi.png`. Tinh Anh dùng `khung_px` (px texture) và lọc có mipmap. Dấu trạng thái lấy từ
   `fx/dau_trang_thai.png`. Sơ đồ chưa nướng nền thì quay về tile pixel cũ.
-- **PaperOverlay** (`scripts/view/paper_overlay.gd`, shader viết trong code, CanvasLayer 3): một lượt `blend_mul` cho giấy dó (lốm đốm, hạt, xơ, tối
+- **PaperOverlay** (`src/view/paper_overlay.gd`, shader viết trong code, CanvasLayer 3): một lượt `blend_mul` cho giấy dó (lốm đốm, hạt, xơ, tối
   mép 10%), đổi sắc theo chương.
 - **BulletView**: quad = `khung_px × ti_le`. Đĩa đạn địch vẽ ×1,4 so với hitbox để bằng mockup (hitbox giữ nguyên). Có đuôi theo hướng bay (thêm
   2 MultiMesh). Lao Sắt Nung (`F_SAT_NUNG`) dùng `dan/lao_sat_nung.png`.
@@ -2055,7 +2055,7 @@ hàng dưới cắt 100%), `f_tran.png`, `f_trum.png`, `f_the.png`, `f_mieu.png`
   nghệ xoay, bánh xe Ngũ hành, nút Đổi thẻ bằng giấy, dấu triện đóng lên thẻ vừa chọn (bóng thẻ mờ dần sau khi màn đã đóng). Lớp tối không phủ HUD.
   **Miếu** cùng kiểu thẻ (`ui/bieu_tuong_hoi_mau.png`). **Tạm dừng / Hồi sinh / Kết quả**: tờ giấy viền mực (`StyleBoxHD` mới), chữ mực, nút giấy;
   Tạm dừng có bánh xe Ngũ hành.
-- **`StyleBoxHD`** (`scripts/ui/style_box_hd.gd`, mới): 9-slice cho tờ ×4, vẽ lề = lề px texture × ti_le. StyleBoxTexture/NinePatch vẽ viền to gấp 4.
+- **`StyleBoxHD`** (`src/ui/style_box_hd.gd`, mới): 9-slice cho tờ ×4, vẽ lề = lề px texture × ti_le. StyleBoxTexture/NinePatch vẽ viền to gấp 4.
 - **Mô tả thẻ lấy số từ `tham_so`** theo cú pháp `{khoa}` / `{khoa%}` / `{khoa[i]}`; mảng thì thành "a (lần 2: b)"; tiếng Việt dùng dấu phẩy thập
   phân. Test so với data (review mục 2). Tiếng Anh: `tk_trong_dong` = "Đông Sơn Drum"; nhãn thẻ Miếu là "Thần/Divine", chân thẻ là `ui.mieu.nhan_than_khi`
   = "Thần khí/Relic" (review mục 7).
@@ -2076,7 +2076,7 @@ hàng dưới cắt 100%), `f_tran.png`, `f_trum.png`, `f_the.png`, `f_mieu.png`
 ### → Luồng A
 - Nếu được, phát id sơ đồ phòng kế ngay khi cửa mở (vd. `door_opened.next_map`) để F nạp nền 1216 × 2496 trước (mục D2 F.6).
 
-### → Luồng Q (kiểm thử, `godot/TESTING.md`)
+### → Luồng Q (kiểm thử, `docs/TESTING.md`)
 - Cờ mới: `--dem-an-toan=24` (bố cục như mockup), `--giay=0`, `--canh=bao_truoc`, `--do-hieu-nang --an=Entities,HUD,...`.
 - **Kịch bản `cham_dup.txt` treo** ở `cho_the` sau dòng 35 (phòng 2, seed 5), cả có cửa sổ lẫn headless. Chạy thử trên bản sao có file F của HEAD
   (trước lượt này) cũng treo đúng chỗ đó, nên lỗi không do F. Có lẽ đứng yên ở sơ đồ phòng 2 mới (c1_08) thì không sạch phòng; mức "hết giờ 120 s"
@@ -2136,7 +2136,7 @@ Chưa sửa / bác (có lý do):
 - Nền phòng theo THIET_KE_MAN (mép phòng có hình, điểm nhấn 8–12 ô, lớp trước lá / cột ở rìa, nước nông `,` và bờ hồ có bọt bờ hữu cơ thay
   khối chữ nhật xám) — đây là phần còn thiếu để khung trận đạt mockup_tran.
 
-### → Luồng Q (`godot/TESTING.md`)
+### → Luồng Q (`docs/TESTING.md`)
 - `--do-hieu-nang` đổi định nghĩa: có trùm + 300 hạt + ~20 số trộn kiểu, ĐẠT cần thêm **draw call ≤ 60**; in thêm dòng "Dựng phòng". `--an=`
   tìm cả lớp lồng (vd. `--an=EnemyBullets` trong `LopDanDich`, `--an=SoNoi`, `--an=XuyenDaoCu`). Đo lại trên Pixel 3.
 - Sửa `cham_dup.txt` / `chon_the_nut.txt` rồi chạy lại trên bản F mới trước khi chốt M1.
@@ -2162,7 +2162,7 @@ qua phòng 10 51,7%, quái kẹt 0,10% (3/2977, tổng 2 s), Thuồng Luồng h�
    `vat_the/luoi.png` trong hàm vẽ và không giữ tham chiếu → texture bị thả khi lệnh vẽ còn trỏ RID (Compatibility vẽ trắng). `_load_tex` nay
    giữ bộ đệm tĩnh `_tex_cache`. Test `test_giao_dien_m1::test_texture_ve_tay_duoc_giu_tham_chieu`. **Luật cho mọi view**: texture dùng trong
    `draw_*` phải được giữ trong biến thành viên / bộ đệm, không `load()` tạm trong hàm vẽ.
-2. **A → B.1 / B → A.1: bật gai với quái** — `data/vat_the.json` `gai.bat_quai` = 1 (+ `_ghi_chu`), `Props` mặc định bật, test
+2. **A → B.1 / B → A.1: bật gai với quái** — `assets/data/vat_the.json` `gai.bat_quai` = 1 (+ `_ghi_chu`), `Props` mặc định bật, test
    `test_gai_voi_quai_tat_mac_dinh` → `test_gai_voi_quai_bat_mac_dinh`; bỏ chữ "đang tắt / AI chưa gọi NavField" ở `props.gd`, 07 §5/§8, API §2/§14–§16,
    `telegraph.gd` (bỏ nhắc `AIKit.fan_telegraph`). `--ghi-lai` đã chạy.
 3. **B → A.2**: `World` nhánh choáng đặt `e.contact_attack = "cham"` (chạm Cá Kiếm đang đứng choáng giữa húc là "chạm", không phải "húc").
@@ -2223,7 +2223,7 @@ Thuồng Luồng (20 seed luyện trùm + 20 seed trọn lượt). `run_tests` 0
 
 ## Từ luồng B — sửa sau chơi thử lượt 1, 19/10/2026 (Thuồng Luồng: phục kích sau Hóa Rồng, hiện diện)
 
-Đã sửa trong file B (`scripts/core/boss/thuong_luong.gd`, `data/trum/thuong_luong.json`, `tests/test_trum.gd`); `phat_lai --ghi-lai` đã chạy
+Đã sửa trong file B (`src/core/boss/thuong_luong.gd`, `assets/data/trum/thuong_luong.json`, `tests/test_trum.gd`); `phat_lai --ghi-lai` đã chạy
 (m0b_c1, m1_c1 khớp 3/3), `run_tests` 0 lỗi.
 1. **Không phục kích con rồng** (báo cáo nc2 §4.1): đòn B, bóng **không chọn đích** khi người chơi là `dragon` hoặc rồng mới hết chưa quá
    `cho_sau_rong` 0,6 s — nằm im, đủ chờ thì đuổi lại trọn 0,4 s rồi mới mọc vòng đỏ 0,6 s (vòng đầu tiên ≥ 59 bước sau khi rồng hết).
@@ -2248,7 +2248,7 @@ Thuồng Luồng (20 seed luyện trùm + 20 seed trọn lượt). `run_tests` 0
 ## Từ luồng C (cân bằng, bot) — sửa review chéo lượt 3, 19/10/2026 15:50 (báo cáo `bao-cao/2026-10-19-m1-can-bang.md`, lần đo 4)
 
 Đã sửa:
-- `data/ky_nang.json` **về lại số 02 §7.2**: `kim_da_tia.he_so_st` 0,75 → **0,85**, `kim_lien_xa.he_so_st` 0,5 → **0,75**. Số chưa chốt này bị đổi
+- `assets/data/ky_nang.json` **về lại số 02 §7.2**: `kim_da_tia.he_so_st` 0,75 → **0,85**, `kim_lien_xa.he_so_st` 0,5 → **0,75**. Số chưa chốt này bị đổi
   lúc 15:27, không có mục giao-viec, 02 và `CHOT_02_KY_NANG` không đổi theo nên `test_so_chot_02` đỏ. **Từ nay chỉ C sửa `ky_nang.json` (08 §2).**
   Muốn đổi số kỹ năng thì ghi giao-viec cho C kèm quyết định của trưởng thiết kế; C sẽ sửa 02, data, hằng test và `--ghi-lai` cùng lúc.
 - `bot_brain.gd`: xóa `_lure_jar` trước lệnh return khi phòng hết vò (lỗi "vò ma"). Thêm `test_bot_lure_jar_reset`.
@@ -2260,7 +2260,7 @@ Thuồng Luồng (20 seed luyện trùm + 20 seed trọn lượt). `run_tests` 0
 1. Liên Xạ **+22,8** và Chim Lạc Lửa **+19,9** điểm (02 §13 ±15). Đa Tia nay +11,4 (trong khoảng) với số 02. Đề nghị chỉ chỉnh Liên Xạ (75% → ~50%)
    và Chim Lạc Lửa (120% → 80–100% ATK) ở 02 §7.2, hoặc giữ. Có quyết định thì báo C.
 2. Thuồng Luồng trung vị **42,6 s** (< 45 s) và phòng 13,8 s (< 25 s), như báo cáo §6.
-3. **Vò dầu chưa thành combo**: 3/153 lần nổ trúng ≥ 2 quái. Quyết `data/vat_the.json` `oil_radius` 28 → 32–36 px hay giữ.
+3. **Vò dầu chưa thành combo**: 3/153 lần nổ trúng ≥ 2 quái. Quyết `assets/data/vat_the.json` `oil_radius` 28 → 32–36 px hay giữ.
 
 ### → Luồng G
 - Vò dầu: hiện chỉ `c1_03` có vò. Đề nghị đặt vò sát điểm hiện `s` hoặc ở chỗ quái phải đi qua (cửa ải, đầu cầu), và thêm vò ở 1–2 phòng khác
@@ -2291,7 +2291,7 @@ Review này viết trên bản cũ; đối chiếu code hiện hành thì 5/6 m�
   `test_ai_vat_the.gd` (dòng 349) đổi sang `world.nav.invalidate()` / `NavField.new()` như mục B → A.3 đã hẹn.
 
 ### → Luồng G / C / F (suite đỏ lúc 15:52 không thuộc A — đang có người sửa giữa chừng)
-- G: `data/phong/c1_0*.json` đổi 15:31–15:50 → `test_hinh_phong::test_moi_so_do_co_nen` (nền nướng theo lưới/diem_nhan cũ) và `test_phong.gd` lỗi biên dịch
+- G: `assets/data/phong/c1_0*.json` đổi 15:31–15:50 → `test_hinh_phong::test_moi_so_do_co_nen` (nền nướng theo lưới/diem_nhan cũ) và `test_phong.gd` lỗi biên dịch
   dòng 1080 (`for m` thiếu kiểu). Đổi sơ đồ là đổi luật: xong thì `tools/phat_lai.gd -- --ghi-lai` (`test_core_replay` đang lệch vì bản ghi 15:29 < sơ đồ 15:31).
 - C: `test_ky_nang::test_so_chot_02` (kim_da_tia 0,75 / kim_lien_xa 0,5 ≠ 02 §7.2) — sửa 02 §7.2 hoặc test cùng lúc với số.
 - F: `test_giao_dien::test_so_noi_khong_chong_khong_alpha` (số nổi 1 và 2 đè nhau, bước 0–4).
@@ -2411,12 +2411,12 @@ Bác / để lại:
 - Mục 5 phần nén VRAM: giữ Lossless + mipmap tới khi A/M đo Pixel 3 (đúng đề nghị của review). Cơ chế đã có ở `kg_import.NEN_VRAM_THU_MUC` của D.
 
 ### → Luồng G (bắt buộc)
-- **Mỗi lần đổi `data/phong/*.json` (lưới hoặc `diem_nhan`) phải chạy `python3 tools/sinh_hinh/kgd_phong.py` rồi
+- **Mỗi lần đổi `assets/data/phong/*.json` (lưới hoặc `diem_nhan`) phải chạy `python3 tools/sinh_hinh/kgd_phong.py` rồi
   `GODOT --headless --path godot --import`** trước khi báo xong — đây là một bước của luồng G, không phải chờ D2 (bộ nướng chỉ nướng sơ đồ đổi,
   12–22 s/phòng). `test_hinh_phong::test_moi_so_do_co_nen` đỏ khi quên. Tuỳ chọn: `"chu_de_san"` ∈ {vet_cua, vo_vun, rong_kho, go_vun, xuong_vun}.
 
 ### → Luồng F (`world_view.gd`)
-1. Rào chắn nền cũ: lúc `_build_room`, so `phong.json › so_do.luoi` với lưới đang chơi (`grid` / sơ đồ `data/phong/<id>.json`); lệch thì **không**
+1. Rào chắn nền cũ: lúc `_build_room`, so `phong.json › so_do.luoi` với lưới đang chơi (`grid` / sơ đồ `assets/data/phong/<id>.json`); lệch thì **không**
    dùng nền nướng (đi đường tile dự phòng) và `push_warning("nen_phong/<id> cũ hơn sơ đồ — chạy kgd_phong.py")` — để nền cũ không bao giờ vẽ
    tường / nước lệch va chạm.
 2. `KEY_SHRINE` / `_lamp_tex` là mã chết (không vẽ). Nếu giữ đường dự phòng cho Miếu thì vẽ `vat_the/mieu.png` / `den_da.png` HD (`chan_px`,
@@ -2451,7 +2451,7 @@ Sinh lại `python3 tools/sinh_hinh/tat_ca.py --chi=D` → `--import` → `kg_im
 6. **Cua Đá giơ càng**: hai càng dựng cao + dang ra ngoài thân (cánh tay đi qua neo bắn lõi, kìm ở trên), kìm mở toang có răng điệp, mai ngửa hở
    **yếm bụng nghệ nhạt**; bỏ vạch son trên mai. Khung đi: càng khép thấp. Đỉnh khung ra đòn cao hơn khung đi **11 logic** (test mới
    `test_cua_da_gio_cang` ≥ 8). Khung 160 × 152 (trước 152 × 120) — `khung_px`/`tam_px`/`neo_ban_ds_px` trong json; khoá logic không đổi.
-7. **Bỏ "cần cửa sổ"**: xoá `godot/tools/xem_shader_d.gd`. Shader kiểm bằng mô phỏng CPU (`kg_xem._tinh_anh` → `tools/out/xem_tinh_anh_cpu.png`)
+7. **Bỏ "cần cửa sổ"**: xoá `tools/xem_shader_d.gd`. Shader kiểm bằng mô phỏng CPU (`kg_xem._tinh_anh` → `tools/out/xem_tinh_anh_cpu.png`)
    + test hằng số; ảnh GPU thật: Pixel 3 (`tools/pixel3.sh choi --canh=tinh_anh --anh=/đường/dẫn/x.png` rồi `lay_anh`). Mục D 19/10 cũ đã gạch.
 8. **Nén VRAM**: `kg_import.py` đặt `compress/mode=2` + `high_quality` (BPTC máy tính / ASTC 4×4 điện thoại; `import_etc2_astc` đã bật) cho tờ HD
    của D trong `NEN_VRAM_THU_MUC` (nhan_vat, quai, trum, fx, ho_ve, vat_pham), trừ `dan/`; xoá `.md5` để `--import` nhập lại ngay. Rồng
@@ -2583,7 +2583,7 @@ Còn mở:
 ### → Luồng D
 - F đã đọc `cot`/`hang` (bullet_view, chain_view): xếp `rong_nuoc` / `thuong_luong` / `lao` 8 × 2 (≤ 2048) bất cứ lúc nào.
 
-### → Luồng Q (`godot/TESTING.md`)
+### → Luồng Q (`docs/TESTING.md`)
 - Cờ `--do-hieu-nang --rong`; dòng "Khung trễ" của PerfProbe. Đo lại trên Pixel 3 khi máy nguội, rút sạc.
 - Chấm trên máy: vệt son cận chết (có che quái góc không), cần nét đứt, bảng Kết quả / Hồi sinh mới.
 
@@ -2631,7 +2631,7 @@ chủ ý: `m0b_c1.json` `a17b8c60…` (bản ghi này tới phòng 10, diễn bi
 1. Chọn một trong ba: (a) sửa 02 §11.1 theo DPS đo được (≈ 30 ở phòng 10), rồi tính lại máu, cho thấy 1.200 → khoảng 1.700 mới ra 55 s. Nhưng
    máu 1.380 đã làm tỉ lệ hạ giảm 66 → 62%, và trùm đã là đòn kết liễu nhiều nhất (24/53 lần chết), nên phải giảm sát thương đòn A/B cùng lúc.
    (b) Ghi trong 02 §13 rằng thời gian trùm phụ đo bằng `--luyen-trum` (hiện 49,9 s, ĐẠT). (c) Giữ số, chấp nhận trung vị 40 s ở M1. B đề nghị (b)
-   vì lượt đầy đủ chỉ tính trận thắng, nên có thiên lệch sống sót. B **không** tự tăng máu. Chốt xong thì B sửa `data/trum/thuong_luong.json`,
+   vì lượt đầy đủ chỉ tính trận thắng, nên có thiên lệch sống sót. B **không** tự tăng máu. Chốt xong thì B sửa `assets/data/trum/thuong_luong.json`,
    rồi chạy `--ghi-lai` và đo lại cả hai cấu hình.
 2. `tools/mo_phong.gd`: đề nghị in thêm "DPS trận hạ được" bên cạnh "DPS hiệu dụng" (trung vị hiện tính cả trận thua, nên dễ đọc nhầm khi đối chiếu
    02 §11.1).
@@ -2652,12 +2652,12 @@ Chủ dự án hỏi lại vì sao game vẫn mở cửa sổ trên Mac. Lần n
 chỉ chạy test headless. Mọi việc đo hoặc chụp trên máy giao cho luồng thử Pixel 3 (mục → Q bên dưới).
 
 **F đã sửa**
-1. `scripts/view/fx_view.gd`: `_draw` vẽ hoạt cảnh gom theo tờ (`DRAW_ORDER`: song → vet → xoay → bao → chet → trung → no → nhat). Mỗi tờ
+1. `src/view/fx_view.gd`: `_draw` vẽ hoạt cảnh gom theo tờ (`DRAW_ORDER`: song → vet → xoay → bao → chet → trung → no → nhat). Mỗi tờ
    là một khối liền. Trong cùng tờ vẫn giữ thứ tự thêm vào. Vòng in bằng code vẫn vẽ hết một lượt trước mọi tờ. Trước đây vet/song/no/trung
    xen kẽ lúc Hóa Rồng nên mỗi lần đổi tờ thành một draw call. Thêm `draw_sequence()` cho test.
-2. `scripts/view/chain_view.gd`: vệt phụ gần đầu rồng (uid −1, F tự thêm, không có trong đặc tả) đổi từ 0,05 s sang 0,1 s
+2. `src/view/chain_view.gd`: vệt phụ gần đầu rồng (uid −1, F tự thêm, không có trong đặc tả) đổi từ 0,05 s sang 0,1 s
    (`TRAIL_HEAD_EVERY`). Vệt sau đuôi giữ 0,05 s đúng ghi chú `khung_hinh.json`. Lúc Hóa Rồng bớt khoảng 1/4 số hoạt cảnh `vet` (đỡ CPU).
-3. `scripts/ui/card_pick.gd`: thêm `no_widow()` và `wrap_lines()`. Khi dòng cuối của mô tả chỉ còn một chữ, hai chữ cuối được nối bằng U+00A0,
+3. `src/ui/card_pick.gd`: thêm `no_widow()` và `wrap_lines()`. Khi dòng cuối của mô tả chỉ còn một chữ, hai chữ cuối được nối bằng U+00A0,
    nhưng chỉ khi việc nối không làm tăng số dòng. Đã kiểm tra headless: TextServer 4.7.2 không ngắt ở U+00A0. Chí Mạng giờ ra
    "…sát thương / chí mạng". Bánh xe Ngũ hành dời xuống, cách thẻ cuối 22 px (trước là 12 px).
 4. `tests/test_giao_dien_m1.gd`: thêm `test_fx_gom_theo_to` (thêm xen kẽ 10 hoạt cảnh thì mỗi tờ đổi đúng một lần; DRAW_ORDER phủ đủ SHEETS)
@@ -2717,7 +2717,7 @@ So công bằng thì cần thêm một ảnh phòng 5–7 đang đánh (giao Q).
 
 Đã làm (mục nhỏ, thay luồng khác):
 1. **Gỡ nguồn gây mở cửa sổ trên Mac.** Tài liệu vẫn dạy agent chạy `GODOT --path . --always-on-top` nên các agent cứ mở. Đã sửa:
-   - Thêm khung **CẤM chạy Godot có cửa sổ trên Mac** vào `godot/TESTING.md` §2, `godot/BUILD.md` §4 và `godot/tests/kich_ban/README.md`.
+   - Thêm khung **CẤM chạy Godot có cửa sổ trên Mac** vào `docs/TESTING.md` §2, `docs/BUILD.md` §4 và `tests/kich_ban/README.md`.
      Lệnh mẫu đổi sang `tools/pixel3.sh chay …`. TESTING §3 "Chơi thử trên Mac" ghi đã bỏ.
    - `README.md` dòng "Chơi thử" (cũ ghi "Trên macOS… Pixel 3 dành cho game khác") và 07 §9.4 / §9.5 (2 lệnh + câu `--always-on-top`) đổi theo.
    - 23 dòng chú thích "Chạy: GODOT --path . --always-on-top -- …" ở `tests/kich_ban/*.txt`, `bao-cao/choi-thu/*.txt`, `showcase.gd`,
@@ -2757,7 +2757,7 @@ Báo cáo: `bao-cao/2026-10-19-m1-bot-lan1.md` (thay bản 15:12 đã chạy k�
   Q chạy lại bằng `/private/tmp/claude-501/-Users-november-Project-games-asset-gamemaker/fd747847-96b4-4658-b663-8299c331bacb/scratchpad/q/phone.sh`.
 
 ### → F
-- `scripts/main.gd:483` lệnh `anh` chờ `frame_post_draw` → kịch bản treo vô hạn dưới `--headless` (không hết giờ 120 s). Đề nghị bỏ qua `anh` (in cảnh báo)
+- `src/main.gd:483` lệnh `anh` chờ `frame_post_draw` → kịch bản treo vô hạn dưới `--headless` (không hết giờ 120 s). Đề nghị bỏ qua `anh` (in cảnh báo)
   khi `DisplayServer.get_name() == "headless"`, để phần `kiem` của mọi kịch bản chạy được trên Mac mà không mở cửa sổ.
 
 ### → C / trưởng nhóm (cân bằng, không chặn M1)
@@ -2776,12 +2776,12 @@ Báo cáo: `bao-cao/2026-10-19-m1-choi-thu-nguoi-choi-1-lan1.md` (thay bản 15:
 - → A / G: chơi tay đứng cạnh vò dầu 25 s, 0 lần nổ (T6). → A: thêm `kiem so_do`. → Q: kịch bản cần cờ chọn sơ đồ; `--seed=7 --phong=4` giờ không còn vò dầu.
 
 ## Từ luồng E (Âm thanh) — dung lượng APK (bot lượt 1: debug 91,5 MB > 80 MB 07 §10) — 19/10/2026 18:50
-Chỉ chạy headless trên Mac, không mở cửa sổ. Đo `unzip -lv godot/export/android/lac_long_quan_debug.apk` (bản build 17:19), số là dung lượng **nén trong APK**:
+Chỉ chạy headless trên Mac, không mở cửa sổ. Đo `unzip -lv export/android/lac_long_quan_debug.apk` (bản build 17:19), số là dung lượng **nén trong APK**:
 - Hình 59,5 MB (65%) · engine `libgodot_android.so` debug 25,5 MB + `libc++` 0,45 · `classes.dex` 1,96 · **âm 2,66 MB** (49 hiệu ứng QOA 0,92 + 3 nhạc OGG 1,74; trần nhạc 12 MB) · còn lại ~1,3.
 - Âm (luồng E) chỉ 2,9% APK, hiệu ứng đã `compress/mode=2` (QOA) — **E không đổi gì**: bớt âm không cứu được 11,5 MB mà làm hại cảm giác đánh.
 - Engine release (`android_release.apk` mẫu 4.7.2, arm64) 24,0 MB → bản release chỉ bớt ~1,5 MB so với debug: **release vẫn ~89–90 MB nếu không sửa hình**.
 
-### → D (`godot/assets/`)
+### → D (`assets/`)
 - 12 `nen_phong/*/nen.png` (1216×2496) đang `compress/mode=0` (lossless) → ~3,0–3,3 MB **mỗi tấm**, cộng ~37 MB (40% APK, lưu `Stored` không nén thêm).
   Thử `cwebp -q 85` tấm `c1_01`: 0,63 MB (q 75: 0,40 MB). Đề nghị nền phòng đổi `compress/mode=1` (lossy WebP) với `compress/lossy_quality` ≈ 0,85 →
   bớt ~30 MB, APK ước ~60 MB. Cần D so ảnh 100% / 33% với `mockup_tran.png` **trên Pixel 3** (vân giấy + nét khắc dễ lộ vệt khối WebP ở vùng mực phẳng).
@@ -2793,11 +2793,11 @@ Chỉ chạy headless trên Mac, không mở cửa sổ. Đo `unzip -lv godot/ex
 Chủ dự án hỏi lần nữa "sao tao vẫn thấy chạy game trên máy mac??". Lúc kiểm (19:00) **không có cửa sổ Godot nào của Lạc Long Quân trên Mac**
 (chỉ có `battle_demo.gd --headless` của dự án khác). Tài liệu đã bỏ lệnh có cửa sổ (mục tích hợp 17:15), nhưng chỉ dựa vào việc agent đọc tài liệu.
 Lượt này chặn bằng mã. T không mở cửa sổ nào và không dùng Pixel 3 (máy vẫn mất USB).
-1. `scripts/main.gd` (→ F): `_ready` gọi `cam_cua_so_mac(OS.get_name(), DisplayServer.get_name(), env LLQ_CHO_CUA_SO_MAC)`. Nếu là macOS và không
+1. `src/main.gd` (→ F): `_ready` gọi `cam_cua_so_mac(OS.get_name(), DisplayServer.get_name(), env LLQ_CHO_CUA_SO_MAC)`. Nếu là macOS và không
    `--headless`, game in `LỖI: CẤM chạy game có cửa sổ trên Mac…` rồi thoát mã 4 ngay (`GODOT --path .`, `--always-on-top`, `--write-movie`, nút
    Play của editor). Cửa sổ chỉ chớp rồi tắt. Headless, Android, iOS chạy như cũ. `LLQ_CHO_CUA_SO_MAC=1` **chỉ dành cho chủ dự án**, agent
    không được đặt. Test: `tests/test_chan_cua_so_mac.gd`.
-2. `godot/tools/pixel3.sh` (→ Q): `giu` báo lỗi và thoát 1 ngay khi `adb` không thấy máy (không lấy khóa, không xếp hàng chờ một máy không có).
+2. `tools/pixel3.sh` (→ Q): `giu` báo lỗi và thoát 1 ngay khi `adb` không thấy máy (không lấy khóa, không xếp hàng chờ một máy không có).
    Trong lúc chờ lượt cũng kiểm lại máy. Mọi lệnh đụng máy dùng chung `co_may`.
 3. Headless: `run_tests` **355 test, 28.516 kiểm tra, 0 lỗi**. `phat_lai` khớp 3/3 cả `m0b_c1` (`a17b8c60…`) và `m1_c1` (`9571c802…`), không `--ghi-lai`.
 
@@ -2825,7 +2825,7 @@ Không mở cửa sổ Godot nào trên Mac. Chưa xem được trên máy thậ
 
 ## Từ C (sửa theo bot / người chơi thử lượt 1, chỉ chạy headless) — 19/10/2026 20:10
 Không mở cửa sổ Godot nào trên Mac (chỉ `--headless`: mo_phong, run_tests, phat_lai, kịch bản chạm bỏ lệnh `anh`).
-- **Cân bằng kỹ năng (02 §13 ±15)** — sửa `data/ky_nang.json` + **02 §7.2 / §11** + `tests/test_ky_nang.gd` (CHOT_02_KY_NANG) cùng lúc:
+- **Cân bằng kỹ năng (02 §13 ±15)** — sửa `assets/data/ky_nang.json` + **02 §7.2 / §11** + `tests/test_ky_nang.gd` (CHOT_02_KY_NANG) cùng lúc:
   yếu đi Đa Tia ×0,85→0,7, Liên Xạ 75→45%, Chim Lạc Lửa 120%/1,4 s→75%/1,6 s; mạnh lên Bắn Ngược 100→120%, Thủy Độn 8/15→12/22%,
   Nảy Tường −10%/lần→0, Rắn Nước 45→70%, Lửa Thiêu 18/26→24/34%, Chí Mạng +8%/+20%→+10%/+25%, Bước Nhanh 12→15%, Hơi Rồng 30→40%.
   A/B 400 lượt `trung_binh` hồ sơ trống, seed 101–500, cùng lúc trên cùng data của mọi luồng (cờ mới `mo_phong.gd --ky-nang-thu=<file>`):
@@ -2870,7 +2870,7 @@ Không mở cửa sổ Godot nào trên Mac, không dùng Pixel 3 (vẫn mất U
 2. **Vò dầu bị bỏ dở còn 1 máu** (T6, "đứng cạnh vò 25 s, 0 lần nổ"): lần lại `nc1_l1_vo_dau.txt --seed=5 --phong=3 --bat-tu`. Tự ngắm có bắn vò (3,13)
    lúc 1 Tôm Binh cách vò 17 px. Nhưng 2 đòn cách nhau khoảng 1 s, đòn 2 tới lúc quái đã bước ra 28 px (hoặc người chơi né sang chỗ mất đường bắn),
    nên vò bị bỏ lại với 1 máu. `World.select_aim`: vò **đang bắn dở** giờ đếm quái trong vòng nổ **+ `tu_ngam.vo_dau_giu_them` (16 px)**, nên bắn nốt đòn 2.
-   Vò còn nguyên vẫn cần quái trong đúng 28 px. Ngòi 0,6 s và vòng đỏ giữ nguyên. Khóa mới trong `data/vat_the.json`, 07 §5, API. Test mới trong
+   Vò còn nguyên vẫn cần quái trong đúng 28 px. Ngòi 0,6 s và vòng đỏ giữ nguyên. Khóa mới trong `assets/data/vat_the.json`, 07 §5, API. Test mới trong
    `test_tu_ngam_giu_vo_dau_ban_do`. Với kịch bản trên, đổi này chưa đủ làm vò nổ, vì Tôm Binh giữ cự ly 64–120 px và không đi qua vò. Phần còn lại là việc G và B.
 3. `kiem so_do` (N3): `ScriptInput.check_value` trả id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có). API §ScriptInput, test trong `test_core_m1`.
 4. Lệnh `anh` dưới `--headless` (→ F, N4): `main._capture` bỏ qua và in cảnh báo, không treo nữa. Đây là bản sửa mà F ghi "18:48".
@@ -2931,7 +2931,7 @@ Headless: `run_tests` **363 test, 28.931 kiểm tra, 0 lỗi**; `phat_lai` khớ
 
 ## Từ B (Quái và trùm — sửa theo lượt thử 1, chỉ headless) — 19/10/2026 ~20:35
 Không mở cửa sổ Godot nào trên Mac, không dùng Pixel 3. Mọi lần chạy đều `--headless` (run_tests, phat_lai, mo_phong, kịch bản + dò vết bản ghi).
-1. **Thuồng Luồng bớt dồn máu (T2)** — `data/trum/thuong_luong.json`: nghỉ giữa đòn 1,0 → **1,3 s**; A `boi_vong` 6 viên × 10 → **3 viên × 8**
+1. **Thuồng Luồng bớt dồn máu (T2)** — `assets/data/trum/thuong_luong.json`: nghỉ giữa đòn 1,0 → **1,3 s**; A `boi_vong` 6 viên × 10 → **3 viên × 8**
    (`nhip` 1,0 s; báo cáo ghi "20 mỗi đòn" là đòn B, A vốn 10); B `lan_troi` vòng đỏ 0,6 → **0,75 s** (`bong` 1,15 s, bóng vẫn đuổi 0,4 s).
    `luyen-trum` 60 trận: `de` hạ **20% → 63%**, `trung_binh` −59 → **−35 máu**, 51 → 57 s (trong 45–75 s của 02 §13); `hoan_hao` 20/20, 0 lần trúng.
    Lượt trọn (80 lượt mỗi mức, hồ sơ trống): `de` hạ trùm 21% → **24%** (bot `de` vào phòng 10 chỉ còn ít máu; 2/3 trận chết vì A/B khi < 30 máu);
@@ -3069,14 +3069,14 @@ Báo cáo: `bao-cao/2026-10-19-m1-choi-thu-giam-doc-my-thuat-lan2.md`. Điểm 7
 - [Q → mọi luồng, 19/10 21:30] `pixel3.sh chay --kich-ban=res://tests/kich_ban/x.txt` giờ tự đẩy bản Mac hiện tại (không chạy bản cũ đóng gói trong APK); `chay` cảnh báo khi APK cũ hơn mã → `build` + `cai`. `hieu_nang` bỏ `dumpsys meminfo` giữa lượt (gây khung 70–85 ms mỗi 10 s), cột mới `pss_cpu_kb` (smaps_rollup, không gồm GPU); TOTAL PSS đầy đủ vẫn ở `.mem`.
 
 ## [D, 19/10 21:35] ĐANG LÀM (ghi trước để khỏi đụng file) — sửa sau chơi thử lượt 2
-- D sửa `nhan_vat/rong_nuoc.png` (rồng to 8–10 ô, tờ MỘT hướng xoay lúc vẽ) **kèm phần vẽ rồng trong `scripts/view/chain_view.gd`**
+- D sửa `nhan_vat/rong_nuoc.png` (rồng to 8–10 ô, tờ MỘT hướng xoay lúc vẽ) **kèm phần vẽ rồng trong `src/view/chain_view.gd`**
   (`_add_dragon`: mảnh đặt theo vết lướt + sóng chữ S, phóng lúc kích hoạt, mây Đông Sơn đầu/đuôi). **F xin đừng sửa `_add_dragon` /
   `_add_piece` lúc này**; việc khác của F trong chain_view không sao.
 - Cũng đang làm: nhân vật + quái to ×1,4 (hitbox giữ), Thuồng Luồng to hơn, trang trí nền c1_phu / Miếu / lưới c1_08, tham số nhập
   texture (ASTC cho ui / vat_the, bớt mipmap thừa) trong `tools/sinh_hinh/kg_import.py` — giữ phần nền phòng WebP lossy ai đó vừa thêm 21:30.
 
 ## Từ B (Thuồng Luồng theo chơi thử M1 lượt 2, chỉ headless, không mở cửa sổ trên Mac) — 19/10/2026 21:55
-Đã sửa trong `scripts/core/boss/` + `data/trum/thuong_luong.json` + `tests/test_trum.gd`:
+Đã sửa trong `src/core/boss/` + `assets/data/trum/thuong_luong.json` + `tests/test_trum.gd`:
 - **20 s đầu trận chỉ đòn A** (`mo_dau.chu_ky` ["A"], `mo_dau.giay` 20 — chung trong BossBase, Ác Mộng tắt bằng `ac_mong_them.mo_dau`). Hết giờ
   vào thẳng B (không lặp thêm A). Thứ tự Thường nay: A×5 → B → A → C → A → B …
 - **`lan_troi` không trồi ở chỗ đáp**: 2 s đầu sau khi rồng hết (`tranh_diem_dap`), người chơi còn trong 40 px quanh chỗ hiện lại
@@ -3107,9 +3107,9 @@ Báo cáo: `bao-cao/2026-10-19-m1-choi-thu-giam-doc-my-thuat-lan2.md`. Điểm 7
   phat_lai 3/3 khớp cả hai bản ghi. Giữa chừng có lúc `enemy_ai.gd` / `run_controller.gd` lỗi phân tích (luồng khác đang sửa dở).
 
 ## [G, 19/10 22:05] (ĐÃ XONG, xem mục G 23:00 bên dưới) — sửa sau chơi thử M1 lượt 2, chỉ headless
-- G sửa `data/phong/c1_0*.json` (giới hạn Tôm Binh phòng 2–4 = 3; điểm hiện c1_03 bớt đường bắn thẳng tới P + chỗ nấp gần P; vò dầu
-  đặt trên lối trường dòng; một sơ đồ 6–9 dạy né vòng đỏ), `data/chuong.json`, `data/vat_the.json` (chủ số G), `tests/test_phong.gd`.
-- G định sửa NHỎ ở luồng B: `data/quai.json` → `tom_binh.tham_so_ai.hoi_dau` (phát đầu muộn hơn khi vào phòng). **B đừng đổi `hoi_dau` Tôm Binh lúc này.**
+- G sửa `assets/data/phong/c1_0*.json` (giới hạn Tôm Binh phòng 2–4 = 3; điểm hiện c1_03 bớt đường bắn thẳng tới P + chỗ nấp gần P; vò dầu
+  đặt trên lối trường dòng; một sơ đồ 6–9 dạy né vòng đỏ), `assets/data/chuong.json`, `assets/data/vat_the.json` (chủ số G), `tests/test_phong.gd`.
+- G định sửa NHỎ ở luồng B: `assets/data/quai.json` → `tom_binh.tham_so_ai.hoi_dau` (phát đầu muộn hơn khi vào phòng). **B đừng đổi `hoi_dau` Tôm Binh lúc này.**
 - **→ C:** phần "phòng 6–9 khó hơn" G chỉ làm bằng dữ liệu sơ đồ (ưu tiên / giới hạn quái, điểm hiện). G KHÔNG đổi `ngan_sach.json`.
   Nếu C đang chỉnh ngân sách / Tinh Anh 6–9 cùng lúc thì ghi vào đây để hai bên không cùng đẩy độ khó (đo chung `trung_binh` 45–65%).
 
@@ -3173,7 +3173,7 @@ và `campaign_bot.gd --headless`. Chạy `--headless` không tạo biểu tượ
 - `tests/test_giao_dien_kg.gd:451`: `for e in w.enemies.duplicate()` thiếu kiểu → cả file không biên dịch; A đổi thành `for e: Enemy in ...`.
 
 ### → C (file của C, A đã sửa nhỏ)
-- `data/nguoi_choi.json`: `hoa_rong_thoi_gian` 2,0 → 3,0; khóa mới `long_khi.dap_cach_trum` 48, `bat_tu_sau_trung_nang` 1,0, `nguong_trung_nang` 15.
+- `assets/data/nguoi_choi.json`: `hoa_rong_thoi_gian` 2,0 → 3,0; khóa mới `long_khi.dap_cach_trum` 48, `bat_tu_sau_trung_nang` 1,0, `nguong_trung_nang` 15.
   Hóa Rồng dài hơn = thêm ~4 nhịp chạm 150% ATK lên trùm và bất tử lâu hơn: chạy lại `luyen-trum` / tỉ lệ qua phòng 10. Nếu `trung_binh` qua
   phòng 10 tăng, bù ở quái phòng 6–9 (đề nghị của B), đừng cắt lại thời lượng rồng.
 ### → B
@@ -3230,7 +3230,7 @@ Không mở cửa sổ Godot nào trên Mac. Lần nào cũng chạy `--headless
   Ác Mộng 18% → 40% (viền vàng + hào quang, máu ×2,5, +1 viên mỗi loạt). Không đổi `ngan_sach.moi_phong` vì A ghi cứng B(9)/B(12)/B(19)/B(20) trong
   `test_core` và phòng M2 sẽ phình (thử 0,85–0,9 cũng kéo được về 52–64%).
 - **Kỹ năng (02 §13 ±15)**: Đa Tia ×0,7 → **×0,65**, Liên Xạ 45% → **25%**, Chim Lạc Lửa 75% → **50%** ATK, Thủy Độn 12/22% → **22/35%**.
-  Sửa cùng lúc `data/ky_nang.json`, **02 §7.2 / §8 / §11** (công thức K + ví dụ DPS phòng 20 nay ≈ 38 / 46 / 42) và `tests/test_ky_nang.gd` (CHOT_02).
+  Sửa cùng lúc `assets/data/ky_nang.json`, **02 §7.2 / §8 / §11** (công thức K + ví dụ DPS phòng 20 nay ≈ 38 / 46 / 42) và `tests/test_ky_nang.gd` (CHOT_02).
 - Số đo, 600 lượt `trung_binh` hồ sơ trống, seed 101–700 (`tools/mo_phong_song_song.sh 6 --lan=600 --seed-dau=101 --bot=trung_binh
   --ho-so=res://tests/ho_so/trong.json --dung-phong=11`):
   | | trước (22:00) | sau (22:30) |
@@ -3277,7 +3277,7 @@ Headless 23:00: `run_tests` **374 test, 31.036 kiểm tra, 0 lỗi**. `phat_lai`
    tăng DPS gốc / giảm máu Cá Kiếm, Ốc Muộn Hồn phòng 3. Cách khác là chấp nhận: người chơi thật có 2 thẻ ở phòng 3.
 3. **Vò dầu trên lối trường dòng:** `c1_03` thêm vò dầu thứ 3 ở (11,18), giữa lối từ khe cắn xuống P, cách P 6,7 ô. Vò (11,6) và (3,13) giữ
    nguyên chỗ cho kịch bản Q. `test_phong::test_duong_do_kho_phong_1_9` kiểm mọi sơ đồ có vò dầu đều có ≥ 1 vò cách lối `find_path` s→P ≤ 1 ô.
-   - **→ B (sửa nhỏ, đã ghi ở đây):** `data/quai.json` Tôm Binh có hai đổi. `vo_gan` 24 → **28** px, đúng đề nghị "người chơi trong 28 px của vò".
+   - **→ B (sửa nhỏ, đã ghi ở đây):** `assets/data/quai.json` Tôm Binh có hai đổi. `vo_gan` 24 → **28** px, đúng đề nghị "người chơi trong 28 px của vò".
      `hoi_dau` [0,5; 1,5] → **[1,0; 2,0]**: phát đầu sau khi vào phòng ≥ 0,6 (hiện) + 1,0 + 0,5 (ngắm) = 2,1 s. `ban_vo` giữ 0,5.
    - Bot vẫn chỉ dính nổ 2 lần / 200 lượt, vì bot né ô gần vò (`w_jar_near`, C). Đạn quái làm vỡ vò 166 / 571 lần, trước là 83 / 316.
 4. **Dạy né vòng đỏ ở 6–9:** `c1_04` và `c1_05` (đều có vò dầu) thêm `uu_tien cua_da ×2` + `gioi_han cua_da 1`. Cua Đá kẹp có vòng đỏ 0,5 s,
@@ -3331,7 +3331,7 @@ Cửa sổ Godot duy nhất trên Mac lúc 22:33 và 23:07: Mistmarch.app (pid 7
 - Khởi động `am start` → đọc cờ 2,4–5,6 s (tuỳ nhiệt) > 3 s.
 
 ## Từ G (sửa sau chơi thử M1 lượt 3: chỗ nấp quanh P ở c1_04/05/06; CHỈ headless trên Mac, không mở cửa sổ Godot nào, không dùng Pixel 3) — 19/10/2026 23:45
-- `data/phong/c1_04.json`, `c1_05.json`, `c1_06.json`: thêm đá chắn đạn trong 3–4 ô quanh P (giữ sạch vùng vào 5 × 3), bỏ/dời điểm hiện
+- `assets/data/phong/c1_04.json`, `c1_05.json`, `c1_06.json`: thêm đá chắn đạn trong 3–4 ô quanh P (giữ sạch vùng vào 5 × 3), bỏ/dời điểm hiện
   nhìn thẳng tới P (c1_04 bỏ s (13,16); c1_05 bỏ 2 s hàng 18; c1_06 dời s (3,17) góc dưới trái lên (7,5)). Chi tiết + số đo trong `_ghi_chu` từng file.
   Điểm hiện nhìn thẳng P: 6/10 → 0/9 · 6/12 → 1/10 · 7/12 → 4/12. Ô quanh P có vật chặn đạn trong 2 ô: 10/43 → 28/38 · 15/44 → 23/42 · 10/45 → 26/35.
 - Đo `mo_phong --bot=de --lan=100 --seed=101 --ho-so=res://tests/ho_so/trong.json --dung-phong=11` (cùng data, trước/sau): qua phòng 10
@@ -3370,7 +3370,7 @@ Headless 23:47: `run_tests` 378 test, 31.196 kiểm tra, 3 lỗi. Cả 3 lỗi l
    `shrine_in_reach`, `nguoi_choi.mieu.ban_kinh` 24 → **54 px**. Mặt trống đồng nướng có r 3,5 ô = 56 px (`kgd_phong.py _san_mieu`).
    Trước đây vùng là 24 px quanh từng ô M, nên nhả ngón trên đĩa (cách ô M gần nhất 24–48 px) thì không mở.
    Test: `test_core_m1::test_mieu_mo_khi_dung_tren_dia`.
-   - **→ C (A đã sửa thay):** `data/nguoi_choi.json` `mieu.ban_kinh` 54 + ghi chú nghĩa mới trong `_ghi_chu`.
+   - **→ C (A đã sửa thay):** `assets/data/nguoi_choi.json` `mieu.ban_kinh` 54 + ghi chú nghĩa mới trong `_ghi_chu`.
    - **→ F (A đã sửa nhỏ thay):** `world_view.gd::_draw_shrine_hint` vẽ vòng 30 chấm quanh `room.shrine_pos` bán kính `shrine_radius`, tức
      đúng mép mặt trống. Chữ "Lại gần để dâng hương" hiện khi cách mép ≤ 28 px, đặt **dưới chân** Long Quân, không đè tranh bàn thờ.
      `SHRINE_HINT_RING` 72 → 104.
@@ -3397,9 +3397,9 @@ Nguyên nhân (đo bằng log tạm trong `play()`): sau `shutdown()` lần 1 **
 `play_card_flip` (`sfx_the_lat` + `sfx_the_quy`) — thẻ 2–3 của bộ đã chọn / bộ cũ trước Đổi thẻ chưa lật xong. Playback mở 6 ms trước
 `quit()` không kịp nhả → 2 `AudioStreamPlaybackWAV` + 2 `AudioStreamWAV` + StringName `GiaoDien` (bus của playback) mồ côi.
 Đây cũng là lỗi cảm giác: chọn sớm thì vẫn nghe tiếng lật của thẻ đã biến mất.
-- **E (`scripts/audio.gd`):** `shutdown(for_quit := false)`. `true` → chặn mọi `play` / `play_loop` / nhạc sau đó (đếm `stats.bo_dang_thoat`),
+- **E (`src/audio.gd`):** `shutdown(for_quit := false)`. `true` → chặn mọi `play` / `play_loop` / nhạc sau đó (đếm `stats.bo_dang_thoat`),
   `is_quitting()`. Gọi không tham số vẫn dùng lại được như cũ. Sửa chú thích sai "Dummy không trộn âm nên vẫn rò, vô hại" — headless sạch.
-- **→ F (sửa nhỏ, E đã làm luôn):** `scripts/main.gd::_quit` gọi `shutdown(true)` cả hai lần. `scripts/ui/card_pick.gd`: giữ tween lật trong
+- **→ F (sửa nhỏ, E đã làm luôn):** `src/main.gd::_quit` gọi `shutdown(true)` cả hai lần. `src/ui/card_pick.gd`: giữ tween lật trong
   `_flip_tweens`, `_kill_flips()` ở đầu `open()` và trong `close()` — chọn / đổi thẻ khi thẻ sau chưa lật thì không còn tiếng lật "ma".
 - `chon_the_som.txt --seed=5 --bat-tu --toc=4 --verbose`: **6/6 sạch** (trước 3/4 rò), kể cả `Orphan StringName`.
 - `tests/cay_am_thanh.gd` (E): chờ quit 0,2 s thật thay vì 2 khung (cũ rò 10 resource ở headless 2/3 lần); `lop2_cung_vi_tri` lấy lệch nhỏ
@@ -3440,7 +3440,7 @@ Sinh lại: `tat_ca.py --chi=D`, `kgd_phong.py chung_mieu`, `--import`. `kiem_ma
 ## Từ F (sửa sau chơi thử M1 lượt 3; chỉ headless trên Mac, KHÔNG mở cửa sổ Godot nào; Pixel 3 `giu luong-f-lan3` ~6 phút, đã trả) — 20/10/2026 ~00:05
 Lúc kiểm, cửa sổ Godot duy nhất trên Mac là Mistmarch.app (pid 70620, dự án khác) — F không đụng. Headless: `run_tests` **382 test, 31.337 kiểm tra,
 0 lỗi**; `phat_lai` khớp 3/3 cả `m0b_c1` (`e4009a7d…`) và `m1_c1` (`c3590bd2…`) — F chỉ sửa hiển thị / UI, không `--ghi-lai`.
-1. **C1 thẻ bị chọn hộ:** `scripts/ui/tap_guard.gd` (mới). Nút thẻ (Chọn kỹ năng + Miếu) chỉ nhận chạm thật khi ngón ĐẶT sau lúc thẻ cuối lật xong
+1. **C1 thẻ bị chọn hộ:** `src/ui/tap_guard.gd` (mới). Nút thẻ (Chọn kỹ năng + Miếu) chỉ nhận chạm thật khi ngón ĐẶT sau lúc thẻ cuối lật xong
    + 0,4 s, nhấc ≤ 300 ms, xê dịch ≤ 8 px logic. Ngón giữ từ lúc né, kéo, chạm đúp của trận đều bị bỏ. `choose()` (kịch bản `nut`/`chon`, bot, phím) như cũ.
 2. **Hạ trùm có khoảnh khắc + Kết quả trên nền phòng trùm:** trùm gục → khựng 0,2 s (chậm ×0,05) + chớp trắng (Juice, cả trùm phụ), thân vỡ
    thành từng đốt văng ra rồi chìm (ChainView `shatter`), mực loang trên hồ, triện son "TRỪ YÊU" 72 px đập xuống lúc 0,35 s và giữ. Hạ trùm ở
@@ -3465,15 +3465,15 @@ Test mới: `tests/test_giao_dien_lan3.gd` (4 test). Đổi theo ý: `test_giao_
 
 Báo cáo người chơi thử 2 lượt 3: chạm thân lại là nguồn mất máu lớn (`oc_con:cham`, `oc_muon_hon:cham`). B đã sửa: Ốc Con (`lao`) và
 Ốc Mượn Hồn (`tach`) chạm trúng một lần → tắt chạm `hoi_cham` 0,8 s và lùi ra `lui_cham` s ở `toc_lui` px/s (Ốc Con 0,4 s × 90, Ốc Mượn Hồn
-0,35 s × 50; mặt vẫn hướng người chơi), rồi đuổi tiếp. Mã chung `AIKit.ContactRecoil` (`scripts/core/ai/ai_kit.gd`), số trong `data/quai.json`.
+0,35 s × 50; mặt vẫn hướng người chơi), rồi đuổi tiếp. Mã chung `AIKit.ContactRecoil` (`src/core/ai/ai_kit.gd`), số trong `assets/data/quai.json`.
 A/B bot `de` 100 lượt seed 201 (cùng trạng thái data): `oc_con:cham` 230 → 183, `oc_muon_hon:cham` 153 → 103, kết liễu `oc_muon_hon:cham`
 12 → 8, qua phòng 10: 7% → 10%. Test: `test_ai_quai.gd::test_oc_cham_xong_bat_ra`, `test_hoi_cham_rieng_tung_con`.
 
 ### → Luồng A (đã sửa giúp — nhỏ, rõ)
-1. `scripts/core/enemy_ai.gd`: thêm móc `on_contact_hit(enemy, world)` (lớp nền rỗng).
-2. `scripts/core/world.gd::_contact_damage`: sau `damage_player(...)` trả true (cả nhánh chuỗi đốt lẫn quái thường) gọi `_on_contact_hit(e)` →
+1. `src/core/enemy_ai.gd`: thêm móc `on_contact_hit(enemy, world)` (lớp nền rỗng).
+2. `src/core/world.gd::_contact_damage`: sau `damage_player(...)` trả true (cả nhánh chuỗi đốt lẫn quái thường) gọi `_on_contact_hit(e)` →
    `a.on_contact_hit(e, self)` cho mọi AI của quái. Đòn AI tự gọi `damage_player` (kẹp Cua) không qua móc này.
-3. `godot/API.md` §2 EnemyAI: thêm dòng móc. Bản ghi `tests/phat_lai/m0b_c1.json`, `m1_c1.json` đã `--ghi-lai` (đổi luật có chủ ý).
+3. `docs/API.md` §2 EnemyAI: thêm dòng móc. Bản ghi `tests/phat_lai/m0b_c1.json`, `m1_c1.json` đã `--ghi-lai` (đổi luật có chủ ý).
    Nếu A muốn tăng `RunState.RULES_VERSION` cho thay đổi này thì tăng rồi `--ghi-lai` lại.
 
 ### → Luồng C (bot)
@@ -3569,8 +3569,8 @@ Máy giữ 01:04–01:13 và 01:20–01:22, đã trả. Lúc 01:24 cửa sổ ga
 D (phần Làng/meta/phòng/UI; gọi tắt **D2** cho khỏi lẫn với luồng D trùm/quái bên dưới) đang sửa: `tools/sinh_hinh/kgd_phong.py`, `kgd_dao_cu.py`, `tat_ca.py` (NHOM_D2), **mới**
 `nhan_vat/ong_lao_chai.png` (Chợ). `kg_import.py` để luồng D (trùm) giữ như D đã ghi — D2 chỉ đổi phía nền (`nen_phong/*`: nướng lá dừa + giấy vào `nen.png`), không sửa kg_import. **Mới**
 `tools/sinh_hinh/kgd_man.py` (Làng, Mặt Trống, Lò Đúc, Chợ, kết quả, hồi sinh, chọn chương, Thư Tịch, khởi động) + `kgd_xem_man.py` (ảnh xem thử),
-`godot/assets/ui/man/*`, `godot/assets/nen_phong/*`, `godot/assets/khung_hinh.json` (mục `ui/man/*`), `tests/test_hinh_man.gd` (mới). Chỉ headless trên Mac.
-→ **G**: sơ đồ M2 mới (c1_10..c1_12, chung_cho, c1_tru, phòng 19, c1_phu sửa) — D nướng khi file có trong `data/phong/`; `diem_nhan` loại mới ghi ở đây.
+`assets/ui/man/*`, `assets/nen_phong/*`, `assets/khung_hinh.json` (mục `ui/man/*`), `tests/test_hinh_man.gd` (mới). Chỉ headless trên Mac.
+→ **G**: sơ đồ M2 mới (c1_10..c1_12, chung_cho, c1_tru, phòng 19, c1_phu sửa) — D nướng khi file có trong `assets/data/phong/`; `diem_nhan` loại mới ghi ở đây.
 
 
 ## [D, 20/10 M2] ĐANG LÀM (ghi trước để khỏi đụng file) — luồng D: trùm, quái, kỹ năng, hiệu ứng
@@ -3581,17 +3581,17 @@ D2 đừng sửa file này trong M2), `kg_import.py` (nén VRAM mọi tờ HD, g
 `dan/no.png`, `nhan_vat/no_tay.png`, `ho_ve/rua_vang.png`, `fx/*` mới. Xong sẽ ghi mục "XONG" kèm hợp đồng cho F/B.
 
 ## [C, 20/10 M2] ĐANG LÀM (ghi trước để khỏi đụng file) — luồng C: kỹ năng, Song Kỹ, Thần khí, Nỏ, cân bằng, bot
-Chỉ headless trên Mac. File C đang sửa: `scripts/core/skill_effects.gd`, `data/ky_nang.json`, **mới** `data/song_ky.json`, `data/than_khi.json` (+3 Thần khí),
-`data/vu_khi.json` (+`no_dong` 5 cấp), `data/ngan_sach.json` (phòng 11–20), `data/nguoi_choi.json`, `tests/ho_so/*` (thêm hồ sơ tiến độ), `scripts/bot/*`,
-`scripts/input/bot_input.gd`, `tools/mo_phong.gd`, `tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py`, `tests/test_ky_nang.gd`, `tests/test_bot.gd`.
+Chỉ headless trên Mac. File C đang sửa: `src/core/skill_effects.gd`, `assets/data/ky_nang.json`, **mới** `assets/data/song_ky.json`, `assets/data/than_khi.json` (+3 Thần khí),
+`assets/data/vu_khi.json` (+`no_dong` 5 cấp), `assets/data/ngan_sach.json` (phòng 11–20), `assets/data/nguoi_choi.json`, `tests/ho_so/*` (thêm hồ sơ tiến độ), `src/bot/*`,
+`src/input/bot_input.gd`, `tools/mo_phong.gd`, `tools/mo_phong_song_song.sh`, `tools/tong_hop_mo_phong.py`, `tests/test_ky_nang.gd`, `tests/test_bot.gd`.
 Hợp đồng C định dùng (A/B/F ghi lại ở đây nếu khác): Chợ = quyết định `market` với `awaiting_options` là mảng id món (+ `"leave"`); Ngư Tinh = lò `L`
 (`grid.forge_cells`) + cờ "đang mang sắt nung" đọc được trên World/Player/AI; Mặt Trống đọc từ `state.profile.mat_trong`. Xong sẽ ghi mục "XONG".
 
 ## [A, 20/10 M2] XONG — luồng A: lõi M2 (chỉ headless trên Mac, không dùng Pixel 3, không mở cửa sổ Godot nào)
-File A đã sửa / tạo: `scripts/core/` (**mới** `meta_effects.gd` Mặt Trống 28 ô, `market.gd` Chợ, `tutorial.gd` phòng 0; sửa `world.gd`, `room_runner.gd`, `long_khi.gd`,
-`run_state.gd`, `player.gd`, `enemy.gd`, `events.gd`, `skills.gd`, `telegraph.gd`, `rules_data.gd`), `scripts/input/script_input.gd`, `keyboard_input.gd`,
-`scripts/run/run_controller.gd`, `demo_pilot.gd`, `tools/phat_lai.gd`, `tests/test_core_m2.gd` (**mới**, 22 test), `tests/test_core.gd`, `test_core_m1.gd`,
-`test_core_replay.gd`, `tests/phat_lai/` (**mới** `m2_c1.json` = trọn chương 1, thắng Ngư Tinh), `godot/API.md` (§1–§8, mới §17–§20), docs/07 §5, §9.4.
+File A đã sửa / tạo: `src/core/` (**mới** `meta_effects.gd` Mặt Trống 28 ô, `market.gd` Chợ, `tutorial.gd` phòng 0; sửa `world.gd`, `room_runner.gd`, `long_khi.gd`,
+`run_state.gd`, `player.gd`, `enemy.gd`, `events.gd`, `skills.gd`, `telegraph.gd`, `rules_data.gd`), `src/input/script_input.gd`, `keyboard_input.gd`,
+`src/run/run_controller.gd`, `demo_pilot.gd`, `tools/phat_lai.gd`, `tests/test_core_m2.gd` (**mới**, 22 test), `tests/test_core.gd`, `test_core_m1.gd`,
+`test_core_replay.gd`, `tests/phat_lai/` (**mới** `m2_c1.json` = trọn chương 1, thắng Ngư Tinh), `docs/API.md` (§1–§8, mới §17–§20), docs/07 §5, §9.4.
 `RunState.RULES_VERSION` 3 → **4**. Hợp đồng chi tiết: API.md §17 (Chợ), §18 (Mặt Trống + Lò Đúc), §19 (phòng 0), §20 (chương 20 phòng, lưu, quảng cáo).
 Đổi so với ghi "ĐANG LÀM": **sắt nung không làm ở lõi** — B đã làm trọn trong `boss/ngu_tinh.gd` (lò, mang, ném, hút) → bỏ `iron.gd`, `set_forge_lit`, `player.carry_iron`.
 Lõi chỉ thêm `world.pull_player(motion)` (tùy B dùng) và `enemy.weak_open/weak_part` (tùy chọn: tự ngắm ưu tiên điểm yếu đang mở — Mộc Tinh M4).
@@ -3603,7 +3603,7 @@ Tồn M1 đã xử lý (phần A):
   đạt thì nới dần. Duyệt ô gần → xa, có mặt nạ tô sẵn + đệm nước sâu theo lưới: TB ~0,1 ms, xấu nhất ~1,4 ms trên Mac rảnh (đo lúc máy tải 180: ≈ 1–13 lần một `World.step`).
   Kiểm: `test_core_m2::test_dap_*` (phòng thường cạnh Cua góc kẹt; vòng đỏ + đường đạn; quét 12 sơ đồ c1_* × 40 lần 0 lỗi; Thuồng Luồng thật 3 seed × 6 lần đáp:
   ≥ 48 hồ, ≥ 96 đầu, 0 máu mất trong 1,5 s; Ngư Tinh).
-- **Khởi động chậm / khựng vào phòng trùm** — đo headless (Mac, tải thấp): `load("res://scripts/main.gd")` **260–510 ms** (biên dịch cả chuỗi lớp main kéo theo: `hud.gd` ~300 ms,
+- **Khởi động chậm / khựng vào phòng trùm** — đo headless (Mac, tải thấp): `load("res://src/main.gd")` **260–510 ms** (biên dịch cả chuỗi lớp main kéo theo: `hud.gd` ~300 ms,
   `showcase.gd` ~225, `run_overlay.gd` ~207, `world_view.gd` ~146), `audio.gd` ~175 ms, `World.start` đầu tiên 30–50 ms (biên dịch `skill_effects.gd` ~20 ms + AI).
   Pixel 3 nóng ×5–8 → khớp "4,2 s tới CoThu". **Phần lõi đã sửa**: `World.prefetch(rules)` biên dịch nền `skill_effects.gd` + mọi AI quái/trùm (RunController dùng);
   lưu đầu phòng (`SaveIO.save_run`) hoãn sang khung kế sau `room_started` (tách khỏi khung dựng phòng; chết / hồi sinh vẫn ghi ngay). Dựng phòng lõi khi script đã biên dịch:
@@ -3626,10 +3626,10 @@ Tồn M1 đã xử lý (phần A):
 7. **Hồ sơ vào tiêu đề** (`Profile.run_profile()`): thêm `doi_the_du_tru` (int) — lõi dùng sau lượt miễn phí, chỉ trừ khi thật dùng; hết lượt đọc
    `world.state.rerolls_reserve_used` để trừ hồ sơ. Vỏ sò tiêu ở Chợ: `world.state.shells_spent` (Kết quả "bị trừ trước khi tính thưởng" — `state.shells` đã trừ).
 8. **Mở dần ở Làng** (05 §7.2): `MetaEffects.features_open(profile)` → {mat_trong, thu_tich, thu_thach, thanh_tuu, trang_phuc, cua_hang, ruong_ngay, lo_duc, ac_mong{chương}}.
-9. **Mặt Trống**: tham số đọc từ `data/mat_trong.json` (của F) — lược đồ + luật số/mảng ở 07 §5; thiếu thì `MetaEffects.DEFAULTS` (= 04 §3). Sự kiện view: `player_dodged how
+9. **Mặt Trống**: tham số đọc từ `assets/data/mat_trong.json` (của F) — lược đồ + luật số/mảng ở 07 §5; thiếu thì `MetaEffects.DEFAULTS` (= 04 §3). Sự kiện view: `player_dodged how
    "shield"` (Trống Hộ Mệnh, `left`), `"rua_che"`; `player.shield_hits` để vẽ khiên.
 10. **Khởi động**: `main.gd` kéo cả chuỗi lớp HUD/overlay/world_view lúc nạp (260–510 ms Mac → vài giây Pixel 3 nóng). Đề nghị cảnh khởi động mỏng (chỉ ảnh giấy dó
-    + "đang in…", không tham chiếu lớp nặng) rồi `ResourceLoader.load_threaded_request("res://scripts/main.gd"/run.tscn)`; gọi `World.prefetch(RulesData.get_default())`
+    + "đang in…", không tham chiếu lớp nặng) rồi `ResourceLoader.load_threaded_request("res://src/main.gd"/run.tscn)`; gọi `World.prefetch(RulesData.get_default())`
     ngay khi Làng hiện. Boot splash Android: khi D có `assets/ui/khoi_dong.png`, báo A bật `boot_splash/image` trong `project.godot`.
 11. **Khựng vào phòng trùm**: lõi ≤ 1 ms → phần còn lại là nạp tờ trùm + nền HD + nhạc trên luồng chính. Dùng `door_opened.next_boss` / `next_map` để nạp nền
     (`ResourceLoader.load_threaded_request`) tờ `trum/<id>.png` và nền phòng kế (đã có từ M1, chưa ai dùng).
@@ -3668,8 +3668,8 @@ Tồn M1 đã xử lý (phần A):
   đề nghị sửa câu chữ 02 §2.3 cho khớp (A không sửa tài liệu thiết kế).
 
 ## [G, 20/10 M2] ĐANG LÀM (ghi trước để khỏi đụng file) — luồng G: phòng 11–20
-Chỉ headless trên Mac. File G đang sửa: `data/phong/` (**mới** `c1_10` Bến Chài, `c1_11` Hai Hồ, `c1_12` Lò Rèn Nguội, `chung_cho`, `c1_tru`; sửa `c1_02/04/05/06/09`,
-có thể `c1_phu` bờ dưới), `data/chuong.json`, `tests/test_phong.gd`. Hợp đồng G định dùng:
+Chỉ headless trên Mac. File G đang sửa: `assets/data/phong/` (**mới** `c1_10` Bến Chài, `c1_11` Hai Hồ, `c1_12` Lò Rèn Nguội, `chung_cho`, `c1_tru`; sửa `c1_02/04/05/06/09`,
+có thể `c1_phu` bờ dưới), `assets/data/chuong.json`, `tests/test_phong.gd`. Hợp đồng G định dùng:
 - **Cấp sơ đồ**: 3 sơ đồ mới đều `cap` 3; `c1_09` về `cap` 2 (đúng THIET_KE_MAN §5.3); `cap_toi_da_theo_phong` phòng 6–9 = **2**, 12–19 = 3 → nhờ bộ lọc cấp A
   đang thêm vào `pick_map`, sơ đồ mới **chỉ rút từ phòng 12** (không cần khóa mới). → **A**: giữ bộ lọc cấp như bản đang sửa (lọc hết thì bỏ lọc).
 - **→ A (đề nghị, không chặn)**: `chuong.so_do_tu_phong` `{"c1_12": 16}` (phòng sớm nhất được rút; vắng = 1; lọc cùng chỗ `yeu_to_tu_phong`) và
@@ -3683,14 +3683,14 @@ có thể `c1_phu` bờ dưới), `data/chuong.json`, `tests/test_phong.gd`. H�
 
 
 ## [D, 20/10 ~02:40] XONG M2 phần Hình (trùm, quái, kỹ năng, hiệu ứng) — chỉ headless trên Mac + Pixel 3 `giu luong-d-m2` 02:20–02:27 (đã trả)
-Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng của D (scratchpad, không ghi đè `godot/export/android/`).
+Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng của D (scratchpad, không ghi đè `export/android/`).
 Sinh lại: `tat_ca.py --chi=D` (NHOM_D thêm `kg_ngu_tinh`, `kg_fx_m2`), `kgd_bieu_tuong.py`, `kg_import.py` → `--import`. `kiem_mau` ĐẠT.
 `run_tests --loc=test_hinh_kg` 15 test 0 lỗi, `--loc=bieu_tuong` 0 lỗi. Lỗi còn lại của `run_tests` đầy đủ (02:05) đều ở luồng khác đang làm:
 `test_hinh_phong` (nền c1_02/04/06/09/phu cũ, thiếu c1_10–12, c1_tru, chung_cho → D2/G), `test_hinh.gd::test_khung_hinh_nap_duoc` (ui/man/*, ong_lao_chai chưa --import → D2),
 `test_core_replay` (luật 4 → A `--ghi-lai`), `test_bot_think_budget`, `test_dragon_lands_away…`, `test_tom_binh_ban_duoc_moi_so_do` c1_10 (A/B/C/G).
-Tờ mới + hợp đồng: `godot/assets/README.md` mục "Tờ HD của luồng D — M2" và khoá `ghi_chu` trong `khung_hinh.json`. Soát ảnh: `tools/out/xem_ngu_tinh_kg.png` (+ `_33`).
+Tờ mới + hợp đồng: `assets/README.md` mục "Tờ HD của luồng D — M2" và khoá `ghi_chu` trong `khung_hinh.json`. Soát ảnh: `tools/out/xem_ngu_tinh_kg.png` (+ `_33`).
 
-### → B (data/trum/ngu_tinh.json)
+### → B (assets/data/trum/ngu_tinh.json)
 - Tờ `trum/ngu_tinh.png` gợi ý: hb đầu 22 / đốt 12 / đuôi 12, khoảng đầu–đốt 34, đốt–đốt 24, đốt–đuôi 24 (`khoang_dot_goi_y`); 10 đốt. Điểm yếu miệng (×3 khi há)
   tại `mieng_logic` = (30,6, 13,6) logic so với tâm đầu, khung nhìn phải (+x trước, +y xuống; sang trái thì đổi dấu y). Hình đầu ≈ 104 logic (hb 48 × 40 là của lõi).
 - Ác Mộng G: hình `dot_nhay` có chấm trắng ở bụng đốt (+y, 0,55 r) = chỗ nên sinh viên đạn.
@@ -3726,16 +3726,16 @@ Tờ mới + hợp đồng: `godot/assets/README.md` mục "Tờ HD của luồn
 ## [C → A + B, 20/10 ~02:50] GẤP: Khối Sắt Nung (Ngư Tinh pha 3) KHÔNG ai làm — chặn tiêu chí 02 §13 "ném trúng ≥ 1 lần ở ≥ 60% trận" và kịch bản `trum_ngu_tinh`
 - A ghi XONG: "sắt nung không làm ở lõi — B đã làm trọn trong `boss/ngu_tinh.gd`" và đã bỏ `iron.gd`, `set_forge_lit`, `player.carry_iron`.
 - Nhưng `boss/ngu_tinh.gd` (B) chỉ bật cờ `lit` + gọi `world.set_forge_lit` **nếu có** + có móc `on_iron_hit`; chú thích của B vẫn ghi "nhặt / ném / bay / 240 là của lõi
-  (`scripts/core/iron.gd`)". Không file nào sinh `iron_picked` / `iron_thrown` / `iron_hit`. Đo của C (bot `trung_binh`, 300 lượt): 132 trận tới pha 3, **0 lần nhặt**.
+  (`src/core/iron.gd`)". Không file nào sinh `iron_picked` / `iron_thrown` / `iron_hit`. Đo của C (bot `trung_binh`, 300 lượt): 132 trận tới pha 3, **0 lần nhặt**.
 - Cần một trong hai (A, B tự thống nhất): B làm nhặt (lò `grid.forge_cells`, 10 px, hồi 6 s) / mang / ném thay đòn khi miệng há + đường bắn / bay 200 px/s / 240 trong
   AI trùm; hoặc A khôi phục `iron.gd`. Bot của C đã sẵn: đọc `player.carry_iron` (hoặc thuộc tính cùng tên ở đâu đó trên Player), lò `world.forge_lit` hoặc AI `forges_lit()`,
   hồi lò `forge_cd` (tùy chọn), miệng `Enemy.weak_pos()`; thống kê đếm sự kiện `iron_picked` / `iron_thrown` / `iron_hit`. Có `player.carry_iron` là bot tự đi lấy.
 
 ## [G, 20/10 M2] XONG — luồng G: phòng 11–20 (chỉ headless trên Mac, không mở cửa sổ Godot nào, không dùng Pixel 3)
-File: **mới** `data/phong/c1_10.json` (Bến Chài, loi_nuoc), `c1_11.json` (Hai Hồ, vong_dao số 8), `c1_12.json` (Lò Rèn Nguội, vet_cheo, sàn tro),
+File: **mới** `assets/data/phong/c1_10.json` (Bến Chài, loi_nuoc), `c1_11.json` (Hai Hồ, vong_dao số 8), `c1_12.json` (Lò Rèn Nguội, vet_cheo, sàn tro),
 `chung_cho.json` (Chợ: bến chài, thúng `C` 4 × 2 cột 8–11 hàng 4–5), `c1_tru.json` (Cửa Biển: biển hàng 0–8, B (7,4), lò `L` (3,21) / (12,21) cạnh khối
 lò gạch 2 × 3 liền vách; từ mỗi L thấy thẳng mọi ô mép bờ cột 2–13); **sửa** `c1_02/04/06/09` (tồn M1 phòng 4–6: dời điểm hiện sát P lên xa),
-`c1_09` cấp 3 → 2, `c1_phu` (bờ quanh hồ ≥ 3 ô, bờ dưới 5 hàng, `duong_boi` sinh lại), `data/chuong.json` (bể 12 sơ đồ, `cap_toi_da_theo_phong`
+`c1_09` cấp 3 → 2, `c1_phu` (bờ quanh hồ ≥ 3 ô, bờ dưới 5 hàng, `duong_boi` sinh lại), `assets/data/chuong.json` (bể 12 sơ đồ, `cap_toi_da_theo_phong`
 6–9 = 2 → sơ đồ cấp 3 mới chỉ từ phòng 12), `tests/test_phong.gd` (+ `test_ghi_chu_rieng_m2`, `test_chuoi_rut_phong_12_19`, 20 phòng, bản chép
 pick_map có lọc cấp + khuôn của A, ép sơ đồ bằng RulesData riêng). Nền đã nướng + `--import` (c1_phu nướng lại 02:45). `test_phong` 0 lỗi;
 phát lại m1_c1 / m2_c1 khớp 3/3 lúc 02:50 (G không `--ghi-lai`). **[SỬA 20/10 ~05:45, review chéo M2: câu này SAI — m0b_c1, m1_c1, m2_c1 lệch từ phòng 12 (vẫn tất định 3/3 cùng băm) vì pick_map đọc `trong_so_so_do` / `so_do_tu_phong` G thêm vào chuong.json; xem mục G ~05:45 cuối file]**
@@ -3769,9 +3769,9 @@ phát lại m1_c1 / m2_c1 khớp 3/3 lúc 02:50 (G không `--ghi-lai`). **[SỬA
 
 
 ## Từ B (M2: Ngư Tinh, quái phòng 11–20, tồn M1 phần B; CHỈ headless trên Mac, không dùng Pixel 3) — 20/10/2026 02:50
-File B đã tạo / sửa: **mới** `data/trum/ngu_tinh.json`, `scripts/core/boss/ngu_tinh.gd` (`NguTinhAI`), `tests/test_ngu_tinh.gd` (25 test);
-sửa `scripts/core/boss/boss_base.gd` (`shoot` tôn trọng `dan_toi_da` của trùm), `scripts/core/boss/thuong_luong.gd` + `data/trum/thuong_luong.json`
-(tồn M1: không thả `boi_vong` vào chỗ vừa đáp), `scripts/core/ai/ban_thang.gd` (Tôm Binh rung tại chỗ ở c1_10 mới), `tests/test_trum.gd`
+File B đã tạo / sửa: **mới** `assets/data/trum/ngu_tinh.json`, `src/core/boss/ngu_tinh.gd` (`NguTinhAI`), `tests/test_ngu_tinh.gd` (25 test);
+sửa `src/core/boss/boss_base.gd` (`shoot` tôn trọng `dan_toi_da` của trùm), `src/core/boss/thuong_luong.gd` + `assets/data/trum/thuong_luong.json`
+(tồn M1: không thả `boi_vong` vào chỗ vừa đáp), `src/core/ai/ban_thang.gd` (Tôm Binh rung tại chỗ ở c1_10 mới), `tests/test_trum.gd`
 (test chạm mép hồ đọc theo lưới — G đổi hồ c1_phu). `run_tests --loc=test_ngu_tinh` / `test_trum` / `test_ai_`: 0 lỗi.
 Bot (`mo_phong_song_song.sh 4 … --luyen-trum=20`, 02:00–02:45): **hoan_hao 20/20 seed 1–20 không chết** (hạ 100%, trung vị 214 s, trúng 0 lần
 bởi Ngư Tinh), Ác Mộng 8/8 không chết; **trung_binh** seed 101–140: hạ 38–42%, thời gian hạ trung vị 141–142 s (03 §6: 90–150), **DPS hiệu dụng
@@ -3790,7 +3790,7 @@ Cách hiểu B đặt (ghi trong `_ghi_chu` của json; trưởng thiết kế x
 - Ngư Tinh dùng đúng hợp đồng `iron.gd`: vào pha 3 gọi `world.set_forge_lit(true)` (qua `has_method` — lúc B chạy World chưa có hàm này: **A thêm
   vào World + gọi `Iron.tick`**), chết thì `set_forge_lit(false)`; `enemy.weak_open` ⇔ miệng há (C/C' lúc há, và suốt lúc choáng), `enemy.weak_part`
   = đầu (mảnh chính, chỉ số 0); móc `on_iron_hit(enemy, world)` → hủy đòn đang dở + `Status.apply_stun(w, e, sat_nung.choang 4.0, true)`; đang choáng
-  thì không gọi lại. Tham số `data/trum/ngu_tinh.json › sat_nung {ban_kinh_nhat 10, hoi_lo 6, toc 200, st 240, tam 360, ban_kinh 5, choang 4}`.
+  thì không gọi lại. Tham số `assets/data/trum/ngu_tinh.json › sat_nung {ban_kinh_nhat 10, hoi_lo 6, toc 200, st 240, tam 360, ban_kinh 5, choang 4}`.
   Hút người chơi: dùng `world.pull_player(motion)` nếu có (đã có), không thì `grid.move_circle`.
 - B **không** tự đổi luật lõi. Bản ghi phát lại sẽ lệch (Thuồng Luồng A, Tôm Binh, BossBase.shoot) — **A chạy `tools/phat_lai.gd -- --ghi-lai`
   sau khi mọi luồng M2 xong** (lúc B chạy, m1_c1/m2_c1 đã đỏ sẵn vì thay đổi của luồng khác).
@@ -3840,9 +3840,9 @@ bắt đầu hút), `khep`, `song_quet` (báo sóng), `tu_va` (tù và 0,6 s), `
 
 ## [R, 20/10 M2] XONG — luồng R: đối chiếu LNCQ chương 1, lời t1–t2, chữ Thư Tịch chương 1 (chỉ headless trên Mac, không dùng Pixel 3)
 
-Đã tạo: `docs/nghien-cuu/doi-chieu-lncq.md` (ký t1–t2 và mọi dòng ⚠ chương 1), `godot/data/truyen.json` (8 tranh; t1–t2 `tuong_truyen` vi + en;
-t3–t8 bản nháp `chua_doi_chieu`), `godot/data/thu_tich.json` (lược đồ tối thiểu + 30 trang + `mo_dau`; 13 trang chương 1 có chữ vi + en và nhãn
-đã đối chiếu, 17 trang chương 2–3 `chu = null`, `chua_doi_chieu`), `godot/tests/test_truyen.gd` (2 test, 317 kiểm tra, 0 lỗi).
+Đã tạo: `docs/nghien-cuu/doi-chieu-lncq.md` (ký t1–t2 và mọi dòng ⚠ chương 1), `assets/data/truyen.json` (8 tranh; t1–t2 `tuong_truyen` vi + en;
+t3–t8 bản nháp `chua_doi_chieu`), `assets/data/thu_tich.json` (lược đồ tối thiểu + 30 trang + `mo_dau`; 13 trang chương 1 có chữ vi + en và nhãn
+đã đối chiếu, 17 trang chương 2–3 `chu = null`, `chua_doi_chieu`), `tests/test_truyen.gd` (2 test, 317 kiểm tra, 0 lỗi).
 Nguồn: nguyên văn Hán 魚精傳 / 鴻龐氏傳 (zh.wikisource), bản dịch Việt Nguyễn Hữu Vinh, bản dịch Anh Eric Henry (Rising Asia Journal 2026, tr. 544–546).
 
 **Kết quả đối chiếu chính (ảnh hưởng luồng khác):**
@@ -3870,7 +3870,7 @@ Nguồn: nguyên văn Hán 魚精傳 / 鴻龐氏傳 (zh.wikisource), bản dịc
 - `thu_tich/van_hoa.png` (6 ô) theo thứ tự data: 0 Lạc Long Quân, 1 Trống đồng, 2 Chim Lạc, 3 Hồ Tây, 4 Ốc tiền, 5 trang mở đầu (06 §5).
 
 ### → B (Ngư Tinh)
-- `data/trum/ngu_tinh.json` `nhan = tuong_truyen`: đúng. Hình chân rết ở 10 đốt cũng đúng tích.
+- `assets/data/trum/ngu_tinh.json` `nhan = tuong_truyen`: đúng. Hình chân rết ở 10 đốt cũng đúng tích.
 
 ### → Trưởng nhóm (docs 03, không thuộc R)
 - Sửa 03 §1.3 (t1, t2), 03 §3.3 (câu *Tương truyền*: bỏ "nuốt thuyền"), 03 §7 (chân rết → `tuong_truyen`; Mạn Cầu; da phủ núi; ốc tiền bỏ ⚠),
@@ -3883,11 +3883,11 @@ Nguồn: nguyên văn Hán 魚精傳 / 鴻龐氏傳 (zh.wikisource), bản dịc
   trong lượt M2 đang chạy. Lõi không đọc `truyen.json` / `thu_tich.json`. R không chạy `--ghi-lai`.
 
 ## [A, 20/10 ~04:55] XONG — sửa theo review chéo M2 (chỉ headless trên Mac, không dùng Pixel 3, không mở cửa sổ Godot nào)
-File A sửa: `scripts/core/{world, long_khi, room_runner, spawner, tutorial, events}.gd`, `scripts/run/{run_controller, run_recorder}.gd`, `tools/phat_lai.gd`,
-`tests/{test_core_m2, test_core_replay}.gd`, `tests/phat_lai/{m0b_c1, m1_c1, m2_c1}.json` (sinh lại 04:45, data lúc đó không đổi từ 03:00), `godot/API.md`, docs/07 §5, §7.
-- **Phát lại**: cả ba bản ghi sinh lại bằng `--ghi-lai`. Bản ghi nay mang `dau_van` {`du_lieu`: SHA-256 `data/**/*.json`, `loi`: SHA-256 `scripts/core/**/*.gd`}
+File A sửa: `src/core/{world, long_khi, room_runner, spawner, tutorial, events}.gd`, `src/run/{run_controller, run_recorder}.gd`, `tools/phat_lai.gd`,
+`tests/{test_core_m2, test_core_replay}.gd`, `tests/phat_lai/{m0b_c1, m1_c1, m2_c1}.json` (sinh lại 04:45, data lúc đó không đổi từ 03:00), `docs/API.md`, docs/07 §5, §7.
+- **Phát lại**: cả ba bản ghi sinh lại bằng `--ghi-lai`. Bản ghi nay mang `dau_van` {`du_lieu`: SHA-256 `assets/data/**/*.json`, `loi`: SHA-256 `src/core/**/*.gd`}
   (`RunRecorder.fingerprint()`). Lệch thì test / phat_lai in thêm lý do: "data đổi kể từ lúc ghi", "lõi đổi", hoặc "Y NGUYÊN → lỗi TẤT ĐỊNH".
-  **Mọi luồng**: đổi `data/` hoặc `scripts/core/` sau 04:45 thì `test_core_replay` đỏ có chủ ý. Luồng cuối cùng đổi chạy `tools/phat_lai.gd -- --ghi-lai`.
+  **Mọi luồng**: đổi `data/` hoặc `src/core/` sau 04:45 thì `test_core_replay` đỏ có chủ ý. Luồng cuối cùng đổi chạy `tools/phat_lai.gd -- --ghi-lai`.
 - **pick_map / Spawner** (đề nghị G): đã đọc `so_do_tu_phong`, `trong_so_so_do`, `dot2_nua_doi_dien` (API §4, 07 §5). Trọng số `nhan` 0 = không rút ở phòng đó
   (mọi sơ đồ còn lại đều 0 thì rút đều, không rỗng bể).
 - **Chỗ đáp** (`LongKhi.land_player`): sửa lại số đo trong mục A M2 ("TB ~0,1 ms, xấu nhất ~1,4 ms" là suy ra). Số đo thật (headless Mac, máy đang tải 50–180,
@@ -3900,7 +3900,7 @@ File A sửa: `scripts/core/{world, long_khi, room_runner, spawner, tutorial, ev
 ### → F (giao diện)
 1. **Khởi động** (review chéo M2, lặp lại mục A M2 → F 10): `RunController` gọi `World.prefetch` SAU `world.start`, nên không đỡ được `World.start` đầu tiên.
    Gọi trước trong cùng khung thì `start` phải chờ luồng phụ, tức lỗi Pixel 3 21:55. Vì vậy **F phải gọi `RunController.prefetch_core()`** (tĩnh, headless tự bỏ qua)
-   khi Làng / khởi động / chọn chương HIỆN LÊN, sớm hơn `_start_run` (main.gd) ≥ vài khung. Hiện chưa chỗ nào trong `scripts/` gọi.
+   khi Làng / khởi động / chọn chương HIỆN LÊN, sớm hơn `_start_run` (main.gd) ≥ vài khung. Hiện chưa chỗ nào trong `src/` gọi.
    Test: `test_core_m2::test_prefetch` (gọi trước → `World.is_skill_effects_prefetched()` đúng → `start` nhận).
 2. **Quảng cáo**: `run.is_ad_pending()` để khóa nút. `run.cancel_ad()` khi người chơi đóng bảng hoặc app quay lại mà không có thưởng. Lượt chờ tự gỡ sau
    `ad_timeout_s` (60 s thật) hoặc khi World thôi chờ, và phát `ad_finished(kind, placement, false)` → bật lại nút. Thưởng tới muộn vẫn nhận nếu World còn chờ.
@@ -3919,11 +3919,11 @@ File A sửa: `scripts/core/{world, long_khi, room_runner, spawner, tutorial, ev
 
 
 ## [D2, 20/10 ~05:00] XONG — Hình M2: Làng, meta, phòng, UI (luồng D phần UI; chỉ headless trên Mac + Pixel 3 `giu luong-d2-m2` ~04:55–05:00, đã trả)
-Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng trong scratchpad (không ghi đè `godot/export/android/`).
+Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng trong scratchpad (không ghi đè `export/android/`).
 Đã có từ lượt trước (02:00–02:49, mục "ĐANG LÀM" trên): `tools/sinh_hinh/kgd_man.py` (10 màn: Làng + 4 nhà × mo/khoa/sang, Mặt Trống 28 ô 4 vòng
 + ô khoa/du_tien/dang_chon/cap + phac_/khac_ 28 id, Lò Đúc + 4 vũ khí, Chợ + Ông Lão Chài, kết quả thắng/thua, hồi sinh, chọn chương, Thư Tịch,
-khởi động giấy dó có triện), `kgd_xem_man.py`, `godot/assets/ui/man/*` (21 tờ), `nhan_vat/ong_lao_chai.png`, nền + đạo cụ 17 sơ đồ (c1_10–12,
-c1_tru, chung_cho, c1_phu… — lá dừa + giấy nướng thẳng vào `nen.png`, bỏ `truoc.png`), `tests/test_hinh_man.gd`. Hợp đồng: `godot/assets/README.md`
+khởi động giấy dó có triện), `kgd_xem_man.py`, `assets/ui/man/*` (21 tờ), `nhan_vat/ong_lao_chai.png`, nền + đạo cụ 17 sơ đồ (c1_10–12,
+c1_tru, chung_cho, c1_phu… — lá dừa + giấy nướng thẳng vào `nen.png`, bỏ `truoc.png`), `tests/test_hinh_man.gd`. Hợp đồng: `assets/README.md`
 mục "Tờ HD M2" + khoá `ghi_chu` từng tờ trong `khung_hinh.json`.
 Lượt này (04:30–05:00):
 - **APK / VRAM ui/man**: `kgd_man.py --nhap` (tat_ca.py gọi ngay sau `kg_import.main()`): tắt mipmap ui/man (vẽ 1 : 1), tờ kín alpha (lang_nen,
@@ -3961,7 +3961,7 @@ Lượt này (04:30–05:00):
 
 
 ## [B, 20/10 ~05:05] XONG — sửa theo review chéo M2 (luồng B; chỉ headless trên Mac, không dùng Pixel 3, không mở cửa sổ Godot nào)
-File B sửa: `scripts/core/boss/ngu_tinh.gd`, `data/trum/ngu_tinh.json`, `data/trum/thuong_luong.json`, `tests/test_ngu_tinh.gd` (28 test), `tests/test_trum.gd`
+File B sửa: `src/core/boss/ngu_tinh.gd`, `assets/data/trum/ngu_tinh.json`, `assets/data/trum/thuong_luong.json`, `tests/test_ngu_tinh.gd` (28 test), `tests/test_trum.gd`
 (chỉ chú thích). `--loc=test_ngu_tinh.gd` 0 lỗi, `--loc=test_trum.gd` 0 lỗi; cả bộ 468 test: 20 lỗi, cả 20 ở `test_hinh_kg::test_nen_phong_vram`
 (nền phòng chưa nén VRAM — D/D2 đang nhập lại). `phat_lai.gd` 05:02: m0b/m1/m2 khớp 3/3. Mục "→ A (lõi; Iron…)" của B 02:50 ở trên đã CŨ.
 - **Khối Sắt Nung làm trọn trong `NguTinhAI`** (lõi không có `iron.gd`; tham số `ngu_tinh.json › sat_nung`):
@@ -4003,7 +4003,7 @@ File B sửa: `scripts/core/boss/ngu_tinh.gd`, `data/trum/ngu_tinh.json`, `data/
 ### → E (âm)
 - `go_song` nay đi cùng lúc trồi B pha 3. Âm mới nên có: `iron_picked` (nhặt), `iron_thrown` (ném), `iron_hit` (trúng miệng, kèm `choang_sat`), `iron_miss` (tan).
 ### → G (phòng) — chuyển từ review chéo
-- `data/phong/c1_12.json`: docs 03 §3.1 ghi c1_12 "Mê Cung San Hô — Không quá 2 Cua Đá", data là "Lò Rèn Nguội" với `gioi_han: {}`. G thêm
+- `assets/data/phong/c1_12.json`: docs 03 §3.1 ghi c1_12 "Mê Cung San Hô — Không quá 2 Cua Đá", data là "Lò Rèn Nguội" với `gioi_han: {}`. G thêm
   `gioi_han: {"cua_da": 2}` (B đồng ý: phòng 12–19 không ép), hoặc trưởng thiết kế sửa 03 §3.1 theo sơ đồ mới.
 ### → Trưởng thiết kế (docs 03)
 - 03 §3.3 pha 3: sửa chữ chu kỳ thành "A' → C' → B (+F lúc trồi) → C'" cho khớp bảng F; nếu muốn F là đòn riêng thì báo B đổi lại.
@@ -4015,7 +4015,7 @@ File B sửa: `scripts/core/boss/ngu_tinh.gd`, `data/trum/ngu_tinh.json`, `data/
 
 ## [R, 20/10 M2] Sửa theo rà chéo: lời t1–t2, Thư Tịch, test_truyen (chỉ headless)
 
-Đã sửa (R): `godot/data/truyen.json`, `godot/data/thu_tich.json`, `godot/tests/test_truyen.gd`, `docs/nghien-cuu/doi-chieu-lncq.md` (§3 dòng 3, §4, §5, §6, §7).
+Đã sửa (R): `assets/data/truyen.json`, `assets/data/thu_tich.json`, `tests/test_truyen.gd`, `docs/nghien-cuu/doi-chieu-lncq.md` (§3 dòng 3, §4, §5, §6, §7).
 - Lời t1, t2 rút cho vừa **4 dòng 12 px ở 256 px** (đo bằng BeVietnamPro-Regular): t1 vi 147 / en 159 ký tự, t2 vi 158 / en 162. Cha mẹ Long Quân chuyển hẳn sang
   trang `van_hoa_lac_long_quan` (mở cùng t1). `test_truyen.gd` giờ đo số dòng bằng font thật cho **mọi** tranh có lời (cả nháp t3–t8), vi và en.
   Ngưỡng en/vi hạ còn 1,30 (05 §9). Thêm chuỗi cấm: "nuốt thuyền", "swallowed boats", "đảo Bạch Long Vĩ", "Bạch Long Vĩ Island", "fathom".
@@ -4044,7 +4044,7 @@ File B sửa: `scripts/core/boss/ngu_tinh.gd`, `data/trum/ngu_tinh.json`, `data/
 - `test_hinh_kg::test_nen_phong_vram` đỏ 20 dòng: lúc 05:00:26 có tiến trình ghi lại `assets/nen_phong/*/nen.png.import` (và `dao_cu`) về `compress/mode=0` (không nén VRAM). A không chạy `--import` hay xuất bản nào. Cần chạy lại `python3 tools/sinh_hinh/kg_import.py` rồi `--import`. Ngoài lỗi này, lượt chạy cả bộ 04:58–05:01 chỉ có lỗi của luồng khác: 468 test, phần A 0 lỗi.
 
 ## [D, 20/10 ~05:15] XONG — sửa sau review chéo M2 phần Hình (trùm, quái, kỹ năng, hiệu ứng); chỉ headless trên Mac + Pixel 3 `giu luong-d-m2` 05:03–05:14 (đã trả)
-Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng của D (scratchpad, không ghi đè `godot/export/android/`).
+Không mở cửa sổ Godot nào trên Mac. APK đo là APK riêng của D (scratchpad, không ghi đè `export/android/`).
 Sinh lại: `kg_ngu_tinh.py`, `kg_fx_m2.sinh_song_quet`, `kg_import.py` (→ `--import`). `run_tests --loc=test_hinh` 38 test 0 lỗi; `kiem_mau.py` ĐẠT.
 1. **Nền VRAM kiểm trên bản đã giải** (mới: `tools/sinh_hinh/giai_vram.gd`, `kiem_mau.py --tep` / `--goc=`): ETC2 kéo lõi A xuống ΔE00 14,8 ở MỌI nen.png
    (1.270–14.975 px < 20 mỗi tấm); ASTC 4×4 cũng trượt nhẹ ở 15/17 tấm (1–1.404 px). `kg_import` nay chọn theo bản đã giải: ETC2 → ASTC → lossless
@@ -4057,7 +4057,7 @@ Sinh lại: `kg_ngu_tinh.py`, `kg_fx_m2.sinh_song_quet`, `kg_import.py` (→ `--
 4. **fx/song_quet.png**: thân khối mực gạch giấy + mép quét răng cưa vành son (chàm chỉ còn ở khe an toàn). Hợp đồng không đổi.
 5. **kiem_mau chập chờn**: quét lại tối đa 4 lần khi trượt mà có PNG mới ghi (< 15 s) hoặc PNG hỏng; JSON thêm `lan_quet`, `png_dang_ghi`;
    test in luật trượt / tệp đang ghi thay vì chỉ "dat = false".
-6. Ngân sách texture theo thư mục: `tools/sinh_hinh/ngan_sach_tex.py` + bảng trong `godot/assets/README.md`.
+6. Ngân sách texture theo thư mục: `tools/sinh_hinh/ngan_sach_tex.py` + bảng trong `assets/README.md`.
 ### → F (chain_view.gd, fx_view.gd, bullet_view.gd)
 - Windup của C (gầm 0,8 s) dùng `dau_ha_bao` + hậu tố pha (`mieng_khung.bao_c`), KHÔNG dùng `dau_ha`; C đang há = `dau_ha` + `fx/hut.png`.
 - Choáng: tên mảnh `dau_choang` + `hau_to_pha` (choáng chỉ xảy ra ở pha 3 → `dau_choang_p3`; thiếu tên thì về pha 1 như cũ).
@@ -4082,7 +4082,7 @@ Sinh lại: `kg_ngu_tinh.py`, `kg_fx_m2.sinh_song_quet`, `kg_import.py` (→ `--
   hoặc luật sàn ΔE76 D đề xuất; với sàn đó nền đã giải ĐẠT, sprite còn ~17). Test hiện chỉ chặn nền phòng.
 
 ## [G, 20/10 ~05:45] XONG — sửa theo review chéo M2 (luồng G phòng; chỉ headless trên Mac, không dùng Pixel 3, không mở cửa sổ Godot nào, KHÔNG chạy bộ nướng)
-File G sửa: `data/chuong.json`, `data/phong/c1_10.json`, `c1_11.json`, `c1_12.json`, `c1_phu.json` (`duong_boi` sinh lại bằng `tools/sinh_duong_boi.py c1_phu --ghi`),
+File G sửa: `assets/data/chuong.json`, `assets/data/phong/c1_10.json`, `c1_11.json`, `c1_12.json`, `c1_phu.json` (`duong_boi` sinh lại bằng `tools/sinh_duong_boi.py c1_phu --ghi`),
 `c1_tru.json`, `tests/test_phong.gd` (+ `test_khong_tui_cut`, `test_lan_quai_rong_3`, phân bố trong `test_chuoi_rut_phong_12_19`). `c1_05` KHÔNG đổi (xem dưới).
 Số đo dưới đây: `RoomRunner.pick_map` thật 4000 lượt; độ khó từng sơ đồ = `mo_phong` bể MỘT sơ đồ (`--so-do-thu`), `--phong=13 --dung-phong=14`,
 build cố định 8 chồng (kim_da_tia ×2, tr_toc_danh ×2, thuy_song_cham, hoa_lua_thieu, tr_chi_mang, kim_ban_cheo), bot trung_binh, 60 lượt seed 1–60 — cùng điều kiện

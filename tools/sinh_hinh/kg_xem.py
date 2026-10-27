@@ -4,11 +4,11 @@
 
   tong_hop_kg_<nhóm>.png (+ _33.png)  mọi tờ của nhóm trên nền giấy, cỡ thật (1 px texture = 1 px máy 1080) và thu 33%
   so_sanh_bang_nhan_vat.png (+ _33)   hàng trên: mẫu đã duyệt `bao-cao/phong-cach/khac-go-muc/bang_nhan_vat.png` (cỡ thật ×4);
-                                       hàng dưới: sprite thật trong godot/assets ở cùng cỡ — phải bằng hoặc hơn (06 §0)
+                                       hàng dưới: sprite thật trong assets ở cùng cỡ — phải bằng hoặc hơn (06 §0)
   xem_tran_kg.png (+ _33)             một khoảnh khắc trận 1080 × 1920 ghép từ sprite thật: Long Quân + vòng chân, 6 quái,
                                        Tinh Anh (mô phỏng shader), Thuồng Luồng + rồng nước ghép chuỗi theo đường cong, đạn địch 3 cỡ
                                        trên cát và nước, lao, trúng/nổ/mực loang, báo trước gạch son — nền tạm (nền thật là của D2)
-Đọc hình từ godot/assets + chung._KHUNG (chạy sau các module kg_*).
+Đọc hình từ assets + chung._KHUNG (chạy sau các module kg_*).
 """
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ def so_sanh() -> str:
         _dat(a, o, x + w / 2, 600, q["chan_px"])
         x += w + 20
     im = Image.fromarray(a)
-    _chu(im, "Trên: bảng mẫu đã duyệt (cỡ thật ×4)  ·  Dưới: sprite thật godot/assets (cỡ thật) — Long Quân đứng / ném / quay lưng, "
+    _chu(im, "Trên: bảng mẫu đã duyệt (cỡ thật ×4)  ·  Dưới: sprite thật assets (cỡ thật) — Long Quân đứng / ném / quay lưng, "
              "Tôm Binh, Cua Đá giơ càng, Sứa sắp nổ, Cá Kiếm, Ốc Mượn Hồn", (30, 14), 22)
     p = chung.luu_out(im, "so_sanh_bang_nhan_vat.png")
     im.resize((im.width // 3, im.height // 3), Image.LANCZOS).save(p.replace(".png", "_33.png"))
@@ -274,7 +274,7 @@ def _rong(a, duong_px, t: float = 0.0, e: float = 1.0):
     dat("dau_ngam", at, (at[0] - b[0], at[1] - b[1]))
 
 
-# Tham số khớp godot/shaders/tinh_anh.gdshader (đổi một bên thì đổi cả hai).
+# Tham số khớp assets/shaders/tinh_anh.gdshader (đổi một bên thì đổi cả hai).
 TA_KHE, TA_VIEN, TA_TOI_THIEU, TA_MUC = 6.5, 5.0, 0.6, 2.5
 TA_LECH = (2.0, 1.0)
 TA_LOD, TA_NGUONG = 3, 0.62
@@ -371,8 +371,8 @@ def xem_rong() -> str:
 
 def xem_tinh_anh() -> str:
     """Tờ soát Tinh Anh (review 19/10): mỗi quái chương 1 — thường / Tinh Anh trên cát / Tinh Anh trên gạch son / thường trên
-    gạch son, cỡ thật và _33. Cùng thuật toán + hằng số với shaders/tinh_anh.gdshader (test_hinh_kg so hằng); ảnh GPU thật chụp trên
-    Pixel 3 (godot/tools/pixel3.sh choi --canh=tinh_anh --anh=...), không mở cửa sổ Godot trên Mac."""
+    gạch son, cỡ thật và _33. Cùng thuật toán + hằng số với assets/shaders/tinh_anh.gdshader (test_hinh_kg so hằng); ảnh GPU thật chụp trên
+    Pixel 3 (tools/pixel3.sh choi --canh=tinh_anh --anh=...), không mở cửa sổ Godot trên Mac."""
     ds = [("tom_binh", 0), ("tom_binh", 2), ("cua_da", 2), ("ca_kiem", 0), ("ca_kiem", 2), ("sua_lua", 0), ("oc_muon_hon", 0), ("oc_con", 0)]
     mau = [(_o(f"quai/c1_{t}.png", f), _tinh_anh(_o(f"quai/c1_{t}.png", f))) for t, f in ds]
     W = sum(b.shape[1] for _, b in mau) + 12 * (len(mau) + 1)

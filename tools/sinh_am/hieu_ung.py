@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Hiệu ứng âm thanh (06 §7.3). Mỗi hiệu ứng là một hàm `(rng) -> np.ndarray` đăng ký bằng @hieu_ung(...).
 
-Siêu dữ liệu đi kèm (ghi vào godot/assets/am/danh_sach.json, scripts/audio.gd đọc):
+Siêu dữ liệu đi kèm (ghi vào assets/am/danh_sach.json, src/audio.gd đọc):
 - `bus`: "HieuUng" hoặc "GiaoDien" (06 §7.4)
 - `toi_da`: số tiếng cùng lúc tối đa (mặc định 4; sfx_dan_dich 3)
 - `dinh_db`: đỉnh chuẩn hóa (dBFS; mục tiêu hiệu ứng −3 dBFS, tiếng dày đặc để thấp hơn)
@@ -12,7 +12,7 @@ Siêu dữ liệu đi kèm (ghi vào godot/assets/am/danh_sach.json, scripts/aud
   (Hóa Rồng, cửa mở, trùm) không cần chống lặp nên để 0.
 - `nhom`: "m1" (20 hiệu ứng ưu tiên của M1), "m1_them" (cần cho nội dung M1: Cá Kiếm húc, hồi máu, Thuồng Luồng,
   Hóa Rồng, Miếu, kỹ năng theo bậc, cận chết), "m2" (Ngư Tinh: chuyển pha — sinh sẵn, chấm ở M2)
-- `su_kien`: sự kiện mô phỏng (hằng `Events.*` ở scripts/core/events.gd) tự phát âm này — audio.gd tự nghe
+- `su_kien`: sự kiện mô phỏng (hằng `Events.*` ở src/core/events.gd) tự phát âm này — audio.gd tự nghe
   RunController (`events_emitted`) và bổ sung trường đọc từ World (kind/boss của quái, `soft` của báo trước, `bac` của
   kỹ năng...). Điều kiện là các trường phải bằng (vd. enemy_hit có crit = true → sfx_chi_mang); phần tử thứ ba (tùy chọn)
   `{"db", "cao_do"}` đổi âm lượng/cao độ cho riêng luật đó (một file, nhiều biến thể). Âm giao diện không gắn sự kiện —
@@ -960,12 +960,12 @@ LUAT_IM: list[tuple[str, dict]] = [
     ("prop_hit", {"hp": 0}),
 ]
 
-# Sự kiện luật âm đang dùng nhưng CHƯA có hằng trong scripts/core/events.gd (đề nghị luồng A, ghi ở bao-cao/giao-viec.md).
+# Sự kiện luật âm đang dùng nhưng CHƯA có hằng trong src/core/events.gd (đề nghị luồng A, ghi ở bao-cao/giao-viec.md).
 # Có hằng rồi thì bỏ khỏi đây (tat_ca.py cũng tự bỏ loại đã có hằng khi sinh danh_sach.json; test chỉ nhắc, không báo lỗi).
-# Test chấp nhận các loại này; scripts/audio.gd chỉ phát khi sự kiện thật tới.
+# Test chấp nhận các loại này; src/audio.gd chỉ phát khi sự kiện thật tới.
 SU_KIEN_DE_NGHI: dict[str, str] = {}   # enemy_action, player_dodged, skill_proc đã có hằng (luồng A, M1)
 
-# Sự kiện do scripts/audio.gd tự suy ra (không phải Events.*): báo trước hết giờ mà chủ còn sống = đòn vừa ra.
+# Sự kiện do src/audio.gd tự suy ra (không phải Events.*): báo trước hết giờ mà chủ còn sống = đòn vừa ra.
 SU_KIEN_TU_SUY: dict[str, str] = {
     "telegraph_ended": "uid, kind, owner, owner_kind, owner_boss — vạch/vòng/quạt hết giờ, chủ còn sống",
     "player_waded": "vao (bước đầu xuống nước), tile — mỗi LOI_NUOC.buoc_px px Long Quân đi trong ô nước nông / triều dâng",

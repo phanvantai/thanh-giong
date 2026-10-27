@@ -131,7 +131,7 @@ bác hoặc làm khác đề xuất.
 | Thưởng Ác Mộng mâu thuẫn; hệ số chương | 100 ngọc mỗi chương, chương 3 thêm Hắc Long; hệ số áp lúc nhặt, giá Chợ nhân theo | 02 §9, §1.3, 04 §2.1–2.2 |
 | Trang văn hóa không có điều kiện 1–1 | Bảng 5 trang ↔ điều kiện | 04 §5.1 |
 | Luật báo trước mơ hồ | Ba mức rõ ràng; mọi đòn hiện có đã khớp | 02 §5.1 |
-| File không có chủ | Gán cho A / C / F; thêm `scripts/run/` | 08 §2, 07 §2 |
+| File không có chủ | Gán cho A / C / F; thêm `src/run/` | 08 §2, 07 §2 |
 | `max_fps`, mốc đo máy thật, `--anh` | `max_fps = 0`; đo máy thật ở M5; luật đường dẫn `--anh` | 07 §4, §9.5, §10 |
 | Phụ thuộc bản in LNCQ; mốc thời gian lệch | Nguồn theo thứ tự ưu tiên + phương án `sang_tao`, không chặn M4; chết phòng 11–14; bảng giờ chơi chuẩn 04 §9 | 03 §1.3, 08 §3, 01 §5, 02 §13, 05 §7.1 |
 | Lời kết chương 3 có thể đảo ngược tích | Viết lại t6, bỏ "dân dựng đền thờ"; thêm ⚠ (loại cây, ai đuổi, Xương Cuồng, địa danh); chương 3 đổi tên "Rừng Thiêng", bỏ "Phong Châu" | 03 §1.3, §5, §7; 01 §2, §4; README |

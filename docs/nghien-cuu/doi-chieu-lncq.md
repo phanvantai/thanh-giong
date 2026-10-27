@@ -1,7 +1,7 @@
 # Đối chiếu *Lĩnh Nam chích quái* (luồng R)
 
 Theo docs/08 §3 và 03 §1.3, §7. Lượt này (M2, 20/10/2026) **ký t1–t2 và mọi dòng ⚠ của chương 1** (Ngư Tinh, Lạc Long Quân,
-ốc tiền). Chương 2–3 chỉ có **ghi chú sơ bộ** ở §6, chưa ký. Lời đã khóa nằm trong `godot/data/truyen.json` và `godot/data/thu_tich.json`.
+ốc tiền). Chương 2–3 chỉ có **ghi chú sơ bộ** ở §6, chưa ký. Lời đã khóa nằm trong `assets/data/truyen.json` và `assets/data/thu_tich.json`.
 Hai file đó là bản gốc của lời. Bảng ở §4 và §5 chép lại để dễ rà.
 
 Trạng thái: **đã ký phần chương 1 (luồng R)**. **Chưa có agent thứ hai rà lại** như 08 §3 yêu cầu. Lượt này không có công cụ gọi agent,
@@ -111,7 +111,7 @@ Bản en t2 không giữ chi tiết "đầu hóa chó, bị chém" vì không v�
 
 ## 5. Trang Thư Tịch chương 1
 
-Lời đầy đủ (vi + en) nằm trong `godot/data/thu_tich.json`. Bảng này chỉ ghi nhãn và căn cứ. Trang chương 1 là trang người chơi mở được
+Lời đầy đủ (vi + en) nằm trong `assets/data/thu_tich.json`. Bảng này chỉ ghi nhãn và căn cứ. Trang chương 1 là trang người chơi mở được
 trong phạm vi M2: quái và trùm chương 1, hai vũ khí M2 (Lao, Nỏ), bốn trang văn hóa, cộng trang mở đầu.
 
 | id | Tên | Nhãn | Căn cứ |

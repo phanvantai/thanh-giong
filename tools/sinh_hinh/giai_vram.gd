@@ -1,10 +1,10 @@
 extends SceneTree
 ## Giải texture NÉN VRAM ra PNG để kiểm màu trên đúng bản chạy trên điện thoại (07 §9.1; review chéo M2: kiem_mau chỉ quét PNG gốc,
 ## ETC2 của nền c1_phu kéo lõi đạn A từ ΔE00 26,6 xuống 14,8). Luồng D. Chỉ headless:
-##   GODOT --headless --path godot -s ../tools/sinh_hinh/giai_vram.gd -- ctex <thư mục ra> [res://assets/....png ...]
+##   GODOT --headless --path . -s tools/sinh_hinh/giai_vram.gd -- ctex <thư mục ra> [res://assets/....png ...]
 ##       Bản ĐÃ NHẬP: đọc `.import` của từng ảnh có `compress/mode=2`, lấy tệp `.ctex` của điện thoại (`path.etc2` / `path.astc`),
 ##       giải (GST2 → Image.create_from_data → decompress) → <ra>/<đường dẫn tương đối assets>.png. Không đưa ảnh = mọi ảnh mode=2.
-##   GODOT --headless --path godot -s ../tools/sinh_hinh/giai_vram.gd -- thu <thư mục ra> <kieu,kieu> <ảnh PNG tuyệt đối> ...
+##   GODOT --headless --path . -s tools/sinh_hinh/giai_vram.gd -- thu <thư mục ra> <kieu,kieu> <ảnh PNG tuyệt đối> ...
 ##       Thử nén từ PNG gốc (kiểu: etc2 | astc; như trình nhập Godot: `high_quality=false` → ETC2, `true` → ASTC 4×4 trên điện thoại)
 ##       rồi giải → <ra>/<kieu>/<đường dẫn tương đối assets>.png. kg_import.py dùng để chọn kiểu nén cho nền phòng.
 ## In một dòng JSON {"tep": [...], "loi": [...]} ở cuối (dòng bắt đầu bằng `GIAI_VRAM `).

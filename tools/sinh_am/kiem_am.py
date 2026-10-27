@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kiểm âm lượng và độ sạch của mọi file trong godot/assets/am/ (06 §7.4).
+"""Kiểm âm lượng và độ sạch của mọi file trong assets/am/ (06 §7.4).
 
     python3 tools/sinh_am/kiem_am.py            # in bảng, mã thoát 1 nếu có lỗi
     python3 tools/sinh_am/kiem_am.py --json     # in kết quả JSON (cho test/CI)
@@ -39,7 +39,7 @@ from scipy import signal  # noqa: E402
 from chung import SR, _k_weighting, db, dinh, dinh_that, doc_wav, lufs, rms  # noqa: E402
 
 GOC = os.path.normpath(os.path.join(DUOI, "..", ".."))
-THU_MUC_AM = os.path.join(GOC, "godot", "assets", "am")
+THU_MUC_AM = os.path.join(GOC, "assets", "am")
 
 LOA_NHO_HZ = 400.0          # tần số cắt giả lập loa điện thoại
 TUT_LOA_NHO_TOI_DA = 6.0    # dB: hiệu ứng tụt tối đa khi qua loa nhỏ

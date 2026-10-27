@@ -4,7 +4,7 @@
 thêm bánh xe Ngũ hành, dấu triện, nhũ vàng bậc Thần. Không có chữ trong ảnh (chữ do F vẽ bằng Be Vietnam Pro / phông số viền,
 05 §8, để dịch được). Port từ `bao-cao/phong-cach/khac-go-muc/sinh/giao_dien.py`, `mockup_the.py` (lõi chung kg_khac / kg_mau).
 
-Xuất godot/assets/ui/ (×4, `ti_le` 0,25; khung = px texture; vùng `_px` trong khung):
+Xuất assets/ui/ (×4, `ti_le` 0,25; khung = px texture; vùng `_px` trong khung):
   the_ky_nang.png      thẻ chọn kỹ năng 880 × 312 / khung (thẻ 220 × 72 logic + 6 px trên cho nhãn bậc): hàng thuong, quy, than, than_lap_lanh
   hud_dai.png          dải HUD trên (xà mực mép răng cưa Đông Sơn, chỉ kép + vòng): 1440 × 176, cắt theo bề ngang màn
   thanh.png            khung thanh 9-slice + ruột son (máu) / chàm (Long Khí) / son tối (máu trùm) + mốc pha nghệ

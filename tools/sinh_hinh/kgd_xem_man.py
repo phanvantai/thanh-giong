@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ảnh XEM THỬ các màn meta M2 (luồng D, phần UI) — dựng bằng chính tờ trong godot/assets/ui/man/* + ui/* + sprite thật,
+"""Ảnh XEM THỬ các màn meta M2 (luồng D, phần UI) — dựng bằng chính tờ trong assets/ui/man/* + ui/* + sprite thật,
 chữ Be Vietnam Pro đặt theo bố cục 05 §4 (gợi ý cho F: cỡ chữ, vị trí, màu). KHÔNG vào game; chỉ để soát ảnh 100% và 33%.
 
     python3 tools/sinh_hinh/kgd_xem_man.py [ten ...]     → tools/out/man_xem_<ten>.png + _33.png, man_xem_tong.png (ghép 33%)
@@ -413,7 +413,7 @@ def thu_tich() -> Image.Image:
     et = KH()["ui/man/thu_tich.png"]["vung"]
     tr_ = vung("ui/man/thu_tich.png", et["trang"])
     ghep(img, nine(tr_, 1000, 1960, 96, 48, 48, 48), 40, 340)
-    # 5 nhóm của data/thu_tich.json (04 §5.1); nhãn trong lòng dải, chữ giấy trên dải tối (review chéo M2)
+    # 5 nhóm của assets/data/thu_tich.json (04 §5.1); nhãn trong lòng dải, chữ giấy trên dải tối (review chéo M2)
     nhom = [("quai", ["Quái"]), ("trum_phu", ["Trùm", "phụ"]), ("trum", ["Trùm"]), ("vu_khi", ["Vũ", "khí"]), ("van_hoa", ["Văn", "hóa"])]
     for i, (k_, dong) in enumerate(nhom):
         ghep(img, vung("ui/man/thu_tich.png", et[f"dai_{k_}"]), 170 + i * 170, 330)

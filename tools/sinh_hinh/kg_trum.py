@@ -7,7 +7,7 @@ hệ `Chain` (07 §8). Mỗi mảnh 16 hướng xoay sẵn (cột i = i × 22,5�
 từ mảnh tới mảnh phía trước); ô của hướng i = (x + (i % cot) × w, y + (i / cot) × h) — mỗi mảnh tự chọn `cot` để tờ ≤ 2048 (HUONG §11).
 Gạch bóng tính trên màn nên ánh sáng luôn từ trên-trái.
 
-Thuồng Luồng (03 §3.2, data/trum/thuong_luong.json của B): đen bóng vảy đục, vây son gai mực, nanh giấy, râu dài; hb đầu 9 / đốt 6 / đuôi 5,
+Thuồng Luồng (03 §3.2, assets/data/trum/thuong_luong.json của B): đen bóng vảy đục, vây son gai mực, nanh giấy, râu dài; hb đầu 9 / đốt 6 / đuôi 5,
 khoảng đầu–đốt 12, đốt–đốt 9. Chơi thử lượt 1 (19/10): "không có đầu, thân mảnh, thành chấm ở 33%" → đầu + mào vẽ 1,9 lần hitbox, mắt KHẮC
 CHỪA TRẮNG (vòng giấy đục quanh mắt son), hàm dưới SON; thân ống mực dày ~19 logic (≈ 1,2 ô; kể vây ≈ 1,5 ô). Hướng sang trái vẽ LẬT
 (vây lưng luôn ở trên).
@@ -15,7 +15,7 @@ CHỪA TRẮNG (vòng giấy đục quanh mắt son), hàm dưới SON; thân �
 Rồng nước Hóa Rồng (02 §3, mockup_trum, bang_nhan_vat "Hóa Rồng 4 đốt"): chơi thử lượt 1 "rồng thẳng, vây cá rô, nhỏ — như con cá" →
 vẽ lại theo mockup: MỘT thân rồng liền dài ~108 logic (≈ 6,8 ô, đầu sừng + râu + bờm nghệ, mắt khắc chừa trắng, thân chàm vảy giấy, gai nghệ
 ở lưng khúc cong, đuôi vây nghệ chẻ) có ĐƯỜNG CONG CHỮ S NƯỚNG SẴN, rồi cắt thành 4 mảnh đúng 4 đốt của lõi (khoảng RG_G = 10 =
-data/nguoi_choi.json hoa_rong_khoang_dot). Khi chuỗi thẳng, 4 mảnh ghép lại đúng thân chữ S; khi lái, chữ S uốn thêm theo vết. Vì chữ S nướng
+assets/data/nguoi_choi.json hoa_rong_khoang_dot). Khi chuỗi thẳng, 4 mảnh ghép lại đúng thân chữ S; khi lái, chữ S uốn thêm theo vết. Vì chữ S nướng
 sẵn, mảnh THÂN và ĐUÔI KHÔNG LẬT (lật làm đứt đường cong giữa hai mảnh lệch hướng trái/phải) — trang trí thân đối xứng qua sống (gai ở
 lưng khúc cong cả hai phía, dải vảy bụng giấy ở giữa) nên quay 180° vẫn đúng; chỉ mảnh ĐẦU lật (cổ thẳng, đối xứng). Hitbox lõi giữ nguyên
 (bán kính chạm 14 quanh 4 đốt); phần đuôi dài là hình. Tờ in ở RG_K px/logic (ti_le = 1 / RG_K) để vừa 2048².

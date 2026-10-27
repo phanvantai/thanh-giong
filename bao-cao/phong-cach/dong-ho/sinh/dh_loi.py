@@ -82,7 +82,7 @@ R = SS * K      # mask px / px ảnh cuối
 NET = 5.0       # độ dày nét chuẩn (px ảnh cuối) cho nhân vật cỡ ~120 px
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-GODOT_FONT = os.path.join(DIR, "..", "..", "..", "..", "godot", "assets", "phong")
+GODOT_FONT = os.path.join(DIR, "..", "..", "..", "..", "assets", "phong")
 FONT_DAM = os.path.normpath(os.path.join(GODOT_FONT, "BeVietnamPro-Bold.ttf"))
 FONT_THUONG = os.path.normpath(os.path.join(GODOT_FONT, "BeVietnamPro-Regular.ttf"))
 

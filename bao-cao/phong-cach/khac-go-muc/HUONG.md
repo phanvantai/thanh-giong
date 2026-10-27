@@ -137,7 +137,7 @@ chạy lại cho từng quái mới (cổng duyệt M3).
 - Trên mọi máy: `stretch_mode = canvas_items`, `aspect = expand`. Máy rộng 1170 hoặc 1290 px phóng texture ×1,08–1,19 (vẫn sắc, vì nét dày ≥ 3 px).
   Máy 720 px thu ×0,67 qua mipmap. Máy tính bảng (≥ 1536 px) dùng bộ texture **×6** xuất thêm (cùng code, chỉ đổi `k`).
 - Chữ là phông vector Be Vietnam Pro (giữ nguyên 05 §8).
-- **Nền phòng nướng thành ảnh theo từng sơ đồ** (16 × 26 ô ra 1024 × 1664 px, kèm phần viền dư theo chương). Bộ sinh đọc `data/phong/*.json`:
+- **Nền phòng nướng thành ảnh theo từng sơ đồ** (16 × 26 ô ra 1024 × 1664 px, kèm phần viền dư theo chương). Bộ sinh đọc `assets/data/phong/*.json`:
   ô `#` thành đá 3/4, `~` thành nước chàm đục sóng, mép nước có bọt điệp, rìa phòng là vách đá. Đạo cụ trang trí được rải theo seed vào ô không đi được.
   Mỗi sơ đồ ra 3 lớp: **nền** (sàn, nước, bóng), **trước** (đỉnh đá, lá dừa, cột, để vẽ đè lên nhân vật) và **động** (sóng, lửa).
 - Vùng an toàn: dải HUD đệm theo `get_display_safe_area()`. Mockup dùng đệm 96 px máy cho đảo động hoặc tai thỏ. Dải HUD là xà mực mép răng cưa,

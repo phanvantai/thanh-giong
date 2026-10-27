@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Quái chương 1 HD kiểu khắc gỗ (luồng D) → godot/assets/quai/c1_*.png (docs/03 §2.1, 06 §3.3).
+"""Quái chương 1 HD kiểu khắc gỗ (luồng D) → assets/quai/c1_*.png (docs/03 §2.1, 06 §3.3).
 
 Theo mã mẫu `bao-cao/phong-cach/khac-go-muc/sinh/quai.py`. Luật chung cho mọi quái (HUONG §1, §4):
   - khối mực + đỏ son = PHE YÊU (người chơi là chàm + nghệ);
@@ -9,7 +9,7 @@ Theo mã mẫu `bao-cao/phong-cach/khac-go-muc/sinh/quai.py`. Luật chung cho m
 Mỗi tờ: 1 hàng, khung đi 0–1 + ra đòn 2 (Ốc Con: 2 khung đi). Vẽ NHÌN PHẢI. Cỡ khung tự tính theo hình (mọi khung cùng cỡ),
 tâm `tam_px` ở GIỮA khung theo chiều ngang (để lật ngang không xô tâm).
 
-Hợp đồng lõi (B, data/quai.json): khoá `khung`, `tam`, `neo_ban`, `neo_ban_ds` giữ toạ độ LOGIC cũ. Hình HD đặt sao cho mũi kìm/càng
+Hợp đồng lõi (B, assets/data/quai.json): khoá `khung`, `tam`, `neo_ban`, `neo_ban_ds` giữ toạ độ LOGIC cũ. Hình HD đặt sao cho mũi kìm/càng
 nằm đúng `tam_px + 4 × (neo_ban − tam)` — đạn lõi sinh ra đúng chỗ vẽ. Không đổi số → không lệch bản ghi phát lại.
 """
 from __future__ import annotations
@@ -352,7 +352,7 @@ def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi):
     if ten == "oc_muon_hon":
         info["chet_tach"] = {"quai_con": "oc_con", "so": 2}
     info["ghi_chu"] = (ghi + ". HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; "
-                       "khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cũ cho lõi (data/quai.json của B chép, test_ai_quai kiểm) — "
+                       "khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cũ cho lõi (assets/data/quai.json của B chép, test_ai_quai kiểm) — "
                        "neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (đặt bóng fx/bong.png).")
     chung.dang_ky(rel, **info)
     return to

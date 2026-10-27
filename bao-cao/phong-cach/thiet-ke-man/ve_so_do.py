@@ -16,7 +16,7 @@ import kiem_phong as K
 from phong_mau import ROOMS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT_DIR = os.path.join(HERE, "../../../godot/assets/phong")
+FONT_DIR = os.path.join(HERE, "../../../assets/phong")
 F_B = os.path.join(FONT_DIR, "BeVietnamPro-Bold.ttf")
 F_R = os.path.join(FONT_DIR, "BeVietnamPro-Regular.ttf")
 
@@ -658,7 +658,7 @@ def main():
     out = os.path.join(HERE, "c1_tong_hop.png")
     sheet.save(out, optimize=True)
     print("ghi", out, sheet.size)
-    # dữ liệu cùng lược đồ data/phong/<id>.json (+ trường đề xuất) để luồng lập trình chép vào khi duyệt
+    # dữ liệu cùng lược đồ assets/data/phong/<id>.json (+ trường đề xuất) để luồng lập trình chép vào khi duyệt
     import json
     data = []
     for room in ROOMS:

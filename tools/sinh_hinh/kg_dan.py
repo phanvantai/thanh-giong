@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Đạn HD (luồng D) → godot/assets/dan/dan_dich_a.png, dan_dich_b.png, lao.png, lao_sat_nung.png.
+"""Đạn HD (luồng D) → assets/dan/dan_dich_a.png, dan_dich_b.png, lao.png, lao_sat_nung.png.
 
 (`dan/sat_nung.png` để dành cho "Khối sắt nung" ném vào miệng Ngư Tinh — 06 §3.2, M2; lao kỹ năng Sắt Nung là `lao_sat_nung.png`.)
 

@@ -1,7 +1,7 @@
 # 06 — Mỹ thuật và âm thanh
 
 **Mọi hình và âm thanh sinh bằng code** (Python 3 + Pillow 12 + numpy 2; scipy cho lọc âm). Không hoạ sĩ, không mua asset, không ảnh AI.
-Script nằm ở `tools/sinh_hinh/` và `tools/sinh_am/`, xuất thẳng vào `godot/assets/`; chạy lại là ra đúng file cũ (seed cố định).
+Script nằm ở `tools/sinh_hinh/` và `tools/sinh_am/`, xuất thẳng vào `assets/`; chạy lại là ra đúng file cũ (seed cố định).
 Tham khảo cách làm: `games/diet-rong/generate_assets.py`, `generate_sounds.py` (chuyển sang numpy).
 
 ## 0. Hướng mỹ thuật chính thức: Khắc gỗ & Mực HD (chốt 19/10/2026)
@@ -73,7 +73,7 @@ Những thứ bỏ hẳn: bảng màu tươi của Đông Hồ, nền tối toà
 
 ## 2. Bảng màu
 
-Bảng chủ **32 màu** (`tools/sinh_hinh/bang_mau.py`, cũng xuất `godot/assets/bang_mau.png` 32 × 1):
+Bảng chủ **32 màu** (`tools/sinh_hinh/bang_mau.py`, cũng xuất `assets/bang_mau.png` 32 × 1):
 
 | Nhóm | Màu (tên: hex) |
 |---|---|
@@ -119,7 +119,7 @@ bằng ảnh tra 8 × 2).
 
 ## 3. Danh sách asset hình
 
-Đường dẫn trong `godot/assets/`. "Khung" = số khung hoạt cảnh. Mỗi script xuất kèm **tờ tổng hợp** `tools/out/tong_hop_<nhóm>.png` (phóng ×4, nền xám,
+Đường dẫn trong `assets/`. "Khung" = số khung hoạt cảnh. Mỗi script xuất kèm **tờ tổng hợp** `tools/out/tong_hop_<nhóm>.png` (phóng ×4, nền xám,
 ghi tên) để agent xem lại.
 
 ### 3.1. Nhân vật và người chơi

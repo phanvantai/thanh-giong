@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """BỘ NƯỚNG PHÒNG Khắc gỗ & Mực HD (luồng D2; docs/06 §0.3, HUONG.md §8, THIET_KE_MAN.md §3.5).
 
-Đọc sơ đồ `godot/data/phong/*.json` (lưới 16 × 26, cùng lược đồ `bao-cao/phong-cach/thiet-ke-man/mau_phong_c1.json`:
-`luoi`, tùy chọn `diem_nhan`, `san`, `toi`, `chuong`, `loai`) → mỗi sơ đồ ra thư mục `godot/assets/nen_phong/<id>/`:
+Đọc sơ đồ `assets/data/phong/*.json` (lưới 16 × 26, cùng lược đồ `bao-cao/phong-cach/thiet-ke-man/mau_phong_c1.json`:
+`luoi`, tùy chọn `diem_nhan`, `san`, `toi`, `chuong`, `loai`) → mỗi sơ đồ ra thư mục `assets/nen_phong/<id>/`:
 
   nen.png      lớp NỀN đặc (PNG bảng 256 màu đã giữ cách màu đạn) (sàn, nước, bọt, đá, vách, đạo cụ thấp, bóng, ánh sáng) — 1216 × 2496 px = 304 × 624 px logic
                (phòng 256 × 416 + lề 24 trái/phải, 64 trên, 144 dưới làm phông cảnh), ×4.
@@ -49,8 +49,8 @@ from kg_khac import Tranh, khoi_tron, muot, nhieu_muot, run  # noqa: E402
 from kg_mau import CHAM, CHAM_NHAT, GIAY, GIAY_TOI, MUC, NGHE, NGHE_NHAT, SON, SON_NHAT, TRANG  # noqa: E402
 
 DIR_GAME = os.path.dirname(os.path.dirname(DIR))
-DIR_PHONG = os.path.join(DIR_GAME, "godot", "data", "phong")
-DIR_RA = os.path.join(DIR_GAME, "godot", "assets", "nen_phong")
+DIR_PHONG = os.path.join(DIR_GAME, "assets", "data", "phong")
+DIR_RA = os.path.join(DIR_GAME, "assets", "nen_phong")
 DIR_OUT = os.path.join(os.path.dirname(DIR), "out")
 FILE_MAU = os.path.join(DIR_GAME, "bao-cao", "phong-cach", "thiet-ke-man", "mau_phong_c1.json")
 
@@ -2407,7 +2407,7 @@ def bat_mipmap() -> int:
 
 
 def sinh() -> list:
-    """Cho tat_ca.py (NHOM_D2): nướng mọi sơ đồ data/phong (bỏ qua sơ đồ không đổi), trả ảnh xem 25% để ghép tờ tổng hợp."""
+    """Cho tat_ca.py (NHOM_D2): nướng mọi sơ đồ assets/data/phong (bỏ qua sơ đồ không đổi), trả ảnh xem 25% để ghép tờ tổng hợp."""
     out = []
     ids = set()
     for d in doc_phong():

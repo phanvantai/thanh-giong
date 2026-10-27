@@ -9,7 +9,7 @@
     python3 tools/sinh_hinh/tat_ca.py --chi=D2 --kiem-tat-dinh   # + nướng lại c1_06 vào thư mục tạm, so md5 (tất định bộ nướng)
 
 Hai danh sách: NHOM_D (luồng D: nhân vật, quái, trùm, đạn, hiệu ứng — HD Khắc gỗ, module kg_*) và NHOM_D2 (luồng D2: nền phòng,
-đạo cụ, giao diện — D2 tự sửa danh sách của mình). Đầu ra: godot/assets/..., godot/assets/khung_hinh.json, tools/out/.
+đạo cụ, giao diện — D2 tự sửa danh sách của mình). Đầu ra: assets/..., assets/khung_hinh.json, tools/out/.
 Tất định: chạy lại ra đúng file cũ.
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ NHOM_D2 = [
     ("giao_dien", "kgd_giao_dien", "sinh"),   # thẻ 3 bậc, HUD, thanh, nút, bánh xe Ngũ hành, dấu triện
     ("phong_so", "kgd_so", "main"),           # phông số MSDF có viền + LabelSettings
     ("man_meta", "kgd_man", "sinh"),          # M2: Làng, Mặt Trống 28 ô, Lò Đúc, Chợ + Ông Lão Chài, Kết quả, Hồi sinh, Chọn chương, Thư Tịch, khởi động
-    ("nen_phong", "kgd_phong", "sinh"),       # nền phòng nướng sẵn mọi sơ đồ data/phong (bỏ qua sơ đồ không đổi)
+    ("nen_phong", "kgd_phong", "sinh"),       # nền phòng nướng sẵn mọi sơ đồ assets/data/phong (bỏ qua sơ đồ không đổi)
     ("xem_d2", "kgd_xem", "sinh_xem"),        # dựng lại ảnh so mockup tools/out/kgd_* (luôn chạy sau cùng — ảnh bằng chứng không cũ)
     ("xem_man", "kgd_xem_man", "sinh_xem"),   # M2: ảnh xem thử 10 màn meta tools/out/man_xem_* (100% + 33%)
 ]

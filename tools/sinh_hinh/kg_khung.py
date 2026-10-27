@@ -7,7 +7,7 @@ Quy ước khung_hinh.json cho tờ HD (README assets, mục "HD"):
   - `ti_le`: 0.25 — 1 px texture = 0,25 px logic (texture ×4). View đặt Sprite2D.scale = ti_le (nhân thêm nhún/bẹp).
   - `khung` (tờ không phải quai/*) và `khung_px` (mọi tờ HD): cỡ MỘT khung bằng px texture; tờ = khung × cot / hang.
   - Điểm neo hậu tố `_px` (tam_px, chan_px, neo_ban_px...) = px texture trong khung, vẽ nhìn phải.
-  - quai/*: `khung`, `tam`, `neo_ban`, `neo_ban_ds` giữ toạ độ LOGIC cũ (hợp đồng lõi + data/quai.json của luồng B, test_ai_quai kiểm),
+  - quai/*: `khung`, `tam`, `neo_ban`, `neo_ban_ds` giữ toạ độ LOGIC cũ (hợp đồng lõi + assets/data/quai.json của luồng B, test_ai_quai kiểm),
     hình HD đặt sao cho neo_ban_px − tam_px = 4 × (neo_ban − tam) — mũi kìm vẽ đúng chỗ lõi sinh đạn.
 """
 from __future__ import annotations

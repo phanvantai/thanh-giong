@@ -5,7 +5,7 @@
 Không có chữ trong ảnh (chữ do F vẽ bằng Be Vietnam Pro để dịch được, 05 §8) — TRỪ màn khởi động `khoi_dong.png`
 (ảnh tĩnh cho boot splash Android/iOS, không chạy code nào nên chữ phải in sẵn: triện "LẠC LONG QUÂN" + "đang in…").
 
-Xuất godot/assets/ui/man/ (×4, `ti_le` 0,25; mọi toạ độ trong khung_hinh.json bằng px texture, hậu tố `_px`):
+Xuất assets/ui/man/ (×4, `ti_le` 0,25; mọi toạ độ trong khung_hinh.json bằng px texture, hậu tố `_px`):
   lang_nen.png      cảnh Làng ven biển 1216 × 2496 (= 304 × 624 px logic, cùng cỡ nen_phong): biển + chân trời, bến thuyền (Chọn chương),
                     đình Mặt Trống, lán Lò Đúc, nhà Thư Tịch, sân giữa cho Long Quân đứng, dừa, lưới phơi. Đặt: căn giữa ngang, ĐÁY tờ
                     trùng đáy màn (màn ngắn thì cắt trời phía trên).
@@ -1868,7 +1868,7 @@ def o_trang(tr, tt="mo", S=192):
         _phu(tr, lambda v: v.poly([(w - 20, 20), (w - 70, 20), (w - 20, 70)]), (0, 0, w, h), SON, 1.0)
 
 
-# Review chéo M2: id + thứ tự = `nhom[]` của data/thu_tich.json (04 §5.1) — tests/test_hinh_man.gd › test_thu_tich_dai_khop_nhom.
+# Review chéo M2: id + thứ tự = `nhom[]` của assets/data/thu_tich.json (04 §5.1) — tests/test_hinh_man.gd › test_thu_tich_dai_khop_nhom.
 # Không dải mực (nhãn chữ mực trên dải mực không đọc được); dải tối → chữ giấy, dải nghệ → chữ mực.
 DAI_MAU = [("quai", LUC), ("trum_phu", THO), ("trum", SON), ("vu_khi", NGHE), ("van_hoa", CHAM)]
 
@@ -1929,7 +1929,7 @@ def sinh_thu_tich() -> list:
     dang_ky("ui/man/thu_tich.png", ti_le=TI, khung_px=[W_, H_], vung=vung_,
             le_9_slice={"trang": {"trai": 96, "phai": 48, "tren": 48, "duoi": 48}, "nhan": 24, "khung_tranh": 40},
             ghi_chu="Thư Tịch (05 §4.11): trang = giấy 9-slice gáy khâu bên trái (phủ cả màn trên ui/man/man_nen.png). Lưới 5 nhóm: dải lụa "
-                    "dai_<nhom> treo từ mép trên, đúng 5 nhóm `nhom[]` của data/thu_tich.json (quai lục, trum_phu đồng, trum son, vu_khi nghệ, van_hoa chàm); "
+                    "dai_<nhom> treo từ mép trên, đúng 5 nhóm `nhom[]` của assets/data/thu_tich.json (quai lục, trum_phu đồng, trum son, vu_khi nghệ, van_hoa chàm); "
                     "nhãn nhóm đặt TRONG lòng dải (y 60–200 px tờ), chữ GIAY trên dải tối, chữ MUC trên dải nghệ, ≤ 2 dòng × 5 ký tự + ô "
                     "o_mo / o_chua_mo ('?' + gợi ý chữ F) / o_moi. Một trang: khung_tranh (lòng trong suốt, đặt tranh 256 × 192 logic vào giữa) + "
                     "chữ mực + nhãn nguồn nhan_<loai> (chữ GIAY: 'Tương truyền' / 'Theo khảo cổ' / 'Sáng tạo của game'; bản dev 'Bản nháp' dùng "

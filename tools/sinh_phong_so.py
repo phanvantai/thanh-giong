@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Phông số pixel 5 × 7 viền 1 px (05 §8, 06 §6) → godot/assets/phong/so.png + so.fnt (BMFont dạng chữ).
+"""Phông số pixel 5 × 7 viền 1 px (05 §8, 06 §6) → assets/phong/so.png + so.fnt (BMFont dạng chữ).
 
 Ký tự: 0–9  + - / % × .  và đủ chữ cho "Né!" "Độn!" (N é ! Đ ộ n) + dấu cách.
 Không làm phông pixel có dấu cho chữ dài — chữ dài dùng Be Vietnam Pro.

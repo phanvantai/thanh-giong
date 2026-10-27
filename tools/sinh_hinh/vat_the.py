@@ -127,11 +127,11 @@ def sinh() -> list[tuple]:
 
 
 def _xem_mieu(m: np.ndarray, d: np.ndarray) -> list[tuple]:
-    """Dựng phòng Miếu theo sơ đồ chung_mieu (data/phong của luồng G, chỉ đọc) đúng luật trong khung_hinh.json."""
+    """Dựng phòng Miếu theo sơ đồ chung_mieu (assets/data/phong của luồng G, chỉ đọc) đúng luật trong khung_hinh.json."""
     import json
     import os
     import tiles
-    p = os.path.join(chung.DIR_GAME, "godot", "data", "phong", "chung_mieu.json")
+    p = os.path.join(chung.DIR_GAME, "assets", "data", "phong", "chung_mieu.json")
     if not os.path.exists(p):
         return []
     luoi = json.load(open(p, encoding="utf-8"))["luoi"]

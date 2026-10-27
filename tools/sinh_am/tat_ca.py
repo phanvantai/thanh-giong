@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Sinh toàn bộ âm thanh vào godot/assets/am/ (06 §7). Chạy lại ra đúng file cũ (seed cố định).
+"""Sinh toàn bộ âm thanh vào assets/am/ (06 §7). Chạy lại ra đúng file cũ (seed cố định).
 
     python3 tools/sinh_am/tat_ca.py              # hiệu ứng + nhạc + danh_sach.json + README.md, rồi chạy kiem_am.py
     python3 tools/sinh_am/tat_ca.py --chi=sfx    # chỉ hiệu ứng (nhanh)
@@ -8,10 +8,10 @@
     python3 tools/sinh_am/tat_ca.py --chi=sfx_hoa_rong,nh_c1   # chỉ vài id
 
 Đầu ra:
-    godot/assets/am/hieu_ung/<id>.wav    WAV 16-bit 44,1 kHz mono
-    godot/assets/am/nhac/<id>.ogg        OGG Vorbis (oggenc -q 4, serial cố định) — lặp liền mạch
-    godot/assets/am/danh_sach.json       siêu dữ liệu cho scripts/audio.gd (bus, số tiếng tối đa, lặp, lớp, sự kiện)
-    godot/assets/am/README.md            danh sách âm + số đo
+    assets/am/hieu_ung/<id>.wav    WAV 16-bit 44,1 kHz mono
+    assets/am/nhac/<id>.ogg        OGG Vorbis (oggenc -q 4, serial cố định) — lặp liền mạch
+    assets/am/danh_sach.json       siêu dữ liệu cho src/audio.gd (bus, số tiếng tối đa, lặp, lớp, sự kiện)
+    assets/am/README.md            danh sách âm + số đo
     tools/out/am/<id>.wav                bản gốc WAV của nhạc (không commit — tools/out/ trong .gitignore)
 """
 
@@ -34,7 +34,7 @@ import nhac  # noqa: E402
 from chung import SR, db, dinh, dinh_that, ghi_wav, lufs, rms, tu_db  # noqa: E402
 
 GOC = os.path.normpath(os.path.join(DUOI, "..", ".."))
-AM = os.path.join(GOC, "godot", "assets", "am")
+AM = os.path.join(GOC, "assets", "am")
 OUT = os.path.join(GOC, "tools", "out", "am")
 
 
@@ -43,9 +43,9 @@ def seed_cua(id_: str) -> int:
 
 
 def hang_su_kien() -> set[str]:
-    """Giá trị mọi hằng `const X := "..."` trong godot/scripts/core/events.gd (hợp đồng sự kiện của luồng A)."""
+    """Giá trị mọi hằng `const X := "..."` trong src/core/events.gd (hợp đồng sự kiện của luồng A)."""
     import re
-    duong = os.path.join(GOC, "godot", "scripts", "core", "events.gd")
+    duong = os.path.join(GOC, "src", "core", "events.gd")
     try:
         with open(duong, encoding="utf-8") as f:
             return set(re.findall(r'^const\s+[A-Z0-9_]+\s*:?=\s*"([^"]+)"', f.read(), re.M))
@@ -180,7 +180,7 @@ def ghi_danh_sach(ds_hu: dict, ds_nh: dict) -> dict:
         m["su_kien"] = loai_sk
     ds = {
         "phien_ban": 2,
-        "ghi_chu": "SINH RA bởi tools/sinh_am/tat_ca.py — không sửa tay. scripts/audio.gd đọc file này.",
+        "ghi_chu": "SINH RA bởi tools/sinh_am/tat_ca.py — không sửa tay. src/audio.gd đọc file này.",
         "bus": hu.BUS,
         "hieu_ung": ds_hu,
         "nhac": ds_nh,
@@ -205,11 +205,11 @@ def ghi_readme(ds: dict) -> None:
     ket_qua, loi = kiem_am.kiem_tat_ca(AM)
     do = {r["id"]: r for r in ket_qua}
     d = []
-    d.append("# Âm thanh — `godot/assets/am/`\n")
+    d.append("# Âm thanh — `assets/am/`\n")
     d.append("**SINH RA bằng code** — không sửa tay. Nguồn: `tools/sinh_am/` (06 §7). Chạy lại:\n")
     d.append("```bash\npython3 tools/sinh_am/tat_ca.py      # sinh + kiểm (từ gốc repo)\n"
              "python3 tools/sinh_am/kiem_am.py     # chỉ kiểm: đỉnh, RMS, LUFS, clipping, chỗ nối lặp\n```\n")
-    d.append("Cách dùng trong game: autoload `AmThanh` (`scripts/audio.gd`) **tự nghe** mọi `RunController` vào cây cảnh "
+    d.append("Cách dùng trong game: autoload `AmThanh` (`src/audio.gd`) **tự nghe** mọi `RunController` vào cây cảnh "
              "(`events_emitted`): hiệu ứng theo sự kiện, đổi nhạc theo loại phòng, lớp 2 nhạc trùm, Ác Mộng, cận chết — "
              "lớp view không cần chuyển sự kiện. Lớp ui gọi `AmThanh.play(\"sfx_ui_cham\")`, "
              "`AmThanh.play_card_flip(bac)`; Cài đặt gọi `AmThanh.set_music_volume(x)` / `set_sfx_volume(x)`; thoát gọi "
@@ -240,7 +240,7 @@ def ghi_readme(ds: dict) -> None:
              "Thuồng Luồng, Hóa Rồng, Miếu, kỹ năng theo bậc, Lửa Lan, cận chết); `m1_vat_the` = vật tương tác và địa hình của "
              "thiết kế màn mới (vò sành, vò dầu rái, lưới, cọc đáy, nước nông, bãi triều, sò tai tượng) + nhũ vàng (06 §0). "
              "Giao diện theo Khắc gỗ & Mực: lật thẻ = lật tờ giấy dó (`sfx_the_lat`), chọn = đóng triện son (`sfx_chon_the`). "
-             "Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, scripts/core/events.gd) tự phát âm đó (điều kiện, "
+             "Cột *Sự kiện* là loại sự kiện mô phỏng (`Events.*`, src/core/events.gd) tự phát âm đó (điều kiện, "
              "biến thể âm lượng/cao độ: `su_kien` trong danh_sach.json). *Ưu tiên* 0–3: hết kênh thì cướp kênh ưu tiên "
              "thấp nhất; ≥ 2 không bị trần 8 tiếng mới mỗi khung.\n")
     d.append("| id | Mô tả | Nhóm | Bus | Tối đa | Cách (ms) | Ưu tiên | Dài (s) | Đỉnh (dBFS) | RMS (dB) | Tụt loa nhỏ (dB) | Sự kiện |")

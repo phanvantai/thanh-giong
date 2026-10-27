@@ -36,7 +36,7 @@ import kiem_mau as KM  # noqa: E402
 import kg_mau  # noqa: E402
 
 GODOT = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot")
-DIR_GODOT = os.path.join(os.path.dirname(os.path.dirname(DIR)), "godot")
+DIR_GODOT = os.path.dirname(os.path.dirname(DIR))   # gốc repo = project Godot
 VONG = 7                 # số lượt nén thử tối đa
 NGUONG_DICH = 21.0       # màu thử + mọi biến thể nén phải cách lõi ≥ này (kiem_mau đòi 20)
 MAU_MAU = 192            # số vectơ lỗi lấy mẫu cho mỗi màu bảng

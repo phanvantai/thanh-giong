@@ -11,7 +11,7 @@ Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư m
 Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự) · phụ đề: *Truyền thuyết Việt* · tiếng Anh: **Lac Long Quan: Dragon Lord**.
 
 **Trạng thái: M0a – Tài liệu xong** (bộ tài liệu 01–09 chốt 18/10/2026); tiếp theo **M0b – Nền tảng kỹ thuật**, xem [08](docs/08-ke-hoach.md).
-Project Godot sẽ nằm ở `godot/` (cách build: `godot/BUILD.md`, kiểm thử: `godot/TESTING.md` — tạo ở M0).
+Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: code `src/`, asset + dữ liệu `assets/`, test `tests/` (cách build: `docs/BUILD.md`, kiểm thử: `docs/TESTING.md`).
 
 ## Tài liệu
 
@@ -55,7 +55,7 @@ Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình �
 | Ngôn ngữ | Tiếng Việt (mặc định) + tiếng Anh ngay từ 1.0 | 05 §9 |
 | Truyện | 8 tranh khắc gỗ (bóng đen trên giấy điệp); mọi chi tiết gắn nhãn *Tương truyền* hoặc *Sáng tạo* | 03 §1, 06 §5 |
 | Kiểm thử | Mô phỏng tất định chạy headless, bot né 16 hướng, kịch bản chạm giả lập, chụp ảnh trên macOS; vertical slice phải đạt "đã tay" ≥ 7/10 | 07 §9, 08 |
-| Chơi thử | Từ 19/10: trên **Pixel 3 thật** (`godot/tools/pixel3.sh`: bot, kịch bản chạm, quay màn); trên Mac **chỉ headless**, không mở cửa sổ Godot. iOS simulator cần tự build template arm64 (làm ở M6) | 07 §9, 08 |
+| Chơi thử | Từ 19/10: trên **Pixel 3 thật** (`tools/pixel3.sh`: bot, kịch bản chạm, quay màn); trên Mac **chỉ headless**, không mở cửa sổ Godot. iOS simulator cần tự build template arm64 (làm ở M6) | 07 §9, 08 |
 | Người làm | Claude (các agent) làm toàn bộ sản xuất; chủ dự án định hướng, chơi thử, lo tài khoản store, ID quảng cáo/IAP, pháp lý | 08 |
 
 ## Câu hỏi còn mở

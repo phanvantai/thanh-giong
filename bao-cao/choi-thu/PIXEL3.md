@@ -1,7 +1,7 @@
 # Chơi thử trên Pixel 3 thật (USB)
 
 Dành cho agent chơi thử và chủ dự án. Máy: Pixel 3 (Android 12, 1080 × 2160, không tai thỏ), adb serial `89NX0C3U2`.
-Mọi lệnh gọi `godot/tools/pixel3.sh` (gọi từ thư mục nào cũng được; dưới đây viết tắt `P3=.../godot/tools/pixel3.sh`).
+Mọi lệnh gọi `tools/pixel3.sh` (gọi từ thư mục nào cũng được; dưới đây viết tắt `P3=.../tools/pixel3.sh`).
 Chạy `$P3` không đối số để in danh sách lệnh. Đổi máy: `ADB_SERIAL=<serial> $P3 ...`.
 
 **Không** gỡ / xóa dữ liệu app khác trên máy (đang có `com.example.tayson` của quang-trung và app Godot khác). Script chỉ đụng gói
@@ -14,15 +14,15 @@ $P3 choi --tu-dong=trung_binh --seed=1        # export APK debug (~65 s) → adb
 $P3 choi                                      # không cờ = chơi thường (người chạm tay)
 ```
 Đã cài bản mới rồi thì chỉ cần `$P3 chay <cờ>` (vài giây). Chỉ cài: `$P3 build`, `$P3 cai`.
-APK: `godot/export/android/lac_long_quan_debug.apk` (arm64, ~80 MB vì thư viện Godot debug; bản phát hành nhỏ hơn nhiều).
+APK: `export/android/lac_long_quan_debug.apk` (arm64, ~80 MB vì thư viện Godot debug; bản phát hành nhỏ hơn nhiều).
 
 ## 2. Cờ trên điện thoại
 
-Android không có dòng lệnh. Bản **debug** trên điện thoại đọc thêm cờ từ `user://co_thu.txt` (`scripts/co_thu.gd`); `$P3 chay <cờ...>`
+Android không có dòng lệnh. Bản **debug** trên điện thoại đọc thêm cờ từ `user://co_thu.txt` (`src/co_thu.gd`); `$P3 chay <cờ...>`
 ghi file đó qua `adb shell run-as` rồi mở app. `$P3 chay` không cờ thì xóa file → app chạy như người chơi thật. Bản release bỏ qua file.
 (Intent extra `command_line_params` không dùng được: activity launcher của template không chuyển tiếp extra, `GodotApp` không export.)
 
-Cờ giống trên Mac (docs/07 §9.5, `godot/TESTING.md` §2): `--seed=`, `--tu-dong[=de|trung_binh|gioi|hoan_hao]`, `--toc=`, `--bat-tu`, `--phong=`,
+Cờ giống trên Mac (docs/07 §9.5, `docs/TESTING.md` §2): `--seed=`, `--tu-dong[=de|trung_binh|gioi|hoan_hao]`, `--toc=`, `--bat-tu`, `--phong=`,
 `--long-khi=`, `--ky-nang=`, `--kich-ban=`, `--anh=` + `--cho=`, `--moi`, `--menu`, `--ngon-ngu=en`... Thêm: `--log-hieu-nang[=giây]` (mục 6).
 Có cờ kiểm thử thì hồ sơ + lượt lưu nằm ở `user://kiem_thu/`, không đụng hồ sơ thật.
 
@@ -92,8 +92,8 @@ Lỗi thật: `SCRIPT ERROR`, `E/godot`, `F/DEBUG` / `E/AndroidRuntime` (crash),
 $P3 hieu_nang                 # bot trung_binh + --bat-tu + --log-hieu-nang --seed=1, phòng 1 → hết lát cắt phòng 10 (Thuồng Luồng), ~4 phút
 $P3 hieu_nang 900 --seed=3    # giới hạn giây + cờ khác
 ```
-In ra (và lưu `godot/export/hieu_nang_<giờ>.log` + `.nhiet` + `.sf` + `.mem`):
-- `HN-PHONG phong=N ... fps tb p99 max tre20 tre33 dan_dich_max quai_max` mỗi phòng, `HN-TONG ...` cả lượt (`scripts/view/perf_log.gd`:
+In ra (và lưu `export/hieu_nang_<giờ>.log` + `.nhiet` + `.sf` + `.mem`):
+- `HN-PHONG phong=N ... fps tb p99 max tre20 tre33 dan_dich_max quai_max` mỗi phòng, `HN-TONG ...` cả lượt (`src/view/perf_log.gd`:
   khoảng cách giữa hai khung `_process` trong game, bỏ 60 khung đầu; `dc_max` = draw call lớn nhất; `rong_giay` = số giây Hóa Rồng).
 - `SF-TONG`: khoảng cách giữa hai lần **hiện hình thật** của lớp SurfaceView (lấy `dumpsys SurfaceFlinger --latency` mỗi 2 s) — số này
   là cái người chơi thấy; `tre25` = khung rớt ≥ 1 vsync. (`dumpsys gfxinfo` không dùng được: chỉ đếm khung HWUI, game vẽ bằng GL riêng.)
@@ -107,5 +107,5 @@ In ra (và lưu `godot/export/hieu_nang_<giờ>.log` + `.nhiet` + `.sf` + `.mem`
 
 ## 7. Mẫu báo cáo
 
-`bao-cao/YYYY-MM-DD-pixel3-<việc>.md`, ảnh vào `bao-cao/anh-YYYY-MM-DD-pixel3/` (JPG 540 px rộng cho nhẹ repo). Phiếu chấm: `godot/TESTING.md` §4.
+`bao-cao/YYYY-MM-DD-pixel3-<việc>.md`, ảnh vào `bao-cao/anh-YYYY-MM-DD-pixel3/` (JPG 540 px rộng cho nhẹ repo). Phiếu chấm: `docs/TESTING.md` §4.
 Lần đầu (19/10): `bao-cao/2026-10-19-pixel3-lan0.md`.

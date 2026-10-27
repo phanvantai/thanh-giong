@@ -1,0 +1,125 @@
+# TESTING — Lạc Long Quân: Trừ Yêu
+
+Dành cho **agent kiểm thử** (luồng Q) và chủ dự án khi chơi thử. Khung đầu do luồng A viết ở M0b; chủ file: luồng Q (cập nhật mỗi mốc).
+Mọi lệnh chạy ở gốc repo; `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. Báo cáo vào `bao-cao/YYYY-MM-DD-<việc>.md`.
+
+## 1. Kiểm thử tự động (headless)
+
+| # | Lệnh | Mong đợi |
+|---|---|---|
+| 1 | `GODOT --headless --path . --import` | Không `SCRIPT ERROR` (lần đầu / sau khi có asset mới) |
+| 2 | `GODOT --headless --path . -s res://tests/run_tests.gd` | Dòng cuối `N test, M kiểm tra, 0 lỗi`, mã thoát 0. Lọc: `-- --loc=test_core_input` |
+| 3 | `GODOT --headless --path . -s res://tools/phat_lai.gd` | Mỗi `tests/phat_lai/*.json`: 3 dòng `lần 1/2/3` cùng băm và chữ `khớp` (tiêu chí M0b (2)) |
+| 4 | `GODOT --headless --path . -s res://tools/do_hieu_nang.gd` | `Cảnh xấu nhất ... ĐẠT` (bước TB ≤ 500 µs) và `Mô phỏng 10 phút ... ĐẠT` (< 20 s, tiêu chí M0b (3)) |
+| 5 | `GODOT --headless --path . -s res://tools/mo_phong.gd -- --tong-phut=10` | Dòng `Tiêu chí M0b (3) … ĐẠT` (10 phút < 20 s; đo 18/10: ≈ 4,8 s) |
+| 6 | `GODOT --headless --path . -s res://tools/mo_phong.gd -- --lan=20 --seed=1 --kiem-phat-lai` | Mọi dòng `phát lại khớp`, mã thoát 0. `KẸT` / `LỖI` = lỗi thật (báo luồng C). Cờ đầy đủ ở đầu `tools/mo_phong.gd` |
+
+Các dòng `KIỂM dòng N: ...` / `LỖI kịch bản dòng N: ...` in ra trong lúc chạy (2) là của test kịch bản cố ý sai — chỉ dòng `FAIL` mới là lỗi.
+Rò rỉ lúc thoát (`ObjectDB instances were leaked`, `resources still in use`): lõi `src/core/` đã hết (18/10) — nay **thấy là lỗi thật**,
+chạy lại với `--verbose` để biết tài nguyên nào rồi báo luồng sở hữu file. Ngoại lệ đã biết: dưới `--headless` (driver âm Dummy) tiến trình có
+phát âm có thể in hai dòng này khi thoát (hành vi engine, luồng E) — bot/Q lọc log chỉ coi `SCRIPT ERROR` là lỗi.
+
+Bộ test lõi (luồng A): `tests/test_core.gd` (RNG tách luồng, lưới/đường bắn/va tường, công thức sát thương 02 §11 với ví dụ tính tay,
+đạn và trần đạn, đi/dừng 0,06/0,04 s, tự đánh 0,08 + 0,10 s, hủy đòn, chọn mục tiêu, xuyên, đạn chạm đá, bất tử 0,6 s, "Né!", chạm thân,
+gai, luồng phòng → thẻ → cửa, đổi thẻ, chết/hồi sinh, nạp lại lúc chờ hồi sinh, rút thẻ, ngân sách/Tinh Anh, đợt 2),
+`tests/test_core_input.gd` (cần nổi, vùng chết, chạm đúp đúng/sai luật 07 §7, InputFrame, bàn phím, chạm vùng HUD, kịch bản chạm),
+`tests/test_core_replay.gd` (tất định 3 lần, ghi → JSON → phát lại 3 lần cùng băm, seed 64 bit, lưu đầu phòng → tải → chơi tiếp cùng băm,
+SaveIO `.bak`, mọi bản ghi `tests/phat_lai/`).
+
+Đổi luật có chủ ý làm lệch `bam_cuoi`: `GODOT --headless --path . -s res://tools/phat_lai.gd -- --ghi-lai` (ghi rõ lý do trong commit).
+Tạo bản ghi mới: `... -s res://tools/phat_lai.gd -- --tao=res://tests/phat_lai/<tên>.json --seed=N --giay=150 --bat-tu`.
+
+## 2. Kịch bản chạm (có hình) — docs/07 §9.4
+
+> **CẤM chạy Godot có cửa sổ trên Mac** (không `GODOT --path .` trần, không `--always-on-top`, không `--write-movie`) — chủ dự án
+> đã phàn nàn 19/10 ("sao tao vẫn thấy chạy game trên máy mac??"). Trên Mac chỉ `--headless`. Mọi việc cần hình / chạm / quay khung:
+> Pixel 3 qua `tools/pixel3.sh` (`giu <tên>` → `chay <cờ>` / `quay` / `anh` / `lay_anh` → `tha <tên>`, §5).
+> Từ 19/10 22:00 `project.godot` ép `display/display_server/driver.macos="headless"` + âm `Dummy` (luồng A): mọi lần chạy Godot trên macOS,
+> kể cả quên `--headless`, dùng display server headless từ đầu — không cửa sổ nào kịp chớp. Lớp thứ hai: `main.gd::cam_cua_so_mac` thoát
+> **mã 4**. Agent **không** được dùng `--display-driver macos` hay `LLQ_CHO_CUA_SO_MAC=1` (chỉ chủ dự án). Vẫn ghi `--headless` cho rõ.
+
+```bash
+tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 && tools/pixel3.sh doi   # Pixel 3 (có ảnh)
+# Phần `kiem` chạy được HEADLESS trên Mac (lệnh `anh` tự bỏ qua + cảnh báo, từ 19/10 18:48) — không mở cửa sổ:
+GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 --toc=4
+```
+Lệnh kịch bản: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`, `cho_the`, `cho_phong`, `cho_ket_qua`, `chon N` (N từ 1),
+`nut <chữ>`, `anh <file.png>`, `kiem <muc>`, `thoat`. Tọa độ px logic màn hình 270 × 480 (dải HUD y < 40 không nhận chạm điều khiển).
+Bộ đọc lệnh: `src/input/script_input.gd`; sự kiện chạm đi qua `JoystickLogic` thật (`cham_dup` = 2 cú gõ giữ 50 ms cách 83 ms).
+Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (20/10 M1 bot lượt 4: cả 14 file đạt headless ở `--toc=1` và `--toc=4`, cùng số):
+
+| File | Cờ | Kiểm |
+|---|---|---|
+| `co_ban.txt` | `--seed=5` | Đi, chạm dải HUD bị bỏ, đứng yên tự đánh, chọn thẻ, đi qua cửa sang phòng 2 |
+| `cham_dup.txt` | `--seed=5 --bat-tu --long-khi=90 --phong=10` | Chạm đúp khi chưa đầy bị bỏ; 5 cách sai luật (giữ > 150 ms, xê dịch > 6 px, cách > 250 ms, xa > 24 px, kéo giữa hai cú) không Hóa Rồng; đúng luật khi đầy → `dragon`, Long Khí 0 |
+| `chon_the_nut.txt` | `--seed=5 --bat-tu` | Chạm thẻ bằng nút (chống chạm nhầm 0,3 s) |
+| `tam_dung_bo_luot.txt` | `--seed=5 --bat-tu` | Tạm dừng → Tiếp tục → Bỏ lượt hai bước → Kết quả |
+| `goc_da.txt` | `--seed=5 --bat-tu` | Lệch vào góc đá 1 px rồi đi thẳng lên → trượt qua góc, không kẹt (lỗi lượt kiểm 1, đã sửa) |
+| `hoa_rong.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1) Hóa Rồng ở phòng Thuồng Luồng: bất tử trong lúc hóa (máu không đổi, không `--bat-tu`), tự lao, trùm mất máu, hết sau 3,0 s (A 22:00; trước 2,0 s) |
+| `hoa_rong_hoi_rong.txt` | `--seed=5 --bat-tu --long-khi=100 --phong=10 --ky-nang=tr_hoi_rong` | (M1) Hơi Rồng: còn rồng ở 3,3 s, hết ở 3,7 s |
+| `mieu.txt` | `--seed=5 --bat-tu --phong=5` | (M1) Miếu: tới bàn thờ → màn Miếu → Thần khí `tk_vay_rong` → cửa mở sẵn → phòng 6 giữ Thần khí |
+| `vo_dau.txt` | `--seed=5 --phong=3` | (M1) Vò dầu rái `c1_03`: tự ngắm chọn vò khi 2 quái quanh vò, vòng cháy 0,6 s, nổ hạ 2 quái, người chơi ngoài vòng không mất máu |
+| `chon_the_doi.txt` | `--seed=5 --bat-tu` | (M1) Đổi thẻ miễn phí ra 3 thẻ mới, `chon 3`, nút Đổi ẩn khi hết lượt |
+| `chon_the_som.txt` | `--seed=5 --bat-tu` | (M1, lượt 2) Bấm Đổi thẻ ngay khi thẻ còn lật, `chon 3` ngay khi thẻ mới còn lật: không bị bỏ im lặng |
+| `vo_dau_phia_minh.txt` | `--seed=5 --phong=3` | (M1, lượt 2) Bẫy hai phía: đứng trong vòng 28 px của vò, vò bị bắn vỡ → nổ trúng người chơi −14 |
+| `hoa_rong_lai_dap.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1, lượt 3) Lái rồng bằng cần, thả cần thì tự lao về trùm; hết rồng đáp cách hồ / trùm ≥ 48 px, bất tử thêm 1,0 s |
+| `mieu_dia.txt` | `--seed=5 --bat-tu --phong=5` | (M1, lượt 4) Vùng dâng hương 54 px quanh tâm bàn thờ: dừng ngoài vòng (≈ 63 px) chưa mở; bước vào vòng thì mở; dùng xong quay lại không mở lần hai |
+
+Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
+`nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, hoi_sinh, tam_dung, ket_qua, kiem_chu`;
+`kiem trang_thai` ∈ `standing, moving, windup, attacking, dragon, dead`. Chụp: `-- --seed=5 --cho=3 --anh=/đường/dẫn.png` (kèm `.json` vị trí đạn);
+máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
+(tiêu chí M0b (6)).
+
+**Thư mục kiểm thử**: có bất kỳ cờ kiểm thử nào (`--seed, --kich-ban, --anh, --tu-dong, --bat-tu, --do-hieu-nang, --kiem-chu, --ho-so`) thì hồ sơ + lượt lưu
+nằm ở `user://kiem_thu/`, không đụng hồ sơ thật; `--moi` khi đó chỉ xóa thư mục kiểm thử; ngôn ngữ mặc định `vi` (`--ngon-ngu=en` để thử tiếng Anh).
+Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) thêm `--menu` (hoặc `--tiep-tuc`) để đi đường người chơi.
+
+## 3. Chơi thử trên Mac (M0b — ĐÃ BỎ từ 19/10: chơi thử trên Pixel 3, §5; bảng giữ để tra mong đợi)
+
+| # | Việc | Mong đợi |
+|---|---|---|
+| 1 | `GODOT --path .` | Cửa sổ dọc 540 × 960, nền `#1E1A16` lúc khởi động, không logo Godot |
+| 2 | Kéo chuột ở bất kỳ đâu dưới dải HUD | Long Quân chạy theo hướng kéo; kéo ≥ 17 px là tốc tối đa; kéo quá 28 px gốc cần trượt theo |
+| 3 | Thả chuột | Dừng gần như ngay; sau ~0,2 s tự ném lao vào Tôm Binh gần nhất có đường bắn |
+| 4 | Chạm nhanh hai lần | Long Khí chưa đầy: thanh rung; đầy: Hóa Rồng 2 s |
+| 5 | Hạ hết quái | Cửa đồng mở, 1 s sau 3 thẻ hiện; chọn thẻ (chạm hoặc phím 1/2/3), đi vào cửa → phòng 2 |
+| 6 | Tắt app giữa phòng 2, mở lại | (Khi có Làng — luồng F) "Tiếp tục lượt" vào lại **đầu** phòng 2 |
+
+## 4. Phiếu chấm agent chơi thử (docs/07 §9.7)
+
+Ở cuối M1, M2, M3, M4, M5: một agent **khác** agent lập trình chơi bằng kịch bản chạm + bot có hình + xem ảnh. Chấm 0–10 mỗi mục, kèm nhịp phòng,
+độ khó cảm nhận, danh sách lỗi (chặn / thường / nhỏ). Báo cáo `bao-cao/YYYY-MM-DD-choi-thu-<mốc>.md`. **Đạt** khi ba mục đều ≥ 7 và 0 lỗi chặn.
+
+| Điểm | Đã tay | Đọc được | Công bằng khi chết |
+|---|---|---|---|
+| 0 | Trúng đòn không có phản hồi thấy/nghe được; điều khiển trễ hoặc trôi | Không phân biệt được đạn địch với nền ở nhiều cảnh | Chết mà không biết vì sao |
+| 4 | Có chớp trắng/số nổi/tiếng nhưng nhạt hoặc lệch nhịp; dừng tay không bắn ngay | Đạn đọc được ở cảnh thường, lẫn ở cảnh trùm hoặc Ác Mộng | Biết vì sao nhưng nhiều lần không né được dù đã đọc đúng |
+| 7 | Mọi phản hồi 02 §12 có mặt và khớp nhịp; né sát có "Né!"; chuyển chạy–bắn không vướng | Mọi đạn và vạch báo trước đọc được ở mọi cảnh đã chơi, kể cả ảnh 50% | Mỗi lần chết đều chỉ ra được đòn nào và lẽ ra phải né thế nào |
+| 10 | Muốn chơi tiếp chỉ vì cảm giác đánh; Hóa Rồng và hạ trùm có cao trào rõ | Đọc được ngay lần đầu thấy đòn mới, không cần học | Chết luôn thấy là lỗi của mình; màn Kết quả nói đúng nguyên nhân |
+
+Mẫu báo cáo:
+```
+# Chơi thử <mốc> — YYYY-MM-DD
+Bản: <commit>  ·  Máy: Mac / <điện thoại>
+Đã tay: x/10 — ...      Đọc được: x/10 — ...      Công bằng khi chết: x/10 — ...
+Nhịp phòng: ...         Độ khó cảm nhận: ...
+Lỗi chặn: ...           Lỗi thường: ...           Lỗi nhỏ: ...
+```
+
+## 5. Chơi thử trên Pixel 3 thật (USB, serial 89NX0C3U2) — có từ 19/10
+
+Hướng dẫn đủ: `bao-cao/choi-thu/PIXEL3.md`. Script: `tools/pixel3.sh` (chạy không đối số để xem mọi lệnh).
+Bản debug trên điện thoại đọc cờ từ `user://co_thu.txt` (`src/co_thu.gd`) — cùng bộ cờ như §2 / docs/07 §9.5.
+
+| # | Lệnh | Mong đợi |
+|---|---|---|
+| 1 | `tools/pixel3.sh choi --tu-dong=trung_binh --seed=1` | Build (~65 s) + cài + mở; bot tự chơi; `tools/pixel3.sh log` có dòng `CoThu: thêm cờ ...` |
+| 2 | `tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5` rồi `tools/pixel3.sh doi` | Các dòng `KIỂM dòng N` như trên Mac, app tự thoát; `tools/pixel3.sh lay_anh <thư mục>` kéo ảnh của lệnh `anh` về |
+| 3 | `tools/pixel3.sh chay --kich-ban=<file .txt trên Mac> ...` | Script tự đẩy file lên `user://kich_ban/`, đổi `anh /đường/dẫn/x.png` → `anh x.png` |
+| 4 | `tools/pixel3.sh chay --seed=5 --bat-tu` rồi `vuot 135 300 175 300 1000` / `cham X Y` / `cham_dup X Y` | Chạm thật qua `adb shell input`; toạ độ logic 270 × 540 (×4 = px màn) |
+| 5 | `tools/pixel3.sh hieu_nang` | Bot trung_binh bất tử phòng 1 → 10; in `HN-PHONG` mỗi phòng, `HN-TONG`, `SF-TONG` (khung hiện hình thật, SurfaceFlinger), nhiệt, PSS |
+| 6 | `tools/pixel3.sh quay 60 /tmp/a.mp4`, `tools/pixel3.sh anh /tmp/a.png` | Video / ảnh màn thật 1080 × 2160 |
+
+Chỉ coi `SCRIPT ERROR` / `E/godot` / `F/DEBUG` (crash) trong `log` là lỗi. Đo hiệu năng khi máy nguội (`thong_tin`: `throttle=0`); máy nóng
+(throttle ≥ 2) thì ghi rõ trong báo cáo. Không gỡ / xóa dữ liệu app khác trên máy (có `com.example.tayson` của quang-trung).

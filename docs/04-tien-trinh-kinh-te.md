@@ -1,7 +1,7 @@
 # 04 — Tiến trình và kinh tế
 
 Nguyên tắc: **hai loại tiền, không thể lực, không gacha, không lịch đăng nhập, không bán chỉ số.** Mọi thứ mua được bằng tiền thật đều là
-tiện lợi hoặc hình thức; mọi sức mạnh đều chơi ra được. Số liệu nằm trong `data/kinh_te.json`, `data/mat_trong.json`.
+tiện lợi hoặc hình thức; mọi sức mạnh đều chơi ra được. Số liệu nằm trong `assets/data/kinh_te.json`, `assets/data/mat_trong.json`.
 
 ## 1. Vòng meta
 
@@ -219,7 +219,7 @@ mua người dùng: giữ chân ngày 1 ≈ 30–35%, ngày 7 ≈ 10–12%; tỉ
 
 | File | Định dạng | Nội dung | Khi ghi |
 |---|---|---|---|
-| `user://ho_so.json` | JSON (chỉ chuỗi, bool, số nhỏ) | Bảng trường dưới; mẫu chuẩn `godot/tests/ho_so/trong.json` (luồng A và F dùng chung) | Sau mỗi thay đổi tiền/mở khóa, kết thúc lượt, đổi cài đặt, app xuống nền |
+| `user://ho_so.json` | JSON (chỉ chuỗi, bool, số nhỏ) | Bảng trường dưới; mẫu chuẩn `tests/ho_so/trong.json` (luồng A và F dùng chung) | Sau mỗi thay đổi tiền/mở khóa, kết thúc lượt, đổi cài đặt, app xuống nền |
 | `user://luot_choi.txt` | `var_to_str` (giữ đúng `int` 64 bit cho seed) | Trạng thái lượt ở **đầu phòng**: seed lượt, chương, độ khó, thử thách ngày (nếu có), cài đặt ảnh hưởng luật lúc bắt đầu lượt (Hóa Rồng tự động), chỉ số phòng, vũ khí + cấp, danh sách kỹ năng (id, số chồng), Thần khí, máu hiện tại / tối đa, Long Khí, vỏ sò trong lượt, lượt đổi thẻ còn lại (miễn phí / trả phí), đã hồi sinh chưa (2 loại), món đã mua ở Chợ, sơ đồ đã dùng gần đây, trạng thái RNG; **`cho_hoi_sinh: bool`** | Đầu mỗi phòng (sau màn chuyển); **ngay khi máu về 0** (ghi `cho_hoi_sinh = true`, giữ trạng thái đầu phòng); xóa khi lượt kết thúc |
 
 Trường của `ho_so.json` (`save_version` = 1):

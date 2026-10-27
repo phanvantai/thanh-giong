@@ -1,0 +1,10 @@
+{
+  "_ghi_chu": "5 Song Kỹ tương sinh, bậc Thần (docs/02 §7.4, docs/07 §5). Chủ file: luồng C. Đủ điều kiện khi có ≥ 1 kỹ năng mỗi hành của cặp (Skills.eligible_twins); mỗi Song Kỹ lấy 1 lần. Hiệu ứng ở src/core/skill_effects.gd; Mặt Trống Ngũ Hành Tương Sinh (mt_ngu_hanh) nhân ×1,25 hệ số sát thương, phần trăm hiệu ứng và thời gian hiệu lực (02 §11). trong_so_bot: trọng số chọn thẻ của bot (thẻ Thần luôn đáng lấy). 20/10 (bot 300 lượt, có − không +36 điểm khi tới Ngư Tinh — 02 §13 ±15): Mưa Bạc mỗi mũi 150% → 100% ATK (02 §7.4 sửa cùng). 20/10 sáng (500 lượt × nhiều biến thể, bao-cao/2026-10-20-m2-can-bang.md): Mưa Bạc 100% → 50% (ít quái thì 6 mũi dồn vào trùm: vẫn +17 điểm thắng chương ở 70%), Dung Nham mỗi 5 s → 4 s, 40% → 50% ATK (−11…−19 điểm); 02 §7.4 sửa cùng. Số C tự đặt (02 chưa nói): sk_kim_thuy rơi tức thì (roi_giay 0,25 chỉ để view vẽ mũi rơi); sk_moc_hoa Cháy 2 s / Độc 3 s (= Lửa Thiêu / Gai Độc); sk_hoa_tho Cháy 24%/2 s (= Lửa Thiêu lần 1); sk_tho_kim mảnh 200 px/s, bán kính 2, không xuyên, nội nghỉ 0,3 s (đòn trúng liền nhau không tỏa 2 lần).",
+  "song_ky": [
+    {"id": "sk_kim_thuy", "cap": ["kim", "thuy"], "trong_so": 10, "trong_so_bot": 40, "tham_so": {"nhip": 4.0, "so_mui": 6, "he_so": 0.5, "cham": 0.3, "cham_giay": 1.0, "roi_giay": 0.25}},
+    {"id": "sk_thuy_moc", "cap": ["thuy", "moc"], "trong_so": 10, "trong_so_bot": 40, "tham_so": {"troi_giay": 0.5, "noi_nghi": 2.5, "them_st": 0.25}},
+    {"id": "sk_moc_hoa", "cap": ["moc", "hoa"], "trong_so": 10, "trong_so_bot": 40, "tham_so": {"chay_he_so": 0.1, "doc_he_so": 0.1, "chay_giay": 2.0, "doc_giay": 3.0, "nhan_dot": 2.0, "lay_ban_kinh": 32}},
+    {"id": "sk_hoa_tho", "cap": ["hoa", "tho"], "trong_so": 10, "trong_so_bot": 40, "tham_so": {"nhip": 4.0, "ban_kinh": 24, "giay": 3.0, "he_so": 0.5, "nhip_st": 0.5, "chay_he_so": 0.24, "chay_giay": 2.0}},
+    {"id": "sk_tho_kim", "cap": ["tho", "kim"], "trong_so": 10, "trong_so_bot": 40, "tham_so": {"so_manh": 8, "he_so": 1.0, "giam": 0.1, "toc": 200, "noi_nghi": 0.3}}
+  ]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Dựng thử CẢ PHÒNG (luồng D2) bằng asset thật trong godot/assets — nền nướng sẵn + mảnh xếp theo y + vật tương tác + lớp trước
+"""Dựng thử CẢ PHÒNG (luồng D2) bằng asset thật trong assets — nền nướng sẵn + mảnh xếp theo y + vật tương tác + lớp trước
 (D2) với nhân vật / quái / đạn / hiệu ứng HD của luồng D, HUD + thẻ (D2) — rồi đặt cạnh mockup đã duyệt ở 100% và 33% (06 §0:
 "asset trong game phải đạt ít nhất bằng mockup"). Chỉ để soát mắt; không phải asset.
 
@@ -86,7 +86,7 @@ class Man:
         self.img = Image.new("RGBA", (VW * K, VH * K), (28, 24, 20, 255))
         ghep(self.img, nen, self.ox, self.oy)
         self.ve = []          # (y_sap, hàm)
-        self.luoi = json.load(open(os.path.join(chung.DIR_GAME, "godot", "data", "phong", id_ + ".json"), encoding="utf-8"))["luoi"]
+        self.luoi = json.load(open(os.path.join(chung.DIR_GAME, "assets", "data", "phong", id_ + ".json"), encoding="utf-8"))["luoi"]
 
     def px(self, x, y):
         return ((RX + x) * K, (RY + y) * K)

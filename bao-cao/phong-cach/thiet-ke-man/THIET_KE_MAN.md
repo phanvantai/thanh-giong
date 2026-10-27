@@ -5,7 +5,7 @@
 
 | File | Nội dung |
 |---|---|
-| `phong_mau.py` | 8 sơ đồ mẫu chương 1 (lưới 16 × 26, cùng lược đồ với `data/phong/`) |
+| `phong_mau.py` | 8 sơ đồ mẫu chương 1 (lưới 16 × 26, cùng lược đồ với `assets/data/phong/`) |
 | `kiem_phong.py` | Bộ kiểm khả thi: liên thông, quái to đi được, góc chết, bãi né, đường bắn, AI lái thẳng và trường dòng. `--hien-tai` chạy trên c1_01..c1_08 đang có |
 | `ve_so_do.py` | Vẽ `c1_m*.png` (trái: sơ đồ kỹ thuật, phải: phác thảo không khí), `c1_tong_hop.png`, `mau_phong_c1.json` |
 | `c1_tong_hop.png` | 8 phác thảo đặt cạnh nhau — xem file này trước |
@@ -31,7 +31,7 @@ Chạy lại: `cd bao-cao/phong-cach/thiet-ke-man && python3 kiem_phong.py && py
 
 ## 1. Vì sao phòng hiện tại chán: chẩn đoán có số
 
-Ảnh `bao-cao/anh-2026-10-18-m0b-lan3/l3_dau_phong.png` và `godot/data/phong/c1_01..08` cho thấy:
+Ảnh `bao-cao/anh-2026-10-18-m0b-lan3/l3_dau_phong.png` và `assets/data/phong/c1_01..08` cho thấy:
 
 | Vấn đề | Bằng chứng |
 |---|---|
@@ -582,7 +582,7 @@ m3 Cọc Đáy và m8 Lò Rèn Nguội là phòng mới, thay Đầm Muối và 
 Mọi trạng thái động nằm trong `World` và băm trạng thái (07 §9.2). Lưu đầu phòng (04 §8) đặt lại toàn bộ, nên không cần lưu giữa phòng.
 `b` đặt trên `~` vẫn dùng `Grid._water_point` như hiện tại.
 
-**Trường JSON mới** của `data/phong/<id>.json` (đã có trong `mau_phong_c1.json`):
+**Trường JSON mới** của `assets/data/phong/<id>.json` (đã có trong `mau_phong_c1.json`):
 `"cap": 1–3`, `"yeu_to": ["trieu","vo",…]`, `"diem_nhan": [{"loai","x","y","w","h"}]` (view vẽ chồng; không có luật),
 `"san": "cat|hang|tro|…"` (bộ tile sàn), `"toi": 0.5–1.0` (độ tối lớp nền), `"trieu": {"chu_ky": 14, "kho": 8, "bao_truoc": 1.0}` (tùy chọn).
 `chuong.json` thêm `yeu_to_tu_phong`. Ở `ngan_sach.json` hoặc file mới `vat_the.json`: số liệu §3.4.
@@ -630,7 +630,7 @@ Phần mô phỏng AI lấy mẫu mọi điểm `s` × mọi chỗ người chơ
 | c1_m7 Bến Chài | 10/10 | 39% | 64% | 0% | 26,5% | 10,9% | **0%** |
 | c1_m8 Lò Rèn Nguội | 10/10 | 70% | 33% | 0% | 16,3% | 16,3% | **0%** |
 
-8 sơ đồ đang có trong `godot/data/phong/` (mốc so sánh, `python3 kiem_phong.py --hien-tai`):
+8 sơ đồ đang có trong `assets/data/phong/` (mốc so sánh, `python3 kiem_phong.py --hien-tai`):
 
 | Sơ đồ | Luật bắt buộc | Che chắn | Thấy P lúc vào | AI hiện tại: cận chiến kẹt | Trường dòng: kẹt |
 |---|---|---|---|---|---|

@@ -10,7 +10,7 @@ Kiểm (in ra, sai thì thoát mã 1): mọi điểm lấy mẫu mỗi 0,5 px n�
 `tests/test_phong.gd` kiểm lại cùng luật trong Godot.
 
 Chạy:  python3 tools/sinh_duong_boi.py c1_phu [--mo 7] [--cach 8] [--ghi]
-       (không --ghi: chỉ in số liệu; --ghi: viết khối "duong_boi" vào godot/data/phong/<id>.json, giữ nguyên phần còn lại của file)
+       (không --ghi: chỉ in số liệu; --ghi: viết khối "duong_boi" vào assets/data/phong/<id>.json, giữ nguyên phần còn lại của file)
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ import numpy as np
 from scipy import ndimage
 
 DIR_GAME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIR_PHONG = os.path.join(DIR_GAME, "godot", "data", "phong")
+DIR_PHONG = os.path.join(DIR_GAME, "assets", "data", "phong")
 W, H, O = 16, 26, 16
 NUOC = "~B"
 
