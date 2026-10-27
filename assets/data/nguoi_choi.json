@@ -41,8 +41,8 @@
     "hoa_rong_ban_kinh": 14,
     "hoa_rong_he_so": 1.5,
     "hoa_rong_nhip": 0.25,
-    "song_ban_kinh": 40,
-    "song_he_so": 3.0,
+    "song_ban_kinh": 64,
+    "song_he_so": 4.0,
     "xoa_dan_ban_kinh": 16,
     "tu_lai_nhip": 0.3,
     "tu_lai_cum": 48,
@@ -71,7 +71,7 @@
     "toi_da": 4
   },
   "the_hoi_mau": 0.15,
-  "day_lui": 3,
+  "day_lui": 4,
   "mieu": {
     "hoi_mau": 0.4,
     "ban_kinh": 54

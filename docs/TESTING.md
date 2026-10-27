@@ -71,6 +71,13 @@ Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh
 máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
 (tiêu chí M0b (6)).
 
+**Vào thẳng phòng N có build như người chơi thật**: `--phong=N` trần vào phòng N **tay trắng** (giữ nguyên cho kịch bản và bản phát lại).
+Thêm `--the-tu-dong[=mức]` thì trước khi vào phòng N áp **N−2 lần chọn thẻ tự động** (phòng 10 = 8 thẻ, 02 §11.1): bộ chọn thẻ của bot
+(`BotBrain.auto_picks`, mức = giá trị cờ, không có thì mức của `--tu-dong`, rồi `trung_binh`) chọn trên một World nháp qua `RunDecision` /
+`World.apply_decision`, tất định theo seed; danh sách nối sau `--ky-nang` vào `go_loi.ky_nang` (nằm trong bản phát lại). Log in
+`the-tu-dong: 8/8 lần chọn trước phòng 10 (seed 7): ...`. Không kèm `--phong` thì bỏ qua. Ví dụ trên Mac (headless, bot):
+`GODOT --headless --path . -- --seed=7 --phong=10 --the-tu-dong --tu-dong=trung_binh --toc=8 --thoat-sau-ket-qua`.
+
 **Thư mục kiểm thử**: có bất kỳ cờ kiểm thử nào (`--seed, --kich-ban, --anh, --tu-dong, --bat-tu, --do-hieu-nang, --kiem-chu, --ho-so`) thì hồ sơ + lượt lưu
 nằm ở `user://kiem_thu/`, không đụng hồ sơ thật; `--moi` khi đó chỉ xóa thư mục kiểm thử; ngôn ngữ mặc định `vi` (`--ngon-ngu=en` để thử tiếng Anh).
 Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) thêm `--menu` (hoặc `--tiep-tuc`) để đi đường người chơi.

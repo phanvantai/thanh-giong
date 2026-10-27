@@ -164,7 +164,7 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 	var w := sandbox()
 	var p := w.player
 	var near := dummy(w, p.pos + Vector2(0, -12), 100000.0)
-	var mid := dummy(w, p.pos + Vector2(0, -36), 100000.0)   # 36 px: ngoài thân lúc đầu, trong sóng 40 px
+	var mid := dummy(w, p.pos + Vector2(0, -36), 100000.0)   # 36 px: ngoài thân lúc đầu
 	var far := dummy(w, p.pos + Vector2(0, -200), 100000.0)
 	p.long_khi = 100.0
 	w.spawn_enemy_bullet(p.pos + Vector2(10, 0), Vector2.ZERO, 3.0, 8.0)
@@ -194,12 +194,13 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 		if count_type(ev, Events.DRAGON_ENDED) > 0:
 			var wave := first_of(ev, Events.DRAGON_WAVE)
 			t.check(not wave.is_empty(), "kết thúc bằng sóng nước")
-			t.near(float(wave.get("radius", 0.0)), 40.0, 0.001, "sóng bán kính 40")
+			t.near(float(wave.get("radius", 0.0)), 64.0, 0.001, "sóng bán kính 64 (Cú Đáp Rồng)")
+			t.eq(wave.get("pos", Vector2.INF), p.pos, "sóng nổ ở chỗ đáp")
 			var wave_hits := {}
 			for e2 in ev:
 				if e2["type"] == Events.ENEMY_HIT and e2["source"] == LongKhi.SRC_WAVE:
 					wave_hits[int(e2["uid"])] = int(e2["amount"])
-			t.eq(int(wave_hits.get(near.uid, 0)), 30, "sóng 300% ATK (10 × 3) lên quái gần")
+			t.eq(int(wave_hits.get(near.uid, 0)), 40, "sóng 400% ATK (10 × 4) lên quái gần")
 			t.check(not wave_hits.has(far.uid), "quái xa 200 px không trúng sóng")
 			t.eq(p.invuln_steps, 90, "+1,0 s bất tử sau Hóa Rồng + 0,5 s sau khi đáp (02 §3, chơi thử M1 lượt 1 + lượt 4)")
 			break
@@ -209,6 +210,37 @@ func test_dragon_body_damage_wave_and_bullets(t: Object) -> bool:
 	t.check(mid.hp < mid.hp_max, "quái 36 px bị sóng/thân trúng")
 	t.eq(far.hp, far.hp_max, "quái xa 200 px không bị gì (rồng tự lao vào cụm gần nhất, không lao sang quái lẻ)")
 	t.eq(p.long_khi, 0.0, "Long Khí từ 0 sau khi hóa")
+	return true
+
+
+## "Cú Đáp Rồng" (đề xuất lượt 3 story 001, T1): sóng cuối nổ ở chỗ đáp, bán kính 64 px — quái cách 50 px trúng, đạn địch cách 30 px bị xóa.
+func test_dragon_land_wave_hits_and_clears(t: Object) -> bool:
+	var w := sandbox()
+	var p := w.player
+	var spot := Grid.cell_center(Vector2i(Grid.W / 2, Grid.H / 2))   # giữa sân trống: an toàn, không góc → không dời, sóng nổ đúng chỗ này
+	p.pos = spot
+	var foe := dummy(w, spot + Vector2(50, 0), 100000.0)
+	w.spawn_enemy_bullet(spot + Vector2(0, 30), Vector2.ZERO, 3.0, 8.0)
+	p.state = Player.State.DRAGON
+	p.dragon_steps = 1
+	p.dragon_chain = Chain.make(4, spot, Vector2.UP, 10.0, 14.0)
+	w.take_events()
+	LongKhi.end_dragon(w, p, true)
+	var ev := w.take_events()
+	var wave := first_of(ev, Events.DRAGON_WAVE)
+	t.check(not wave.is_empty(), "có sóng")
+	t.eq(p.pos, spot, "không dời (chỗ hết rồng đã an toàn)")
+	t.eq(wave.get("pos", Vector2.INF), p.pos, "sóng ở chỗ đáp")
+	var hit := 0
+	var cleared := 0
+	for e in ev:
+		if e["type"] == Events.ENEMY_HIT and int(e["uid"]) == foe.uid and e["source"] == LongKhi.SRC_WAVE:
+			hit = int(e["amount"])
+		if e["type"] == Events.BULLETS_CLEARED and str(e.get("reason", "")) == LongKhi.SRC_WAVE:
+			cleared += int(e["count"])
+	t.eq(hit, 40, "quái cách 50 px trúng sóng 64 px: 400% ATK (10 × 4)")
+	t.eq(cleared, 1, "đạn địch cách 30 px bị sóng xóa")
+	t.eq(w.enemy_bullets.count, 0, "không còn đạn địch")
 	return true
 
 
@@ -652,7 +684,7 @@ func test_dragon_vs_chain_boss(t: Object) -> bool:
 			if wave_hits.size() == 1:
 				var wp := e.overlap(wave["pos"], float(wave["radius"]))
 				t.eq(int(wave_hits[0]["part"]), wp, "sóng: mảnh = mảnh gần nhất trong bán kính sóng")
-				t.eq(int(wave_hits[0]["amount"]), Damage.finalize(10.0 * 3.0 * e.chain.factor[wp]), "sóng: 300% ATK × V mảnh")
+				t.eq(int(wave_hits[0]["amount"]), Damage.finalize(10.0 * 4.0 * e.chain.factor[wp]), "sóng: 400% ATK × V mảnh")
 			t.eq(p.vel, Vector2.ZERO, "hết Hóa Rồng: bỏ đà rồng (vel = 0)")
 			break
 	t.check(ended, "Hóa Rồng kết thúc")
@@ -861,7 +893,7 @@ func test_knockback_bounce_pierce(t: Object) -> bool:
 				hit = ev
 		if not hit.is_empty():
 			break
-	t.near((hit.get("knockback", Vector2.ZERO) as Vector2).length(), 3.0, 0.01, "đẩy lùi 3 px (02 §12)")
+	t.near((hit.get("knockback", Vector2.ZERO) as Vector2).length(), 4.0, 0.01, "đẩy lùi 4 px (02 §12; story 001 lượt 3: từ 3)")
 	t.check(e.pos.y < 200.0 - 2.9, "quái lùi theo hướng đạn")
 	# Nảy tường
 	var w2 := sandbox()

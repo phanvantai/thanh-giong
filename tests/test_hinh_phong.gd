@@ -311,7 +311,7 @@ func test_phong_so_msdf(t: Object) -> bool:
 	var chu := "0123456789+-/%×.Né!Độn Cháy"
 	for i: int in chu.length():
 		t.check(f.has_char(chu.unicode_at(i)), "so_vien thiếu '%s'" % chu[i])
-	for ten: String in ["so_vien_thuong", "so_vien_chi_mang", "so_vien_vang", "so_vien_hud"]:
+	for ten: String in ["so_vien_thuong", "so_vien_chi_mang", "so_vien_vang", "so_vien_ne", "so_vien_hud"]:
 		var ls: LabelSettings = load("res://assets/phong/%s.tres" % ten) as LabelSettings
 		t.check(ls != null, "không nạp được %s.tres" % ten)
 		if ls != null:

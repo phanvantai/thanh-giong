@@ -1024,7 +1024,7 @@
  "lua": [],
  "dong": [],
  "san": "hang",
- "toi": 0.55,
+ "toi": 0.75,
  "chan_phu": {
   "trong_min": 0.882,
   "vach_min": 0.624,
@@ -1035,10 +1035,10 @@
  "vram_mb": 18.0,
  "bang_mau_sua": 0,
  "bang_mau_vram": {
-  "vung": 0,
+  "vung": 1,
   "lan": 1,
   "astc": 0,
-  "etc2": 88,
+  "etc2": 68,
   "so_mau_sua": 0,
   "dich_max": 0.0
  },
@@ -1093,5 +1093,5 @@
  "ghi_chu": [
   "điểm nhấn sàn tự sinh: xuong_ca (5,10 5×3)"
  ],
- "bam_nguon": "d57b1da1"
+ "bam_nguon": "08e3a612"
 }

@@ -23,12 +23,20 @@ ghi file đó qua `adb shell run-as` rồi mở app. `$P3 chay` không cờ thì
 (Intent extra `command_line_params` không dùng được: activity launcher của template không chuyển tiếp extra, `GodotApp` không export.)
 
 Cờ giống trên Mac (docs/07 §9.5, `docs/TESTING.md` §2): `--seed=`, `--tu-dong[=de|trung_binh|gioi|hoan_hao]`, `--toc=`, `--bat-tu`, `--phong=`,
-`--long-khi=`, `--ky-nang=`, `--kich-ban=`, `--anh=` + `--cho=`, `--moi`, `--menu`, `--ngon-ngu=en`... Thêm: `--log-hieu-nang[=giây]` (mục 6).
+`--long-khi=`, `--ky-nang=`, `--the-tu-dong[=mức]`, `--kich-ban=`, `--anh=` + `--cho=`, `--moi`, `--menu`, `--ngon-ngu=en`... Thêm:
+`--log-hieu-nang[=giây]` (mục 6).
 Có cờ kiểm thử thì hồ sơ + lượt lưu nằm ở `user://kiem_thu/`, không đụng hồ sơ thật.
+
+**Chấm trận trùm thì thêm `--the-tu-dong`.** `--phong=N` trần vào phòng N tay trắng (0 thẻ), nên trận Thuồng Luồng dài hơn thật nhiều.
+`--phong=N --the-tu-dong` vào phòng N sau **N−2 lần chọn thẻ tự động** (phòng 10 = 8 thẻ, như người chơi thật). Thẻ do bộ chọn của bot
+chọn (mức = giá trị cờ, không có thì mức của `--tu-dong`, rồi `trung_binh`), tất định theo seed. `$P3 log` có dòng
+`the-tu-dong: 8/8 lần chọn trước phòng 10 (seed N): <id,...>`. Không kèm `--phong` thì cờ bị bỏ qua. `chay` ghi cờ nguyên văn vào
+`co_thu.txt`, nên không cần sửa `pixel3.sh`.
 
 ```bash
 $P3 chay --tu-dong=trung_binh --seed=1                     # bot tự chơi
 $P3 chay --tu-dong=trung_binh --bat-tu --phong=10 --long-khi=60   # vào thẳng Thuồng Luồng, Long Khí gần đầy
+$P3 chay --seed=3 --phong=10 --the-tu-dong                  # Thuồng Luồng với 8 thẻ tự chọn (người chơi / agent chạm tay)
 $P3 chay --seed=5 --bat-tu                                  # người (agent) chạm tay qua adb, mục 4
 ```
 

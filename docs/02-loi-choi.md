@@ -35,6 +35,7 @@ trong 12 sơ đồ của chương, **gồm cả 01**, với luật: không trùn
 
 1. Màn chuyển (mờ đen 0,3 s). Người chơi đứng ở giữa mép dưới phòng (ô `P` của sơ đồ).
 2. Quái của đợt 1 hiện: vòng sáng tại chỗ 0,6 s, trong lúc đó quái **không gây sát thương và không nhận sát thương**.
+   Phòng 1–4: mỗi quái mới hiện chờ thêm `hien_quai.tre_don_dau` (1,0 s) mới ra đòn đầu (vẫn đi, chạm vẫn đau; trùm không áp dụng) — story 001 lượt 3: người mới mất máu khi chưa kịp nhìn.
    Không điểm hiện nào cách người chơi dưới **48 px** (bỏ điểm đó, lấy điểm khác của sơ đồ).
 3. Phòng 12–19: đợt 2 hiện khi còn ≤ 2 quái sống hoặc sau **6 s** kể từ đợt 1 (20/10 M2: từ 10 s), tùy cái nào đến trước.
 4. Hết quái (gồm quái phụ như Ốc Con) → **khoảnh khắc thở**: đạn địch còn trên màn tan, nhạc giảm 6 dB trong 2 s, cửa đồng ở mép trên mở (tiếng chiêng), mọi vỏ sò
@@ -120,7 +121,7 @@ Bật/tắt trong Cài đặt (mặc định bật). Trúng đòn: 15 ms; Hóa R
 | Phòng trùm phụ, trùm | Vào phòng thì Long Khí = max(hiện tại, 50) |
 | Thời lượng | **3,0 s** (+0,5 s mỗi lần lấy kỹ năng Hơi Rồng; Mặt Trống ô "Rồng Lâu" +0,5 s). Chơi thử M1 lượt 2: 2,0 s quá ngắn, không thành cao trào |
 | Di chuyển | Thành rồng nước dài 4 đốt, tốc 170 px/s, lái bằng cần; không chạm cần thì tự lao về chỗ đông quái nhất (tính lại mỗi 0,3 s). Trượt dọc tường, không xuyên tường |
-| Sát thương | 150% ATK mỗi 0,25 s lên mỗi quái chạm vào (bán kính 14 px); kết thúc bằng sóng nước bán kính 40 gây 300% ATK. Không nhân hệ số vũ khí, không chí mạng (§11). Đầu rồng chạm trống đồng của Mộc Tinh thì đánh trống (03 §5.3) |
+| Sát thương | 150% ATK mỗi 0,25 s lên mỗi quái chạm vào (bán kính 14 px); kết thúc bằng sóng nước **nổ tại chỗ đáp** đúng bước hiện lại, bán kính 64 gây 400% ATK, xóa đạn địch trong bán kính ("Cú Đáp Rồng", story 001 lượt 3, 27/10; trước: 40 px, 300% ở đầu rồng — chỗ đáp cách quái ≥ 40 px nên gần như không trúng). Không nhân hệ số vũ khí, không chí mạng (§11). Đầu rồng chạm trống đồng của Mộc Tinh thì đánh trống (03 §5.3) |
 | Phòng thủ | Bất tử; xóa đạn địch trong bán kính 16 px quanh đầu rồng; thêm 1,0 s bất tử sau khi kết thúc (để thoát khỏi thân trùm / bầy quái mà rồng vừa lao vào) |
 | Trong lúc hóa | Không tự đánh bằng vũ khí; kỹ năng hộ vệ (rắn, chim, rùa) vẫn chạy |
 
@@ -152,7 +153,7 @@ Dùng chung hệ thống "chuỗi đốt" với Ngư Tinh, Thuồng Luồng, R�
 ### 4.3. "Né!"
 
 Đạn trúng khi khoảng cách tâm–tâm ≤ `4 + r_đạn` (4 = hitbox người chơi). Đạn địch đi qua với khoảng cách nhỏ nhất ≤ `4 + r_đạn + đệm_né`
-(**đệm_né = 6 px**, Mặt Trống "Nước Lách" 8 / 10) mà không trúng → chữ nhỏ "Né!" màu xanh ngọc, +2 Long Khí, tiếng "xẹt" nhẹ.
+(**đệm_né = 6 px**, Mặt Trống "Nước Lách" 8 / 10) mà không trúng → chữ "Né!" 16 px xanh ngọc viền mực (bằng số sát thương, story 001 lượt 3: trước là chữ nhỏ không ai thấy) + vòng chớp 6 px 0,1 s, +2 Long Khí, tiếng "xẹt" nhẹ.
 Mỗi viên đạn chỉ tính một lần; nội nghỉ 0,5 s. Không tính "Né!" khi đang bất tử hoặc đang Hóa Rồng.
 
 ### 4.4. Trạng thái
@@ -459,7 +460,7 @@ Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu
 
 | Sự kiện | Phản hồi |
 |---|---|
-| Đạn trúng quái | Quái chớp trắng 2 khung hình (shader), đẩy lùi 3 px (trùm 0), số sát thương trắng nổi lên 12 px trong 0,5 s (phông số pixel) |
+| Đạn trúng quái | Quái chớp trắng 2 khung hình (shader), đẩy lùi 4 px (trùm 0; story 001 lượt 3: từ 3), số sát thương trắng nổi lên 16 px trong 0,5 s (MSDF viền mực; story 001 lượt 2: từ 12) |
 | Chí mạng | Số vàng to hơn (×1,5), khựng hình 40 ms |
 | Hạ quái | Khựng hình 60 ms (không cộng dồn quá 100 ms/giây), nổ 6–10 hạt theo màu quái; Tinh Anh/trùm phụ: rung màn 2 px 0,15 s |
 | Người chơi trúng đòn | Rung màn 3 px 0,2 s, viền đỏ mép màn 0,2 s, nhấp nháy suốt thời gian bất tử, rung máy 15 ms |
@@ -467,6 +468,7 @@ Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu
 | Chọn kỹ năng | 3 thẻ lật lần lượt cách 0,08 s; thẻ Quý viền xanh ngọc, Thần viền vàng + tiếng trống đồng |
 | Né sát | "Né!" (§4.3) |
 | Hóa Rồng | Màn tối 30% 0,1 s, tiếng gầm (đàn bầu trượt xuống + sóng), vệt nước sau đuôi rồng |
+| Kết thúc Hóa Rồng (Cú Đáp Rồng) | Khựng 80 ms, rung màn 4 px 0,2 s, rung máy 30 ms, vòng nước 0,25 s tại chỗ đáp (story 001 lượt 3) |
 | Trùm chuyển pha | Trùm bất tử 1,5 s, chớp, rung 4 px, xóa đạn trên màn, tên pha hiện giữa màn (ví dụ "Ngư Tinh nổi giận") |
 | Trùm chết | Chậm thời gian 0,25× trong 1,2 s, rung 4 px, 40 hạt, rung máy 40 ms |
 

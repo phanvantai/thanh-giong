@@ -64,3 +64,23 @@ Báo cáo: `bao-cao/2026-10-27-choi-thu-story001-a2.md`, `-b2.md`.
 4. Vào phòng 2 mất 6 máu trong ~3 s đầu (A).
 5. Đường tới cửa phòng 1 bị xương cá voi + đá mỏ neo chắn; mũi tên đè lên mỏ neo (A).
 6. Hang tối phòng 9 khó thấy quái nhỏ; cầu gai đen phòng 7 trông như bẫy (A, B); 2–3 vạch cùng hướng chập thành một dải (B).
+
+---
+
+# Lượt 3 — cài đặt (27/10/2026), chờ chơi thử
+
+Theo `bao-cao/2026-10-27-de-xuat-luot3-story001.md` (game-designer), đo nền `bao-cao/2026-10-27-luot3-do-nen.md`.
+
+| Việc | Kết quả |
+|---|---|
+| T1 Cú Đáp Rồng | Sóng nổ tại chỗ đáp, 64 px, ×4, xóa đạn trong bán kính; khựng 80 ms, rung màn 4 px, rung máy 30 ms, vòng nước 0,25 s |
+| T6 chỗ đáp | Phòng 7 seed 4: không phải hốc (người chấm đọc nhầm lưới). Phòng trùm seed 7: ô góc gần nhất không phải hốc ≥ 3 phía → (14, 18) thay (12, 24) |
+| T2 "Né!" | 16 px xanh ngọc viền mực + vòng chớp; `tests/kich_ban/ne_sat.txt`; đo nền trung vị 1 lần né / phòng → giữ `dem_ne` 6 |
+| T3 trùm phụ | Mở đầu chỉ đòn A 20 → 12 s. **Giữ máu 1.200** (đo nền: trung vị trận 59,7 s đã giữa 45–75 s; giảm máu chỉ làm dễ thêm). Cờ `--the-tu-dong` cho thẻ khi vào thẳng phòng N |
+| T4 | `day_lui` 3 → 4; nhật ký âm `AM <id> t=` ở bản dev. Test riêng từng hàng 02 §12: dời sang story 007 |
+| T5 | Phòng 1–4 quái thêm 1,0 s mới ra đòn đầu; mẹo phòng 1 lượt đầu; mũi tên cửa không đè ô chặn; hang tối `c1_05` `toi` 0,55 → 0,75 |
+| Phát lại | Ghi lại 3 bản (`m0b_c1`, `m1_c1`, `m2_c1`), mỗi bản 3 lần cùng băm |
+
+**Đo lại (headless):** `trung_binh` 200 seed qua phòng 10 **76,5%** (nền 71,5%; trần M1 65% — **tiêu chí 7 chưa đạt**, cân bằng chương 1 làm ở story 002/003 theo mục tiêu M2); trận Thuồng Luồng trung vị 61,8 s; `hoan_hao` 0/20 chết (Thường 71,5 s, Ác Mộng 108,4 s).
+
+**Test:** 476 test, 35 lỗi — chỉ lỗi đã biết (`test_hinh_man` 34 → story 004, `test_spawner_budget` 1 → story 002), 0 SCRIPT ERROR.

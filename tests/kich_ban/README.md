@@ -269,6 +269,22 @@ Bấm Đổi thẻ ngay khi màn chọn thẻ hiện (thẻ còn lật), `chon 3
 | 13 | man_hinh | `phong` |
 | 14 | ky_nang | `hoa_chim_lac:1` (Đổi thẻ đã ăn; `kim_ban_cheo:1` = không ăn) |
 
+## ne_sat.txt — `--seed=5` (KHÔNG bất tử; Q, đề xuất lượt 3 story 001 T2, 27/10/2026)
+
+Chứng minh "Né!" có bắn ra: đứng ở P tự đánh, viên đầu tiên của Tôm Binh (bước ≈ 301) rơi gần thẳng đứng xuống x ≈ 136; bước ngang 11 px
+ngay trước khi nó tới → làn đạn cách tâm **11,1 px** (trúng ≤ 7, "Né!" ≤ 13), sự kiện NEAR_MISS ở bước ≈ 311. Dừng trước viên thứ hai
+(bước ≈ 352) để số lần né đúng 1. Mục `kiem so_ne` = số sự kiện NEAR_MISS từ đầu lượt (`World.near_miss_count`). Trên Pixel 3 nhìn thấy
+chữ "Né!" 16 px ngọc trên đầu Long Quân + vòng ngọc chớp 0,1 s ngay sau dòng 19. Phụ thuộc nhịp bắn Tôm Binh ở `c1_01` (kể cả
+`hien_quai.tre_don_dau` của T5): đổi AI / ngân sách hiện quái thì dời `cho 4.5` theo bước viên đầu tới.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 8 | phong | `1` |
+| 9, 11 | so_ne | `0` |
+| 19 | vi_tri | `147,392` |
+| 23 | so_ne | `1` (đúng một lần) |
+| 24 | mau | `100/100` (không trúng) |
+
 ## Ghi chú viết kịch bản
 
 - Tọa độ px logic màn 270 × 480; phòng lệch (7, 40), ô 16 px. Chạm điều khiển phải ở y ≥ 40 (dải HUD bị bỏ).

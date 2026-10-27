@@ -13,7 +13,8 @@ const FONT_NUMBER := "res://assets/phong/so_vien.ttf"   # MSDF có viền (D2) �
 const NUMBER_SETTINGS := {
 	"thuong": "res://assets/phong/so_vien_thuong.tres",      # 16 px trắng điệp viền mực 4 — số sát thương (story 001 chơi thử lượt 1: 12 → 16 px, cỡ sinh ở kgd_so.py)
 	"chi_mang": "res://assets/phong/so_vien_chi_mang.tres",  # 22 px viền 5 + bóng — chí mạng (trên mộc son)
-	"vang": "res://assets/phong/so_vien_vang.tres",          # 11 px nghệ viền 3 — "Cháy", "Né!"
+	"vang": "res://assets/phong/so_vien_vang.tres",          # 11 px nghệ viền 3 — "Cháy", "Độn!"
+	"ne": "res://assets/phong/so_vien_ne.tres",              # 16 px ngọc viền mực 4 — "Né!" (đề xuất lượt 3 T2: 11 px nghệ không ai thấy)
 	"hud": "res://assets/phong/so_vien_hud.tres",            # 10 px — số trên HUD
 }
 const FRAME_9 := "res://assets/ui/khung_9.png"
@@ -35,6 +36,7 @@ const NGHE := Color("#E7A321")          # vàng nghệ — ánh sáng, đòn ng�
 const NGHE_NHAT := Color("#F0D9A0")
 const NHU := Color("#C8A251")           # nhũ vàng — chỉ Hóa Rồng / Thần / Song Kỹ (≤ 5% màn)
 const NHU_SANG := Color("#F4E2A4")
+const NGOC := Color("#3FB5A8")         # xanh ngọc (06 §0 bảng Biển Đông) — chữ "Né!" + vòng chớp né (đề xuất lượt 3 T2)
 const LUC := Color("#5E8B3A")           # mã hoá hành (chỉ giao diện): Mộc
 const BAC := Color("#9B988F")           # Kim
 const THO := Color("#A9782F")           # Thổ
@@ -106,7 +108,7 @@ static func number() -> Font:
 	return _res(FONT_NUMBER) as Font
 
 
-## LabelSettings của phông số (`thuong` / `chi_mang` / `vang` / `hud`) — có viền mực sẵn.
+## LabelSettings của phông số (`thuong` / `chi_mang` / `vang` / `ne` / `hud`) — có viền mực sẵn.
 static func number_settings(kind: String = "thuong") -> LabelSettings:
 	return _res(str(NUMBER_SETTINGS.get(kind, NUMBER_SETTINGS["thuong"]))) as LabelSettings
 

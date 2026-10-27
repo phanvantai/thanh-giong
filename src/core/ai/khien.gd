@@ -146,7 +146,7 @@ func _tick_walk(enemy: Enemy, world: World) -> void:
 		_begin_open(enemy, world)
 		return
 	var target := world.player.pos
-	if pinch_cd <= 0 and _player_close(enemy, world):
+	if pinch_cd <= 0 and enemy.first_attack_steps <= 0 and _player_close(enemy, world):  # kẹp không qua hồi: chặn riêng trễ đòn đầu
 		_begin_pinch(enemy, world)
 		return
 	var before := enemy.pos

@@ -26,7 +26,7 @@ kiem vi_tri              # đã rời chỗ cũ (tự lao)
 anh hoa_rong_giua.png
 cho 2.1
 kiem trang_thai          # hết dragon (3,15 s > 3,0 s; Q lượt 3 — trước 2,0 s)
-kiem trum_mau            # thấp hơn trước khi hóa (thân 150% mỗi 0,25 s + sóng 300%)
+kiem trum_mau            # thấp hơn trước khi hóa (thân 150% mỗi 0,25 s; sóng 400% nổ ở chỗ đáp — seed 5 đáp xa trùm nên sóng không trúng)
 kiem long_khi            # 0–1 (cộng lại từ 0 sau khi kết thúc)
 kiem mau                 # vẫn = trước (1,0 s bất tử sau khi kết thúc chưa hết hẳn)
 thoat

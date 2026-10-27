@@ -7,7 +7,7 @@ const BT := preload("res://tests/test_ai_ban_thang.gd")
 
 # ---------------------------------------------------------------- tiện ích
 
-## Quái thật (có AI), đã hiện xong, máu lớn. `overrides` ghi đè tham_so_ai (bản sao riêng) trước setup.
+## Quái thật (có AI), đã hiện xong (cả trễ đòn đầu), máu lớn. `overrides` ghi đè tham_so_ai (bản sao riêng) trước setup.
 static func spawn(w: World, kind: String, p: Vector2, elite: bool = false, overrides: Dictionary = {}) -> Enemy:
 	var e := Spawner.make_enemy(w, kind, p, elite)
 	if not overrides.is_empty():
@@ -17,6 +17,7 @@ static func spawn(w: World, kind: String, p: Vector2, elite: bool = false, overr
 			a.params = ps
 	w.add_enemy(e)
 	e.spawn_steps = 0
+	e.first_attack_steps = 0   # sẵn đòn (sandbox ở phòng 1; trễ đòn đầu: test_ai_ban_thang::test_tre_don_dau_phong_som)
 	e.hp_max = 100000.0
 	e.hp = e.hp_max
 	w.take_events()

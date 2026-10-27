@@ -43,7 +43,7 @@ static func sandbox(seed_v: int = 1, extra: Dictionary = {}, extra_rows: Diction
 	return w
 
 
-## Tôm Binh thật (có AI), đã hiện xong, máu lớn để đạn người chơi không giết. `cooldown` < 0 → giữ hồi mặc định.
+## Tôm Binh thật (có AI), đã hiện xong (cả trễ đòn đầu), máu lớn để đạn người chơi không giết. `cooldown` < 0 → giữ hồi mặc định.
 ## `overrides` ghi đè tham_so_ai (bản sao riêng, không đụng dữ liệu dùng chung) trước khi setup.
 static func shrimp(w: World, p: Vector2, cooldown: int = 0, elite: bool = false, overrides: Dictionary = {}) -> Enemy:
 	var e := Spawner.make_enemy(w, "tom_binh", p, elite)
@@ -53,6 +53,7 @@ static func shrimp(w: World, p: Vector2, cooldown: int = 0, elite: bool = false,
 		(e.ai[0] as EnemyAI).params = ps
 	w.add_enemy(e)
 	e.spawn_steps = 0
+	e.first_attack_steps = 0   # đã hiện xong và sẵn đòn (sandbox ở phòng 1 — trễ đòn đầu có test riêng: test_tre_don_dau_phong_som)
 	e.hp_max = 100000.0
 	e.hp = e.hp_max
 	if cooldown >= 0:
@@ -288,6 +289,38 @@ func test_no_shot_while_spawning(t: Object) -> bool:
 	t.check(tel.size() >= 1, "có ngắm sau khi hiện")
 	if tel.size() >= 1:
 		t.check(int(tel[0]["step"]) >= spawn + World.steps(0.5) - 1, "không ngắm khi đang hiện / ngay khi vừa hiện")
+	return true
+
+
+## Trễ đòn đầu (ngan_sach hien_quai.tre_don_dau 1,0 s, phòng 1..tre_don_dau_den_phong 4; đề xuất lượt 3 T5): Tôm Binh phòng 2 không
+## ngắm, không bắn trước 0,6 s (vòng sáng) + 1,0 s; phòng 6 như cũ. Cùng seed → phát đầu phòng 2 trễ đúng 60 bước so với phòng 6.
+func test_tre_don_dau_phong_som(t: Object) -> bool:
+	var first_shot := {}
+	var first_tel := {}
+	for room: int in [2, 6]:
+		var w := sandbox(3)
+		w.state.room_index = room
+		pacify(w)
+		var e := Spawner.make_enemy(w, "tom_binh", w.player.pos + Vector2(0, -90), false)
+		e.hp_max = 100000.0
+		e.hp = e.hp_max
+		w.add_enemy(e)
+		t.eq(e.first_attack_steps, World.steps(1.0) if room == 2 else 0, "phòng %d: trễ đòn đầu" % room)
+		var start := w.step_index
+		first_shot[room] = -1
+		for i in 60 * 5:
+			var evs := w.step(idle())
+			if int(first_tel.get(room, -1)) < 0 and not of_type(evs, Events.TELEGRAPH_STARTED).is_empty():
+				first_tel[room] = w.step_index - start
+			if w.enemy_bullets.count > 0:
+				first_shot[room] = w.step_index - start
+				break
+	var gate := World.steps(0.6) + World.steps(1.0)
+	t.check(int(first_shot[2]) > gate, "phòng 2: phát đầu sau 0,6 + 1,0 s (bước %d > %d)" % [first_shot[2], gate])
+	t.check(int(first_tel.get(2, -1)) > gate, "phòng 2: vạch ngắm đầu sau 0,6 + 1,0 s (bước %d)" % int(first_tel.get(2, -1)))
+	t.check(int(first_shot[6]) > 0 and int(first_shot[6]) <= World.steps(0.6) + World.steps(1.5) + World.steps(0.5) + 1,
+		"phòng 6: bắn như cũ (bước %d)" % first_shot[6])
+	t.eq(int(first_shot[2]) - int(first_shot[6]), World.steps(1.0), "phòng 2 trễ đúng 1,0 s so với phòng 6")
 	return true
 
 

@@ -458,6 +458,28 @@ func test_near_miss(t: Object) -> bool:
 	return true
 
 
+## Đề xuất lượt 3 T2: viên đi qua cách 10 px → đúng MỘT sự kiện NEAR_MISS (không lặp mỗi bước khi còn trong đệm) và `kiem so_ne`
+## (kịch bản ne_sat.txt) đếm đúng 1; viên cách 20 px → không sự kiện, bộ đếm giữ nguyên.
+func test_near_miss_once_and_script_count(t: Object) -> bool:
+	var w := sandbox()
+	var p := w.player.pos
+	t.eq(ScriptInput.check_value(w, "so_ne"), "0", "kiem so_ne đầu lượt")
+	w.spawn_enemy_bullet(p + Vector2(-60, -10), Vector2(90, 0), 3.0, 8.0)
+	var near := 0
+	for i in 90:
+		near += count_type(w.step(idle()), Events.NEAR_MISS)
+	t.eq(near, 1, "10 px: đúng một sự kiện Né!")
+	t.eq(ScriptInput.check_value(w, "so_ne"), "1", "kiem so_ne = 1")
+	w.spawn_enemy_bullet(p + Vector2(-60, -20), Vector2(90, 0), 3.0, 8.0)
+	near = 0
+	for i in 90:
+		near += count_type(w.step(idle()), Events.NEAR_MISS)
+	t.eq(near, 0, "20 px: không Né!")
+	t.eq(ScriptInput.check_value(w, "so_ne"), "1", "kiem so_ne giữ 1")
+	t.eq(w.player.hp, w.player.hp_max, "không viên nào trúng")
+	return true
+
+
 func test_contact_damage(t: Object) -> bool:
 	var w := sandbox()
 	var e := dummy(w, w.player.pos + Vector2(8, 0), 1000.0)

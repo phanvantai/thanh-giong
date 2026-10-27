@@ -146,6 +146,9 @@ static func make_enemy(world: World, kind: String, p: Vector2, elite: bool, mini
 	e.bullet_damage = float(dan) * dmg_scale if dan != null else 0.0
 	e.speed = spd
 	e.spawn_steps = World.steps(rules.b("hien_quai/thoi_gian", 0.6))
+	# Trễ đòn đầu (đề xuất lượt 3 T5): phòng 1..tre_don_dau_den_phong, quái thường chờ thêm tre_don_dau giây sau vòng sáng mới ra đòn đầu.
+	if r >= 1 and r <= int(rules.b("hien_quai/tre_don_dau_den_phong", 0.0)):
+		e.first_attack_steps = World.steps(rules.b("hien_quai/tre_don_dau", 0.0))
 	var ai_kinds: Array = []
 	var ai_v: Variant = row.get("ai", "")
 	if ai_v is Array:

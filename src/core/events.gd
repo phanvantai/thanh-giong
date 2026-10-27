@@ -66,7 +66,7 @@ const PHASE_CHANGED := "phase_changed"              # uid: int, kind: String, ph
 # --- Đạn, vật phẩm ---
 const BULLET_SPAWNED := "bullet_spawned"      # side: "enemy" | "player", count: int (gộp theo loạt)
 const BULLET_BLOCKED := "bullet_blocked"      # side: String, pos: Vector2, cell: Vector2i, tile: int (Grid.*; ô chặn — vắng ở chặn do kỹ năng `by`). Hướng dẫn "đứng sau đá" chỉ nhận ô trong phòng (không phải tường bao)
-const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int, reason?: "hoa_rong" | "pha" | "sach_phong" | "hoi_sinh" | "long_mach"
+const BULLETS_CLEARED := "bullets_cleared"    # side: String, count: int, reason?: "hoa_rong" | "song_rong" | "pha" | "sach_phong" | "hoi_sinh" | "long_mach"
 const PICKUP_SPAWNED := "pickup_spawned"      # id: int, kind: "vo_so", pos: Vector2, amount: int (số gốc)
 const PICKUPS_ATTRACTED := "pickups_attracted"  # count: int, seconds: float (mọi vỏ sò bay về người chơi)
 const PICKUP_COLLECTED := "pickup_collected"  # kind: "vo_so", amount: int (vỏ sò cộng thêm trên HUD, đã nhân hệ số), count: int (số vật phẩm gộp

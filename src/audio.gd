@@ -499,6 +499,7 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0, bus_override: 
 	_last_played_ms[id] = now
 	_starts_in_frame += 1
 	stats["phat"] = int(stats["phat"]) + 1
+	_log_am(id)
 	if meta.has("nhuong_nhac"):
 		var y: Dictionary = meta["nhuong_nhac"] as Dictionary
 		yield_music(float(y.get("db", 0.0)), float(y.get("giay", 0.0)))
@@ -512,6 +513,16 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0, bus_override: 
 				play(str(a[0]), volume_db + (float(a[1]) if a.size() > 1 else 0.0), float(a[2]) if a.size() > 2 else 1.0, bus)
 		_in_kem = false
 	return true
+
+
+## Nhật ký âm thanh (T4b, chỉ bản dev): mỗi tiếng phát thật in một dòng `AM <id> t=<giây mô phỏng>` — người chấm quay
+## màn hình Pixel 3 bằng adb (không có tiếng) đọc qua `tools/pixel3.sh log` (print → logcat `I/godot`). Giây mô phỏng =
+## `World.step_index × World.DT` của trận đang gắn; ngoài trận (menu, chưa gắn) in `t=-`. Bản phát hành không in gì.
+func _log_am(id: String) -> void:
+	if not OS.is_debug_build():
+		return
+	var w: World = _world()
+	print("AM %s t=%s" % [id, ("%.2f" % (w.step_index * World.DT)) if w != null else "-"])
 
 
 ## Lật một thẻ kỹ năng theo bậc ("thuong" | "quy" | "than"; 02 §12): lật + chuông ngọc nhỏ (Quý) / trống đồng (Thần).
@@ -904,6 +915,7 @@ func play_loop(id: String, volume_db: float = 0.0) -> int:
 	p.stream = stream
 	p.volume_db = volume_db
 	p.play()
+	_log_am(id)
 	var h: int = _next_loop_handle
 	_next_loop_handle += 1
 	_loops[h] = p
@@ -1050,6 +1062,7 @@ func _play_music(id: String, fade: float = MUSIC_FADE) -> void:
 		if p.stream != null:
 			p.pitch_scale = pitch
 			p.play()   # cùng khung → bắt đầu cùng khối trộn → đồng bộ mẫu
+	_log_am(id)   # nhạc lặp: chỉ một dòng lúc bắt đầu
 	slot.tween = create_tween()
 	slot.tween.tween_property(slot.base, "volume_db", 0.0, maxf(fade, 0.01))
 

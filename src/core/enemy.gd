@@ -23,6 +23,10 @@ var boss: bool = false             # trùm phụ **và** trùm chương
 var sub_boss: bool = false         # chỉ trùm phụ (phòng 10)
 var alive: bool = true
 var spawn_steps: int = 0           # số bước vòng sáng còn lại (0,6 s): không gây/nhận sát thương, không bị chọn
+## Trễ đòn đầu (ngan_sach `hien_quai/tre_don_dau`, phòng 1..`tre_don_dau_den_phong`; Spawner.make_enemy đặt): số bước còn lại sau vòng
+## sáng mà quái chưa được ra đòn — `tempo_mult()` = 0 nên mọi hồi đếm bằng AIKit.tempo_ticks đứng yên (không ngắm, không bắn, không
+## báo trước); vẫn đi, chạm thân vẫn đau. World đếm lùi theo bước thật sau AI.
+var first_attack_steps: int = 0
 var contact_enabled: bool = true   # AI tắt khi cần (vd. chỉ gây chạm trong đòn húc đã báo)
 var contact_attack: String = "cham"  # id đòn của chạm thân cho "Bị hạ bởi" (05 §4.8): AI đổi khi đang húc ("huc"), trả "cham" khi xong
 var terrain_mult: float = 1.0      # hệ số tốc chạy theo ô đang đứng (lưới chậm 40%...) — World đặt mỗi bước trước AI (Props.enemy_speed_mult)
@@ -84,9 +88,9 @@ func speed_mult() -> float:
 	return (1.0 - slow) * terrain_mult
 
 
-## Hệ số nhịp đánh cho AI (đếm hồi/ngắm/bắn): (1 − Chậm), 0 khi Choáng. Trói vẫn bắn.
+## Hệ số nhịp đánh cho AI (đếm hồi/ngắm/bắn): (1 − Chậm), 0 khi Choáng hoặc còn trễ đòn đầu (`first_attack_steps`). Trói vẫn bắn.
 func tempo_mult() -> float:
-	if stun_steps > 0:
+	if stun_steps > 0 or first_attack_steps > 0:
 		return 0.0
 	return 1.0 - slow
 
@@ -168,6 +172,6 @@ func move_toward_point(world: World, target: Vector2, px_per_s: float) -> void:
 ## Mọi trường ảnh hưởng luật (trừ `hit_flash_steps` — chỉ cho view). `vars` qua World.canonical (thứ tự khóa không đổi băm).
 func hash_parts() -> Array:
 	return [uid, kind, pos, vel, facing, radius, hp, hp_max, contact_damage, bullet_damage, speed, flying, elite, minion,
-		boss, sub_boss, alive, spawn_steps, contact_enabled, targetable, anim, World.canonical(vars), group, phase, phase_thresholds,
+		boss, sub_boss, alive, spawn_steps, first_attack_steps, contact_enabled, targetable, anim, World.canonical(vars), group, phase, phase_thresholds,
 		invuln_steps, last_hit_part, slow, slow_steps, burn_coef, burn_steps, burn_tick, poison_coef, poison_steps, poison_tick,
 		root_steps, root_cd_steps, stun_steps, chain.hash_parts() if chain != null else null, weak_open, weak_part, hp_floor]

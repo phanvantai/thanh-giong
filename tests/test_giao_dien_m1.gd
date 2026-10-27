@@ -478,7 +478,7 @@ func test_so_gioi_han_moi_quai(t: Object) -> bool:
 		drawn_by_label += 1 if lb.visible else 0
 	t.eq(drawn_by_label, 0, "không Label số nào tự vẽ")
 	t.check(wv._popups.get_node_or_null("SoNoi") is Node2D, "có nút SoNoi vẽ gom")
-	t.eq(Array(WorldView.POPUP_KINDS), ["thuong", "vang", "chi_mang"], "lượt kiểu: thường → vàng → chí mạng (mộc dưới số trắng)")
+	t.eq(Array(WorldView.POPUP_KINDS), ["thuong", "vang", "ne", "chi_mang"], "lượt kiểu: thường → vàng → ngọc \"Né!\" → chí mạng (mộc dưới số trắng)")
 	_free_run(t, rc)
 	return true
 

@@ -8,7 +8,9 @@ Xuất:
   assets/phong/so_vien.ttf (+ .import: multichannel_signed_distance_field = true, msdf_pixel_range 16, msdf_size 64)
   assets/phong/so_vien_thuong.tres     LabelSettings: 16 px, TRANG, viền 4 px MUC          — số sát thương thường (story 001 chơi thử lượt 1: 12 px nhỏ trên màn 6")
   assets/phong/so_vien_chi_mang.tres   LabelSettings: 22 px, TRANG, viền 5 px MUC          — chí mạng (đặt trên mộc son của F)
-  assets/phong/so_vien_vang.tres       LabelSettings: 11 px, NGHE, viền 3 px MUC           — chữ trạng thái "Cháy", "Né!"
+  assets/phong/so_vien_vang.tres       LabelSettings: 11 px, NGHE, viền 3 px MUC           — chữ trạng thái "Cháy", "Độn!"
+  assets/phong/so_vien_ne.tres         LabelSettings: 16 px, NGỌC #3FB5A8, viền 4 px MUC  — "Né!" (đề xuất lượt 3 T2: bằng số sát thương;
+                                       viền 4 ở MSDF 64 ≈ 1 px tối ở cỡ 16 — như số thường)
   assets/phong/so_vien_hud.tres        LabelSettings: 10 px, TRANG, viền 3 px MUC          — 96/120, 128 trên HUD
 Cỡ là px LOGIC (canvas_items stretch phóng lên); MSDF giữ nét ở mọi cỡ, outline_size ≤ msdf_pixel_range / 2.
 Chạy: python3 tools/sinh_hinh/kgd_so.py   rồi mở Godot / `--import` một lần.
@@ -96,6 +98,7 @@ def main() -> int:
     _nhan("so_vien_thuong.tres", 16, "#FAF4E4", 4)
     _nhan("so_vien_chi_mang.tres", 22, "#FAF4E4", 5, bong=1)
     _nhan("so_vien_vang.tres", 11, "#E7A321", 3)
+    _nhan("so_vien_ne.tres", 16, "#3FB5A8", 4)
     _nhan("so_vien_hud.tres", 10, "#FAF4E4", 3)
     print(DICH)
     return 0

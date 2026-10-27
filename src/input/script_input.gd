@@ -386,6 +386,9 @@ static func check_value(world: World, muc: String) -> String:
 			return str(world.alive_enemy_count(true))
 		"so_dan":
 			return str(world.enemy_bullets.count)
+		"so_ne":
+			# Số lần "Né!" (sự kiện NEAR_MISS) từ đầu lượt — kịch bản ne_sat.txt (đề xuất lượt 3 T2).
+			return str(world.near_miss_count)
 		"trang_thai":
 			return world.player.state_name()
 		"than_khi":

@@ -1,0 +1,25 @@
+# ne_sat.txt — một viên đạn Tôm Binh đi qua cách Long Quân 10–12 px → đúng MỘT lần "Né!" (02 §4.3; đề xuất lượt 3 T2). Luồng Q.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/ne_sat.txt --seed=5 [--toc=4]
+# Giá trị mong đợi: tests/kich_ban/README.md. Tọa độ px logic màn 270 × 480; P của c1_01 = phòng (136, 392). Đứng ở P thì viên đầu
+# tiên (bước ≈ 301) rơi gần thẳng đứng xuống x ≈ 136; bước ngang 11 px ngay trước khi nó tới → làn đạn cách tâm ≈ 11 px (trúng ≤ 7,
+# "Né!" ≤ 13 = 7 + dem_ne 6). Kịch bản dừng trước viên thứ hai (bước ≈ 352) để số lần né là đúng 1.
+
+# --- 1. Đầu phòng 1: đứng ở P tự đánh, chờ Tôm Binh ngắm và bắn ---
+kiem phong               # 1
+kiem so_ne               # 0
+cho 4.5
+kiem so_ne               # 0 (chưa viên nào tới)
+
+# --- 2. Bước sang phải 11 px khi viên đầu đang bay tới (kéo 20 px = tốc tối đa, giữ 0,13 s) ---
+giu 135 300
+keo 20 0 0.05
+cho 0.13
+nha
+cho 0.1
+kiem vi_tri              # 147,392
+
+# --- 3. Viên đạn lướt qua (không trúng) → đúng một sự kiện "Né!" ---
+cho 0.6
+kiem so_ne               # 1
+kiem mau                 # 100/100 (không trúng)
+thoat

@@ -9,10 +9,12 @@ extends RefCounted
 ## Mức rung (px, giây) — một chỗ duy nhất để chỉnh (02 §12):
 ##   NHE   1 px 0,08 s  — (dự phòng; 02 §12 không cho chí mạng rung — chí mạng chỉ khựng 40 ms)
 ##   VUA   2 px 0,15 s  — hạ Tinh Anh, hạ trùm phụ (02 §12 "Hạ quái"), bắt đầu Hóa Rồng, vò dầu nổ (giao-viec A → F.4)
-##   MANH  3 px 0,20 s  — người chơi trúng đòn, sóng cuối Hóa Rồng
+##   MANH  3 px 0,20 s  — người chơi trúng đòn
 ##   TRUM  4 px 0,25–0,30 s — trùm chuyển pha, trùm (chính) chết
 ## Rung mới chỉ thay rung cũ khi mạnh hơn phần còn lại (không cộng dồn thành rung loạn).
-## Rung máy chỉ ở 3 mức của 02 §12 / API §3: trúng đòn 15 ms, Hóa Rồng 30 ms, trùm chết 40 ms (review F M1: bỏ 20 ms ở sóng rồng).
+## Rung máy chỉ ở 3 mức của 02 §12 / API §3: trúng đòn 15 ms, Hóa Rồng 30 ms (bắt đầu + "Cú Đáp Rồng"), trùm chết 40 ms.
+## "Cú Đáp Rồng" (sóng cuối Hóa Rồng nổ ở chỗ đáp — đề xuất lượt 3 story 001, T1): khựng 80 ms (tính vào trần khựng 100 ms/s của
+## RunController), rung màn 4 px 0,2 s, rung máy 30 ms như lúc bắt đầu Hóa Rồng; vòng nước 0,25 s do WorldView vẽ.
 ## Trùm phụ (Thuồng Luồng, `sub_boss`) chết = dòng "Hạ quái" của 02 §12 (khựng 60 ms + rung 2 px 0,15 s) — KHÔNG chậm thời gian /
 ## chớp trắng / rung máy (chỉ trùm chính); phần "to" của trùm phụ là hình (mực loang lớn, 2 nổ, 40 mảnh — WorldView).
 
@@ -25,6 +27,10 @@ const LEVELS := {
 }
 const HITSTOP_CRIT := 0.04
 const HITSTOP_KILL := 0.06
+const HITSTOP_DRAGON_LAND := 0.08    # "Cú Đáp Rồng"
+const DRAGON_LAND_SHAKE := 4.0
+const DRAGON_LAND_SHAKE_S := 0.2
+const DRAGON_LAND_VIBRATE_MS := 30
 const DRAGON_SLOW_SCALE := 0.25      # kích hoạt Hóa Rồng: chậm khung 0,15 s (GĐMT lượt 1 C2) — thuần hiển thị như khựng hình
 const DRAGON_SLOW_S := 0.15
 ## Nhịp cao trào Hóa Rồng (02 §12; nc2 / GĐMT lượt 2 "không có nhịp cao trào"): màn tối mực 30% GIỮ 0,1 s (cùng lúc chậm khung 0,15 s)
@@ -136,7 +142,9 @@ func react(e: Dictionary) -> void:
 			dragon_shake_in = DRAGON_SHAKE_DELAY
 			vibrate(30)
 		Events.DRAGON_WAVE:
-			shake_level(Level.MANH)
+			_hitstop(HITSTOP_DRAGON_LAND)
+			shake(DRAGON_LAND_SHAKE, DRAGON_LAND_SHAKE_S)
+			vibrate(DRAGON_LAND_VIBRATE_MS)
 		Events.PROP_EXPLODED:
 			_hitstop(HITSTOP_CRIT)
 			shake_level(Level.VUA)

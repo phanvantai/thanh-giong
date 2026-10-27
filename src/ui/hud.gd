@@ -369,6 +369,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 					hint_once("tinh_anh", UiKit.tr_or("ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"))
 			Events.ROOM_STARTED:
 				var rt := str(e.get("room_type", ""))
+				# Mẹo phòng 1 (đề xuất lượt 3 T5b): chỉ lượt đầu đời hồ sơ (`luot_dau_tien`, main.gd), xếp trước "sau_da".
+				if str(e.get("map_id", "")) == "c1_01" and rc != null and rc.world != null and rc.world.state != null \
+						and bool(rc.world.state.rule_settings.get("luot_dau_tien", false)):
+					hint_once("phong_1", UiKit.tr_or("ui.goi_y.phong_1", "Thả tay là phóng lao. Kéo để chạy, né đạn hồng."))
 				if rt == "mieu":
 					hint_once("mieu", UiKit.tr_or("ui.goi_y.mieu", "Miếu — đi tới bàn thờ để dâng hương"))
 				elif rt == "chien_dau" and rc != null and rc.world != null and _has_inner_walls(rc.world.grid):

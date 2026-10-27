@@ -36,6 +36,9 @@ const POPUP_MIN_SCALE := 0.35
 const POPUP_INK_PAD := 1.5                # px logic viền mực của phông số tràn ngang ngoài cỡ Label
 const POPUP_SIDE := 5.0                   # lệch ngang ± cho số kế tiếp cùng quái
 const PLAYER_POPUP_RISE := 40.0           # "Né!" trên đỉnh mũ lông (tâm hitbox − 33 px) và thanh máu nhỏ
+const NE_RING_R := 6.0                    # chớp vòng ngọc khi "Né!" (đề xuất lượt 3 T2): bán kính 6 px quanh tâm hitbox Long Quân,
+const NE_RING_GROW := 6.0                 # nở thêm 6 px,
+const NE_RING_S := 0.1                    # trong 0,1 s
 const PLAYER_BAR_RISE := 38.0
 const FLYING_SHADOW_DROP := 4.0           # quái bay (Sứa Lửa): bóng thấp hơn chân → lơ lửng
 const PHASE_FLASH_S := 0.3                # trùm chuyển pha: chớp trắng (02 §12)
@@ -153,7 +156,7 @@ var _popups: Node2D
 ## tham số MSDF) và xen kiểu thì cắt lô (đo 62–74 draw call). Nhãn Label chỉ còn giữ chữ, cỡ, vị trí, tỉ lệ, màu nhân (ẩn, không
 ## vẽ); nút `SoNoi` vẽ theo lượt: với từng kiểu (thường → vàng "Cháy/Né/Độn" → chí mạng) — mộc son (chí mạng) → bóng → viền mực → chữ,
 ## nên các nhãn cùng kiểu cùng lượt nằm liền nhau trong một lô.
-const POPUP_KINDS: PackedStringArray = ["thuong", "vang", "chi_mang"]
+const POPUP_KINDS: PackedStringArray = ["thuong", "vang", "ne", "chi_mang"]
 var _popup_draw: Node2D
 var _bullets: BulletView
 var paper: PaperOverlay
@@ -257,6 +260,12 @@ const DOOR_HINT_FAR := 56.0
 const DOOR_HINT_HZ := 1.2
 var _door_hint_on := false
 var _door_hint_at := Vector2.ZERO
+var _door_arrow_at := Vector2.ZERO          # tâm mũi tên cửa (`_door_arrow_spot`): không đè ô chặn
+## Mũi tên cửa (đề xuất lượt 3 T5b): cao 14 px, rộng 2 × DOOR_ARROW_HALF_W; tâm 1,5 ô dưới chân cửa. Cột đặt mũi tên phải thông
+## DOOR_ARROW_LANE ô liền dưới cửa (lối thẳng tới cửa), không thì dời sang lối thông gần nhất trong cột cửa ± 1.
+const DOOR_ARROW_H := 14.0
+const DOOR_ARROW_HALF_W := 7.0
+const DOOR_ARROW_LANE := 4
 var _player_state: int = -1
 var _player_state_t: float = 0.0
 var _player_hit_t: float = -10.0
@@ -1498,6 +1507,8 @@ func _update_door(w: World) -> void:
 	var ys := float(cua.get("y_sap", cy + 1.0))
 	_door_hint_at = Vector2(cx, cy)
 	_door_hint_on = g.door_open and not w.is_awaiting() and _player_base.distance_to(_door_hint_at) > DOOR_HINT_FAR
+	if _door_hint_on:
+		_door_arrow_at = _door_arrow_spot(g, _door_hint_at)
 	_door.visible = true
 	_door.position = Vector2(cx, ys)
 	_door.offset = -chan + Vector2(0, (cy - ys) / _door.scale.y)
@@ -1513,6 +1524,48 @@ func _update_door(w: World) -> void:
 		_door.frame = int(shine[i]) if i < shine.size() else open_f
 
 
+## Tâm mũi tên cửa: 1,5 ô dưới chân cửa `at`. Giữ x của cửa khi mọi cột mũi tên phủ đều thông DOOR_ARROW_LANE ô liền dưới cửa; không thì
+## lấy dải cột thông liền nhau (trong cột cửa ± 1) có tâm gần cửa nhất và đặt mũi tên giữa dải — c1_01: mỏ neo chắn dưới cột 6–7 → dải
+## cột 8–9, x 144, hàng 2. Không cột nào thông → giữ x của cửa.
+func _door_arrow_spot(g: Grid, at: Vector2) -> Vector2:
+	var row0 := g.door_cells[0].y + 1
+	var y := at.y + 1.5 * T
+	var x0 := floori((at.x - DOOR_ARROW_HALF_W) / T)
+	var x1 := floori((at.x + DOOR_ARROW_HALF_W - 0.01) / T)
+	var giu := true
+	for col in range(x0, x1 + 1):
+		giu = giu and _door_lane_clear(g, col, row0)
+	if giu:
+		return Vector2(at.x, y)
+	var c0 := Grid.W
+	var c1 := -1
+	for c in g.door_cells:
+		c0 = mini(c0, c.x)
+		c1 = maxi(c1, c.x)
+	var best_x := at.x
+	var best_d := INF
+	var dau := -1
+	for col in range(c0 - 1, c1 + 3):
+		var ok := col <= c1 + 1 and _door_lane_clear(g, col, row0)
+		if ok and dau < 0:
+			dau = col
+		elif not ok and dau >= 0:
+			var mx := float(dau + col) * 0.5 * T
+			if absf(mx - at.x) < best_d:
+				best_d = absf(mx - at.x)
+				best_x = mx
+			dau = -1
+	return Vector2(best_x, y)
+
+
+## Cột `col` thông đi bộ DOOR_ARROW_LANE ô từ hàng `row0` xuống (lối thẳng tới cửa).
+func _door_lane_clear(g: Grid, col: int, row0: int) -> bool:
+	for r in range(row0, row0 + DOOR_ARROW_LANE):
+		if g.blocks_walk(Vector2i(col, r)):
+			return false
+	return true
+
+
 # =====================================================================================================
 # Vẽ lớp (draw callbacks)
 # =====================================================================================================
@@ -1522,8 +1575,10 @@ func _draw_door_hint() -> void:
 	var nhip := 0.5 + 0.5 * sin(_t * TAU * DOOR_HINT_HZ)
 	var a := 0.35 + 0.45 * nhip
 	_overlay.draw_circle(_door_hint_at - Vector2(0, 10), 18.0, Color(UiKit.NGHE, a * 0.5))
-	var dinh := _door_hint_at + Vector2(0, 10.0 + 3.0 * sin(_t * TAU * DOOR_HINT_HZ))
-	var mui := PackedVector2Array([dinh, dinh + Vector2(7, 7), dinh + Vector2(3, 7), dinh + Vector2(0, 4), dinh + Vector2(-3, 7), dinh + Vector2(-7, 7)])
+	var dinh := _door_arrow_at + Vector2(0, -DOOR_ARROW_H * 0.5 + 3.0 * sin(_t * TAU * DOOR_HINT_HZ))
+	var hw := DOOR_ARROW_HALF_W
+	var mui := PackedVector2Array([dinh, dinh + Vector2(hw, 8), dinh + Vector2(3, 8), dinh + Vector2(3, DOOR_ARROW_H),
+			dinh + Vector2(-3, DOOR_ARROW_H), dinh + Vector2(-3, 8), dinh + Vector2(-hw, 8)])
 	_overlay.draw_colored_polygon(mui, Color(UiKit.NGHE, minf(1.0, a + 0.2)))
 	var vien := mui.duplicate()
 	vien.append(mui[0])
@@ -2051,7 +2106,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 					fx_over.play("trung", at, "chi_mang" if crit else "chay", float(randi() % 4) * PI / 2.0, 1.05 if crit else 0.8)
 					_squash[uid] = _t
 			Events.NEAR_MISS:
-				_popup_over_player(UiKit.tr_or("ui.so.ne", "Né!"))
+				# Đề xuất lượt 3 T2 (hai người chơi thử chưa thấy "Né!"): chữ 16 px ngọc viền mực + chớp vòng ngọc 6 px trong 0,1 s.
+				# Cả hai ở dưới lớp đạn (Popups / FxOver < LopDanDich, 02 §5.2). Không khựng hình.
+				_popup_over_player(UiKit.tr_or("ui.so.ne", "Né!"), "ne")
+				fx_over.ring(_player_base, NE_RING_R, NE_RING_R + NE_RING_GROW, NE_RING_S, UiKit.NGOC, 2.0)
 			Events.PLAYER_DODGED:
 				if str(e.get("how", "")) == "dodge":
 					_popup_over_player(UiKit.tr_or("ui.so.don", "Độn!"))
@@ -2076,7 +2134,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_chains.dragon_roar_left = ChainView.ROAR_TIME
 			Events.DRAGON_WAVE:
 				var r := float(e.get("radius", 40.0))
-				fx_under.ring(at, 6.0, r, 0.4, Color(UiKit.TRANG, 0.95), 2.0, 3)
+				fx_under.ring(at, 6.0, r, 0.25, Color(UiKit.TRANG, 0.95), 2.0, 3)   # "Cú Đáp Rồng": vòng nước tỏa tới bán kính sóng trong 0,25 s
 				fx_under.play("song", at, "", 0.0, r / 24.0, 0.9)
 				# bông nổ sóng nằm DƯỚI Long Quân + trùm (bot lượt 3: bông nổ + hàm trùm ngay trên đầu người chơi lúc đáp)
 				fx_under.play("no", at, "than", 0.0, r / 24.0)
@@ -2397,14 +2455,14 @@ func popup_text(i: int) -> String:
 	return _popup_labels[i].text if i >= 0 and i < POPUP_POOL else ""
 
 
-## Nhãn trạng thái của người chơi ("Né!", "Độn!"): TRÊN ĐẦU (trên thanh máu nhỏ), không ở tâm, để không che sprite; chỉ một nhãn
-## mỗi lúc — nhãn cũ còn sống thì dùng lại ô đó.
-func _popup_over_player(text: String) -> void:
+## Nhãn trạng thái của người chơi ("Né!" kiểu `ne`, "Độn!" kiểu `vang`): TRÊN ĐẦU (trên thanh máu nhỏ), không ở tâm, để không che
+## sprite; chỉ một nhãn mỗi lúc — nhãn cũ còn sống thì dùng lại ô đó.
+func _popup_over_player(text: String, kind: String = "vang") -> void:
 	var at := _player_base + Vector2(0, -PLAYER_POPUP_RISE + 6.0)
 	if _player_popup >= 0 and _popup_age[_player_popup] < POPUP_LIFE:
-		_popup(text, at, "vang", -2, _player_popup)
+		_popup(text, at, kind, -2, _player_popup)
 	else:
-		_player_popup = _popup(text, at, "vang", -2)
+		_player_popup = _popup(text, at, kind, -2)
 
 
 ## Hiện số nổi có đáy cách `at` 6 px; trả về ô pool đã dùng. `kind`: thuong / chi_mang (mộc son) / vang. `uid` ≥ 0: tối đa

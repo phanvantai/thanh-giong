@@ -18,6 +18,8 @@ extends Control
 ##   --kiem-chu           màn kiểm phông chữ (05 §8, tiêu chí M0b (6)): mẫu chữ có dấu ở 8 / 10 / 12 / 16 px
 ##   --ngon-ngu=vi|en
 ##   --chuong=N, --phong=N, --ky-nang=a,b, --than-khi=x, --long-khi=N   (07 §9.5; go_loi trong tiêu đề → nằm trong bản phát lại)
+##   --the-tu-dong[=mức]  kèm --phong=N: vào phòng N sau N−2 lần chọn thẻ tự động (bộ chọn thẻ của bot mức `mức`, mặc định mức của
+##                        --tu-dong rồi trung_binh; tất định theo seed — BotBrain.auto_picks); kết quả ghi vào go_loi.ky_nang
 ##   --het-sau=N          hết lát cắt sau phòng N (mặc định 10 ở M1 — docs/08 §1; 0 = chơi tiếp tới 20)
 ##   --dem-an-toan=N      giả lập đệm vùng an toàn trên N px logic (tai thỏ / đảo động, như mockup 24) khi chạy trên Mac
 ##   --giay=0             tắt lượt nhân giấy toàn màn (so ảnh / chế độ tiết kiệm pin)
@@ -209,6 +211,21 @@ func _make_header() -> Dictionary:
 	if args.has("canh"):
 		dbg.merge(Showcase.header_debug(str(args["canh"])), true)
 	st.debug = dbg
+	# --the-tu-dong[=mức] kèm --phong=N: N−2 lần chọn thẻ tự động (bộ chọn của bot, World nháp cùng tiêu đề → tất định theo seed) nối sau
+	# --ky-nang vào go_loi.ky_nang. Không có --phong thì bỏ qua; không có cờ thì --phong vẫn vào tay trắng như cũ (kịch bản, bản phát lại).
+	if args.has("the-tu-dong"):
+		if dbg.has("phong_dau"):
+			var so_lan := maxi(0, int(dbg["phong_dau"]) - 2)
+			var lv := str(args["the-tu-dong"]) if str(args["the-tu-dong"]) != "" else str(args.get("tu-dong", ""))
+			var picks := BotBrain.auto_picks(st.to_header(), so_lan, lv)
+			var ds := PackedStringArray([str(dbg["ky_nang"])]) if dbg.has("ky_nang") else PackedStringArray()
+			ds.append_array(picks)
+			dbg["ky_nang"] = ",".join(ds)
+			st.debug = dbg
+			print("the-tu-dong: %d/%d lần chọn trước phòng %d (seed %d): %s" % [picks.size(), so_lan, int(dbg["phong_dau"]),
+				st.seed_value, ",".join(picks)])
+		else:
+			print("the-tu-dong: bỏ qua — chỉ dùng kèm --phong=N")
 	return st.to_header()
 
 

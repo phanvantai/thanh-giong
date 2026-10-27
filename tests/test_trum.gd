@@ -80,7 +80,7 @@ func test_du_lieu_thuong_luong(t: Object) -> bool:
 	t.near(float(don["B"]["cho_sau_rong"]), 1.2, 0.0001, "B: chờ 1,2 s sau khi rồng hết")
 	# Chơi thử M1 lượt 2: 20 s đầu chỉ A (Ác Mộng tắt); 2 s đầu sau rồng không trồi trong 40 px quanh chỗ đáp.
 	t.eq(row["mo_dau"].get("chu_ky"), ["A"], "mở đầu chỉ đòn A")
-	t.near(float(row["mo_dau"].get("giay", 0)), 20.0, 0.0001, "mở đầu 20 s")
+	t.near(float(row["mo_dau"].get("giay", 0)), 12.0, 0.0001, "mở đầu 12 s (story 001 lượt 3; trước 20 s)")
 	t.eq((row["ac_mong_them"]["mo_dau"] as Dictionary).get("chu_ky"), [], "Ác Mộng: không có chu kỳ mở đầu")
 	t.near(float(don["B"]["tranh_diem_dap"]), 2.0, 0.0001, "B: tránh chỗ đáp 2 s sau rồng")
 	t.check(float(don["B"]["cach_diem_dap"]) >= float(don["B"]["ban_kinh"]) + 4.0 + 8.0, "B: trồi cách chỗ đáp > bán kính vòng + hb + 8")
@@ -289,9 +289,9 @@ func _sequence(w: World, n_attacks: int, limit: int = 60 * 120) -> Array:
 
 
 func test_chu_ky_thuong_va_ac_mong(t: Object) -> bool:
-	# Thường: 20 s đầu chỉ A (chu kỳ mở đầu) — A bắt đầu ở ~1,0 / 5,3 / 9,6 / 13,9 / 18,2 s — rồi vào thẳng B: A → B → A → C lặp.
-	t.eq(_sequence(boss_world(3, false, true), 10), ["A", "A", "A", "A", "A", "B", "A", "C", "A", "B"],
-		"Thường: 20 s đầu chỉ A, rồi B → A → C → A lặp")
+	# Thường: 12 s đầu chỉ A (chu kỳ mở đầu; story 001 lượt 3, trước 20 s) — A bắt đầu ở ~1,0 / 5,3 / 9,6 s — rồi vào thẳng B: A → B → A → C lặp.
+	t.eq(_sequence(boss_world(3, false, true), 10), ["A", "A", "A", "B", "A", "C", "A", "B", "A", "C"],
+		"Thường: 12 s đầu chỉ A, rồi B → A → C → A lặp")
 	t.eq(_sequence(boss_world(3, true, true), 10), ["A", "B", "D", "A", "C", "A", "B", "D", "A", "C"], "Ác Mộng: A → B → D → A → C")
 	# Nghỉ `nghi_giua_don` (1,3 s) giữa các đòn (đếm theo bước thật khi không bị Chậm).
 	var w := boss_world(4, false, true)
@@ -647,7 +647,7 @@ func test_don_b_khong_troi_o_cho_dap(t: Object) -> bool:
 	return true
 
 
-## Chơi thử M1 lượt 2: 20 s đầu trận chỉ đòn A (bơi vòng, không báo trước) — không vòng đỏ / quạt nào của trùm; đòn B đầu tiên sau 20 s.
+## Chơi thử M1 lượt 2 (story 001 lượt 3: 20 → 12 s): 12 s đầu trận chỉ đòn A — không vòng đỏ / quạt nào của trùm; đòn B đầu tiên sau 12 s.
 func test_mo_dau_20s_chi_don_a(t: Object) -> bool:
 	var w := boss_world(3, false, true)
 	var b := w.get_boss()
@@ -657,17 +657,17 @@ func test_mo_dau_20s_chi_don_a(t: Object) -> bool:
 	for i in 60 * 40:
 		var s := w.step_index
 		var evs := w.step(InputFrame.new())
-		if ai.fight_steps <= 60 * 20:
+		if ai.fight_steps <= 60 * 12:
 			for e in BT.of_type(evs, Events.TELEGRAPH_STARTED):
 				if int(e["owner"]) == b.uid and str(e["kind"]) != Telegraph.LINE:
 					tele_before += 1
-			t.check(ai.current == "" or ai.current == "A", "20 s đầu chỉ A (bước %d: %s)" % [s, ai.current])
+			t.check(ai.current == "" or ai.current == "A", "12 s đầu chỉ A (bước %d: %s)" % [s, ai.current])
 		if ai.current == "B" and first_b < 0:
 			first_b = ai.fight_steps
 			break
-	# A có vạch báo từ chơi thử story 001 lượt 1 (27/10) → 20 s đầu chỉ có vạch của đạn bơi vòng, không vòng / quạt.
-	t.eq(tele_before, 0, "20 s đầu chỉ vạch của đạn bơi vòng (không vòng / quạt)")
-	t.check(first_b > 60 * 20 and first_b <= 60 * 26, "đòn B đầu tiên ngay sau chu kỳ mở đầu (%d bước)" % first_b)
+	# A có vạch báo từ chơi thử story 001 lượt 1 (27/10) → 12 s đầu chỉ có vạch của đạn bơi vòng, không vòng / quạt.
+	t.eq(tele_before, 0, "12 s đầu chỉ vạch của đạn bơi vòng (không vòng / quạt)")
+	t.check(first_b > 60 * 12 and first_b <= 60 * 18, "đòn B đầu tiên ngay sau chu kỳ mở đầu (%d bước)" % first_b)
 	return true
 
 

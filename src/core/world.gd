@@ -58,6 +58,7 @@ var awaiting_kind: String = ""
 var awaiting_options: Variant = null
 var result: String = ""               # "thang" | "thua" | "bo" | "het_lat_cat" (RESULT_SLICE) khi phase == OVER
 var room_serial: int = 0              # tăng mỗi lần vào phòng (kịch bản `cho_phong`)
+var near_miss_count: int = 0          # số sự kiện NEAR_MISS cả lượt (kịch bản `kiem so_ne`; chỉ đếm — không vào băm/lưu)
 var enemy_bullet_cap: int = 30        # trần đạn địch của chương (02 §5.4)
 var strict: bool = false              # test: quyết định sai thì push_error
 var last_error: String = ""
@@ -306,8 +307,8 @@ func _recompute_stats() -> void:
 		"dragon_radius": rules.p("long_khi/hoa_rong_ban_kinh", 14.0),
 		"dragon_coef": rules.p("long_khi/hoa_rong_he_so", 1.5),
 		"dragon_tick_steps": maxi(1, steps(rules.p("long_khi/hoa_rong_nhip", 0.25))),
-		"dragon_wave_radius": rules.p("long_khi/song_ban_kinh", 40.0),
-		"dragon_wave_coef": rules.p("long_khi/song_he_so", 3.0),
+		"dragon_wave_radius": rules.p("long_khi/song_ban_kinh", 64.0),
+		"dragon_wave_coef": rules.p("long_khi/song_he_so", 4.0),
 		"dragon_clear_radius": rules.p("long_khi/xoa_dan_ban_kinh", 16.0),
 		"dragon_retarget": rules.p("long_khi/tu_lai_nhip", 0.3),
 		"dragon_cluster_radius": rules.p("long_khi/tu_lai_cum", 48.0),
@@ -554,6 +555,8 @@ func _tick_enemies() -> void:
 		else:
 			for a in e.ai:
 				a.tick(e, self)
+		if e.first_attack_steps > 0:
+			e.first_attack_steps -= 1   # sau AI: trễ N bước = đúng N bước hồi đứng yên (Enemy.tempo_mult)
 		if e.chain != null and e.chain.auto_follow:
 			e.chain.move_head(e.pos)
 
@@ -1225,6 +1228,7 @@ func _near_miss(i: int) -> void:
 		return
 	player.near_miss_cd_steps = steps(rules.p("ne_noi_nghi", 0.5))
 	push_event(Events.NEAR_MISS, {"pos": enemy_bullets.pos[i]})
+	near_miss_count += 1
 	player.add_long_khi(self, float(player.stats.get("lk_per_near", rules.p("long_khi/moi_ne", 2.0))))
 
 

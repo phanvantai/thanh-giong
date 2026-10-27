@@ -1044,6 +1044,38 @@ func decide(world: World) -> RunDecision:
 	return null
 
 
+## Cờ thử `--the-tu-dong[=mức]` (main.gd, kèm `--phong=N`): `so_lan` lần chọn thẻ tự động trước khi vào thẳng phòng N (N−2: người chơi
+## thật tới phòng 10 đã chọn ≈ 8 thẻ, 02 §11.1). Chạy một World nháp từ chính `header` (cùng seed + cùng tiêu đề → tất định); mỗi lần:
+## `offer_cards()` như lúc sạch phòng, bot mức `level` `decide` (đổi thẻ miễn phí nếu bot muốn) rồi `World.apply_decision` — luật rút,
+## chồng tối đa, Song Kỹ y như lượt thật. Trả mảng id đã chọn theo thứ tự (thẻ Hồi bỏ qua: vào phòng máu đầy) để main.gd ghi vào
+## `go_loi.ky_nang`; bản phát lại mang sẵn danh sách nên không chạy lại hàm này. World nháp bị bỏ, lượt thật giữ nguyên lượt đổi thẻ.
+static func auto_picks(header: Dictionary, so_lan: int, level: String = "") -> PackedStringArray:
+	var out := PackedStringArray()
+	if so_lan <= 0:
+		return out
+	var w := World.new()
+	w.strict = true
+	w.start(header)
+	var lv := level if BotProfiles.has_level(level) else BotProfiles.DEFAULT
+	var brain := BotBrain.new(BotProfiles.make(lv), RngStreams.derive_seed(int(w.state.seed_value), 0x7E7D))
+	if w.awaiting_kind == RunDecision.START_BONUS:   # Hành Trang (Mặt Trống) của hồ sơ: chọn trước để phòng được dựng
+		w.apply_decision(brain.decide(w))
+	for _i in so_lan:
+		if w.is_over() or w.room == null:
+			break
+		w.offer_cards()
+		var guard := 0
+		while w.awaiting_kind == RunDecision.CARD and guard < 8:
+			guard += 1
+			var offer: PackedStringArray = w.awaiting_options
+			var d := brain.decide(w)
+			if d == null or not w.apply_decision(d):
+				break
+			if d.kind == RunDecision.CARD and offer[int(d.value)] != Skills.HEAL_CARD:
+				out.append(offer[int(d.value)])
+	return out
+
+
 ## Chợ phiên (02 §1.3, 07 §9.3): máu < 50% → mua hồi máu; còn lại mua Thần khí (Chợ Lớn) → kỹ năng Quý → hồi máu nếu đang mất ≥ 30%
 ## → lượt đổi thẻ; hết thứ đáng mua / không đủ tiền thì rời. `awaiting_options` = mảng id món còn mua được (lõi đã lọc theo giá và
 ## "mỗi món 1 lần") + giá trị rời (`"leave"` / `"roi"`); id món nhận diện theo chuỗi (`hoi`, `than_khi`, `ky_nang`/`quy`, `doi_the`).

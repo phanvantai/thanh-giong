@@ -1,12 +1,12 @@
 {
   "_ghi_chu": "Trùm phụ chương 1 — Thuồng Luồng (docs/03 §3.2, §6; lược đồ 07 §5). Chủ file: luồng B. AI: src/core/boss/thuong_luong.gd (BossBase). Máu không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6 máu, ×1,25 sát thương; lượt đầu ×0,8). Sát thương mỗi đòn = st × Spawner.boss_damage_scale. Không pha (nguong_pha rỗng). Đổi số/AI làm lệch bản ghi phát lại → tools/phat_lai.gd -- --ghi-lai.",
   "_luoc_do": {
-    "mau": "máu gốc (03 §6: DPS 21 × 60 s × V_tb 1,0 → 1.200)",
+    "mau": "máu gốc (03 §6: DPS 21 × 60 s × V_tb 1,0 → 1.200; giữ 1.200 ở story 001 lượt 3: đo 27/10 trung vị trận bot trung_binh 59,7 s — đã giữa khoảng 45–75 s)",
     "v_tb": "hệ số V trung bình của trận (02 §11.1) — chỉ để kiểm cân bằng",
     "nguong_pha": "tỉ lệ máu đổi pha (lõi đổi pha); rỗng = một pha",
     "toc": "tốc bơi px/s (Enemy.speed; bot đọc)",
     "nghi_giua_don": "giây nghỉ giữa hai đòn (03 §3.2: 1,0; lượt thử 1 19/10: 1,3 — ≥ 1,2 s giữa hai đòn có hitbox thân; cùng lúc A 8 × mỗi 1,0 s, B vòng 0,75 s, chờ sau rồng 1,2 s)",
-    "mo_dau": "gam (giây): hiện xong thì trồi + gầm tại chỗ sinh, đứng yên rồi mới bơi ra mép hồ (0 = bỏ); chu_ky + giay (BossBase): `giay` giây đầu trận chỉ ra đòn trong `chu_ky` (chơi thử M1 lượt 2: 20 s đầu chỉ A, rồi mới thêm lan_troi), rỗng = tắt",
+    "mo_dau": "gam (giây): hiện xong thì trồi + gầm tại chỗ sinh, đứng yên rồi mới bơi ra mép hồ (0 = bỏ); chu_ky + giay (BossBase): `giay` giây đầu trận chỉ ra đòn trong `chu_ky` (chơi thử M1 lượt 2: 20 s đầu chỉ A, rồi mới thêm lan_troi; story 001 lượt 3: 12 s — 20 s lặp một đòn quá lâu), rỗng = tắt",
     "di_chuyen": "toc_boi (bơi quanh mép hồ, nghỉ, vào vòng), toc_ve (bóng lặn về mép sau đòn B), ve_toi_da (giây, lưới an toàn)",
     "manh": "Chain.from_parts: id, loai (chinh|dot|duoi), hinh [w,h], hb (tồn M1 lượt 4, 20/10: đầu 9 → 13, đốt 6 → 8, đuôi 5 → 8 cho khớp hình HD của D — đầu vẽ r ≈ 28, thân r ≈ 17; khoảng đốt 9 giữ nguyên. Bot trung_binh luyện trùm 60 seed 201–260: hạ trung vị 73,7 → 71,8 s, máu mất TB 30,3 → 29,0, chạm thân 0 → 1 lần), he_so_nhan (V: đầu 1, đốt/đuôi 0,5 — 02 §11), cham (03 §6), khoang (px tới mảnh trước theo vết)",
     "don": "id đòn → {ten (id đòn trong player_hit.attack, khóa dịch phía F), bao_truoc s (0 = không báo), st, ...tham số riêng} — luật 02 §5.1: st > 15 → bao_truoc ≥ 0,45 (trùm phụ)",
@@ -25,7 +25,7 @@
   "bay": false,
   "nghi_giua_don": 1.3,
   "dan_toi_da": 30,
-  "mo_dau": {"gam": 1.0, "chu_ky": ["A"], "giay": 20.0},
+  "mo_dau": {"gam": 1.0, "chu_ky": ["A"], "giay": 12.0},
   "di_chuyen": {"toc_boi": 80, "toc_ve": 200, "ve_toi_da": 3.0},
   "manh": [
     {"id": "dau", "loai": "chinh", "hinh": [24, 24], "hb": 13, "he_so_nhan": 1.0, "cham": 12},

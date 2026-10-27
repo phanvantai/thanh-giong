@@ -11,7 +11,7 @@ extends RefCounted
 ## chỉ tường, vò, sò, trống... chặn), nên tới được trùm nằm giữa hồ (Thuồng Luồng, c1_phu); hết rồng mà đang trên ô đi bộ không được
 ## (nước sâu) — hoặc chỗ đó không an toàn — thì Long Quân đáp xuống ô an toàn gần nhất (`land_player`, M2: ở **mọi** phòng cách mọi quái
 ## ≥ 40 px, không góc kẹt / hốc tường, không trong vùng đòn sắp tới; phòng trùm thêm ≥ 48 px tới hồ/mảnh trùm và ≥ 96 px tới đầu trùm). Chạm quái: 150% ATK mỗi 0,25 s mỗi quái (bán kính đốt 14 px);
-## kết thúc: sóng nước bán kính 40 px, 300% ATK. Không nhân W, không chí mạng (`ATK × hệ_số × M × V`). Bất tử; xóa đạn địch trong
+## kết thúc: sóng nước ở **chỗ đáp** (bước Long Quân hiện lại) bán kính 64 px, 400% ATK, xóa đạn địch trong bán kính sóng ("Cú Đáp Rồng"). Không nhân W, không chí mạng (`ATK × hệ_số × M × V`). Bất tử; xóa đạn địch trong
 ## 16 px quanh đầu; +1,0 s bất tử sau khi kết thúc (`long_khi.bat_tu_sau_hoa_rong`) + 0,5 s sau khi đáp (`long_khi.bat_tu_sau_dap`). Không tự đánh bằng vũ khí; hộ vệ (SkillEffects.tick) vẫn chạy.
 ## "Hóa Rồng tự động" (`cai_dat_luat.hoa_rong_tu_dong`): tự kích hoạt khi đầy và có ≥ 3 quái trong 96 px hoặc đang đánh trùm.
 ## Số liệu: `nguoi_choi.json › long_khi {...}` (đệm vào `player.stats` ở World._recompute_stats — kỹ năng/meta sửa được).
@@ -110,19 +110,22 @@ static func tick_dragon(world: World, p: Player, move: Vector2) -> void:
 ## Kết thúc: `wave = true` thì nổ sóng nước (hết giờ); false khi bị cắt ngang (chuyển phòng).
 static func end_dragon(world: World, p: Player, wave: bool) -> void:
 	var s := p.stats
+	p.state = Player.State.STANDING
+	var head := p.pos
+	var landed := land_player(world, p)
 	if wave:
-		var r := float(s.get("dragon_wave_radius", 40.0))
+		# "Cú Đáp Rồng" (đề xuất lượt 3 story 001, T1): sóng nổ ở CHỖ ĐÁP, đúng bước Long Quân hiện lại — chỗ đáp cách quái ≥ 40 px,
+		# mảnh trùm ≥ 48 px nên sóng 64 px (`long_khi.song_ban_kinh`) mới chạm được; xóa đạn địch trong bán kính sóng (cùng hàm đầu rồng).
+		var r := float(s.get("dragon_wave_radius", 64.0))
 		world.push_event(Events.DRAGON_WAVE, {"pos": p.pos, "radius": r})
-		var coef := float(s.get("dragon_wave_coef", 3.0))
+		var coef := float(s.get("dragon_wave_coef", 4.0))
 		for e in world.enemies:
 			if not e.is_targetable():
 				continue
 			var part := e.overlap(p.pos, r)
 			if part >= 0:
 				world.damage_enemy_other(e, coef, false, SRC_WAVE, e.part_pos(part), part)
-	p.state = Player.State.STANDING
-	var head := p.pos
-	var landed := land_player(world, p)
+		_clear_bullets(world, p.pos, r, SRC_WAVE)
 	p.stand_steps = 0
 	p.vel = Vector2.ZERO   # bỏ đà rồng (170 px/s): không trượt thêm / chạy vượt tốc chạy sau khi hóa xong
 	p.dragon_steps = 0
@@ -147,8 +150,8 @@ static func end_dragon(world: World, p: Player, wave: bool) -> void:
 ##       lưới) ở ≥ `long_khi.dap_goc_so_phia` (2) hướng là góc (story 001 chơi thử B: đáp (56, 40), (40, 56), (40, 360) ở c1_phu — cách tường 2–3 ô
 ##       nên luật kề ô cũ không bắt; góc đó vừa làm cao trào Hóa Rồng hụt vừa là chỗ núp gần như không bị đánh);
 ##   (6) không gai (gai chỉ khi không còn ô nào trong 64 px — như M1).
-## Chỗ đầu rồng hết đã tốt thì giữ nguyên (không dời). Không thì đặt vào tâm ô **tốt gần nhất**; không có ô tốt thì nới dần: bỏ (5) → bỏ dư
-## đầu trùm (`long_khi.dap_cach_dau_du`, 16 px — đầu trùm còn đi trong bước đáp, tới 900 px/s ÷ 60) nhưng giữ ≥ 96 px → bỏ (4) và
+## Chỗ đầu rồng hết đã tốt thì giữ nguyên (không dời). Không thì đặt vào tâm ô **tốt gần nhất**; không có ô tốt thì nới dần: bỏ (5) (trong các ô góc:
+## ít hướng dò gặp tường nhất trước, rồi gần nhất — đề xuất lượt 3 T6 (a)) → bỏ dư đầu trùm (`long_khi.dap_cach_dau_du`, 16 px — đầu trùm còn đi trong bước đáp, tới 900 px/s ÷ 60) nhưng giữ ≥ 96 px → bỏ (4) và
 ## đầu trùm → chỉ còn (1); bậc cuối cùng chọn ô **thoáng nhất** (xa vật nguy nhất). Trả true khi đã dời. Hàm thuần của lưới + quái + đạn (tất định).
 ## Sau khi đáp: bất tử `dragon_invuln_steps` (1,0 s) + `dragon_land_invuln_steps` (`long_khi.bat_tu_sau_dap`, 0,5 s) — `end_dragon`.
 static func land_player(world: World, p: Player) -> bool:
@@ -192,7 +195,8 @@ static func land_player(world: World, p: Player) -> bool:
 	var best := Vector2.INF
 	if any_low:
 		clean.sort()
-		var first1 := Vector3.INF          # ô bậc 1 (góc kẹt) đầu tiên
+		var first1 := Vector3.INF          # ô bậc 1 (góc kẹt) chọn: gần nhất không phải hốc ≥ 3 phía, rồi gần nhất
+		var corners: Array[Vector3] = []   # ô bậc 1 theo thứ tự gần → xa
 		var min2 := Vector3.INF            # ô bậc 2 nhỏ nhất (bad2 hoặc móc AI)
 		for v in mid:
 			if v < min2:
@@ -205,11 +209,20 @@ static func land_player(world: World, p: Player) -> bool:
 					min2 = v
 				continue
 			if ctx.threat and _corner_at(g, cache, c, ctx.open_min, ctx.pocket_reach, ctx.pocket_sides):
-				if first1 == Vector3.INF:
-					first1 = v
+				corners.append(v)
 				continue
 			best = q   # bậc 0 gần nhất
 			break
+		if not best.is_finite() and not corners.is_empty():
+			# Không ô bậc 0 (đề xuất lượt 3 story 001, T6): ô góc GẦN NHẤT không phải hốc ≥ 3 phía (vd. c1_phu seed 7 ô (12, 24)); hết ô như
+			# vậy thì ô góc gần nhất. Không chọn "ít hướng gặp tường nhất" tuyệt đối: seed 7 nhảy sang (1, 7) cách 215 px, sóng đáp hụt hết.
+			# `corners` đã xếp gần → xa; một lần mỗi lần đáp.
+			for v in corners:
+				if _corner_hits(cache, Vector2i(int(v.y), int(v.z)), ctx.pocket_reach) < 3:
+					first1 = v
+					break
+			if first1 == Vector3.INF:
+				first1 = corners[0]
 		if not best.is_finite() and first1 == Vector3.INF and not band.is_empty():
 			# Không ô bậc 0 / 1: ô dải dư đầu trùm (vẫn ≥ need_head) — thoáng trước, góc sau; móc AI chặn thì về bậc 2.
 			band.sort()
@@ -345,6 +358,23 @@ static func _corner_at(_g: Grid, cache: Array, c: Vector2i, open_min: int, reach
 	memo[idx] = 1 if kept else 2
 	memo_all[mk] = memo   # PackedByteArray chép khi gán — ghi lại bản đã sửa
 	return kept
+
+
+## Số hướng (trong 4 hướng thẳng) gặp ô chặn đi bộ / ngoài lưới trong `reach` ô — cùng phép dò của `_corner_at`, trên mặt nạ đệm sẵn.
+## Dùng để xếp các ô góc kẹt khi phải đáp vào góc: ít hướng bị chặn = thoáng hơn (`land_player`).
+static func _corner_hits(cache: Array, c: Vector2i, reach: int) -> int:
+	if reach <= 0:
+		return 0
+	var blk: PackedByteArray = cache[2]
+	var bw := Grid.W + 4
+	var hit := 0
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		for k in range(1, reach + 1):
+			var n := c + d * k
+			if n.x < 0 or n.y < 0 or n.x >= Grid.W or n.y >= Grid.H or blk[(n.y + 2) * bw + n.x + 2] != 0:
+				hit += 1
+				break
+	return hit
 
 
 ## Ngữ cảnh chỗ đáp (dựng một lần mỗi lần đáp, mảng có kiểu để duyệt nhanh): quái, vật nguy hồ/trùm, đầu trùm, báo trước, đạn địch, ngưỡng.
@@ -715,7 +745,8 @@ static func _rush_point(e: Enemy, from: Vector2) -> Vector2:
 	return best
 
 
-static func _clear_bullets(world: World, head: Vector2, r: float) -> void:
+## Xóa đạn địch chạm vòng tròn (`head`, `r`): đầu rồng mỗi bước (`reason` = SRC_DRAGON) và sóng chỗ đáp (SRC_WAVE).
+static func _clear_bullets(world: World, head: Vector2, r: float, reason: String = SRC_DRAGON) -> void:
 	var eb := world.enemy_bullets
 	var n := 0
 	var i := eb.count - 1
@@ -726,7 +757,7 @@ static func _clear_bullets(world: World, head: Vector2, r: float) -> void:
 			n += 1
 		i -= 1
 	if n > 0:
-		world.push_event(Events.BULLETS_CLEARED, {"side": "enemy", "count": n, "reason": SRC_DRAGON})
+		world.push_event(Events.BULLETS_CLEARED, {"side": "enemy", "count": n, "reason": reason})
 
 
 ## Chạm quái: mỗi quái (một trùm = một mục tiêu) nhận 150% ATK mỗi 0,25 s; hệ số V theo mảnh chạm đầu tiên (đầu rồng trước).
