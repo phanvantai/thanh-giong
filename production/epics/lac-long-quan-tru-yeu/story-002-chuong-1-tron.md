@@ -32,6 +32,7 @@
 - [ ] 500 lượt bot `trung_binh` chương 1, hồ sơ trống: thắng 25–35%, phòng chết trung vị 11–14.
 - [ ] Bot `hoan_hao` không chết ở Ngư Tinh trong 20 seed, kể cả đòn Ác Mộng.
 - [ ] Kịch bản chạm `mieu_cho`, `luu_giua_luot`, `chet_tat_app`, `trum_ngu_tinh` được viết và đạt (hiện chưa có file; đã có `mieu.txt`, `mieu_dia.txt`).
+- [ ] `chon_the_nut.txt` đạt lại: bộ thẻ M2 (`54b5e25`) làm seed 5 phòng 1 không còn ra "Sóng Chậm" (lỗi `không thấy nút 'Sóng Chậm'`, phát hiện 27/10 khi làm story 001).
 - [ ] Viết `tools/kiem_doc_duoc.py` (hiện chưa có) và đạt trên 10 ảnh trận trùm.
 - [ ] Phát lại trọn một lượt chương 1 ra cùng mã băm ba lần.
 - [ ] Chơi trên Pixel 3 từ phòng 1 đến thắng Ngư Tinh: Miếu (5, 15), Chợ phiên (11), Tinh Anh (19), trùm phụ (10), trùm (20) chạy được; ảnh giữ lại.

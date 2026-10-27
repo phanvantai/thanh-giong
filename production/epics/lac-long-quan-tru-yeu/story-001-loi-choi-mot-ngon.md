@@ -1,12 +1,12 @@
 # Story 001: Lối chơi một ngón: đã tay, đọc được, hết tồn M1
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-10-27
 
 ## Context
 
@@ -29,8 +29,8 @@
 *Từ brief (Player goal & fail state, MVP 1), `docs/08 §1` (tiêu chí M1) và `bao-cao/2026-10-20-m1-ton.md`:*
 
 - [ ] Agent chơi thử (không phải agent lập trình) chấm theo phiếu `docs/07 §9.7` trên Pixel 3: "đã tay" ≥ 7/10 và "đọc được" ≥ 7/10.
-- [ ] Chủ dự án chơi trên Pixel 3 và đồng ý làm tiếp. Chưa đạt thì sửa cảm giác, không thêm nội dung (M1 (5)).
-- [ ] Sau Hóa Rồng, người chơi đáp cách đầu trùm ≥ 96 px, cách mọi quái ≥ 40 px, không ở góc kẹt, có 0,5–1,0 s bất tử nhấp nháy sau khi đáp; có kịch bản kiểm khoảng cách trong 1,5 s đầu.
+- [ ] Chủ dự án không chơi thử (27/10: "tôi không biết gì về làm game"). Thay bằng hai agent chơi thử độc lập, mỗi agent chơi tay trên Pixel 3 nhiều lượt và gửi phản hồi theo phiếu. Chưa đạt thì sửa cảm giác, không thêm nội dung (M1 (5)).
+- [ ] Sau Hóa Rồng, người chơi đáp cách đầu trùm ≥ 96 px, cách mọi quái ≥ 40 px, không ở góc kẹt, và được thêm ≥ 0,5 s bất tử nhấp nháy sau khi đáp (cộng 1,0 s bất tử sau Hóa Rồng của `docs/02 §3`; 27/10: sửa câu chữ, trước ghi lệch "0,5–1,0 s"). Kịch bản kiểm khoảng cách tới đầu trùm trong 1,5 s đầu là bằng chứng test, được miễn ở `qa.level: minimal`.
 - [ ] Trong 2 s sau khi đáp ở phòng trùm, trùm không bắn `boi_vong` khi đầu trùm trong 80 px quanh chỗ đáp; hitbox đầu và đốt khớp hình.
 - [ ] Long Quân luôn được vẽ lại đủ màu, viền nghệ khi chồng lên trùm.
 - [ ] Mở app không còn màn đen trơn 6–7 s: hiện ngay tờ giấy dó tĩnh có triện và chữ "đang in…" (splash Android dùng cùng ảnh).
@@ -56,11 +56,12 @@
 
 ## Files
 
-- `src/core/long_khi.gd`, `src/core/boss/thuong_luong.gd`, `src/view/chain_view.gd`
-- `src/main.gd` (màn khởi động), splash trong `export_presets.cfg` / `project.godot`
-- `tests/kich_ban/hoa_rong_lai_dap.txt`, `tests/test_ai_ban_thang.gd`
-
----
+- `project.godot` (boot splash: bật ảnh `assets/ui/man/khoi_dong.png`, Cover, nền giấy)
+- `export_presets.cfg` (splash Android 12: nền giấy, biểu tượng, nhãn)
+- `assets/data/nguoi_choi.json` (`long_khi`: `dap_cach_quai`, `dap_cach_dau_trum`, `dap_o_thoang`, `bat_tu_sau_dap` — đưa số ra dữ liệu, giá trị không đổi)
+- `tools/sinh_hinh/kgd_khoi_dong_android.py` (mới)
+- `assets/ui/man/khoi_dong_android_trien.png`, `assets/ui/man/khoi_dong_android_chu.png` (mới, + `.import`)
+- Không đổi code GDScript: tiêu chí 3–5 đã có sẵn trong `src/core/long_khi.gd`, `src/core/boss/thuong_luong.gd`, `src/view/world_view.gd`
 
 ## QA Test Cases
 
