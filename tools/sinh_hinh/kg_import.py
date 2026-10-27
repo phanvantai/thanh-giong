@@ -9,9 +9,9 @@ và NÉN VRAM (HUONG §11; review 19/10 mục 8: tờ của D ~39 MB RGBA + mip,
    — nén không lợi gì, còn làm lệch màu lõi đạn dành riêng). 8 bit/px thay vì 32 → bộ nhớ texture ÷ 4. Đọc pixel lúc chạy: view đã
    `decompress()` (bullet_view, world_view, test_giao_dien_m1). D2 muốn nén tờ của mình: thêm thư mục vào NEN_VRAM_THU_MUC.
 File `.import` do Godot tạo khi nhập lần đầu → quy trình:
-    GODOT --headless --path godot --import          # nhập ảnh mới (tạo .import)
+    GODOT --headless --path . --import          # nhập ảnh mới (tạo .import)
     python3 tools/sinh_hinh/kg_import.py            # bật mipmap (in số file đã sửa)
-    GODOT --headless --path godot --import          # nhập lại với mipmap
+    GODOT --headless --path . --import          # nhập lại với mipmap
 3. Nền phòng nướng sẵn `nen_phong/<map_id>/nen.png` (D2, không có mục khung_hinh.json): `compress/mode=1` (WebP lossy,
    `compress/lossy_quality=0.9`). Lossless cũ ~3,2 MB/tấm, 12 tấm = 40% APK (94,6 MB > 80 MB của 07 §10, Pixel 3 lượt 2) → ~1,3 MB/tấm
    kể cả mip; APK debug 67,7 → ~70 MB, release ~68 MB. So 100% / 33% / 300%: không thấy vệt khối ở mực phẳng hay vân giấy.
@@ -252,7 +252,7 @@ def main() -> int:
     sua_n, thieu_n = nen_lossy(danh_sach_nen_phong())
     sua += sua_n
     thieu += thieu_n
-    print(f"kg_import: sửa tham số nhập (mipmap / nén VRAM / nền phòng ETC2·ASTC·lossless theo bản đã giải) {sua} file" + (" — cần nhập lại (GODOT --headless --path godot --import)" if sua else ""))
+    print(f"kg_import: sửa tham số nhập (mipmap / nén VRAM / nền phòng ETC2·ASTC·lossless theo bản đã giải) {sua} file" + (" — cần nhập lại (GODOT --headless --path . --import)" if sua else ""))
     if thieu:
         print("  chưa có .import (chạy --import trước):", ", ".join(thieu))
     return 0

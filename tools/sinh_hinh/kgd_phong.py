@@ -2423,7 +2423,7 @@ def sinh() -> list:
             shutil.rmtree(p)
     n = bat_mipmap()
     if n:
-        print(f"    nen_phong: bật mipmap {n} file — cần nhập lại (GODOT --headless --path godot --import)")
+        print(f"    nen_phong: bật mipmap {n} file — cần nhập lại (GODOT --headless --path . --import)")
     return out
 
 
@@ -2499,7 +2499,7 @@ def main(argv) -> int:
             print(f"{d['id']}: {meta['_thoi_gian']} s, {len(meta['manh'])} mảnh")
     n = bat_mipmap()
     if n:
-        print(f"bật mipmap {n} file — cần nhập lại (GODOT --headless --path godot --import)")
+        print(f"bật mipmap {n} file — cần nhập lại (GODOT --headless --path . --import)")
     return 0
 
 

@@ -2,7 +2,7 @@ extends SceneTree
 ## Test hành vi chạy thật của AmThanh (luồng E) trong cây cảnh: tween giảm nhạc, lớp 2 trùm, đổi bản, cach_ms, toi_da,
 ## Ác Mộng, shutdown. Cần frame thật nên KHÔNG chạy trong run_tests.gd (chạy đồng bộ trong _init); test_am_thanh.gd gọi
 ## file này bằng một tiến trình Godot con và đọc kết quả:
-##     GODOT --headless --path godot -s res://tests/cay_am_thanh.gd
+##     GODOT --headless --path . -s res://tests/cay_am_thanh.gd
 ## In mỗi kiểm tra một dòng "KIEM_AM OK <tên>" hoặc "KIEM_AM FAIL <tên>: <chi tiết>", cuối cùng "KIEM_AM XONG <số lỗi>".
 ## Mã thoát 0 khi không lỗi. Engine.time_scale = 10 để tween 2 s chạy trong 0,2 s thật.
 

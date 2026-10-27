@@ -2227,7 +2227,7 @@ def nhap_man() -> int:
         trên điện thoại (như nen_phong); ASTC 4×4 là 8 bit/px kể cả không alpha.
       - Tờ có alpha: VRAM ASTC 4×4 (8 bit/px) như cũ. khoi_dong.png (boot splash, A bật `boot_splash/image`) cũng VRAM: Godot
         xuất PNG gốc riêng cho splash, bản nhập chỉ để F dùng nếu cần.
-    Trả số file .import đã sửa (≠ 0 → cần `GODOT --headless --path godot --import`)."""
+    Trả số file .import đã sửa (≠ 0 → cần `GODOT --headless --path . --import`)."""
     import kg_import
     goc = os.path.join(chung.DIR_ASSETS, "ui", "man")
     sua = 0
