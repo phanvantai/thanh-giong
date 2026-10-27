@@ -116,15 +116,26 @@ static func end_dragon(world: World, p: Player, wave: bool) -> void:
 	if wave:
 		# "Cú Đáp Rồng" (đề xuất lượt 3 story 001, T1): sóng nổ ở CHỖ ĐÁP, đúng bước Long Quân hiện lại — chỗ đáp cách quái ≥ 40 px,
 		# mảnh trùm ≥ 48 px nên sóng 64 px (`long_khi.song_ban_kinh`) mới chạm được; xóa đạn địch trong bán kính sóng (cùng hàm đầu rồng).
+		# Lượt 4 story 001: phòng có trùm chỗ đáp cách đầu ≥ 96 px (`dap_cach_dau_trum`) nên sóng 64 px hụt 6/8 lần đáp — có trùm
+		# thì dùng `long_khi.song_ban_kinh_trum` (120 px) để chạm cả đầu lẫn thân. Quái thường trong sóng bị đẩy ra
+		# `long_khi.song_day_lui` (24 px, trùm 0 — như đẩy lùi đạn, 02 §12): ốc không bò sát người lúc bất tử rồi cắn đúng bước hết.
 		var r := float(s.get("dragon_wave_radius", 64.0))
+		for e in world.enemies:
+			if e.boss and e.alive:
+				r = float(s.get("dragon_wave_radius_boss", 120.0))
+				break
 		world.push_event(Events.DRAGON_WAVE, {"pos": p.pos, "radius": r})
 		var coef := float(s.get("dragon_wave_coef", 4.0))
+		var knock := float(s.get("dragon_wave_knockback", 24.0))
 		for e in world.enemies:
 			if not e.is_targetable():
 				continue
 			var part := e.overlap(p.pos, r)
 			if part >= 0:
 				world.damage_enemy_other(e, coef, false, SRC_WAVE, e.part_pos(part), part)
+				if e.alive and not e.boss and e.chain == null and knock > 0.0:
+					var d := e.pos - p.pos
+					e.pos = world.grid.move_circle(e.pos, (d.normalized() if d.length() > 0.01 else Vector2.UP) * knock, e.radius, e.flying)
 		_clear_bullets(world, p.pos, r, SRC_WAVE)
 	p.stand_steps = 0
 	p.vel = Vector2.ZERO   # bỏ đà rồng (170 px/s): không trượt thêm / chạy vượt tốc chạy sau khi hóa xong

@@ -308,6 +308,8 @@ func _recompute_stats() -> void:
 		"dragon_coef": rules.p("long_khi/hoa_rong_he_so", 1.5),
 		"dragon_tick_steps": maxi(1, steps(rules.p("long_khi/hoa_rong_nhip", 0.25))),
 		"dragon_wave_radius": rules.p("long_khi/song_ban_kinh", 64.0),
+		"dragon_wave_radius_boss": rules.p("long_khi/song_ban_kinh_trum", 120.0),
+		"dragon_wave_knockback": rules.p("long_khi/song_day_lui", 24.0),
 		"dragon_wave_coef": rules.p("long_khi/song_he_so", 4.0),
 		"dragon_clear_radius": rules.p("long_khi/xoa_dan_ban_kinh", 16.0),
 		"dragon_retarget": rules.p("long_khi/tu_lai_nhip", 0.3),

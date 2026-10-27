@@ -28,6 +28,8 @@ const LK_ICON := Rect2(10.25, 16.75, 14.5, 14.5)
 const GAP := 4.0
 const BANNER_TIME := 2.5
 const BANNER_BIG_TIME := 2.0
+## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
+const HINT_TIME := {"phong_1": 5.0}
 const DENY_TIME := 0.15
 const CHIP_DELAY := 0.35            # vệt máu đứng yên rồi mới tụt
 const CHIP_SPEED := 0.9             # tỉ lệ thanh / giây
@@ -482,7 +484,7 @@ func _next_banner() -> void:
 	_banner_label.text = str(b["text"])
 	_banner_label.add_theme_font_size_override("font_size", 24 if _banner_big else 11)
 	_banner_label.add_theme_color_override("font_color", UiKit.MUC if _banner_big else UiKit.GIAY)
-	_banner_total = BANNER_BIG_TIME if _banner_big else BANNER_TIME
+	_banner_total = BANNER_BIG_TIME if _banner_big else float(HINT_TIME.get(_banner_hint, BANNER_TIME))
 	_banner_left = _banner_total
 	_banner.visible = true
 	_banner.modulate.a = 0.0

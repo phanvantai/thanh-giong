@@ -241,6 +241,36 @@ func test_dragon_land_wave_hits_and_clears(t: Object) -> bool:
 	t.eq(hit, 40, "quái cách 50 px trúng sóng 64 px: 400% ATK (10 × 4)")
 	t.eq(cleared, 1, "đạn địch cách 30 px bị sóng xóa")
 	t.eq(w.enemy_bullets.count, 0, "không còn đạn địch")
+	t.near(foe.pos.distance_to(spot), 74.0, 0.01, "sóng đẩy quái thường ra 24 px (`long_khi.song_day_lui`): 50 → 74 px")
+	return true
+
+
+## Lượt 4 story 001: phòng có trùm, chỗ đáp cách đầu ≥ 96 px nên sóng 64 px hụt — có trùm thì bán kính `long_khi.song_ban_kinh_trum`
+## (120 px): đầu trùm cách 100 px vẫn trúng sóng; trùm không bị đẩy lùi.
+func test_dragon_land_wave_reaches_boss_head(t: Object) -> bool:
+	var w := sandbox()
+	var p := w.player
+	var spot := Grid.cell_center(Vector2i(Grid.W / 2, Grid.H / 2))
+	var boss := dummy(w, spot + Vector2(100, 0), 100000.0)
+	boss.boss = true
+	w.boss_uid = boss.uid
+	var boss_at := boss.pos
+	p.pos = spot
+	p.state = Player.State.DRAGON
+	p.dragon_steps = 1
+	p.dragon_chain = Chain.make(4, spot, Vector2.UP, 10.0, 14.0)
+	w.take_events()
+	LongKhi.end_dragon(w, p, true)
+	var ev := w.take_events()
+	var wave := first_of(ev, Events.DRAGON_WAVE)
+	t.near(float(wave.get("radius", 0.0)), 120.0, 0.001, "có trùm: sóng 120 px (`long_khi.song_ban_kinh_trum`)")
+	t.check(p.pos.distance_to(boss.pos) <= 120.0 + boss.radius, "chỗ đáp trong tầm sóng tới đầu trùm (%.1f px)" % p.pos.distance_to(boss.pos))
+	var hit := 0
+	for e in ev:
+		if e["type"] == Events.ENEMY_HIT and int(e["uid"]) == boss.uid and e["source"] == LongKhi.SRC_WAVE:
+			hit = int(e["amount"])
+	t.check(hit > 0, "đầu trùm cách 100 px trúng sóng (%d)" % hit)
+	t.eq(boss.pos, boss_at, "trùm không bị sóng đẩy lùi")
 	return true
 
 

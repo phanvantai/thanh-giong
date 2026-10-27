@@ -38,7 +38,8 @@ const POPUP_SIDE := 5.0                   # lệch ngang ± cho số kế tiếp
 const PLAYER_POPUP_RISE := 40.0           # "Né!" trên đỉnh mũ lông (tâm hitbox − 33 px) và thanh máu nhỏ
 const NE_RING_R := 6.0                    # chớp vòng ngọc khi "Né!" (đề xuất lượt 3 T2): bán kính 6 px quanh tâm hitbox Long Quân,
 const NE_RING_GROW := 6.0                 # nở thêm 6 px,
-const NE_RING_S := 0.1                    # trong 0,1 s
+const NE_RING_S := 0.25                   # trong 0,25 s (lượt 4 story 001: 0,1 s không ai thấy)
+const NE_RING_W := 3.0                    # nét 3 px (trước 2 px)
 const PLAYER_BAR_RISE := 38.0
 const FLYING_SHADOW_DROP := 4.0           # quái bay (Sứa Lửa): bóng thấp hơn chân → lơ lửng
 const PHASE_FLASH_S := 0.3                # trùm chuyển pha: chớp trắng (02 §12)
@@ -2106,10 +2107,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 					fx_over.play("trung", at, "chi_mang" if crit else "chay", float(randi() % 4) * PI / 2.0, 1.05 if crit else 0.8)
 					_squash[uid] = _t
 			Events.NEAR_MISS:
-				# Đề xuất lượt 3 T2 (hai người chơi thử chưa thấy "Né!"): chữ 16 px ngọc viền mực + chớp vòng ngọc 6 px trong 0,1 s.
+				# Đề xuất lượt 3 T2 (hai người chơi thử chưa thấy "Né!"): chữ 16 px ngọc viền mực + chớp vòng ngọc 6 px trong 0,25 s.
 				# Cả hai ở dưới lớp đạn (Popups / FxOver < LopDanDich, 02 §5.2). Không khựng hình.
 				_popup_over_player(UiKit.tr_or("ui.so.ne", "Né!"), "ne")
-				fx_over.ring(_player_base, NE_RING_R, NE_RING_R + NE_RING_GROW, NE_RING_S, UiKit.NGOC, 2.0)
+				fx_over.ring(_player_base, NE_RING_R, NE_RING_R + NE_RING_GROW, NE_RING_S, UiKit.NGOC, NE_RING_W)
 			Events.PLAYER_DODGED:
 				if str(e.get("how", "")) == "dodge":
 					_popup_over_player(UiKit.tr_or("ui.so.don", "Độn!"))
@@ -2134,7 +2135,8 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_chains.dragon_roar_left = ChainView.ROAR_TIME
 			Events.DRAGON_WAVE:
 				var r := float(e.get("radius", 40.0))
-				fx_under.ring(at, 6.0, r, 0.25, Color(UiKit.TRANG, 0.95), 2.0, 3)   # "Cú Đáp Rồng": vòng nước tỏa tới bán kính sóng trong 0,25 s
+				# "Cú Đáp Rồng": vòng nước (chàm sáng) tỏa tới bán kính sóng trong 0,4 s, nét 4 px (lượt 4 story 001: 0,25 s trắng 2 px mờ quá)
+				fx_under.ring(at, 6.0, r, 0.4, UiKit.CHAM_SANG, 4.0, 3)
 				fx_under.play("song", at, "", 0.0, r / 24.0, 0.9)
 				# bông nổ sóng nằm DƯỚI Long Quân + trùm (bot lượt 3: bông nổ + hàm trùm ngay trên đầu người chơi lúc đáp)
 				fx_under.play("no", at, "than", 0.0, r / 24.0)

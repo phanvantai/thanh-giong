@@ -121,7 +121,7 @@ Bật/tắt trong Cài đặt (mặc định bật). Trúng đòn: 15 ms; Hóa R
 | Phòng trùm phụ, trùm | Vào phòng thì Long Khí = max(hiện tại, 50) |
 | Thời lượng | **3,0 s** (+0,5 s mỗi lần lấy kỹ năng Hơi Rồng; Mặt Trống ô "Rồng Lâu" +0,5 s). Chơi thử M1 lượt 2: 2,0 s quá ngắn, không thành cao trào |
 | Di chuyển | Thành rồng nước dài 4 đốt, tốc 170 px/s, lái bằng cần; không chạm cần thì tự lao về chỗ đông quái nhất (tính lại mỗi 0,3 s). Trượt dọc tường, không xuyên tường |
-| Sát thương | 150% ATK mỗi 0,25 s lên mỗi quái chạm vào (bán kính 14 px); kết thúc bằng sóng nước **nổ tại chỗ đáp** đúng bước hiện lại, bán kính 64 gây 400% ATK, xóa đạn địch trong bán kính ("Cú Đáp Rồng", story 001 lượt 3, 27/10; trước: 40 px, 300% ở đầu rồng — chỗ đáp cách quái ≥ 40 px nên gần như không trúng). Không nhân hệ số vũ khí, không chí mạng (§11). Đầu rồng chạm trống đồng của Mộc Tinh thì đánh trống (03 §5.3) |
+| Sát thương | 150% ATK mỗi 0,25 s lên mỗi quái chạm vào (bán kính 14 px); kết thúc bằng sóng nước **nổ tại chỗ đáp** đúng bước hiện lại, bán kính 64 (phòng có trùm 120 — lượt 4) gây 400% ATK, đẩy quái thường ra 24 px, xóa đạn địch trong bán kính ("Cú Đáp Rồng", story 001 lượt 3, 27/10; trước: 40 px, 300% ở đầu rồng — chỗ đáp cách quái ≥ 40 px nên gần như không trúng). Không nhân hệ số vũ khí, không chí mạng (§11). Đầu rồng chạm trống đồng của Mộc Tinh thì đánh trống (03 §5.3) |
 | Phòng thủ | Bất tử; xóa đạn địch trong bán kính 16 px quanh đầu rồng; thêm 1,0 s bất tử sau khi kết thúc (để thoát khỏi thân trùm / bầy quái mà rồng vừa lao vào) |
 | Trong lúc hóa | Không tự đánh bằng vũ khí; kỹ năng hộ vệ (rắn, chim, rùa) vẫn chạy |
 

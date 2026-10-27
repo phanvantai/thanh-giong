@@ -42,6 +42,8 @@
     "hoa_rong_he_so": 1.5,
     "hoa_rong_nhip": 0.25,
     "song_ban_kinh": 64,
+    "song_ban_kinh_trum": 120,
+    "song_day_lui": 24,
     "song_he_so": 4.0,
     "xoa_dan_ban_kinh": 16,
     "tu_lai_nhip": 0.3,
