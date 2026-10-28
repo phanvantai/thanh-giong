@@ -1,6 +1,5 @@
-Reviewed-Content-Hash: project.godot 68ad4e04436b85c4e6c344c174387b613fa7083a
-Reviewed-Content-Hash: export_presets.cfg 2bfc1c955ad39fe6936e080e8f856f4ecb3994d5
-Reviewed-Content-Hash: assets/data/nguoi_choi.json c8062a7816049f6e3e274a16c5f84170839edd29
-Reviewed-Content-Hash: tools/sinh_hinh/kgd_khoi_dong_android.py cfb23002a7892e33e415c80c00ddbd781f9769f1
-Reviewed-Content-Hash: assets/ui/man/khoi_dong_android_trien.png 388a0f950471160a8d09dcddd091713f16af4c2a
-Reviewed-Content-Hash: assets/ui/man/khoi_dong_android_chu.png 2cbc5e4c8da25e9f80de59b8b194d432b3106504
+Reviewed-Content-Hash: assets/data/nguoi_choi.json 231b5e3eaae0f375e7a0d1bc5ad5a5155e1f0b35
+Reviewed-Content-Hash: src/core/long_khi.gd 7c1f8308881aa125af75a3f6c09a0d6463919a38
+Reviewed-Content-Hash: src/core/world.gd f574a055bff288d0a33c9eab1e6bc63eddcc0f27
+Reviewed-Content-Hash: src/ui/hud.gd 0684c16b2876597d36ab9062eb31db85a0d936cd
+Reviewed-Content-Hash: src/view/world_view.gd b50b2117fca91ceecba88b1ba8b023f0b1c7d6db

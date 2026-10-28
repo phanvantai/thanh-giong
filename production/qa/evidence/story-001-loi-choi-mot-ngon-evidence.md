@@ -34,7 +34,12 @@ Ngoài phạm vi story 001: chưa có hướng dẫn điều khiển cho hồ s�
 
 ## Duyệt
 
-Chưa duyệt — lượt 1 chưa đạt. Âm thanh chưa chấm được (quay màn bằng adb không có tiếng).
+Lượt 1–3: chưa duyệt. **Lượt 4 (28/10): duyệt** — xem mục "Lượt 4" cuối file.
+
+- [x] Approved — gameplay / feel (agent chơi thử A4 7/8/7, B4 7/8/8 trên Pixel 3, 0 lỗi chặn)
+- [x] Approved — lead sign-off (phiên chính, solo; ảnh đã mở xem: `luot4-01`, `luot4-04`, `luot4-07`)
+
+Âm thanh và rung chưa chấm được (quay màn bằng adb không có tiếng, agent không cảm được rung).
 
 ---
 
@@ -106,3 +111,16 @@ A3 (`bao-cao/2026-10-27-choi-thu-story001-a3.md`, cửa sổ Mac, 6 lượt tự
 4. Vòng nước Cú Đáp Rồng và vòng chớp "Né!" thấy được (A).
 5. Xác nhận trên Pixel 3 (phần nhìn của B).
 Để story 003: trùm phụ quá dễ khi có 8 thẻ; tỉ lệ qua phòng 10 76,5%.
+
+---
+
+## Lượt 4 (28/10/2026) — Pixel 3, APK `e97ea0c`
+
+A4 (`bao-cao/2026-10-28-choi-thu-story001-a4.md`): **7 / 8 / 7, đạt**. B4 (`bao-cao/2026-10-28-choi-thu-story001-b4.md`): **7 / 8 / 8, đạt**. Cả hai chơi trên Pixel 3 thật (adb), 0 `SCRIPT ERROR`, 0 crash.
+
+- Cú Đáp Rồng thấy rõ: vòng nước to, số 50 trên trùm (seed 3), phòng 7 số 40–45 và đẩy quái.
+- Mẹo phòng 1 đủ 5 s; vòng "Né!" thấy được ở mật độ điểm ảnh điện thoại.
+- Long Quân đủ màu, viền nghệ khi chồng trùm (cả dạng rồng); giấy dó + "đang in…" thay màn đen.
+- Còn (để story 007): sóng đáp chỉ trúng trùm khi trùm ở gần; rồng chồng trùm thành khối tối.
+
+Ảnh: `story-001-loi-choi-mot-ngon/luot4-01` … `luot4-09` (chọn từ `bao-cao/anh-2026-10-28-choi-thu-story001-a4/`, `-b4/`).
