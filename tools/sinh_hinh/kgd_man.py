@@ -952,9 +952,9 @@ def sinh_mat_trong() -> list:
             o=o, vong={str(i + 1): {"dai_px": list(V["dai"]), "hoa_van": V["hoa_van"], "o_r_px": V["o_r"]} for i, V in enumerate(MT_VONG)},
             ghi_chu="Mặt Trống Đồng (05 §4.9, 04 §3): 256 × 256 px logic giữa màn. 28 hốc ô tại o[id].tam_px (vòng 1 ngoài → 4 trong, "
                     "thứ tự id = bảng 04 §3). Trên mỗi hốc vẽ ui/man/mat_trong_o.png: phac_<id> (chưa khắc) hoặc khac_<id> (đã khắc, ≥ cấp 1) "
-                    "Cỡ hốc: o[id].r_px (vòng 1–3: 46 = ban_kinh_o_px; vòng 4: 34) — khung mat_trong_o vẽ cho 46, ô vòng 4 PHÓNG × r_px / 46 (0,74). "
                     "+ cap_<n> (vạch cấp nhũ dưới ô) + du_tien (vòng nghệ đứt, nhấp 2 Hz khi đủ vỏ sò) / dang_chon (vòng răng cưa khi chạm) / "
-                    "khoa (ô của vòng chưa mở). Vòng chưa mở: phủ ui/man/mat_trong_phu.png khung vong_n_khoa (×2, tâm trùng tâm trống). "
+                    "khoa (ô của vòng chưa mở). Cỡ hốc: o[id].r_px (vòng 1–3: 46 = ban_kinh_o_px; vòng 4: 34) — khung mat_trong_o vẽ cho 46, "
+                    "ô vòng 4 PHÓNG × r_px / 46 (0,74); ô nằm trọn trong dải vong[n].dai_px. Vòng chưa mở: phủ ui/man/mat_trong_phu.png khung vong_n_khoa (×2, tâm trùng tâm trống). "
                     "Khắc: hình khac_ hiện dần 0,4 s (alpha theo vệt quét tròn, không bloom) + tiếng đục đồng.")
     oo, ten = mat_trong_o()
     chung.luu(oo, "ui/man/mat_trong_o.png")

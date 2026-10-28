@@ -91,8 +91,10 @@ func test_mat_trong_28_o(t: Object) -> bool:
 	var vong: Dictionary = e.get("vong", {})
 	for id: String in o:
 		var od: Dictionary = o[id]
-		var vd: Dictionary = vong.get(str(od.get("vong", 0)), {})
-		t.check(vd.has("dai_px"), "Mặt Trống: vòng %s thiếu dai_px" % str(od.get("vong", 0)))
+		# JSON của Godot trả mọi số là float (1 → 1.0): khoá vòng phải đổi qua int, str(1.0) = "1.0" không trùng khoá "1"
+		var vk := str(int(od.get("vong", 0)))
+		var vd: Dictionary = vong.get(vk, {})
+		t.check(vd.has("dai_px"), "Mặt Trống: vòng %s thiếu dai_px" % vk)
 		if not vd.has("dai_px"):
 			continue
 		var dai: Array = vd["dai_px"]
