@@ -1,0 +1,38 @@
+# cong_lang.txt — cống làng chương 2 (THIET_KE_MAN §4.1 hàng "Đổi theo thời gian", §4.3; src/core/props.gd; vat_the.json `cong`,
+# `theo_chuong.2`): bắn vỡ cửa cống `=` (3 đòn đạn người chơi) → ruộng `t` báo trước 0,5 s rồi ngập thành nước nông tới hết phòng
+# → quái cạn đứng ruộng ngập chậm 40%, người chơi đứng ruộng ngập +20% tốc đánh (luật nước nông chung, dạy trước pha 3 Hồ Tinh).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cong_lang.txt --seed=7 --chuong=2 --phong=4 --bat-tu [--toc=4]
+#       headless trên Mac (`anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/cong_lang.txt <cờ trên> --toc=4
+# Seed 7 phòng 4 chương 2 = sơ đồ c2_03 "Ruộng Bỏ Hoang": cửa cống (3,11) tâm (56,184), ruộng `t` hàng 12–14 cột 1–4 và 12–14.
+# Đứng sát cống (≤ 48 px, tu_ngam.cong_cach) thì tự ngắm bắn cống trước quái. Mục `kiem cong`: "cong:H nuoc:… cham:N/M toc_danh:K".
+# Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào phòng: cống còn 3 đòn, ruộng khô ---
+cho 0.2
+kiem so_do               # c2_03
+kiem cong                # cong:3 nuoc:kho … toc_danh:1.00
+
+# --- 2. Đi chéo lên trái tới lối giữa hai ao (≈ (88,312)), rồi thẳng lên tới bờ ruộng sát cống (≈ (88,200)) ---
+giu 135 400
+keo -15 -25 0.05
+cho 1.25
+keo 15 -5 0.05
+cho 1.5
+nha
+kiem vi_tri              # ≈ 88,200 (cách tâm cống ≈ 36 px)
+
+# --- 3. Đứng yên: tự ngắm bắn cống 3 đòn → vỡ → ruộng báo trước 0,5 s → ngập ---
+cho 4.0
+kiem cong                # cong:vo nuoc:dang … toc_danh:1.00 (đứng bờ khô)
+anh cong_lang_ngap.png
+
+# --- 4. Bước sang trái xuống ruộng ngập: +20% tốc đánh; quái cạn trong ruộng chậm 40% ---
+giu 135 400
+keo -20 0 0.05
+cho 0.5
+nha
+kiem vi_tri              # ≈ 60,202 (ô (3,12), ruộng ngập)
+cho 2.5
+kiem cong                # cong:vo nuoc:dang cham:N/N toc_danh:1.20 — mọi quái đi bộ đứng ruộng ngập đều chậm (N ≥ 1)
+anh cong_lang_ruong.png
+thoat

@@ -1,0 +1,12 @@
+# Bản nháp (story 005, kiem_doc_duoc --ho-tinh): trum_ho_tinh.txt cho Ác Mộng — máu 12.800 nên pha 2 muộn hơn (≈ 91 s).
+cho 0.5
+kiem trum_mau
+cho 92.0
+kiem trum_pha
+kiem ho_tinh
+kiem trum_gia
+anh trum_ho_tinh_pha2_ac_mong.png
+cho 0.7
+kiem ho_tinh
+anh trum_ho_tinh_pha2_ac_mong_b.png
+thoat

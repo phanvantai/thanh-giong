@@ -245,6 +245,12 @@ func test_vat_the_hd(t: Object) -> bool:
 		# dự phòng Miếu chưa nướng — HD, không còn tờ pixel (review M1)
 		"vat_the/mieu.png": ["nhang"],
 		"vat_the/den_da.png": ["lua"],
+		# vỏ chương 2 (THIET_KE_MAN §4.1; kgd_vat_the_c2.py) — cùng tên hoạt cảnh với tờ chương 1 mà mỗi tờ thay
+		"vat_the/c2_thung_tre.png": ["hp3", "hp2", "hp1", "vo"],
+		"vat_the/c2_den_dau.png": ["hp2", "hp1", "chay", "no"],
+		"vat_the/c2_long_chim.png": ["khep", "he", "mo", "mo_het_ngoc"],
+		"vat_the/c2_cong.png": ["hp3", "hp2", "hp1", "vo"],
+		"vat_the/c2_bay_kep.png": ["mo", "sap"],
 	}
 	for rel: String in can:
 		t.check(kh.has(rel), "thiếu %s" % rel)
@@ -264,6 +270,11 @@ func test_vat_the_hd(t: Object) -> bool:
 			continue
 		for i: int in int(e.get("cot", 1)):
 			t.check(not img.get_region(Rect2i(i * w, 0, w, h)).is_invisible(), "%s: khung %d rỗng" % [rel, i])
+	var tl: Dictionary = kh.get("vat_the/c2_tro_lau.png", {}) as Dictionary
+	t.check(not tl.is_empty(), "thiếu vat_the/c2_tro_lau.png")
+	if not tl.is_empty():
+		t.check((tl.get("hoat_canh", {}) as Dictionary).has("chay") and (tl.get("hoat_canh", {}) as Dictionary).has("tro"), "c2_tro_lau: thiếu chay/tro")
+		t.eq(Vector2i(int((tl["khung_px"] as Array)[0]), int((tl["khung_px"] as Array)[1])), Vector2i(64, 64), "c2_tro_lau: ô 64 px = 1 ô")
 	var lu: Dictionary = kh.get("vat_the/luoi.png", {}) as Dictionary
 	t.check(not lu.is_empty(), "thiếu vat_the/luoi.png")
 	if not lu.is_empty():

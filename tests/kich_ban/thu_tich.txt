@@ -30,7 +30,7 @@ cho 0.3
 anh thu_tich_thuong_luong.png
 nut Đóng
 nut quai_cao_lua
-kiem trang_tt            # quai_cao_lua:khoa,nhan=chua_doi_chieu
+kiem trang_tt            # quai_cao_lua:khoa,nhan=sang_tao (28/10: trang chương 2 đã ký)
 kiem thu_tich            # 6/30,moi:4
 cho 0.3
 anh thu_tich_chua_mo.png

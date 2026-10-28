@@ -67,6 +67,14 @@ const KEY_OIL := "vat_the/vo_dau.png"
 const KEY_CLAM := "vat_the/so_tai_tuong.png"
 const KEY_NET := "vat_the/luoi.png"
 const KEY_FIRE := "vat_the/lua.png"
+## Lớp vỏ chương 2 (THIET_KE_MAN §4.1: cùng ký tự, cùng luật, đổi hình) — tools/sinh_hinh/kgd_vat_the_c2.py; cùng tên hoat_canh với tờ chương 1.
+const KEY_CRATE_C2 := "vat_the/c2_thung_tre.png"   # `o` thúng tre
+const KEY_OIL_C2 := "vat_the/c2_den_dau.png"       # `x` đèn dầu đổ
+const KEY_CAGE_C2 := "vat_the/c2_long_chim.png"    # `z` lồng chim (luôn mở)
+const KEY_SLUICE := "vat_the/c2_cong.png"          # `=` cửa cống làng
+const KEY_TRAP := "vat_the/c2_bay_kep.png"         # `k` bẫy kẹp thú
+const KEY_REED_ASH := "vat_the/c2_tro_lau.png"     # ô lau cháy (than hồng) → tro
+const REED_FIRE_SCALE := 0.45                      # ngọn lửa trên ô lau cháy (lua.png × 0,45 ≈ 1 ô)
 const KEY_DIVE := "fx/bong_lan.png"
 const DIVE_RX := 18.0                     # bóng lặn Thuồng Luồng: mảng mực bầu dục 36 × 22 px (vòng trồi bán kính 20 — 03 §3.2 "bóng đen")
 const DIVE_RY := 11.0
@@ -187,6 +195,7 @@ var _preload_req: PackedStringArray = PackedStringArray()   # ảnh HD phòng k�
 var _preload_next: String = ""                               # sơ đồ phòng kế lõi đoán lúc cửa mở
 var _room_nodes: Array[Node] = []         # nút dựng theo phòng (mảnh, vò, lửa, khói) — xóa khi đổi phòng
 var _props: Dictionary = {}               # ô (Vector2i) → {spr, kind, key, broken}
+var _reeds: Dictionary = {}               # ô lau cháy (Vector2i) → {ash: Sprite2D, fire: Sprite2D | null} (chương 2)
 var _net_cells: Array[Vector2i] = []
 var _net_mask: Dictionary = {}            # ô → mặt nạ láng giềng (lúc dựng phòng)
 var _prop_hit_t: Dictionary = {}          # ô → _t lúc trúng (rung)
@@ -714,6 +723,7 @@ func _clear_room_nodes() -> void:
 			n.queue_free()
 	_room_nodes.clear()
 	_props.clear()
+	_reeds.clear()
 	_net_cells.clear()
 	_net_mask.clear()
 	_prop_hit_t.clear()
@@ -745,6 +755,9 @@ func _build_room(w: World) -> void:
 				# Rào chắn (D2 lượt 2): nền nướng theo lưới cũ sẽ vẽ tường / nước lệch va chạm — thà vẽ tile dự phòng.
 				stale_art_rooms[_map_id] = true
 				push_warning("nen_phong/%s cũ hơn sơ đồ — chạy python3 tools/sinh_hinh/kgd_phong.py rồi --import (đang vẽ tile dự phòng)" % _map_id)
+	if paper != null and w.state != null:
+		# Nền đã nhân sắc giấy chương thì lượt giấy toàn màn không nhân sắc chương lần nữa (quái / trùm / lửa cáo giữ màu — 06 §0.2).
+		paper.set_chapter(w.state.chapter, bool(_art.get("giay_da_nuong", false)) and _art.get("giay_nhan") != null)
 	_k = float(_art.get("ti_le", 0.25)) if not _art.is_empty() else 0.25
 	var goc := _vec(_art.get("goc", [-24, -64]))
 	# Nền
@@ -793,18 +806,25 @@ func _build_room(w: World) -> void:
 			_pieces.append(sp)
 			_piece_rects.append(Rect2(vt, Vector2(float(v[2]), float(v[3])) * _k))
 			_piece_regions.append(Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3])))
-	# Vật tương tác theo lưới
+	# Vật tương tác theo lưới (chương 2: lớp vỏ c2_* — THIET_KE_MAN §4.1)
 	var g := w.grid
+	var c2 := w.state != null and w.state.chapter == 2
 	for y in Grid.H:
 		for x in Grid.W:
 			var c := Vector2i(x, y)
 			match g.tile(c):
 				Grid.CRATE:
-					_add_prop(c, KEY_CRATE, "vo")
+					_add_prop(c, KEY_CRATE_C2 if c2 else KEY_CRATE, "vo")
 				Grid.OIL_JAR:
-					_add_prop(c, KEY_OIL, "vo_dau")
+					_add_prop(c, KEY_OIL_C2 if c2 else KEY_OIL, "vo_dau")
 				Grid.CLAM:
-					_add_prop(c, KEY_CLAM, "so")
+					_add_prop(c, KEY_CAGE_C2 if c2 else KEY_CLAM, "so")
+				Grid.SLUICE:
+					_add_prop(c, KEY_SLUICE, "cong")
+				Grid.TRAP:
+					_add_prop(c, KEY_TRAP, "bay_kep")
+					if _props.has(c):
+						_to_floor(_props[c])   # bẫy nằm sát đất: lớp sàn, dưới nhân vật
 				Grid.NET:
 					# chương 2: ô `n` là bùn đầm (THIET_KE_MAN §4.1) đã nướng vào nen_phong — không vẽ tấm lưới chài chương 1
 					if not _art.is_empty() and _map_id.begins_with("c2_"):
@@ -1211,6 +1231,15 @@ func _update_props(w: World, delta: float) -> void:
 				else:
 					var hp2 := int(pr.hp[i]) if pr != null and i < pr.hp.size() else 2
 					frame = _anim_frame(anims, "hp2" if hp2 >= 2 else "hp1", 0 if hp2 >= 2 else 1)
+			"cong":
+				if g.tile(c) != Grid.SLUICE:
+					frame = _anim_frame(anims, "vo", 3)
+					_to_floor(it)
+				else:
+					var hp3 := int(pr.hp[i]) if pr != null and i < pr.hp.size() else 3
+					frame = _anim_frame(anims, "hp%d" % clampi(hp3, 1, 3), 3 - clampi(hp3, 1, 3))
+			"bay_kep":
+				frame = _anim_frame(anims, "mo", 0) if g.tile(c) == Grid.TRAP else _anim_frame(anims, "sap", 1)
 			"so":
 				var st := pr.clam_state if pr != null else Props.Clam.CLOSED
 				var used := pr != null and i < pr.clam_used.size() and pr.clam_used[i] != 0
@@ -1227,6 +1256,10 @@ func _update_props(w: World, delta: float) -> void:
 		sp.position = base + (Vector2(sin(ht * 90.0) * 1.2 * (1.0 - ht / PROP_SHAKE_S), 0) if ht < PROP_SHAKE_S else Vector2.ZERO)
 	for f in _fires:
 		f.frame = int((_t + float(f.get_meta("pha", 0.0))) * 8.0) % maxi(1, f.hframes)
+	for rc: Vector2i in _reeds:
+		var fs: Variant = _reeds[rc].get("fire")
+		if fs is Sprite2D:
+			(fs as Sprite2D).frame = int((_t + float((fs as Sprite2D).get_meta("pha", 0.0))) * 8.0) % maxi(1, (fs as Sprite2D).hframes)
 	# Triều: khô 0 → ngập 1 trong 0,3 s, rút dần 0,8 s; báo trước = bọt nhấp ~4 Hz
 	if _tide.texture != null and pr != null:
 		var target := 1.0 if pr.tide_state == Props.Tide.WET else 0.0
@@ -1243,6 +1276,64 @@ func _update_props(w: World, delta: float) -> void:
 			_sparkle_t = 1.1 + randf() * 0.8
 			for s in _sparkles:
 				fx_under.play("nhat", s + Vector2(randf_range(-6, 6), randf_range(-4, 4)), "", 0.0, 0.7, 0.85)
+
+
+## Ô lau bắt lửa (chương 2): than hồng (khung 0 của c2_tro_lau) trên sàn đè lau đã nướng + ngọn lửa nhấp (lua.png nhỏ) xếp theo y.
+## Dải đỏ của ô là Telegraph `dai` của lõi (TelegraphView vẽ) — ở đây chỉ là hình.
+func _reed_burning(c: Vector2i) -> void:
+	if _reeds.has(c):
+		return
+	var item := {"ash": null, "fire": null}
+	var atex := _load_tex(KEY_REED_ASH)
+	if atex != null:
+		var meta: Dictionary = frames.get(KEY_REED_ASH, {})
+		var a := Sprite2D.new()
+		a.texture = atex
+		a.centered = false
+		a.hframes = int(meta.get("cot", 2))
+		var k := UiKit.ti_le(meta)
+		a.scale = Vector2(k, k)
+		a.position = Vector2(c.x * T, c.y * T)
+		a.frame = 0
+		_add_room_node(a, _floor)
+		item["ash"] = a
+	var ftex := _load_tex(KEY_FIRE)
+	if ftex != null:
+		var finfo: Dictionary = frames.get(KEY_FIRE, {})
+		var f := Sprite2D.new()
+		f.texture = ftex
+		f.centered = false
+		f.hframes = int(finfo.get("cot", 4))
+		var kf := UiKit.ti_le(finfo) * REED_FIRE_SCALE
+		f.scale = Vector2(kf, kf)
+		f.offset = -_vec(finfo.get("chan_px", [48, 136]))
+		f.position = Vector2((c.x + 0.5) * T, (c.y + 1) * T - 3)
+		f.set_meta("pha", randf() * 4.0)
+		_add_room_node(f, _entities)
+		item["fire"] = f
+	_reeds[c] = item
+
+
+func _reed_burnt(c: Vector2i) -> void:
+	if not _reeds.has(c):
+		_reed_burning(c)
+	var item: Dictionary = _reeds[c]
+	var f: Variant = item.get("fire")
+	if f is Sprite2D and is_instance_valid(f):
+		(f as Sprite2D).visible = false
+	item["fire"] = null
+	var a: Variant = item.get("ash")
+	if a is Sprite2D and is_instance_valid(a):
+		(a as Sprite2D).frame = mini(1, (a as Sprite2D).hframes - 1)
+
+
+## Số ô lau đang cháy có ngọn lửa trên view (test).
+func burning_reed_count() -> int:
+	var n := 0
+	for c: Vector2i in _reeds:
+		if _reeds[c].get("fire") != null:
+			n += 1
+	return n
 
 
 ## Ô vò đã vỡ / vò dầu đã nổ: mảnh vỡ / vết cháy nằm dưới đất tới hết phòng → chuyển sprite sang lớp sàn (không xếp theo y nữa).
@@ -2300,7 +2391,18 @@ func _on_events(events: Array[Dictionary]) -> void:
 				fx_under.ring(at, 6.0, rr, 0.3, Color(UiKit.NGHE, 0.9), 2.0, 1)
 			Events.CLAM_PEARL:
 				fx_over.play("nhat", at, "", 0.0, 1.2)
+				if str(e.get("kind", "")) == "long_chim":
+					# Thả chim (chương 2): đàn vụn giấy trắng bay lên
+					fx_over.burst(at + Vector2(0, -10), [UiKit.TRANG, UiKit.GIAY, UiKit.MUC], 10, 1.2, 0.6)
 				_orbs.append({"from": at, "t": 0.0})
+			Events.REED_BURNING:
+				var rcell: Variant = e.get("cell", null)
+				if rcell is Vector2i:
+					_reed_burning(rcell)
+			Events.REED_BURNT:
+				var bcell: Variant = e.get("cell", null)
+				if bcell is Vector2i:
+					_reed_burnt(bcell)
 			Events.DOOR_OPENED:
 				_door_open_t = _t
 				_preload_room_art(str(e.get("next_map", "")))

@@ -81,7 +81,12 @@ const PROP_EXPLODED := "prop_exploded"        # cell: Vector2i, pos: Vector2, ra
 const TIDE_CHANGED := "tide_changed"          # state: "kho" | "bao_truoc" (bọt trắng dọc vạch triều) | "dang" (bãi `t` = nước nông),
                                               #   seconds: float (tới lần đổi kế; −1 = dừng hẳn sau sạch phòng)
 const CLAM_CHANGED := "clam_changed"          # state: "khep" | "he" | "mo" (mọi sò tai tượng của phòng chung một nhịp)
-const CLAM_PEARL := "clam_pearl"              # cell: Vector2i, pos: Vector2, amount: float (Long Khí, trước × lk_mult)
+const CLAM_PEARL := "clam_pearl"              # cell: Vector2i, pos: Vector2, amount: float (Long Khí, trước × lk_mult),
+                                              #   kind: "so" | "long_chim" (chương 2: thả chim)
+# Chương 2 (THIET_KE_MAN §4.1, §4.3): PROP_HIT / PROP_BROKEN thêm kind "cong" (cửa cống — vỡ thì ruộng `t` ngập, TIDE_CHANGED kèm
+#   cong: true) và PROP_BROKEN kind "bay_kep" (bẫy sập; who: "player" | loại quái, seconds: thời gian Trói).
+const REED_BURNING := "reed_burning"          # cell: Vector2i, pos: Vector2, seconds: float (3 — ô đỏ), depth: int (ô thứ mấy từ ô cháy đầu)
+const REED_BURNT := "reed_burnt"              # cell: Vector2i, pos: Vector2 — lau cháy hết, ô thành sàn
 
 # --- M2 ---
 const MARKET_BOUGHT := "market_bought"        # id: String (món Chợ), price: int, shells: int (vỏ sò còn), relic: String (món Thần khí của Chợ Lớn)

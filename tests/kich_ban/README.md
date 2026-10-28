@@ -535,6 +535,23 @@ bảng (máu 12.800 → pha 2 muộn hơn; cần mốc `cho` riêng).
 | 34 | trum_gia | `0` |
 | 35 | trum_mau | `5218/8000` (< 5333 = ranh đốt 6: không hồi) |
 
+## cong_lang.txt — `--seed=7 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
+
+Cống làng (THIET_KE_MAN §4.1, §4.3; `src/core/props.gd`): seed 7 phòng 4 chương 2 rút `c2_03` Ruộng Bỏ Hoang (cửa cống `=` (3,11), ruộng khô `t`
+hàng 12–14). Đi tới bờ ruộng sát cống (≤ 48 px, `vat_the.tu_ngam.cong_cach`) → tự ngắm bắn cống trước quái, 3 đòn → vỡ → ruộng báo trước 0,5 s
+→ ngập (nước nông tới hết phòng) → bước xuống ruộng ngập: +20% tốc đánh; quái đi bộ đứng ruộng ngập chậm 40% (`kiem cong` mới:
+`cong:H nuoc:kho|bao_truoc|dang cham:N/M toc_danh:K` — N/M = quái đi bộ trên ô `t` đang chậm / tổng). Đạt headless `--toc=1` và `--toc=4`, cùng
+số (28/10, luồng A). Đổi sơ đồ `c2_03`, quái chương 2 hay nhịp tự đánh thì chạy lại, sửa bảng. Ảnh: `cong_lang_ngap.png`, `cong_lang_ruong.png`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | so_do | `c2_03` |
+| 13 | cong | `cong:3 nuoc:kho cham:0/0 toc_danh:1.00` |
+| 22 | vi_tri | `90,203` (cách tâm cống ≈ 39 px) |
+| 26 | cong | `cong:vo nuoc:dang cham:0/0 toc_danh:1.00` (đứng bờ khô) |
+| 34 | vi_tri | `60,202` (ô (3,12), ruộng ngập) |
+| 36 | cong | `cong:vo nuoc:dang cham:2/2 toc_danh:1.20` |
+
 ## huong_dan.txt — `--seed=5 --moi --menu` (story 004 tiêu chí 6, 28/10/2026)
 
 Lần mở app đầu tiên (05 §7.1, 07 §9.4): hồ sơ trống, đường người chơi `--menu` → vào thẳng phòng 0 "Bãi Biển" (`c0_huong_dan`, HUD ghi
@@ -654,7 +671,7 @@ Thư Tịch (05 §4.11, 04 §5.1, 03 §1.2). Hồ sơ mẫu `thu_tich.json`: sau
 | 25 | trang_tt | `-` |
 | 27 | trang_tt | `trum_phu_thuong_luong:mo,nhan=sang_tao` |
 | 28 | thu_tich | `6/30,moi:4` (xem trang → bỏ chấm mới) |
-| 33 | trang_tt | `quai_cao_lua:khoa,nhan=chua_doi_chieu` |
+| 33 | trang_tt | `quai_cao_lua:khoa,nhan=sang_tao` (28/10: luồng R ký trang chương 2; trước: `chua_doi_chieu`) |
 | 34 | thu_tich | `6/30,moi:4` |
 | 39 | trang_tt | `mo_dau:mo,nhan=-` |
 | 44 | man_hinh | `lang` |

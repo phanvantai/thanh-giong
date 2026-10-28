@@ -96,12 +96,15 @@ static func noise_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-func set_chapter(n: int) -> void:
+## `baked` = nền phòng đã nhân sẵn sắc giấy chương (`nen_phong/<id>/phong.json › giay_da_nuong`, kgd_phong.py): khi đó lượt giấy chỉ dùng sắc
+## ngà nhạt của chương 1 — sắc chương (chương 2 chàm 0,62) đã nằm trong nền, nhân thêm lên toàn màn sẽ làm tối quái, trùm, báo trước, lửa cáo
+## (06 §0.2 "ánh sáng chỉ nhân vào nền"; THIET_KE_MAN §3.5) và nền bị nhân hai lần. Ví dụ: `paper.set_chapter(2, true)`.
+func set_chapter(n: int, baked: bool = false) -> void:
 	chapter = n
 	if rect == null:
 		return
 	var m := rect.material as ShaderMaterial
-	var c: Color = TINTS.get(n, TINTS[1])
+	var c: Color = TINTS[1] if baked else TINTS.get(n, TINTS[1])
 	m.set_shader_parameter("to_mau", Vector3(c.r, c.g, c.b))
 
 

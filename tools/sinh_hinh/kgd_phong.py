@@ -66,7 +66,7 @@ OX, OY = MX * K, MT * K    # gốc phòng trong tờ (px)
 CAT_X = EX * O - OX        # cột px của lưới mở rộng bị cắt bỏ bên trái
 
 DUNG_DUOC = set(".sbPhB,tn^LTMCzox|")   # ô không phải vách / nước sâu (người, quái đi bộ tới gần được)
-LOAI_DONG = set("oxzn")                 # vật tương tác vẽ bằng sprite động (F), nền ở dưới là sàn
+LOAI_DONG = set("oxzn=k")               # vật tương tác vẽ bằng sprite động (F), nền ở dưới là sàn
 # điểm nhấn đè lên ô `#` được vẽ thành khối riêng (tách khỏi vách mép nếu dính vách)
 DN_KHOI = {"mo_neo", "san_ho_vong", "ghenh_ha_bam", "da_hinh_ran", "cot_da", "cot_da_lon", "ghe_lat_up", "thach_nhu",
            "than_thuyen", "mui_thuyen_gay", "lo_ren", "de_ren", "ghenh", "dong_xi", "kien_hang",
@@ -2709,6 +2709,16 @@ class Nuong:
 
     def xuat(self, thu_muc: str, so_do: dict | None = None):
         os.makedirs(thu_muc, exist_ok=True)
+        # Chương 2 (ruộng `t` ngập khi vỡ cống — THIET_KE_MAN §4.3): dựng lớp ngập từ nền CHƯA nhân sắc giấy rồi nhân cùng sắc giấy
+        # chương như nền — không thì nước nông hiện sáng chói trên nền đêm. Chương 1 giữ cách cũ (ảnh triều chương 1 không đổi).
+        trieu_som = None
+        if self.m_trieu.max() > 0 and self.L.chuong == 2:
+            ov_, bot_ = self.lop_trieu()
+            if NUONG_TRUOC and self.L.chuong in GIAY_CHUONG_NHAN:
+                nhan = np.array(GIAY_CHUONG_NHAN[self.L.chuong], np.float32)
+                for a_ in (ov_, bot_):
+                    a_[..., :3] = np.clip(a_[..., :3].astype(np.float32) * nhan + 0.5, 0, 255).astype(np.uint8)
+            trieu_som = (ov_, bot_)
         if NUONG_TRUOC:
             # lá dừa → nền (lá đã cắt khỏi vùng chơi + 6 px); sắc giấy chương nhân sẵn
             a = np.clip(self.truoc.a, 0, 1)[..., None]
@@ -2779,7 +2789,7 @@ class Nuong:
         # bãi triều — hai lớp chung một hộp bao
         trieu_goc = None
         if self.m_trieu.max() > 0:
-            ov, bot = self.lop_trieu()
+            ov, bot = trieu_som if trieu_som is not None else self.lop_trieu()
             hop = _hop_bao((ov[..., 3] > 0) | (bot[..., 3] > 0))
             if hop is not None:
                 x0, y0, x1, y1 = hop

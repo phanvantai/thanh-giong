@@ -21,8 +21,9 @@ const SHADER_PATH := "res://assets/shaders/ac_mong.gdshader"
 const DO_KHO := "ac_mong"
 ## Lớp nền con trực tiếp của WorldView (tên nút do WorldView._build_layers đặt).
 const LOP_NEN: PackedStringArray = ["Backdrop", "Legacy", "RoomArt", "Floor", "Entities", "Chains", "VachDuoi"]
-## Không nhuộm dù nằm trong lớp nền: Long Quân (con của Entities) và mọi con của nó.
-const BO_QUA: PackedStringArray = ["Entities/Player"]
+## Không nhuộm dù nằm trong lớp nền: Long Quân (con của Entities) và mọi con của nó; lửa cáo sau lưng bản thật Hồ Tinh (ChainView `LuaThat` —
+## dấu phân biệt bản thật phải giữ màu lửa cáo cả ở Ác Mộng, 07 §9.5).
+const BO_QUA: PackedStringArray = ["Entities/Player", "Chains/LuaThat"]
 ## Mặc định = 06 §2 (cũng là tools/kiem_mau.py AC_MONG_GIAM_BAO_HOA / AC_MONG_NHAN) khi chuong.json thiếu khóa.
 const GIAM_MAC_DINH := 0.30
 const NHAN_MAC_DINH := "#6E7FB0"

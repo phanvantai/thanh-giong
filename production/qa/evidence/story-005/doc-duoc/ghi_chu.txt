@@ -1,0 +1,12 @@
+kiem_doc_duoc.py --ho-tinh trên ảnh Pixel 3 (story 005, 28/10/2026, luồng A — agent co-che-c2)
+
+thuong/   tests/kich_ban/trum_ho_tinh.txt (cờ docs/TESTING.md), ảnh trum_ho_tinh_pha2.png + .json → ĐẠT (398 px lửa cáo).
+ac_mong/  bản nháp kich_ban_nhap.txt (Ác Mộng máu 12.800: hóa người ≈ 91 s → chụp ở 92,5 s), cờ như trên + --do-kho=ac_mong --toc=4
+          → 2 ảnh ĐẠT (343 px, 377 px; ảnh _b có 5 viên đạn, luật đạn cũng đạt).
+
+Trước khi sửa (cùng kịch bản, cùng máy, 28/10 18:39 và 18:47):
+  Thường: TRƯỢT — 0 px; lửa cáo hiện #8A5341 (ΔE00 gần nhất 19,0). Nguyên nhân: PaperOverlay nhân sắc giấy chương 2 (0,62, 0,62, 0,74)
+          lên TOÀN màn (quái, trùm) trong khi nền c2_* đã nhân sẵn sắc đó (phong.json giay_da_nuong) → sửa src/view/paper_overlay.gd
+          set_chapter(n, baked) + world_view._build_room.
+  Ác Mộng: TRƯỢT — 0 px (ΔE00 gần nhất 14,6); shader ac_mong nhuộm lớp Chains gồm cả lửa cáo → sửa src/view/chain_view.gd (lớp LuaThat)
+          + src/view/ac_mong.gd BO_QUA "Chains/LuaThat".

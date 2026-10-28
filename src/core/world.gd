@@ -699,6 +699,7 @@ class Aim:
 ##    không bỏ dở vò còn 1 máu vì chọn lại mục tiêu sau mỗi đòn (báo cáo bot 19/10 §3 lỗi 3). Vò bắn dở đếm quái trong vòng nổ
 ##    **+ `tu_ngam.vo_dau_giu_them` (16 px)**: 2 đòn cách nhau ≈ 1 s, quái kịp bước ra mép vòng — trước đây vò bị bỏ dở còn 1 máu, chơi tay
 ##    25 s cạnh vò mà 0 lần nổ (chơi thử 19/10 T6). Ngòi 0,6 s + vòng đỏ vẫn đúng 28 px.
+## 1b. Chương 2: **cửa cống** còn nguyên trong `tu_ngam.cong_cach` (48 px) có đường bắn (người chơi đứng sát cống để mở nước).
 ## 2. Quái gần nhất có đường bắn (như `select_target`).
 ## 3. Không quái nào có đường bắn (phòng còn quái): vật gần nhất trong `tu_ngam.vat_the_tam` (120 px) có đường bắn — vò, sò đang mở, vò dầu
 ##    (vò dầu chỉ khi người chơi ngoài 40 px, để khỏi tự nổ mình — A đặt).
@@ -733,6 +734,20 @@ func select_aim(from: Vector2) -> Aim:
 			best_jar_d = dj
 	if best_jar.x >= 0:
 		return _aim_cell(best_jar)
+	# 1b. Cửa cống `=` (chương 2): đứng sát cống (≤ `tu_ngam.cong_cach` 48 px, có đường bắn) = muốn mở cống → bắn cống trước quái.
+	if props.ext_on:
+		var gate_r := rules.prop("tu_ngam/cong_cach", 48.0)
+		var best_gate := Vector2i(-1, -1)
+		var best_gate_d := gate_r * gate_r
+		for c in g.prop_cells:
+			if g.tile(c) != Grid.SLUICE or not props.is_aim_target(g, c):
+				continue
+			var dg := from.distance_squared_to(Grid.cell_center(c))
+			if dg <= best_gate_d and g.line_of_sight(from, Grid.cell_center(c), true):
+				best_gate_d = dg
+				best_gate = c
+		if best_gate.x >= 0:
+			return _aim_cell(best_gate)
 	var best_los: Enemy = null
 	var best_los_d := INF
 	var best_any: Enemy = null
@@ -1434,8 +1449,9 @@ func _on_contact_hit(e: Enemy) -> void:
 func _spikes() -> void:
 	if player.state == Player.State.DRAGON or player.state == Player.State.DEAD:
 		return
-	if grid.tile(Grid.cell_of(player.pos)) != Grid.SPIKE:
-		player.spike_steps = 0
+	var pc := Grid.cell_of(player.pos)
+	if grid.tile(pc) != Grid.SPIKE or (props.ext_on and props.is_burning(pc)):
+		player.spike_steps = 0   # ô lau đang cháy: Props tính sát thương lửa thay cho gai (THIET_KE_MAN §4.1)
 		return
 	if player.spike_steps > 0:
 		player.spike_steps -= 1

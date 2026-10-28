@@ -26,6 +26,10 @@ var draw_dive_shadow: bool = true
 
 var _sheets: Dictionary = {}           # đường dẫn → {tex, manh, k, chuoi} hoặc {}
 var _normal: Node2D
+## Lửa cáo sau lưng bản thật Hồ Tinh lúc hóa người: lớp riêng KHÔNG nhuộm Ác Mộng (AcMong.BO_QUA "Chains/LuaThat") — dấu đọc được duy nhất
+## phân biệt bản thật (03 §4.3; 07 §9.5 "≥ 2 pixel màu lửa cáo ở 50%, cả Thường và Ác Mộng" — ảnh Pixel 3 28/10: nhuộm đêm kéo lửa về
+## nâu xám, 0 px). Vẽ trước lớp Normal nên vẫn nằm sau thân.
+var _fire: Node2D
 var _flash: Node2D
 var _items: Array[Dictionary] = []     # [{tex, src, center, size, rot, flash} | {circle} | {halo}] khung đang vẽ
 var _trail_t: Dictionary = {}          # uid (0 = rồng) → giây tới lần thả vệt kế
@@ -53,6 +57,10 @@ var _dot_tex: Texture2D               # (không dùng static var: giữ tài ngu
 
 func setup(frames: Dictionary, flash_mat: Material) -> void:
 	_frames = frames
+	_fire = Node2D.new()
+	_fire.name = "LuaThat"
+	_fire.draw.connect(_draw_fire)
+	add_child(_fire)
 	_normal = Node2D.new()
 	_normal.name = "Normal"
 	_normal.draw.connect(_draw_items.bind(false))
@@ -120,6 +128,7 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 		_dr_on = false
 		_dr_path.clear()
 	_normal.queue_redraw()
+	_fire.queue_redraw()
 	_flash.queue_redraw()
 
 
@@ -458,6 +467,8 @@ func _add_fox(e: Enemy, sh: Dictionary, shift: Vector2, flashing: bool) -> void:
 			var neo: Array = ng.get("neo_lua_lung", [0, 0])
 			var off := Vector2(float(neo[0]) * (-1.0 if left else 1.0), float(neo[1]))
 			_add_flat(sh, manh.get(str(fl[fi]), {}), body_at + off, left, k, flashing)
+			if not flashing:
+				_items[_items.size() - 1]["lua_that"] = true
 	var bp := _fox_body_piece(tt, pose, e)
 	if not manh.has(bp):
 		_items.append({"circle": true, "center": body_at, "r": ch.radius[main], "col": UiKit.SON, "flash": flashing, "boss": true})
@@ -686,10 +697,22 @@ func drawn_count() -> int:
 	return _items.size()
 
 
+## Lớp LuaThat: chỉ mảnh lửa cáo sau lưng bản thật (không chớp).
+func _draw_fire() -> void:
+	for it in _items:
+		if not it.has("lua_that"):
+			continue
+		var sz: Vector2 = it["size"]
+		var k := float(it.get("k", 1.0))
+		_fire.draw_set_transform(it["center"], float(it["rot"]), Vector2(k, float(it.get("ky", k))))
+		_fire.draw_texture_rect_region(it["tex"], Rect2(-(it.get("off", sz / 2.0) as Vector2), sz), it["src"], it.get("mod", Color.WHITE))
+	_fire.draw_set_transform(Vector2.ZERO)
+
+
 func _draw_items(flash_layer: bool) -> void:
 	var layer := _flash if flash_layer else _normal
 	for it in _items:
-		if bool(it["flash"]) != flash_layer:
+		if bool(it["flash"]) != flash_layer or it.has("lua_that"):
 			continue
 		if it.has("halo"):
 			# vòng chấm in: 14 chấm chàm có vành điệp, xoay chậm

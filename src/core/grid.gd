@@ -13,22 +13,24 @@ const H: int = 26
 
 ## Loại ô (byte). Thứ tự giữ cố định vì nằm trong băm trạng thái — loại mới **thêm vào cuối**.
 enum { FLOOR, WALL, DEEP, SHALLOW, SPIKE, DOOR, FORGE, DRUM, SHRINE, MARKET,
-	CRATE, OIL_JAR, STAKE, NET, TIDE, CLAM }
+	CRATE, OIL_JAR, STAKE, NET, TIDE, CLAM, SLUICE, TRAP }
 
 ## Ký tự → loại ô. Ký tự điểm (P, s, b, h, B) là sàn.
 ## `o` vò sành (chặn đi + đạn, vỡ sau 3 đòn) · `x` vò dầu rái (như `o`, 2 đòn, cháy 0,6 s rồi nổ) · `|` cọc đáy (chặn đi bộ, không chặn
 ## đạn, quái bay qua) · `n` lưới chài (đi được, chậm; Hóa Rồng xé) · `t` bãi triều (khô ↔ nước nông theo nhịp) · `z` sò tai tượng
 ## (chặn đi + đạn; mở thì trúng 1 đòn nhả ngọc +Long Khí). `,` nước nông (chậm người chơi, +tốc đánh).
+## Chương 2 (THIET_KE_MAN §4.1, §4.3): `=` **cửa cống làng** (chặn đi + đạn; đạn người chơi bắn vỡ → mọi ô `t` của phòng ngập thành nước
+## nông) · `k` **bẫy kẹp thú** (đi được; ai đi bộ dẫm vào bị Trói và mất máu, bẫy sập thành sàn; trường dòng coi như gai).
 const CHAR_TILE: Dictionary = {
 	".": FLOOR, "#": WALL, "~": DEEP, ",": SHALLOW, "^": SPIKE, "D": DOOR,
 	"L": FORGE, "T": DRUM, "M": SHRINE, "C": MARKET,
-	"o": CRATE, "x": OIL_JAR, "|": STAKE, "n": NET, "t": TIDE, "z": CLAM,
+	"o": CRATE, "x": OIL_JAR, "|": STAKE, "n": NET, "t": TIDE, "z": CLAM, "=": SLUICE, "k": TRAP,
 	"P": FLOOR, "s": FLOOR, "b": FLOOR, "h": FLOOR, "B": FLOOR,
 }
 
 ## Tên loại ô cho sự kiện / view (chỉ số = enum).
 const TILE_NAMES: PackedStringArray = ["san", "tuong", "nuoc_sau", "nuoc_nong", "gai", "cua", "lo_ren", "trong", "mieu", "cho",
-	"vo", "vo_dau", "coc", "luoi", "trieu", "so"]
+	"vo", "vo_dau", "coc", "luoi", "trieu", "so", "cong", "bay_kep"]
 
 var cells: PackedByteArray = PackedByteArray()
 ## Cửa mở (đổi → `version` tăng: trường dòng dựng lại).
@@ -55,8 +57,9 @@ var shrine_cells: Array[Vector2i] = []   # `M` bàn thờ Miếu
 var market_cells: Array[Vector2i] = []   # `C` thúng Chợ phiên
 var forge_cells: Array[Vector2i] = []    # `L` lò rèn (Ngư Tinh pha 3)
 var drum_cells: Array[Vector2i] = []     # `T` trống đồng trên giá (Mộc Tinh)
-var prop_cells: Array[Vector2i] = []     # `o x z` lúc dựng (thứ tự đọc lưới: hàng rồi cột) — Props giữ máu / ngòi / nhịp
+var prop_cells: Array[Vector2i] = []     # `o x z =` lúc dựng (thứ tự đọc lưới: hàng rồi cột) — Props giữ máu / ngòi / nhịp
 var tide_cells: Array[Vector2i] = []     # `t`
+var trap_cells: Array[Vector2i] = []     # `k` bẫy kẹp lúc dựng
 var errors: PackedStringArray = PackedStringArray()
 
 
@@ -104,8 +107,10 @@ static func from_rows(rows: Array) -> Grid:
 					g.forge_cells.append(c)
 				"T":
 					g.drum_cells.append(c)
-				"o", "x", "z":
+				"o", "x", "z", "=":
 					g.prop_cells.append(c)
+				"k":
+					g.trap_cells.append(c)
 				"t":
 					g.tide_cells.append(c)
 	if player_count != 1:
@@ -161,10 +166,10 @@ func set_tile(c: Vector2i, t: int) -> void:
 ## Bảng tra theo loại ô (chỉ số = enum) — ma trận "chặn gì" (THIET_KE_MAN §3.3). Bảng thay cho `match`: các hàm này chạy mỗi viên đạn /
 ## mỗi ô quanh mỗi quái mỗi bước (đo 19/10: `match` làm va chạm đạn địch chậm ≈ 70%). Thêm loại ô → thêm một cột ở cả ba bảng.
 ## Chặn đi: 0 = không, 1 = chặn cả bay, 2 = chỉ chặn đi bộ (nước sâu, cọc đáy), 3 = cửa (theo `door_open`).
-##                                    FLOOR WALL DEEP SHAL SPIKE DOOR FORGE DRUM SHRINE MARKET CRATE OIL STAKE NET TIDE CLAM
-const _WALK_BLOCK: Array[int] =      [0,    1,   2,   0,   0,    3,   0,    1,   1,     1,     1,    1,  2,    0,  0,   1]
-const _BULLET_BLOCK: Array[int] =    [0,    1,   0,   0,   0,    3,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1]
-const _PROP: Array[int] =            [0,    0,   0,   0,   0,    0,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1]
+##                                    FLOOR WALL DEEP SHAL SPIKE DOOR FORGE DRUM SHRINE MARKET CRATE OIL STAKE NET TIDE CLAM SLUICE TRAP
+const _WALK_BLOCK: Array[int] =      [0,    1,   2,   0,   0,    3,   0,    1,   1,     1,     1,    1,  2,    0,  0,   1,   1,     0]
+const _BULLET_BLOCK: Array[int] =    [0,    1,   0,   0,   0,    3,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1,   1,     0]
+const _PROP: Array[int] =            [0,    0,   0,   0,   0,    0,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1,   1,     0]
 
 
 ## Ô chặn đi bộ / bay. Cửa đóng chặn; cửa mở đi qua được (chạm cửa là sang phòng). Ngoài lưới = tường.
@@ -192,7 +197,7 @@ func blocks_bullet(c: Vector2i) -> bool:
 	return k == 1 or not door_open
 
 
-## Ô là vật bắn được (vò, vò dầu, sò) — đạn chặn ở đây báo `Props.on_bullet`.
+## Ô là vật bắn được (vò, vò dầu, sò, cửa cống) — đạn chặn ở đây báo `Props.on_bullet`.
 func is_prop(c: Vector2i) -> bool:
 	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
 		return false
@@ -218,9 +223,15 @@ func walk_cost(c: Vector2i, flying: bool, slow_cost: int = 2, spike_cost: int = 
 			return slow_cost
 		TIDE:
 			return slow_cost if tide_wet else 1
-		SPIKE:
+		SPIKE, TRAP:
 			return spike_cost
 	return 1
+
+
+## Ô gây hại khi bước lên (gai `^`, bẫy kẹp `k` còn giương): quái đi bộ tránh (AIKit), bot tránh. Ví dụ: `if g.is_hazard(c): continue`.
+func is_hazard(c: Vector2i) -> bool:
+	var t := tile(c)
+	return t == SPIKE or t == TRAP
 
 
 static func cell_of(p: Vector2) -> Vector2i:

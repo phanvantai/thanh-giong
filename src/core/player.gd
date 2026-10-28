@@ -99,6 +99,9 @@ func _tick_move(world: World, move: Vector2) -> void:
 	var speed: float = stats.get("move_speed", 72.0) * world.props.player_speed_mult(world.grid, pos)
 	if is_low_hp():
 		speed *= 1.0 + float(stats.get("low_hp_move_pct", 0.0))
+	if speed <= 0.0:
+		vel = Vector2.ZERO   # bị Trói (bẫy kẹp chương 2 — Props.player_speed_mult = 0): đứng sững
+		return
 	var target := move * speed
 	var accel_time: float = stats["accel_time"]
 	var stop_time: float = stats["stop_time"]

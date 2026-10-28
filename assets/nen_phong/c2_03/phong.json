@@ -853,9 +853,12 @@
   0.62,
   0.74
  ],
- "trieu": "",
- "trieu_bot": "",
- "trieu_goc": null,
+ "trieu": "trieu.png",
+ "trieu_bot": "trieu_bot.png",
+ "trieu_goc": [
+  11,
+  186
+ ],
  "cua": {
   "x": 168.0,
   "y": 16,
@@ -885,13 +888,13 @@
   "so_o_vach": 5,
   "thieu": []
  },
- "vram_mb": 14.1,
+ "vram_mb": 16.4,
  "bang_mau_sua": 0,
  "bang_mau_vram": {
-  "vung": 3,
+  "vung": 2,
   "lan": 1,
   "astc": 0,
-  "etc2": 48,
+  "etc2": 66,
   "so_mau_sua": 0,
   "dich_max": 0.0
  },
@@ -909,10 +912,10 @@
    "####...###...~~#",
    "#~~~...~~~...~~#",
    "#~b~...~b~...~~#",
-   "#~~~...~~~...~~#",
-   "#,,,.........,,#",
-   "#,,,.s..s..o.,,#",
-   "#,,,.........,,#",
+   "#~~=...~~~...~~#",
+   "#tttt.......ttt#",
+   "#tttts..s..ottt#",
+   "#tttt.......ttt#",
    "#~~#...~~~...###",
    "#~~#...~b~...~~#",
    "#~~#...~~~.b.~~#",
@@ -945,7 +948,7 @@
  },
  "ghi_chu": [
   "điểm nhấn sàn tự sinh: vết chân cáo (5,3 5×3)",
-  "chủ đề sàn: soi (51 nét)"
+  "chủ đề sàn: soi (49 nét)"
  ],
- "bam_nguon": "a70befc7"
+ "bam_nguon": "8ff02a0e"
 }

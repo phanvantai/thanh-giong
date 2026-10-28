@@ -263,14 +263,14 @@ static func move_first_free(enemy: Enemy, world: World, dirs: Array[Vector2], px
 		return Vector2.ZERO
 	var old := enemy.pos
 	var g := world.grid
-	var guard := not enemy.flying and safe_from < dirs.size() and g.tile(Grid.cell_of(old)) != Grid.SPIKE
+	var guard := not enemy.flying and safe_from < dirs.size() and not g.is_hazard(Grid.cell_of(old))
 	for i in dirs.size():
 		var d := dirs[i]
 		if d == Vector2.ZERO:
 			continue
 		var n := d.normalized()
 		var np := move_circle_fast(g, old, n * stepd, enemy.radius, enemy.flying)
-		if guard and i >= safe_from and g.tile(Grid.cell_of(np)) == Grid.SPIKE:
+		if guard and i >= safe_from and g.is_hazard(Grid.cell_of(np)):
 			continue
 		if (np - old).dot(n) >= stepd * min_frac:
 			enemy.pos = np

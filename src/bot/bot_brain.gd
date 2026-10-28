@@ -78,6 +78,12 @@ var _jar_r: float = 28.0
 var _jar_safe: float = 48.0
 # Tâm vò dầu "chín" của lần nghĩ này (INF = không có): đứng có đường bắn tới nó thì tự ngắm nổ vò trúng cả cụm quái.
 var _ripe_jar: Vector2 = Vector2.INF
+## Cửa cống `=` còn nguyên gần người chơi (chương 2, THIET_KE_MAN §4.3): bot tới đứng sát cống (≤ `_gate_r`) để tự ngắm bắn vỡ → ruộng ngập,
+## +20% tốc đánh, quái cạn chậm 40%. INF = không có / quá xa.
+var _gate: Vector2 = Vector2.INF
+const GATE_SEEK_R := 120.0                 # px: chỉ tìm tới cống trong tầm này (≈ tầm nhìn trước + chỗ đứng)
+var _gate_r: float = 44.0
+var _gate_cells: Array[Vector2i] = []
 # Vò dầu để dụ quái (chưa chín) và trọng tâm quái đi bộ đang đuổi.
 var _lure_jar: Vector2 = Vector2.INF
 var _lure_from: Vector2 = Vector2.ZERO
@@ -214,8 +220,10 @@ func _choose_dir(world: World) -> Vector2:
 		los_now = false
 	# Có vò dầu chín mà chỗ đứng chưa bắn được nó → chấm đủ hướng (không đi đường tắt đứng bắn quái).
 	var jar_wait := _ripe_jar.is_finite() and not jar_now
+	if _gate.is_finite() and not _gate_spot(g, p.pos):
+		jar_wait = true   # cống: chấm đủ hướng để tới chỗ đứng sát cống
 	# Đường tắt: không có mối nguy nào trong tầm, đang có đường bắn, không đứng trên gai → đứng bắn (đỡ chấm 17 hướng).
-	if _tn == 0 and _tels.is_empty() and los_now and not jar_wait and g.tile(Grid.cell_of(p.pos)) != Grid.SPIKE \
+	if _tn == 0 and _tels.is_empty() and los_now and not jar_wait and not g.is_hazard(Grid.cell_of(p.pos)) \
 			and _jar_near_count(p.pos) == 0:
 		last_choice = _dirs.size()
 		return Vector2.ZERO
@@ -265,7 +273,7 @@ func _choose_dir(world: World) -> Vector2:
 		if d != Vector2.ZERO:
 			bonus = (prof.w_los if target != null else 0.0) + (prof.w_keep_dir if d == last_dir else 0.0) \
 				+ (path_w * maxf(0.0, d.dot(path_dir)) if path_dir != Vector2.ZERO else 0.0) \
-				+ (prof.w_jar if _ripe_jar.is_finite() else 0.0) + (prof.w_jar_lure if _lure_jar.is_finite() else 0.0)
+				+ (prof.w_jar if _ripe_jar.is_finite() or _gate.is_finite() else 0.0) + (prof.w_jar_lure if _lure_jar.is_finite() else 0.0)
 		var pruned := false
 		for k in k_count:
 			var t0 := float(k) * dt
@@ -286,12 +294,12 @@ func _choose_dir(world: World) -> Vector2:
 					break
 			if d != Vector2.ZERO and not on_spike:
 				var sc := Grid.cell_of(npos)
-				on_spike = sc != start_cell and g.tile(sc) == Grid.SPIKE  # đi qua ô gai mới (ô đang đứng thì xét ở cuối)
+				on_spike = sc != start_cell and g.is_hazard(sc)  # đi qua ô gai mới (ô đang đứng thì xét ở cuối)
 			pos = npos
 		if pruned:
 			last_scores[ci] = bonus - danger  # đã cắt: chỉ là chặn trên của điểm thật (< điểm được chọn)
 			continue
-		if ci == n_dirs and danger <= 0.0 and los_now and not jar_wait and g.tile(Grid.cell_of(pos)) != Grid.SPIKE \
+		if ci == n_dirs and danger <= 0.0 and los_now and not jar_wait and not g.is_hazard(Grid.cell_of(pos)) \
 				and _jar_near_count(pos) == 0:
 			# Đứng yên an toàn suốt tầm nhìn trước và đang có đường bắn → đứng bắn, khỏi chấm 16 hướng.
 			last_choice = n_dirs
@@ -304,7 +312,7 @@ func _choose_dir(world: World) -> Vector2:
 		if not open_area and _near_wall(g, pos, hbw + prof.wall_clearance):
 			score -= prof.w_wall
 		# Gai: phạt khi đi qua ô gai khác hoặc cuối tầm vẫn trên gai (đang đứng trên gai thì hướng nào ra khỏi gai kịp sẽ không bị phạt).
-		if on_spike or g.tile(Grid.cell_of(pos)) == Grid.SPIKE:
+		if on_spike or g.is_hazard(Grid.cell_of(pos)):
 			score -= prof.w_spike
 		if prof.w_surround > 0.0 and _crowd.size() >= 2:
 			score -= prof.w_surround * _surround(pos)
@@ -332,6 +340,10 @@ func _choose_dir(world: World) -> Vector2:
 				score += prof.w_stand
 		elif _lure_jar.is_finite():
 			score += prof.w_jar_lure * _lure_score(pos)
+		elif _gate.is_finite() and _gate_spot(g, pos):
+			score += prof.w_jar
+			if d == Vector2.ZERO:
+				score += prof.w_stand
 		if not _jar_cells.is_empty():
 			score -= prof.w_jar_near * float(_jar_near_count(pos))
 		if _has_slow and g.tile(Grid.cell_of(pos)) == Grid.NET:
@@ -390,12 +402,15 @@ func _update_props(world: World) -> void:
 		_props_grid = g
 		_props_version = g.version
 		_jar_cells.clear()
+		_gate_cells.clear()
 		_has_slow = false
 		for y in Grid.H:
 			for x in Grid.W:
 				var t := g.cells[y * Grid.W + x]
 				if t == Grid.OIL_JAR:
 					_jar_cells.append(Vector2i(x, y))
+				elif t == Grid.SLUICE:
+					_gate_cells.append(Vector2i(x, y))
 				elif t == Grid.NET or t == Grid.SHALLOW or t == Grid.TIDE:
 					_has_slow = true
 		# Số của lõi (luồng A: Props.oil_radius, data `tu_ngam`) nếu có — bot ngắm đúng luật tự ngắm thật; không có thì số của mức.
@@ -408,6 +423,17 @@ func _update_props(world: World) -> void:
 			_jar_safe = maxf(profile.jar_safe_r, float(world.rules.call("prop", "tu_ngam/vo_dau_cach_nguoi_choi", 40.0)) + 8.0)
 	# Xóa cả hai mục tiêu trước mọi lệnh return: vò cuối vỡ / phòng không vò thì không còn "vò ma" kéo chỗ đứng.
 	_ripe_jar = Vector2.INF
+	_gate = Vector2.INF
+	if profile.use_jars and not _gate_cells.is_empty():
+		if world.rules.has_method("prop"):
+			_gate_r = float(world.rules.call("prop", "tu_ngam/cong_cach", 48.0)) - 4.0
+		var gd := INF
+		for c in _gate_cells:
+			var gc := Grid.cell_center(c)
+			var dd := world.player.pos.distance_squared_to(gc)
+			if dd < gd and dd <= GATE_SEEK_R * GATE_SEEK_R:   # xa hơn tầm nhìn trước: không kéo chỗ đứng
+				gd = dd
+				_gate = gc
 	_lure_jar = Vector2.INF
 	if not profile.use_jars or _jar_cells.is_empty():
 		return
@@ -463,6 +489,11 @@ func _lure_score(at: Vector2) -> float:
 		return 0.0
 	var a := (_lure_jar - at).normalized().dot((_lure_from - at).normalized())
 	return a * a if a > 0.0 else 0.0
+
+
+## Từ `at` đứng đủ sát cửa cống để tự ngắm chọn cống (≤ `_gate_r`) và có đường bắn không.
+func _gate_spot(g: Grid, at: Vector2) -> bool:
+	return at.distance_to(_gate) <= _gate_r and g.line_of_sight(at, _gate, true)
 
 
 ## Từ `at` bắn được vò dầu chín mà vẫn ngoài tầm nổ không.
@@ -853,7 +884,7 @@ func _path_dir(world: World, goal: Vector2i) -> Vector2:
 		# Nhìn xa hai ô nếu thẳng đường được (và không cắt qua gai), đỡ đi zíc zắc theo tâm ô.
 		var far := Grid.cell_center(path[2])
 		var mid := pos.lerp(far, 0.5)
-		target = far if g.line_of_sight(pos, far) and not g.circle_blocked(mid, 5.0) and g.tile(Grid.cell_of(mid)) != Grid.SPIKE \
+		target = far if g.line_of_sight(pos, far) and not g.circle_blocked(mid, 5.0) and not g.is_hazard(Grid.cell_of(mid)) \
 			else Grid.cell_center(path[1])
 	elif path.size() == 2:
 		target = Grid.cell_center(path[1])
@@ -952,7 +983,7 @@ static func _safe_path(g: Grid, from: Vector2i, to: Vector2i) -> Array[Vector2i]
 			if n.x < 0 or n.y < 0 or n.x >= Grid.W or n.y >= Grid.H:
 				continue
 			var ni := n.y * Grid.W + n.x
-			if prev[ni] != -2 or g.blocks_walk(n) or (g.tile(n) == Grid.SPIKE and ni != goal):
+			if prev[ni] != -2 or g.blocks_walk(n) or (g.is_hazard(n) and ni != goal):
 				continue
 			prev[ni] = cur
 			queue.append(ni)

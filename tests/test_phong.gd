@@ -9,9 +9,11 @@ extends RefCounted
 
 const LOAI: PackedStringArray = ["chien_dau", "phu", "trum", "mieu", "cho", "huong_dan"]
 ## Ký tự lưới 07 §6 + vật tương tác THIET_KE_MAN §3.4 / §6 (`o x | n t z`).
-const KY_TU: String = ".#~,^PDsbhLTMCBox|ntz"
+const KY_TU: String = ".#~,^PDsbhLTMCBox|ntz=k"   # `=` cửa cống, `k` bẫy kẹp: chương 2 (THIET_KE_MAN §4.1)
 ## Vật tương tác (tối đa 3 loại mỗi phòng, THIET_KE_MAN §3.1): vò, vò dầu, cọc, lưới, bãi triều, sò, nước nông, gai.
-const VAT_TUONG_TAC: String = "ox|ntz,^"
+const VAT_TUONG_TAC: String = "ox|ntz,^=k"
+## Vật riêng chương 2 (THIET_KE_MAN §4.1, §4.3): cửa cống, bẫy kẹp — chương 1 không cần mốc mở.
+const VAT_CHUONG_2: String = "=k"
 ## Bảy khuôn hình dạng phòng (THIET_KE_MAN §3.2).
 const KHUON: PackedStringArray = ["bai_mo", "vet_cheo", "pheu_coc", "song_cau", "dong_ho_cat", "vong_dao", "loi_nuoc"]
 ## Quái chương 1 theo docs/03 §2.1 (id → giá). Chép từ tài liệu (quai.json có thì đọc giá ở đó).
@@ -56,7 +58,7 @@ const PHAN_CANH_TOI_THIEU: float = 0.375     # ≥ 156/416 ô (Miếu 158)
 const DIEM_NHAN_SAN_TOI_DA: float = 0.20
 const DIEM_NHAN_TREN_SAN: PackedStringArray = ["cau_da", "am_da"]
 ## Bẫy hai phía (vò dầu, gai, bãi triều) không bao giờ ở lối duy nhất tới cửa (§3.6): coi các ô này là chặn mà P vẫn tới được dưới cửa.
-const BAY_HAI_PHIA: String = "x^t"
+const BAY_HAI_PHIA: String = "x^tk"   # + bẫy kẹp `k` (chương 2)
 ## Sơ đồ gốc mà THIET_KE_MAN §5 chỉ cho vào "bể 6–9 và 12–18" (m3, m5, m6): không được rút ở phòng 2–4.
 const CHI_TU_PHONG_6: PackedStringArray = ["c1_09", "c1_05", "c1_02"]
 const CHE_CHAN_TOI_THIEU: float = 0.25      # tỉ lệ ô đi được có vật chặn đạn trong 2 ô
@@ -724,6 +726,9 @@ func _kiem_chien_dau_thiet_ke(t: Object, id: String, rows: Array, g: Grid, di: P
 	for c in vo_dau:
 		t.check(Vector2(c).distance_to(Vector2(p)) >= VO_DAU_CACH_P, "%s: vò dầu %s cách P ≥ 4 ô" % [id, str(c)])
 	t.check(vo_dau.size() <= VO_DAU_TOI_DA, "%s: ≤ %d vò dầu (có %d)" % [id, VO_DAU_TOI_DA, vo_dau.size()])
+	# Bẫy kẹp `k` (chương 2, §3.6 "không bẫy bất công"): như vật nổ — cách P ≥ 4 ô, không ở vùng vào phòng.
+	for c in _o_co(rows, "k"):
+		t.check(Vector2(c).distance_to(Vector2(p)) >= VO_DAU_CACH_P, "%s: bẫy kẹp %s cách P ≥ 4 ô" % [id, str(c)])
 	t.check(_o_co(rows, "o").size() <= VO_TOI_DA, "%s: ≤ %d vò (có %d)" % [id, VO_TOI_DA, _o_co(rows, "o").size()])
 	# Có vật che (§3.3): ≥ 1 loại chặn đạn bên trong phòng, che chắn 25–80%; ≥ 1 loại "chặn một nửa" (~ | , n t).
 	var chan_dan := false
@@ -1520,6 +1525,8 @@ func test_moc_mo_yeu_to(t: Object) -> bool:
 		t.check(VAT_TUONG_TAC.contains(str(k)) and str(k).length() == 1, "yeu_to_tu_phong.%s là ký tự vật tương tác" % str(k))
 		t.check(int(mo[k]) >= 1 and int(mo[k]) <= 20, "yeu_to_tu_phong.%s là phòng 1–20" % str(k))
 	for i in VAT_TUONG_TAC.length():
+		if VAT_CHUONG_2.contains(VAT_TUONG_TAC[i]):
+			continue   # vật riêng chương 2 — chương 1 không dùng
 		t.check(mo.has(VAT_TUONG_TAC[i]), "yeu_to_tu_phong có mốc cho '%s'" % VAT_TUONG_TAC[i])
 	var cap_toi_da: Array = ch.get("cap_toi_da_theo_phong", [])
 	t.eq(cap_toi_da.size(), 20, "cap_toi_da_theo_phong 20 số")

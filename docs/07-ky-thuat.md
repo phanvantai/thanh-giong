@@ -351,7 +351,7 @@ tools/pixel3.sh chay --tu-dong=trung_binh --chuong=1 --toc=4                    
 GODOT --path . -- --chuong=3 --phong=20 --seed=2 --tu-dong --cho=40 --anh=moc_tinh.png   # chụp vào user://anh/moc_tinh.png rồi thoát
 python3 tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_userdata/<tên project>/anh/moc_tinh.png"
 # thu nhỏ 50% (lọc hộp), mỗi viên đạn trong .json phải còn ≥ 1 pixel màu lõi dành riêng (ΔE00 < 10); chạy cả với --do-kho=ac_mong (bảng màu đêm).
-# Ảnh Hồ Tinh pha 2: dấu đuôi lửa của bản thật phải còn ≥ 2 pixel màu lửa cáo ở 50% (cả Thường và Ác Mộng) — cờ --ho-tinh, CHƯA HỖ TRỢ (M3).
+# Ảnh Hồ Tinh pha 2: dấu đuôi lửa của bản thật phải còn ≥ 2 pixel màu lửa cáo ở 50% (cả Thường và Ác Mộng) — cờ --ho-tinh (đọc khóa `trum` của json; docs/TESTING.md §6).
 # Mã thoát: 0 mọi ảnh ĐẠT, 1 có TRƯỢT, 2 có KHÔNG ĐÁNH GIÁ (thiếu/rỗng json) mà không TRƯỢT. Tự kiểm: --tu-kiem. Chi tiết: docs/TESTING.md §6.
 ```
 `--anh=<tên>`: tên file trong `user://anh/`; nếu bắt đầu bằng `/` thì là đường dẫn tuyệt đối (dùng cho thư mục tạm của agent). Lệnh `anh` trong kịch bản chạm theo cùng luật.

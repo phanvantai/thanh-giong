@@ -502,6 +502,8 @@ static func check_value(world: World, muc: String) -> String:
 			return _props_summary(world)
 		"vo_dau":
 			return _oil_jars(world)
+		"cong":
+			return _sluice_summary(world)
 		"huong_dan":
 			# Bước phòng 0 (05 §7.1): di | ban | vach_do | hoa_rong | ra_cua; "-" ngoài phòng 0.
 			return world.room.tutorial.step_name() if world.room.tutorial != null else "-"
@@ -542,6 +544,34 @@ static func _props_summary(world: World) -> String:
 			Grid.OIL_JAR:
 				oil += 1
 	return "vo:%d vo_dau:%d chay:%d" % [crates, oil, world.props.fuse_order.size()]
+
+
+## `kiem cong` (chương 2, cống làng — THIET_KE_MAN §4.3, src/core/props.gd): "cong:H nuoc:kho|bao_truoc|dang cham:N/M toc_danh:K" — H máu
+## cửa cống còn (đòn; "vo" khi đã vỡ; "-" khi phòng không có cống), trạng thái ruộng `t`, N quái đi bộ đang đứng ruộng ngập bị chậm / M quái
+## đứng trên ô `t`, K hệ số tốc đánh của người chơi ở chỗ đang đứng (1.20 trong nước nông). Ví dụ sau khi bắn vỡ: `cong:vo nuoc:dang cham:1/1 toc_danh:1.20`.
+static func _sluice_summary(world: World) -> String:
+	var g := world.grid
+	var pr := world.props
+	var gate := "-"
+	for c in g.prop_cells:
+		var i := c.y * Grid.W + c.x
+		if g.tile(c) == Grid.SLUICE:
+			gate = str(int(pr.hp[i]))
+		elif gate == "-" and pr.ext_on and g.tile(c) == Grid.SHALLOW and pr.hp[i] == 0:
+			gate = "vo"
+	if gate == "-" and pr.tide_gate and pr.tide_state != Props.Tide.DRY:
+		gate = "vo"
+	var on_t := 0
+	var slowed := 0
+	for e in world.enemies:
+		if not e.is_active() or e.flying or e.boss:
+			continue
+		if g.tile(Grid.cell_of(e.pos)) == Grid.TIDE:
+			on_t += 1
+			if e.terrain_mult < 0.999:
+				slowed += 1
+	return "cong:%s nuoc:%s cham:%d/%d toc_danh:%.2f" % [gate, Props.TIDE_NAMES[pr.tide_state], slowed, on_t,
+		pr.attack_speed_mult(g, world.player.pos)]
 
 
 ## `kiem sat_nung` (M2, Ngư Tinh pha 3 — 03 §3.3, `src/core/boss/ngu_tinh.gd`): "lo:S/N mang:co|khong bay:co|khong trung:K" — S lò đang lửa

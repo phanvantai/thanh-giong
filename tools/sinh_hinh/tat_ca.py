@@ -48,6 +48,7 @@ NHOM_D2 = [
     ("tranh", "tranh", "sinh"),
     # HD Khắc gỗ (D2): ui/* và vat_the/* HD ghi đè đúng tên cũ của ui.py/ui_icon.py (bỏ hẳn ui.py khỏi danh sách)
     ("vat_the_hd", "kgd_vat_the", "sinh"),    # vò sành, vò dầu, sò, lưới, cửa trống đồng, lửa, bóng Ngư Tinh, Miếu + đèn đá (dự phòng)
+    ("vat_the_c2", "kgd_vat_the_c2", "sinh"), # M3: vỏ chương 2 — thúng tre, đèn dầu đổ, lồng chim, cửa cống, bẫy kẹp, ô lau cháy
     ("bieu_tuong", "kgd_bieu_tuong", "sinh"), # M2 (luồng D sửa): đủ 40 ô (30 kỹ năng + 5 Song Kỹ + 5 Thần khí), vũ khí, ký hiệu hành, hồi máu
     ("giao_dien", "kgd_giao_dien", "sinh"),   # thẻ 3 bậc, HUD, thanh, nút, bánh xe Ngũ hành, dấu triện
     ("phong_so", "kgd_so", "main"),           # phông số MSDF có viền + LabelSettings

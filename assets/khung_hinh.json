@@ -5159,6 +5159,207 @@
   "ghi_chu": "đầu hướng LÊN; điểm nhấn động dong[loai=bong_ngu_tinh]: lướt dọc vùng `vung` mỗi ~20 s, ≤ 8 px/s, chỉ trên nước (cắt theo ô ~), alpha sẵn ~0,4; tắt khi 'Giảm chuyển động' (THIET_KE_MAN §3.5)",
   "don_vi": "px"
  },
+ "vat_the/c2_bay_kep.png": {
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 1,
+  "khung": [
+   64,
+   64
+  ],
+  "khung_px": [
+   64,
+   64
+  ],
+  "chan_px": [
+   32,
+   56
+  ],
+  "hoat_canh": {
+   "mo": [
+    0
+   ],
+   "sap": [
+    1
+   ]
+  },
+  "chuong": 2,
+  "dat": "chan_px trùng giữa đáy ô `k` (như vo_sanh); vật bẹp — vẽ ở lớp sàn hoặc xếp theo y đều được",
+  "ghi_chu": "§4.1 bẫy riêng chương 2: dẫm vào → Trói 0,6 s + mất 6; Cáo Lửa lao trúng → kẹp 1,5 s. 'mo' giương hàm, 'sap' khi vừa bắt (giữ tới hết hiệu lực). Viền mực + đĩa lẫy/dải vải SON: luôn đọc được, không nguỵ trang",
+  "don_vi": "px"
+ },
+ "vat_the/c2_cong.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   112
+  ],
+  "khung_px": [
+   96,
+   112
+  ],
+  "chan_px": [
+   48,
+   104
+  ],
+  "hoat_canh": {
+   "hp3": [
+    0
+   ],
+   "hp2": [
+    1
+   ],
+   "hp1": [
+    2
+   ],
+   "vo": [
+    3
+   ]
+  },
+  "chuong": 2,
+  "dat": "một hình mỗi ô `=` (16 px logic): chan_px trùng giữa đáy ô; cửa rộng 2–3 ô = đặt cạnh nhau (cột kề thành cột đôi, ngưỡng đá nối liền ±8 px logic); xếp theo y",
+  "ghi_chu": "§4.1 'Cống làng': bắn vỡ cửa `=` → nước nông tràn vùng định sẵn. Khung theo máu cửa (3/2/1); vỡ → khung 3 (cột cụt + dòng nước chàm nhạt bọt trắng) tới hết phòng",
+  "don_vi": "px"
+ },
+ "vat_the/c2_den_dau.png": {
+  "ti_le": 0.25,
+  "cot": 5,
+  "hang": 1,
+  "khung": [
+   96,
+   144
+  ],
+  "khung_px": [
+   96,
+   144
+  ],
+  "chan_px": [
+   48,
+   136
+  ],
+  "hoat_canh": {
+   "hp2": [
+    0
+   ],
+   "hp1": [
+    1
+   ],
+   "chay": [
+    2,
+    3
+   ],
+   "no": [
+    4
+   ]
+  },
+  "fps_goi_y": {
+   "chay": 8
+  },
+  "thay": "vat_the/vo_dau.png",
+  "chuong": 2,
+  "dat": "như vo_dau (khung cao hơn 8 px logic để chứa lửa)",
+  "ghi_chu": "lớp vỏ chương 2 của `x` (§4.1: đèn dầu đổ, lau quanh cháy lan). props.fuse > 0 → 'chay' 8 fps + vòng đỏ Telegraph của lõi; prop_exploded → khung 4 (vết cháy) dưới đất. Đai SON = nguy hiểm",
+  "don_vi": "px"
+ },
+ "vat_the/c2_long_chim.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   128
+  ],
+  "khung_px": [
+   96,
+   128
+  ],
+  "chan_px": [
+   48,
+   120
+  ],
+  "hoat_canh": {
+   "khep": [
+    0
+   ],
+   "he": [
+    1
+   ],
+   "mo": [
+    2
+   ],
+   "mo_het_ngoc": [
+    3
+   ]
+  },
+  "thay": "vat_the/so_tai_tuong.png",
+  "chuong": 2,
+  "dat": "chan_px trùng giữa đáy ô `z`; lồng cao ~26 px logic nhô lên ô trên (xếp theo y)",
+  "ghi_chu": "lớp vỏ chương 2 của `z` (§4.1: lồng chim cáo nhốt, bắn vỡ thả chim +8 Long Khí). khep/he = chim đậu, mo = chim vỗ cánh + cửa hé (lúc bắn được); mo_het_ngoc = lồng vỡ trống, VẪN ĐỨNG (vẫn chặn)",
+  "don_vi": "px"
+ },
+ "vat_the/c2_thung_tre.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   112
+  ],
+  "khung_px": [
+   96,
+   112
+  ],
+  "chan_px": [
+   48,
+   104
+  ],
+  "hoat_canh": {
+   "hp3": [
+    0
+   ],
+   "hp2": [
+    1
+   ],
+   "hp1": [
+    2
+   ],
+   "vo": [
+    3
+   ]
+  },
+  "thay": "vat_the/vo_sanh.png",
+  "chuong": 2,
+  "dat": "như vo_sanh: chan_px trùng giữa đáy ô `o` (x = (ô.x + 0,5)·16, y = (ô.y + 1)·16 − 2 px logic); xếp theo y",
+  "ghi_chu": "lớp vỏ chương 2 của `o` (THIET_KE_MAN §4.1: thúng tre, bù nhìn rơm). Khung theo props.hp 3/2/1; prop_broken → khung 3 dưới đất tới hết phòng. Viền mực ngoài ≈ 2 px logic + bóng = có luật (§3.4)",
+  "don_vi": "px"
+ },
+ "vat_the/c2_tro_lau.png": {
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 1,
+  "khung": [
+   64,
+   64
+  ],
+  "khung_px": [
+   64,
+   64
+  ],
+  "hoat_canh": {
+   "chay": [
+    0
+   ],
+   "tro": [
+    1
+   ]
+  },
+  "chuong": 2,
+  "dat": "góc trên-trái khung = góc trên-trái ô `^` có cỏ lau nướng sẵn đã cháy (phủ đúng 1 ô); lớp sàn (dưới nhân vật)",
+  "ghi_chu": "§4.1 lau cháy lan: 'chay' trong 3 s ô cháy đỏ (vòng/ô đỏ cảnh báo do view vẽ), rồi 'tro' tới hết phòng. Trang trí sau luật → không viền",
+  "don_vi": "px"
+ },
  "vat_the/cua_trong.png": {
   "khung": [
    320,

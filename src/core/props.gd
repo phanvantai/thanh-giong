@@ -18,6 +18,22 @@ extends RefCounted
 ## - `^` gai: ngoài người chơi (World._spikes), **quái đi bộ** (không bay, không trùm) đứng trên gai cũng mất `gai.st_quai` (8) mỗi
 ##   `chuong.gai_chu_ky` (0,5 s) — dụ quái vào gai. Bật mặc định (`gai.bat_quai` = 1, 19/10): AI quái đi bộ đi theo `world.nav`
 ##   (chi phí gai 6) nên tự tránh gai; quái lao/húc (Ốc Con, Cá Kiếm) đi thẳng qua thì dính (THIET_KE_MAN §3.4). `bat_quai` = 0 để tắt.
+##
+## **Lớp vỏ theo chương** (THIET_KE_MAN §4.1 "cùng ký tự, cùng code, chỉ đổi hình và tham số"): `vat_the.json › theo_chuong.<n>` ghi đè mọi
+## số ở trên cho chương n (thiếu khóa → số chung), và `he_so_st` nhân sát thương của vật (THIET_KE_MAN §3.4 "chương 2/3 nhân hệ số sát thương
+## chương"). Chương 2 (§4.3 — ba yếu tố chữ ký):
+## - `x` **đèn dầu đổ** (`vo_dau.lan_lau` = 1): như vò dầu, và cỏ lau `^` chạm vòng nổ bắt lửa lúc nổ (vòng đỏ ô hiện từ lúc đèn cháy âm ỉ);
+##   lửa lan sang ô lau kề 4 hướng mỗi `lau_chay.buoc_giay` (0,5 s — ô sắp cháy có vòng đỏ đúng 0,5 s trước), tối đa `toi_da_o` (3) ô tính từ
+##   ô cháy đầu; ô cháy đỏ `chay_giay` (3 s): ai đứng trên (người chơi, quái đi bộ) mất `st_nguoi_choi` / `st_quai` mỗi `chu_ky` (thay
+##   cho sát thương gai của ô đó), rồi lau cháy hết → sàn. Chỉ phòng sàn ngoài trời: phòng `san` = "hang" vẽ `^` là măng đá — không cháy.
+## - `t` **ruộng ngập theo cống** (`trieu.theo_cong` = 1): không chạy nhịp triều; khi một **cửa cống `=`** vỡ (chỉ đạn người chơi tính đòn,
+##   `cong.mau` = 3 đòn), mọi ô `t` báo trước `trieu.bao_truoc` rồi thành nước nông tới hết phòng: luật nước nông chung (người chơi chậm 25%,
+##   +20% tốc đánh; chương 2 `nuoc_nong.quai_cham` = 0,4 — quái cạn chậm 40%). Dạy trước pha 3 Hồ Tinh.
+## - `z` **lồng chim** (`so_tai_tuong.luon_mo` = 1): luôn mở — đạn người chơi trúng thì thả chim, +8 Long Khí, mỗi lồng một lần; lồng vẫn đứng.
+## - `k` **bẫy kẹp thú**: người chơi hoặc quái đi bộ (không bay, không trùm) bước vào thì bẫy sập (→ sàn): Trói `bay_kep.troi_giay` (0,6 s),
+##   mất `st_nguoi_choi` / `st_quai` (6 × hệ số); quái **đang lao** (RushAI DASH — Cáo Lửa) bị kẹp `kep_lao_giay` (1,5 s). Bẫy hiện rõ, không ẩn
+##   (§3.6); trường dòng coi bẫy như gai (quái đi bộ tránh, quái lao đi thẳng thì dính).
+## Phòng không có vật chương 2 và chương không có `theo_chuong` thì `hash_parts` giữ đúng băm cũ (bản ghi chương 1 vẫn khớp).
 
 enum Tide { DRY, WARN, WET }
 enum Clam { CLOSED, AJAR, OPEN }
@@ -26,6 +42,8 @@ const TIDE_NAMES: PackedStringArray = ["kho", "bao_truoc", "dang"]
 const CLAM_NAMES: PackedStringArray = ["khep", "he", "mo"]
 const SRC_OIL := "vo_dau"
 const SRC_SPIKE := "gai"
+const SRC_TRAP := "bay_kep"
+const SRC_FIRE := "lau_chay"
 
 var hp: PackedByteArray = PackedByteArray()        # máu còn lại của vò / vò dầu theo ô (0 = không phải vò còn nguyên)
 var fuse: PackedInt32Array = PackedInt32Array()    # vò dầu đã vỡ: số bước tới lúc nổ (0 = không cháy)
@@ -71,6 +89,37 @@ var spike_enemy_dmg: float = 8.0
 var spike_enemy_on: bool = true                    # `gai.bat_quai` — gai có làm quái đi bộ mất máu không (xem đầu file)
 var spike_period: int = 30
 
+# Lớp vỏ chương 2 (xem đầu file). Trạng thái động chỉ vào băm khi `ext_on`.
+var ext_on: bool = false                           # phòng có `=`/`k` hoặc chương có `theo_chuong` → thêm phần băm
+var dmg_coef: float = 1.0                          # `theo_chuong.<n>.he_so_st`
+var sluice_hp: int = 3
+var sluice_player_only: bool = true
+var tide_gate: bool = false                        # `t` ngập theo cửa cống, không theo nhịp
+var flood_t: int = 0                               # bước còn lại của pha báo trước ngập (0 = không báo)
+var clam_always_open: bool = false
+var reed_fire: bool = false
+var fire_spread_steps: int = 30
+var fire_depth_max: int = 3
+var fire_burn_steps: int = 180
+var fire_dmg_player: float = 10.0
+var fire_dmg_enemy: float = 20.0
+var fire_period: int = 30
+var burn: PackedInt32Array = PackedInt32Array()      # > 0: số bước ô lau còn cháy
+var burn_wait: PackedInt32Array = PackedInt32Array() # > 0: số bước tới lúc ô lau bắt lửa (đang báo trước)
+var burn_depth: PackedByteArray = PackedByteArray()  # ô thứ mấy tính từ ô cháy đầu (0 = chạm vòng nổ)
+var burn_tele: PackedInt32Array = PackedInt32Array() # uid Telegraph của ô (vòng báo trước rồi dải cháy)
+var burn_order: Array[Vector2i] = []                 # ô đang chờ cháy / đang cháy, theo thứ tự châm
+var burn_lit: PackedInt32Array = PackedInt32Array()  # dẫn xuất: `step_index` lúc xếp lịch (không trừ ở chính bước đó)
+var fire_player_t: int = 0                           # bước tới nhịp lửa kế của người chơi (0 = tới hạn)
+var enemy_fire: Dictionary = {}                      # uid quái → bước tới nhịp lửa kế
+var trap_count: int = 0
+var trap_root_steps: int = 36
+var trap_dash_root_steps: int = 90
+var trap_dmg_player: float = 6.0
+var trap_dmg_enemy: float = 6.0
+var player_root: int = 0                             # bước còn Trói của người chơi (bẫy kẹp)
+var _ch: Dictionary = {}                             # `theo_chuong.<n>` (không vào băm — hàm của dữ liệu)
+
 
 func _init() -> void:
 	var n := Grid.W * Grid.H
@@ -79,38 +128,69 @@ func _init() -> void:
 	fuse_tele.resize(n)
 	fuse_lit.resize(n)
 	clam_used.resize(n)
+	burn.resize(n)
+	burn_wait.resize(n)
+	burn_depth.resize(n)
+	burn_tele.resize(n)
+	burn_lit.resize(n)
+
+
+## Số trong vat_the.json theo đường dẫn, ghi đè bởi `theo_chuong.<chương>` nếu có (vd. `_num(r, "nuoc_nong/quai_cham", 0.0)`).
+func _num(r: RulesData, path: String, default_value: float) -> float:
+	return RulesData.num(_ch, path, r.prop(path, default_value))
 
 
 ## Dựng trạng thái cho lưới vừa nạp (RoomRunner gọi sau `Grid.from_rows`). `room_row` = hàng sơ đồ (tùy chọn khóa `trieu` ghi đè nhịp).
 func setup(world: World, room_row: Dictionary) -> void:
 	var r := world.rules
-	crate_hp = maxi(1, int(r.prop("vo/mau", 3.0)))
-	oil_hp = maxi(1, int(r.prop("vo_dau/mau", 2.0)))
-	oil_fuse_steps = maxi(1, World.steps(r.prop("vo_dau/chay_giay", 0.6)))
-	oil_radius = r.prop("vo_dau/ban_kinh", 28.0)
-	oil_spread = r.prop("vo_dau/lan_ban_kinh", 28.0)
-	oil_dmg_player = r.prop("vo_dau/st_nguoi_choi", 14.0)
-	oil_dmg_enemy = r.prop("vo_dau/st_quai", 60.0)
-	crate_shell_chance = r.prop("vo/ti_le_vo_so", 0.5)
-	crate_shells = int(r.prop("vo/vo_so", 1.0))
-	crate_long_khi = r.prop("vo/long_khi", 3.0)
-	net_slow = r.prop("luoi/cham", 0.4)
-	shallow_player_slow = r.prop("nuoc_nong/nguoi_choi_cham", 0.25)
-	shallow_attack_bonus = r.prop("nuoc_nong/toc_danh", 0.2)
-	shallow_enemy_slow = r.prop("nuoc_nong/quai_cham", 0.0)
+	var by_ch: Variant = r.props.get("theo_chuong", {})
+	_ch = {}
+	if by_ch is Dictionary and (by_ch as Dictionary).get(str(world.state.chapter)) is Dictionary:
+		_ch = (by_ch as Dictionary)[str(world.state.chapter)]
+	dmg_coef = RulesData.num(_ch, "he_so_st", 1.0)
+	crate_hp = maxi(1, int(_num(r, "vo/mau", 3.0)))
+	oil_hp = maxi(1, int(_num(r, "vo_dau/mau", 2.0)))
+	oil_fuse_steps = maxi(1, World.steps(_num(r, "vo_dau/chay_giay", 0.6)))
+	oil_radius = _num(r, "vo_dau/ban_kinh", 28.0)
+	oil_spread = _num(r, "vo_dau/lan_ban_kinh", 28.0)
+	oil_dmg_player = roundf(_num(r, "vo_dau/st_nguoi_choi", 14.0) * dmg_coef)
+	oil_dmg_enemy = roundf(_num(r, "vo_dau/st_quai", 60.0) * dmg_coef)
+	crate_shell_chance = _num(r, "vo/ti_le_vo_so", 0.5)
+	crate_shells = int(_num(r, "vo/vo_so", 1.0))
+	crate_long_khi = _num(r, "vo/long_khi", 3.0)
+	net_slow = _num(r, "luoi/cham", 0.4)
+	shallow_player_slow = _num(r, "nuoc_nong/nguoi_choi_cham", 0.25)
+	shallow_attack_bonus = _num(r, "nuoc_nong/toc_danh", 0.2)
+	shallow_enemy_slow = _num(r, "nuoc_nong/quai_cham", 0.0)
 	var tide_cfg: Dictionary = room_row.get("trieu", {}) if room_row.get("trieu") is Dictionary else {}
-	var cyc := RulesData.num(tide_cfg, "chu_ky", r.prop("trieu/chu_ky", 14.0))
-	var dry := RulesData.num(tide_cfg, "kho", r.prop("trieu/kho", 8.0))
-	var warn := RulesData.num(tide_cfg, "bao_truoc", r.prop("trieu/bao_truoc", 1.0))
+	var cyc := RulesData.num(tide_cfg, "chu_ky", _num(r, "trieu/chu_ky", 14.0))
+	var dry := RulesData.num(tide_cfg, "kho", _num(r, "trieu/kho", 8.0))
+	var warn := RulesData.num(tide_cfg, "bao_truoc", _num(r, "trieu/bao_truoc", 1.0))
 	tide_cycle = maxi(3, World.steps(cyc))
 	tide_dry = clampi(World.steps(dry), 1, tide_cycle - 2)
 	tide_warn = clampi(World.steps(warn), 1, tide_cycle - tide_dry - 1)
-	clam_closed = maxi(1, World.steps(r.prop("so_tai_tuong/khep", 5.0)))
-	clam_ajar = maxi(1, World.steps(r.prop("so_tai_tuong/he", 0.3)))
-	clam_open = maxi(1, World.steps(r.prop("so_tai_tuong/mo", 2.0)))
-	clam_long_khi = r.prop("so_tai_tuong/long_khi", 8.0)
-	spike_enemy_dmg = r.prop("gai/st_quai", 8.0)
-	spike_enemy_on = r.prop("gai/bat_quai", 1.0) > 0.5
+	tide_gate = _num(r, "trieu/theo_cong", 0.0) > 0.5
+	clam_closed = maxi(1, World.steps(_num(r, "so_tai_tuong/khep", 5.0)))
+	clam_ajar = maxi(1, World.steps(_num(r, "so_tai_tuong/he", 0.3)))
+	clam_open = maxi(1, World.steps(_num(r, "so_tai_tuong/mo", 2.0)))
+	clam_long_khi = _num(r, "so_tai_tuong/long_khi", 8.0)
+	clam_always_open = _num(r, "so_tai_tuong/luon_mo", 0.0) > 0.5
+	spike_enemy_dmg = _num(r, "gai/st_quai", 8.0)
+	spike_enemy_on = _num(r, "gai/bat_quai", 1.0) > 0.5
+	sluice_hp = maxi(1, int(_num(r, "cong/mau", 3.0)))
+	sluice_player_only = _num(r, "cong/chi_nguoi_choi", 1.0) > 0.5
+	# Chỉ cỏ lau cháy: phòng sàn hang (`san` = "hang") vẽ `^` là măng đá (kgd_phong.py) — không cháy.
+	reed_fire = _num(r, "vo_dau/lan_lau", 0.0) > 0.5 and str(room_row.get("san", "")) != "hang"
+	fire_spread_steps = maxi(1, World.steps(_num(r, "lau_chay/buoc_giay", 0.5)))
+	fire_depth_max = maxi(0, int(_num(r, "lau_chay/toi_da_o", 3.0)))
+	fire_burn_steps = maxi(1, World.steps(_num(r, "lau_chay/chay_giay", 3.0)))
+	fire_dmg_player = roundf(_num(r, "lau_chay/st_nguoi_choi", 8.0) * dmg_coef)
+	fire_dmg_enemy = roundf(_num(r, "lau_chay/st_quai", 16.0) * dmg_coef)
+	fire_period = maxi(1, World.steps(_num(r, "lau_chay/chu_ky", 0.5)))
+	trap_root_steps = maxi(1, World.steps(_num(r, "bay_kep/troi_giay", 0.6)))
+	trap_dash_root_steps = maxi(1, World.steps(_num(r, "bay_kep/kep_lao_giay", 1.5)))
+	trap_dmg_player = roundf(_num(r, "bay_kep/st_nguoi_choi", 6.0) * dmg_coef)
+	trap_dmg_enemy = roundf(_num(r, "bay_kep/st_quai", 6.0) * dmg_coef)
 	spike_period = maxi(1, World.steps(float(r.chapter(world.state.chapter).get("gai_chu_ky", 0.5))))
 	var g := world.grid
 	clam_count = 0
@@ -123,9 +203,13 @@ func setup(world: World, room_row: Dictionary) -> void:
 				hp[i] = oil_hp
 			Grid.CLAM:
 				clam_count += 1
+			Grid.SLUICE:
+				hp[i] = sluice_hp
+	trap_count = g.trap_cells.size()
+	ext_on = not _ch.is_empty() or trap_count > 0 or g.cells.has(Grid.SLUICE)
 	slow_terrain = g.cells.has(Grid.NET) or g.cells.has(Grid.SHALLOW) or g.cells.has(Grid.TIDE)
 	tide_count = g.tide_cells.size()
-	tide_on = tide_count > 0
+	tide_on = tide_count > 0 and not tide_gate
 	tide_state = Tide.DRY
 	tide_t = 0
 	g.tide_wet = false
@@ -133,7 +217,7 @@ func setup(world: World, room_row: Dictionary) -> void:
 		# Lệch pha theo luồng map (THIET_KE_MAN §3.4), luôn bắt đầu trong pha khô.
 		tide_t = world.rng.map.randi_range(0, tide_dry - 1)
 	clam_t = 0
-	clam_state = Clam.CLOSED
+	clam_state = Clam.OPEN if clam_always_open else Clam.CLOSED
 
 
 # =====================================================================================================
@@ -157,7 +241,15 @@ func on_bullet(world: World, c: Vector2i, side: String) -> void:
 			if side == "player" and clam_state == Clam.OPEN and clam_used[i] == 0:
 				clam_used[i] = 1
 				world.player.add_long_khi(world, clam_long_khi)
-				world.push_event(Events.CLAM_PEARL, {"cell": c, "pos": Grid.cell_center(c), "amount": clam_long_khi})
+				world.push_event(Events.CLAM_PEARL, {"cell": c, "pos": Grid.cell_center(c), "amount": clam_long_khi,
+					"kind": "long_chim" if clam_always_open else "so"})
+		Grid.SLUICE:
+			if hp[i] <= 0 or (sluice_player_only and side != "player"):
+				return
+			hp[i] -= 1
+			world.push_event(Events.PROP_HIT, {"cell": c, "kind": Grid.TILE_NAMES[t], "hp": int(hp[i]), "side": side})
+			if hp[i] == 0:
+				_break(world, c)
 
 
 ## Vò / vò dầu vỡ: thành sàn; vò rơi vỏ sò hoặc Long Khí, vò dầu bắt đầu cháy.
@@ -178,6 +270,12 @@ func _break(world: World, c: Vector2i) -> void:
 	elif t == Grid.OIL_JAR:
 		world.push_event(Events.PROP_BROKEN, {"cell": c, "kind": "vo_dau", "pos": at, "drop": "", "amount": 0})
 		_ignite(world, c)
+	elif t == Grid.SLUICE:
+		# Cửa cống vỡ: lòng cống thành nước nông (nước chảy qua), rồi cả vùng `t` ngập.
+		g.set_tile(c, Grid.SHALLOW)
+		slow_terrain = true
+		world.push_event(Events.PROP_BROKEN, {"cell": c, "kind": "cong", "pos": at, "drop": "", "amount": 0})
+		flood(world)
 
 
 func _ignite(world: World, c: Vector2i) -> void:
@@ -193,6 +291,14 @@ func _ignite(world: World, c: Vector2i) -> void:
 	fuse_tele[i] = tg.uid
 	fuse_order.append(c)
 	world.push_event(Events.PROP_IGNITED, {"cell": c, "pos": at, "seconds": float(oil_fuse_steps) * World.DT, "radius": oil_radius})
+	if reed_fire:
+		# Đèn dầu đổ (chương 2): ô lau chạm vòng nổ bắt lửa đúng lúc nổ — vòng đỏ ô hiện ngay từ bây giờ (= ngòi 0,6 s).
+		var g := world.grid
+		for y in range(maxi(0, c.y - 2), mini(Grid.H, c.y + 3)):
+			for x in range(maxi(0, c.x - 2), mini(Grid.W, c.x + 3)):
+				var rc := Vector2i(x, y)
+				if g.tile(rc) == Grid.SPIKE and _cell_touches(rc, at, oil_radius):
+					_schedule_burn(world, rc, 0, oil_fuse_steps)
 
 
 ## Uid các vòng đỏ của vò dầu đang cháy (RoomRunner giữ lại khi sạch phòng xóa báo trước).
@@ -200,6 +306,8 @@ func telegraph_uids() -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for c in fuse_order:
 		out.append(fuse_tele[c.y * Grid.W + c.x])
+	for c in burn_order:
+		out.append(burn_tele[c.y * Grid.W + c.x])
 	return out
 
 
@@ -213,10 +321,19 @@ func tick(world: World) -> void:
 		_tick_fuses(world)
 	if tide_on:
 		_tick_tide(world)
-	if clam_count > 0:
+	if clam_count > 0 and not clam_always_open:
 		_tick_clams(world)
 	if spike_enemy_on:
 		_tick_enemy_spikes(world)
+	if ext_on:
+		if flood_t > 0:
+			_tick_flood(world)
+		if player_root > 0:
+			player_root -= 1
+		if trap_count > 0:
+			_tick_traps(world)
+		if not burn_order.is_empty():
+			_tick_fires(world)
 
 
 func _tick_fuses(world: World) -> void:
@@ -308,7 +425,8 @@ func _tick_enemy_spikes(world: World) -> void:
 	for e in world.enemies:
 		if not e.is_active() or e.flying or e.boss or e.chain != null:
 			continue
-		if world.grid.tile(Grid.cell_of(e.pos)) != Grid.SPIKE:
+		var ec := Grid.cell_of(e.pos)
+		if world.grid.tile(ec) != Grid.SPIKE or is_burning(ec):
 			enemy_spike.erase(e.uid)
 			continue
 		var left := int(enemy_spike.get(e.uid, 0))
@@ -358,8 +476,10 @@ func on_dragon(world: World, chain: Chain) -> void:
 # Địa hình (tốc chạy, tốc đánh) và tự ngắm
 # =====================================================================================================
 
-## Hệ số tốc chạy của người chơi ở `p`: lưới ×(1 − 0,4), nước nông / triều dâng ×(1 − 0,25).
+## Hệ số tốc chạy của người chơi ở `p`: lưới ×(1 − 0,4), nước nông / triều dâng ×(1 − 0,25); 0 khi đang bị bẫy kẹp Trói.
 func player_speed_mult(g: Grid, p: Vector2) -> float:
+	if player_root > 0:
+		return 0.0
 	var c := Grid.cell_of(p)
 	if g.tile(c) == Grid.NET:
 		return 1.0 - net_slow
@@ -386,16 +506,198 @@ func enemy_speed_mult(g: Grid, e: Enemy) -> float:
 	return 1.0
 
 
-## Vật bắn được để tự ngắm (THIET_KE_MAN §3.4): vò, vò dầu còn nguyên, sò đang mở chưa nhả ngọc.
+## Vật bắn được để tự ngắm (THIET_KE_MAN §3.4): vò, vò dầu còn nguyên, sò đang mở chưa nhả ngọc (lồng chim chưa thả), cửa cống còn nguyên.
 func is_aim_target(g: Grid, c: Vector2i) -> bool:
 	match g.tile(c):
-		Grid.CRATE, Grid.OIL_JAR:
+		Grid.CRATE, Grid.OIL_JAR, Grid.SLUICE:
 			return hp[c.y * Grid.W + c.x] > 0
 		Grid.CLAM:
 			return clam_state == Clam.OPEN and clam_used[c.y * Grid.W + c.x] == 0
 	return false
 
 
-## Hàm vào băm trạng thái (07 §9.2).
+## Hàm vào băm trạng thái (07 §9.2). Phần chương 2 chỉ thêm khi `ext_on` (băm phòng chương 1 không đổi).
 func hash_parts() -> Array:
-	return [hp, fuse, fuse_tele, fuse_order, clam_used, clam_t, clam_state, tide_on, tide_t, tide_state, World.canonical(enemy_spike)]
+	var out: Array = [hp, fuse, fuse_tele, fuse_order, clam_used, clam_t, clam_state, tide_on, tide_t, tide_state, World.canonical(enemy_spike)]
+	if ext_on:
+		out.append_array([flood_t, player_root, trap_count, burn, burn_wait, burn_depth, burn_tele, burn_order, fire_player_t,
+			World.canonical(enemy_fire)])
+	return out
+
+
+# =====================================================================================================
+# Chương 2: cống làng (ngập), bẫy kẹp, lau cháy lan (THIET_KE_MAN §4.1, §4.3)
+# =====================================================================================================
+
+## Cửa cống vỡ → mọi ô `t` báo trước `trieu.bao_truoc` rồi ngập (nước nông) tới hết phòng. Gọi lại khi đã ngập / đang báo thì bỏ qua.
+## Ví dụ (test): `world.props.flood(world)` rồi chạy `tide_warn` bước → `world.grid.tide_wet == true`.
+func flood(world: World) -> void:
+	if tide_count == 0 or tide_state != Tide.DRY or tide_on:
+		return
+	tide_state = Tide.WARN
+	flood_t = tide_warn
+	world.push_event(Events.TIDE_CHANGED, {"state": TIDE_NAMES[Tide.WARN], "seconds": float(tide_warn) * World.DT, "cong": true})
+
+
+func _tick_flood(world: World) -> void:
+	flood_t -= 1
+	if flood_t > 0:
+		return
+	tide_state = Tide.WET
+	world.grid.tide_wet = true
+	world.push_event(Events.TIDE_CHANGED, {"state": TIDE_NAMES[Tide.WET], "seconds": -1.0, "cong": true})
+
+
+## Quái đang lao (RushAI ở pha DASH — Cáo Lửa): bẫy kẹp giữ lâu hơn.
+static func _is_dashing(e: Enemy) -> bool:
+	for a in e.ai:
+		if a is RushAI and (a as RushAI).mode == RushAI.Mode.DASH:
+			return true
+	return false
+
+
+func _tick_traps(world: World) -> void:
+	var g := world.grid
+	var p := world.player
+	if p.state != Player.State.DRAGON and p.state != Player.State.DEAD:
+		var pc := Grid.cell_of(p.pos)
+		if g.tile(pc) == Grid.TRAP:
+			_spring(world, pc, "player", trap_root_steps)
+			player_root = maxi(player_root, trap_root_steps)
+			world.damage_player(trap_dmg_player, SRC_TRAP, Grid.cell_center(pc), 0, SRC_TRAP)
+	for e in world.enemies:
+		if trap_count <= 0:
+			break
+		if not e.is_active() or e.flying or e.boss or e.chain != null:
+			continue
+		var c := Grid.cell_of(e.pos)
+		if g.tile(c) != Grid.TRAP:
+			continue
+		var steps_root := trap_dash_root_steps if _is_dashing(e) else trap_root_steps
+		_spring(world, c, e.kind, steps_root)
+		e.root_cd_steps = 0   # bẫy là vật, không phải kỹ năng: luôn Trói được (Status.apply_root đặt lại nội nghỉ)
+		Status.apply_root(world, e, float(steps_root) * World.DT)
+		world.damage_enemy(e, trap_dmg_enemy, false, SRC_TRAP, e.pos, 0)
+
+
+func _spring(world: World, c: Vector2i, who: String, steps_root: int) -> void:
+	world.grid.set_tile(c, Grid.FLOOR)
+	trap_count -= 1
+	world.push_event(Events.PROP_BROKEN, {"cell": c, "kind": SRC_TRAP, "pos": Grid.cell_center(c), "drop": "", "amount": 0, "who": who,
+		"seconds": float(steps_root) * World.DT})
+
+
+## Ô `rc` có chạm hình tròn (tâm `at`, bán kính `r`) không — điểm gần nhất của ô tới tâm ≤ r.
+static func _cell_touches(rc: Vector2i, at: Vector2, r: float) -> bool:
+	var lo := Vector2(rc.x * Grid.TILE, rc.y * Grid.TILE)
+	var q := Vector2(clampf(at.x, lo.x, lo.x + Grid.TILE), clampf(at.y, lo.y, lo.y + Grid.TILE))
+	return q.distance_to(at) <= r
+
+
+## Ô lau `c` đang cháy (đỏ, gây hại thay cho gai).
+func is_burning(c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= Grid.W or c.y >= Grid.H:
+		return false
+	return burn[c.y * Grid.W + c.x] > 0
+
+
+## Ô lau `c` sắp cháy (đang báo trước).
+func is_burn_warned(c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= Grid.W or c.y >= Grid.H:
+		return false
+	return burn_wait[c.y * Grid.W + c.x] > 0
+
+
+func _schedule_burn(world: World, c: Vector2i, depth: int, wait: int) -> void:
+	var i := c.y * Grid.W + c.x
+	if burn[i] > 0 or burn_wait[i] > 0 or world.grid.tile(c) != Grid.SPIKE:
+		return
+	burn_wait[i] = maxi(1, wait)
+	burn_lit[i] = world.step_index
+	burn_depth[i] = depth
+	var tg := world.add_telegraph(Telegraph.ring(Grid.cell_center(c), Grid.TILE * 0.5, float(burn_wait[i]) * World.DT, 0, fire_dmg_player))
+	burn_tele[i] = tg.uid
+	burn_order.append(c)
+
+
+func _drop_telegraph(world: World, uid: int) -> void:
+	var keep: Array[Telegraph] = []
+	for t in world.telegraphs:
+		if t.uid != uid:
+			keep.append(t)
+	world.telegraphs = keep
+
+
+func _tick_fires(world: World) -> void:
+	var g := world.grid
+	var n := burn_order.size()   # ô xếp lịch trong bước này bắt đầu đếm từ bước sau
+	var keep: Array[Vector2i] = []
+	for k in n:
+		var c := burn_order[k]
+		var i := c.y * Grid.W + c.x
+		if burn_wait[i] > 0:
+			if burn_lit[i] != world.step_index:
+				burn_wait[i] -= 1
+			if burn_wait[i] > 0:
+				keep.append(c)
+				continue
+			if g.tile(c) != Grid.SPIKE:
+				_drop_telegraph(world, burn_tele[i])
+				burn_tele[i] = 0
+				continue
+			# Bắt lửa: vòng báo trước → dải đỏ phủ ô `chay_giay`; xếp lịch cho ô lau kề.
+			_drop_telegraph(world, burn_tele[i])
+			burn[i] = fire_burn_steps
+			var tg := world.add_telegraph(Telegraph.band(Grid.cell_center(c), Vector2.RIGHT, Grid.TILE, Grid.TILE,
+				float(fire_burn_steps) * World.DT, 0, fire_dmg_player))
+			burn_tele[i] = tg.uid
+			world.push_event(Events.REED_BURNING, {"cell": c, "pos": Grid.cell_center(c), "seconds": float(fire_burn_steps) * World.DT,
+				"depth": int(burn_depth[i])})
+			if int(burn_depth[i]) < fire_depth_max:
+				for d: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+					var nc := c + d
+					if nc.x >= 0 and nc.y >= 0 and nc.x < Grid.W and nc.y < Grid.H:
+						_schedule_burn(world, nc, int(burn_depth[i]) + 1, fire_spread_steps)
+			keep.append(c)
+		elif burn[i] > 0:
+			burn[i] -= 1
+			if burn[i] > 0:
+				keep.append(c)
+				continue
+			_drop_telegraph(world, burn_tele[i])
+			burn_tele[i] = 0
+			g.set_tile(c, Grid.FLOOR)
+			world.push_event(Events.REED_BURNT, {"cell": c, "pos": Grid.cell_center(c)})
+	# ô xếp lịch trong bước này (từ ô vừa bắt lửa) nối sau
+	for k in range(n, burn_order.size()):
+		keep.append(burn_order[k])
+	burn_order = keep
+	_tick_fire_damage(world)
+
+
+func _tick_fire_damage(world: World) -> void:
+	var p := world.player
+	if p.state != Player.State.DRAGON and p.state != Player.State.DEAD and is_burning(Grid.cell_of(p.pos)):
+		if fire_player_t > 0:
+			fire_player_t -= 1
+		if fire_player_t <= 0 and p.is_vulnerable():
+			fire_player_t = fire_period
+			world.damage_player(fire_dmg_player, SRC_FIRE, p.pos, 0, SRC_FIRE)
+	else:
+		fire_player_t = 0
+	for e in world.enemies:
+		if not e.is_active() or e.flying or e.boss or e.chain != null:
+			continue
+		if not is_burning(Grid.cell_of(e.pos)):
+			enemy_fire.erase(e.uid)
+			continue
+		var left := int(enemy_fire.get(e.uid, 0))
+		if left > 0:
+			left -= 1
+		if left <= 0:
+			left = fire_period
+			world.damage_enemy(e, fire_dmg_enemy, false, SRC_FIRE, e.pos, 0)
+		enemy_fire[e.uid] = left
+	for uid: Variant in enemy_fire.keys():
+		if world.find_enemy(int(uid)) == null:
+			enemy_fire.erase(uid)

@@ -1,0 +1,8 @@
+ĐẠT (PASS)  production/qa/evidence/story-005/doc-duoc/ac_mong/trum_ho_tinh_pha2_ac_mong_b.png  [do_kho=ac_mong]  5 viên kiểm, 0 ngoài ảnh  — Hồ Tinh: ĐẠT — 377 px màu lửa cáo #D8642E quanh lưng bản thật ở 50% (≥ 2)
+    ghi chú: bản giả #0 tại (764, 576): 0 px màu lửa cáo quanh lưng (mong 0 — bản giả không có lửa, 03 §4.3)
+    ghi chú: bản giả #1 tại (252, 832): 0 px màu lửa cáo quanh lưng (mong 0 — bản giả không có lửa, 03 §4.3)
+ĐẠT (PASS)  production/qa/evidence/story-005/doc-duoc/ac_mong/trum_ho_tinh_pha2_ac_mong.png  [do_kho=ac_mong]  — Hồ Tinh: ĐẠT — 343 px màu lửa cáo #D8642E quanh lưng bản thật ở 50% (≥ 2)
+    ghi chú: không có viên đạn nào trong ảnh — chỉ luật Hồ Tinh quyết định
+    ghi chú: bản giả #0 tại (764, 576): 0 px màu lửa cáo quanh lưng (mong 0 — bản giả không có lửa, 03 §4.3)
+    ghi chú: bản giả #1 tại (252, 832): 0 px màu lửa cáo quanh lưng (mong 0 — bản giả không có lửa, 03 §4.3)
+Tổng: 2 ảnh — 2 ĐẠT, 0 KHÔNG ĐÁNH GIÁ, 0 TRƯỢT → ĐẠT (PASS); lõi A #FF3C8E, B #B8FF2E, ΔE00 < 10, thu nhỏ 50% lọc hộp
