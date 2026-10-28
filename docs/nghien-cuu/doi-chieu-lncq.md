@@ -176,7 +176,7 @@ Rà chéo: _(chưa có)_
 
 ## 8. Chương 2 — Hồ Tinh (M3, 28/10/2026, luồng R ký)
 
-Ký t3, t4 và 9 trang Thư Tịch chương 2. Ngày truy cập mọi nguồn mới: **28/10/2026**. Chưa có agent thứ hai rà lại (như §7 mục 1).
+Ký t3, t4 và 9 trang Thư Tịch chương 2. Ngày truy cập mọi nguồn mới: **28/10/2026**. Đã rà chéo ngày 28/10, xem §8.7.
 
 ### 8.1. Nguồn
 
@@ -240,8 +240,8 @@ participating in their singing groups. It was, thus, able to lure some boys and 
 
 | id | Tên | Lời (vi) | Số chữ | Lời (en) | Nhãn |
 |---|---|---|---|---|---|
-| `t3_hang_cao` | Hang cáo / The Fox's Cave | Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay. | 36 | West of Long Biên citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs and lured youths away. Long Quân stepped in. | `tuong_truyen` |
-| `t4_dam_xac_cao` | Đầm Xác Cáo / Fox Corpse Marsh | Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu. | 36 | Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple keeps the demon down. | `tuong_truyen` |
+| `t3_hang_cao` | Hang cáo / The Fox's Cave | Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay. | 36 | In Long Biên, west of the citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs, luring youths away. Long Quân stepped in. | `tuong_truyen` |
+| `t4_dam_xac_cao` | Đầm Xác Cáo / Fox Corpse Marsh | Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu. | 36 | Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple was raised to hold it down. | `tuong_truyen` |
 
 Bản en t3 lược "trong hang đá" thành "in a cave" và "cùng dân hát ca" thành "joined the songs" để vừa 4 dòng; không thêm gì trái nguồn. "Long Quân bèn ra tay" / "stepped in"
 là câu chuyển của game: nguồn chỉ nói Long Quân **sai** quân (dòng 6). Thuật ngữ theo 05 §9: Fox Corpse Marsh, West Lake, Water Palace.
@@ -276,9 +276,20 @@ Tên en Hồ Tinh theo 05 §9 là **Nine-Tailed Fox** (không dùng "Fox Demon" 
 
 ### 8.6. Còn để chủ dự án / trưởng nhóm
 
-1. **Rà chéo** chương 2 (08 §3), như §7 mục 1.
+1. ~~**Rà chéo** chương 2 (08 §3)~~ — xong 28/10, xem §8.7.
 2. **Tên en "Crescent Axe"** (đã có trong `chuoi.csv`, không do R đặt): rìu xéo Đông Sơn có lưỡi lệch một bên, nhiều chiếc hình hia, hình bàn chân, không hẳn lưỡi liềm.
    R đề nghị "Slant Axe" hoặc "Đông Sơn Slant Axe"; trang Thư Tịch hiện dùng "Crescent Axe" cho khớp `chuoi.csv`.
 3. **Chi tiết N1 "ăn"** (為食: bắt trai gái để ăn; 獲狐啗之: quân thủy phủ ăn con cáo) không đưa vào lời vì N2, N3 không có và để giữ giọng nhẹ. Nếu muốn sát N1 hơn thì thêm vào trang Hồ Tinh.
 4. **Nguồn N5 Bách khoa** đọc qua bản lưu Internet Archive vì trang gốc không vào được ngày 28/10; nên kiểm lại trang gốc trước M4.
 5. **`kiem_du_lieu.gd --release`** (07 §9.1) chưa có trong repo; sau lượt này chỉ còn 8 trang chương 3 và t5–t8 mang `chua_doi_chieu`.
+
+### 8.7. Review chéo 28/10
+
+**Review chéo 28/10 (agent rà độc lập, 08 §3): ĐẠT, có 2 sửa nhỏ ở bản en.** Đã tự mở lại N1 (`action=raw`), N3 (PDF tr. 546–548), N2, bản lưu Bách khoa và ba bản sửa Wikipedia đã ghi; mọi URL trong `nguon` mở được và đúng ý được dẫn. Mọi câu `tuong_truyen` ở t3, t4, trang Hồ Tinh, trang Hồ Tây đều có trong N1 (Hồ Thôn có ở N2, N3; N1 ghi 孤村). Các trang `sang_tao` đều nói rõ "do game dựng nên"; không có "Man/mọi/savage", "hồ ly tinh", kitsune, gumiho hay ý quyến rũ.
+
+- **Sửa t3 en:** "West of Long Biên citadel" → "In Long Biên, west of the citadel" (nguồn: thành là Thăng Long, Long Biên là tên đất xưa — khớp bản vi); "and lured youths away" → ", luring youths away" để vừa 4 dòng.
+- **Sửa t4 en:** "A temple keeps the demon down" → "A temple was raised to hold it down" (bản vi và N1 là việc đã làm, 遂立祠觀; thì hiện tại thêm ý đền còn trấn đến nay).
+- **Chưa đủ căn cứ (không sửa, để chủ dự án):** số liệu hợp kim rìu lưỡi xéo Thiệu Dương (82,2% đồng, "cứng mà không giòn") chỉ có ở một câu **không dẫn nguồn** trong Wikipedia vi (và các trang chép lại, như voer.edu.vn); cùng con số 82,2% đồng ghi cho cả rìu xòe cân, nên có thể chép nhầm. Nên tìm nguồn gốc (sách khảo cổ Đông Sơn của Viện Khảo cổ học) hoặc bỏ con số trước M4.
+- Ghi thêm: N3 (Henry) dịch 或為人為鬼 là "a person … a monkey", tức bản Henry theo dị bản khác N1; lời game theo N1 ("người, quỷ") là đúng.
+
+28/10 (phiên chính, sau review chéo): bỏ câu "rìu Thiệu Dương chừng 82% đồng, cứng mà không giòn" khỏi trang `vu_khi_riu_xeo` — số liệu chỉ có ở một câu Wikipedia không trích dẫn (UNSUPPORTED). Thay bằng mô tả hình dạng lưỡi (đã có nguồn). Nếu tìm được công bố khảo cổ gốc thì đưa lại.

@@ -55,7 +55,7 @@
       "ten": {"vi": "Hang cáo", "en": "The Fox's Cave"},
       "loi": {
         "vi": "Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay.",
-        "en": "West of Long Biên citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs and lured youths away. Long Quân stepped in."
+        "en": "In Long Biên, west of the citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs, luring youths away. Long Quân stepped in."
       },
       "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t3.ten", "loi": "truyen.t3.loi"},
@@ -71,7 +71,7 @@
       "ten": {"vi": "Đầm Xác Cáo", "en": "Fox Corpse Marsh"},
       "loi": {
         "vi": "Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu.",
-        "en": "Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple keeps the demon down."
+        "en": "Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple was raised to hold it down."
       },
       "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t4.ten", "loi": "truyen.t4.loi"},
