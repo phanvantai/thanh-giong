@@ -80,10 +80,10 @@ func test_quai_chuong_2_dung_bang(t: Object) -> bool:
 	var cl := _ps("cao_lua")
 	t.near(float(cl["rung"]), 0.6, 0.0001, "Cáo Lửa rung 0,6 s")
 	t.near(float(cl["thoi_gian_lao"]), 1.0, 0.0001, "phóng 1,0 s")
-	t.near(float(cl["nghi"]), 2.5, 0.0001, "nghỉ 2,5 s")
+	t.near(float(cl["nghi"]), 1.4, 0.0001, "nghỉ 1,4 s (28/10 lượt 2, trước 2,5)")
 	t.near(float(cl["toc_nghi"]), 25.0, 0.0001, "đi chậm 25 px/s")
 	var mt := _ps("ma_troi")
-	t.near(float(mt["chu_ky"]), 4.5, 0.0001, "Ma Trơi mỗi 4,5 s")
+	t.near(float(mt["chu_ky"]), 3.5, 0.0001, "Ma Trơi mỗi 3,5 s (28/10 lượt 2, trước 4,5)")
 	t.near(float(mt["mo_di"]), 0.5, 0.0001, "mờ 0,5 s")
 	t.near(float(mt["bao_truoc"]), 0.5, 0.0001, "vòng báo 0,5 s")
 	t.eq(int(mt["so_vien"]), 3, "quạt 3 viên")
@@ -107,11 +107,11 @@ func test_quai_chuong_2_dung_bang(t: Object) -> bool:
 	t.near(float(yb["cung_khien"]), 120.0, 0.0001, "khiên cung 120°")
 	t.near(float(yb["toc_quay"]), 90.0, 0.0001, "quay 90°/s")
 	t.near(float(yb["tam_dam"]), 40.0, 0.0001, "đâm trong 40 px")
-	t.near(float(yb["bao_dam"]), 0.6, 0.0001, "vạch 0,6 s")
+	t.near(float(yb["bao_dam"]), 0.5, 0.0001, "vạch 0,5 s (28/10 lượt 2, trước 0,6)")
 	t.near(float(yb["dai_giao"]), 32.0, 0.0001, "giáo dài 32 px")
 	t.near(float(yb["st_giao"]), 12.0, 0.0001, "sát thương 12")
-	t.near(float(yb["nghi_dam"]), 1.6, 0.0001, "nghỉ 1,6 s giữa hai lần đâm")
-	t.near(float(dd["hoi_cham"]), 2.0, 0.0001, "Dơi chạm xong 2,0 s mới chạm lại")
+	t.near(float(yb["nghi_dam"]), 1.0, 0.0001, "nghỉ 1,0 s giữa hai lần đâm (29/10 lượt 3, trước 1,1)")
+	t.near(float(dd["hoi_cham"]), 1.2, 0.0001, "Dơi chạm xong 1,2 s mới chạm lại (28/10 lượt 2, trước 2,0)")
 	t.near(float(dd["lui_cham"]), 1.0, 0.0001, "Dơi chạm xong bay lùi 1,0 s")
 	return true
 
@@ -233,7 +233,7 @@ func test_ma_troi_chu_ky_3s_va_tinh_anh(t: Object) -> bool:
 			steps_fired.append(int(ev["step"]))
 	t.check(steps_fired.size() >= 2, "bắn nhiều lần")
 	for i in range(1, steps_fired.size()):
-		t.eq(int(steps_fired[i]) - int(steps_fired[i - 1]), World.steps(4.5), "mỗi 4,5 s")
+		t.eq(int(steps_fired[i]) - int(steps_fired[i - 1]), World.steps(3.5), "mỗi 3,5 s (28/10 lượt 2)")
 	var w2 := QA.vulnerable(5)
 	var e2 := QA.spawn(w2, "ma_troi", Vector2(136, 160), true)
 	(QA.ai_of(e2, AmbushAI) as AmbushAI).timer = 1

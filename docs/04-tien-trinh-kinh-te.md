@@ -68,14 +68,14 @@ Tổng: 7.600 + 17.600 + 20.000 + 24.000 = **69.200 vỏ sò**. Không có nút 
 
 | id | Vòng | Tên | Mỗi cấp |
 |---|---|---|---|
-| `mt_mau` | 1 | Thân Rồng | +10 / +11 / +12 máu tối đa (cấp 1 / 2 / 3, tổng; 28/10, trước là +10 mỗi cấp) |
-| `mt_cong` | 1 | Mũi Đồng | +1% công (28/10, trước +4%) |
-| `mt_toc_danh` | 1 | Tay Nhanh | +1% tốc đánh (28/10, trước +4%) |
-| `mt_toc_chay` | 1 | Chân Sóng | +2% tốc chạy (28/10, trước +3%) |
-| `mt_giap` | 1 | Vảy Cứng | −1% sát thương nhận (28/10, trước −3%) |
-| `mt_hoi_phong` | 1 | Hơi Biển | Sạch phòng chiến đấu hồi 2 máu (mọi cấp; 28/10, trước 2 mỗi cấp) |
+| `mt_mau` | 1 | Thân Rồng | +10 / +15 / +20 máu tối đa (cấp 1 / 2 / 3, tổng; 28/10 lượt 2; gốc +10 mỗi cấp = 10 / 20 / 30, lượt 1 10 / 11 / 12) |
+| `mt_cong` | 1 | Mũi Đồng | +2% công (28/10 lượt 2; gốc +4%, lượt 1 +1%) |
+| `mt_toc_danh` | 1 | Tay Nhanh | +2% tốc đánh (28/10 lượt 2; gốc +4%, lượt 1 +1%) |
+| `mt_toc_chay` | 1 | Chân Sóng | +3% tốc chạy (gốc; lượt 1 từng hạ còn +2%) |
+| `mt_giap` | 1 | Vảy Cứng | −2% sát thương nhận (28/10 lượt 2; gốc −3%, lượt 1 −1%) |
+| `mt_hoi_phong` | 1 | Hơi Biển | Sạch phòng chiến đấu hồi 2 / 3 / 4 máu (cấp 1 / 2 / 3; 28/10 lượt 2; gốc 2 / 4 / 6, lượt 1 2 / 2 / 2) |
 | `mt_nhat_so` | 1 | Lưới Chài | +6% vỏ sò |
-| `mt_chi_mang` | 1 | Mắt Rồng | +1% chí mạng (28/10, trước +2%) |
+| `mt_chi_mang` | 1 | Mắt Rồng | +1,5% chí mạng (28/10 lượt 2; gốc +2%, lượt 1 +1%) |
 | `mt_doi_the` | 2 | Gieo Quẻ | +1 lượt đổi thẻ miễn phí mỗi lượt |
 | `mt_khoi_dau` | 2 | Hành Trang | Đầu lượt chọn 1 trong 3 kỹ năng: cấp 1 bậc Thường, cấp 2 bậc Quý |
 | `mt_long_khi_dau` | 2 | Rồng Thức | Long Khí đầu lượt +20 (cấp 2: +40) |
@@ -98,6 +98,15 @@ Tổng: 7.600 + 17.600 + 20.000 + 24.000 = **69.200 vỏ sò**. Không có nút 
 | `mt_long_huyet` | 4 | Long Huyết | Dưới 30% máu: +20% công, +10% tốc chạy |
 
 **28/10 (story 005, cân bằng `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: vòng 1 giảm còn khoảng một phần ba số cũ. Với số cũ, bot `trung_binh` hồ sơ `vong1_day` thắng chương 1 **97,4%** (500 lượt), trong khi mục tiêu 02 §13 là 55–70% (hồ sơ trống: 26%). Đo tách: chỉ ba ô đánh (Mũi Đồng, Tay Nhanh, Mắt Rồng) 63,5%; chỉ ba ô thủ (Thân Rồng, Vảy Cứng, Hơi Biển) 77,5%; cả vòng giảm một nửa vẫn 75,5%. Số mới cho 60,8% (500 lượt, `--du-lieu-thu`). Cấp 1 của Thân Rồng (+10) và Hơi Biển (2) giữ nguyên để bản phát lại `m2_c1` (có hai ô này cấp 1) vẫn khớp. Hồ sơ trống không đổi gì. Số nằm ở `mat_trong.json › tham_so`; `MetaEffects.DEFAULTS` vẫn là số cũ cho file thiếu khóa.
+
+**28/10 lượt 2 (quyết định thiết kế, `bao-cao/2026-10-28-can-bang-c2-story005.md` §8)**: vòng ⅓ ở trên làm mỗi cấp chỉ +1% — 950 vỏ sò cho +3% công
+(≈ 317 vỏ sò cho 1%), người chơi khắc xong không thấy khác. Lỗi nằm ở mục tiêu, không ở trống: hồ sơ `vong1_day` là người chơi ở mốc "thắng chương 2"
+(§9: 2,5–4 giờ, ≈ 7.000 vỏ sò đã tiêu; vòng 1 đầy = 7.600 là thực tế ở mốc đó — lúc **mới vào** chương 2, sau khi thắng chương 1 ở ≈ 1.000 vỏ sò, người
+chơi chỉ có khoảng 6–7 cấp vòng 1), nên đòi chương 1 chỉ 55–70% với chừng ấy meta là đòi meta gần như không có tác dụng. Chọn: nâng vòng 1 lên khoảng ½ số gốc
+(bảng trên: +2% công / +2% tốc đánh / +1,5% chí mạng / +3% chạy / −2% nhận mỗi cấp, Thân Rồng 10 / 15 / 20, Hơi Biển 2 / 3 / 4) và sửa mục tiêu chương 1
+`vong1_day` ở 02 §13 thành 75–90%. Cả vòng 1: +6% công, +6% tốc đánh, +4,5% chí mạng, +9% chạy, −6% nhận, +20 máu, hồi 4 máu mỗi phòng — ≈ 158 vỏ sò cho 1% công
+(gốc 79, lượt 1 317). Đo (bot `trung_binh`, 500 lượt): chương 1 **85,4%** (hồ sơ trống 26% → mỗi cấp khắc ≈ +2,5 điểm thắng), chương 2 **36,2%**
+(cùng nhịp quái chương 2 mới, 03 §2.2). Cấp 1 Thân Rồng / Hơi Biển vẫn 10 / 2 (`m2_c1` khớp).
 
 ## 4. Vũ khí
 

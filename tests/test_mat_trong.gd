@@ -124,7 +124,7 @@ func test_o_da_khac_ap_vao_luot_sau(t: Object) -> bool:
 	t.eq(MatTrong.summary({"mat_trong": hs["mat_trong"]}), "mt_mau:1,mt_cong:1", "tiêu đề lượt mang ô đã khắc")
 	var after := _world_from(Profile.data())
 	t.eq(after.player.hp_max, before.player.hp_max + 10, "máu tối đa +10")
-	t.near(float(after.player.stats["atk_pct"]) - float(before.player.stats["atk_pct"]), 0.01, 0.0001, "công +1% (Mũi Đồng cấp 1, 28/10)")
+	t.near(float(after.player.stats["atk_pct"]) - float(before.player.stats["atk_pct"]), 0.02, 0.0001, "công +2% (Mũi Đồng cấp 1, 28/10 lượt 2)")
 	Profile.reset()
 	Profile.unload()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(HO_SO_DIR))

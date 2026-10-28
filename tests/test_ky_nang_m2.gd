@@ -93,12 +93,12 @@ func test_mau_cay_va_nui_vung(t: Object) -> bool:
 	t.eq(w.player.hp, 120, "hồi đúng lượng đó")
 	w = K.arena(["moc_mau_cay", "moc_mau_cay", "tho_nui_vung"])
 	t.eq(w.player.hp_max, 100 + 20 + 20 + 40, "Máu Cây ×2 + Núi Vững: +40 +40")
-	# Máu gốc + Mặt Trống (Thân Rồng cấp 2 = +11 từ 28/10): +20% × 111 = 22.
+	# Máu gốc + Mặt Trống (Thân Rồng cấp 2 = +15, 28/10 lượt 2): +20% × 115 = 23.
 	w = K.arena([], [], 1, _ho_so({"mt_mau": 2}))
 	var before := w.player.hp_max
 	w.skills.add("moc_mau_cay")
 	w.skill_effects.call("on_pick", w, "moc_mau_cay")
-	t.eq(w.player.hp_max - before, 22, "Máu Cây tính trên máu gốc + Mặt Trống (111 × 20%)")
+	t.eq(w.player.hp_max - before, 23, "Máu Cây tính trên máu gốc + Mặt Trống (115 × 20%)")
 	# Tải lại đầu phòng: không cộng lần nữa.
 	w = K.arena(["moc_mau_cay"])
 	w.state.room_index = 2

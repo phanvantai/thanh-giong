@@ -10,6 +10,8 @@ Mục tiêu (story 005, 02 §13):
 Kết quả ngắn: **chương 1 đạt (60,8%)**, **chương 2 chưa đạt (18,8%, thiếu 6,2 điểm so với sàn 25%)**, AC5 đạt (0 chết ở cả 8 trận, mỗi trận 20 seed;
 Hồ Tinh Ác Mộng nay hạ 20/20), thời gian trùm trong lượt chương 2 thật: Cáo Ba Đuôi 64,5 s, Hồ Tinh 140,3 s, đều trong khoảng.
 
+**Lượt 2 (§8)**: vòng 1 Mặt Trống nâng lên ≈ ½ số gốc, mục tiêu chương 1 `vong1_day` sửa thành 75–90%; chương 1 **85,4%** (đạt), chương 2 **36,2%** (trên trần 1,2 điểm), Cáo Ba Đuôi 60,0 s, Hồ Tinh 139,2 s, `hoan_hao` 0 chết.
+
 ## 1. Đo cái gì cho thời gian trùm
 
 02 §11.1 định nghĩa DPS hiệu dụng là DPS của bot `trung_binh` trong trận trùm, với hồ sơ meta của §13 (chương 2: `vong1_day`).
@@ -169,3 +171,98 @@ Trước khi đổi, Hồ Tinh Ác Mộng chỉ hạ 6/20 trong trần 540 s. Na
    không còn kiểm luật "quái chậm 40%". README đã ghi lại. Cần luồng A sửa kịch bản (vd. dừng sớm hơn hoặc dùng seed khác).
 5. `trum_ho_tinh.txt`: `cho` 56,25 → 40,25 (máu 5.500 thì vào pha 2 sớm hơn). Dòng 19 vẫn chụp đúng lúc 3 bóng người (`that:40,312`).
    README dòng 35 → `3534/5500`. Ảnh `trum_ho_tinh_pha2.png` trên Pixel 3 cần chụp lại với số mới (luồng mỹ thuật, `kiem_doc_duoc.py --ho-tinh`).
+
+## 8. Lượt 2 (28/10, tối) — quyết định Mặt Trống, chương 2, `cong_lang.txt`
+
+### 8.1. Quyết định thiết kế: Mặt Trống vòng 1
+
+Ba hướng đã xét:
+- (a) Giữ vòng ⅓ (lượt 1). Mỗi cấp +1% công / tốc đánh / chí mạng: 950 vỏ sò cho +3% công, ≈ 317 vỏ sò cho 1%. Người chơi khắc ô mà không thấy khác.
+  Bỏ: Mặt Trống là vòng meta chính (04 §1), nó phải có tác dụng thấy được.
+- (b) Trả vòng 1 về gần số gốc và coi `vong1_day` là hồ sơ sai. Kiểm 04 §9: `vong1_day` (vòng 1 đầy, 7.600 vỏ sò, 2,5–4 giờ) trùng mốc **"thắng chương 2"**
+  (2,5–4 giờ, ≈ 7.000 vỏ sò đã tiêu). Người chơi **mới vào** chương 2 (vừa thắng chương 1, ≈ 1.000 vỏ sò) chỉ có 6–7 cấp vòng 1. Vậy hồ sơ không sai:
+  nó là người chơi đang cố thắng chương 2, và 25–35% / lượt là đúng cho người đó (thắng sau 3–4 lượt). Đổi hồ sơ sẽ làm mục tiêu chương 2 lệch nghĩa.
+- (c) **Chọn**: nâng vòng 1 lên khoảng ½ số gốc **và** sửa mục tiêu chương 1 `vong1_day` ở 02 §13 từ 55–70% thành **75–90%**. Cái sai nằm ở
+  mục tiêu chương 1: với người chơi đã qua chương 1 từ 2–3 giờ trước, 55–70% đòi cả vòng 1 chỉ đáng +35 điểm thắng. 75–90% là "3–4 lần thắng
+  trong 4", chương 1 vẫn còn thua được. Trên 90% thì hết thử thách (số gốc: 97,4%).
+
+Số mới (`mat_trong.json › tham_so`), mỗi cấp: Mũi Đồng +2% công, Tay Nhanh +2% tốc đánh, Mắt Rồng +1,5% chí mạng, Chân Sóng +3% chạy (số gốc),
+Vảy Cứng −2% nhận, Thân Rồng 10 / 15 / 20 máu (tổng), Hơi Biển 2 / 3 / 4. Cả vòng 1: +6% công, +6% tốc đánh, +4,5% chí mạng, +9% chạy, −6% nhận,
++20 máu, hồi 4 mỗi phòng. **≈ 158 vỏ sò cho 1% công** (gốc 79, lượt 1 317). Chương 1: hồ sơ trống 26% → vòng 1 đầy 85,4%, tức **≈ +2,5 điểm thắng
+mỗi cấp khắc** (24 cấp). Cấp 1 Thân Rồng / Hơi Biển vẫn 10 / 2 (`m2_c1` khớp). Hệ số meta chương 2 ở 02 §11.1: ×1,09 → ×1,17.
+
+### 8.2. Biến thể (seed 1..N, bot `trung_binh`, `vong1_day`)
+
+| Biến thể | Chương | Lượt | Thắng % | Qua 10 % | Chết trung vị | Trùm phụ (% hạ / s) | Trùm (% hạ / s) |
+|---|---|---|---|---|---|---|---|
+| V1: Mặt Trống ½ (số trên), quái chương 2 như lượt 1 | 1 | 300 | 84,0 | 96,0 | 14 | Thuồng Luồng 98% / 55,5 | Ngư Tinh 95% / 133,8 |
+| V1 | 2 | 300 | 47,7 | 88,0 | 18 | Cáo Ba Đuôi 94% / 60,1 | Hồ Tinh 73% / 141,2 |
+| V2a: V1 + Cáo Lửa nghỉ 2,0, Ma Trơi chu kỳ 4,0, Yêu Binh nghỉ đâm 1,3 | 2 | 300 | 47,3 | 86,0 | 14 | 93% / 60,0 | 75% / 135,3 |
+| V2b: V1 + Cáo Lửa nghỉ 1,6, Ma Trơi 3,5, Yêu Binh nghỉ 1,1 + vạch 0,5, Dơi `hoi_cham` 1,4 | 2 | 300 | 35,7 | 79,7 | 14 | 91% / 60,0 | 70% / 136,1 |
+| **V3 (ghi vào data)**: V2b + Cáo Lửa nghỉ 1,4, Dơi `hoi_cham` 1,2 | **2** | **500** | **36,2** | 79,0 | 14 | **94% / 60,0 s** (DPS 28,4) | **74% / 139,2 s** (DPS 41,2) |
+| **V3, data thật** | **1** | **500** | **85,4** | 96,2 | 14 | Thuồng Luồng 99% / 55,4 s | Ngư Tinh 96% / 135,5 s |
+
+Rút ra:
+- Chương 2 rất nhạy với Mặt Trống: chỉ đổi vòng 1 (⅓ → ½) đưa chương 2 từ 18,8% lên 47,7%. Lượt 1 thiếu 6,2 điểm phần lớn vì vòng 1 quá yếu,
+  không phải vì quái chương 2 quá mạnh. Nên lượt này **giảm nhẹ lại** quái chương 2 (trả một phần nhịp đòn đã giãn ở lượt 1), không phải giãn thêm.
+- Giãn / siết nhịp vừa phải (V2a) không có tác dụng (47,3%). Cái có tác dụng là Yêu Binh (vạch 0,6 → 0,5, nghỉ 1,6 → 1,1) và Dơi hồi chạm:
+  ở V3, `yeu_binh:dam_giao` là đòn kết liễu nhiều nhất (76/319 lượt thua), rồi `ma_troi:ban` 58, `cao_lua:cham` 52.
+- Thêm Cáo Lửa 1,6 → 1,4 và Dơi 1,4 → 1,2 (V2b → V3) gần như không đổi (35,7 → 36,2, trong nhiễu).
+- Hồ Tinh không đổi (máu 5.500, A/B/C 16/15/24): hạ 74%, 139,2 s, trong 90–150 s. Lượt thua ở phòng 20: 64/319 (lượt 1: 80/406).
+  Không giảm sát thương Hồ Tinh vì chương 2 đã vượt trần.
+
+Mọi vạch báo (Cáo Lửa rung 0,6, Ma Trơi báo 0,5, Yêu Binh 0,5) vẫn ≥ 0,5 s; các số V3 đều là số gốc trước lượt 1 hoặc nằm giữa gốc và lượt 1.
+
+### 8.3. Kết quả cuối so với mục tiêu
+
+| Kiểm | Mục tiêu | Đo | |
+|---|---|---|---|
+| Chương 1, `vong1_day`, 500 | 75–90% (02 §13 mới) | **85,4%**, qua 10 96,2%, chết trung vị 14 | ĐẠT |
+| Chương 2, `vong1_day`, 500 | 25–35% | **36,2%**, qua 10 79,0%, chết trung vị 14, phòng sạch trung vị 19,7 s | **CHƯA** (trên trần 1,2 điểm) |
+| Cáo Ba Đuôi trong lượt thật | 45–75 s | 60,0 s (hạ 94%) | ĐẠT |
+| Hồ Tinh trong lượt thật | 90–150 s | 139,2 s (hạ 74%) | ĐẠT |
+| DPS hiệu dụng ±25% bảng 02 §11.1 | | Cáo Ba Đuôi 28,4 / 25 (+14%) · Hồ Tinh 41,2 / 56 (−26%) | Hồ Tinh lệch 1 điểm quá ±25% (lý do như §5: bất tử khi rụng đốt, pha 2 tìm bản thật); thời gian vẫn trong khoảng nên không đổi máu |
+| Chương 1 hồ sơ trống (story 002) | 25–35%, chết 11–14, qua 10 45–65% | không đo lại: quái / trùm / ngân sách chương 1 không đổi, Mặt Trống cấp 0 không tác dụng; bản phát lại khớp | giữ |
+
+AC5 (`hoan_hao`, `--luyen-trum`, 20 seed, `vong1_day`, đo lại sau đổi cuối):
+
+| Trùm | Thường | Ác Mộng |
+|---|---|---|
+| Cáo Ba Đuôi (phòng 10) | 20/20 hạ, **0 chết**, 67,9 s | 20/20, **0 chết**, 110,8 s |
+| Hồ Tinh (phòng 20) | 20/20, **0 chết**, 191,1 s (`bao-cao/2026-10-28-mp-hoan-hao-ho-tinh.json`) | 20/20, **0 chết**, 298,1 s (`…-ac-mong.json`) |
+
+Trùm chương 1 không đổi số, không đo lại (§6).
+
+File đo: `bao-cao/2026-10-28-mp-c1-trung-binh-vong1-luot2.json`, `bao-cao/2026-10-28-mp-c2-trung-binh-vong1-luot2.json`.
+
+### 8.4. Số đã đổi (28/10 lượt 2)
+
+| File | Khóa | Từ → tới |
+|---|---|---|
+| `assets/data/mat_trong.json › tham_so` | `mt_mau.mau` | [10, 11, 12] → **[10, 15, 20]** |
+| | `mt_cong.cong` / `mt_toc_danh.toc_danh` | 0,01 → **0,02** |
+| | `mt_toc_chay.toc_chay` | 0,02 → **0,03** |
+| | `mt_giap.giam` | 0,01 → **0,02** |
+| | `mt_hoi_phong.hoi` | [2, 2, 2] → **[2, 3, 4]** |
+| | `mt_chi_mang.chi_mang` | 0,01 → **0,015** |
+| `assets/data/quai.json` | `cao_lua.tham_so_ai.nghi` | 2,5 → **1,4** |
+| | `ma_troi.tham_so_ai.chu_ky` | 4,5 → **3,5** |
+| | `doi_dem.tham_so_ai.hoi_cham` | 2,0 → **1,2** |
+| | `yeu_binh.tham_so_ai.nghi_dam` / `bao_dam` | 1,6 / 0,6 → **1,1 / 0,5** |
+
+Ngoài data: `localization/chuoi.csv` (mô tả 7 ô vòng 1, `.translation` sinh lại bằng `--headless --import`), docs/02 §11.1 (×1,17, số đo) và §13 (mục tiêu
+chương 1 `vong1_day` 75–90% + lý do), docs/03 §2.2 (4 quái), docs/04 §3 (bảng + đoạn quyết định), docs/08 M3 (1), story 005 AC4, `tests/ho_so/vong1_day.json`
+`_ghi_chu`, test encoding số cũ (`test_chuong_2.gd`, `test_core_m2.gd`, `test_ky_nang_m2.gd`, `test_mat_trong.gd`).
+
+### 8.5. `cong_lang.txt`
+
+Đo `kiem cong` mỗi 0,5 s sau khi bước xuống ruộng ngập (dòng 34): với nhịp quái mới, quái đi bộ đứng ruộng ngập trong khoảng +1,0…+4,0 s (`cham:1/1`–`2/2`),
+rồi +6,5…+8,5 s. Dòng 36 (`cho 2.5`) nay đọc `cham:2/2 toc_danh:1.20`; thêm dòng 39 (`cho 1.0` + `kiem cong`, +3,5 s) cũng `2/2`, để luật quái chậm 40%
+được thấy ở hai thời điểm. Đạt `--toc=1` và `--toc=4`, cùng số. README ghi cách đo lại khoảng khi đổi quái chương 2.
+
+### 8.6. Còn lại
+
+1. Chương 2 36,2% — trên trần 35% 1,2 điểm (hết hộp giờ, đã dùng 4 biến thể đo). Hướng có số đo: Yêu Binh là cần gạt mạnh nhất (vạch / nghỉ đâm);
+   bước tiếp nhỏ: `yeu_binh.nghi_dam` 1,1 → 1,0 (số gốc) hoặc `ma_troi.chu_ky` 3,5 → 3,2. Cần 500 lượt xác nhận chương 2. Không đụng chương 1.
+2. Hồ Tinh DPS hiệu dụng −26% so với bảng: nếu story 006 sửa bảng §11.1 theo số đo thì máu Hồ Tinh vẫn giữ (thời gian 139 s trong khoảng).
+3. Ảnh Pixel 3 `cong_lang_ruong.png` nên chụp lại (nay có quái trong ruộng ngập) — luồng mỹ thuật / QA.

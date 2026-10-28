@@ -442,7 +442,7 @@ Mốc khởi điểm cho luồng C (cân bằng) và luồng B (trùm). **DPS th
 | Chương (hồ sơ meta của §13) | Hệ số meta | Phòng 10: thô / hiệu dụng | Phòng 20: thô / hiệu dụng |
 |---|---|---|---|
 | 1 (`trong`) | ×1,00 | 35 / 21 | 80 / 48 |
-| 2 (`vong1_day`: Mũi Đồng +3%, Tay Nhanh +3%, Mắt Rồng +3% → 1,03 × 1,03 × 1,03; 28/10, trước ×1,33) | ×1,09 | 38 / 23 — **đo 26** | 87 / 52 — **đo 40** |
+| 2 (`vong1_day`: Mũi Đồng +6%, Tay Nhanh +6%, Mắt Rồng +4,5% → 1,06 × 1,06 × 1,045; 28/10 lượt 2, lượt 1 ×1,09, gốc ×1,33) | ×1,17 | 41 / 25 — **đo 28** | 94 / 56 — **đo 41** |
 | 3 (`giua_game`: thêm vũ khí cấp 3 ×1,16, Trảm Tinh cấp 1 ×1,08) | ×1,67 | 58 / 35 | 134 / 80 |
 | Ác Mộng 3 (`day_du`: vũ khí cấp 5 ×1,32, Lưỡi Rìu ×1,10, Trảm Tinh cấp 2 ×1,16) | ×2,24 | 78 / 47 | 179 / 108 |
 
@@ -454,6 +454,7 @@ T_giữa = 60 s (trùm phụ, mục tiêu 45–75 s) · 120 s (trùm, mục tiê
 V_tb   = hệ số V trung bình theo thời gian của trận (cơ chế điểm yếu/giáp), ghi cho từng trùm ở 03 §6
 ```
 **28/10 (story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: Mặt Trống vòng 1 giảm (04 §3) nên hệ số meta chương 2 còn ×1,09. Bot `trung_binh` hồ sơ `vong1_day` trong lượt chương 2 thật đo DPS hiệu dụng 26 ở Cáo Ba Đuôi (+13% so với bảng) và 40 ở Hồ Tinh (−23%, trong ±25% của §13; Hồ Tinh thấp hơn vì đốt máu bất tử 1 s × 8, pha 2 phải tìm bản thật và Cáo Lửa rơi ra). Máu Hồ Tinh tính theo số đo: 40 × 120 × 1,15 ≈ 5.500. Hai dòng chương 3 dưới đây vẫn nhân từ ×1,33 cũ — story 006 phải tính lại (vòng 1 mới) trước khi đặt máu Rết Tinh / Mộc Tinh.
+**28/10 lượt 2**: vòng 1 nâng lên khoảng ½ số gốc (04 §3) → hệ số ×1,17. Đo lại (500 lượt chương 2): DPS hiệu dụng 28,4 ở Cáo Ba Đuôi (+14% so với bảng 25) và 41,2 ở Hồ Tinh (−26% so với 56 — lệch hơn ±25% của §13 một điểm, cùng lý do trên). Không đổi máu trùm: thời gian hạ vẫn giữa khoảng (Cáo Ba Đuôi 60,0 s, Hồ Tinh 139,2 s), nên bảng giữ số theo công thức, số đo ghi bên cạnh. Story 006 tính hai dòng chương 3 từ ×1,17.
 
 Kiểm tra Ác Mộng: Mộc Tinh 6.800 × 1,6 = 10.880 máu; hồ sơ `day_du` 108 DPS hiệu dụng × V_tb 0,71 → ≈ 142 s, trong khoảng 90–150 s.
 Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu trùm theo công thức này (không chỉnh DPS người chơi).
@@ -481,7 +482,7 @@ Hiện số sát thương bật/tắt trong Cài đặt.
 | Kiểm tra | Mục tiêu |
 |---|---|
 | Bot `trung_binh`, Mặt Trống trống, Lao cấp 1, chương 1 Thường (không tính giảm lượt đầu) | Thắng 25–35%; phòng chết trung vị 11–14 |
-| Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | 55–70% / 25–35% |
+| Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | **75–90%** / 25–35% (28/10 lượt 2: chương 1 từ 55–70%, xem dưới bảng) |
 | Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 16.000 vỏ sò, ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% |
 | Bot `trung_binh`, Mặt Trống đầy, vũ khí cấp 5, Ác Mộng chương 3, **không quảng cáo, không ngọc** | 30–45% (chứng minh phá được Ác Mộng không trả tiền) |
 | Bot `hoan_hao` (biết trước đạn, phản xạ 0) mọi trùm Thường **và Ác Mộng**, 20 seed | Không chết lần nào (mọi đòn đều né được) |
@@ -491,6 +492,13 @@ Hiện số sát thương bật/tắt trong Cài đặt.
 | Kỹ năng | Không kỹ năng nào làm tỉ lệ thắng (khi có trong build) lệch quá ±15 điểm % so với trung bình. `trong_so_bot` của mọi kỹ năng nằm trong [0,5 ; 2] × trung bình (để bot không "che" kỹ năng yếu bằng cách không chọn) |
 | Quảng cáo | Mô phỏng chuỗi lượt (07 §9.3): hồ sơ `khong_quang_cao` và `moi_luot` (xem "+50% vỏ sò" mọi lượt) tới mỗi mốc 04 §9 lệch giờ chơi ≤ 35% |
 | Sát thương nhận | Quái chương 1: 8–15 mỗi đòn; chương 3: 15–30 |
+
+**Vì sao chương 1 với `vong1_day` là 75–90% (28/10 lượt 2, `bao-cao/2026-10-28-can-bang-c2-story005.md` §8).** `vong1_day` là người chơi ở mốc
+"thắng chương 2" của 04 §9 (2,5–4 giờ, ≈ 7.000 vỏ sò đã tiêu): đúng lúc họ đang đánh chương 2, nên chương 2 25–35% giữ nguyên. Lúc đó chương 1 là
+chương họ đã qua từ 2–3 giờ trước. Mục tiêu cũ 55–70% buộc cả vòng 1 (7.600 vỏ sò) chỉ được nâng chương 1 thêm ≈ 35 điểm so với hồ sơ trống
+(26%), tức mỗi cấp chỉ +1% (≈ 317 vỏ sò cho 1% công) — khắc ô không thấy khác gì. 75–90% nghĩa là 7.600 vỏ sò đưa chương 1 từ "1 lần thắng
+trong 4" lên "3–4 lần trong 4" (≈ +2,4 điểm thắng mỗi cấp khắc), đủ để người chơi thấy Mặt Trống có tác dụng, mà chương 1 vẫn còn thua được.
+Trên 90% thì chương 1 hết thử thách (số gốc của vòng 1: 97,4%).
 
 ## 14. Luật biên
 

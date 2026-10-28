@@ -35,4 +35,6 @@ kiem vi_tri              # ≈ 60,202 (ô (3,12), ruộng ngập)
 cho 2.5
 kiem cong                # cong:vo nuoc:dang cham:N/N toc_danh:1.20 — mọi quái đi bộ đứng ruộng ngập đều chậm (N ≥ 1)
 anh cong_lang_ruong.png
+cho 1.0
+kiem cong                # lần hai, vẫn N/N với N ≥ 1 (28/10 lượt 2: quái đi bộ lội ruộng ngập trong khoảng +1,0…+4,0 s sau khi bước xuống)
 thoat

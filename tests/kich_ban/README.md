@@ -550,7 +550,14 @@ số (28/10, luồng A). Đổi sơ đồ `c2_03`, quái chương 2 hay nhịp t
 | 22 | vi_tri | `90,203` (cách tâm cống ≈ 39 px) |
 | 26 | cong | `cong:vo nuoc:dang cham:0/0 toc_danh:1.00` (đứng bờ khô) |
 | 34 | vi_tri | `60,202` (ô (3,12), ruộng ngập) |
-| 36 | cong | `cong:vo nuoc:dang cham:0/0 toc_danh:1.20` (28/10: trước `cham:2/2` — sau cân bằng quái chương 2 (Cáo Lửa giá 4, máu ×0,8) không còn quái đi bộ đứng trên ruộng lúc này; dòng này nay chỉ kiểm +20% tốc đánh, không kiểm quái chậm 40% — cần sửa kịch bản (luồng A)) |
+| 36 | cong | `cong:vo nuoc:dang cham:2/2 toc_danh:1.20` (2 quái đi bộ trên ruộng ngập, cả 2 chậm 40%; người chơi +20% tốc đánh) |
+| 39 | cong | `cong:vo nuoc:dang cham:2/2 toc_danh:1.20` (dòng mới 28/10 lượt 2: kiểm lần hai 1 s sau — luật quái chậm được thấy ở hai thời điểm, không phải một khung may mắn) |
+
+28/10 lượt 2 (cân bằng chương 2, `bao-cao/2026-10-28-can-bang-c2-story005.md` §8): sau lượt 1, dòng 36 đọc `cham:0/0` (không còn quái đi bộ
+trên ruộng lúc đó) nên không kiểm luật quái chậm. Với nhịp quái chương 2 mới (Cáo Lửa nghỉ 1,4 s, Ma Trơi chu kỳ 3,5 s, Yêu Binh nghỉ đâm 1,1 s),
+quái đi bộ lội vào ruộng ngập trong khoảng +1,0…+4,0 s sau dòng 34 (đo bằng `kiem cong` mỗi 0,5 s); dòng 36 (+2,5 s) và dòng 39 (+3,5 s) nằm giữa
+khoảng đó và đọc `2/2` ở `--toc=1` và `--toc=4`. Đổi nhịp / máu quái chương 2 hay sơ đồ `c2_03` thì đo lại khoảng này (chèn `cho 0.5` + `kiem cong`
+sau dòng 34) và dời `cho` dòng 35 vào giữa khoảng; N phải ≥ 1 ở cả hai dòng.
 
 ## huong_dan.txt — `--seed=5 --moi --menu` (story 004 tiêu chí 6, 28/10/2026)
 

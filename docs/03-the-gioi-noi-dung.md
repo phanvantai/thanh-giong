@@ -88,11 +88,11 @@ Hành vi dùng 9 **kiểu AI** dùng lại (07 §8): `lao`, `huc`, `ban_thang`, 
 
 | id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `cao_lua` | Cáo Lửa | 16×12 | 6 | 44 | 9 | — | 140 | 4 (bầy) | `lao` | Hiện theo bầy 2–3 (giá tính cho cả bầy). Rung mình 0,6 s rồi phóng thẳng về người chơi 1,0 s; nghỉ 2,5 s đi chậm 25 px/s |
-| `ma_troi` | Ma Trơi | 12×16 | 5 | 40 | 10 | 8 | 0 | 2 | `don_tho` (dịch chuyển) | Mờ đi 0,5 s, vòng xanh báo chỗ mới 0,5 s, hiện ra, bắn quạt 3 viên ±15° 100 px/s; mỗi 4,5 s |
-| `doi_dem` | Dơi Đêm | 16×12 | 5 | 28 | 7 | — | 45 | 1 | `bay` | Bay sin về phía người chơi (biên độ 12 px); trúng đòn thì bật lùi 16 px; chạm trúng người chơi thì bay lùi 1,0 s, 2,0 s mới chạm lại được |
+| `cao_lua` | Cáo Lửa | 16×12 | 6 | 44 | 9 | — | 140 | 4 (bầy) | `lao` | Hiện theo bầy 2–3 (giá tính cho cả bầy). Rung mình 0,6 s rồi phóng thẳng về người chơi 1,0 s; nghỉ 1,4 s đi chậm 25 px/s (28/10 lượt 2: từ 2,5) |
+| `ma_troi` | Ma Trơi | 12×16 | 5 | 40 | 10 | 8 | 0 | 2 | `don_tho` (dịch chuyển) | Mờ đi 0,5 s, vòng xanh báo chỗ mới 0,5 s, hiện ra, bắn quạt 3 viên ±15° 100 px/s; mỗi 3,5 s (28/10 lượt 2: từ 4,5) |
+| `doi_dem` | Dơi Đêm | 16×12 | 5 | 28 | 7 | — | 45 | 1 | `bay` | Bay sin về phía người chơi (biên độ 12 px); trúng đòn thì bật lùi 16 px; chạm trúng người chơi thì bay lùi 1,0 s, 1,2 s mới chạm lại được (28/10 lượt 2: từ 2,0) |
 | `ho_ly` | Hồ Ly Ảo Ảnh | 16×16 | 6 | 56 | 10 | 12 | 35 | 3 | `ban_thang` | Giữ khoảng cách 80–140. Bắn 2 viên liên tiếp (cách 0,15 s) 100 px/s, nghỉ 2,2 s. Mỗi 6 s tạo 2 bóng giả (máu 1, không bắn) sống 4 s. **Bản thật có đốm lửa cáo nhấp 4 Hz ở chóp đuôi**, bóng giả không có. Bóng giả trúng đòn thì tan và nổ 3 viên lửa cáo (loại B) 60 px/s, 8 |
-| `yeu_binh` | Yêu Binh Khiên | 16×20 | 7 | 88 | 12 | — | 30 | 3 | `khien` | Khiên mặt trước (cung 120°) chặn đạn người chơi (trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy). Quay về người chơi 90°/s. Trong 40 px: vạch 0,6 s rồi đâm giáo dài 32 px, sát thương 12; nghỉ 1,6 s giữa hai lần đâm |
+| `yeu_binh` | Yêu Binh Khiên | 16×20 | 7 | 88 | 12 | — | 30 | 3 | `khien` | Khiên mặt trước (cung 120°) chặn đạn người chơi (trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy). Quay về người chơi 90°/s. Trong 40 px: vạch 0,5 s rồi đâm giáo dài 32 px, sát thương 12; nghỉ 1,0 s giữa hai lần đâm (29/10 lượt 3: 1,1 → 1,0; 28/10 lượt 2: từ 0,6 / 1,6) |
 
 ### 2.3. Chương 3 — Rừng Thiêng
 

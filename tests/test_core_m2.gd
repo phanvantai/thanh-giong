@@ -380,14 +380,14 @@ func test_mat_trong_chi_so(t: Object) -> bool:
 	var w := world_at(1, drum)
 	var s := w.player.stats
 	var b := base.player.stats
-	t.eq(w.player.hp_max, roundi((100.0 + 12.0) * 1.15), "máu tối đa (100 + 12) × 1,15 (Thân Rồng cấp 3 = +12 từ 28/10)")
+	t.eq(w.player.hp_max, roundi((100.0 + 20.0) * 1.15), "máu tối đa (100 + 20) × 1,15 (Thân Rồng cấp 3 = +20, 28/10 lượt 2)")
 	t.eq(w.player.hp, w.player.hp_max, "đầy máu")
-	t.near(float(s["atk_pct"]) - float(b["atk_pct"]), 0.02 + 0.10, 0.0001, "Σ%công +2% +10% (Mũi Đồng 1%/cấp từ 28/10)")
-	t.near(float(s["attack_speed"]) / float(b["attack_speed"]), 1.01, 0.0001, "tốc đánh ×1,01 (Tay Nhanh 1%/cấp)")
-	t.near(float(s["move_speed"]) / float(b["move_speed"]), 1.06, 0.0001, "tốc chạy ×1,06 (Chân Sóng 2%/cấp)")
-	t.near(float(s["reduce_pct"]) - float(b["reduce_pct"]), 0.02, 0.0001, "giảm sát thương 2% (Vảy Cứng 1%/cấp)")
+	t.near(float(s["atk_pct"]) - float(b["atk_pct"]), 0.04 + 0.10, 0.0001, "Σ%công +4% +10% (Mũi Đồng 2%/cấp, 28/10 lượt 2)")
+	t.near(float(s["attack_speed"]) / float(b["attack_speed"]), 1.02, 0.0001, "tốc đánh ×1,02 (Tay Nhanh 2%/cấp)")
+	t.near(float(s["move_speed"]) / float(b["move_speed"]), 1.09, 0.0001, "tốc chạy ×1,09 (Chân Sóng 3%/cấp)")
+	t.near(float(s["reduce_pct"]) - float(b["reduce_pct"]), 0.04, 0.0001, "giảm sát thương 4% (Vảy Cứng 2%/cấp)")
 	t.near(float(s["shell_pct"]) - float(b["shell_pct"]), 0.06, 0.0001, "vỏ sò +6%")
-	t.near(float(s["crit_chance"]) - float(b["crit_chance"]), 0.03, 0.0001, "chí mạng +3% (Mắt Rồng 1%/cấp)")
+	t.near(float(s["crit_chance"]) - float(b["crit_chance"]), 0.045, 0.0001, "chí mạng +4,5% (Mắt Rồng 1,5%/cấp)")
 	t.eq(w.state.rerolls_free, base.state.rerolls_free + 2, "Gieo Quẻ +2 lượt đổi")
 	t.near(w.player.long_khi, 40.0, 0.001, "Rồng Thức cấp 2: Long Khí 40")
 	t.near(float(s["near_pad"]), 10.0, 0.001, "Nước Lách cấp 2: đệm Né! 10 px")
@@ -413,7 +413,7 @@ func test_mat_trong_trong_luot(t: Object) -> bool:
 	var el := dummy(st, Vector2(100, 100), 10.0)
 	el.elite = true
 	t.eq(st.shell_base_for(el), (1 + 5) * 2, "Săn Yêu: Tinh Anh rơi gấp đôi")
-	t.eq(MetaEffects.room_clear_heal(st.rules, st.state), 2, "Hơi Biển cấp 2: sạch phòng hồi 2 (mọi cấp 2 từ 28/10)")
+	t.eq(MetaEffects.room_clear_heal(st.rules, st.state), 3, "Hơi Biển cấp 2: sạch phòng hồi 3 ([2, 3, 4], 28/10 lượt 2)")
 	# Bốn Phương: sau trùm phụ 4 thẻ.
 	var bp := world_at(10, {"mt_bon_the": 1})
 	bp.take_events()

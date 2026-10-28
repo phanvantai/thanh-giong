@@ -31,7 +31,7 @@
 - [ ] 5 quái chương 2, 12 sơ đồ và 2 phòng đặc biệt, theo `docs/03 §4.1`.
 - [ ] Trùm phụ Cáo Ba Đuôi (phòng 10) và trùm Hồ Tinh chín đuôi (phòng 20: 9 đốt máu, hóa người, nước dâng) theo `docs/03 §4.2–4.3`; vũ khí Rìu Xéo.
 - [ ] Ác Mộng chương 1–2 có shader; nhạc `nh_c2`; tranh t3–t4; Thư Tịch chương 2.
-- [ ] Bot `trung_binh` hồ sơ `vong1_day`: chương 1 thắng 55–70%, chương 2 thắng 25–35%.
+- [ ] Bot `trung_binh` hồ sơ `vong1_day`: chương 1 thắng 75–90% (28/10 lượt 2: từ 55–70%, quyết định thiết kế 02 §13 / 04 §3, `bao-cao/2026-10-28-can-bang-c2-story005.md` §8), chương 2 thắng 25–35%.
 - [ ] Bot `hoan_hao` không chết ở hai trùm mới, và ở trùm phụ + trùm Ác Mộng chương 1–2 (20 seed mỗi trùm).
 - [ ] Kịch bản `trum_ho_tinh` đạt; `kiem_doc_duoc.py` đạt ảnh Hồ Tinh pha 2 ở Thường và Ác Mộng.
 - [ ] Agent chơi thử chương 2: "đã tay", "đọc được", "công bằng" đều ≥ 7/10, 0 lỗi chặn.
@@ -44,7 +44,7 @@
 - 27/10: `chuong.json` chỉ có chương 1; `assets/data/trum/` mới có `thuong_luong`, `ngu_tinh`; `src/core/boss/` chưa có trùm chương 2.
 - Số liệu trùm: `docs/03 §6`. Trùm nạp theo mẫu `boss_base.gd`; số liệu trong JSON.
 - Phải mở chương 2 qua màn chọn chương (story 004).
-- Từ story 003 (28/10, `bao-cao/2026-10-28-can-bang-ky-nang-story003.md`): `tk_chieng_dong` yếu (−18,7 điểm thắng, vượt ±15) — chưa chỉnh vì khe cân bằng chương 1 hẹp; cân lại khi chuyển mục tiêu chương 1 sang hồ sơ `vong1_day` (55–70%). Sát ngưỡng: `thuy_ne_don` −14,8, `kim_lien_xa` +13,9.
+- Từ story 003 (28/10, `bao-cao/2026-10-28-can-bang-ky-nang-story003.md`): `tk_chieng_dong` yếu (−18,7 điểm thắng, vượt ±15) — chưa chỉnh vì khe cân bằng chương 1 hẹp; cân lại khi chuyển mục tiêu chương 1 sang hồ sơ `vong1_day` (75–90% từ 28/10 lượt 2). Sát ngưỡng: `thuy_ne_don` −14,8, `kim_lien_xa` +13,9.
 
 ---
 
