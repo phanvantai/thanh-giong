@@ -36,6 +36,10 @@ uniform vec2 lech = vec2(2.0, 1.0);    // px texture: lệch bản của bản s
 uniform float lod_mo = 3.0;            // mức mip làm mịn hình bóng (3 = khối 8 px: bỏ nét mảnh < ~6 px)
 uniform float nguong_mo = 0.62;        // alpha mip > ngưỡng = thuộc hình bóng làm mịn
 uniform float muc_chop = 0.85;         // chớp: phần sáng của hình chuyển trắng điệp, nét mực giữ nguyên
+// Ác Mộng (ac_mong.gdshader, src/view/ac_mong.gd): bảng màu đêm chỉ nhuộm PHẦN HÌNH của quái; viền son / khe trắng / nét mực giữ nguyên
+// (06 §2: viền Tinh Anh "giữ nguyên"). Mặc định = không đổi gì (Thường).
+uniform float ac_mong_giam = 0.0;                                            // giảm bão hòa (Ác Mộng 0,30)
+uniform vec4 ac_mong_nhan : source_color = vec4(1.0, 1.0, 1.0, 1.0);        // nhân (Ác Mộng #6E7FB0)
 
 instance uniform vec2 khung_px = vec2(0.0, 0.0);   // 0 = cả texture là một khung
 instance uniform float chop = 0.0;
@@ -138,6 +142,7 @@ void fragment() {
 	}
 	// hình gốc đè lên các vòng (vòng chỉ lộ ra ngoài hình bóng; nét mảnh đè lên vòng)
 	vec3 mau_hinh = hinh.rgb * dieu_bien.rgb;
+	mau_hinh = mix(mau_hinh, vec3(dot(mau_hinh, vec3(0.2126, 0.7152, 0.0722))), ac_mong_giam) * ac_mong_nhan.rgb;
 	// chớp trúng đòn: phần sáng → trắng điệp, nét mực giữ (như in bản trắng)
 	float sang = dot(hinh.rgb, vec3(0.299, 0.587, 0.114));
 	float k = muc_chop * chop * step(0.5, hinh.a) * smoothstep(0.18, 0.32, sang);

@@ -1,0 +1,10 @@
+ĐẠT (PASS)  c1_tru_am_4.png  [do_kho=ac_mong]  14 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c1_tru_am_12.png  [do_kho=ac_mong]  10 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c1_phu_am_4.png  [do_kho=ac_mong]  1 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c1_phu_am_9.png  [do_kho=ac_mong]  4 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c2_tru_am_4.png  [do_kho=ac_mong]  5 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c2_tru_am_12.png  [do_kho=ac_mong]  3 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c2_phu_am_4.png  [do_kho=ac_mong]  2 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c2_phu_am_9.png  [do_kho=ac_mong]  3 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  c2_phu_am_12.png  [do_kho=ac_mong]  10 viên kiểm, 0 ngoài ảnh
+Tổng: 9 ảnh — 9 ĐẠT, 0 KHÔNG ĐÁNH GIÁ, 0 TRƯỢT → ĐẠT (PASS); lõi A #FF3C8E, B #B8FF2E, ΔE00 < 10, thu nhỏ 50% lọc hộp

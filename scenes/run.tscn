@@ -1,15 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/run/run_controller.gd" id="1_rc"]
 [ext_resource type="Script" path="res://src/view/world_view.gd" id="2_wv"]
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="3_hud"]
 [ext_resource type="Script" path="res://src/ui/run_overlay.gd" id="4_ov"]
+[ext_resource type="Script" path="res://src/view/ac_mong.gd" id="5_am"]
 
 [node name="Run" type="Node"]
 script = ExtResource("1_rc")
 
 [node name="WorldView" type="Node2D" parent="."]
 script = ExtResource("2_wv")
+
+[node name="AcMong" type="Node" parent="WorldView"]
+script = ExtResource("5_am")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 5

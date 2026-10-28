@@ -1,0 +1,18 @@
+Ác Mộng shader — hiệu năng Pixel 3 (28/10/2026, máy ấm: throttle=2 suốt các lượt đo; số liệu là SO SÁNH CẶP, không phải số tuyệt đối)
+
+1) Cảnh xấu nhất (--do-hieu-nang --khung=900, 12 quái + trùm + ~258 đạn + 300 hạt, vsync tắt), xen kẽ Thường / Ác Mộng:
+   thuong  : khung TB 23.12 ms, p99 31.63, CPU TB 21.80; draw call tối đa 67
+   ac_mong : khung TB 26.25 ms, p99 37.86, CPU TB 24.87; draw call tối đa 80
+   thuong  : khung TB 31.53 ms, p99 39.50, CPU TB 30.01; draw call tối đa 70
+   ac_mong : khung TB 31.52 ms, p99 40.99, CPU TB 30.03; draw call tối đa 85
+   ac_mong : khung TB 23.05 ms, p99 32.44, CPU TB 21.74; draw call tối đa 82
+   thuong  : khung TB 31.60 ms, p99 41.41, CPU TB 30.07; draw call tối đa 70
+   → Khung hình hai mức 23 / 31 ms theo trạng thái nhiệt, không theo độ khó (cặp 2: 31.53 vs 31.52; cặp 3 Ác Mộng nhanh hơn).
+     Khung bị CPU chặn (CPU TB ≈ khung TB). Delta thời gian khung: không đo được (< nhiễu nhiệt). Draw call: +12…15
+     (đổi material giữa lớp nền nhuộm và lớp không nhuộm). Cảnh này đã vượt trần 60 draw call ở Thường (67–70) từ trước.
+
+2) Chơi thật, vsync bật (tools/pixel3.sh hieu_nang 80, bot trung_binh bất tử, phòng trùm 20):
+   c1 thuong : SF-TONG fps=60.6 tb=16.49 p99=16.49, 0.13% khung rớt vsync
+   c1 ac_mong: SF-TONG fps=60.6 tb=16.50 p99=16.49, 0.13% khung rớt vsync
+   c2 ac_mong: SF-TONG fps=60.6 tb=16.50 p99=16.48, 0.13% khung rớt vsync
+   c2 thuong : SF-TONG fps=60.7 tb=16.48 p99=16.48, 0.08% khung rớt vsync

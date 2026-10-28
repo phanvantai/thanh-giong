@@ -1,0 +1,126 @@
+class_name AcMong
+extends Node
+## Bảng màu đêm Ác Mộng (docs/02 §6 "bảng màu đêm (shader)", docs/06 §2 dòng 117: `ac_mong.gdshader` — lớp nền: giảm bão hòa 30%,
+## nhân `#6E7FB0`; **không** áp lên đạn và HUD). Con của WorldView trong `scenes/run.tscn`; chỉ đọc `rc.world.state`.
+##
+## Cách gắn (không thêm lượt vẽ, không đọc lại màn): MỘT ShaderMaterial đặt lên chính WorldView (WorldView không tự vẽ gì), rồi các lớp
+## NỀN và mọi con cháu không có material riêng bật `use_parent_material` → dùng chung material đó (cùng material nên vẫn gộp lô).
+##   Nhuộm (LOP_NEN): Backdrop, Legacy (tile dự phòng), RoomArt (nền + triều), Floor (lưới, mảnh vò, vết cháy, bóng Ngư Tinh),
+##     Entities (quái, vò, sò, cửa, lửa, mảnh đạo cụ — TRỪ Long Quân + lao cầm tay), Chains (trùm/đốt), VachDuoi.
+##   Không nhuộm: Telegraphs / TelegraphsTop (báo trước), FxUnder (vòng hiện quái, sóng), Shadows (vòng chân, vòng Long Khí),
+##     LoRen / SatNung (than hồng, Khối Sắt Nung — nguy hiểm), Pickups (vỏ sò), PlayerBullets, Guards, NguoiChoiTren, VoDauChay,
+##     Overlay, FxOver, Popups; đạn địch (CanvasLayer 4 `LopDanDich`), giấy (CanvasLayer 3), HUD (CanvasLayer 5) — CanvasLayer
+##     không phải CanvasItem nên không bao giờ kế thừa material.
+##   Nút có material riêng (chớp trắng `chop_trang`, xuyên đạo cụ, lá trước) giữ material đó: `use_parent_material` chỉ bật khi
+##     `material == null` (Godot: use_parent_material ĐÈ material riêng). Bể sprite quái đổi material mỗi khung (chớp) → kiểm lại mỗi
+##     khung sau WorldView._process (nút con xử lý sau cha). Tinh Anh: tinh_anh.gdshader nhuộm phần hình bằng `ac_mong_giam`/`ac_mong_nhan`,
+##     viền son/khe/mực giữ nguyên (06 §2: viền Tinh Anh "giữ nguyên").
+## Thường: không gắn gì → từng pixel như trước. Thông số theo chương: `assets/data/chuong.json › ac_mong {giam_bao_hoa, nhan}`.
+
+const SHADER_PATH := "res://assets/shaders/ac_mong.gdshader"
+const DO_KHO := "ac_mong"
+## Lớp nền con trực tiếp của WorldView (tên nút do WorldView._build_layers đặt).
+const LOP_NEN: PackedStringArray = ["Backdrop", "Legacy", "RoomArt", "Floor", "Entities", "Chains", "VachDuoi"]
+## Không nhuộm dù nằm trong lớp nền: Long Quân (con của Entities) và mọi con của nó.
+const BO_QUA: PackedStringArray = ["Entities/Player"]
+## Mặc định = 06 §2 (cũng là tools/kiem_mau.py AC_MONG_GIAM_BAO_HOA / AC_MONG_NHAN) khi chuong.json thiếu khóa.
+const GIAM_MAC_DINH := 0.30
+const NHAN_MAC_DINH := "#6E7FB0"
+
+var wv: WorldView
+var bat: bool = false                    # đang nhuộm
+var chuong: int = 0
+var material: ShaderMaterial              # material gắn lên WorldView khi bật
+var _bo_qua: Array[Node] = []
+
+
+func _ready() -> void:
+	if wv == null:
+		wv = get_parent() as WorldView
+	if is_inside_tree() and not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
+
+
+func _exit_tree() -> void:
+	if is_inside_tree() and get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
+
+
+## {giam_bao_hoa: float, nhan: Color} của chương từ hàng chuong.json (thiếu khóa → giá trị 06 §2).
+static func thong_so(chapter_row: Dictionary) -> Dictionary:
+	var am: Variant = chapter_row.get("ac_mong", {})
+	var d: Dictionary = am if am is Dictionary else {}
+	return {"giam_bao_hoa": float(d.get("giam_bao_hoa", GIAM_MAC_DINH)), "nhan": Color(str(d.get("nhan", NHAN_MAC_DINH)))}
+
+
+func _process(_delta: float) -> void:
+	if wv == null or wv.rc == null or wv.rc.world == null or wv.rc.world.state == null:
+		return
+	var st := wv.rc.world.state
+	var muon := st.difficulty == DO_KHO
+	if muon != bat or (muon and st.chapter != chuong):
+		var row: Dictionary = wv.rc.world.rules.chapters.get(st.chapter, {}) if wv.rc.world.rules != null else {}
+		ap_dung(muon, st.chapter, row)
+	if bat:
+		for s in wv._enemy_sprites:
+			s.use_parent_material = s.material == null
+
+
+## Bật / tắt bảng màu đêm cho chương `n` (hàng chuong.json `row`). Gọi được trực tiếp trong test.
+func ap_dung(on: bool, n: int, row: Dictionary = {}) -> void:
+	bat = on
+	chuong = n if on else 0
+	if wv == null:
+		return
+	_bo_qua.clear()
+	for p in BO_QUA:
+		var b := wv.get_node_or_null(p)
+		if b != null:
+			_bo_qua.append(b)
+	var ts := thong_so(row)
+	if on:
+		if material == null:
+			material = ShaderMaterial.new()
+			material.shader = load(SHADER_PATH) as Shader
+		material.set_shader_parameter("giam_bao_hoa", ts["giam_bao_hoa"])
+		material.set_shader_parameter("nhan", ts["nhan"])
+		wv.material = material
+	elif wv.material == material:
+		wv.material = null
+	for ten in LOP_NEN:
+		var l := wv.get_node_or_null(ten)
+		if l != null:
+			_danh_dau(l, on)
+	if wv._elite_mat != null:
+		var c: Color = ts["nhan"] if on else Color.WHITE
+		wv._elite_mat.set_shader_parameter("ac_mong_giam", float(ts["giam_bao_hoa"]) if on else 0.0)
+		wv._elite_mat.set_shader_parameter("ac_mong_nhan", c)
+
+
+func _danh_dau(n: Node, on: bool) -> void:
+	if _bo_qua.has(n):
+		return
+	if n is CanvasItem:
+		var ci := n as CanvasItem
+		ci.use_parent_material = on and ci.material == null
+	for c in n.get_children():
+		_danh_dau(c, on)
+
+
+## Nút mới trong lớp nền (mảnh đạo cụ, sprite sàn dựng lúc vào phòng) → đánh dấu như các nút cũ.
+func _on_node_added(n: Node) -> void:
+	if not bat or wv == null or not (n is CanvasItem) or not wv.is_ancestor_of(n):
+		return
+	if la_lop_nen(n):
+		var ci := n as CanvasItem
+		ci.use_parent_material = ci.material == null
+
+
+## `n` nằm trong một lớp nền (LOP_NEN) và không thuộc nhánh BO_QUA.
+func la_lop_nen(n: Node) -> bool:
+	var p := n
+	while p != null and p.get_parent() != wv:
+		if _bo_qua.has(p):
+			return false
+		p = p.get_parent()
+	return p != null and not _bo_qua.has(p) and LOP_NEN.has(String(p.name))

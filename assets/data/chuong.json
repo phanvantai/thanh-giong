@@ -35,7 +35,8 @@
       "tran_dan": 30,
       "gai_st": 8,
       "gai_chu_ky": 0.5,
-      "bang_mau": "c1"
+      "bang_mau": "c1",
+      "ac_mong": { "giam_bao_hoa": 0.30, "nhan": "#6E7FB0" }
     },
     {
       "id": 2,
@@ -71,7 +72,8 @@
       "tran_dan": 45,
       "gai_st": 8,
       "gai_chu_ky": 0.5,
-      "bang_mau": "c2"
+      "bang_mau": "c2",
+      "ac_mong": { "giam_bao_hoa": 0.30, "nhan": "#6E7FB0" }
     }
   ]
 }

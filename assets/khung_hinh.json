@@ -2308,6 +2308,38 @@
   "ghi_chu": "tranh truyện t2 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (D2, M2); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Ngư Tinh / Long Quân / sắt nung ghép từ tờ của luồng D.",
   "don_vi": "px"
  },
+ "tranh/t3_hang_cao.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t3 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (story 005, M3); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Hồ Tinh (thân, đuôi, người áo trắng, lửa cáo) / Long Quân ghép từ tờ của luồng D.",
+  "don_vi": "px"
+ },
+ "tranh/t4_dam_xac_cao.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t4 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (story 005, M3); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Hồ Tinh / Long Quân ghép từ tờ của luồng D.",
+  "don_vi": "px"
+ },
  "trum/cao_ba_duoi.png": {
   "kieu": "xoay",
   "ti_le": 0.25,

@@ -835,3 +835,24 @@ func test_riu_tuong_tac_ky_nang(t: Object) -> bool:
 	t.near(w3.player_bullets.pierce_k[0], 1.0, 0.0001, "không giảm theo lần xuyên")
 	t.eq(w3.player_bullets.bounces[0], 0, "rìu không nảy tường")
 	return true
+
+
+## Thanh tên trùm / Thư Tịch dùng `quai.<id>.ten` (UiKit.monster_name): mọi quái và trùm khai ở chuong.json phải có khóa trong
+## localization/chuoi.csv — thiếu thì thanh trùm hiện mã thô "HO_TINH" (lỗi thấy trên Pixel 3, 28/10). Đọc thẳng CSV vì test headless
+## có thể chưa nạp bản dịch.
+func test_moi_quai_trum_co_ten_dich(t: Object) -> bool:
+	var keys := {}
+	var f := FileAccess.open("res://localization/chuoi.csv", FileAccess.READ)
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() >= 3 and row[1] != "" and row[2] != "":
+			keys[row[0]] = true
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chuong.json"))
+	for c: Dictionary in data["chuong"]:
+		var ids: Array = (c.get("quai", []) as Array).duplicate()
+		for k: String in ["trum_phu", "trum"]:
+			if c.has(k):
+				ids.append(c[k])
+		for id: Variant in ids:
+			t.check(keys.has("quai.%s.ten" % str(id)), "chương %d: thiếu quai.%s.ten (vi + en) trong chuoi.csv" % [int(c["id"]), str(id)])
+	return true
