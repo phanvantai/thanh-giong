@@ -195,3 +195,24 @@ func test_chon_chuong_khoa_va_vao(t: Object) -> bool:
 	_free(t, cs)
 	_restore(old)
 	return true
+
+
+## 05 §7.1 bước 6: sau lượt đầu, chưa khắc ô nào → mũi tên trên biển Mặt Trống; đã khắc → không; hồ sơ trống → không.
+func test_lang_mui_ten_buoc_6_chi_mat_trong_sau_luot_dau(t: Object) -> bool:
+	var old := _with_profile({"so_luot": 1})
+	var v := Village.new()
+	_add(t, v)
+	t.check(v.find_child("MuiTen_mat_trong", true, false) != null, "sau lượt 1, chưa khắc: có mũi tên trên Mặt Trống")
+	_free(t, v)
+	Profile.data()["mat_trong"] = {"mt_mau": 1}
+	v = Village.new()
+	_add(t, v)
+	t.check(v.find_child("MuiTen_mat_trong", true, false) == null, "đã khắc ô: thôi chỉ")
+	_free(t, v)
+	Profile.reset()
+	v = Village.new()
+	_add(t, v)
+	t.check(v.find_child("MuiTen_*", true, false) == null, "hồ sơ trống: không mũi tên")
+	_free(t, v)
+	_restore(old)
+	return true

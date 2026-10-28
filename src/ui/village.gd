@@ -152,6 +152,11 @@ func _build_houses() -> void:
 		_bg.add_child(b)
 		_house_buttons[id] = b
 		_add_sign(id, _v2(m.get("bien_px", [0, 0])) * K)
+		if id == Unlocks.village_pointer(profile):
+			var arrow := _MuiTen.new()
+			arrow.name = "MuiTen_" + id
+			arrow.position = _v2(m.get("bien_px", [0, 0])) * K - Vector2(0, 16)
+			_bg.add_child(arrow)
 
 
 ## Biển tên treo dây (`ui/man/lang_bien.png`, 9-slice ngang), chữ đậm 10 px màu mực, căn giữa tại `center`. Thuyền thêm dòng phụ chương · độ khó.
@@ -504,3 +509,24 @@ static func _v2(a: Variant) -> Vector2:
 
 static func _r2(a: Variant) -> Rect2:
 	return Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3])) if a is Array and (a as Array).size() >= 4 else Rect2()
+
+
+## Mũi tên bước 6 hướng dẫn (05 §7.1): hai chữ V nghệ viền mực nhún trên biển nhà `Unlocks.village_pointer` (sau lượt đầu, chưa khắc
+## ô Mặt Trống nào). Cùng nét với mũi tên ra cửa của `TutorialStrip`; chỉ vẽ, không nhận chạm.
+class _MuiTen extends Control:
+	var _t: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var bob := sin(_t * 5.0) * 4.0
+		for i in 2:
+			var y := -float(i) * 14.0 + bob
+			var pts := PackedVector2Array([Vector2(-10, y - 7), Vector2(0, y + 3), Vector2(10, y - 7)])
+			draw_polyline(pts, UiKit.MUC, 6.0)
+			draw_polyline(pts, UiKit.NGHE, 3.0)
