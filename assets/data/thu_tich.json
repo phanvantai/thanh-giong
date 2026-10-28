@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). Trang chương 2–3 chưa có chữ (chu = null, nhan = chua_doi_chieu) cho tới M3–M4; ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1).",
+  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). M3 (28/10/2026): R ký mọi trang chương 2 (doi-chieu-lncq.md §8). Trang chương 3 chưa có chữ (chu = null, nhan = chua_doi_chieu) cho tới M4; ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1).",
   "_luoc_do": {
     "nhom[]": "{id, ten {vi, en}} — 5 nhóm, thứ tự hiện trên lưới (04 §5.1)",
     "mo_dau": "trang mở đầu 'Về những truyền thuyết này': luôn mở, không tính vào 30 trang, không thưởng ngọc; nhan = null (trang nói về chính các nhãn)",
@@ -206,10 +206,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Cáo Lửa",
-        "en": null
+        "en": "Fire Fox"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Cáo Lửa là cáo nhỏ đi săn theo bầy hai, ba con trong đêm Long Biên, do game dựng nên làm tay chân của Hồ Tinh. Mỗi con rung mình gần nửa giây rồi phóng thẳng về phía Long Quân, sau đó đi chậm lại hơn một giây. Thấy nó rung thì bước sang ngang, rồi đánh lúc nó đang chậm.",
+        "en": "Fire Foxes hunt the Long Biên night in packs of two or three; they were made for this game as the Nine-Tailed Fox's minions. Each one quivers for almost half a second, then dashes straight at Long Quân and slows down for over a second. When one quivers, step aside, then strike while it is slow."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "cao_lua"
@@ -219,7 +222,9 @@
         "en": "Meet this monster for the first time (chapter 2)"
       },
       "hinh": "quai/c2_cao_lua.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.2"
+      ]
     },
     {
       "id": "quai_ma_troi",
@@ -227,10 +232,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Ma Trơi",
-        "en": null
+        "en": "Will-o'-Wisp"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Ma trơi là những đốm lửa xanh lập lòe ban đêm ở bãi tha ma, đồng vắng trong lời kể dân gian; con quái Ma Trơi do game dựng nên. Nó mờ đi, một vòng xanh hiện ra báo chỗ mới, rồi nó hiện ở đó và bắn quạt ba viên. Thấy vòng xanh thì tránh xa chỗ ấy, chờ nó hiện ra rồi mới đánh.",
+        "en": "In folk tales, ma trơi are flickering blue-green lights seen at night over graveyards and empty fields; the Will-o'-Wisp monster was made for this game. It fades out, a green ring marks its next spot, then it appears there and fires a fan of three shots. When you see the ring, keep clear of it and attack once it appears."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "ma_troi"
@@ -240,7 +248,10 @@
         "en": "Meet this monster for the first time (chapter 2)"
       },
       "hinh": "quai/c2_ma_troi.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.2",
+        "n5_ma_troi_vi"
+      ]
     },
     {
       "id": "quai_doi_dem",
@@ -248,10 +259,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Dơi Đêm",
-        "en": null
+        "en": "Night Bat"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Dơi Đêm bay lượn theo đường sóng về phía Long Quân, khó ngắm hơn quái đi thẳng. Trúng đòn, nó bật lùi một quãng ngắn rồi lại lao tới. Đứng vững và bắn liền tay để nó không kịp áp sát.",
+        "en": "Night Bats weave toward Long Quân in a wavy line, harder to hit than monsters that walk straight. When struck, they are knocked back a short way, then come again. Hold your ground and keep shooting so they never get close."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "doi_dem"
@@ -261,7 +275,9 @@
         "en": "Meet this monster for the first time (chapter 2)"
       },
       "hinh": "quai/c2_doi_dem.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.2"
+      ]
     },
     {
       "id": "quai_ho_ly",
@@ -269,10 +285,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Hồ Ly Ảo Ảnh",
-        "en": null
+        "en": "Mirage Fox"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Hồ ly là tiếng Hán Việt chỉ con cáo; Hồ Ly Ảo Ảnh là con cáo do game dựng nên, giỏi làm bóng giả. Nó giữ khoảng cách, bắn hai viên liền nhau, cứ vài giây lại tạo hai bóng giả, trúng đòn thì tan và nổ ra ba viên lửa. Chỉ con thật có đốm lửa nhấp nháy ở chóp đuôi; tự ngắm chọn quái gần nhất, nên hãy đến gần con thật.",
+        "en": "Hồ ly is the Sino-Vietnamese word for fox; the Mirage Fox was made for this game and is a master of decoys. It keeps its distance, fires two shots in a row, and every few seconds makes two decoys that burst into three sparks when hit. Only the real one has a flickering flame on its tail tip; auto-aim picks the nearest foe, so move close to the real one."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "ho_ly"
@@ -282,7 +301,10 @@
         "en": "Meet this monster for the first time (chapter 2)"
       },
       "hinh": "quai/c2_ho_ly.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.2",
+        "n2_ngu_tinh"
+      ]
     },
     {
       "id": "quai_yeu_binh",
@@ -290,10 +312,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Yêu Binh Khiên",
-        "en": null
+        "en": "Demon Shieldbearer"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Yêu Binh Khiên là lính yêu giữ hang cho Hồ Tinh, do game dựng nên. Tấm khiên chặn đạn bắn vào mặt trước, nhưng Xuyên Giáp, Rìu Xéo, Long Châu và đạn nảy vẫn qua được. Đến gần, nó vạch một đường rồi đâm giáo dài; hãy lùi ra, vòng sang sườn hoặc ra sau lưng mà đánh.",
+        "en": "Demon Shieldbearers guard the Nine-Tailed Fox's cave; they were made for this game. Their shield blocks shots from the front, but Armor Pierce, the Crescent Axe, the Dragon Pearl and bouncing shots get through. Up close, one marks a line and thrusts a long spear; back off, then circle to its flank or back."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "yeu_binh"
@@ -303,7 +328,9 @@
         "en": "Meet this monster for the first time (chapter 2)"
       },
       "hinh": "quai/c2_yeu_binh.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.2"
+      ]
     },
     {
       "id": "quai_nam_doc",
@@ -442,10 +469,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Cáo Ba Đuôi",
-        "en": null
+        "en": "Three-Tailed Fox"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Truyện Hồ Tinh chỉ kể về một con cáo chín đuôi; Cáo Ba Đuôi canh hang nhỏ ở phòng 10 do game dựng nên. Nó tụ lửa ở ba đuôi rồi thả ba quả lửa đuổi theo, hoặc vạch đường đỏ rồi vồ chéo hết phòng, đâm tường thì choáng một giây. Khi nó tách ra bóng giả, chỉ con thật còn lửa ở ba chóp đuôi; đánh trúng bóng giả thì nó nổ ra lửa.",
+        "en": "The legend of Hồ Tinh tells of only one fox, with nine tails; the Three-Tailed Fox guarding the small cave in room 10 was made for this game. It gathers fire in its tails and sends three homing fireballs, or marks a red line and pounces across the room, stunned for a second if it hits a wall. When it splits off a decoy, only the real one keeps flames on its tail tips; hit the decoy and it bursts into fire."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "ha_trum_phu",
         "id": "cao_ba_duoi"
@@ -455,7 +485,10 @@
         "en": "Defeat the chapter 2 sub-boss for the first time"
       },
       "hinh": "trum/cao_ba_duoi.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §4.2",
+        "n1_ho_tinh"
+      ]
     },
     {
       "id": "trum_phu_ret_tinh",
@@ -512,10 +545,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Hồ Tinh",
-        "en": null
+        "en": "Nine-Tailed Fox"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Phía tây thành Thăng Long, xưa là đất Long Biên, có hòn núi đá nhỏ; trong hang dưới núi có con cáo chín đuôi sống hơn nghìn năm, biến hóa khi thành người, khi thành quỷ. Nó hóa làm người áo trắng, trà trộn vào đám dân dưới chân núi Tản Viên cùng ca hát, rồi dụ bắt trai gái đem giấu trong hang. Long Quân sai quân thủy phủ dâng nước phá hang; quân thủy phủ đuổi theo và bắt được con cáo.",
+        "en": "West of the Thăng Long citadel, in the old land of Long Biên, stood a small stone hill; in the cave beneath it lived a nine-tailed fox over a thousand years old that could become a person or a ghost. Disguised as a man in white, it joined the singing of the people at the foot of Mount Tản Viên and lured young men and women into its cave. Long Quân sent the Water Palace troops to raise the waters and break open the cave; they gave chase and caught the fox."
+      },
+      "nhan": "tuong_truyen",
       "mo_khi": {
         "loai": "ha_trum",
         "id": "ho_tinh"
@@ -526,7 +562,9 @@
       },
       "hinh": "trum/ho_tinh.png",
       "nguon": [
-        "n1_ho_tinh"
+        "n1_ho_tinh",
+        "n2_ngu_tinh",
+        "n3_ho_tinh"
       ]
     },
     {
@@ -611,10 +649,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Rìu Xéo",
-        "en": null
+        "en": "Crescent Axe"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Người Đông Sơn dùng gần mười kiểu rìu chiến bằng đồng, trong đó có rìu lưỡi xéo hình thuyền, hình hia, hình bàn chân. Chiếc rìu lưỡi xéo ở Thiệu Dương (Thanh Hóa) đúc bằng hợp kim chừng 82% đồng, cứng mà không giòn, chặt cắt tốt. Rìu Xéo trong game lấy cảm hứng từ những chiếc rìu ấy: ném ra theo vòng cung rồi quay về tay, xuyên qua mọi quái trên đường.",
+        "en": "The Đông Sơn people used nearly ten kinds of bronze battle-axe, among them slant-bladed axes shaped like a boat, a boot or a foot. A slant-bladed axe from Thiệu Dương (Thanh Hóa) was cast from an alloy of about 82% copper, hard but not brittle, good for chopping. The game's Crescent Axe draws on these: thrown in an arc, it returns to your hand, piercing every enemy in its path."
+      },
+      "nhan": "khao_co",
       "mo_khi": {
         "loai": "mo_vu_khi",
         "id": "riu_xeo"
@@ -624,7 +665,9 @@
         "en": "Clear chapter 2"
       },
       "hinh": "ui/vu_khi_to.png#2",
-      "nguon": []
+      "nguon": [
+        "n5_dong_son_vi"
+      ]
     },
     {
       "id": "vu_khi_long_chau",
@@ -734,10 +777,13 @@
       "chuong": 2,
       "ten": {
         "vi": "Hồ Tây – Đầm Xác Cáo",
-        "en": null
+        "en": "West Lake – Fox Corpse Marsh"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Chỗ hang Hồ Tinh bị nước phá thành vực sâu, gọi là Đầm Xác Cáo, tức Hồ Tây ngày nay; người ta lập đền ở đó để trấn yêu. Vài địa danh ven hồ như Hồ Thôn mang chữ hồ theo nghĩa con cáo, không phải hồ nước. Hồ Tây rộng khoảng 500 ha ở phía tây bắc Hà Nội; một số nhà nghiên cứu cho rằng hồ vốn là một khúc sông Hồng cũ, còn lại sau khi sông đổi dòng.",
+        "en": "The cave the waters broke open became a deep pool, the Fox Corpse Marsh (Đầm Xác Cáo), now West Lake (Hồ Tây), and a temple was built there to hold the demon down. Some lakeside names, such as Hồ Thôn, use hồ in its sense of fox, not lake. West Lake covers about 500 ha in north-west Hanoi; some researchers think it is an old stretch of the Red River, left behind when the river changed course."
+      },
+      "nhan": "tuong_truyen",
       "mo_khi": {
         "loai": "xem_tranh",
         "id": "t4_dam_xac_cao"
@@ -748,7 +794,11 @@
       },
       "hinh": "thu_tich/van_hoa.png#3",
       "nguon": [
-        "n1_ho_tinh"
+        "n1_ho_tinh",
+        "n2_ngu_tinh",
+        "n3_ho_tinh",
+        "n5_ho_tay_bk",
+        "n5_ho_tay_vi"
       ]
     },
     {
@@ -868,6 +918,30 @@
       "url": "https://en.wikipedia.org/wiki/Monetaria_moneta",
       "phien_ban": "1375352679",
       "truy_cap": "2026-10-20"
+    },
+    "n3_ho_tinh": {
+      "ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026",
+      "nguoi_dich": "Eric Henry",
+      "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
+      "trang": "546–548",
+      "truy_cap": "2026-10-28"
+    },
+    "n5_ho_tay_bk": {
+      "ten": "Từ điển Bách khoa Việt Nam (Viện Hàn lâm KHXH Việt Nam), mục Hồ Tây; bản lưu Internet Archive 23/02/2025",
+      "url": "https://web.archive.org/web/20250223223913/https://bachkhoatoanthu.vass.gov.vn/noidung/tudien/Lists/GiaiNghia/View_Detail.aspx?ItemID=13152",
+      "truy_cap": "2026-10-28"
+    },
+    "n5_ho_tay_vi": {
+      "ten": "Wikipedia tiếng Việt: Hồ Tây (mục Tên gọi: Đầm Xác Cáo)",
+      "url": "https://vi.wikipedia.org/wiki/Hồ_Tây",
+      "phien_ban": "75052939",
+      "truy_cap": "2026-10-28"
+    },
+    "n5_ma_troi_vi": {
+      "ten": "Wikipedia tiếng Việt: Ma trơi",
+      "url": "https://vi.wikipedia.org/wiki/Ma_trơi",
+      "phien_ban": "73441964",
+      "truy_cap": "2026-10-28"
     }
   }
 }

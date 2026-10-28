@@ -8,8 +8,8 @@ extends RefCounted
 const NHAN: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 const TRANH: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao",
 	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co"]
-## Tranh và trang phải ký ở M2 (chương 1).
-const TRANH_C1: PackedStringArray = ["t1_len_bo", "t2_ba_khuc"]
+## Tranh đã ký: t1–t2 ở M2 (chương 1), t3–t4 ở M3 (chương 2).
+const TRANH_C1: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao"]
 ## Số trang mỗi nhóm (04 §5.1).
 const SO_TRANG_NHOM: Dictionary = {"quai": 15, "trum_phu": 3, "trum": 3, "vu_khi": 4, "van_hoa": 5}
 const CHU_TOI_DA_TRANH: int = 40
@@ -21,8 +21,10 @@ const CO_CHU_LOI: int = 12
 const RONG_LOI: int = 256
 const DONG_TOI_DA: int = 4
 ## Chuỗi cấm: tên sai / lệch nguồn đã sửa trong đối chiếu (doi-chieu-lncq.md §3 dòng 3, 4, 9, 10) và 07 §9.1.
+## Chương 2 (doi-chieu-lncq.md §8): không dùng trope cáo Nhật / hồ ly tinh quyến rũ (06 §4), không "giữa Hà Nội" (Hồ Tây ở tây bắc).
 const CHUOI_CAM: PackedStringArray = ["South China Sea", "Archero", "Mạn Cấu", "nuốt thuyền", "swallowed boats",
-	"đảo Bạch Long Vĩ", "Bạch Long Vĩ Island", "fathom"]
+	"đảo Bạch Long Vĩ", "Bạch Long Vĩ Island", "fathom", "kitsune", "gumiho", "hồ ly tinh", "quyến rũ", "seduc",
+	"giữa Hà Nội"]
 
 
 func _doc(duong_dan: String) -> Dictionary:
@@ -131,9 +133,9 @@ func test_thu_tich_chu(t: Object) -> bool:
 		for m: Variant in e.get("nguon", []):
 			t.check(nguon.has(m) or str(m).begins_with("docs/"), "%s: mã nguồn %s có trong nguon" % [id, m])
 		var chu: Variant = e.get("chu")
-		if int(e.get("chuong", 0)) == 1:
-			t.check(nhan != "chua_doi_chieu", "%s (chương 1): đã đối chiếu" % id)
-			t.check(chu is Dictionary, "%s (chương 1): có chữ" % id)
+		if int(e.get("chuong", 0)) in [1, 2]:
+			t.check(nhan != "chua_doi_chieu", "%s (chương %d): đã đối chiếu" % [id, int(e["chuong"])])
+			t.check(chu is Dictionary, "%s (chương %d): có chữ" % [id, int(e["chuong"])])
 		if chu is Dictionary:
 			var vi: String = str((chu as Dictionary).get("vi", ""))
 			var en: String = str((chu as Dictionary).get("en", ""))

@@ -4,7 +4,7 @@ Theo docs/08 §3 và 03 §1.3, §7. Lượt này (M2, 20/10/2026) **ký t1–t2 
 ốc tiền). Chương 2–3 chỉ có **ghi chú sơ bộ** ở §6, chưa ký. Lời đã khóa nằm trong `assets/data/truyen.json` và `assets/data/thu_tich.json`.
 Hai file đó là bản gốc của lời. Bảng ở §4 và §5 chép lại để dễ rà.
 
-Trạng thái: **đã ký phần chương 1 (luồng R)**. **Chưa có agent thứ hai rà lại** như 08 §3 yêu cầu. Lượt này không có công cụ gọi agent,
+Trạng thái: **đã ký phần chương 1 (luồng R, M2)** và **chương 2 (luồng R, M3, 28/10/2026, xem §8)**. **Chưa có agent thứ hai rà lại** như 08 §3 yêu cầu. Lượt này không có công cụ gọi agent,
 nên trưởng nhóm cần giao một lượt rà chéo (xem §7).
 
 ## 1. Nguồn
@@ -131,7 +131,7 @@ trong phạm vi M2: quái và trùm chương 1, hai vũ khí M2 (Lao, Nỏ), b�
 
 Ghi lại vì đã có nguyên văn N1. **Không** sửa data chương 2–3 ở lượt này. t3–t8 trong `truyen.json` vẫn giữ `chua_doi_chieu`.
 
-- **Hồ Tinh (t3, t4).** N1 狐精傳 xác nhận: cáo trắng chín đuôi sống hơn nghìn năm (白狐九尾，壽千餘年) trong hang dưới núi đá nhỏ phía tây thành.
+- **Hồ Tinh (t3, t4). Đã ký ở §8 (28/10/2026); ghi chú dưới đây giữ lại làm lịch sử.** N1 狐精傳 xác nhận: cáo trắng chín đuôi sống hơn nghìn năm (白狐九尾，壽千餘年) trong hang dưới núi đá nhỏ phía tây thành.
   Nó hóa người áo trắng, trà trộn vào người Man áo trắng (白衣蠻) để ca hát và bắt người ăn. Long Quân sai bộ chúng thủy phủ dâng nước phá hang
   (遣水府之部眾引水而上，攻破小石岩穴); quân thủy phủ đuổi bắt cáo và ăn thịt nó. Chỗ hang vỡ thành vực sâu, gọi là 狐尸潭 (Đầm Xác Cáo), "今西湖是也".
   Lời t4 "dâng nước phá hang" đúng. Cần sửa hai chỗ: chính quân thủy phủ bắt và ăn con cáo, và **có lập đền thờ** (立祠觀，今金牛寺) để trấn yêu.
@@ -173,3 +173,112 @@ Ghi lại vì đã có nguyên văn N1. **Không** sửa data chương 2–3 ở
 4. **Nguồn khảo cổ (N5) trước M4:** đổi Wikipedia sang sách hoặc trang Bảo tàng Lịch sử Quốc gia.
 
 Rà chéo: _(chưa có)_
+
+## 8. Chương 2 — Hồ Tinh (M3, 28/10/2026, luồng R ký)
+
+Ký t3, t4 và 9 trang Thư Tịch chương 2. Ngày truy cập mọi nguồn mới: **28/10/2026**. Chưa có agent thứ hai rà lại (như §7 mục 1).
+
+### 8.1. Nguồn
+
+| Mã | Nguồn | Hạng (03 §1.3) | Ghi chú |
+|---|---|---|---|
+| **N1** `n1_ho_tinh` | 嶺南摭怪 卷之一・狐精傳, Wikisource tiếng Trung, bản sửa 133459 (bản Vũ Quỳnh hiệu chính – Kiều Phú san định) <https://zh.wikisource.org/wiki/嶺南摭怪/狐精傳> | Văn bản gốc | Lấy bằng `action=raw` ngày 28/10. Trang liên kết sang `vi:Lĩnh Nam chích quái/Truyện Hồ tinh`, nhưng trang tiếng Việt ấy **không còn** (API trả `missing`) |
+| **N2** `n2_ngu_tinh` | Nguyễn Hữu Vinh dịch, "Truyện Chồn tinh (Hồ tinh)", cùng bài với Ngư Tinh (§1) | (2) | Người dịch dịch 狐 là **"chồn"** ("chồn chín đuôi", "đầm Xác Chồn"). Bình (Trần Đình Hoành) ghi "hồ" vừa là cáo (Hán) vừa là hồ nước. Bản này theo một bản khác N1 ở hai chỗ (xem 8.2 dòng 6, 7) |
+| **N3** `n3_ho_tinh` | Eric Henry dịch, "2. The Tale of the Fox Demon (LNCQ Narrative 3, Truyện Hồ Tinh 狐精傳)", *Rising Asia Journal* 6(2), 2026, **tr. 546–548** <https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf> | (2), có số trang | R tự mở PDF và đọc trang 546–548 (pdftotext). Lời dẫn của Henry: "Lạc Long Quân rescues people from a Fox Demon with nine tails who assumes human form and inveigles young men and women into his cave by singing" |
+| N5 `n5_ho_tay_bk` | *Từ điển Bách khoa Việt Nam* (Viện Hàn lâm KHXH VN), mục "Hồ Tây", bản lưu Internet Archive 23/02/2025 <https://web.archive.org/web/20250223223913/https://bachkhoatoanthu.vass.gov.vn/noidung/tudien/Lists/GiaiNghia/View_Detail.aspx?ItemID=13152> | (3), từ điển có chủ biên | Trang gốc không vào được ngày 28/10 (ECONNREFUSED); đọc bản lưu. "rộng khoảng 500 ha, đường vòng quanh hồ dài tới 17 km. Một số nhà nghiên cứu di tích lịch sử cho rằng, HT vốn là một đoạn sông Hồng cũ còn sót lại sau khi đổi dòng" |
+| N5 `n5_ho_tay_vi` | Wikipedia tiếng Việt "Hồ Tây", bản sửa 75052939 <https://vi.wikipedia.org/wiki/Hồ_Tây> | (3) | Mục "Tên gọi": Đầm Xác Cáo "có lẽ là tên gọi xưa nhất", dẫn LNCQ và *Truyền thuyết Hùng Vương* (Hội VHNT Vĩnh Phú, 1984, tr. 87). Chỉ dùng để xác nhận cách gọi "Đầm Xác Cáo" trong tiếng Việt |
+| N5 `n5_dong_son_vi` | Wikipedia tiếng Việt "Văn hóa Đông Sơn", bản sửa 75482152 (như §1) | (3) | Mục vũ khí: "Rìu chiến có đến gần 10 loại: các loại rìu xéo (hình dao xéo, hình thuyền, hình hia, hình bàn chân), rìu lưỡi xoè cân…"; mục kỹ thuật: "rìu lưỡi xéo Thiệu Dương có thành phần: đồng: 82,2%, thiếc: 6,8%, chì: 1,4%… có độ cứng nhưng không giòn và có thể chặt, cắt tốt" |
+| N5 `n5_ma_troi_vi` | Wikipedia tiếng Việt "Ma trơi", bản sửa 73441964 <https://vi.wikipedia.org/wiki/Ma_trơi> | (3) | "những đám lửa sáng lập lòe được nhìn thấy vào ban đêm, ngoài những khu nghĩa trang"; dân gian: "bãi tha ma… cánh đồng vắng", màu xanh nhạt. Trang Thư Tịch **không** dùng ý "oan hồn chiến sĩ" của bài này |
+
+**Nguyên văn 狐精傳 (N1, đủ):**
+
+> 升龍之城，昔號龍編地，上古無人居焉。李朝太祖泛舟珥河津，有雙龍引舟，因名焉。而都之，即今之京城也。初，城之西有小石山，東枕蘇瀝江，山下之穴，
+> 有白狐九尾，壽千餘年，能化為妖怪，變化萬端。或為人為鬼，遍行民間。時傘圓山下，蠻人架木結草為屋。山有神靈異，蠻人奉事之。常教蠻人耕織，
+> 作白衣衣之，名曰白衣蠻。九尾狐化為白衣人，入蠻泉〔眾〕中，與同歌唱，誘取蠻人男女為食，藏於小石岩穴。蠻人苦之。龍君遂遣水府之部眾引水而上，
+> 攻破小石岩穴。九尾狐走之，水府部逐之，破穴，獲狐啗之。其破處成深淵，今呼為狐尸潭（今西湖是也）。遂立祠觀（今金牛寺），以鎮壓其妖。
+> 湖之西岸，原野平地，民田而耕，今呼為狐洞。土地高爽，民屋而居，今呼為孤村。其狐穴，今呼為魯卻村（一作狐魯村）焉。
+
+**N2 (trích):** "Xưa ở phía tây thành có hòn núi đá nhỏ. Trong hang dưới chân núi, có con chồn chín đuôi sống được hơn ngàn năm, có thể hóa thành yêu tinh,
+biến hóa thiên hình vạn trạng, hoặc thành người hoặc thành quỉ đi khắp nhân gian. […] Con chồn chín đuôi biến thành người mọi áo trắng nhập vào giữa
+đám dân mọi cùng ca hát, dụ bắt trai gái rồi trốn vào trong hang núi đá. Người mọi rất khổ sở. Long Quân bèn ra lệnh cho lục bộ thủy phủ dâng nước lên
+phá vỡ hang đá, làm thành một đầm nước lớn. Nơi này trở thành một cái vũng sâu gọi là "đầm Xác Chồn" (tức Hồ Tây ngày nay). Rồi cho lập miếu để trấn
+áp yêu quái (tức chùa La đã ngàn năm)."
+
+**N3 (tr. 547):** "there was a stone mountain to the West of this place at the bottom of which was a cave, where lived a Fox with Nine Tails that lived
+more than a thousand years and turned into a demon. […] The Fox with Nine Tails transformed itself into a Savage Dressed in White and mingled with them,
+participating in their singing groups. It was, thus, able to lure some boys and girls to return with him to the cave, where it imprisoned them."
+"This caused Long Quân to order the subordinates in his Sea Kingdom to make the water rise up and destroy Mount Tiểu-Thạch-Sơn […] a deep abyss called
+'Thi-Hà-Trạch 尸狐澤 ('Fox-Corpse Swamp,' now called 'Hồ Tây' or West Lake) and established a Pagoda there to maintain control (now called
+'Thiên-niên-quán 千年觀')." (tr. 547)
+
+### 8.2. Kết luận từng chi tiết
+
+| # | Chi tiết (nháp 03 §1.3, §4.3, §7) | Căn cứ | Nhãn | Kết luận |
+|---|---|---|---|---|
+| 1 | Cáo **chín đuôi**, sống **hơn nghìn năm** | N1 九尾，壽千餘年; N2; N3 | `tuong_truyen` | **Đúng.** N1 còn ghi là cáo **trắng** (白狐); N2, N3 không ghi màu. Lời không nêu màu |
+| 2 | Hang đá "**phía tây thành Long Biên**" | N1 升龍之城，昔號龍編地 … 城之西有小石山 … 山下之穴; N2 "Xưa ở phía tây thành có hòn núi đá nhỏ"; N3 | `tuong_truyen` | **Sửa nhẹ.** "Thành" là thành **Thăng Long** do Lý Thái Tổ đóng đô; đất ấy **xưa gọi Long Biên**. Hang ở dưới **núi đá nhỏ** phía tây thành. Lời dùng "Ở đất Long Biên, phía tây thành" (t3) và "Phía tây thành Thăng Long, xưa là đất Long Biên" (trang Hồ Tinh). Chi tiết phía đông giáp sông Tô Lịch (東枕蘇瀝江) chỉ có ở N1, không đưa vào lời |
+| 3 | "hóa người lẫn vào dân" | N1 或為人為鬼 … 化為白衣人，入蠻眾中，與同歌唱; N2 "người mọi áo trắng … cùng ca hát"; N3 "Savage Dressed in White … singing groups" | `tuong_truyen` | **Đúng, thêm chi tiết có nguồn:** hóa **người áo trắng**, cùng **ca hát**. Nguồn gọi những người ấy là 白衣蠻 (Bạch Y Man); N2 dịch "mọi", N3 "Savages". Đây là từ miệt thị cũ, nên lời game viết **"dân"** / "the people" và không dùng "Man", "mọi", "savage" |
+| 4 | "bắt người đem đi" | N1 誘取蠻人男女為食，藏於小石岩穴; N2 "dụ bắt trai gái rồi trốn vào trong hang"; N3 "lure some boys and girls … to the cave, where it imprisoned them" | `tuong_truyen` | **Sửa thành "dụ trai gái về hang".** N1 thêm "為食" (để ăn); N2, N3 không có. Lời không nói ăn người (chương 1 đã có ý ấy với Ngư Tinh). "Dụ" ở đây là dụ bằng ca hát, **không** có ý quyến rũ, đúng luật 06 §4 |
+| 5 | "**Dân kêu cứu**, Long Quân lại lên đường" (t3) | N1 蠻人苦之。龍君遂遣…; N2 "Người mọi rất khổ sở. Long Quân bèn ra lệnh…" | — | **Bỏ "dân kêu cứu"**: nguồn chỉ ghi dân khổ, không có cảnh gọi Long Quân (cảnh gọi "Bố ơi" là ở truyện Hồng Bàng). t3 kết bằng "Long Quân bèn ra tay" (theo 遂, "bèn") |
+| 6 | "**Long Quân dâng nước** phá hang" (t4, 03 §4.3, dải chữ pha 3) | N1 龍君遂遣水府之部眾引水而上，攻破小石岩穴; N2 "ra lệnh cho lục bộ thủy phủ dâng nước"; N3 "order the subordinates in his Sea Kingdom to make the water rise up" | `tuong_truyen` | **Đúng ý, sửa chủ thể:** Long Quân **sai quân thủy phủ** dâng nước. Dải chữ pha 3 "Long Quân dâng nước phá hang!" vẫn chấp nhận được vì Long Quân là người ra lệnh, và trận đấu (Long Quân tự vào hang) là khung của game, `sang_tao`. Không phải sửa code |
+| 7 | "**diệt** Hồ Tinh" (t4) | N1 九尾狐走之，水府部逐之，破穴，獲狐啗之 (cáo chạy, quân thủy phủ đuổi, bắt được cáo và ăn); N2, N3 **không có** câu này | `tuong_truyen` | **Giữ, theo N1** (hạng cao nhất). Lời viết "bắt Hồ Tinh" / "caught the fox", không nói "ăn thịt". Tên đầm 狐尸潭 (Đầm **Xác** Cáo) ở cả ba bản cũng ngụ ý con cáo chết |
+| 8 | "thành đầm sâu, dân gọi là Đầm Xác Cáo" | N1 其破處成深淵，今呼為狐尸潭（今西湖是也）; N2 "đầm Xác Chồn (tức Hồ Tây ngày nay)"; N3 "Fox-Corpse Swamp, now called Hồ Tây"; `n5_ho_tay_vi` | `tuong_truyen` | **Đúng.** Nguồn: chỗ hang vỡ thành **vực sâu** (深淵). Tên tiếng Việt quen dùng là "Đầm Xác Cáo" (N5); N2 dịch "đầm Xác Chồn" vì dịch 狐 là chồn. Game dùng **cáo** (狐 = cáo; "chồn" là cách dịch riêng của N2) |
+| 9 | "về sau là Hồ Tây **giữa Hà Nội**" (t4) | N1 今西湖是也; `n5_ho_tay_bk` "hồ ở phía tây bắc Hà Nội" | — | **Sửa: bỏ "giữa Hà Nội".** Hồ Tây ở **tây bắc** Hà Nội (Bách khoa). Chuỗi "giữa Hà Nội" thêm vào danh sách cấm của `tests/test_truyen.gd` |
+| 10 | Đền trấn yêu (chưa có trong nháp; §6 đề nghị thêm) | N1 遂立祠觀（今金牛寺），以鎮壓其妖; N2 "lập miếu để trấn áp yêu quái (tức chùa La đã ngàn năm)"; N3 "established a Pagoda there to maintain control (now called Thiên-niên-quán 千年觀)" | `tuong_truyen` | **Thêm vào t4 và trang Hồ Tây, không nêu tên đền:** ba bản ghi ba tên khác nhau (chùa Kim Ngưu / chùa La / Thiên Niên Quán). Khác Mộc Tinh (đền thờ yêu bằng tế người, 03 §1.3), đền này **trấn** yêu, nên đặt ở lời kết thắng không đảo ngược tích |
+| 11 | Địa danh ven hồ mang chữ "hồ" = cáo | N1 狐洞, 孤村 (Cô Thôn, chữ 孤 khác 狐), 魯卻村（一作狐魯村）; N2 "đồng Chồn (Hồ Đồng)", "thôn Chồn (Hồ Thôn)", "Lỗ Hồ Đàm"; N3 "Hồ Thôn 狐村 (Fox Village)" | `tuong_truyen` | **Dùng một ví dụ: Hồ Thôn** (N2, N3; N1 ghi 孤村 là dị bản). Không liệt kê đủ vì ba bản lệch nhau |
+| 12 | Hồ Tây rộng khoảng 500 ha, có thể là khúc sông Hồng cũ | `n5_ho_tay_bk`: "rộng khoảng 500 ha … Một số nhà nghiên cứu … cho rằng, HT vốn là một đoạn sông Hồng cũ còn sót lại sau khi đổi dòng" | (câu địa lý trong trang `tuong_truyen`) | **Giữ, viết dè dặt** đúng như Bách khoa: "một số nhà nghiên cứu cho rằng". Không dùng "đã chứng minh" (Wikipedia vi viết vậy nhưng không dẫn nguồn). Trang mang nhãn `tuong_truyen` vì phần chính là tích; câu địa lý ghi rõ người nói, như câu "Mặt Trống trong game…" ở trang `khao_co` Trống đồng |
+| 13 | Hồ Tinh "hóa người là bóng người mặc **áo lông chim trắng** kiểu Đông Sơn" (03 §1.4, §4.3 pha 2) | N1 白衣人; N2 "người mọi áo trắng"; dân Bạch Y Man mặc áo **dệt** (耕織，作白衣) | `sang_tao` (hình) | **Không sai luật, nhưng là chọn lựa mỹ thuật:** nguồn chỉ nói áo trắng bằng vải dệt; áo lông chim là cách game vẽ theo hình người đội lông chim trên trống đồng. 03 §1.4 đã thêm chú thích. Không phải sửa hình |
+| 14 | Long Quân diệt Hồ Tinh (03 §7 ⚠ "LNCQ có các truyện riêng") — **phần chương 2** | N1 狐精傳 là truyện thứ ba của quyển 1, sau 魚精傳; lời tựa "魚精、狐精等傳，示其能除妖怪" | `tuong_truyen` | **Đúng.** |
+| 15 | Cáo Ba Đuôi (trùm phụ), Cáo Lửa, Hồ Ly Ảo Ảnh, Yêu Binh Khiên, Dơi Đêm | N1/N2/N3: truyện chỉ có **một** con cáo chín đuôi, không có cáo ba đuôi, bầy cáo con, lính yêu hay dơi | `sang_tao` | **Sáng tạo của game.** Mỗi trang nói rõ "do game dựng nên". Trang Cáo Ba Đuôi nói thẳng "Truyện Hồ Tinh chỉ kể về một con cáo chín đuôi" |
+| 16 | Ma Trơi | `n5_ma_troi_vi`: đốm lửa xanh lập lòe ban đêm ở nghĩa địa, đồng vắng trong tín ngưỡng dân gian | `sang_tao` | **Quái là sáng tạo**; câu mở đầu chỉ tả ma trơi theo lời kể dân gian, **không** nhắc "oan hồn chiến sĩ", không giải thích khoa học (giả thuyết phốt-phin trong bài chỉ dẫn một trang báo) |
+| 17 | "Hồ ly" là tiếng Hán Việt chỉ con cáo (trang Hồ Ly Ảo Ảnh) | 狐狸 (hồ ly) = cáo; bình của N2 ghi "hồ" (Hán) là con cáo | `sang_tao` | **Đúng.** Trang dùng nghĩa từ vựng này để tách tên quái khỏi hình "hồ ly tinh" quyến rũ của phim ảnh (06 §4). Chuỗi "hồ ly tinh", "quyến rũ", "kitsune", "gumiho", "seduc" thêm vào danh sách cấm của test |
+| 18 | Rìu Xéo: "rìu lưỡi xéo" là đồ đồng Đông Sơn (03 §7, `khao_co`) | `n5_dong_son_vi` (gần 10 loại rìu chiến, có rìu xéo hình thuyền, hình hia, hình bàn chân; rìu lưỡi xéo Thiệu Dương 82,2% đồng, cứng không giòn) | `khao_co` | **Đúng.** Trang ghi đúng các ý trên và "Rìu Xéo trong game lấy cảm hứng từ những chiếc rìu ấy". Tên en theo `chuoi.csv`: **Crescent Axe** (đã có trước; gọi là "crescent" hơi lệch, vì rìu xéo là lưỡi lệch một bên chứ không hẳn hình lưỡi liềm — chủ dự án cân nhắc, xem 8.4) |
+
+### 8.3. Lời đã khóa: t3, t4
+
+Đo bằng font thật (`tests/test_truyen.gd`, BeVietnamPro-Regular 12 px, rộng 256 px): cả bốn lời vừa **4 dòng**.
+
+| id | Tên | Lời (vi) | Số chữ | Lời (en) | Nhãn |
+|---|---|---|---|---|---|
+| `t3_hang_cao` | Hang cáo / The Fox's Cave | Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay. | 36 | West of Long Biên citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs and lured youths away. Long Quân stepped in. | `tuong_truyen` |
+| `t4_dam_xac_cao` | Đầm Xác Cáo / Fox Corpse Marsh | Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu. | 36 | Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple keeps the demon down. | `tuong_truyen` |
+
+Bản en t3 lược "trong hang đá" thành "in a cave" và "cùng dân hát ca" thành "joined the songs" để vừa 4 dòng; không thêm gì trái nguồn. "Long Quân bèn ra tay" / "stepped in"
+là câu chuyển của game: nguồn chỉ nói Long Quân **sai** quân (dòng 6). Thuật ngữ theo 05 §9: Fox Corpse Marsh, West Lake, Water Palace.
+
+### 8.4. Trang Thư Tịch chương 2
+
+Lời đủ vi + en ở `assets/data/thu_tich.json`. Độ dài: 183–387 ký tự vi, en/vi ≤ 1,26.
+
+| id | Tên vi / en | Nhãn | Căn cứ (`nguon`) |
+|---|---|---|---|
+| `quai_cao_lua` | Cáo Lửa / Fire Fox | `sang_tao` | docs/03 §2.2 (bầy 2–3, rung 0,45 s, lao 1,0 s, nghỉ 1,2 s); 8.2 dòng 15 |
+| `quai_ma_troi` | Ma Trơi / Will-o'-Wisp | `sang_tao` | docs/03 §2.2; `n5_ma_troi_vi`; 8.2 dòng 16 |
+| `quai_doi_dem` | Dơi Đêm / Night Bat | `sang_tao` | docs/03 §2.2 |
+| `quai_ho_ly` | Hồ Ly Ảo Ảnh / Mirage Fox | `sang_tao` | docs/03 §2.2 (bóng giả, đốm lửa chóp đuôi); `n2_ngu_tinh` (bình: "hồ" = cáo); 8.2 dòng 17 |
+| `quai_yeu_binh` | Yêu Binh Khiên / Demon Shieldbearer | `sang_tao` | docs/03 §2.2 (khiên trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy; đâm giáo) |
+| `trum_phu_cao_ba_duoi` | Cáo Ba Đuôi / Three-Tailed Fox | `sang_tao` | docs/03 §4.2; `n1_ho_tinh` (truyện chỉ có một con cáo chín đuôi) |
+| `trum_ho_tinh` | Hồ Tinh / Nine-Tailed Fox | `tuong_truyen` | `n1_ho_tinh`, `n2_ngu_tinh`, `n3_ho_tinh`; 8.2 dòng 1–7 |
+| `vu_khi_riu_xeo` | Rìu Xéo / Crescent Axe | `khao_co` | `n5_dong_son_vi`; 8.2 dòng 18 |
+| `van_hoa_ho_tay` | Hồ Tây – Đầm Xác Cáo / West Lake – Fox Corpse Marsh | `tuong_truyen` | `n1_ho_tinh`, `n2_ngu_tinh`, `n3_ho_tinh`, `n5_ho_tay_bk`, `n5_ho_tay_vi`; 8.2 dòng 8–12 |
+
+Tên en của 5 quái, trùm phụ và trang là bản của R; `localization/chuoi.csv` chưa có khóa `quai.<id>.ten` chương 2. Luồng F chép đúng các tên trên khi thêm khóa.
+Tên en Hồ Tinh theo 05 §9 là **Nine-Tailed Fox** (không dùng "Fox Demon" của N3 để khỏi lệch bảng thuật ngữ).
+
+### 8.5. Sửa tài liệu thiết kế (R sửa ở lượt này)
+
+- **03 §1.3**, dòng t3, t4: thay lời nháp bằng lời đã khóa, ghi chỗ sửa (dòng 2, 4, 5, 6, 9, 10).
+- **03 §1.4**: chú thích áo lông chim là chọn lựa mỹ thuật, nguồn ghi "áo trắng" (dòng 13).
+- **03 §4.3**, câu *Tương truyền*: "hang dưới núi đá nhỏ phía tây thành (Thăng Long, xưa là đất Long Biên), hóa người áo trắng dụ trai gái về hang;
+  Long Quân **sai quân thủy phủ** dâng nước phá hang" (dòng 2, 3, 4, 6).
+- **03 §7**: hai dòng Hồ Tinh ghi "đã ký M3" và các chỗ chính xác; dòng quái `sang_tao` ghi truyện chỉ có một con cáo.
+- **Chưa sửa (ngoài phạm vi chương 2):** 03 §1.3 dòng t1, t2 vẫn là lời nháp cũ dù đã ký ở M2 (§7 mục 2 vẫn còn).
+
+### 8.6. Còn để chủ dự án / trưởng nhóm
+
+1. **Rà chéo** chương 2 (08 §3), như §7 mục 1.
+2. **Tên en "Crescent Axe"** (đã có trong `chuoi.csv`, không do R đặt): rìu xéo Đông Sơn có lưỡi lệch một bên, nhiều chiếc hình hia, hình bàn chân, không hẳn lưỡi liềm.
+   R đề nghị "Slant Axe" hoặc "Đông Sơn Slant Axe"; trang Thư Tịch hiện dùng "Crescent Axe" cho khớp `chuoi.csv`.
+3. **Chi tiết N1 "ăn"** (為食: bắt trai gái để ăn; 獲狐啗之: quân thủy phủ ăn con cáo) không đưa vào lời vì N2, N3 không có và để giữ giọng nhẹ. Nếu muốn sát N1 hơn thì thêm vào trang Hồ Tinh.
+4. **Nguồn N5 Bách khoa** đọc qua bản lưu Internet Archive vì trang gốc không vào được ngày 28/10; nên kiểm lại trang gốc trước M4.
+5. **`kiem_du_lieu.gd --release`** (07 §9.1) chưa có trong repo; sau lượt này chỉ còn 8 trang chương 3 và t5–t8 mang `chua_doi_chieu`.
