@@ -263,16 +263,19 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   `waiting_steps(world)`, `idle_advance(world, n)` (World đứng mà đang `cho GIAY` → trôi n bước theo thời gian thật) — **thay cho việc main.gd chạm
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
   than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
-  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
+  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), **story 004 phần 2** `vu_khi` (`<vũ khí của lượt>:<cấp>`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
   nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, **story 004** `lang, chon_chuong`; mục giao diện
   story 004 do main.gd trả: `lang` (tính năng đang hiện ở Làng theo `Unlocks.features` + `tiep_tuc` nếu có lượt dở, ngoài Làng `-`), `thong_bao` (dải
-  "…: sắp có" của Làng, `-` nếu không), `lua_chon` (`the=<thẻ chương giữa>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`)). **M2** `mo_lai` (lệnh giao diện: main.gd
+  "…: sắp có" của Làng, `-` nếu không), `lua_chon` (`the=<thẻ chương giữa>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`); **phần 2** `man_hinh` thêm `mat_trong, lo_duc`; `mat_trong`
+  (ô đã khắc trong hồ sơ `mt_mau:1,…` / `-`, `MatTrong.summary`), `o_chon` (ô đang chọn ở Mặt Trống `<id>:cap=n/m,gia=<giá|->,trang_thai=<du_tien|thieu_so|khoa|toi_da>`,
+  `-` ngoài màn / chưa chọn), `vu_khi_ho_so` (`lao_dong:2,no_dong:1`, `LoDuc.summary`), `vk_chon` (thẻ đang chọn ở Lò Đúc
+  `<id>:cap=n/m,gia=…,trang_thai=<nang_duoc|thieu_so|toi_da|mo_duoc|khoa|sap_co>`)). **M2** `mo_lai` (lệnh giao diện: main.gd
   `_reopen_app` bỏ lượt, `Profile.unload()`, `_start_run(true)` → `resume` từ lượt lưu — như mở app rồi bấm "Tiếp tục"; đang ở Làng / Chọn chương thì
   `_boot_player()`) + `reset_after_reopen()` (bỏ ngón giữ / sự kiện chạm / lệnh chờ). **Story 004** `update_menu(step)`: chạy kịch bản ở màn ngoài
   lượt (Làng, Chọn chương — không có World): chỉ `cho GIAY` (đồng hồ bước của main.gd, thời gian thật × `--toc`) và lệnh giao diện; lệnh cần lượt là lỗi.
 - **Làng / Chọn chương (story 004 phần 1)**: `Unlocks` (`src/meta/unlocks.gd`, tĩnh, thuần dữ liệu trên `Profile.data()`): `features(hồ_sơ)` (05 §7.2:
   `chon_chuong` luôn; `mat_trong, thu_tich` sau 1 lượt; `thanh_tuu, trang_phuc, thu_thach` sau 2; `ruong, cua_hang` sau 3; `lo_duc` khi mở Nỏ / vũ khí
-  cấp > 1 / ≥ 600 sò), `chapter_state(hồ_sơ, n)` → `mo | khoa | sap_co` (02 §9: chương n+1 mở khi thắng chương n Thường; `sap_co` = chưa có trong
+  cấp > 1 / vũ khí đủ điều kiện mở / ≥ 600 sò), `chapter_state(hồ_sơ, n)` → `mo | khoa | sap_co` (02 §9: chương n+1 mở khi thắng chương n Thường; `sap_co` = chưa có trong
   `chuong.json`), `nightmare_available`, `best_room`, `weapon_level`, `boot_target(hồ_sơ, có_lượt_dở)` → `luot` (lần mở đầu, 05 §7.1) | `lang`.
   `Village` (`src/ui/village.gd`, `scenes/village.tscn`): tín hiệu `chapter_select_requested, continue_requested, abandon_requested, quit_requested`;
   `has_saved_run`, `saved_run_info {chuong, phong}`, `visible_features()`, `toast_text()`, `toggle_quit_dialog()` (Back Android).
@@ -280,6 +283,16 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   `back_requested`; `set_index(i)`, `choice_text()`. `RunOverlay.village_requested` (Kết quả › Về Làng, Tạm dừng › Lưu và về Làng sau `rc.save_now()`).
   main.gd: `go_to("lang" | "chon_chuong" | "luot" | "tiep_tuc" | "bo_luot", choice)` đổi màn ở khung sau, giữ kịch bản tới khi màn mới dựng xong;
   `_make_header(choice)` (lựa chọn ở Chọn chương thắng `--chuong/--do-kho/--vu-khi`).
+- **Mặt Trống / Lò Đúc (story 004 phần 2)**: `MatTrong` (`src/meta/mat_trong.gd`, tĩnh trên Dictionary hồ sơ + `assets/data/mat_trong.json`
+  `mat_trong[{id, vong, cap_toi_da, gia[]}]`, `mo_vong[{vong, vong_truoc, tong_cap}]`): `ids()`, `ring_ids(n)`, `ring_of(id)`, `max_level(id)`,
+  `level(hồ_sơ, id)`, `next_cost` (-1 = tối đa), `ring_total`, `ring_rule`, `ring_open`, `state(hồ_sơ, id)` → `du_tien | thieu_so | khoa | toi_da`,
+  `carve(hồ_sơ, id)` (trừ sò + tăng cấp, false nếu không được; không ghi đĩa), `any_affordable`, `complete`, `summary`. `LoDuc`
+  (`src/meta/lo_duc.gd`, trên hồ sơ + `vu_khi.json` `gia_nang`, `mo_khoa`): `level`, `max_level`, `next_cost`, `unlock_rule`, `unlock_met`,
+  `state` → `nang_duoc | thieu_so | toi_da | mo_duoc | khoa | sap_co`, `upgrade` (trừ sò), `unlock` (miễn phí, cấp 1), `summary`.
+  `Profile.record_chapter_win(chương, độ_khó)` (RunOverlay gọi khi `thang`; ghi `chuong_thang` / `ac_mong_thang`). Màn: `DrumTree`
+  (`src/ui/drum_tree.gd`, `scenes/drum_tree.tscn`; `select(id)`, `selected_text()`, tín hiệu `back_requested`), `Forge` (`src/ui/forge.gd`,
+  `scenes/forge.tscn`; `selected`, `select(id)`, `selected_text()`, `back_requested`); `Village.screen_requested(id)` ("mat_trong" | "lo_duc");
+  main.gd `go_to("mat_trong" | "lo_duc")`. Hiệu ứng vào lượt sau: `Profile.run_profile()` → `RunState.profile` → `MetaEffects` / `weapon_level()`.
 - **`BotInput`** (luồng C, file nằm ở `src/input/` nhưng C giữ): `BotInput.new(mức, seed)` / `BotInput.for_world(world, mức)`; `brain: BotBrain`
   (`profile: BotProfiles`, `last_scores` 17 số = 16 hướng `Vector2.RIGHT.rotated(TAU*i/16)` rồi đứng yên, `last_choice`); nghĩ mỗi 3 bước.
   `BotSim.run(header, mức, số_bước, hồi_sinh = "no", ghi = false)` → báo cáo (khóa ở đầu `src/bot/bot_sim.gd`).

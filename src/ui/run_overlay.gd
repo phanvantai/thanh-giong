@@ -382,6 +382,8 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		room = mini(room, slice_end_room)
 	if rc.save_enabled:
 		Profile.record_run_end(w.state.chapter, room, w.state.difficulty)
+		if result == "thang" and not _slice_done:
+			Profile.record_chapter_win(w.state.chapter, w.state.difficulty)
 		# Vỏ sò nhặt trong lượt về hồ sơ (04 §2.1 — phần thưởng đường xa / thắng: M2, Kết quả đầy đủ).
 		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + w.state.shells
 		Profile.save()

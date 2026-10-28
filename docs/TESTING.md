@@ -71,12 +71,16 @@ Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có
 | `luu_giua_luot.txt` | `--seed=5 --moi` | (M2, story 002) Vào phòng 2, đánh dở, `mo_lai` (tắt app, mở lại) → tiếp tục đúng phòng 2 từ đầu phòng: ô P, đủ quái, giữ kỹ năng / vỏ sò / máu lúc vào phòng; chơi tiếp tới chọn thẻ |
 | `chet_tat_app.txt` | `--seed=5 --moi --phong=10` | (M2, story 002) Chết ở Thuồng Luồng (không bất tử) → bảng Hồi sinh? → `mo_lai` → vẫn bảng Hồi sinh? (không vào phòng), máu 0, quyền hồi sinh chưa dùng → Thôi → Kết quả |
 | `trum_ngu_tinh.txt` | `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (M2, story 002) Ngư Tinh: tới pha 3 → 2 lò bật; đi tới lò nhặt Khối Sắt Nung, đứng yên ném trúng miệng (`kiem sat_nung` trung:1); hạ trùm → Kết quả (≈ 150 s mô phỏng) |
-| `lang_luot.txt` | `--seed=5 --bat-tu --moi --lang` | (story 004 phần 1) Làng → Lên đường → Chọn chương (thẻ chương 2 khóa) → VÀO → lượt → Tạm dừng › Bỏ lượt hai bước → Kết quả → Về Làng (mở thêm Mặt Trống + Thư Tịch; Mặt Trống "sắp có"); lượt 2: Tạm dừng › Lưu và về Làng → thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng (lưới dưới có Thành tựu / Trang phục / Thử thách). Chạy một mình (`--moi`) |
+| `lang_luot.txt` | `--seed=5 --bat-tu --moi --lang` | (story 004 phần 1) Làng → Lên đường → Chọn chương (thẻ chương 2 khóa) → VÀO → lượt → Tạm dừng › Bỏ lượt hai bước → Kết quả → Về Làng (mở thêm Mặt Trống + Thư Tịch; Mặt Trống → màn Mặt Trống → Quay lại); lượt 2: Tạm dừng › Lưu và về Làng → thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng (lưới dưới có Thành tựu / Trang phục / Thử thách). Chạy một mình (`--moi`) |
+| `mat_trong.txt` | `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/lang_mat_trong.json` | (story 004 phần 2) Mặt Trống: chọn Thân Rồng → Khắc trừ 150 vỏ sò (1000 → 850), ô vòng 4 khóa; Lò Đúc: Nâng Lao Đồng trừ 600 (→ 250), Mở Nỏ Đồng miễn phí (đã thắng chương 1); Mặt Trống: thiếu sò thì Khắc không trừ; lượt sau máu 110/110 + Lao Đồng cấp 2. Chạy một mình |
 
 Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
 `nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, story 004 `lang, chon_chuong`
 (ở Làng / Chọn chương kịch bản chỉ nhận `cho GIAY`, `nut`, `kiem`, `anh`, `thoat`, `mo_lai`; thêm `kiem lang` = tính năng đang hiện ở Làng + `tiep_tuc`,
-`kiem thong_bao` = dải "…: sắp có", `kiem lua_chon` = `the=<n>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`);
+`kiem thong_bao` = dải "…: sắp có", `kiem lua_chon` = `the=<n>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`; story 004 phần 2: `man_hinh` thêm `mat_trong, lo_duc`,
+`kiem mat_trong` = ô đã khắc `mt_mau:1,…` hoặc `-`, `kiem o_chon` = `<id>:cap=n/tối đa,gia=<giá|->,trang_thai=<du_tien|thieu_so|khoa|toi_da>`,
+`kiem vu_khi_ho_so` = `lao_dong:2,no_dong:1`, `kiem vk_chon` = `<id>:cap=n/5,gia=…,trang_thai=<nang_duoc|thieu_so|toi_da|mo_duoc|khoa|sap_co>`;
+trong lượt `kiem vu_khi` = `<vũ khí>:<cấp>`);
 `kiem trang_thai` ∈ `standing, moving, windup, attacking, dragon, dead`. Chụp: `-- --seed=5 --cho=3 --anh=/đường/dẫn.png` (kèm `.json` vị trí đạn);
 máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
 (tiêu chí M0b (6)).
@@ -95,6 +99,14 @@ lần chạy; `--tiep-tuc` vẫn dùng được khi muốn chạy hai lần Godo
 `--menu` = đường người chơi mở app (chưa chơi lượt nào và không lượt dở → vào thẳng lượt, 05 §7.1; còn lại → Làng, lượt dở hiện thẻ Tiếp tục);
 `--lang` = mở thẳng Làng (kịch bản `lang_luot`, ảnh chụp Làng). `mo_lai` trong lượt vẫn tiếp tục ngay (như mở app rồi bấm Tiếp tục).
 Kịch bản chạy song song cùng lúc dùng chung `user://kiem_thu/` → chạy `luu_giua_luot` / `chet_tat_app` / `lang_luot` **một mình** (`--moi` xóa lượt lưu của lần chạy khác).
+**`--ho-so=<file>` không dính** (sửa 28/10): lần chạy có `--ho-so` dùng thư mục riêng `user://kiem_thu_ho_so/`, **xóa sạch đầu mỗi lần
+chạy**, rồi ghi hồ sơ mẫu vào đó. Mọi thứ lần chạy đó lưu (kết thúc lượt, cài đặt, lượt dở) cũng nằm ở đó, nên `mo_lai` trong cùng lần chạy vẫn
+đọc lại đúng mẫu; còn `user://kiem_thu/` không bị đụng — lần chạy kiểm thử sau (không `--ho-so`, không `--moi`) đọc hồ sơ kiểm thử của chính
+nó, không phải mẫu. Hệ quả: `--tiep-tuc` ở lần Godot sau không thấy lượt dở của một lần chạy `--ho-so` (muốn vậy thì truyền lại cùng `--ho-so`
+— nhưng thư mục bị xóa đầu lần chạy, nên lưu/tải hai lần Godot với hồ sơ mẫu thì dùng `mo_lai` trong một lần chạy). Trước đây `--ho-so` ghi đè
+`user://kiem_thu/ho_so.json` và làm hỏng `trum_ngu_tinh` / `cho_nut` của lần chạy sau. Chọn thư mục: `main.gd::save_dir_for`, test `tests/test_luu.gd`.
+**Bản lưu hỏng**: bản chính hỏng (rỗng, cụt, rác) → đọc `.bak` và cảnh báo `SaveIO: ... hỏng → đọc ....bak`; bản hỏng cất sang `<file>.hong`
+(không bao giờ bị xoay thành `.bak`); hỏng cả hai → hồ sơ trống / không có lượt dở, rác cất ở `*.hong` và `*.bak.hong` (`SaveIO.read_safe`).
 
 ## 3. Chơi thử trên Mac (M0b — ĐÃ BỎ từ 19/10: chơi thử trên Pixel 3, §5; bảng giữ để tra mong đợi)
 

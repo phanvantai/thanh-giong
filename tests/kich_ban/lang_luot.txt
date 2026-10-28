@@ -1,6 +1,6 @@
 # lang_luot.txt — Làng → Chọn chương → lượt → Kết quả → Làng (story 004 phần 1, tiêu chí 1; docs/05 §2, §4.2, §4.3, §4.7, §4.8).
 # Lượt 1: Lên đường (thuyền) → Chọn chương (thẻ chương 2 khóa, quay lại chương 1) → VÀO → Tạm dừng › Bỏ lượt (hai bước, như
-# tam_dung_bo_luot.txt) → Kết quả → Về Làng: Làng mở thêm Mặt Trống + Thư Tịch (05 §7.2), chạm Mặt Trống → "sắp có".
+# tam_dung_bo_luot.txt) → Kết quả → Về Làng: Làng mở thêm Mặt Trống + Thư Tịch (05 §7.2), chạm Mặt Trống → màn Mặt Trống → Quay lại.
 # Lượt 2: Tạm dừng › Lưu và về Làng → Làng có thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng lần nữa → Làng › Bỏ lượt
 # (hai bước) → Kết quả → Về Làng: lưới dưới hiện Thành tựu, Trang phục, Thử thách (sau lượt 2).
 # Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/lang_luot.txt --seed=5 --bat-tu --moi --lang [--toc=4]
@@ -43,7 +43,9 @@ kiem man_hinh            # lang
 kiem lang                # chon_chuong,mat_trong,thu_tich
 kiem tien                # vỏ sò lượt 1 đã cộng vào hồ sơ
 nut Mặt Trống
-kiem thong_bao           # Mặt Trống: sắp có
+kiem man_hinh            # mat_trong (story 004 phần 2: màn Mặt Trống thật)
+nut Quay lại
+kiem man_hinh            # lang
 cho 0.5
 anh lang_sau_luot_1.png
 

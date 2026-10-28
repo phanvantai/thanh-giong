@@ -432,16 +432,60 @@ kịch bản chỉ dùng `cho`, `nut`, `kiem`, `anh` (đồng hồ của main.gd
 | 42 | man_hinh | `lang` |
 | 43 | lang | `chon_chuong,mat_trong,thu_tich` (sau lượt 1, 05 §7.2) |
 | 44 | tien | `vo_so=0,ngoc_trai=0` (bỏ lượt sau 1 s: chưa nhặt sò) |
-| 46 | thong_bao | `Mặt Trống: sắp có` |
-| 53 | man_hinh | `phong` |
-| 57 | man_hinh | `lang` (Tạm dừng › Lưu và về Làng) |
-| 58 | lang | `chon_chuong,mat_trong,thu_tich,tiep_tuc` |
-| 61 | man_hinh | `phong` (Tiếp tục) |
-| 62 | phong | `1` (đầu phòng đã lưu) |
-| 66 | man_hinh | `lang` |
-| 69 | man_hinh | `ket_qua` (Làng › Bỏ lượt hai bước) |
-| 72 | man_hinh | `lang` |
-| 73 | lang | `chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach` (sau lượt 2) |
+| 46 | man_hinh | `mat_trong` (story 004 phần 2: nhà Mặt Trống mở màn Mặt Trống; trước là dải "Mặt Trống: sắp có") |
+| 48 | man_hinh | `lang` (Quay lại) |
+| 55 | man_hinh | `phong` |
+| 59 | man_hinh | `lang` (Tạm dừng › Lưu và về Làng) |
+| 60 | lang | `chon_chuong,mat_trong,thu_tich,tiep_tuc` |
+| 63 | man_hinh | `phong` (Tiếp tục) |
+| 64 | phong | `1` (đầu phòng đã lưu) |
+| 68 | man_hinh | `lang` |
+| 71 | man_hinh | `ket_qua` (Làng › Bỏ lượt hai bước) |
+| 74 | man_hinh | `lang` |
+| 75 | lang | `chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach` (sau lượt 2) |
+
+Mỗi lần Làng mở, log có dòng `AM nh_lang` (nhạc Làng, AmThanh.play_village_music — 28/10 phần 2).
+
+## mat_trong.txt — `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/lang_mat_trong.json` (story 004 phần 2, 28/10/2026)
+
+Mặt Trống Đồng + Lò Đúc (04 §3, §4; 05 §4.9, §4.10; 07 §9.4 "khắc ô, trừ tiền"). Hồ sơ mẫu `lang_mat_trong.json`: sau lượt 1, 1.000 vỏ sò,
+đã thắng chương 1 (Nỏ Đồng mở được), chưa khắc ô, Lao Đồng cấp 1. Làng → Mặt Trống: Thân Rồng → Khắc (−150) → ô vòng 4 khóa → Làng → Lò Đúc:
+Nâng Lao Đồng (−600) → Nỏ Đồng → Mở (miễn phí) → Làng → Mặt Trống: Thân Rồng cấp 2 giá 300 > 250 → Khắc không trừ → Làng → Lên đường →
+VÀO: lượt mới máu 110/110 (Thân Rồng +10) với Lao Đồng cấp 2. `--ho-so` chạy trong thư mục riêng `user://kiem_thu_ho_so/` (xóa đầu mỗi
+lần chạy) — không ảnh hưởng kịch bản khác; vẫn chạy một mình (ghi hồ sơ). `nut` theo tooltip: ô = tên ô (`Thân Rồng`), thẻ vũ khí = tên
+vũ khí, nút `Khắc`, `Nâng` (chữ trên nút là "Nâng · 600"), `Mở`, `Quay lại`. Mục `kiem` mới: `mat_trong`, `o_chon`, `vu_khi_ho_so`,
+`vk_chon` (màn ngoài lượt), `vu_khi` (trong lượt). Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | man_hinh | `lang` |
+| 12 | lang | `chon_chuong,mat_trong,lo_duc,thu_tich` (Lò Đúc hiện: ≥ 600 sò / Nỏ mở được) |
+| 13 | tien | `vo_so=1000,ngoc_trai=0` |
+| 17 | man_hinh | `mat_trong` |
+| 18 | o_chon | `-` (chưa chọn ô) |
+| 20 | o_chon | `mt_mau:cap=0/3,gia=150,trang_thai=du_tien` |
+| 24 | tien | `vo_so=850,ngoc_trai=0` (Khắc trừ 150) |
+| 25 | mat_trong | `mt_mau:1` |
+| 26 | o_chon | `mt_mau:cap=1/3,gia=300,trang_thai=du_tien` |
+| 30 | o_chon | `mt_long_mach:cap=0/1,gia=6000,trang_thai=khoa` (vòng 4 chưa mở; nút Khắc tắt) |
+| 36 | man_hinh | `lang` |
+| 38 | man_hinh | `lo_duc` |
+| 39 | vk_chon | `lao_dong:cap=1/5,gia=600,trang_thai=nang_duoc` |
+| 43 | tien | `vo_so=250,ngoc_trai=0` (Nâng trừ 600) |
+| 44 | vk_chon | `lao_dong:cap=2/5,gia=1200,trang_thai=thieu_so` |
+| 48 | vk_chon | `no_dong:cap=0/5,gia=-,trang_thai=mo_duoc` |
+| 50 | vu_khi_ho_so | `lao_dong:2,no_dong:1` |
+| 51 | tien | `vo_so=250,ngoc_trai=0` (mở vũ khí không tốn sò — 04 §4 "không bán") |
+| 59 | o_chon | `mt_mau:cap=1/3,gia=300,trang_thai=thieu_so` |
+| 61 | tien | `vo_so=250,ngoc_trai=0` (thiếu sò: Khắc không trừ, nút rung) |
+| 62 | mat_trong | `mt_mau:1` |
+| 69 | lua_chon | `the=1:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 71 | man_hinh | `phong` |
+| 72 | mau | `110/110` (Thân Rồng cấp 1 vào lượt sau) |
+| 73 | vu_khi | `lao_dong:2` (cấp Lò Đúc vào lượt sau) |
+
+Ảnh: `mat_trong_truoc.png`, `mat_trong_sau.png`, `mat_trong_vong_khoa.png`, `lo_duc_truoc.png`, `lo_duc_nang.png`, `lo_duc_mo_no.png`,
+`mat_trong_thieu_so.png`.
 
 ## trum_ngu_tinh.txt — `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 002, 28/10/2026)
 

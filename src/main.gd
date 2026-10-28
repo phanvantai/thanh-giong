@@ -3,7 +3,9 @@ extends Control
 ## M1: lượt chơi (`scenes/run.tscn`: HUD, chọn thẻ, Miếu, Tạm dừng, Hồi sinh, Kết quả) + màn kiểm phông chữ + cảnh trưng bày
 ## (`--canh=`, src/view/showcase.gd). Story 004 phần 1: Làng (`scenes/village.tscn`, src/ui/village.gd) + Chọn chương
 ## (`scenes/chapter_select.tscn`, src/ui/chapter_select.gd); luồng 05 §2: Làng → Chọn chương → lượt → Kết quả "Về Làng" → Làng;
-## Tạm dừng › "Lưu và về Làng"; Làng › thẻ "Tiếp tục" / "Bỏ lượt" khi có lượt dở. Khởi động / Cài đặt / Mặt Trống...: phần sau.
+## Tạm dừng › "Lưu và về Làng"; Làng › thẻ "Tiếp tục" / "Bỏ lượt" khi có lượt dở. Story 004 phần 2: Làng › Mặt Trống
+## (`scenes/drum_tree.tscn`, src/ui/drum_tree.gd) và Lò Đúc (`scenes/forge.tscn`, src/ui/forge.gd); khắc / nâng ghi hồ sơ, lượt sau đọc qua
+## `Profile.run_profile()`. Khởi động / Cài đặt / Thư Tịch...: phần sau.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -13,7 +15,8 @@ extends Control
 ##                        --write-movie (hoặc --thoat-sau-ket-qua) thì thoát 3 s sau màn Kết quả
 ##   --anh=<file.png> --cho=<giây>   chụp màn hình sau <giây> (mặc định 1,5) rồi thoát; tên tương đối → user://anh/, "/..." tuyệt đối
 ##   --moi                xóa hồ sơ + lượt đang lưu trước khi chạy (lần chạy kiểm thử: chỉ xóa thư mục kiểm thử)
-##   --ho-so=<file.json>  nạp hồ sơ mẫu (vd. res://tests/ho_so/trong.json) vào thư mục kiểm thử (07 §9.5)
+##   --ho-so=<file.json>  nạp hồ sơ mẫu (vd. res://tests/ho_so/trong.json) cho RIÊNG lần chạy này (07 §9.5): hồ sơ + lượt nằm ở
+##                        TEST_SAMPLE_DIR (xóa sạch đầu mỗi lần chạy), không đụng user://kiem_thu/ — `mo_lai` trong lần chạy vẫn đọc lại được
 ##   --do-hieu-nang [--khung=N] [--rong]   cảnh 256 đạn + 12 quái có vẽ (bất tử), in p99 thời gian khung (PerfProbe) rồi thoát;
 ##                        --rong: người chơi Hóa Rồng liên tục suốt lúc đo (Pixel 3 lượt 0: draw call 139–160 khi Hóa Rồng)
 ##   --menu               đi đường người chơi mở app dù có cờ kiểm thử (05 §2, §7.1): chưa chơi lượt nào và không có lượt dở → vào thẳng
@@ -33,18 +36,22 @@ extends Control
 ## Không có cờ kiểm thử nào → đường người chơi như --menu (lần đầu: vào thẳng lượt; đã chơi / có lượt dở: Làng).
 ## Có cờ kiểm thử (TEST_FLAGS, kể cả khi kèm --menu) → hồ sơ + lượt lưu nằm ở TEST_SAVE_DIR, không chạm user://ho_so.json /
 ## user://luot_choi.txt của người chơi thật (bot, ảnh chụp, kịch bản không làm tăng `so_luot` hay trừ ngọc thật). Hai lần chạy
-## kiểm thử liên tiếp (vd. chet_tat_app: kịch bản tới chết rồi `--menu --anh=`) dùng chung thư mục này.
+## kiểm thử liên tiếp (vd. chet_tat_app: kịch bản tới chết rồi `--menu --anh=`) dùng chung thư mục này. Có `--ho-so` thì thư mục riêng
+## TEST_SAMPLE_DIR (save_dir_for) — hồ sơ mẫu không dính sang lần chạy sau.
 ## Phím: Esc tạm dừng, F12 chụp ảnh, WASD/mũi tên đi, Space Hóa Rồng, 1/2/3 chọn thẻ.
 
 const RUN_SCENE := "res://scenes/run.tscn"
 const VILLAGE_SCENE := "res://scenes/village.tscn"
 const CHAPTER_SCENE := "res://scenes/chapter_select.tscn"
-const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong"]
+const DRUM_SCENE := "res://scenes/drum_tree.tscn"
+const FORGE_SCENE := "res://scenes/forge.tscn"
+const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc"]
 const FADE_S := 0.2                 # chuyển màn: mờ đen 0,2 s (05 §2) — chỉ là hình, không giữ kịch bản
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
 	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi", "vo-so"]
 const TEST_SAVE_DIR := "user://kiem_thu/"
+const TEST_SAMPLE_DIR := "user://kiem_thu_ho_so/"   # lần chạy có --ho-so (xóa sạch đầu mỗi lần chạy)
 const MAC_WINDOW_MSG := "LỖI: CẤM chạy game có cửa sổ trên Mac (luật chủ dự án 19/10). Trên Mac chỉ chạy --headless " \
 	+ "(run_tests, phat_lai, mo_phong, bot). Muốn xem / chơi / chụp / quay: tools/pixel3.sh (bao-cao/choi-thu/PIXEL3.md)."
 
@@ -64,6 +71,8 @@ var _safe_top: float = 0.0
 var _idle_acc: float = 0.0
 var village: Village
 var chapter_select: ChapterSelect
+var drum_tree: DrumTree
+var forge: Forge
 var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
 var _fade: ColorRect
@@ -92,8 +101,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	args = parse_args(CoThu.gop(OS.get_cmdline_user_args()))   # + user://co_thu.txt ở bản debug trên điện thoại (src/co_thu.gd)
 	if _is_test_run():
-		SaveIO.base_dir = TEST_SAVE_DIR   # trước mọi lần đọc Profile
-		Profile.unload()
+		prepare_save_dir(args, save_dir_for(args))   # trước mọi lần đọc Profile
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiKit.theme()
@@ -107,6 +115,8 @@ func _ready() -> void:
 		var msg := "LỖI: không đọc được hồ sơ mẫu --ho-so=%s" % str(args["ho-so"])
 		printerr(msg)
 		_script_errors.append(msg)
+	elif args.has("ho-so"):
+		_load_translations(str(args.get("ngon-ngu", "")))   # ngôn ngữ của hồ sơ mẫu (lần nạp trên đọc hồ sơ trống → ngôn ngữ máy)
 	_apply_audio_settings()
 	_safe_top = _read_safe_top()
 	if args.has("kiem-chu"):
@@ -133,6 +143,28 @@ static func parse_args(raw: PackedStringArray) -> Dictionary:
 		else:
 			out[s] = ""
 	return out
+
+
+## Thư mục lưu cho bộ cờ `a`: không cờ kiểm thử → "user://" (hồ sơ thật); có → TEST_SAVE_DIR; có `--ho-so` → TEST_SAMPLE_DIR riêng,
+## để hồ sơ mẫu (và mọi thứ lần chạy đó lưu) không dính sang lần chạy kiểm thử sau (bẫy 28/10: --ho-so ghi đè user://kiem_thu/ho_so.json,
+## lần chạy sau không --moi đọc phải mẫu).
+static func save_dir_for(a: Dictionary) -> String:
+	if a.has("ho-so"):
+		return TEST_SAMPLE_DIR
+	for f in TEST_FLAGS:
+		if a.has(f):
+			return TEST_SAVE_DIR
+	return "user://"
+
+
+## Chuyển SaveIO sang `dir` trước mọi lần đọc Profile. Lần chạy có `--ho-so`: xóa sạch các file trong `dir` (mỗi lần chạy bắt đầu từ
+## đúng hồ sơ mẫu, không lượt dở của lần trước). Không bao giờ xóa "user://".
+static func prepare_save_dir(a: Dictionary, dir: String) -> void:
+	SaveIO.base_dir = dir
+	Profile.unload()
+	if a.has("ho-so") and dir != "user://" and DirAccess.dir_exists_absolute(dir):
+		for f in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir.path_join(f))
 
 
 func _is_test_run() -> bool:
@@ -515,6 +547,16 @@ func check_value(muc: String) -> String:
 		"tien":
 			var d := Profile.data()
 			return "vo_so=%d,ngoc_trai=%d" % [int(d.get("vo_so", 0)), int(d.get("ngoc_trai", 0))]
+		"mat_trong":
+			# Ô đã khắc trong hồ sơ: "mt_mau:1,mt_cong:2"; "-" khi chưa khắc ô nào (đọc được ở mọi màn).
+			return MatTrong.summary(Profile.data())
+		"o_chon":
+			return drum_tree.selected_text() if drum_tree != null else "-"
+		"vu_khi_ho_so":
+			# Cấp vũ khí trong hồ sơ: "lao_dong:2,no_dong:1".
+			return LoDuc.summary(Profile.data())
+		"vk_chon":
+			return forge.selected_text() if forge != null else "-"
 	if run == null or run.world == null:
 		return "?"
 	return ScriptInput.check_value(run.world, muc)
@@ -702,7 +744,7 @@ func _notification(what: int) -> void:
 ## Nút Back Android (05 §2): Chọn chương → Làng; Làng → hỏi "Thoát game?"; trong lượt → Tạm dừng.
 func _on_back() -> void:
 	match _screen:
-		"chon_chuong":
+		"chon_chuong", "mat_trong", "lo_duc":
 			go_to("lang")
 		"lang":
 			if village != null:
@@ -759,6 +801,10 @@ func _do_go(target: String, choice: Dictionary) -> void:
 			_show_village()
 		"chon_chuong":
 			_show_chapter_select()
+		"mat_trong":
+			_show_drum_tree()
+		"lo_duc":
+			_show_forge()
 		"luot":
 			_start_run(false, choice)
 		"tiep_tuc":
@@ -794,6 +840,7 @@ func _show_village() -> void:
 	village.chapter = int(_choice.get("chuong", 1))
 	village.difficulty = str(_choice.get("do_kho", "thuong"))
 	village.chapter_select_requested.connect(func() -> void: go_to("chon_chuong"))
+	village.screen_requested.connect(func(id: String) -> void: go_to(id))
 	village.continue_requested.connect(func() -> void: go_to("tiep_tuc"))
 	village.abandon_requested.connect(func() -> void: go_to("bo_luot"))
 	village.quit_requested.connect(func() -> void: _quit(0))
@@ -819,13 +866,40 @@ func _show_chapter_select() -> void:
 	add_child(chapter_select)
 
 
+## Mặt Trống Đồng (05 §4.9) — quay lại → Làng.
+func _show_drum_tree() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "mat_trong"
+	_menu_acc = 0.0
+	drum_tree = (load(DRUM_SCENE) as PackedScene).instantiate() as DrumTree
+	drum_tree.safe_top = _safe_top
+	drum_tree.back_requested.connect(func() -> void: go_to("lang"))
+	add_child(drum_tree)
+
+
+## Lò Đúc (05 §4.10) — quay lại → Làng.
+func _show_forge() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "lo_duc"
+	_menu_acc = 0.0
+	forge = (load(FORGE_SCENE) as PackedScene).instantiate() as Forge
+	forge.safe_top = _safe_top
+	forge.selected = str(_choice.get("vu_khi", "lao_dong"))
+	forge.back_requested.connect(func() -> void: go_to("lang"))
+	add_child(forge)
+
+
 func _clear_menus() -> void:
-	for n: Control in [village, chapter_select]:
+	for n: Control in [village, chapter_select, drum_tree, forge]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()
 	village = null
 	chapter_select = null
+	drum_tree = null
+	forge = null
 
 
 ## Mờ đen 0,2 s khi đổi màn (05 §2): lớp đen trên cùng, alpha 1 → 0, không nhận chạm.

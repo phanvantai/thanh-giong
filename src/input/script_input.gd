@@ -421,6 +421,9 @@ static func check_value(world: World, muc: String) -> String:
 			return str(world.state.room_index)
 		"vo_so":
 			return str(world.state.shells)
+		"vu_khi":
+			# Vũ khí của lượt và cấp (từ hồ sơ của tiêu đề, Lò Đúc): "lao_dong:2".
+			return "%s:%d" % [world.state.weapon_id, world.state.weapon_level()]
 		"ky_nang":
 			var parts := PackedStringArray()
 			for k: String in world.skills.stacks:

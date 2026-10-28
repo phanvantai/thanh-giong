@@ -247,3 +247,78 @@ vk.long_chau.mo_ta,Cầu nước tự tìm mục tiêu,Homing water orb
 ui.ket_qua.ve_lang,Về Làng,To the village
 ui.tam_dung.ve_lang,Lưu và về Làng,Save & go to village
 ui.lang.con_luot_do,Còn lượt dở: Tiếp tục hoặc Bỏ lượt trước,Finish or abandon your current run first
+ui.mat_trong.tieu_de,Mặt Trống Đồng,Bronze Drum
+ui.mat_trong.goi_y,Chạm một ô để xem. Khắc ô bằng vỏ sò; hiệu quả có từ lượt sau.,Tap a cell to inspect it. Carve cells with shells; the bonus applies from your next run.
+ui.mat_trong.khac,Khắc,Carve
+ui.mat_trong.cap,Cấp %d/%d,Lv %d/%d
+ui.mat_trong.gia,Giá %d vỏ sò,Costs %d shells
+ui.mat_trong.thieu,Thiếu vỏ sò,Not enough shells
+ui.mat_trong.toi_da,Đã khắc đủ,Fully carved
+ui.mat_trong.vong_khoa,Vòng %d mở khi vòng %d đủ %d cấp (đang %d),Ring %d opens when ring %d has %d levels (now %d)
+ui.lo_duc.nang,Nâng,Upgrade
+ui.lo_duc.nang_gia,Nâng · %d,Upgrade · %d
+ui.lo_duc.mo,Mở,Unlock
+ui.lo_duc.toi_da,Cấp tối đa,Max level
+ui.lo_duc.chua_mo,Chưa mở,Locked
+ui.lo_duc.dieu_kien,Thắng chương %d (Thường) để mở,Win chapter %d (Normal) to unlock
+ui.lo_duc.cap,Cấp %d/%d · +%d%% sát thương mỗi cấp,Lv %d/%d · +%d%% damage per level
+vk.lao_dong.cap3,Cấp 3: xuyên 2 quái,Lv 3: pierces 2 foes
+vk.lao_dong.cap5,Cấp 5: chí mạng +50% sát thương,Lv 5: critical hits +50% damage
+vk.no_dong.cap3,Cấp 3: +5% chí mạng,Lv 3: +5% critical chance
+vk.no_dong.cap5,Cấp 5: mỗi phát thứ 3 bắn đôi tên,Lv 5: every 3rd shot fires twin bolts
+mt.mt_mau.ten,Thân Rồng,Dragon Body
+mt.mt_mau.mo_ta,+10 máu tối đa mỗi cấp,+10 max HP per level
+mt.mt_cong.ten,Mũi Đồng,Bronze Tip
+mt.mt_cong.mo_ta,+4% công mỗi cấp,+4% attack per level
+mt.mt_toc_danh.ten,Tay Nhanh,Quick Hands
+mt.mt_toc_danh.mo_ta,+4% tốc đánh mỗi cấp,+4% attack speed per level
+mt.mt_toc_chay.ten,Chân Sóng,Wave Feet
+mt.mt_toc_chay.mo_ta,+3% tốc chạy mỗi cấp,+3% move speed per level
+mt.mt_giap.ten,Vảy Cứng,Hard Scales
+mt.mt_giap.mo_ta,−3% sát thương nhận mỗi cấp,−3% damage taken per level
+mt.mt_hoi_phong.ten,Hơi Biển,Sea Breath
+mt.mt_hoi_phong.mo_ta,Sạch phòng chiến đấu hồi 2 máu mỗi cấp,Clearing a combat room heals 2 HP per level
+mt.mt_nhat_so.ten,Lưới Chài,Fishing Net
+mt.mt_nhat_so.mo_ta,+6% vỏ sò mỗi cấp,+6% shells per level
+mt.mt_chi_mang.ten,Mắt Rồng,Dragon Eye
+mt.mt_chi_mang.mo_ta,+2% chí mạng mỗi cấp,+2% critical chance per level
+mt.mt_doi_the.ten,Gieo Quẻ,Cast Lots
+mt.mt_doi_the.mo_ta,+1 lượt đổi thẻ miễn phí mỗi lượt (mỗi cấp),+1 free card reroll per run (per level)
+mt.mt_khoi_dau.ten,Hành Trang,Travel Pack
+mt.mt_khoi_dau.mo_ta,"Đầu lượt chọn 1 trong 3 kỹ năng: cấp 1 bậc Thường, cấp 2 bậc Quý","Start each run picking 1 of 3 skills: Common at lv 1, Rare at lv 2"
+mt.mt_long_khi_dau.ten,Rồng Thức,Dragon Wakes
+mt.mt_long_khi_dau.mo_ta,Long Khí đầu lượt +20 (cấp 2: +40),Start with +20 Dragon Qi (lv 2: +40)
+mt.mt_phuc_mieu.ten,Hương Khói,Incense
+mt.mt_phuc_mieu.mo_ta,Miếu hồi thêm 10% (cấp 2: 20%),Shrines heal 10% more (lv 2: 20%)
+mt.mt_cho_re.ten,Bạn Chài,Fisher Friend
+mt.mt_cho_re.mo_ta,Chợ phiên giảm 15% (cấp 2: 30%),Market prices −15% (lv 2: −30%)
+mt.mt_sat_trum.ten,Trảm Tinh,Demon Slayer
+mt.mt_sat_trum.mo_ta,+8% sát thương lên trùm phụ và trùm (cấp 2: 16%),+8% damage to bosses and mini-bosses (lv 2: 16%)
+mt.mt_rua_che.ten,Rùa Che,Turtle Guard
+mt.mt_rua_che.mo_ta,Đòn đầu tiên trúng bạn mỗi phòng giảm 50% (cấp 2: 100%),The first hit you take each room is reduced 50% (lv 2: 100%)
+mt.mt_ne_sat.ten,Nước Lách,Slipstream
+mt.mt_ne_sat.mo_ta,"Vùng ""Né!"" rộng 8 px (cấp 2: 10); mỗi ""Né!"" +3 Long Khí (cấp 2: +4)","""Dodge!"" zone 8 px (lv 2: 10); each ""Dodge!"" +3 Dragon Qi (lv 2: +4)"
+mt.mt_the_than.ten,Thiên Cơ,Heaven's Plan
+mt.mt_the_than.mo_ta,Tỉ lệ thẻ Thần +4%,Divine card chance +4%
+mt.mt_bon_the.ten,Bốn Phương,Four Winds
+mt.mt_bon_the.mo_ta,Sau trùm phụ chọn 1 trong 4 thẻ,Pick 1 of 4 cards after a mini-boss
+mt.mt_rong_lau.ten,Rồng Lâu,Long Dragon
+mt.mt_rong_lau.mo_ta,Hóa Rồng lâu thêm 0.5 s,Dragon Form lasts 0.5 s longer
+mt.mt_mau_lon.ten,Núi Thân,Mountain Body
+mt.mt_mau_lon.mo_ta,Máu tối đa +15%,Max HP +15%
+mt.mt_cong_lon.ten,Lưỡi Rìu,Axe Edge
+mt.mt_cong_lon.mo_ta,Công +10%,Attack +10%
+mt.mt_hoi_trum_phu.ten,Nghỉ Chân,Rest Stop
+mt.mt_hoi_trum_phu.mo_ta,Hạ trùm phụ hồi thêm 30% (tổng 50%),Defeating a mini-boss heals 30% more (50% total)
+mt.mt_tinh_anh_so.ten,Săn Yêu,Demon Hunt
+mt.mt_tinh_anh_so.mo_ta,Tinh Anh rơi gấp đôi vỏ sò,Elites drop double shells
+mt.mt_cho_them.ten,Chợ Lớn,Big Market
+mt.mt_cho_them.mo_ta,Chợ phiên có món thứ 4: 1 Thần khí chưa có (120 vỏ sò),Markets add a 4th item: a relic you don't have (120 shells)
+mt.mt_long_mach.ten,Long Mạch Hộ Mệnh,Dragon Vein
+mt.mt_long_mach.mo_ta,Tự hồi sinh 1 lần mỗi lượt với 40% máu,Revive once per run with 40% HP
+mt.mt_ngu_hanh.ten,Ngũ Hành Tương Sinh,Five Elements
+mt.mt_ngu_hanh.mo_ta,Song Kỹ mạnh thêm 25% (sát thương và thời gian),Twin skills 25% stronger (damage and duration)
+mt.mt_trong_ho_menh.ten,Trống Hộ Mệnh,Guardian Drum
+mt.mt_trong_ho_menh.mo_ta,Vào phòng trùm phụ và trùm có khiên chặn 2 đòn,Enter boss rooms with a shield that blocks 2 hits
+mt.mt_long_huyet.ten,Long Huyết,Dragon Blood
+mt.mt_long_huyet.mo_ta,"Dưới 30% máu: +20% công, +10% tốc chạy","Below 30% HP: +20% attack, +10% move speed"

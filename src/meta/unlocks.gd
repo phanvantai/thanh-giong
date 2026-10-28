@@ -44,13 +44,17 @@ static func is_feature_open(profile: Dictionary, id: String) -> bool:
 	return int(profile.get("so_luot", 0)) >= int(FEATURE_RUNS.get(id, 999))
 
 
-## Lò Đúc (05 §7.2): đã mở vũ khí thứ hai, đã nâng cấp vũ khí nào đó, hoặc đang có ≥ 600 vỏ sò.
+## Lò Đúc (05 §7.2): đã mở vũ khí thứ hai, đã nâng cấp vũ khí nào đó, có vũ khí đủ điều kiện mở (Nỏ: thắng chương 1 — LoDuc), hoặc
+## đang có ≥ 600 vỏ sò.
 static func forge_open(profile: Dictionary) -> bool:
 	var vk: Dictionary = profile.get("vu_khi", {})
 	if vk.size() > 1:
 		return true
 	for id: String in vk:
 		if int(vk[id]) > 1:
+			return true
+	for id in WEAPONS:
+		if LoDuc.state(profile, id) == LoDuc.CAN_UNLOCK:
 			return true
 	return int(profile.get("vo_so", 0)) >= LO_DUC_SHELLS
 

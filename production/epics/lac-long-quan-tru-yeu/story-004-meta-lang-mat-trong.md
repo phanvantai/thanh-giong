@@ -28,14 +28,14 @@
 
 *Từ brief (MVP 4), `docs/08 §1` (nội dung và tiêu chí M2), `docs/04 §3–5`, `docs/05`:*
 
-- [ ] Làng và màn chọn chương mở được từ lần mở app đầu; luồng Làng → chọn chương → lượt → kết quả → Làng chạy trọn trên Pixel 3.
-- [ ] Mặt Trống Đồng 28 ô: khắc được bằng vỏ sò, hiệu ứng ô áp vào lượt sau; kịch bản `mat_trong` đạt; 34 kiểm tra đỏ của `test_hinh_man` về 0 (Mặt Trống thiếu `dai_px`, `thu_tich.png` thiếu các dải `dai_*`).
-- [ ] Lò Đúc: nâng Lao Đồng, mở Nỏ Đồng.
+- [x] Làng và màn chọn chương mở được từ lần mở app đầu; luồng Làng → chọn chương → lượt → kết quả → Làng chạy trọn trên Pixel 3.
+- [x] Mặt Trống Đồng 28 ô: khắc được bằng vỏ sò, hiệu ứng ô áp vào lượt sau; kịch bản `mat_trong` đạt; 34 kiểm tra đỏ của `test_hinh_man` về 0 (Mặt Trống thiếu `dai_px`, `thu_tich.png` thiếu các dải `dai_*`).
+- [x] Lò Đúc: nâng Lao Đồng, mở Nỏ Đồng.
 - [ ] Màn kết quả và hồi sinh (Stub) chạy; kịch bản `cua_hang_stub` đạt.
-- [ ] Hồ sơ (vỏ sò, Mặt Trống, vũ khí) lưu và tải lại đúng sau khi đóng app; hồ sơ hỏng khôi phục từ bản `.bak`.
+- [x] Hồ sơ (vỏ sò, Mặt Trống, vũ khí) lưu và tải lại đúng sau khi đóng app; hồ sơ hỏng khôi phục từ bản `.bak`.
 - [ ] Phòng 0 hướng dẫn chỉ hiện lần đầu, mở dần tính năng; kịch bản `huong_dan` đạt.
 - [ ] Thư Tịch có khung và trang chương 1.
-- [ ] Có nhạc `nh_lang`, `st_thang`, `st_thua`.
+- [x] Có nhạc `nh_lang`, `st_thang`, `st_thua`.
 - [ ] Ảnh chụp từng màn trên Pixel 3, chữ không bị cắt, giữ lại làm bằng chứng.
 
 ---

@@ -1,7 +1,7 @@
 class_name Profile
 extends RefCounted
 ## Hồ sơ người chơi `user://ho_so.json` (docs/04 §8) — KHUNG M0b của luồng F: đủ khóa `save_version = 1`, đọc/ghi an toàn
-## (qua SaveIO.write_text_safe: .tmp → đổi tên, giữ .bak; đọc lỗi thì lấy .bak), cài đặt, phần hồ sơ đưa vào tiêu đề lượt.
+## (qua SaveIO.write_text_safe / read_safe: .tmp → đổi tên, giữ .bak; đọc lỗi thì lấy .bak, bản hỏng cất .hong), chuyển đổi save_version (migrate), cài đặt, phần hồ sơ đưa vào tiêu đề lượt.
 ## M2 thêm: hàm chuyển đổi save_version, kinh tế, mở khóa, thành tựu (economy.gd, unlocks.gd, achievements.gd).
 ## Lớp tĩnh nạp lười (test headless dùng được).
 
@@ -10,6 +10,10 @@ const FILE_NAME := "ho_so.json"
 
 static var _data: Dictionary = {}
 static var _loaded: bool = false
+## Nguồn của lần nạp gần nhất (SaveIO.read_safe): "chinh" | "bak" | "moi" | "moi_hong".
+static var last_load_source: String = ""
+## Các bước chuyển đổi đã chạy ở lần nạp gần nhất, vd. [0] = 0 → 1 (test 07 §9.6 đọc).
+static var last_migration: Array = []
 
 
 ## Hồ sơ trống (mẫu chuẩn sẽ là tests/ho_so/trong.json — luồng C/F).
@@ -66,21 +70,51 @@ static func data() -> Dictionary:
 	return _data
 
 
-## Đọc hồ sơ (bản chính, rồi .bak); thiếu khóa thì bù mặc định.
+## Đọc hồ sơ (bản chính, rồi .bak; bản hỏng cất sang .hong — SaveIO.read_safe); chuyển đổi save_version cũ; thiếu khóa thì bù mặc định.
+## Hỏng cả hai → hồ sơ trống (không ghi gì cho tới lần save() sau).
 static func load_profile() -> Dictionary:
 	_loaded = true
 	_data = defaults()
-	for p: String in [path(), path() + ".bak"]:
-		if not FileAccess.file_exists(p):
-			continue
-		var js := JSON.new()
-		if js.parse(FileAccess.get_file_as_string(p)) != OK:
-			continue   # hỏng → thử .bak
-		var v: Variant = js.data
-		if v is Dictionary and not (v as Dictionary).is_empty():
-			_merge_defaults(v as Dictionary)
-			break
+	last_migration = []
+	var v: Variant = SaveIO.read_safe(path(), parse_profile)
+	last_load_source = SaveIO.last_load_source
+	if v is Dictionary:
+		_merge_defaults(migrate(v as Dictionary))
 	return _data
+
+
+## Bộ đọc ho_so.json: Dictionary khác rỗng, không thì null (rỗng / cụt / rác / không phải object).
+static func parse_profile(text: String) -> Variant:
+	var js := JSON.new()
+	if text.strip_edges() == "" or js.parse(text) != OK:
+		return null
+	return js.data if js.data is Dictionary and not (js.data as Dictionary).is_empty() else null
+
+
+## Chuyển đổi save_version (04 §8 "Thêm trường thì tăng save_version và viết hàm chuyển đổi"). Chạy lần lượt từng bước v → v+1 tới
+## SAVE_VERSION; ghi các bước đã chạy vào last_migration. Bản mới hơn game (hạ cấp app) để nguyên. Thêm phiên bản 2: tăng SAVE_VERSION,
+## thêm nhánh `1:` gọi `_chuyen_1_len_2`, cập nhật tests/ho_so/*.json, thêm ca vào tests/test_luu.gd.
+static func migrate(src: Dictionary) -> Dictionary:
+	var d := src.duplicate(true)
+	var v := int(d.get("save_version", 0))
+	while v < SAVE_VERSION:
+		match v:
+			0:
+				d = _chuyen_0_len_1(d)
+		last_migration.append(v)
+		v += 1
+		d["save_version"] = v
+	return d
+
+
+## 0 → 1: hồ sơ khung trước M0b (chưa có khóa save_version). Vũ khí khởi đầu Lao Đồng luôn có (04 §4) — `vu_khi` rỗng/thiếu thì bù;
+## các khóa còn thiếu do _merge_defaults bù.
+static func _chuyen_0_len_1(d: Dictionary) -> Dictionary:
+	if not (d.get("vu_khi") is Dictionary):
+		d["vu_khi"] = {}
+	if not (d["vu_khi"] as Dictionary).has("lao_dong"):
+		d["vu_khi"]["lao_dong"] = 1
+	return d
 
 
 static func _merge_defaults(src: Dictionary) -> void:
@@ -95,11 +129,13 @@ static func _merge_defaults(src: Dictionary) -> void:
 
 
 static func save() -> bool:
-	return SaveIO.write_text_safe(path(), JSON.stringify(data(), "\t"))
+	return SaveIO.write_text_safe(path(), JSON.stringify(data(), "\t"), parse_profile)
 
 
 ## Nạp hồ sơ mẫu (cờ --ho-so=<file>, 07 §9.5; vd. res://tests/ho_so/trong.json): thay hồ sơ trong bộ nhớ (bù khóa thiếu bằng
-## mặc định, bỏ khóa chú thích "_...") rồi ghi vào thư mục lưu hiện tại — main.gd chỉ gọi khi đã chuyển SaveIO sang thư mục kiểm thử.
+## mặc định, bỏ khóa chú thích "_...", chuyển đổi save_version cũ) rồi ghi vào thư mục lưu hiện tại — main.gd chỉ gọi khi đã chuyển SaveIO
+## sang thư mục riêng của lần chạy có --ho-so (main.gd::save_dir_for → user://kiem_thu_ho_so/, xóa sạch đầu mỗi lần chạy), nên mẫu
+## không dính sang lần chạy kiểm thử sau; ghi ra đĩa để `mo_lai` (Profile.unload → đọc lại) trong cùng lần chạy vẫn thấy mẫu.
 static func load_sample(file: String) -> bool:
 	var js := JSON.new()
 	if not FileAccess.file_exists(file) or js.parse(FileAccess.get_file_as_string(file)) != OK or not (js.data is Dictionary):
@@ -110,14 +146,15 @@ static func load_sample(file: String) -> bool:
 	for k: String in src.keys():
 		if k.begins_with("_"):
 			src.erase(k)
-	_merge_defaults(src)
+	last_migration = []
+	_merge_defaults(migrate(src))
 	save()
 	return true
 
 
 ## Xóa hồ sơ (cờ --moi).
 static func reset() -> void:
-	for p: String in [path(), path() + ".bak", path() + ".tmp"]:
+	for p: String in [path(), path() + ".bak", path() + ".tmp", path() + ".hong", path() + ".bak.hong"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 	_data = defaults()
@@ -149,6 +186,17 @@ static func record_run_end(chapter: int, room: int, difficulty: String) -> void:
 		var rec: Dictionary = d["ky_luc_phong"]
 		rec[str(chapter)] = maxi(int(rec.get(str(chapter), 0)), room)
 	save()
+
+
+## Ghi nhận thắng chương (02 §9: mở chương sau; 02 §6: mở vũ khí ở Lò Đúc). Không ghi đĩa — người gọi `save()`.
+static func record_chapter_win(chapter: int, difficulty: String) -> void:
+	var key := "ac_mong_thang" if difficulty == "ac_mong" else "chuong_thang"
+	var arr: Array = data().get(key, [])
+	for v: Variant in arr:
+		if int(v) == chapter:
+			return
+	arr.append(chapter)
+	data()[key] = arr
 
 
 ## Thả bộ đệm tĩnh (trước khi thoát / giữa các test).

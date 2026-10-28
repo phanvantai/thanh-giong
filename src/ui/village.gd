@@ -4,8 +4,10 @@ extends Control
 ## Nền `ui/man/lang_nen.png` (304 × 624 logic, căn giữa ngang, ĐÁY tờ = đáy màn — máy ngắn cắt trời ở trên). Nhà bấm được theo
 ## `ui/man/lang_nha.png` (khung_hinh.json › nha: vung_cham_px, bien_px, vi_tri_px): thuyền Đông Sơn ở bến = LÊN ĐƯỜNG (→ Chọn chương),
 ## Mặt Trống, Lò Đúc, Thư Tịch. Nhà chưa mở (05 §7.2 mở dần) vẽ đè bản `vung_khoa` và không bấm được; ô lưới dưới (`ui/man/lang_o.png`:
-## Thành tựu, Trang phục, Thử thách, Rương, Cửa hàng) chưa mở thì KHÔNG hiện (05 §4.2). Tính năng đã mở mà chưa làm màn (Mặt Trống,
-## Lò Đúc, Thư Tịch, các ô lưới, Cài đặt — phần sau của story 004 / story 007) hiện dải "…: sắp có".
+## Thành tựu, Trang phục, Thử thách, Rương, Cửa hàng) chưa mở thì KHÔNG hiện (05 §4.2). Mặt Trống, Lò Đúc → `screen_requested(id)`
+## (story 004 phần 2: src/ui/drum_tree.gd, src/ui/forge.gd); tính năng đã mở mà chưa làm màn (Thư Tịch, các ô lưới, Cài đặt — phần sau
+## của story 004 / story 007) hiện dải "…: sắp có". Nhạc Làng (nh_lang) bật ở `_ready` (AmThanh.play_village_music, giữ khi sang Chọn
+## chương / Mặt Trống / Lò Đúc).
 ## Trên: vỏ sò, ngọc trai, nút Cài đặt (bánh răng). Có lượt dở (SaveIO.has_run): thẻ "Tiếp tục: Chương c · Phòng p" + nút nhỏ "Bỏ lượt"
 ## (chạm hai lần) ở trên thuyền; còn lượt dở thì thuyền không mở Chọn chương (lượt mới sẽ ghi đè bản lưu).
 ## Long Quân đứng ở `lang_nen › lq_chan_px`, nhìn xuống (2 khung thở, 2 fps).
@@ -16,6 +18,7 @@ extends Control
 ##   v.chapter_select_requested.connect(...); v.continue_requested.connect(...); v.abandon_requested.connect(...); add_child(v)
 
 signal chapter_select_requested
+signal screen_requested(id: String)     # "mat_trong" | "lo_duc"
 signal continue_requested
 signal abandon_requested
 signal quit_requested
@@ -31,6 +34,7 @@ const LONG_QUAN := "res://assets/nhan_vat/long_quan.png"
 const K := 0.25                         # px tờ HD → px logic
 const BG_SIZE := Vector2(304, 624)
 const TOAST_S := 2.0
+const SCREENS: PackedStringArray = ["mat_trong", "lo_duc"]   # nhà đã có màn riêng
 const NAME_KEYS := {
 	"chon_chuong": "ui.lang.len_duong", "mat_trong": "ui.lang.mat_trong", "lo_duc": "ui.lang.lo_duc", "thu_tich": "ui.lang.thu_tich",
 	"thanh_tuu": "ui.lang.thanh_tuu", "trang_phuc": "ui.lang.trang_phuc", "thu_thach": "ui.lang.thu_thach", "ruong": "ui.lang.ruong",
@@ -97,6 +101,9 @@ func _ready() -> void:
 	_toast.size = Vector2(vp.x - 40.0, 0)
 	_toast.visible = false
 	add_child(_toast)
+	var a := UiKit.audio(self)
+	if a != null and a.has_method("play_village_music"):
+		a.call("play_village_music")
 
 
 # --- Nhà trong cảnh --------------------------------------------------------------------------------------
@@ -356,6 +363,9 @@ func _on_feature(id: String) -> void:
 			show_toast(UiKit.tr_or("ui.lang.con_luot_do", "Còn lượt dở: Tiếp tục hoặc Bỏ lượt trước"))
 			return
 		chapter_select_requested.emit()
+		return
+	if id in SCREENS:
+		screen_requested.emit(id)
 		return
 	# Màn chưa làm (phần sau của story 004 / story 007).
 	show_toast(UiKit.trf("ui.lang.sap_co", "%s: sắp có", [feature_name(id)]))
