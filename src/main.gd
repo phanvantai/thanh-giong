@@ -1,7 +1,9 @@
 extends Control
 ## Bộ điều hướng màn hình + cờ dòng lệnh (docs/07 §3.3, §9.4, §9.5). Một Control gốc thay cảnh con và xếp lớp phủ.
 ## M1: lượt chơi (`scenes/run.tscn`: HUD, chọn thẻ, Miếu, Tạm dừng, Hồi sinh, Kết quả) + màn kiểm phông chữ + cảnh trưng bày
-## (`--canh=`, src/view/showcase.gd); Làng / Chọn chương / Khởi động / Cài đặt là M2.
+## (`--canh=`, src/view/showcase.gd). Story 004 phần 1: Làng (`scenes/village.tscn`, src/ui/village.gd) + Chọn chương
+## (`scenes/chapter_select.tscn`, src/ui/chapter_select.gd); luồng 05 §2: Làng → Chọn chương → lượt → Kết quả "Về Làng" → Làng;
+## Tạm dừng › "Lưu và về Làng"; Làng › thẻ "Tiếp tục" / "Bỏ lượt" khi có lượt dở. Khởi động / Cài đặt / Mặt Trống...: phần sau.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -14,7 +16,10 @@ extends Control
 ##   --ho-so=<file.json>  nạp hồ sơ mẫu (vd. res://tests/ho_so/trong.json) vào thư mục kiểm thử (07 §9.5)
 ##   --do-hieu-nang [--khung=N] [--rong]   cảnh 256 đạn + 12 quái có vẽ (bất tử), in p99 thời gian khung (PerfProbe) rồi thoát;
 ##                        --rong: người chơi Hóa Rồng liên tục suốt lúc đo (Pixel 3 lượt 0: draw call 139–160 khi Hóa Rồng)
-##   --menu / --tiep-tuc  đi đường người chơi dù có cờ kiểm thử: có lượt đang lưu thì tiếp tục (kịch bản luu_giua_luot, chet_tat_app)
+##   --menu               đi đường người chơi mở app dù có cờ kiểm thử (05 §2, §7.1): chưa chơi lượt nào và không có lượt dở → vào thẳng
+##                        lượt (không menu); còn lại → Làng (có lượt dở thì thẻ "Tiếp tục")
+##   --tiep-tuc           có lượt đang lưu thì tiếp tục ngay (không qua Làng; như bấm "Tiếp tục" ở Làng), không thì lượt mới
+##   --lang               mở thẳng Làng (bỏ qua luật lần đầu 05 §7.1) — kịch bản lang_luot, ảnh chụp Làng
 ##   --kiem-chu           màn kiểm phông chữ (05 §8, tiêu chí M0b (6)): mẫu chữ có dấu ở 8 / 10 / 12 / 16 px
 ##   --ngon-ngu=vi|en
 ##   --chuong=N, --phong=N, --ky-nang=a,b, --than-khi=x, --long-khi=N   (07 §9.5; go_loi trong tiêu đề → nằm trong bản phát lại)
@@ -25,13 +30,17 @@ extends Control
 ##   --dem-an-toan=N      giả lập đệm vùng an toàn trên N px logic (tai thỏ / đảo động, như mockup 24) khi chạy trên Mac
 ##   --giay=0             tắt lượt nhân giấy toàn màn (so ảnh / chế độ tiết kiệm pin)
 ##   --canh=<tên>         cảnh trưng bày cảm giác đánh / giao diện (tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua)
-## Không có cờ kiểm thử nào và có lượt đang lưu → tiếp tục lượt (đầu phòng; chờ hồi sinh thì vào thẳng bảng Hồi sinh?).
+## Không có cờ kiểm thử nào → đường người chơi như --menu (lần đầu: vào thẳng lượt; đã chơi / có lượt dở: Làng).
 ## Có cờ kiểm thử (TEST_FLAGS, kể cả khi kèm --menu) → hồ sơ + lượt lưu nằm ở TEST_SAVE_DIR, không chạm user://ho_so.json /
 ## user://luot_choi.txt của người chơi thật (bot, ảnh chụp, kịch bản không làm tăng `so_luot` hay trừ ngọc thật). Hai lần chạy
 ## kiểm thử liên tiếp (vd. chet_tat_app: kịch bản tới chết rồi `--menu --anh=`) dùng chung thư mục này.
 ## Phím: Esc tạm dừng, F12 chụp ảnh, WASD/mũi tên đi, Space Hóa Rồng, 1/2/3 chọn thẻ.
 
 const RUN_SCENE := "res://scenes/run.tscn"
+const VILLAGE_SCENE := "res://scenes/village.tscn"
+const CHAPTER_SCENE := "res://scenes/chapter_select.tscn"
+const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong"]
+const FADE_S := 0.2                 # chuyển màn: mờ đen 0,2 s (05 §2) — chỉ là hình, không giữ kịch bản
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
 	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi", "vo-so"]
@@ -47,12 +56,17 @@ var overlay: RunOverlay
 var script_input: ScriptInput
 var perf: PerfProbe
 var showcase: Showcase
-var _screen: String = ""            # "phong" (lượt) | "kiem_chu"
+var _screen: String = ""            # "phong" (lượt) | "kiem_chu" | "lang" | "chon_chuong"
 var _font_check: Control
 var _quitting: bool = false
 var _script_errors: PackedStringArray = PackedStringArray()
 var _safe_top: float = 0.0
 var _idle_acc: float = 0.0
+var village: Village
+var chapter_select: ChapterSelect
+var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
+var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
+var _fade: ColorRect
 
 
 ## true = phải thoát ngay: macOS + có cửa sổ (không phải --headless). Agent cứ chạy `GODOT --path .` / `--always-on-top` /
@@ -97,8 +111,14 @@ func _ready() -> void:
 	_safe_top = _read_safe_top()
 	if args.has("kiem-chu"):
 		_show_font_check()
+	elif args.has("lang"):
+		_show_village()
+	elif args.has("tiep-tuc"):
+		_start_run(true)
+	elif args.has("menu") or not _is_test_run():
+		_boot_player()
 	else:
-		_start_run(args.has("menu") or args.has("tiep-tuc") or not _is_test_run())
+		_start_run(false)
 	if args.has("anh"):
 		_screenshot_then_quit(str(args["anh"]), float(str(args.get("cho", "1.5"))))
 
@@ -174,7 +194,7 @@ func _apply_audio_settings() -> void:
 # Lượt chơi
 # =====================================================================================================
 
-func _make_header() -> Dictionary:
+func _make_header(choice: Dictionary = {}) -> Dictionary:
 	var st := RunState.new()
 	if args.has("seed"):
 		st.seed_value = int(str(args["seed"]))
@@ -182,8 +202,9 @@ func _make_header() -> Dictionary:
 		var r := RandomNumberGenerator.new()
 		r.randomize()
 		st.seed_value = r.randi()
-	st.difficulty = str(args.get("do-kho", "thuong"))
-	st.weapon_id = str(args.get("vu-khi", "lao_dong"))
+	# Chọn chương (choice) thắng cờ dòng lệnh; không qua Chọn chương thì theo cờ như cũ.
+	st.difficulty = str(choice.get("do_kho", args.get("do-kho", "thuong")))
+	st.weapon_id = str(choice.get("vu_khi", args.get("vu-khi", "lao_dong")))
 	st.profile = Profile.run_profile()
 	# Lượt đầu tiên đời người chơi (02 §8 bảng độ khó, §7.1): quái −20% máu/sát thương, phòng 2 có thẻ Quý. Lượt kiểm thử chỉ bật khi có
 	# cờ --luot-dau (giữ kịch bản/ảnh cũ tất định với hồ sơ trống); bot mô phỏng không bật (02 §13 "không tính giảm lượt đầu").
@@ -209,7 +230,9 @@ func _make_header() -> Dictionary:
 		dbg["long_khi"] = float(str(args["long-khi"]))
 	if args.has("vo-so"):
 		dbg["vo_so"] = int(str(args["vo-so"]))
-	if args.has("chuong"):
+	if choice.has("chuong"):
+		st.chapter = int(choice["chuong"])
+	elif args.has("chuong"):
 		st.chapter = int(str(args["chuong"]))
 	if args.has("canh"):
 		dbg.merge(Showcase.header_debug(str(args["canh"])), true)
@@ -232,8 +255,9 @@ func _make_header() -> Dictionary:
 	return st.to_header()
 
 
-func _start_run(allow_resume: bool) -> void:
+func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	_clear_run_scene()
+	_clear_menus()
 	_screen = "phong"
 	run = (load(RUN_SCENE) as PackedScene).instantiate() as RunController
 	add_child(run)
@@ -252,6 +276,7 @@ func _start_run(allow_resume: bool) -> void:
 	hud.joystick_view.hidden_by_setting = bool(Profile.setting("an_can", false))
 	hud.pause_pressed.connect(overlay.open_pause)
 	overlay.restart_requested.connect(func() -> void: _start_run(false))
+	overlay.village_requested.connect(func() -> void: go_to("lang"))
 	overlay.slice_end_room = int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
 	hud.room_total = overlay.slice_end_room   # chơi thử N4: bản M1 hết ở phòng 10 → "Phòng x/10", không "x/20"
 	run.speed = maxf(0.1, float(str(args.get("toc", "1"))))
@@ -262,7 +287,7 @@ func _start_run(allow_resume: bool) -> void:
 	if allow_resume and SaveIO.has_run():
 		run.resume(SaveIO.load_run())
 	else:
-		run.start_new(_make_header())
+		run.start_new(_make_header(choice))
 	if args.has("do-hieu-nang"):
 		perf = PerfProbe.new()
 		perf.rc = run
@@ -287,7 +312,7 @@ func _start_run(allow_resume: bool) -> void:
 		if script_input == null:
 			_attach_script(str(args["kich-ban"]))
 		else:
-			# "Chơi lại" giữa kịch bản: kịch bản đi tiếp trên lượt mới.
+			# Lượt mới giữa kịch bản (VÀO ở Chọn chương, Tiếp tục ở Làng, restart_requested): kịch bản đi tiếp trên lượt mới.
 			script_input.release()
 			run.override_source = script_input
 	elif args.has("tu-dong"):
@@ -317,6 +342,10 @@ func _clear_run_scene() -> void:
 		remove_child(run)
 		run.queue_free()
 		run = null
+	# Lớp con của lượt đi theo run (Làng / Chọn chương không còn HUD, lớp phủ): bỏ tham chiếu để `overlay != null` không trỏ vào nút đã giải phóng.
+	world_view = null
+	hud = null
+	overlay = null
 	if perf != null:
 		perf.queue_free()
 		perf = null
@@ -345,11 +374,21 @@ func _attach_script(path: String) -> void:
 	script_input = ScriptInput.from_file(path, RulesData.get_default().player.get("can_dieu_khien", {}))
 	script_input.handle_decisions = true
 	script_input.host_command.connect(_on_host_command)
-	run.override_source = script_input
+	if run != null:
+		run.override_source = script_input
 
 
 func _process(delta: float) -> void:
-	if run == null or run.world == null or _quitting:
+	if _quitting:
+		return
+	if run == null and script_input != null and _screen in MENU_SCREENS:
+		# Kịch bản ở Làng / Chọn chương: không có World — đồng hồ bước riêng theo thời gian thật × tốc (`cho GIAY`), lệnh giao diện.
+		_menu_acc += delta * maxf(0.1, float(str(args.get("toc", "1"))))
+		script_input.update_menu(floori(_menu_acc * World.STEPS_PER_SECOND))
+		if script_input.is_finished():
+			_finish_script()
+		return
+	if run == null or run.world == null:
 		return
 	# Ô nút ≡ có thể dời khi cửa sổ đổi cỡ: cập nhật tại chỗ (ScriptInput dùng chung mảng qua copy_filter_from).
 	if hud != null:
@@ -437,6 +476,16 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 func _reopen_app(line: int) -> void:
 	if _quitting or script_input == null:
 		return
+	if _screen in MENU_SCREENS:
+		# Ở Làng / Chọn chương: mở lại app theo đường người chơi (lần đầu → lượt; còn lại → Làng, có lượt dở thì thẻ Tiếp tục).
+		script_input.log_lines.append("dòng %d: mo_lai — mở lại ở %s" % [line, _screen])
+		script_input.reset_after_reopen()
+		Profile.unload()
+		_boot_player()
+		await get_tree().process_frame
+		if script_input != null:
+			script_input.release()
+		return
 	var had_save := SaveIO.has_run()
 	script_input.log_lines.append("dòng %d: mo_lai — %s" % [line, "tiếp tục lượt đã lưu" if had_save else "KHÔNG có lượt lưu, vào lượt mới"])
 	script_input.reset_after_reopen()
@@ -452,6 +501,17 @@ func check_value(muc: String) -> String:
 			if _screen != "phong":
 				return _screen
 			return overlay.screen_name() if overlay != null else "phong"
+		"lang":
+			# Tính năng đang hiện ở Làng (05 §7.2) + "tiep_tuc" nếu có lượt dở; ngoài Làng: "-".
+			return ",".join(village.visible_features()) if village != null else "-"
+		"thong_bao":
+			var tt := village.toast_text() if village != null else ""
+			return tt if tt != "" else "-"
+		"lua_chon":
+			if chapter_select != null:
+				return chapter_select.choice_text()
+			return "the=%d:%s,do_kho=%s,vu_khi=%s" % [int(_choice.get("chuong", 1)), Unlocks.chapter_state(Profile.data(),
+				int(_choice.get("chuong", 1))), str(_choice.get("do_kho", "thuong")), str(_choice.get("vu_khi", "lao_dong"))]
 		"tien":
 			var d := Profile.data()
 			return "vo_so=%d,ngoc_trai=%d" % [int(d.get("vo_so", 0)), int(d.get("ngoc_trai", 0))]
@@ -630,13 +690,25 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			_quit(0)
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			_toggle_pause()
+			_on_back()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			# App xuống nền → tự mở Tạm dừng (05 §4.7). Chỉ trên điện thoại: trên Mac mất focus khi chạy kịch bản/ảnh chụp.
 			if OS.has_feature("mobile"):
 				if overlay != null and not overlay.is_paused_open():
 					overlay.open_pause()
 				Profile.save()
+
+
+## Nút Back Android (05 §2): Chọn chương → Làng; Làng → hỏi "Thoát game?"; trong lượt → Tạm dừng.
+func _on_back() -> void:
+	match _screen:
+		"chon_chuong":
+			go_to("lang")
+		"lang":
+			if village != null:
+				village.toggle_quit_dialog()
+		_:
+			_toggle_pause()
 
 
 func _toggle_pause() -> void:
@@ -655,6 +727,124 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_toggle_pause()
 	elif ev.is_action_pressed("screenshot"):
 		_capture("f12_%s.png" % Time.get_datetime_string_from_system(false, true).replace(":", "-").replace(" ", "_"))
+
+
+# =====================================================================================================
+# Làng, Chọn chương (story 004 phần 1; 05 §2, §4.2, §4.3, §7.1)
+# =====================================================================================================
+
+## Đường người chơi mở app (05 §2, §7.1; 04 §8): lần đầu (chưa chơi lượt nào, không lượt dở) → vào thẳng lượt, không menu;
+## còn lại → Làng (lượt dở → thẻ "Tiếp tục" ở Làng, kể cả lượt đang chờ hồi sinh).
+func _boot_player() -> void:
+	if Unlocks.boot_target(Profile.data(), SaveIO.has_run()) == "luot":
+		_start_run(false)
+	else:
+		_show_village()
+
+
+## Đổi màn theo yêu cầu của giao diện: "lang" | "chon_chuong" | "luot" (lượt mới theo `choice`) | "tiep_tuc" | "bo_luot".
+## Đổi ở khung sau (call_deferred — nút có thể được bấm ngay trong `run.advance()` của lượt sắp bị bỏ). Kịch bản chạm bị giữ từ lúc bấm
+## tới một khung sau khi màn mới dựng xong: lệnh `kiem` kế tiếp thấy màn mới ở mọi `--toc`.
+func go_to(target: String, choice: Dictionary = {}) -> void:
+	if script_input != null:
+		script_input.hold()
+	_do_go.call_deferred(target, choice)
+
+
+func _do_go(target: String, choice: Dictionary) -> void:
+	if _quitting:
+		return
+	match target:
+		"lang":
+			_show_village()
+		"chon_chuong":
+			_show_chapter_select()
+		"luot":
+			_start_run(false, choice)
+		"tiep_tuc":
+			_start_run(true)
+		"bo_luot":
+			_abandon_saved_run()
+	_fade_in()
+	if script_input != null:
+		script_input.hold()
+		await get_tree().process_frame
+		if script_input != null:
+			script_input.release()
+
+
+## Làng › "Bỏ lượt" (hai lần chạm): nạp lượt dở rồi bỏ như Tạm dừng › Bỏ lượt (05 §4.2, §4.7: vẫn nhận vỏ sò như khi chết) → Kết quả → Làng.
+func _abandon_saved_run() -> void:
+	_start_run(true)
+	if run != null and run.world != null and not run.world.is_over():
+		run.submit_decision(RunDecision.QUIT, "abandon")
+
+
+func _show_village() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "lang"
+	_menu_acc = 0.0
+	village = (load(VILLAGE_SCENE) as PackedScene).instantiate() as Village
+	village.safe_top = _safe_top
+	village.has_saved_run = SaveIO.has_run()
+	if village.has_saved_run:
+		var snap := SaveIO.load_run()
+		village.saved_run_info = {"chuong": int(snap.get("chuong", 1)), "phong": int(snap.get("phong", 1))}
+	village.chapter = int(_choice.get("chuong", 1))
+	village.difficulty = str(_choice.get("do_kho", "thuong"))
+	village.chapter_select_requested.connect(func() -> void: go_to("chon_chuong"))
+	village.continue_requested.connect(func() -> void: go_to("tiep_tuc"))
+	village.abandon_requested.connect(func() -> void: go_to("bo_luot"))
+	village.quit_requested.connect(func() -> void: _quit(0))
+	add_child(village)
+	if args.has("kich-ban") and script_input == null:
+		_attach_script(str(args["kich-ban"]))
+
+
+func _show_chapter_select() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "chon_chuong"
+	_menu_acc = 0.0
+	chapter_select = (load(CHAPTER_SCENE) as PackedScene).instantiate() as ChapterSelect
+	chapter_select.safe_top = _safe_top
+	chapter_select.choice = _choice.duplicate()
+	chapter_select.back_requested.connect(func() -> void:
+		_choice = chapter_select.choice.duplicate()
+		go_to("lang"))
+	chapter_select.start_requested.connect(func(c: Dictionary) -> void:
+		_choice = c.duplicate()
+		go_to("luot", c))
+	add_child(chapter_select)
+
+
+func _clear_menus() -> void:
+	for n: Control in [village, chapter_select]:
+		if n != null and is_instance_valid(n):
+			remove_child(n)
+			n.queue_free()
+	village = null
+	chapter_select = null
+
+
+## Mờ đen 0,2 s khi đổi màn (05 §2): lớp đen trên cùng, alpha 1 → 0, không nhận chạm.
+func _fade_in() -> void:
+	if args.has("kich-ban") or args.has("anh"):
+		return   # ảnh chụp của kịch bản / --anh không dính lớp mờ (bằng chứng phải thấy màn)
+	if _fade == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 50
+		add_child(layer)
+		_fade = ColorRect.new()
+		_fade.name = "MoDen"
+		_fade.color = Color.BLACK
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_fade)
+	_fade.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_property(_fade, "modulate:a", 0.0, FADE_S)
 
 
 # =====================================================================================================

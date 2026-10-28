@@ -264,7 +264,22 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
   than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
   `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
-  nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`). **M2** `mo_lai` (lệnh giao diện: main.gd `_reopen_app` bỏ lượt, `Profile.unload()`, `_start_run(true)` → `resume` từ lượt lưu) + `reset_after_reopen()` (bỏ ngón giữ / sự kiện chạm / lệnh chờ).
+  nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, **story 004** `lang, chon_chuong`; mục giao diện
+  story 004 do main.gd trả: `lang` (tính năng đang hiện ở Làng theo `Unlocks.features` + `tiep_tuc` nếu có lượt dở, ngoài Làng `-`), `thong_bao` (dải
+  "…: sắp có" của Làng, `-` nếu không), `lua_chon` (`the=<thẻ chương giữa>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`)). **M2** `mo_lai` (lệnh giao diện: main.gd
+  `_reopen_app` bỏ lượt, `Profile.unload()`, `_start_run(true)` → `resume` từ lượt lưu — như mở app rồi bấm "Tiếp tục"; đang ở Làng / Chọn chương thì
+  `_boot_player()`) + `reset_after_reopen()` (bỏ ngón giữ / sự kiện chạm / lệnh chờ). **Story 004** `update_menu(step)`: chạy kịch bản ở màn ngoài
+  lượt (Làng, Chọn chương — không có World): chỉ `cho GIAY` (đồng hồ bước của main.gd, thời gian thật × `--toc`) và lệnh giao diện; lệnh cần lượt là lỗi.
+- **Làng / Chọn chương (story 004 phần 1)**: `Unlocks` (`src/meta/unlocks.gd`, tĩnh, thuần dữ liệu trên `Profile.data()`): `features(hồ_sơ)` (05 §7.2:
+  `chon_chuong` luôn; `mat_trong, thu_tich` sau 1 lượt; `thanh_tuu, trang_phuc, thu_thach` sau 2; `ruong, cua_hang` sau 3; `lo_duc` khi mở Nỏ / vũ khí
+  cấp > 1 / ≥ 600 sò), `chapter_state(hồ_sơ, n)` → `mo | khoa | sap_co` (02 §9: chương n+1 mở khi thắng chương n Thường; `sap_co` = chưa có trong
+  `chuong.json`), `nightmare_available`, `best_room`, `weapon_level`, `boot_target(hồ_sơ, có_lượt_dở)` → `luot` (lần mở đầu, 05 §7.1) | `lang`.
+  `Village` (`src/ui/village.gd`, `scenes/village.tscn`): tín hiệu `chapter_select_requested, continue_requested, abandon_requested, quit_requested`;
+  `has_saved_run`, `saved_run_info {chuong, phong}`, `visible_features()`, `toast_text()`, `toggle_quit_dialog()` (Back Android).
+  `ChapterSelect` (`src/ui/chapter_select.gd`, `scenes/chapter_select.tscn`): `choice {chuong, do_kho, vu_khi}` vào, tín hiệu `start_requested(choice)`,
+  `back_requested`; `set_index(i)`, `choice_text()`. `RunOverlay.village_requested` (Kết quả › Về Làng, Tạm dừng › Lưu và về Làng sau `rc.save_now()`).
+  main.gd: `go_to("lang" | "chon_chuong" | "luot" | "tiep_tuc" | "bo_luot", choice)` đổi màn ở khung sau, giữ kịch bản tới khi màn mới dựng xong;
+  `_make_header(choice)` (lựa chọn ở Chọn chương thắng `--chuong/--do-kho/--vu-khi`).
 - **`BotInput`** (luồng C, file nằm ở `src/input/` nhưng C giữ): `BotInput.new(mức, seed)` / `BotInput.for_world(world, mức)`; `brain: BotBrain`
   (`profile: BotProfiles`, `last_scores` 17 số = 16 hướng `Vector2.RIGHT.rotated(TAU*i/16)` rồi đứng yên, `last_choice`); nghĩ mỗi 3 bước.
   `BotSim.run(header, mức, số_bước, hồi_sinh = "no", ghi = false)` → báo cáo (khóa ở đầu `src/bot/bot_sim.gd`).

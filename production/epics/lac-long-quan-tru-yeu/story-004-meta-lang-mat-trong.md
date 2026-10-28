@@ -1,12 +1,12 @@
 # Story 004: Meta: Làng, Mặt Trống Đồng, Lò Đúc, Thư Tịch
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-10-28
 
 ## Context
 

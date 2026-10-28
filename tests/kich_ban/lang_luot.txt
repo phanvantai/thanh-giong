@@ -1,0 +1,76 @@
+# lang_luot.txt — Làng → Chọn chương → lượt → Kết quả → Làng (story 004 phần 1, tiêu chí 1; docs/05 §2, §4.2, §4.3, §4.7, §4.8).
+# Lượt 1: Lên đường (thuyền) → Chọn chương (thẻ chương 2 khóa, quay lại chương 1) → VÀO → Tạm dừng › Bỏ lượt (hai bước, như
+# tam_dung_bo_luot.txt) → Kết quả → Về Làng: Làng mở thêm Mặt Trống + Thư Tịch (05 §7.2), chạm Mặt Trống → "sắp có".
+# Lượt 2: Tạm dừng › Lưu và về Làng → Làng có thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng lần nữa → Làng › Bỏ lượt
+# (hai bước) → Kết quả → Về Làng: lưới dưới hiện Thành tựu, Trang phục, Thử thách (sau lượt 2).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/lang_luot.txt --seed=5 --bat-tu --moi --lang [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/lang_luot.txt --seed=5 --bat-tu --moi --lang --toc=4
+# `--moi` xóa thư mục kiểm thử user://kiem_thu/ → chạy một mình (không song song với luu_giua_luot / chet_tat_app). Mong đợi:
+# tests/kich_ban/README.md.
+
+# --- 1. Làng lần đầu (--lang: hồ sơ trống, chỉ có thuyền LÊN ĐƯỜNG) ---
+cho 0.5
+kiem man_hinh            # lang
+kiem lang                # chon_chuong
+kiem tien                # vo_so=0,ngoc_trai=0
+anh lang_dau.png
+
+# --- 2. Chọn chương: chương 1 mở, chương 2 khóa (chưa thắng chương 1) ---
+nut Lên đường
+kiem man_hinh            # chon_chuong
+kiem lua_chon            # the=1:mo,do_kho=thuong,vu_khi=lao_dong
+nut Long Biên
+kiem lua_chon            # the=2:khoa,...
+nut Biển Đông
+kiem lua_chon            # the=1:mo,...
+cho 0.5
+anh chon_chuong.png
+nut VÀO
+
+# --- 3. Lượt 1 → Tạm dừng → Bỏ lượt hai bước → Kết quả → Về Làng ---
+kiem man_hinh            # phong
+kiem phong               # 1
+cho 1
+nut ≡
+kiem man_hinh            # tam_dung
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+cho 1
+anh ket_qua.png
+nut Về Làng
+kiem man_hinh            # lang
+kiem lang                # chon_chuong,mat_trong,thu_tich
+kiem tien                # vỏ sò lượt 1 đã cộng vào hồ sơ
+nut Mặt Trống
+kiem thong_bao           # Mặt Trống: sắp có
+cho 0.5
+anh lang_sau_luot_1.png
+
+# --- 4. Lượt 2: Lưu và về Làng → Tiếp tục → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng ---
+nut Lên đường
+nut VÀO
+kiem man_hinh            # phong
+cho 1
+nut ≡
+nut Lưu và về Làng
+kiem man_hinh            # lang
+kiem lang                # chon_chuong,mat_trong,thu_tich,tiep_tuc
+anh lang_tiep_tuc.png
+nut Tiếp tục
+kiem man_hinh            # phong
+kiem phong               # 1 (đầu phòng đã lưu)
+cho 0.5
+nut ≡
+nut Lưu và về Làng
+kiem man_hinh            # lang
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+cho 1
+nut Về Làng
+kiem man_hinh            # lang
+kiem lang                # chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach (sau lượt 2)
+cho 0.5
+anh lang_sau_luot_2.png
+thoat

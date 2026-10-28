@@ -1,0 +1,121 @@
+class_name Unlocks
+extends RefCounted
+## Mở dần tính năng và mở chương (docs/05 §7.2, §2; docs/02 §9 bảng chế độ; docs/04 §8 "Mở app có luot_choi.txt → Làng").
+## Hàm tĩnh thuần trên một Dictionary hồ sơ (Profile.data()) — test được không cần cây cảnh. Làng / Chọn chương / main.gd đọc ở đây,
+## không tự tính lại luật.
+##
+## Ví dụ:
+##   Unlocks.features(Profile.data())            # ["chon_chuong", "mat_trong", "thu_tich"] sau lượt 1
+##   Unlocks.chapter_state(Profile.data(), 2)    # "khoa" (chưa thắng chương 1) | "sap_co" (đã mở nhưng chưa làm nội dung) | "mo"
+##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
+
+const CHAPTERS_PATH := "res://assets/data/chuong.json"
+const CHAPTER_COUNT := 3
+const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
+
+## Tính năng của Làng theo thứ tự hiện (nhà trong cảnh trước, ô lưới dưới sau) và số lượt đã chơi cần có (05 §7.2).
+const FEATURE_RUNS := {
+	"chon_chuong": 0,
+	"mat_trong": 1, "thu_tich": 1,
+	"thu_thach": 2, "thanh_tuu": 2, "trang_phuc": 2,
+	"cua_hang": 3, "ruong": 3,
+}
+## Nhà trong cảnh Làng (ui/man/lang_nha.png) — còn lại là ô lưới dưới (ui/man/lang_o.png).
+const HOUSES: PackedStringArray = ["chon_chuong", "mat_trong", "lo_duc", "thu_tich"]
+const GRID: PackedStringArray = ["thanh_tuu", "trang_phuc", "thu_thach", "ruong", "cua_hang"]
+## Vũ khí theo thứ tự hàng chọn (02 §6, 05 §4.3).
+const WEAPONS: PackedStringArray = ["lao_dong", "no_dong", "riu_xeo", "long_chau"]
+
+static var _built_cache: Array = []
+
+
+## Tính năng đang hiện ở Làng (05 §7.2; ô chưa mở không hiện — 05 §4.2). Thứ tự: HOUSES rồi GRID.
+static func features(profile: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in HOUSES + GRID:
+		if is_feature_open(profile, id):
+			out.append(id)
+	return out
+
+
+static func is_feature_open(profile: Dictionary, id: String) -> bool:
+	if id == "lo_duc":
+		return forge_open(profile)
+	return int(profile.get("so_luot", 0)) >= int(FEATURE_RUNS.get(id, 999))
+
+
+## Lò Đúc (05 §7.2): đã mở vũ khí thứ hai, đã nâng cấp vũ khí nào đó, hoặc đang có ≥ 600 vỏ sò.
+static func forge_open(profile: Dictionary) -> bool:
+	var vk: Dictionary = profile.get("vu_khi", {})
+	if vk.size() > 1:
+		return true
+	for id: String in vk:
+		if int(vk[id]) > 1:
+			return true
+	return int(profile.get("vo_so", 0)) >= LO_DUC_SHELLS
+
+
+## Chương đã có nội dung chơi được (`assets/data/chuong.json` › chuong[].id). M2: [1].
+static func built_chapters() -> Array:
+	if _built_cache.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTERS_PATH)) if FileAccess.file_exists(CHAPTERS_PATH) else null
+		if parsed is Dictionary:
+			for c: Variant in (parsed as Dictionary).get("chuong", []):
+				if c is Dictionary:
+					_built_cache.append(int((c as Dictionary).get("id", 0)))
+		if _built_cache.is_empty():
+			_built_cache.append(1)
+	return _built_cache
+
+
+## Luật mở chương (02 §9): chương 1 có sẵn, chương n+1 mở khi thắng chương n ở Thường.
+static func chapter_unlocked(profile: Dictionary, n: int) -> bool:
+	if n <= 1:
+		return true
+	return _has_int(profile.get("chuong_thang", []), n - 1)
+
+
+## "mo" chơi được · "khoa" chưa thắng chương trước (thẻ tối + "Thắng chương trước để mở") · "sap_co" đã mở theo luật nhưng chưa có nội dung.
+static func chapter_state(profile: Dictionary, n: int) -> String:
+	if not chapter_unlocked(profile, n):
+		return "khoa"
+	return "mo" if built_chapters().has(n) else "sap_co"
+
+
+static func chapter_won(profile: Dictionary, n: int) -> bool:
+	return _has_int(profile.get("chuong_thang", []), n)
+
+
+static func nightmare_won(profile: Dictionary, n: int) -> bool:
+	return _has_int(profile.get("ac_mong_thang", []), n)
+
+
+## Công tắc Thường / Ác Mộng chỉ hiện khi chương đã thắng ở Thường (05 §4.3, §7.2).
+static func nightmare_available(profile: Dictionary, n: int) -> bool:
+	return chapter_won(profile, n)
+
+
+## Kỷ lục phòng xa nhất ở Thường của chương n (04 §8 `ky_luc_phong`).
+static func best_room(profile: Dictionary, n: int) -> int:
+	return int((profile.get("ky_luc_phong", {}) as Dictionary).get(str(n), 0))
+
+
+## Cấp vũ khí (0 = chưa mở).
+static func weapon_level(profile: Dictionary, id: String) -> int:
+	return int((profile.get("vu_khi", {}) as Dictionary).get(id, 0))
+
+
+## Màn đầu khi mở app (05 §2, §7.1): chưa từng chơi lượt nào và không có lượt dở → vào thẳng lượt (không menu); còn lại → Làng.
+static func boot_target(profile: Dictionary, has_saved_run: bool) -> String:
+	if int(profile.get("so_luot", 0)) == 0 and not has_saved_run:
+		return "luot"
+	return "lang"
+
+
+static func _has_int(arr: Variant, n: int) -> bool:
+	if not (arr is Array):
+		return false
+	for v: Variant in arr:
+		if int(v) == n:
+			return true
+	return false

@@ -47,7 +47,7 @@ Lệnh kịch bản: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X
 `nut <chữ>`, `anh <file.png>`, `kiem <muc>`, `thoat`, M2 `mo_lai` (tắt app rồi mở lại: bỏ lượt đang chạy, đọc lại hồ sơ + lượt lưu từ đĩa,
 tiếp tục như người chơi mở app — đầu phòng đã lưu, hoặc bảng Hồi sinh? nếu chết chưa chọn). Tọa độ px logic màn hình 270 × 480 (dải HUD y < 40 không nhận chạm điều khiển).
 Bộ đọc lệnh: `src/input/script_input.gd`; sự kiện chạm đi qua `JoystickLogic` thật (`cham_dup` = 2 cú gõ giữ 50 ms cách 83 ms).
-Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (28/10 story 002: cả 19 file đạt headless ở `--toc=1` và `--toc=4`, cùng số, khớp mọi giá trị mong đợi trong README; `luu_giua_luot` và `chet_tat_app` chạy riêng, không song song):
+Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (28/10 story 004 phần 1: thêm `lang_luot`; 28/10 story 002: cả 19 file đạt headless ở `--toc=1` và `--toc=4`, cùng số, khớp mọi giá trị mong đợi trong README; `luu_giua_luot` và `chet_tat_app` chạy riêng, không song song):
 
 | File | Cờ | Kiểm |
 |---|---|---|
@@ -71,9 +71,12 @@ Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có
 | `luu_giua_luot.txt` | `--seed=5 --moi` | (M2, story 002) Vào phòng 2, đánh dở, `mo_lai` (tắt app, mở lại) → tiếp tục đúng phòng 2 từ đầu phòng: ô P, đủ quái, giữ kỹ năng / vỏ sò / máu lúc vào phòng; chơi tiếp tới chọn thẻ |
 | `chet_tat_app.txt` | `--seed=5 --moi --phong=10` | (M2, story 002) Chết ở Thuồng Luồng (không bất tử) → bảng Hồi sinh? → `mo_lai` → vẫn bảng Hồi sinh? (không vào phòng), máu 0, quyền hồi sinh chưa dùng → Thôi → Kết quả |
 | `trum_ngu_tinh.txt` | `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (M2, story 002) Ngư Tinh: tới pha 3 → 2 lò bật; đi tới lò nhặt Khối Sắt Nung, đứng yên ném trúng miệng (`kiem sat_nung` trung:1); hạ trùm → Kết quả (≈ 150 s mô phỏng) |
+| `lang_luot.txt` | `--seed=5 --bat-tu --moi --lang` | (story 004 phần 1) Làng → Lên đường → Chọn chương (thẻ chương 2 khóa) → VÀO → lượt → Tạm dừng › Bỏ lượt hai bước → Kết quả → Về Làng (mở thêm Mặt Trống + Thư Tịch; Mặt Trống "sắp có"); lượt 2: Tạm dừng › Lưu và về Làng → thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng (lưới dưới có Thành tựu / Trang phục / Thử thách). Chạy một mình (`--moi`) |
 
 Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
-`nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`;
+`nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, story 004 `lang, chon_chuong`
+(ở Làng / Chọn chương kịch bản chỉ nhận `cho GIAY`, `nut`, `kiem`, `anh`, `thoat`, `mo_lai`; thêm `kiem lang` = tính năng đang hiện ở Làng + `tiep_tuc`,
+`kiem thong_bao` = dải "…: sắp có", `kiem lua_chon` = `the=<n>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`);
 `kiem trang_thai` ∈ `standing, moving, windup, attacking, dragon, dead`. Chụp: `-- --seed=5 --cho=3 --anh=/đường/dẫn.png` (kèm `.json` vị trí đạn);
 máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
 (tiêu chí M0b (6)).
@@ -88,8 +91,10 @@ Thêm `--the-tu-dong[=mức]` thì trước khi vào phòng N áp **N−2 lần 
 **Thư mục kiểm thử**: có bất kỳ cờ kiểm thử nào (`--seed, --kich-ban, --anh, --tu-dong, --bat-tu, --do-hieu-nang, --kiem-chu, --ho-so`) thì hồ sơ + lượt lưu
 nằm ở `user://kiem_thu/`, không đụng hồ sơ thật; `--moi` khi đó chỉ xóa thư mục kiểm thử; ngôn ngữ mặc định `vi` (`--ngon-ngu=en` để thử tiếng Anh).
 Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) chạy với `--moi` (thư mục kiểm thử sạch) và mở lại bằng lệnh `mo_lai` trong cùng một
-lần chạy; `--menu` (hoặc `--tiep-tuc`) vẫn dùng được khi muốn chạy hai lần Godot liên tiếp (lần sau tiếp tục lượt lần trước đã lưu).
-Kịch bản chạy song song cùng lúc dùng chung `user://kiem_thu/` → chạy `luu_giua_luot` / `chet_tat_app` **một mình** (`--moi` xóa lượt lưu của lần chạy khác).
+lần chạy; `--tiep-tuc` vẫn dùng được khi muốn chạy hai lần Godot liên tiếp (lần sau tiếp tục ngay lượt lần trước đã lưu). Story 004:
+`--menu` = đường người chơi mở app (chưa chơi lượt nào và không lượt dở → vào thẳng lượt, 05 §7.1; còn lại → Làng, lượt dở hiện thẻ Tiếp tục);
+`--lang` = mở thẳng Làng (kịch bản `lang_luot`, ảnh chụp Làng). `mo_lai` trong lượt vẫn tiếp tục ngay (như mở app rồi bấm Tiếp tục).
+Kịch bản chạy song song cùng lúc dùng chung `user://kiem_thu/` → chạy `luu_giua_luot` / `chet_tat_app` / `lang_luot` **một mình** (`--moi` xóa lượt lưu của lần chạy khác).
 
 ## 3. Chơi thử trên Mac (M0b — ĐÃ BỎ từ 19/10: chơi thử trên Pixel 3, §5; bảng giữ để tra mong đợi)
 

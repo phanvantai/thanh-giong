@@ -94,7 +94,7 @@ giữa chừng) với Long Khí 90; đứng tự đánh ≈ 3 s là đầy. (B�
 |---|---|---|
 | 5 | man_hinh | `tam_dung` |
 | 7 | man_hinh | `phong` |
-| 11 | man_hinh | `ket_qua` (ảnh `tam_dung_ket_qua.png`: bảng "BỎ LƯỢT", "Chương 1 · phòng 1", nút "Chơi lại") |
+| 11 | man_hinh | `ket_qua` (ảnh `tam_dung_ket_qua.png`: bảng "BỎ LƯỢT", "Chương 1 · phòng 1", nút "Về Làng" — story 004; trước là "Chơi lại") |
 
 ## goc_da.txt — `--seed=5 --bat-tu` (Q, lượt kiểm 2)
 
@@ -126,7 +126,7 @@ rồng dừng ở bờ hồ y = 293 và trúng **0** — báo cáo mục Hóa R�
 | 14 | vi_tri | `136,392` |
 | 19, 23 | trang_thai | `dragon` |
 | 20 | long_khi | `0` |
-| 21, 24, 31 | mau | `84/100` (bất tử trong lúc hóa + 1,0 s sau) |
+| 21, 24, 31 | mau | `100/100` (bất tử trong lúc hóa + 1,0 s sau; = dòng 13 — 28/10 story 004: bảng cũ còn `84/100` của M1 lượt 3, số đo bản HEAD dc41bd6 cũng là `100/100`) |
 | 25 | vi_tri | `153,308` (tự lao về trùm, mép dưới phải hồ; M1 lượt 3: `123,217`; lượt 2: `129,329`; lượt 1: `85,293`) |
 | 28 | trang_thai | không `dragon` (`windup`; 3,15 s) |
 | 29 | trum_mau | `991/1200` (−155: trong lúc hóa + Cú Đáp Rồng bán kính 120 ở phòng trùm, story 001 lượt 4; M1 lượt 3: −90; lượt 2: −98; lượt 1: −63) |
@@ -407,6 +407,41 @@ phòng, máu không hồi → Thôi → Kết quả (docs/07 §9.4, §9.6). Log 
 
 `cho 1` trước `thoat`: thoát ngay khi Kết quả vừa hiện thỉnh thoảng in `2 ObjectDB instances were leaked` (AudioStreamPlaybackWAV, `--toc=4`,
 cả khi bỏ `mo_lai` — lỗi thoát đã biết, không do `mo_lai`); chờ 1 s thì 0 dòng `leaked`.
+
+## lang_luot.txt — `--seed=5 --bat-tu --moi --lang` (story 004 phần 1, 28/10/2026)
+
+Làng → Chọn chương → lượt → Kết quả → Làng (05 §2, §4.2, §4.3, §4.7, §4.8; tiêu chí 1 story 004). `--lang` mở thẳng Làng (đường người chơi lần
+đầu vào thẳng lượt, 05 §7.1 — kiểm bằng `--menu --moi`); `--moi` xóa `user://kiem_thu/` → hồ sơ trống, **chạy một mình**. Ở Làng / Chọn chương
+kịch bản chỉ dùng `cho`, `nut`, `kiem`, `anh` (đồng hồ của main.gd, thời gian thật × `--toc`); `nut` theo chữ hoặc tooltip (nhà trong Làng:
+`Lên đường`, `Mặt Trống`...; thẻ chương: tên chương). Đổi màn giữ kịch bản tới khi màn mới dựng xong → cùng số ở mọi `--toc`.
+Đạt headless `--toc=1` và `--toc=4`, cùng số; Pixel 3 (APK 28/10 12:01) cùng mọi dòng `KIỂM`. Ảnh: `production/qa/evidence/story-004-meta-lang-mat-trong/`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 13 | man_hinh | `lang` |
+| 14 | lang | `chon_chuong` (hồ sơ trống: chỉ thuyền; nhà khác vẽ bản khóa, không lưới ô) |
+| 15 | tien | `vo_so=0,ngoc_trai=0` |
+| 20 | man_hinh | `chon_chuong` |
+| 21 | lua_chon | `the=1:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 23 | lua_chon | `the=2:khoa,do_kho=thuong,vu_khi=lao_dong` (VÀO tắt) |
+| 25 | lua_chon | `the=1:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 31 | man_hinh | `phong` |
+| 32 | phong | `1` |
+| 35 | man_hinh | `tam_dung` |
+| 38 | man_hinh | `ket_qua` (ảnh `ket_qua.png`: "BỎ LƯỢT", nút "Về Làng") |
+| 42 | man_hinh | `lang` |
+| 43 | lang | `chon_chuong,mat_trong,thu_tich` (sau lượt 1, 05 §7.2) |
+| 44 | tien | `vo_so=0,ngoc_trai=0` (bỏ lượt sau 1 s: chưa nhặt sò) |
+| 46 | thong_bao | `Mặt Trống: sắp có` |
+| 53 | man_hinh | `phong` |
+| 57 | man_hinh | `lang` (Tạm dừng › Lưu và về Làng) |
+| 58 | lang | `chon_chuong,mat_trong,thu_tich,tiep_tuc` |
+| 61 | man_hinh | `phong` (Tiếp tục) |
+| 62 | phong | `1` (đầu phòng đã lưu) |
+| 66 | man_hinh | `lang` |
+| 69 | man_hinh | `ket_qua` (Làng › Bỏ lượt hai bước) |
+| 72 | man_hinh | `lang` |
+| 73 | lang | `chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach` (sau lượt 2) |
 
 ## trum_ngu_tinh.txt — `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 002, 28/10/2026)
 

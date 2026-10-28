@@ -180,6 +180,39 @@ func update(world: World) -> void:
 		_exec(c, world)
 
 
+## Kịch bản ở màn ngoài lượt (main.gd: Làng, Chọn chương — story 004) — không có World. `step` = đồng hồ bước của main.gd (thời gian thật
+## × `--toc`, 60 bước/giây). Chỉ nhận `cho GIAY` và lệnh giao diện (`nut`, `kiem`, `anh`, `thoat`, `mo_lai`); lệnh cần lượt (chạm, `cho_the`,
+## `chon`...) ở đây là lỗi kịch bản. Lệnh giao diện đổi màn thì main.gd `hold()` tới khi màn mới dựng xong → vòng dừng, khung sau chạy tiếp
+## ở màn mới (lượt: RunController / main.gd gọi `update(world)` như cũ).
+## Ví dụ (main.gd `_process`): `script_input.update_menu(floori(_menu_acc * World.STEPS_PER_SECOND))`.
+func update_menu(step: int) -> void:
+	for _guard in 10000:
+		if finished or _held:
+			return
+		if _wait_until >= 0:
+			if step < _wait_until:
+				return
+			_wait_until = -1
+		if pc >= commands.size():
+			finished = true
+			return
+		var c: Dictionary = commands[pc]
+		pc += 1
+		var cmd: String = c["cmd"]
+		var args: PackedStringArray = c["args"]
+		var line: int = c["line"]
+		if cmd == "cho":
+			if _need(args, 1, line):
+				_wait_until = step + World.steps(args[0].to_float())
+		elif cmd in HOST_COMMANDS:
+			if host_command.get_connections().size() > 0:
+				host_command.emit(cmd, args, line)
+			elif cmd == "thoat":
+				finished = true
+		else:
+			_error(line, "lệnh '%s' cần lượt đang chạy (đang ở màn ngoài lượt: Làng / Chọn chương)" % cmd)
+
+
 func _blocked(world: World) -> bool:
 	if _held or _pending_decision != null:
 		return true

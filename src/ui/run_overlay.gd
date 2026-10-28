@@ -5,9 +5,11 @@ extends CanvasLayer
 ## giấy in (`ui/nut.png`), dải tiêu đề nghệ trên nền tối; Tạm dừng có bánh xe Ngũ hành thắp các hành đang có.
 ## Nghe `rc.decision_requested` / `rc.run_finished` / `rc.events_emitted`; mọi lựa chọn → `rc.submit_decision(...)`.
 ## - Tạm dừng: lưới biểu tượng kỹ năng đang có (chạm xem tên + mô tả + số chồng), Thần khí, chỉ số (công, tốc đánh, chí mạng,
-##   giảm sát thương); Tiếp tục, Bỏ lượt (hai lần chạm). Cài đặt / Lưu và về Làng: M2 (chưa có Làng).
+##   giảm sát thương); Tiếp tục, **Lưu và về Làng** (story 004: ghi ngay bản lưu đầu phòng `rc.save_now()` rồi `village_requested`; chỉ hiện
+##   khi lượt có lưu — `rc.save_enabled`), Bỏ lượt (hai lần chạm). Cài đặt: phần sau story 004.
 ## - Kết quả (tối thiểu M1): THẮNG / THUA / BỎ LƯỢT hoặc "QUA PHÒNG 10" (hết lát cắt M1), chương + phòng xa nhất, thời gian, quái hạ,
-##   vỏ sò (chạy số); khi thua: "Bị hạ bởi: <quái> (<đòn>)" + một mẹo theo nguyên nhân (`assets/data/meo.json`); nút Chơi lại.
+##   vỏ sò (chạy số); khi thua: "Bị hạ bởi: <quái> (<đòn>)" + một mẹo theo nguyên nhân (`assets/data/meo.json`); nút **Về Làng**
+##   (05 §4.8 → `village_requested`; main.gd dựng Làng). `restart_requested` giữ cho mã cũ (không còn nút nào phát).
 ## - Hết lát cắt M1 (`slice_end_room`, mặc định 10; main.gd `--het-sau=N`, 0 = chơi tiếp): vào phòng N+1 thì bỏ lượt và hiện Kết quả.
 ##   Hạ trùm ở phòng N (Thuồng Luồng phòng 10): KHÔNG đi tiếp sang phòng N+1 nữa (GĐMT + nc lượt 3: Kết quả hiện trên nền phòng khác sau
 ##   6 s đi bộ trong phòng trống) — giữ phòng trùm làm nền, chờ khoảnh khắc hạ trùm BOSS_CEREMONY_S (khựng + chớp trắng, đốt vỡ chìm, mực
@@ -15,6 +17,7 @@ extends CanvasLayer
 ##   Trùm chương (thắng lượt): bảng Kết quả cũng chờ hết khoảnh khắc này.
 
 signal restart_requested
+signal village_requested
 
 const TIPS_PATH := "res://assets/data/meo.json"
 const SLICE_END_DEFAULT := 10
@@ -203,6 +206,11 @@ func open_pause() -> void:
 	box.add_child(wc)
 	_build_pause_body(box)
 	_add_button(box, tr("ui.tam_dung.tiep_tuc"), close_pause)
+	if rc.save_enabled:
+		_add_button(box, UiKit.tr_or("ui.tam_dung.ve_lang", "Lưu và về Làng"), func() -> void:
+			rc.save_now()
+			_close_panel()
+			village_requested.emit())
 	var quit_btn := _add_button(box, tr("ui.tam_dung.bo_luot"), Callable())
 	quit_btn.pressed.connect(func() -> void:
 		if not _abandon_armed:
@@ -422,7 +430,7 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 			tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			tl.custom_minimum_size = Vector2(196, 0)
 			box.add_child(tl)
-	_add_button(box, tr("ui.ket_qua.choi_lai"), func() -> void: restart_requested.emit())
+	_add_button(box, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"), func() -> void: village_requested.emit())
 
 
 func _center(l: Label) -> Label:

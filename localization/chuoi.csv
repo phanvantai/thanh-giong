@@ -206,3 +206,44 @@ ui.cho.thoai_5,"Lưới ông rách rồi, nhưng hàng thì vẫn tốt.","My ne
 ui.cho.thoai_6,"Đi một ngày đàng, học một sàng khôn. Đường trước còn xa.","Travel a day, gain a basket of wisdom. The road ahead is long."
 ui.cho.thoai_7,Yêu quái quanh đầm dạo này hung lắm. Cháu giữ mình nhé.,The demons around the lagoon are fierce these days. Mind yourself.
 ui.cho.thoai_8,"Mua hay không cũng được, ngồi nghỉ chân chút đã.","Buy or not, at least rest your feet a while."
+ui.lang.len_duong,Lên đường,Set out
+ui.lang.mat_trong,Mặt Trống,Bronze Drum
+ui.lang.lo_duc,Lò Đúc,Forge
+ui.lang.thu_tich,Thư Tịch,Codex
+ui.lang.thanh_tuu,Thành tựu,Feats
+ui.lang.trang_phuc,Trang phục,Outfits
+ui.lang.thu_thach,Thử thách,Daily trial
+ui.lang.ruong,Rương ngày,Daily chest
+ui.lang.cua_hang,Cửa hàng,Shop
+ui.lang.cai_dat,Cài đặt,Settings
+ui.lang.sap_co,%s: sắp có,%s: coming soon
+ui.lang.luot_do,Chương %d · Phòng %d,Chapter %d · Room %d
+ui.lang.bo_luot,Bỏ lượt,Abandon run
+ui.lang.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon
+ui.lang.dang_chon,Chương %d · %s,Chapter %d · %s
+ui.lang.thoat_hoi,Thoát game?,Quit the game?
+ui.lang.thoat,Thoát,Quit
+ui.lang.o_lai,Ở lại,Stay
+ui.do_kho.thuong,Thường,Normal
+ui.do_kho.ac_mong,Ác Mộng,Nightmare
+ui.chon_chuong.tieu_de,Chọn chương,Choose a chapter
+ui.chon_chuong.ky_luc,Xa nhất: phòng %d,Furthest: room %d
+ui.chon_chuong.chua_di,Chưa đi lần nào,Not explored yet
+ui.chon_chuong.khoa,Thắng chương trước để mở,Win the previous chapter to unlock
+ui.chon_chuong.sap_co,Sắp có,Coming soon
+ui.chon_chuong.vao,VÀO,GO
+ui.chon_chuong.quay_lai,Quay lại,Back
+ui.chon_chuong.cap,Cấp %d,Lv %d
+ui.chon_chuong.vk_khoa,%s · thắng chương %d (Thường) để mở,%s · win chapter %d (Normal) to unlock
+ui.chuong.so,Chương %d,Chapter %d
+vk.lao_dong.ten,Lao Đồng,Bronze Spear
+vk.no_dong.ten,Nỏ Đồng,Bronze Crossbow
+vk.riu_xeo.ten,Rìu Xéo,Crescent Axe
+vk.long_chau.ten,Long Châu,Dragon Pearl
+vk.lao_dong.mo_ta,"Lao bay thẳng, xuyên 1 quái","Flies straight, pierces 1 foe"
+vk.no_dong.mo_ta,"Tên nhanh, bắn dày","Fast bolts, rapid fire"
+vk.riu_xeo.mo_ta,Bay vòng cung rồi quay về tay,Arcs out and returns to hand
+vk.long_chau.mo_ta,Cầu nước tự tìm mục tiêu,Homing water orb
+ui.ket_qua.ve_lang,Về Làng,To the village
+ui.tam_dung.ve_lang,Lưu và về Làng,Save & go to village
+ui.lang.con_luot_do,Còn lượt dở: Tiếp tục hoặc Bỏ lượt trước,Finish or abandon your current run first
