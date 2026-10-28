@@ -832,6 +832,15 @@
    "so_o": 36,
    "dai": 78.545
   },
+  "nh_c2": {
+   "tep": "nhac/nh_c2.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Hang Cáo Đêm",
+   "nhip": 96.0,
+   "so_o": 32,
+   "dai": 80.0
+  },
   "nh_trum": {
    "tep": "nhac/nh_trum.ogg",
    "lap": true,
