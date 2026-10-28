@@ -1,9 +1,9 @@
 # cong_lang.txt — cống làng chương 2 (THIET_KE_MAN §4.1 hàng "Đổi theo thời gian", §4.3; src/core/props.gd; vat_the.json `cong`,
 # `theo_chuong.2`): bắn vỡ cửa cống `=` (3 đòn đạn người chơi) → ruộng `t` báo trước 0,5 s rồi ngập thành nước nông tới hết phòng
 # → quái cạn đứng ruộng ngập chậm 40%, người chơi đứng ruộng ngập +20% tốc đánh (luật nước nông chung, dạy trước pha 3 Hồ Tinh).
-# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cong_lang.txt --seed=7 --chuong=2 --phong=4 --bat-tu [--toc=4]
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cong_lang.txt --seed=10 --chuong=2 --phong=4 --bat-tu [--toc=4]
 #       headless trên Mac (`anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/cong_lang.txt <cờ trên> --toc=4
-# Seed 7 phòng 4 chương 2 = sơ đồ c2_03 "Ruộng Bỏ Hoang": cửa cống (3,11) tâm (56,184), ruộng `t` hàng 12–14 cột 1–4 và 12–14.
+# Seed 10 phòng 4 chương 2 = sơ đồ c2_03 (29/10: `--phong=N` chương 2 rút trước sơ đồ phòng 2..N−1 — seed 7 cũ nay ra c2_11) "Ruộng Bỏ Hoang": cửa cống (3,11) tâm (56,184), ruộng `t` hàng 12–14 cột 1–4 và 12–14.
 # Đứng sát cống (≤ 48 px, tu_ngam.cong_cach) thì tự ngắm bắn cống trước quái. Mục `kiem cong`: "cong:H nuoc:… cham:N/M toc_danh:K".
 # Giá trị mong đợi: tests/kich_ban/README.md.
 

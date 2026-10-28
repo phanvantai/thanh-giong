@@ -510,9 +510,9 @@ máu / chu kỳ đòn / lực hút Ngư Tinh và bộ 12 kỹ năng: đổi số
 | 37 | man_hinh | `ket_qua` |
 | 38 | trum_pha | `-` (trùm đã chết) |
 
-## trum_ho_tinh.txt — `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 005 tiêu chí 6, 28/10/2026)
+## trum_ho_tinh.txt — `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 005 tiêu chí 6, 28/10/2026; 29/10 thêm pha 3)
 
-Hồ Tinh chín đuôi (03 §4.3, `src/core/boss/ho_tinh.gd`): đứng tự đánh qua 3 đốt máu (≈ 40 s; 28/10 máu 8.000 → 5.500, `cho` 56,25 → 40,25 — cân bằng story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`) → pha 2 "Hóa người": khói 0,6 s rồi 3 bóng người
+Hồ Tinh chín đuôi (03 §4.3, `src/core/boss/ho_tinh.gd`): đứng tự đánh qua 3 đốt máu (≈ 42 s; 28/10 máu 8.000 → 5.500, `cho` 56,25 → 40,25 — cân bằng story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`) → pha 2 "Hóa người": khói 0,6 s rồi 3 bóng người
 cách nhau ≥ 96 px, chỉ bản thật có lửa cáo (`kiem ho_tinh` mới: `duoi nguoi ban that lua nuoc`; `kiem trum_gia` = số bản giả) → ảnh
 `trum_ho_tinh_pha2.png` (bằng chứng `kiem_doc_duoc.py --ho-tinh`; sidecar `.json` có thêm khóa `trum` {kind, nguoi, lua_duoi, that, lua, gia}) →
 đi chéo về phía bản thật 1 s rồi đứng: tự ngắm chọn bản thật (gần nhất) → trúng 3 đòn (loạt Đa Tia tính một đòn) → hiện hình cáo, 2 bản giả
@@ -531,13 +531,19 @@ bảng (máu 12.800 → pha 2 muộn hơn; cần mốc `cho` riêng).
 | 20 | trum_gia | `2` |
 | 28 | vi_tri | `85,350` |
 | 29 | ho_tinh | `duoi:6 nguoi:co ban:3 that:40,312 lua:co nuoc:0` (chưa đủ 3 đòn) |
-| 33 | ho_tinh | `duoi:6 nguoi:khong ban:1 that:32,304 lua:co nuoc:0` (hiện hình; thân dời ra chỗ trống cho hb cáo) |
+| 33 | ho_tinh | `duoi:6 nguoi:khong ban:1 that:39,301 lua:co nuoc:0` (hiện hình; thân dời ra chỗ trống cho hb cáo; 29/10, trước `32,304`) |
 | 34 | trum_gia | `0` |
-| 35 | trum_mau | `3534/5500` (< 3667 = ranh đốt 6: không hồi; 28/10, trước `5218/8000`) |
+| 35 | trum_mau | `3597/5500` (< 3667 = ranh đốt 6: không hồi; 29/10, trước `3534/5500`, 28/10 `5218/8000`) |
+| 39 | trum_pha | `3` (29/10, dòng mới: đứng tự đánh thêm 80 s) |
+| 40 | ho_tinh | `duoi:3 nguoi:khong ban:1 that:47,226 lua:co nuoc:2` → ảnh `trum_ho_tinh_pha3.png`: cột 1 và 2 hai mép là nước dâng (view vẽ như ruộng ngập c2_03) |
 
-## cong_lang.txt — `--seed=7 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
+29/10 (sửa sau chơi thử Pixel 3, `bao-cao/2026-10-29-choi-thu-story005-a.md` lỗi 1 và 8): trùm cáo chống kẹt lúc nghỉ (`CaoChungAI._wander`
+đổi chỗ khi đứng yên 0,6 s / Hồ Tinh rời nước khi nước dâng) làm pha 2 tới muộn hơn — `cho` dòng 17: 40,25 → 41,9 (hóa người ở 42,4 s,
+cùng chỗ bản thật `40,312`). Thêm bước 5 (pha 3, nước dâng) ≈ 126 s mô phỏng.
 
-Cống làng (THIET_KE_MAN §4.1, §4.3; `src/core/props.gd`): seed 7 phòng 4 chương 2 rút `c2_03` Ruộng Bỏ Hoang (cửa cống `=` (3,11), ruộng khô `t`
+## cong_lang.txt — `--seed=10 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
+
+Cống làng (THIET_KE_MAN §4.1, §4.3; `src/core/props.gd`): seed 10 phòng 4 chương 2 rút `c2_03` Ruộng Bỏ Hoang (29/10: `--phong=N` chương 2 rút trước sơ đồ các phòng 2..N−1, `World._preroll_maps` — seed 7 cũ nay ra `c2_11`; seed 10 cho đúng mọi giá trị bảng dưới) (cửa cống `=` (3,11), ruộng khô `t`
 hàng 12–14). Đi tới bờ ruộng sát cống (≤ 48 px, `vat_the.tu_ngam.cong_cach`) → tự ngắm bắn cống trước quái, 3 đòn → vỡ → ruộng báo trước 0,5 s
 → ngập (nước nông tới hết phòng) → bước xuống ruộng ngập: +20% tốc đánh; quái đi bộ đứng ruộng ngập chậm 40% (`kiem cong` mới:
 `cong:H nuoc:kho|bao_truoc|dang cham:N/M toc_danh:K` — N/M = quái đi bộ trên ô `t` đang chậm / tổng). Đạt headless `--toc=1` và `--toc=4`, cùng

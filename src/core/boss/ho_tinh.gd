@@ -167,6 +167,15 @@ func _flood_max() -> int:
 	return int(nu.get("cot_toi_da", 3))
 
 
+## Cột sắp ngập (bên trái; bên phải = `Grid.W − 1 − cột`) khi còn ≤ `nuoc.bao_truoc` (0,5 s) tới lần dâng kế — view vẽ bọt nhấp báo
+## trước (chơi thử 29/10 lỗi 1, THIET_KE_MAN §3.6: đổi địa hình có báo trước). −1 = không có cột nào sắp ngập. Chỉ đọc, không đổi trạng thái.
+func flood_warn_col() -> int:
+	if not flood_on or flood_cols >= _flood_max():
+		return -1
+	var nu: Dictionary = params.get("nuoc", {}) if params.get("nuoc") is Dictionary else {}
+	return flood_cols + 1 if flood_steps <= World.steps(float(nu.get("bao_truoc", 0.5))) else -1
+
+
 func _flood(enemy: Enemy, world: World) -> void:
 	var nu: Dictionary = params.get("nuoc", {}) if params.get("nuoc") is Dictionary else {}
 	flood_cols += 1
@@ -183,6 +192,11 @@ func _flood(enemy: Enemy, world: World) -> void:
 
 func _in_water(enemy: Enemy, world: World) -> bool:
 	return world.grid.is_shallow(Grid.cell_of(enemy.pos))
+
+
+## Lúc nghỉ, nước dâng: trùm rời ô nước nông (chơi thử 29/10 lỗi 8 — trước đây ngồi yên ở mép nước).
+func _avoid_cell(world: World, c: Vector2i) -> bool:
+	return flood_on and world.grid.is_shallow(c)
 
 
 func _move_mult(enemy: Enemy, world: World) -> float:

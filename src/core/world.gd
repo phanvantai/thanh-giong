@@ -138,6 +138,7 @@ func _apply_debug_start() -> void:
 	var dbg := state.debug
 	if dbg.has("phong_dau"):
 		state.room_index = clampi(int(dbg["phong_dau"]), 1, int(rules.b("so_phong", 20.0)))
+		_preroll_maps()
 	for id in _id_list(dbg.get("ky_nang", [])):
 		if rules.skills.has(id) or rules.twins.has(id):
 			skills.add(id)
@@ -153,6 +154,22 @@ func _apply_debug_start() -> void:
 		state.shells_milli = maxi(0, int(dbg["vo_so"])) * 1000
 		state.shells = floori(float(state.shells_milli) / 1000.0)
 	player.hp = player.hp_max
+
+
+## `--phong=N` từ chương 2 (chơi thử 29/10 lỗi 10: cùng seed thì mọi N ≥ 3 ra cùng một sơ đồ — bể sơ đồ chương 2 giống nhau từ phòng 3,
+## lượt rút `map` đầu tiên luôn là một): rút trước sơ đồ cho các phòng 2..N−1 như lượt thật đã đi qua (cùng `pick_map`, cùng luồng `map`,
+## cùng `recent_maps`) — sơ đồ phòng N phụ thuộc N và không lặp các phòng vừa qua. **Chương 1 giữ nguyên** (bản phát lại / kịch bản chương 1
+## khớp như cũ). Phòng không chiến đấu (Miếu, Chợ, trùm) cũng rút — chỉ là cờ kiểm thử, không cần khớp lượt thật từng bước.
+func _preroll_maps() -> void:
+	if state.chapter <= 1 or state.room_index <= 2:
+		return
+	var keep := state.room_index
+	for r in range(2, keep):
+		state.room_index = r
+		state.recent_maps.append(RoomRunner.pick_map(rules, state, rng.map))
+		while state.recent_maps.size() > RoomRunner.RECENT_LIMIT:
+			state.recent_maps.remove_at(0)
+	state.room_index = keep
 
 
 ## Hành Trang (Mặt Trống `mt_khoi_dau`, 04 §3): trước khi dựng phòng đầu, chọn 1 trong 3 kỹ năng bậc Thường (cấp 1) / Quý (cấp 2) — quyết định

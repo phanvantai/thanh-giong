@@ -159,7 +159,7 @@ ui.chi_so.giam,Giảm sát thương,Damage reduction
 ui.chi_so.mau,Máu,HP
 ui.chi_so.vo_so,Vỏ sò,Shells
 ui.ket_qua.qua_phong,QUA PHÒNG %d,ROOM %d CLEARED
-ui.ket_qua.het_lat_cat,Hết bản thử — Thuồng Luồng đã bị trừ,End of the demo — the River Wyrm is slain
+ui.ket_qua.het_lat_cat,Hết bản thử — %s đã bị trừ,End of the demo — %s is slain
 ui.ket_qua.thoi_gian,Thời gian,Time
 ui.ket_qua.quai_ha,Quái hạ,Foes slain
 ui.ket_qua.vo_so,Vỏ sò: %d,Shells: %d
@@ -374,3 +374,34 @@ ui.ket_qua.vo_so_them,Vỏ sò: %d + %d,Shells: %d + %d
 ui.ket_qua.da_nhan_them,Đã nhận thêm,Bonus received
 ui.ket_qua.trang_moi,Thư Tịch mới: %s,New Codex pages: %s
 ui.hud.phong_0,Bãi Biển,The Beach
+nguon.don,đòn,attack
+don.bong_no,bóng giả nổ,decoy burst
+don.dam_giao,đâm giáo,spear thrust
+don.vo_dau,vò dầu nổ,oil jar blast
+don.bay_kep,bẫy kẹp,snare trap
+don.lau_chay,lau cháy,burning reeds
+don.lua_cao,lửa cáo,fox fire
+don.vo_cheo,vồ chéo,cross pounce
+don.phan_than,bản giả nổ,decoy blast
+don.vong_lua,vòng lửa,fire ring
+don.mong_vuot,móng vuốt,claw volley
+don.vo,vồ,pounce
+don.ba_bong,ba bóng người,three shadows
+don.mua_lua,mưa lửa,fire rain
+don.bao_lua,bão lửa,fire storm
+don.cao_lua_doi,gọi Cáo Lửa,fox summon
+don.truon_bo,trườn lên bờ,shore lunge
+don.ha_mieng,há miệng,gaping maw
+don.song_quet,sóng quét,sweeping wave
+don.goi_ca,gọi cá,fish summon
+don.vong_song,vòng sóng,wave ring
+don.chan_ret,chân rết,centipede legs
+don.ma_troi.ban,bắn quạt,fan shot
+don.ho_ly.ban,bắn đôi,double shot
+don.cao_lua.cham,phóng lao,lunge
+ui.goi_y.trum_cao_ba_duoi,Bản thật có lửa ở 3 chóp đuôi — đánh bản giả là nổ lửa,The real fox has fire on its 3 tail tips — hit a fake and it bursts into flame
+ui.goi_y.trum_ho_tinh,"Lửa cáo đuổi theo nhưng quay chậm — chạy vòng, dụ nó đâm cột","Fox fire chases you but turns slowly — run in circles, lure it into a pillar"
+ui.goi_y.trum_ho_tinh_pha_2,Bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là hồi máu cho Hồ Tinh,The real one has fox fire on its back — get close; hitting a fake heals the Nine-Tailed Fox
+ui.goi_y.trum_ho_tinh_pha_3,Đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước: nó chậm và nhận thêm đòn,Standing in water you strike faster — lure the fox into it: it slows and takes extra damage
+ui.goi_y.cong,Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn,Shoot the sluice gate to flood the field — you strike faster standing in it
+nguon.yeu_quai,Yêu quái,Demon

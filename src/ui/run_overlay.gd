@@ -51,6 +51,7 @@ var _last_hit_source: String = ""
 var _abandon_armed: bool = false
 var _kills: int = 0
 var _boss_killed: bool = false     # đã hạ trùm / trùm phụ trong lượt (dòng "Thuồng Luồng đã bị trừ" chỉ hiện khi đúng)
+var _boss_killed_kind: String = "" # loại trùm vừa hạ (dòng "<trùm> đã bị trừ" ở Kết quả hết lát cắt)
 var _slice_done: bool = false
 var _detail: Label                  # Tạm dừng: mô tả kỹ năng đang chọn
 var _count_label: Label             # Kết quả: vỏ sò chạy số
@@ -169,6 +170,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_kills += 1
 				if bool(e.get("boss", false)):
 					_boss_killed = true
+					_boss_killed_kind = str(e.get("kind", ""))
 			Events.BOSS_DEFEATED:
 				var room := rc.world.state.room_index if rc != null and rc.world != null else 0
 				if slice_end_room > 0 and room >= slice_end_room and not _slice_done and rc != null:
@@ -457,9 +459,11 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		_panel_seal = 1   # thắng / qua lát cắt: triện tròn mặt trời (thua: vuông chim Lạc)
 	if _slice_done:
 		# GĐMT lượt 1 §5: `--het-sau=9` ghi "Thuồng Luồng đã bị trừ" khi chưa gặp trùm — chỉ ghi khi thật sự đã hạ trùm phụ / trùm.
-		var sub_key := "ui.ket_qua.het_lat_cat" if _boss_killed else "ui.ket_qua.het_lat_cat_chua_trum"
-		var sub_fb := "Hết bản thử — Thuồng Luồng đã bị trừ" if _boss_killed else "Hết bản thử"
-		box.add_child(_center(UiKit.label(UiKit.tr_or(sub_key, sub_fb), 8, UiKit.CHU_LAN)))
+		# Tên trùm theo con vừa hạ (chơi thử story 005: chương 2 ghi "Thuồng Luồng" dù vừa hạ Cáo Ba Đuôi); thiếu thì `trum_phu` của chương.
+		var sub := UiKit.tr_or("ui.ket_qua.het_lat_cat_chua_trum", "Hết bản thử")
+		if _boss_killed:
+			sub = UiKit.trf("ui.ket_qua.het_lat_cat", "Hết bản thử — %s đã bị trừ", [killer_name(slain_boss_kind(w))])
+		box.add_child(_center(UiKit.label(sub, 8, UiKit.CHU_LAN)))
 	box.add_child(_center(UiKit.label(UiKit.trf("ui.ket_qua.phong", "Chương %d · phòng %d", [w.state.chapter, room]), 10, UiKit.MUC)))
 	var secs := int(float(w.step_index) / float(World.STEPS_PER_SECOND))
 	var grid := GridContainer.new()
@@ -498,6 +502,15 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		_bonus_button = _add_button(box, UiKit.tr_or("ui.ket_qua.thuong_them", "+50% vỏ sò (quảng cáo)"), _on_bonus)
 		_bonus_button.name = "NutThuongThem"
 	_add_button(box, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"), func() -> void: village_requested.emit())
+
+
+## Trùm đã hạ trong lượt cho dòng "Hết bản thử — <trùm> đã bị trừ": loại trùm của sự kiện ENEMY_KILLED, không có thì `trum_phu` của chương.
+func slain_boss_kind(w: World) -> String:
+	if _boss_killed_kind != "":
+		return _boss_killed_kind
+	if w != null and w.rules != null and w.state != null:
+		return str(w.rules.chapter(w.state.chapter).get("trum_phu", ""))
+	return ""
 
 
 ## Thẻ nhỏ "Trang Thư Tịch mới" ở Kết quả (05 §4.8): tên các trang mở trong lượt.
@@ -576,7 +589,8 @@ func _center(l: Label) -> Label:
 
 
 ## "Tôm Binh (đạn)", "Cá Kiếm (húc)" (05 §4.8): tên quái từ `owner_kind` (hoặc `cham:<kind>`), tên đòn từ `attack`
-## (khóa `don.<id>`), không có đòn thì theo nguồn (đạn / chạm thân / gai).
+## (khóa `don.<quái>.<id>` rồi `don.<id>`), không có đòn thì theo nguồn (đạn / chạm thân / gai). Thiếu khóa thì tên chung ("đòn",
+## "Yêu quái") — **không bao giờ in mã thô** (chơi thử story 005: "Hồ Tinh (mua_lua)", "Yêu Binh Khiên (dam_giao)").
 static func killer_text(hit: Dictionary) -> String:
 	var src := str(hit.get("source", ""))
 	var kind := str(hit.get("owner_kind", ""))
@@ -585,7 +599,7 @@ static func killer_text(hit: Dictionary) -> String:
 	var how := ""
 	var atk := str(hit.get("attack", ""))
 	if atk != "":
-		how = UiKit.tr_or("don.%s" % atk, atk)
+		how = attack_name(kind, atk)
 	elif src == "dan":
 		how = UiKit.tr_or("nguon.dan", "đạn")
 	elif src.begins_with("cham:"):
@@ -593,13 +607,34 @@ static func killer_text(hit: Dictionary) -> String:
 	elif src == "gai":
 		return UiKit.tr_or("nguon.gai_dai", "Ô gai")
 	else:
-		how = UiKit.tr_or("don.%s" % src, src)
+		how = attack_name(kind, src)
 	if kind == "":
 		return how
-	return "%s (%s)" % [UiKit.monster_name(kind), how]
+	return "%s (%s)" % [killer_name(kind), how]
 
 
-## Mẹo theo nguyên nhân (05 §4.8, `assets/data/meo.json`): trùm → mẹo của trùm đó; gai; chạm thân; đòn có báo trước (vạch/vòng đỏ); đạn.
+## Tên đòn cho "Bị hạ bởi": `don.<quái>.<id>` (vd. Ma Trơi "bắn quạt") → `don.<id>` → tên chung `nguon.don` ("đòn").
+static func attack_name(kind: String, atk: String) -> String:
+	if kind != "":
+		var k := "don.%s.%s" % [kind, atk]
+		var s := TranslationServer.translate(k)
+		if s != k:
+			return s
+	return UiKit.tr_or("don.%s" % atk, UiKit.tr_or("nguon.don", "đòn"))
+
+
+## Tên quái cho "Bị hạ bởi": `quai.<kind>.ten`; bản giả của trùm / bóng giả (`<kind>_gia`) mang tên bản thật; thiếu → "Yêu quái".
+static func killer_name(kind: String) -> String:
+	for k: String in [kind, kind.trim_suffix("_gia")]:
+		var key := "quai.%s.ten" % k
+		var s := TranslationServer.translate(key)
+		if s != key:
+			return s
+	return UiKit.tr_or("nguon.yeu_quai", "Yêu quái")
+
+
+## Mẹo theo nguyên nhân (05 §4.8, `assets/data/meo.json`): trùm → mẹo của trùm đó; quái có mục riêng (`quai.<id>`, chương 2) → mẹo
+## của đòn đó; vật thể (`vat.<nguồn>`); gai; chạm thân; đòn có báo trước (vạch/vòng đỏ); đạn.
 ## Xoay vòng theo `salt` (bước mô phỏng lúc chết). "" nếu không có bảng.
 static func tip_for(hit: Dictionary, salt: int) -> String:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIPS_PATH)) if FileAccess.file_exists(TIPS_PATH) else null
@@ -610,11 +645,19 @@ static func tip_for(hit: Dictionary, salt: int) -> String:
 	var src := str(hit.get("source", ""))
 	var kind := str(hit.get("owner_kind", ""))
 	var cause := "dan"
-	var trum: Dictionary = d.get("trum", {})
-	if kind != "" and trum.has(kind):
-		var tk: Dictionary = trum[kind]
+	if kind == "" and src.begins_with("cham:"):
+		kind = src.substr(5)
+	kind = kind.trim_suffix("_gia")
+	# Trùm (`trum.<id>`) rồi quái thường (`quai.<id>`, story 005): mẹo theo đòn `don.<attack>`, không có thì mẹo chung của con đó.
+	for section: String in ["trum", "quai"]:
+		var sec: Dictionary = d.get(section, {})
+		if kind == "" or not sec.has(kind):
+			continue
+		var tk: Dictionary = sec[kind]
 		var by_attack: Dictionary = tk.get("don", {})
 		var atk := str(hit.get("attack", ""))
+		if atk == "" and src.begins_with("cham:"):
+			atk = "cham"
 		if by_attack.has(atk):
 			var al: Array = (by_attack[atk] as Dictionary).get(lang, (by_attack[atk] as Dictionary).get("vi", []))
 			if not al.is_empty():
@@ -622,6 +665,12 @@ static func tip_for(hit: Dictionary, salt: int) -> String:
 		var arr: Array = tk.get(lang, tk.get("vi", []))
 		if not arr.is_empty():
 			return str(arr[posmod(salt, arr.size())])
+	# Vật thể không chủ (vò dầu, bẫy kẹp, lau cháy — source = id đòn): mẹo riêng `vat.<nguồn>`.
+	var vat: Dictionary = d.get("vat", {})
+	if kind == "" and vat.has(src):
+		var vl: Array = (vat[src] as Dictionary).get(lang, (vat[src] as Dictionary).get("vi", []))
+		if not vl.is_empty():
+			return str(vl[posmod(salt, vl.size())])
 	if src == "gai":
 		cause = "gai"
 	elif src.begins_with("cham:"):

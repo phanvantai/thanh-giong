@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách.",
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay).",
   "vach_do": {
     "vi": [
       "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!",
@@ -90,6 +90,289 @@
           ]
         }
       }
+    },
+    "cao_ba_duoi": {
+      "vi": [
+        "Bản thật có lửa ở 3 chóp đuôi — đánh bản giả là nổ lửa.",
+        "Vồ chéo đâm tường thì Cáo Ba Đuôi choáng 1 s — đánh ngay lúc đó."
+      ],
+      "en": [
+        "The real fox has fire on its 3 tail tips — hitting the fake makes it burst into flame.",
+        "When the cross pounce hits a wall, the fox is stunned for 1 s — strike then."
+      ],
+      "don": {
+        "lua_cao": {
+          "vi": [
+            "Lửa cáo đuổi theo nhưng quay chậm — chạy vòng quanh nó, hoặc dụ nó đâm vào cột đá."
+          ],
+          "en": [
+            "Fox fire chases you but turns slowly — run in a circle, or lure it into a stone pillar."
+          ]
+        },
+        "vo_cheo": {
+          "vi": [
+            "Vạch đỏ là đường vồ — bước ngang ra khỏi vạch trước khi nó lao; đâm tường xong nó choáng, đánh ngay."
+          ],
+          "en": [
+            "The red line is the pounce path — step off it before the lunge; after hitting a wall it is stunned, strike."
+          ]
+        },
+        "phan_than": {
+          "vi": [
+            "Bản giả không có lửa ở chóp đuôi; trúng đòn nó nổ 4 viên chéo — đánh bản có lửa đuôi, đừng đứng chéo góc bản giả."
+          ],
+          "en": [
+            "The fake has no fire on its tail tips; hit it and it bursts 4 diagonal shots — aim for the one with fiery tails."
+          ]
+        },
+        "vong_lua": {
+          "vi": [
+            "Sau mỗi cú vồ, 8 viên lửa tỏa tròn và khe hở luôn quay về phía bạn — đứng yên trong khe hoặc lùi xa."
+          ],
+          "en": [
+            "After each pounce 8 fireballs burst in a ring with the gap facing you — hold still in the gap or back off."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đừng đứng sát Cáo Ba Đuôi — giữ xa, chờ nó vồ hụt vào tường rồi đánh."
+          ],
+          "en": [
+            "Don't hug the Three-Tailed Fox — keep away, let it pounce into a wall, then strike."
+          ]
+        }
+      }
+    },
+    "ho_tinh": {
+      "vi": [
+        "Pha 2: bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là nổ lửa và hồi máu cho Hồ Tinh.",
+        "Pha 3: đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước, nó chậm và nhận thêm đòn."
+      ],
+      "en": [
+        "Phase 2: the real one has fox fire on its back — get close; hitting a fake bursts into fire and heals the fox.",
+        "Phase 3: standing in water you strike faster — lure the fox into it, it slows and takes extra damage."
+      ],
+      "don": {
+        "lua_cao": {
+          "vi": [
+            "Ba quả lửa cáo đuổi theo nhưng quay chậm — chạy vòng quanh, hoặc dụ chúng đâm vào cột đá."
+          ],
+          "en": [
+            "Three fox fires chase you but turn slowly — run in a circle or lure them into a stone pillar."
+          ]
+        },
+        "mong_vuot": {
+          "vi": [
+            "Giơ vuốt là 5 vạch mảnh chỉ đường 5 viên — đứng vào khe giữa hai vạch hoặc ra ngoài quạt."
+          ],
+          "en": [
+            "The raised claw shows 5 thin lines for 5 shots — stand in a gap between two lines or leave the fan."
+          ]
+        },
+        "vo": {
+          "vi": [
+            "Vạch đỏ là đường vồ — bước ngang khỏi vạch; lao xong Hồ Tinh đứng 0,6 s, đánh lúc đó."
+          ],
+          "en": [
+            "The red line is the pounce path — step off it; after the lunge the fox stands still for 0.6 s, strike then."
+          ]
+        },
+        "ba_bong": {
+          "vi": [
+            "Mỗi bóng người bắn quạt 3 viên — áp sát bản có lửa sau lưng, đừng đứng giữa hai bóng."
+          ],
+          "en": [
+            "Every shadow fires a 3-shot fan — close in on the one with fire on its back, don't stand between two shadows."
+          ]
+        },
+        "mua_lua": {
+          "vi": [
+            "Sáu vòng đỏ rơi quanh bạn sau 0,8 s — chạy ra khỏi mọi vòng ngay khi thấy, đừng đứng yên."
+          ],
+          "en": [
+            "Six red rings drop around you after 0.8 s — run out of every ring the moment you see them, don't stand still."
+          ]
+        },
+        "bao_lua": {
+          "vi": [
+            "Bão lửa xoắn quay chậm — chạy vòng cùng chiều xoắn và giữ xa tâm."
+          ],
+          "en": [
+            "The fire storm spirals slowly — circle in the same direction as the spiral and stay away from the centre."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đừng đứng sát Hồ Tinh — giữ khoảng cách, đuôi rụng còn hóa Cáo Lửa lao vào bạn."
+          ],
+          "en": [
+            "Don't hug the Nine-Tailed Fox — keep your distance; fallen tails turn into Fire Foxes that lunge at you."
+          ]
+        }
+      }
+    }
+  },
+  "quai": {
+    "cao_lua": {
+      "vi": [
+        "Cáo Lửa rung mình 0,6 s rồi phóng thẳng — thấy rung là bước ngang khỏi đường phóng."
+      ],
+      "en": [
+        "A Fire Fox shivers for 0.6 s, then dashes straight — when it shivers, step aside."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Cáo Lửa rung mình 0,6 s rồi phóng thẳng — thấy rung là bước ngang khỏi đường phóng; nó nghỉ đi chậm sau mỗi lần lao."
+          ],
+          "en": [
+            "A Fire Fox shivers for 0.6 s, then dashes straight — when it shivers, step aside; it walks slowly after each dash."
+          ]
+        }
+      }
+    },
+    "ma_troi": {
+      "vi": [
+        "Vòng xanh trên sàn là chỗ Ma Trơi sắp hiện ra — tránh xa vòng xanh."
+      ],
+      "en": [
+        "A green ring on the floor is where a Will-o'-Wisp will appear — stay away from it."
+      ],
+      "don": {
+        "ban": {
+          "vi": [
+            "Ma Trơi hiện ra ở vòng xanh rồi bắn quạt 3 viên — thấy vòng xanh thì tránh xa, kéo ngang lách giữa hai viên."
+          ],
+          "en": [
+            "A Will-o'-Wisp appears at the green ring and fires a 3-shot fan — keep away from green rings, slide between two shots."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đừng đứng lên vòng xanh — Ma Trơi hiện ra ngay đó."
+          ],
+          "en": [
+            "Don't stand on a green ring — the Will-o'-Wisp appears right there."
+          ]
+        }
+      }
+    },
+    "doi_dem": {
+      "vi": [
+        "Dơi Đêm bay lượn về phía bạn — bắn sớm từ xa, trúng đòn nó bật lùi."
+      ],
+      "en": [
+        "Night Bats weave toward you — shoot them early from afar; hits knock them back."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Dơi Đêm bay lượn về phía bạn — bắn sớm từ xa (trúng đòn nó bật lùi), đừng để cả bầy áp sát."
+          ],
+          "en": [
+            "Night Bats weave toward you — shoot early from afar (hits knock them back), don't let the swarm close in."
+          ]
+        }
+      }
+    },
+    "ho_ly": {
+      "vi": [
+        "Hồ Ly thật có đốm lửa nhấp ở chóp đuôi, bóng giả thì không."
+      ],
+      "en": [
+        "The real Mirage Fox has a flickering flame on its tail tip; the decoys don't."
+      ],
+      "don": {
+        "ban": {
+          "vi": [
+            "Hồ Ly bắn 2 viên liền nhau — kéo ngang một bước sau viên đầu."
+          ],
+          "en": [
+            "The Mirage Fox fires 2 shots in a row — slide one step aside after the first."
+          ]
+        },
+        "bong_no": {
+          "vi": [
+            "Bóng giả không có lửa ở chóp đuôi; bắn trúng là nổ 3 viên lửa cáo — đừng đứng sát bóng giả, tìm con có lửa đuôi."
+          ],
+          "en": [
+            "Decoys have no flame on the tail tip; hit one and it bursts 3 fox fires — don't stand next to decoys, find the one with the flame."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Giữ khoảng cách với Hồ Ly và bóng của nó — bóng giả tan ra là nổ lửa."
+          ],
+          "en": [
+            "Keep away from the Mirage Fox and its decoys — a popped decoy bursts into fire."
+          ]
+        }
+      }
+    },
+    "yeu_binh": {
+      "vi": [
+        "Khiên chặn đạn phía trước — vòng sang bên hoặc ra sau lưng Yêu Binh để đánh."
+      ],
+      "en": [
+        "The shield blocks shots from the front — circle to the side or back of the Shieldbearer."
+      ],
+      "don": {
+        "dam_giao": {
+          "vi": [
+            "Vào trong 40 px là Yêu Binh đâm giáo sau vạch 0,5 s — thấy vạch thì lùi xa, đánh từ bên hông."
+          ],
+          "en": [
+            "Inside 40 px the Shieldbearer thrusts after a 0.5 s line — when you see it, back off and attack from the side."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đừng đứng sát Yêu Binh — trong 40 px nó đâm giáo; đánh từ xa, vòng ra sau khiên."
+          ],
+          "en": [
+            "Don't hug the Shieldbearer — inside 40 px it thrusts its spear; fight from range, behind the shield."
+          ]
+        }
+      }
+    }
+  },
+  "goi_y_trum": {
+    "thuong_luong": {
+      "mo_dau": "trum_phu"
+    },
+    "cao_ba_duoi": {
+      "mo_dau": "trum_cao_ba_duoi"
+    },
+    "ho_tinh": {
+      "mo_dau": "trum_ho_tinh",
+      "pha_2": "trum_ho_tinh_pha_2",
+      "pha_3": "trum_ho_tinh_pha_3"
+    }
+  },
+  "vat": {
+    "vo_dau": {
+      "vi": [
+        "Vò dầu vỡ thì nổ vòng 28 px sau 0,6 s — đừng đứng sát vò khi bắn nó."
+      ],
+      "en": [
+        "A broken oil jar explodes in a 28 px ring after 0.6 s — don't stand next to it when you shoot it."
+      ]
+    },
+    "bay_kep": {
+      "vi": [
+        "Vòng răng nâu trên sàn là bẫy kẹp — đi vòng qua, đừng bước lên."
+      ],
+      "en": [
+        "The brown toothed ring on the floor is a snare trap — walk around it, never step on it."
+      ]
+    },
+    "lau_chay": {
+      "vi": [
+        "Ô lau có khung đỏ đứt nét là sắp cháy — rời khỏi bãi lau, đứng trên đất trống."
+      ],
+      "en": [
+        "Reeds with a dashed red frame are about to burn — leave the reed bed, stand on bare ground."
+      ]
     }
   }
 }

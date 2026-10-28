@@ -30,6 +30,9 @@ bóng giả Hồ Ly, khiên + đâm giáo Yêu Binh; 14 sơ đồ c2_* theo lu�
 về tay ≈ 1,28 s, xuyên + 2 lần mỗi quái, chạm tường quay về, một loạt bay cùng lúc, cấp 5 nảy, Nảy Tường / Xuyên Giáp),
 `tests/test_core_replay.gd` (tất định 3 lần, ghi → JSON → phát lại 3 lần cùng băm, seed 64 bit, lưu đầu phòng → tải → chơi tiếp cùng băm,
 SaveIO `.bak`, mọi bản ghi `tests/phat_lai/`).
+Story 005 sửa chơi thử (giao diện): `tests/test_bi_ha.gd` (mọi id đòn gây chết chương 1–2 — rút từ `assets/data/trum/*.json` + mã `src/core/ai/*.gd`,
+`props.gd` — có tên `don.*` vi + en; "Bị hạ bởi" không in mã thô; mẹo riêng cho từng đòn của Cáo Ba Đuôi / Hồ Tinh và 5 quái chương 2),
+`tests/test_goi_y_c2.gd` (gợi ý trùm theo `meo.json › goi_y_trum`, Hồ Tinh pha 2/3, gợi ý cống `=`, "Hết bản thử — Cáo Ba Đuôi đã bị trừ").
 
 Đổi luật có chủ ý làm lệch `bam_cuoi`: `GODOT --headless --path . -s res://tools/phat_lai.gd -- --ghi-lai` (ghi rõ lý do trong commit).
 Tạo bản ghi mới: `... -s res://tools/phat_lai.gd -- --tao=res://tests/phat_lai/<tên>.json --seed=N --giay=150 --bat-tu`.
@@ -76,8 +79,8 @@ Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có
 | `luu_giua_luot.txt` | `--seed=5 --moi` | (M2, story 002) Vào phòng 2, đánh dở, `mo_lai` (tắt app, mở lại) → tiếp tục đúng phòng 2 từ đầu phòng: ô P, đủ quái, giữ kỹ năng / vỏ sò / máu lúc vào phòng; chơi tiếp tới chọn thẻ |
 | `chet_tat_app.txt` | `--seed=5 --moi --phong=10` | (M2, story 002) Chết ở Thuồng Luồng (không bất tử) → bảng Hồi sinh? → `mo_lai` → vẫn bảng Hồi sinh? (không vào phòng), máu 0, quyền hồi sinh chưa dùng → Thôi → Kết quả |
 | `trum_ngu_tinh.txt` | `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (M2, story 002) Ngư Tinh: tới pha 3 → 2 lò bật; đi tới lò nhặt Khối Sắt Nung, đứng yên ném trúng miệng (`kiem sat_nung` trung:1); hạ trùm → Kết quả (≈ 150 s mô phỏng) |
-| `trum_ho_tinh.txt` | `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (story 005 tiêu chí 6) Hồ Tinh: đứng tự đánh tới pha 2 (đuôi 9 → 6) → 3 bóng người (`kiem ho_tinh` nguoi:co ban:3), chụp `trum_ho_tinh_pha2.png` (cho `kiem_doc_duoc.py --ho-tinh`); đi về phía bản thật → trúng 3 đòn → hiện hình, bản giả tan, không hồi máu (≈ 60 s mô phỏng) |
-| `cong_lang.txt` | `--seed=7 --chuong=2 --phong=4 --bat-tu` | (story 005, cơ chế chương 2) Cống làng `c2_03`: đứng sát cống → tự ngắm bắn vỡ (3 đòn) → ruộng `t` báo trước 0,5 s rồi ngập → đứng ruộng ngập +20% tốc đánh, quái đi bộ trong ruộng chậm 40% (`kiem cong`) |
+| `trum_ho_tinh.txt` | `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (story 005 tiêu chí 6) Hồ Tinh: đứng tự đánh tới pha 2 (đuôi 9 → 6) → 3 bóng người (`kiem ho_tinh` nguoi:co ban:3), chụp `trum_ho_tinh_pha2.png` (cho `kiem_doc_duoc.py --ho-tinh`); đi về phía bản thật → trúng 3 đòn → hiện hình, bản giả tan, không hồi máu; (29/10) đứng tự đánh tới pha 3 → nước dâng 2 cột, chụp `trum_ho_tinh_pha3.png` (≈ 126 s mô phỏng) |
+| `cong_lang.txt` | `--seed=10 --chuong=2 --phong=4 --bat-tu` | (story 005, cơ chế chương 2) Cống làng `c2_03`: đứng sát cống → tự ngắm bắn vỡ (3 đòn) → ruộng `t` báo trước 0,5 s rồi ngập → đứng ruộng ngập +20% tốc đánh, quái đi bộ trong ruộng chậm 40% (`kiem cong`) |
 | `lang_luot.txt` | `--seed=5 --bat-tu --moi --lang` | (story 004 phần 1) Làng → Lên đường → Chọn chương (thẻ chương 2 khóa) → VÀO → lượt → Tạm dừng › Bỏ lượt hai bước → Kết quả → Về Làng (mở thêm Mặt Trống + Thư Tịch; Mặt Trống → màn Mặt Trống → Quay lại); lượt 2: Tạm dừng › Lưu và về Làng → thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng (lưới dưới có Thành tựu / Trang phục / Thử thách). Chạy một mình (`--moi`) |
 | `mat_trong.txt` | `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/lang_mat_trong.json` | (story 004 phần 2) Mặt Trống: chọn Thân Rồng → Khắc trừ 150 vỏ sò (1000 → 850), ô vòng 4 khóa; Lò Đúc: Nâng Lao Đồng trừ 600 (→ 250), Mở Nỏ Đồng miễn phí (đã thắng chương 1); Mặt Trống: thiếu sò thì Khắc không trừ; lượt sau máu 110/110 + Lao Đồng cấp 2. Chạy một mình |
 | `cua_hang_stub.txt` | `--seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json` | (story 004 phần 4) Monetization Stub: chết ở phòng 10 → Hồi sinh? → "Xem quảng cáo · hồi 50%" (hộp [Quảng cáo giả lập] 1 s) → 50/100, đếm 1 quảng cáo; Bỏ lượt → Kết quả → "+50% vỏ sò (quảng cáo)" (40 → 60); lượt 2 chết → Thôi → Kết quả THUA; Cửa hàng: dải BẢN THỬ, mua 120 Ngọc (Đồng ý → 120), Ấn Thủy Phủ Hủy (không đổi) rồi Đồng ý (quyền + 300 → 420), Khôi phục giao dịch. Chạy một mình |
@@ -98,6 +101,9 @@ máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-h
 (tiêu chí M0b (6)).
 
 **Vào thẳng phòng N có build như người chơi thật**: `--phong=N` trần vào phòng N **tay trắng** (giữ nguyên cho kịch bản và bản phát lại).
+Chương ≥ 2 (29/10): sơ đồ phòng N được rút **sau khi rút trước sơ đồ cho phòng 2..N−1** (`World._preroll_maps`, cùng luồng `map` + danh sách
+sơ đồ gần đây) — cùng seed, mỗi N ra sơ đồ riêng (trước đó mọi N ≥ 3 ra một sơ đồ). Chương 1 giữ cách cũ (bản phát lại / kịch bản chương 1
+không đổi), nên ở chương 1 cùng seed vẫn có thể ra cùng sơ đồ cho các N liền nhau.
 Thêm `--the-tu-dong[=mức]` thì trước khi vào phòng N áp **N−2 lần chọn thẻ tự động** (phòng 10 = 8 thẻ, 02 §11.1): bộ chọn thẻ của bot
 (`BotBrain.auto_picks`, mức = giá trị cờ, không có thì mức của `--tu-dong`, rồi `trung_binh`) chọn trên một World nháp qua `RunDecision` /
 `World.apply_decision`, tất định theo seed; danh sách nối sau `--ky-nang` vào `go_loi.ky_nang` (nằm trong bản phát lại). Log in
@@ -111,6 +117,12 @@ lần chạy; `--tiep-tuc` vẫn dùng được khi muốn chạy hai lần Godo
 `--menu` = đường người chơi mở app (chưa chơi lượt nào và không lượt dở → vào thẳng lượt, 05 §7.1; còn lại → Làng, lượt dở hiện thẻ Tiếp tục);
 `--lang` = mở thẳng Làng (kịch bản `lang_luot`, ảnh chụp Làng). `mo_lai` trong lượt vẫn tiếp tục ngay (như mở app rồi bấm Tiếp tục).
 Kịch bản chạy song song cùng lúc dùng chung `user://kiem_thu/` → chạy `luu_giua_luot` / `chet_tat_app` / `lang_luot` **một mình** (`--moi` xóa lượt lưu của lần chạy khác).
+**Lượt bot / ảnh chụp không ghi hồ sơ** (`--tu-dong`, `--anh`, `--do-hieu-nang` → `main.gd::run_saves` = false): không tăng `so_luot`, không ghi
+thắng chương, **không mở trang Thư Tịch**, không có dòng "Thư Tịch mới" ở Kết quả — thắng Hồ Tinh bằng bot rồi về Làng thì trang Hồ Tinh vẫn "?"
+(chơi thử story 005, người A lỗi 6: đúng thiết kế, không phải lỗi). Muốn kiểm mở trang thì chạy kịch bản chạm (lưu được) hoặc chơi tay. Riêng lượt
+dở **nạp lại từ đĩa** (Làng › Tiếp tục / Bỏ lượt) luôn lưu, kể cả trong lần chạy có `--tu-dong` (sửa 29/10: trước đó Bỏ lượt ở Làng trong lần
+chạy bot không xóa `luot_choi.txt` → kẹt thẻ "Tiếp tục", `tests/test_luu.gd::test_bo_luot_o_lang_khi_chay_co_bot_xoa_luot_do`).
+Tranh truyện (t1–t8, kể cả t4 khi thắng chương 2) **chưa có màn xem** — story 007 (05 §4.13); trang `van_hoa_ho_tay` (mở khi xem t4) vì thế chưa mở được.
 **`--ho-so=<file>` không dính** (sửa 28/10): lần chạy có `--ho-so` dùng thư mục riêng `user://kiem_thu_ho_so/`, **xóa sạch đầu mỗi lần
 chạy**, rồi ghi hồ sơ mẫu vào đó. Mọi thứ lần chạy đó lưu (kết thúc lượt, cài đặt, lượt dở) cũng nằm ở đó, nên `mo_lai` trong cùng lần chạy vẫn
 đọc lại đúng mẫu; còn `user://kiem_thu/` không bị đụng — lần chạy kiểm thử sau (không `--ho-so`, không `--moi`) đọc hồ sơ kiểm thử của chính

@@ -14,7 +14,7 @@
     "mo_dau": "gam (giây): gầm mở đầu, đứng yên",
     "duoi": "9 đuôi × 3 đốt 12 × 12 (03 §4.3); khoang px; goc_xoe °",
     "dot_mau": "so_dot (9), bat_tu s khi rụng đuôi, quai (id quái rơi), so_con, toi_da_song, cach_nguoi_choi px (Cáo Lửa không hiện sát người chơi)",
-    "nuoc": "pha 3: chu_ky s giữa hai lần lấn cột, cot_toi_da mỗi bên, he_so_nhan (Hồ Tinh trong nước nông nhận ×1,2), cham_trum (Hồ Tinh trong nước chậm 40%)",
+    "nuoc": "pha 3: chu_ky s giữa hai lần lấn cột, bao_truoc s (view: bọt nhấp trên cột sắp ngập — chỉ hình, không đổi lõi), cot_toi_da mỗi bên, he_so_nhan (Hồ Tinh trong nước nông nhận ×1,2), cham_trum (Hồ Tinh trong nước chậm 40%)",
     "nguoi": "hb của bóng người (bản thật lúc hóa người và bản giả); neo_lua = chỗ lửa cáo sau lưng bản thật (logic, = khung_hinh.json › trum/ho_tinh.png nguoi.neo_lua_lung)",
     "manh": "Chain.from_parts: than (chinh 64 × 48, hb 20, chạm 14) + duoi_<i>_<j> 27 đốt (hb 5, ×1, chạm 0)",
     "don": "A lua_cao · B mong_vuot (quạt so_vien, goc_quat, vạch rong_vach) · C vo (toc_lao, dai_toi_da, hoi s đứng sau vồ) · D ba_bong (bao_truoc = khói; so_bong, cach_nhau, cach_nguoi_choi, nhip, ban_dau, quạt so_vien/goc_quat/toc_dan/st, thoi_gian, trung_toi_da, trung_cach (s: các viên trúng bản thật cách nhau ít hơn = một đòn — loạt Đa Tia không tính 3 đòn), no: so_vien_no/toc_no/st_no/loai_no, hoi_mau tỉ lệ máu tối đa) · E mua_lua (so_vong, ban_kinh, cach) · F bao_lua (so_nhanh, nhip, quay °/s, thoi_gian, ban_kinh_tu)",
@@ -38,7 +38,7 @@
   "mo_dau": {"gam": 1.2},
   "duoi": {"so_duoi": 9, "dot_moi_duoi": 3, "khoang": 9, "goc_xoe": 150, "neo": [-24.7, -1.9]},
   "dot_mau": {"so_dot": 9, "bat_tu": 1.0, "quai": "cao_lua", "so_con": 1, "toi_da_song": 3, "cach_nguoi_choi": 48},
-  "nuoc": {"chu_ky": 7.0, "cot_toi_da": 3, "he_so_nhan": 1.2, "cham_trum": 0.4},
+  "nuoc": {"chu_ky": 7.0, "bao_truoc": 0.5, "cot_toi_da": 3, "he_so_nhan": 1.2, "cham_trum": 0.4},
   "nguoi": {"hb": 10, "neo_lua": [-3.0, 3.0]},
   "manh": [
     {"id": "than", "loai": "chinh", "hinh": [64, 48], "hb": 20, "he_so_nhan": 1.0, "cham": 14},

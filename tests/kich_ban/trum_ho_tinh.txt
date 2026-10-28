@@ -2,8 +2,8 @@
 # → pha 2 "Hóa người": 3 bóng người, chỉ bản thật có lửa cáo → chụp ảnh → đi về phía bản thật (gần nó hơn hai bản giả, tự ngắm chọn nó)
 # → bản thật trúng 3 đòn → hiện lại hình cáo, hai bản giả tan, không bản giả nào bị bắn (không hồi máu). Story 005 tiêu chí 6.
 # Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/trum_ho_tinh.txt --seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
-# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/trum_ho_tinh.txt <cờ trên> --toc=4  (≈ 44 s mô phỏng)
-# Sơ đồ c2_tru (luồng G): người chơi ở ô P (136, 392). Đứng yên tới 40,75 s (28/10: máu 5.500; trước 56,75 s với 8.000): pha 2 vừa hóa người, bản thật ở (40, 312) — chỗ ba bóng người theo
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/trum_ho_tinh.txt <cờ trên> --toc=4  (≈ 126 s mô phỏng)
+# Sơ đồ c2_tru (luồng G): người chơi ở ô P (136, 392). Đứng yên tới 42,4 s (29/10: trùm chống kẹt lúc nghỉ — pha 2 muộn hơn 1,65 s; 28/10: 40,75 s với máu 5.500; trước 56,75 s với 8.000): pha 2 vừa hóa người, bản thật ở (40, 312) — chỗ ba bóng người theo
 # seed + chỗ người chơi lúc đòn D bắt đầu (đổi số trùm / bộ kỹ năng / sơ đồ thì chạy lại, xem `kiem ho_tinh`, sửa hướng `keo`). Giá trị
 # mong đợi: tests/kich_ban/README.md. Mục `kiem ho_tinh`: "duoi:N nguoi:co|khong ban:B that:x,y lua:co|khong nuoc:C".
 
@@ -14,7 +14,7 @@ kiem trum_pha            # 1
 kiem ho_tinh             # duoi:9 nguoi:khong ban:1 … lua:co nuoc:0
 
 # --- 2. Đứng tự đánh tới pha 2 (đuôi 6) → khói 0,6 s → 3 bóng người ---
-cho 40.25
+cho 41.9
 kiem trum_pha            # 2
 kiem ho_tinh             # duoi:6 nguoi:co ban:3 that:40,312 lua:co
 kiem trum_gia            # 2
@@ -33,4 +33,10 @@ cho 2.0
 kiem ho_tinh             # nguoi:khong ban:1
 kiem trum_gia            # 0
 kiem trum_mau            # trum_mau (< ranh đốt 6 = 3667/5500: không bản giả nào nổ hồi máu)
+
+# --- 5. (29/10, chơi thử lỗi 1) Đứng tự đánh tiếp tới pha 3: nước dâng cột 1 rồi cột 2 hai mép — ảnh để xem nước có VẼ không ---
+cho 80.0
+kiem trum_pha            # 3
+kiem ho_tinh             # … nuoc:2
+anh trum_ho_tinh_pha3.png
 thoat

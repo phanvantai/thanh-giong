@@ -75,10 +75,24 @@ def _vien_ngoai(vat: np.ndarray, day: float = VIEN_NGOAI, seed: int = 0) -> np.n
     return out
 
 
-def _khung(W: int, H: int, ve_vat, ve_bong=None, ve_tren=None, seed: int = 1, vien: bool = True) -> np.ndarray:
+def _quang_sang(vat: np.ndarray, trong: float = VIEN_NGOAI, day: float = 3.0, a_max: float = 0.85) -> np.ndarray:
+    """Quầng sáng giấy ố NGOÀI vành mực (bẫy kẹp, 29/10): đọc thành "vật nguy hiểm có viền" trên sàn đêm thay vì một đốm nâu.
+    Từ mép bóng hình cách `trong` (= vành mực) ra thêm `day` px texture, alpha `a_max` mờ dần về ngoài. Màu GIAY_TOI (kg_mau; không DAN_*)."""
+    m = vat[..., 3] >= 128
+    d = ndimage.distance_transform_edt(~m)
+    a = np.clip((trong + day + 0.5 - d) / day, 0.0, 1.0) * (d > trong - 0.5) * a_max
+    out = np.zeros_like(vat)
+    out[..., :3] = hex_rgb(GIAY_TOI)
+    out[..., 3] = np.round(a * 255).astype(np.uint8)
+    return out
+
+
+def _khung(W: int, H: int, ve_vat, ve_bong=None, ve_tren=None, seed: int = 1, vien: bool = True, quang: bool = False) -> np.ndarray:
     """Một khung: bóng đổ (dưới) → vành mực ngoài → vật → lớp trên (lửa: không viền ngoài)."""
     vat = KK.khung(W, H, ve_vat, seed=seed)
     out = KK.khung(W, H, ve_bong, seed=seed + 1) if ve_bong else np.zeros_like(vat)
+    if quang:
+        out = _chong(out, _quang_sang(vat))
     if vien:
         out = _chong(out, _vien_ngoai(vat, seed=seed))
     out = _chong(out, vat)
@@ -457,7 +471,7 @@ def ve_bay(tr, cx, cy, sap=False, seed=0):
     """Bẫy kẹp sắt của thợ săn nằm bẹp (gây hại, KHÔNG nguỵ trang): hai hàm sắt giấy ố gạch dày, răng trắng điệp, đĩa lẫy SON giữa,
     lò xo hai bên, xích mực nối cọc tre buộc dải vải SON (dân làng đánh dấu bẫy). sap = hàm đã dựng đứng khép, răng cài nhau."""
     rnd = random.Random(seed)
-    T = Bien(cx, cy, K * 0.82)    # thu 0,82: lò xo + viền ngoài nằm gọn trong ô 16 px logic
+    T = Bien(cx, cy, K * 0.86)    # thu 0,86 (29/10, trước 0,82 — chơi thử: bẫy nhỏ như đồ nhặt): lò xo + viền ngoài + quầng sáng vừa ô
     H = Hinh(T, VIEN, seed)
     yc = -5.0
     # xích → cọc (sau thân bẫy)
@@ -483,12 +497,12 @@ def ve_bay(tr, cx, cy, sap=False, seed=0):
         H.phan(ham, GIAY_TOI)
         H.gach(ham, khoang=0.9, day=0.42, tu=0.55)
         H.khoi(tron(0, yc, 4.2, 2.0, n=20))
-        # răng: tam giác trắng chĩa vào trong, quanh mép trong
-        for i in range(12):
-            a = i / 12 * 6.283 + 0.13
-            x0, y0 = math.cos(a) * 4.3, yc + math.sin(a) * 2.1
-            x1, y1 = math.cos(a) * 3.0, yc + math.sin(a) * 1.25
-            n = (-math.sin(a) * 0.55, math.cos(a) * 0.3)
+        # răng: 10 tam giác trắng TO chĩa vào trong (29/10: răng dài gần tới đĩa lẫy, chân rộng — chơi thử thấy "vòng răng nhỏ như vỏ sò")
+        for i in range(10):
+            a = i / 10 * 6.283 + 0.16
+            x0, y0 = math.cos(a) * 4.5, yc + math.sin(a) * 2.3
+            x1, y1 = math.cos(a) * 2.2, yc + math.sin(a) * 1.0
+            n = (-math.sin(a) * 0.95, math.cos(a) * 0.5)
             H.sang_poly([(x0 - n[0], y0 - n[1]), (x0 + n[0], y0 + n[1]), (x1, y1)])
         H.phan(tron(0, yc, 1.7, 0.9, n=12), SON, vien=0.45)        # đĩa lẫy
         H.sang([(-0.8, yc - 0.3), (0.2, yc - 0.5)], 0.25)
@@ -610,12 +624,13 @@ def sinh() -> list:
                             "(cột cụt + dòng nước chàm nhạt bọt trắng) tới hết phòng"))
     # `k` bẫy kẹp
     fr = [_khung(64, 64, lambda t, s=s: ve_bay(t, 32, 56, s, seed=151), lambda t: bong_dat(t, 32, 56 - 4 * K, 6.0 * K, 2.6 * K, a=0.34),
-                 seed=151) for s in (False, True)]
+                 seed=151, quang=True) for s in (False, True)]
     out.append(_luu(fr, 2, "vat_the/c2_bay_kep.png", khung=[64, 64], khung_px=[64, 64], chan_px=[32, 56],
                     hoat_canh={"mo": [0], "sap": [1]}, chuong=2,
                     dat="chan_px trùng giữa đáy ô `k` (như vo_sanh); vật bẹp — vẽ ở lớp sàn hoặc xếp theo y đều được",
                     ghi_chu="§4.1 bẫy riêng chương 2: dẫm vào → Trói 0,6 s + mất 6; Cáo Lửa lao trúng → kẹp 1,5 s. 'mo' giương hàm, "
-                            "'sap' khi vừa bắt (giữ tới hết hiệu lực). Viền mực + đĩa lẫy/dải vải SON: luôn đọc được, không nguỵ trang"))
+                            "'sap' khi vừa bắt (giữ tới hết hiệu lực). Viền mực + đĩa lẫy/dải vải SON: luôn đọc được, không nguỵ trang. 29/10 (chơi thử: giống "
+                            "đồ nhặt / vỏ sò): to hơn (0,86), 10 răng trắng to, quầng giấy ố ngoài vành mực"))
     # ô lau cháy
     fr = [_khung(64, 64, lambda t, c=c: ve_tro_lau(t, c, seed=161), seed=161, vien=False) for c in (True, False)]
     out.append(_luu(fr, 2, "vat_the/c2_tro_lau.png", khung=[64, 64], khung_px=[64, 64],

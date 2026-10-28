@@ -73,6 +73,7 @@ const KEY_OIL_C2 := "vat_the/c2_den_dau.png"       # `x` đèn dầu đổ
 const KEY_CAGE_C2 := "vat_the/c2_long_chim.png"    # `z` lồng chim (luôn mở)
 const KEY_SLUICE := "vat_the/c2_cong.png"          # `=` cửa cống làng
 const KEY_TRAP := "vat_the/c2_bay_kep.png"         # `k` bẫy kẹp thú
+const TRAP_SCALE := 1.3                             # bẫy kẹp vẽ to hơn ô (21 px) — đọc được là bẫy, không phải đồ nhặt
 const KEY_REED_ASH := "vat_the/c2_tro_lau.png"     # ô lau cháy (than hồng) → tro
 const REED_FIRE_SCALE := 0.45                      # ngọn lửa trên ô lau cháy (lua.png × 0,45 ≈ 1 ô)
 const KEY_DIVE := "fx/bong_lan.png"
@@ -197,6 +198,13 @@ var _room_nodes: Array[Node] = []         # nút dựng theo phòng (mảnh, vò
 var _props: Dictionary = {}               # ô (Vector2i) → {spr, kind, key, broken}
 var _reeds: Dictionary = {}               # ô lau cháy (Vector2i) → {ash: Sprite2D, fire: Sprite2D | null} (chương 2)
 var _net_cells: Array[Vector2i] = []
+var _mud_cells: Array[Vector2i] = []      # chương 2: ô `n` bùn đầm (nền nướng chỉ là mảng tối) → view vẽ thêm họa tiết bùn + viền đứt
+var _mud_edge: Dictionary = {}            # ô bùn → mặt nạ cạnh KHÔNG giáp bùn (1 trên, 2 phải, 4 dưới, 8 trái)
+var _base_rows: Array = []                # lưới gốc của sơ đồ (để biết ô nào mới hóa nước nông lúc chạy — nước dâng Hồ Tinh)
+var _rise_cells: Array[Vector2i] = []     # ô sàn `.` gốc nay là nước nông (vẽ nước dâng như ruộng ngập c2_03)
+var _rise_seen: Dictionary = {}           # ô → _t lúc thấy ngập (nước loang vào 0,35 s)
+var _rise_ver: int = -1
+var _rise_grid: Grid = null
 var _net_mask: Dictionary = {}            # ô → mặt nạ láng giềng (lúc dựng phòng)
 var _prop_hit_t: Dictionary = {}          # ô → _t lúc trúng (rung)
 var _fires: Array[Sprite2D] = []
@@ -630,6 +638,7 @@ func _process(delta: float) -> void:
 	_telegraph_top.visible = not _pending
 	_update_door(w)
 	_update_props(w, delta)
+	update_flood_state(w)
 	_update_boss_death()
 	_update_pieces(w)
 	_update_see_through()
@@ -726,6 +735,12 @@ func _clear_room_nodes() -> void:
 	_reeds.clear()
 	_net_cells.clear()
 	_net_mask.clear()
+	_mud_cells.clear()
+	_mud_edge.clear()
+	_rise_cells.clear()
+	_rise_seen.clear()
+	_rise_ver = -1
+	_rise_grid = null
 	_prop_hit_t.clear()
 	_fires.clear()
 	_pieces.clear()
@@ -744,6 +759,7 @@ func _build_room(w: World) -> void:
 	_art = {}
 	_art_dir = ""
 	_map_id = w.room.map_id if w.room != null else ""
+	_base_rows = w.room.room_row.get("luoi", []) if w.room != null else []
 	if not _pending and _map_id != "":
 		var dir := ROOM_ART % _map_id
 		if FileAccess.file_exists(dir + "phong.json"):
@@ -824,12 +840,22 @@ func _build_room(w: World) -> void:
 				Grid.TRAP:
 					_add_prop(c, KEY_TRAP, "bay_kep")
 					if _props.has(c):
+						# chơi thử 29/10: bẫy 16 px trông như đồ nhặt — vẽ to ×TRAP_SCALE (chỉ hình; ô bẫy vẫn 1 ô)
+						var tsp: Sprite2D = _props[c]["spr"]
+						tsp.scale *= TRAP_SCALE
 						_to_floor(_props[c])   # bẫy nằm sát đất: lớp sàn, dưới nhân vật
 				Grid.NET:
 					# chương 2: ô `n` là bùn đầm (THIET_KE_MAN §4.1) đã nướng vào nen_phong — không vẽ tấm lưới chài chương 1
 					if not _art.is_empty() and _map_id.begins_with("c2_"):
+						_mud_cells.append(c)
 						continue
 					_net_cells.append(c)
+	for c in _mud_cells:
+		var em := 0
+		for spec: Array in [[1, Vector2i(0, -1)], [2, Vector2i(1, 0)], [4, Vector2i(0, 1)], [8, Vector2i(-1, 0)]]:
+			if not _mud_cells.has(c + (spec[1] as Vector2i)):
+				em |= int(spec[0])
+		_mud_edge[c] = em
 	for c in _net_cells:
 		var m := 0
 		for spec: Array in [[1, Vector2i(0, -1)], [2, Vector2i(1, 0)], [4, Vector2i(0, 1)], [8, Vector2i(-1, 0)]]:
@@ -1948,6 +1974,143 @@ func _is_wall(g: Grid, x: int, y: int) -> bool:
 	return t == Grid.WALL or t == Grid.DOOR
 
 
+# ------------------------------------------------------------------ nước dâng / bùn đầm (chơi thử story 005, 29/10)
+
+## Màu nước ngập lấy đúng từ tờ `nen_phong/c2_03/trieu.png` (ruộng ngập của cống làng — đã nướng giấy chương 2): nền, sóng, bọt viền, mực.
+const RISE_FILL := Color("#5A6B82")
+const RISE_WAVE := Color("#A19FB9")
+const RISE_FOAM := Color("#A6A3BD")
+const RISE_INK := Color("#1C182A")
+const RISE_FADE_S := 0.35
+## [ô kề, đầu cạnh, cuối cạnh] (px trong ô) — hằng, không cấp phát mỗi khung.
+const RISE_EDGES: Array = [[Vector2i(0, -1), Vector2(0, 0), Vector2(T, 0)], [Vector2i(1, 0), Vector2(T, 0), Vector2(T, T)],
+	[Vector2i(0, 1), Vector2(0, T), Vector2(T, T)], [Vector2i(-1, 0), Vector2(0, 0), Vector2(0, T)]]
+## [bit cạnh, gốc, hướng nét đứt] của ô bùn.
+const MUD_EDGES: Array = [[1, Vector2(0, 0), Vector2(1, 0)], [2, Vector2(T, 0), Vector2(0, 1)], [4, Vector2(0, T), Vector2(1, 0)],
+	[8, Vector2(0, 0), Vector2(0, 1)]]
+
+## Ô sàn `.` của lưới gốc nay là nước nông (Hồ Tinh pha 3 lấn cột; mọi cơ chế đổi sàn thành `,` lúc chạy). Tính lại khi `grid.version`
+## đổi (không cấp phát mỗi khung). Ô triều `t` (ruộng cống làng) và ô `=` đã có hình nướng / sprite riêng nên không tính.
+func _sync_risen(g: Grid) -> void:
+	if g == _rise_grid and g.version == _rise_ver:
+		return
+	_rise_grid = g
+	_rise_ver = g.version
+	_rise_cells.clear()
+	if _base_rows.is_empty():
+		return
+	for y in mini(Grid.H, _base_rows.size()):
+		var row := str(_base_rows[y])
+		for x in mini(Grid.W, row.length()):
+			if row[x] != "." and row[x] != "P" and row[x] != "B":
+				continue
+			var c := Vector2i(x, y)
+			if g.tile(c) == Grid.SHALLOW:
+				_rise_cells.append(c)
+				if not _rise_seen.has(c):
+					_rise_seen[c] = _t
+
+
+## Số ô nước dâng đang vẽ (test / kịch bản).
+func risen_water_count() -> int:
+	return _rise_cells.size()
+
+
+## Cột báo trước nước dâng đang vẽ (cột trái; −1 = không) — test.
+var flood_warn_drawn: int = -1
+
+
+## Mỗi khung (trước khi vẽ): ô nước dâng theo `grid.version` + cột báo trước của Hồ Tinh (`HoTinhAI.flood_warn_col`).
+func update_flood_state(w: World) -> void:
+	flood_warn_drawn = -1
+	if w == null or w.grid == null or _pending:
+		return
+	_sync_risen(w.grid)
+	var b := w.get_boss()
+	if b != null and b.alive and not b.ai.is_empty() and b.ai[0] is HoTinhAI:
+		flood_warn_drawn = (b.ai[0] as HoTinhAI).flood_warn_col()
+
+
+func _is_wet_or_wall(g: Grid, c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= Grid.W or c.y >= Grid.H:
+		return true
+	var t := g.tile(c)
+	return g.is_shallow(c) or t == Grid.WALL or t == Grid.DEEP
+
+
+## Nước dâng (Hồ Tinh pha 3): mỗi ô ngập = nền nước + một gợn sóng chữ S trôi chậm (như ruộng ngập c2_03); cạnh giáp sàn khô: vạch mực +
+## bọt sáng. Cột sắp ngập (`HoTinhAI.flood_warn_col`, 0,5 s trước): bọt nhấp 4 Hz + nước mờ loang — báo trước như triều (THIET_KE_MAN §3.6).
+func _draw_risen_water(g: Grid) -> void:
+	var fl := _floor
+	for c in _rise_cells:
+		var a := clampf((_t - float(_rise_seen.get(c, 0.0))) / RISE_FADE_S, 0.0, 1.0)
+		var r := Rect2(Vector2(c) * T, Vector2(T, T))
+		fl.draw_rect(r, Color(RISE_FILL, 0.93 * a))
+		var h := floor_hash(c.x, c.y)
+		var ph := fmod(_t * 3.0 + float(h % 16), 16.0)
+		var wy := r.position.y + 4.0 + float((h >> 4) % 8)
+		var wx := r.position.x + ph - 4.0
+		var wc := Color(RISE_WAVE, 0.9 * a)
+		if wx > r.position.x - 1.0 and wx + 9.0 < r.end.x + 1.0:
+			fl.draw_line(Vector2(wx, wy + 1.5), Vector2(wx + 5.0, wy - 0.5), wc, 1.0)
+			fl.draw_arc(Vector2(wx + 6.5, wy + 0.5), 1.8, PI * 1.1, PI * 2.4, 6, wc, 1.0)
+		if (h >> 7) % 3 == 0:
+			fl.draw_circle(r.position + Vector2(3.0 + float((h >> 9) % 10), 12.0), 0.8, wc)
+		for spec: Array in RISE_EDGES:
+			if _is_wet_or_wall(g, c + (spec[0] as Vector2i)):
+				continue
+			var p0: Vector2 = r.position + (spec[1] as Vector2)
+			var p1: Vector2 = r.position + (spec[2] as Vector2)
+			var inward := -Vector2(spec[0] as Vector2i) * 1.5
+			fl.draw_line(p0, p1, Color(RISE_INK, 0.85 * a), 1.0)
+			fl.draw_line(p0 + inward, p1 + inward, Color(RISE_FOAM, (0.75 + 0.25 * sin(_t * 5.0 + float(c.y))) * a), 1.5)
+	var col := flood_warn_drawn
+	if col < 0:
+		return
+	var pulse := 0.5 + 0.5 * absf(sin(_t * TAU * 2.0))
+	for x: int in [col, Grid.W - 1 - col]:
+		for y in Grid.H:
+			var c := Vector2i(x, y)
+			if g.tile(c) != Grid.FLOOR:
+				continue
+			var r := Rect2(Vector2(c) * T, Vector2(T, T))
+			fl.draw_rect(r, Color(RISE_FILL, 0.25 + 0.2 * pulse))
+			var inner := x * 2 > Grid.W
+			var ex := r.position.x if inner else r.end.x       # mép giáp sàn khô (phía giữa phòng)
+			fl.draw_line(Vector2(ex, r.position.y), Vector2(ex, r.end.y), Color(RISE_FOAM, 0.4 + 0.6 * pulse), 2.0)
+			fl.draw_circle(r.get_center() + Vector2(0, -3.0 + 2.0 * pulse), 1.2, Color(RISE_FOAM, 0.4 + 0.6 * pulse))
+
+
+## Bùn đầm chương 2 (ô `n`, chậm 25%): nền nướng chỉ là mảng tối, người chơi tưởng bóng ao (chơi thử 29/10 A lỗi 4). Vẽ thêm: bọt bùn
+## (vòng nhỏ) + gốc sậy gãy (nét sáng ngắn) mỗi ô theo băm, viền đứt nét sáng ở cạnh không giáp bùn — đọc là "vùng sàn khác, lội chậm".
+const MUD_LINE := Color("#A6A3BD")
+func _draw_mud() -> void:
+	if _mud_cells.is_empty():
+		return
+	var fl := _floor
+	for c in _mud_cells:
+		var r := Rect2(Vector2(c) * T, Vector2(T, T))
+		var h := floor_hash(c.x, c.y)
+		fl.draw_rect(r, Color(RISE_INK, 0.18))
+		var b1 := r.position + Vector2(3.0 + float(h % 9), 3.0 + float((h >> 4) % 9))
+		var bob := 0.5 + 0.5 * sin(_t * 2.0 + float(h % 7))
+		fl.draw_arc(b1, 1.4 + 0.5 * bob, 0.0, TAU, 8, Color(MUD_LINE, 0.65), 1.0)
+		fl.draw_arc(r.position + Vector2(4.0 + float((h >> 8) % 8), 6.0 + float((h >> 12) % 8)), 0.9, 0.0, TAU, 6, Color(MUD_LINE, 0.5), 1.0)
+		var sx := r.position.x + 2.0 + float((h >> 16) % 12)
+		fl.draw_line(Vector2(sx, r.end.y - 2.0), Vector2(sx + 1.0, r.end.y - 7.0), Color(MUD_LINE, 0.8), 1.0)
+		fl.draw_line(Vector2(sx + 2.5, r.end.y - 2.0), Vector2(sx + 2.0, r.end.y - 5.0), Color(MUD_LINE, 0.6), 1.0)
+		var em := int(_mud_edge.get(c, 0))
+		if em == 0:
+			continue
+		for spec: Array in MUD_EDGES:
+			if em & int(spec[0]) == 0:
+				continue
+			var o: Vector2 = r.position + (spec[1] as Vector2)
+			var d: Vector2 = spec[2]
+			for k in 4:
+				fl.draw_line(o + d * (float(k) * 4.0 + 0.5), o + d * (float(k) * 4.0 + 2.5), Color(MUD_LINE, 0.85), 1.0)
+
+
 ## Băm chọn sàn — đúng chuỗi `chon_san` của khung_hinh.json (seed 0).
 static func floor_hash(x: int, y: int) -> int:
 	return ((x * 73856093) ^ (y * 19349663)) & 0x7FFFFFFF
@@ -1973,6 +2136,8 @@ func _draw_floor() -> void:
 	if _pending or _grid_ref == null:
 		return
 	var g := _grid_ref
+	_draw_mud()
+	_draw_risen_water(g)
 	if not _net_cells.is_empty():
 		var ntex := _load_tex(KEY_NET)
 		if ntex != null:
@@ -2043,6 +2208,21 @@ func _draw_shadows() -> void:
 			foot += Vector2(0, FLYING_SHADOW_DROP)
 		var wpx := int(info["w"])
 		_shadow(0 if wpx <= 100 else (1 if wpx <= 160 else 2), foot)
+		if _drawn_enemies[i].kind == "ma_troi":
+			_draw_wisp_glow(_enemy_center(i), s.modulate.a)
+
+
+## Quầng lửa ma dưới Ma Trơi (chơi thử 29/10 B lỗi 6: quái nhạt nhất trên sàn chàm): 3 đĩa đồng tâm màu thân Ma Trơi (#70C8B8, kg_quai_c2
+## MA_TROI — ΔE00 tới lõi B 31,3, lõi A > 50) alpha 0,10–0,22 + vành mực mảnh, nhấp chậm 1,5 Hz; nhân alpha của hình (mờ đi / hiện ra).
+const WISP_GLOW := Color("#70C8B8")
+func _draw_wisp_glow(c: Vector2, a: float) -> void:
+	if a <= 0.02:
+		return
+	var pul := 1.0 + 0.08 * sin(_t * TAU * 1.5)
+	_shadows.draw_circle(c, 14.0 * pul, Color(WISP_GLOW, 0.10 * a))
+	_shadows.draw_circle(c, 10.5 * pul, Color(WISP_GLOW, 0.14 * a))
+	_shadows.draw_circle(c, 7.5 * pul, Color(WISP_GLOW, 0.22 * a))
+	_shadows.draw_arc(c, 14.0 * pul, 0.0, TAU, 24, Color(UiKit.MUC, 0.45 * a), 1.0)
 
 
 ## Bóng trùm đang lặn (đòn B Thuồng Luồng, 03 §3.2 "bóng đen"): mảng mực bầu dục 68% mép sần, 4 nét dao chừa giấy (gạch khắc), viền
@@ -2174,6 +2354,7 @@ func _draw_overlay() -> void:
 			col = UiKit.SON_NHAT
 		_overlay.draw_rect(Rect2(top, Vector2(16.0 * k, 2)), col)
 	_draw_shrine_hint(w)
+	_draw_sluice_cue(w)
 	if _lk_tip_left > 0.0 and pl.state != Player.State.DEAD and pl.state != Player.State.DRAGON and not _pending:
 		_paper_tag(_player_base + Vector2(0, -PLAYER_POPUP_RISE - 10.0), lk_tip_text(), 9, UiKit.MUC)
 	_draw_boss_stamp()
@@ -2186,6 +2367,45 @@ func _draw_overlay() -> void:
 		var p := from.lerp(mid, kk).lerp(mid.lerp(to, kk), kk)
 		_overlay.draw_circle(p, 3.2, Color(UiKit.TRANG, 0.9))
 		_overlay.draw_circle(p, 2.2, UiKit.CHAM_SANG)
+
+
+## Cửa cống còn đứng (chơi thử 29/10 A lỗi 5: "không gì gợi ý bắn được"). Còn nguyên: mỗi `SLUICE_GLINT_S` một vệt sáng quét chéo qua mặt
+## ván (vật tương tác, như ánh lấp lánh ngọc trai). Đã trúng ≥ 1 đòn: vết nứt trắng viền mực trên ván + 2 tia nước rỉ nhỏ giọt (khung
+## `hp2`/`hp1` của tờ đã có nứt, nhưng nhỏ ở cỡ máy) — "bắn tiếp thì vỡ". Trả số cống đang có dấu (test).
+const SLUICE_GLINT_S := 2.4
+var sluice_cue_count: int = 0
+func _draw_sluice_cue(w: World) -> void:
+	sluice_cue_count = 0
+	if _pending or w.grid == null or w.props == null:
+		return
+	var pr := w.props
+	for c: Vector2i in _props:
+		var it: Dictionary = _props[c]
+		if str(it["kind"]) != "cong" or w.grid.tile(c) != Grid.SLUICE:
+			continue
+		var i := c.y * Grid.W + c.x
+		var hp := int(pr.hp[i]) if i < pr.hp.size() else pr.sluice_hp
+		var base := Vector2((c.x + 0.5) * T, (c.y + 1) * T - 2)
+		var face := Rect2(base + Vector2(-7, -22), Vector2(14, 18))
+		sluice_cue_count += 1
+		if hp >= pr.sluice_hp:
+			var k := fmod(_t + float(c.x) * 0.37, SLUICE_GLINT_S) / 0.45
+			if k < 1.0:
+				var x := face.position.x + face.size.x * (k * 1.4 - 0.2)
+				var a := sin(k * PI) * 0.8
+				_overlay.draw_line(Vector2(x, face.end.y), Vector2(x + 6.0, face.position.y), Color(UiKit.TRANG, a), 2.0)
+			continue
+		var pts := PackedVector2Array([face.position + Vector2(9, 0), face.position + Vector2(6, 5), face.position + Vector2(9, 9),
+			face.position + Vector2(5, 14), face.position + Vector2(7, 18)])
+		if hp <= 1:
+			pts.append(face.position + Vector2(3, 18))
+		_overlay.draw_polyline(pts, UiKit.MUC, 2.4)
+		_overlay.draw_polyline(pts, UiKit.TRANG, 1.0)
+		for j in 2:
+			var tt := fmod(_t * 1.6 + float(j) * 0.5, 1.0)
+			var sx := face.position.x + 5.0 + float(j) * 5.0
+			var drop := Vector2(sx + tt * 3.0, face.end.y - 2.0 + tt * tt * 8.0)
+			_overlay.draw_circle(drop, 1.1, Color(RISE_FOAM, 1.0 - tt))
 
 
 ## Miếu chưa dâng hương (chơi thử lượt 1: đứng chạm hình bàn thờ mà không kích hoạt, không gì báo phải đi thêm): người chơi trong

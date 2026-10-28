@@ -164,6 +164,15 @@ static func save_dir_for(a: Dictionary) -> String:
 	return "user://"
 
 
+## Lượt có ghi lưu / hồ sơ không: lượt MỚI của bot (`--tu-dong`), ảnh chụp (`--anh`), đo hiệu năng → không lưu. Lượt dở NẠP LẠI từ
+## đĩa (`resuming`: Làng › Tiếp tục / Bỏ lượt, `mo_lai`) thuộc hồ sơ của thư mục lưu nên luôn lưu — không thì bỏ / thua / thắng xong
+## RunController không xóa `luot_choi.txt` và Làng kẹt thẻ "Tiếp tục" (chơi thử story 005, người A lỗi 3).
+static func run_saves(a: Dictionary, resuming: bool) -> bool:
+	if resuming:
+		return true
+	return not (a.has("tu-dong") or a.has("anh") or a.has("do-hieu-nang"))
+
+
 ## Chuyển SaveIO sang `dir` trước mọi lần đọc Profile. Lần chạy có `--ho-so`: xóa sạch các file trong `dir` (mỗi lần chạy bắt đầu từ
 ## đúng hồ sơ mẫu, không lượt dở của lần trước). Không bao giờ xóa "user://".
 static func prepare_save_dir(a: Dictionary, dir: String) -> void:
@@ -326,9 +335,9 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	run.speed = maxf(0.1, float(str(args.get("toc", "1"))))
 	if _is_test_run():
 		run.record_to_disk = args.has("kich-ban")
-	if args.has("tu-dong") or args.has("anh") or args.has("do-hieu-nang"):
-		run.save_enabled = false
-	if allow_resume and SaveIO.has_run():
+	var resuming := allow_resume and SaveIO.has_run()
+	run.save_enabled = run_saves(args, resuming)
+	if resuming:
 		run.resume(SaveIO.load_run())
 	else:
 		run.start_new(_make_header(choice))

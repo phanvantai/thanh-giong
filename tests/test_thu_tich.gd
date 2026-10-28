@@ -218,3 +218,46 @@ func test_lang_cham_do_thu_tich(t: Object) -> bool:
 	v.free()
 	_restore(old)
 	return true
+
+
+## Chơi thử story 005 (người A, lỗi 6): sau lượt chương 2 Hồ Ly / Yêu Binh / Hồ Tinh vẫn "?". Lượt đó là bot (`--tu-dong`) → không lưu,
+## không ghi Thư Tịch (có chủ ý, như so_luot — main.gd::run_saves). Ở đây kiểm luật mở trang cho mọi quái / trùm chương 1–2 khớp đúng sự
+## kiện lõi phát ra, và một lượt thật chương 2 phòng 20 (World headless) hạ Hồ Tinh → mở trang trum_ho_tinh.
+func test_trang_chuong_2_mo_theo_su_kien_loi(t: Object) -> bool:
+	var chuong: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chuong.json"))
+	var quai: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/quai.json"))
+	for q: Dictionary in quai["quai"]:
+		if int(q.get("chuong", 0)) > 2 or str(q["id"]) == "oc_con":
+			continue
+		var got := ThuTich.event_ids({"type": Events.ENEMY_SPAWN_STARTED, "uid": 1, "kind": str(q["id"]), "elite": false, "boss": false})
+		t.eq(",".join(got), "quai_%s" % q["id"], "gặp %s mở trang quái" % q["id"])
+	for c: Dictionary in chuong["chuong"]:
+		if int(c["id"]) > 2:
+			continue
+		var sub := ThuTich.event_ids({"type": Events.BOSS_DEFEATED, "uid": 1, "kind": str(c["trum_phu"]), "sub_boss": true})
+		t.eq(",".join(sub), "trum_phu_%s" % c["trum_phu"], "hạ trùm phụ chương %d" % int(c["id"]))
+		var boss := ThuTich.event_ids({"type": Events.BOSS_DEFEATED, "uid": 1, "kind": str(c["trum"]), "sub_boss": false})
+		t.eq(",".join(boss), "trum_%s" % c["trum"], "hạ trùm chương %d" % int(c["id"]))
+	# Lượt thật: chương 2 vào thẳng phòng 20 (như --phong=20 trum_ho_tinh.txt), bất tử, bot demo đánh tới khi hạ Hồ Tinh.
+	var st := RunState.new()
+	st.seed_value = 5
+	st.chapter = 2
+	st.debug = {"bat_tu": true, "phong_dau": 20, "ky_nang": "tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang," +
+		"tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu"}
+	var w := World.new()
+	w.start(st.to_header())
+	var p := _profile()
+	var opened := ThuTich.record_events(p, w.take_events())
+	var pilot := DemoPilot.new()
+	for i in 60 * 400:
+		if w.is_over() or opened.has("trum_ho_tinh"):
+			break
+		if w.is_awaiting():
+			var d := pilot.poll_decision(w)
+			if d == null or not w.apply_decision(d):
+				break
+			opened.append_array(ThuTich.record_events(p, w.take_events()))
+			continue
+		opened.append_array(ThuTich.record_events(p, w.step(pilot.next_frame(w))))
+	t.check(opened.has("trum_ho_tinh"), "lượt thật hạ Hồ Tinh mở trang trum_ho_tinh (%s, %d s)" % [",".join(opened), w.step_index / 60])
+	return true

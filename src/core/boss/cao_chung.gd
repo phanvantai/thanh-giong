@@ -68,6 +68,10 @@ var decoys: PackedInt32Array = PackedInt32Array()   # uid bản giả đang số
 var contact_base: float = 12.0
 var intro_steps: int = 0          # gầm mở đầu còn bao nhiêu bước (−1 = chưa bắt đầu)
 var params_fire: Array = [PI * 0.5, 4.0]   # [rad/s lái, giây sống] của loạt lửa gần nhất
+var stuck_steps: int = 0          # số bước nghỉ liền không rời quá 4 px khỏi `stuck_at` (lùi vào tường / cột chặn cả hai chiều / nhích qua lại ở mép khoảng)
+var stuck_at: Vector2 = Vector2.INF
+var repos: Vector2 = Vector2.INF  # chỗ đổi vị trí đang đi tới (INF = không) — chơi thử 29/10: Hồ Tinh ngồi yên ở mép nước ~32 s
+var repos_steps: int = 0          # bước còn lại để tới `repos` (hết thì bỏ)
 
 
 func _setup_boss(enemy: Enemy, world: World) -> void:
@@ -150,8 +154,23 @@ func _name(id: String) -> String:
 # ---------------------------------------------------------------- đi lại
 
 ## Giữ khoảng [keep_near, keep_far] với người chơi: gần quá thì lùi, xa quá thì tiến, trong khoảng thì đi vòng (đổi chiều khi kẹt).
+## **Chống kẹt** (chơi thử 29/10, `bao-cao/2026-10-29-choi-thu-story005-a.md` lỗi 8): lùi vào tường / đi vòng mà cột chặn cả hai chiều
+## thì trước đây trùm đứng yên mãi. Nay: lùi bị chặn → trượt ngang; đứng không đi được `doi_cho.ket` (0,4 s) liền, hoặc đang đứng trên ô
+## nên tránh (`_avoid_cell` — Hồ Tinh: nước dâng pha 3) → chọn chỗ mới (`_pick_repos`: ô trống cách người chơi trong [gần, xa], cách trùm
+## ≥ 32 px, gần trùm nhất; không rút ngẫu nhiên) và đi tới đó tối đa `doi_cho.toi_da` (2,5 s). "Không đi được" = các bước nghỉ liền
+## không rời quá 4 px khỏi một chỗ (gồm cả nhích qua lại 1 px ở mép khoảng giữ giữa hai cột) — `doi_cho.ket` (0,6 s).
 func _wander(enemy: Enemy, world: World, speed: float) -> void:
 	var p := world.player.pos
+	var spd := speed * enemy.speed_mult()
+	if repos != Vector2.INF:
+		repos_steps -= 1
+		var gone := AIKit.chase_step(enemy, world, repos, spd)
+		if repos_steps <= 0 or enemy.pos.distance_to(repos) <= 6.0 or gone == Vector2.ZERO:
+			repos = Vector2.INF
+			stuck_steps = 0
+			stuck_at = enemy.pos
+		_face(enemy, p)
+		return
 	var d := enemy.pos - p
 	var dist := d.length()
 	var away := d / dist if dist > 0.001 else Vector2.UP
@@ -162,10 +181,75 @@ func _wander(enemy: Enemy, world: World, speed: float) -> void:
 		target = p
 	else:
 		target = enemy.pos + away.orthogonal() * float(strafe) * 24.0
-	var moved := AIKit.chase_step(enemy, world, target, speed * enemy.speed_mult())
-	if moved == Vector2.ZERO and dist >= keep_near and dist <= keep_far:
-		strafe = -strafe
+	var moved := AIKit.chase_step(enemy, world, target, spd)
+	if moved == Vector2.ZERO:
+		if dist < keep_near:
+			# lùi vào tường / cột: trượt ngang theo chiều đi vòng (đổi chiều nếu cũng chặn)
+			moved = AIKit.chase_step(enemy, world, enemy.pos + away.orthogonal() * float(strafe) * 24.0, spd)
+			if moved == Vector2.ZERO:
+				strafe = -strafe
+		elif dist <= keep_far:
+			strafe = -strafe
+	if stuck_at == Vector2.INF or enemy.pos.distance_to(stuck_at) > 4.0:
+		stuck_at = enemy.pos
+		stuck_steps = 0
+	else:
+		stuck_steps += 1
+	if stuck_steps >= World.steps(_repos_num("ket", 0.6)) or _avoid_cell(world, Grid.cell_of(enemy.pos)):
+		var q := _pick_repos(enemy, world)
+		if q != Vector2.INF:
+			repos = q
+			repos_steps = World.steps(_repos_num("toi_da", 2.5))
+		stuck_steps = 0
+		stuck_at = enemy.pos
 	_face(enemy, p)
+
+
+func _repos_num(key: String, fb: float) -> float:
+	var dc: Dictionary = params.get("doi_cho", {}) if params.get("doi_cho") is Dictionary else {}
+	return float(dc.get(key, fb))
+
+
+## Ô trùm nên rời khi nghỉ (mặc định: không có). Hồ Tinh: ô nước nông lúc nước dâng (trong nước chậm 40%, nhận ×1,2).
+func _avoid_cell(_world: World, _c: Vector2i) -> bool:
+	return false
+
+
+## Chỗ đổi vị trí: tâm ô sàn trống (thân `enemy.radius` lọt), không phải ô nên tránh, cách người chơi trong [keep_near, keep_far], cách
+## trùm ≥ 32 px; lấy ô gần trùm nhất (hòa: ô xét trước — duyệt theo hàng). Không có thì nới khoảng người chơi ×0,75 (tối đa 3 lần); vẫn
+## không có thì INF.
+func _pick_repos(enemy: Enemy, world: World) -> Vector2:
+	var g := world.grid
+	var p := world.player.pos
+	var lo := keep_near
+	var hi := keep_far
+	for attempt in 4:
+		var best := Vector2.INF
+		var best_d := INF
+		for y in range(1, Grid.H - 1):
+			for x in range(1, Grid.W - 1):
+				var c := Vector2i(x, y)
+				var t := g.tile(c)
+				if t != Grid.FLOOR and t != Grid.SHALLOW:
+					continue
+				if _avoid_cell(world, c):
+					continue
+				var at := Grid.cell_center(c)
+				var dp := at.distance_to(p)
+				if dp < lo or dp > hi:
+					continue
+				var de := at.distance_to(enemy.pos)
+				if de < 32.0 or de >= best_d:
+					continue
+				if g.circle_blocked(at, enemy.radius, false):
+					continue
+				best = at
+				best_d = de
+		if best != Vector2.INF:
+			return best
+		lo *= 0.75
+		hi /= 0.75
+	return Vector2.INF
 
 
 func _face(enemy: Enemy, at: Vector2) -> void:
@@ -433,7 +517,7 @@ func on_death(enemy: Enemy, world: World) -> void:
 
 func _hash_base() -> Array:
 	return [stage, stage_steps, stage_len, aim, dash_left, dash_blocked, dash_dmg, calm_steps, land_pos, strafe, tails_left, tails_hidden,
-		tail_fire, fire_ids, decoys, contact_base, params_fire, intro_steps]
+		tail_fire, fire_ids, decoys, contact_base, params_fire, intro_steps, stuck_steps, stuck_at, repos, repos_steps]
 
 
 ## Ô trống gần `p` cho thân bán kính `r` (thử p rồi các điểm quanh theo vòng 8 px, tối đa 48 px); không có thì trả `p`.

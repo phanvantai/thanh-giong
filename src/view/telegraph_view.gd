@@ -26,6 +26,9 @@ const HATCH_SHEET := "res://assets/fx/gach_son.png"
 const DASH := 4.0                           # nét đứt: 4 px vẽ, 3 px hở (px logic)
 const GAP := 3.0
 const MARCH_PX_S: Array[float] = [10.0, 34.0]   # sọc chạy dọc làn (px logic/giây) lúc mới hiện → sắp ra đòn
+## Làn húc / vồ của quái (LINE cứng có chủ) hiện tối thiểu ngần này px (chơi thử 29/10 B lỗi 5: Cáo Ba Đuôi vồ khi đứng sát người chơi —
+## làn chỉ dài tới tường, nằm lọt dưới thân cáo). Chỉ là hình: dài thêm tới chỗ đạn bị chặn (tường / cột), lõi + bot giữ đúng độ dài thật.
+const MIN_LINE_PX := 96.0
 
 var world: World
 ## Lớp TRÊN (WorldView: sau người chơi, quái, lớp trước và nổ nhũ): chỉ nét viền mực + son của báo trước cứng và dấu "!" — không tô
@@ -132,13 +135,14 @@ func _draw() -> void:
 			Telegraph.LINE:
 				var d := t.dir.normalized() if t.dir != Vector2.ZERO else Vector2.UP
 				var wd := maxf(1.0, t.width)
-				var pts := band_points(t.pos + d * t.length * 0.5, d, t.length, wd)
+				var ll := line_length(t)
+				var pts := band_points(t.pos + d * ll * 0.5, d, ll, wd)
 				_hatch_poly(pts, t.pos, d, march, a_bg)
-				_hatch_poly(band_points(t.pos + d * t.length * k * 0.5, d, t.length * k, wd), t.pos, d, march, a_fill)
+				_hatch_poly(band_points(t.pos + d * ll * k * 0.5, d, ll * k, wd), t.pos, d, march, a_fill)
 				_edge_loop(pts, edge, locking)
 				if _fx_tex != null:
 					# Mũi chữ V ở đầu làn (vẽ chĩa phải, xoay theo hướng).
-					var tip := t.pos + d * t.length
+					var tip := t.pos + d * ll
 					var sz := _fx_size * _fx_k
 					draw_set_transform(tip, d.angle())
 					draw_texture_rect_region(_fx_tex, Rect2(-sz / 2.0, sz), _fx_src("mui_huc"))
@@ -164,6 +168,16 @@ func _draw_edges_on_top() -> void:
 		if t.soft:
 			continue
 		var pts := outline_points(t)
+		if t.kind == Telegraph.LINE:
+			var dl := t.dir.normalized() if t.dir != Vector2.ZERO else Vector2.UP
+			var ll := line_length(t)
+			pts = band_points(t.pos + dl * ll * 0.5, dl, ll, maxf(1.0, t.width))
+			if _fx_tex != null and t.owner_uid != 0:
+				# Mũi chữ V cả ở lớp trên (không bị thân trùm / quái che khi đứng sát).
+				var sz := _fx_size * _fx_k
+				draw_set_transform(t.pos + dl * ll, dl.angle())
+				draw_texture_rect_region(_fx_tex, Rect2(-sz / 2.0, sz), _fx_src("mui_huc"))
+				draw_set_transform(Vector2.ZERO)
 		if pts.size() >= 2:
 			var locking := is_locking(t)
 			var loop := pts.duplicate()
@@ -176,6 +190,15 @@ func _draw_edges_on_top() -> void:
 				for i in pts.size():
 					carry = _dashed(pts[i], pts[(i + 1) % pts.size()], Color(COLOR_HARD, 0.95), 1.5, carry)
 		_draw_warn(t)
+
+
+## Độ dài làn VẼ của LINE `t`: làn có chủ (quái / trùm vồ, húc) ngắn hơn `MIN_LINE_PX` thì kéo tới `MIN_LINE_PX`, nhưng không quá chỗ
+## đạn bị chặn (tường, cột — `AIKit.ray_length`) để làn không xuyên vách. Không phải LINE / không chủ / không có lưới: đúng `t.length`.
+func line_length(t: Telegraph) -> float:
+	if t.kind != Telegraph.LINE or t.soft or t.owner_uid == 0 or t.length >= MIN_LINE_PX or world == null or world.grid == null:
+		return t.length
+	var d := t.dir.normalized() if t.dir != Vector2.ZERO else Vector2.UP
+	return maxf(t.length, AIKit.ray_length(world.grid, t.pos, d, MIN_LINE_PX))
 
 
 ## Đường viền đủ (không theo tiến độ) của báo trước cứng `t`.

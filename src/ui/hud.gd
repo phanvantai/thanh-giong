@@ -41,7 +41,15 @@ const HINT_TEXTS := {
 	"tinh_anh": ["ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"],
 	"trum_phu": ["ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"],
 	"sat_nung": ["ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"],
+	"trum_cao_ba_duoi": ["ui.goi_y.trum_cao_ba_duoi", "Bản thật có lửa ở 3 chóp đuôi — đánh bản giả là nổ lửa"],
+	"trum_ho_tinh": ["ui.goi_y.trum_ho_tinh", "Lửa cáo đuổi theo nhưng quay chậm — chạy vòng, dụ nó đâm cột"],
+	"trum_ho_tinh_pha_2": ["ui.goi_y.trum_ho_tinh_pha_2", "Bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là hồi máu cho Hồ Tinh"],
+	"trum_ho_tinh_pha_3": ["ui.goi_y.trum_ho_tinh_pha_3", "Đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước: nó chậm và nhận thêm đòn"],
+	"cong": ["ui.goi_y.cong", "Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn"],
 }
+## Gợi ý theo trùm (05 §7.3; chơi thử story 005: Cáo Ba Đuôi hiện câu "trồi lên" của Thuồng Luồng): `assets/data/meo.json` › `goi_y_trum`
+## › <loại trùm> › `mo_dau` (trùm hiện) / `pha_<N>` (sang pha N) = id trong HINT_TEXTS. Trùm không có mục thì không gợi ý.
+const TIPS_PATH := "res://assets/data/meo.json"
 ## Phòng 0 đã dạy điều gì thì gợi ý cùng nội dung ở lượt sau coi như đã hiện (05 §7.3: "Đứng sau đá" chỉ khi phòng 0 bị bỏ qua; mẹo phòng 1
 ## không lặp lại bước kéo / thả tay). Bước lõi → id gợi ý.
 const TUTORIAL_TAUGHT := {"di": ["phong_1"], "ban": ["phong_1", "sau_da"], "vach_do": ["vach_do"], "hoa_rong": ["hoa_rong"]}
@@ -387,10 +395,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_drop_hint("hoa_rong")
 			Events.BOSS_APPEARED:
 				show_banner(UiKit.monster_name(str(e.get("kind", ""))).to_upper(), true)
-				if bool(e.get("sub_boss", false)):
-					hint_once("trum_phu", UiKit.tr_or("ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"))
+				_boss_hint(str(e.get("kind", "")), "mo_dau")
 			Events.PHASE_CHANGED:
 				show_banner(_phase_text(e))
+				_boss_hint(str(e.get("kind", "")), "pha_%d" % int(e.get("phase", 0)))
 			Events.ENEMY_ACTION:
 				# Ngư Tinh vào pha 3, lò rèn bật lửa (03 §3.3 "Gợi ý lần đầu vào pha 3", 05 §7.3): xếp sau dải tên pha.
 				if str(e.get("action", "")) == "lo_ren_bat":
@@ -418,6 +426,31 @@ func _on_events(events: Array[Dictionary]) -> void:
 					hint_once("mieu", UiKit.tr_or("ui.goi_y.mieu", "Miếu — đi tới bàn thờ để dâng hương"))
 				elif rt == "chien_dau" and rc != null and rc.world != null and _has_inner_walls(rc.world.grid):
 					hint_once("sau_da", UiKit.tr_or("ui.goi_y.sau_da", "Đứng sau đá để chặn đạn"))
+				# Cửa cống `=` lần đầu (chơi thử story 005: cống không gợi ý bắn được; 05 §7.3 gợi ý theo ngữ cảnh, một lần).
+				if rc != null and rc.world != null and rc.world.grid != null and rc.world.grid.cells.has(Grid.SLUICE):
+					hint_once("cong", hint_text("cong"))
+
+
+## Gợi ý của trùm `kind` lúc `moment` ("mo_dau" | "pha_<N>") theo `meo.json` › `goi_y_trum` — mỗi gợi ý một lần (hint_once).
+func _boss_hint(kind: String, moment: String) -> void:
+	var id := boss_hint_id(kind, moment)
+	if id != "":
+		hint_once(id, hint_text(id))
+
+
+## Id gợi ý (khóa HINT_TEXTS) cho trùm `kind` lúc `moment`; "" nếu dữ liệu không có.
+static func boss_hint_id(kind: String, moment: String) -> String:
+	if _boss_hints.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIPS_PATH)) if FileAccess.file_exists(TIPS_PATH) else null
+		_boss_hints = (parsed as Dictionary).get("goi_y_trum", {}) if parsed is Dictionary else {}
+		if _boss_hints.is_empty():
+			_boss_hints = {"_": {}}
+	var row: Variant = _boss_hints.get(kind, {})
+	var id := str((row as Dictionary).get(moment, "")) if row is Dictionary else ""
+	return id if HINT_TEXTS.has(id) else ""
+
+
+static var _boss_hints: Dictionary = {}
 
 
 ## Phòng 0 (05 §7.1): lõi báo bước → dải hướng dẫn; điều đã dạy ghi vào trí nhớ gợi ý (không lặp ở lượt sau, xem lại ở Tạm dừng › Gợi ý).

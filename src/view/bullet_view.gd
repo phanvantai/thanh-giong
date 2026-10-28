@@ -19,6 +19,20 @@ const TAIL_LEN := 15.0                  # px logic sau tâm đạn (phần trong
 ## texture: vành mực 3 px + quầng 3,5 px ngoài hitbox) nên = 1 — vẽ 1 : 1. Trước đây F nhân ×1,4 cho tờ cũ vẽ đúng đường kính hitbox.
 var enemy_vis_scale: float = 1.0
 const TAIL_MIN_SPEED := 20.0            # đạn gần đứng yên (đạn treo) thì không đuôi
+## **Lửa cáo** (đạn lái `BulletManager.F_HOMING` của Cáo Ba Đuôi / Hồ Tinh, chơi thử 29/10 B lỗi 1: "nhỏ, vàng cam như rìu / lao của
+## người chơi, giết tôi 3/3 lần"): vẫn là đĩa đạn địch lõi hồng #FF3C8E (màu lõi dành riêng, 06 §2) nhưng to một hàng cỡ (10 px thay 8 —
+## hitbox lõi không đổi), có **vầng lửa cáo** (LUA_CAO #D8642E viền mực, 3 lưỡi lửa kéo về sau theo hướng bay, nhấp 2 khung) ở DƯỚI đĩa,
+## và đuôi dài ×`FOX_TAIL_K`. Vàng nghệ vẫn chỉ của vũ khí người chơi. Vầng sinh lúc chạy (`fox_corona_image`), không cần tờ mới.
+const F_HOMING := 4                     # BulletManager.F_HOMING
+const FOX_FIRE := Color("#D8642E")      # LUA_CAO (kg_mau / 06 §2 bảng màu) — chỉ ở vành, không phải lõi
+const FOX_RED := Color("#BE3A26")       # SON — gốc lưỡi lửa
+const FOX_INK := Color("#1C1814")       # MUC
+const FOX_W := 28.0                     # quad vầng (px logic): dài theo hướng bay
+const FOX_H := 20.0
+const FOX_BACK := 4.0                   # tâm đạn nằm trước tâm quad ngần này px (lưỡi lửa ở sau)
+const FOX_TAIL_K := 1.6
+const FOX_FPS := 10.0
+var _fox_mmi: Array[MultiMeshInstance2D] = []       # 2 khung vầng lửa cáo
 
 var enemy_layer: Node2D            # đạn địch: vẽ trên cùng (đọc được, 06 §2)
 var player_layer: Node2D           # đạn ta: dưới quái/người
@@ -59,10 +73,13 @@ func setup(frames: Dictionary, enemy_parent: Node2D, player_parent: Node2D) -> v
 			for col in cols:
 				texs.append(_cut(img, Rect2i(col * kp.x + (kp.x - cs.x) / 2, row * kp.y + (kp.y - cs.y) / 2, cs.x, cs.y)))
 			_enemy_frames.append(texs)
-	# Đuôi trước (vẽ dưới), rồi đĩa.
+	# Đuôi trước (vẽ dưới), rồi vầng lửa cáo, rồi đĩa.
 	for i in ENEMY_SHEETS.size():
 		var tmm := _make_mmi(tails[i], TAIL_LEN, 4.0, World.ENEMY_BULLET_CAP, enemy_layer, -TAIL_LEN / 2.0)
 		_tail_mmi.append(tmm)
+	for f in 2:
+		var ftex := ImageTexture.create_from_image(fox_corona_image(f))
+		_fox_mmi.append(_make_mmi(ftex, FOX_W, FOX_H, World.ENEMY_BULLET_CAP, enemy_layer, -FOX_BACK))
 	for i in _enemy_frames.size():
 		var sheet := ENEMY_SHEETS[i / _enemy_sizes.size()]
 		var info: Dictionary = frames.get(sheet, {})
@@ -127,6 +144,46 @@ static func _cut(img: Image, r: Rect2i) -> Texture2D:
 	var sub := img.get_region(r)
 	sub.generate_mipmaps()
 	return ImageTexture.create_from_image(sub)
+
+
+## Vầng lửa cáo khung `frame` (0/1), ảnh ×4 (112 × 80 px = FOX_W × FOX_H logic), đạn bay sang phải (+x), tâm đạn ở (FOX_W/2 + FOX_BACK) px
+## logic từ mép trái: vòng lửa quanh đĩa (lộ ra ngoài đĩa 6,5 → 8,4 logic) + 3 lưỡi lửa kéo về sau (trái) gợn theo khung, viền mực 1 px logic.
+## Màu: LUA_CAO (vành), SON (gốc lưỡi, sát đĩa) — không có màu lõi đạn (lõi là đĩa hồng vẽ đè lên).
+static func fox_corona_image(frame: int) -> Image:
+	var k := 4.0
+	var w := int(FOX_W * k)
+	var h := int(FOX_H * k)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var cx := (FOX_W * 0.5 + FOX_BACK) * k
+	var cy := float(h) * 0.5
+	var ph := 0.6 if frame == 1 else 0.0
+	for y in h:
+		for x in w:
+			var dx := (float(x) + 0.5 - cx) / k
+			var dy := (float(y) + 0.5 - cy) / k
+			var r := sqrt(dx * dx + dy * dy)
+			# trường "trong lửa": vòng quanh đĩa ∪ 3 lưỡi phía sau (dx < 0)
+			var inside := 8.4 - r                                 # vành lửa lộ ra ngoài đĩa (đĩa 10 px: bán kính ngoài 6,5)
+			if dx < 0.0:
+				var back := -dx                                  # 0 → ~15 px logic
+				for j in 3:
+					var lane := (float(j) - 1.0) * 3.6 + sin(back * 0.5 + ph * TAU + float(j) * 1.7) * 1.2
+					var half := 3.0 * maxf(0.0, 1.0 - back / (15.0 - float(j % 2) * 2.5 + ph * 1.5))
+					if half > 0.0:
+						inside = maxf(inside, half - absf(dy - lane * minf(1.0, back / 5.0)))
+			if inside <= -1.0:
+				continue
+			var col: Color
+			if inside < 0.0:
+				col = Color(FOX_INK, 1.0 + inside)               # viền mực 1 px logic, mờ ra ngoài
+			elif r < 8.0 and inside > 1.6:
+				col = FOX_RED if dx < -1.0 else FOX_FIRE
+			else:
+				col = FOX_FIRE
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return img
 
 
 ## Đuôi: tam giác thuôn, màu lõi của tờ đạn (pixel có độ bão hoà cao nhất ở khung 0), alpha giảm dần về cuối (chỉ đạn — 06 §2).
@@ -208,22 +265,35 @@ func update_bullets(world: World, lag: float, delta: float) -> void:
 	tcounts.resize(_tail_mmi.size())
 	var bm := world.enemy_bullets
 	var rows := _enemy_sizes.size()
+	var fc := 0
+	var ff := int(_t * FOX_FPS) % 2
 	for i in bm.count:
 		var k := clampi(bm.kind[i], 0, ENEMY_SHEETS.size() - 1)
-		var b := k * rows + _size_row(bm.radius[i])
+		var fox := (bm.flags[i] & F_HOMING) != 0
+		var row := _size_row(bm.radius[i])
+		if fox:
+			row = mini(rows - 1, row + 1)
+		var b := k * rows + row
 		var v := bm.vel[i]
 		var p := bm.pos[i] - v * lag
 		_enemy_mmi[b].multimesh.set_instance_transform_2d(counts[b], Transform2D(0.0, p))
 		counts[b] += 1
 		var sp := v.length()
+		if fox and not _fox_mmi.is_empty():
+			var ang := v.angle() if sp > 0.01 else -PI * 0.5
+			_fox_mmi[ff].multimesh.set_instance_transform_2d(fc, Transform2D(ang, p))
+			fc += 1
 		if sp > TAIL_MIN_SPEED:
 			var s := clampf(bm.radius[i] / 4.0, 0.75, 1.3) * enemy_vis_scale
-			_tail_mmi[k].multimesh.set_instance_transform_2d(tcounts[k], Transform2D(v.angle(), Vector2(s, s), 0.0, p))
+			var sl := s * (FOX_TAIL_K if fox else 1.0)
+			_tail_mmi[k].multimesh.set_instance_transform_2d(tcounts[k], Transform2D(v.angle(), Vector2(sl, s), 0.0, p))
 			tcounts[k] += 1
 	for b in _enemy_mmi.size():
 		_enemy_mmi[b].multimesh.visible_instance_count = counts[b]
 	for k in _tail_mmi.size():
 		_tail_mmi[k].multimesh.visible_instance_count = tcounts[k]
+	for f in _fox_mmi.size():
+		_fox_mmi[f].multimesh.visible_instance_count = fc if f == ff else 0
 	# Đạn ta (lao 16 hướng: khung i = i × 22,5°, 0 sang phải, theo chiều kim đồng hồ màn hình)
 	var pc := PackedInt32Array()
 	pc.resize(_player_mmi.size())
@@ -257,12 +327,22 @@ func update_bullets(world: World, lag: float, delta: float) -> void:
 		_axe_mmi[f].multimesh.visible_instance_count = ac[f]
 
 
+## Số viên lửa cáo đang vẽ vầng (test).
+func fox_count() -> int:
+	var n := 0
+	for m in _fox_mmi:
+		n += m.multimesh.visible_instance_count
+	return n
+
+
 ## Số MultiMesh đang có viên (kiểm draw call).
 func active_batches() -> int:
 	var n := 0
 	for m in _enemy_mmi:
 		n += 1 if m.multimesh.visible_instance_count > 0 else 0
 	for m in _tail_mmi:
+		n += 1 if m.multimesh.visible_instance_count > 0 else 0
+	for m in _fox_mmi:
 		n += 1 if m.multimesh.visible_instance_count > 0 else 0
 	for m in _player_mmi:
 		n += 1 if m.multimesh.visible_instance_count > 0 else 0
