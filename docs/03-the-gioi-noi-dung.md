@@ -88,11 +88,11 @@ Hành vi dùng 9 **kiểu AI** dùng lại (07 §8): `lao`, `huc`, `ban_thang`, 
 
 | id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `cao_lua` | Cáo Lửa | 16×12 | 6 | 55 | 14 | — | 140 | 2 (bầy) | `lao` | Hiện theo bầy 2–3 (giá tính cho cả bầy). Rung mình 0,45 s rồi phóng thẳng về người chơi 1,0 s; nghỉ 1,2 s đi chậm 40 px/s |
-| `ma_troi` | Ma Trơi | 12×16 | 5 | 50 | 10 | 12 | 0 | 2 | `don_tho` (dịch chuyển) | Mờ đi 0,5 s, vòng xanh báo chỗ mới 0,5 s, hiện ra, bắn quạt 3 viên ±15° 100 px/s; mỗi 3 s |
-| `doi_dem` | Dơi Đêm | 16×12 | 5 | 35 | 12 | — | 60 | 1 | `bay` | Bay sin về phía người chơi (biên độ 12 px); trúng đòn thì bật lùi 16 px |
-| `ho_ly` | Hồ Ly Ảo Ảnh | 16×16 | 6 | 70 | 10 | 14 | 35 | 3 | `ban_thang` | Giữ khoảng cách 80–140. Bắn 2 viên liên tiếp (cách 0,15 s) 100 px/s, nghỉ 2,2 s. Mỗi 6 s tạo 2 bóng giả (máu 1, không bắn) sống 4 s. **Bản thật có đốm lửa cáo nhấp 4 Hz ở chóp đuôi**, bóng giả không có. Bóng giả trúng đòn thì tan và nổ 3 viên lửa cáo (loại B) 60 px/s, 8 |
-| `yeu_binh` | Yêu Binh Khiên | 16×20 | 7 | 110 | 12 | — | 30 | 3 | `khien` | Khiên mặt trước (cung 120°) chặn đạn người chơi (trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy). Quay về người chơi 90°/s. Trong 40 px: vạch 0,5 s rồi đâm giáo dài 32 px, sát thương 20 |
+| `cao_lua` | Cáo Lửa | 16×12 | 6 | 44 | 9 | — | 140 | 4 (bầy) | `lao` | Hiện theo bầy 2–3 (giá tính cho cả bầy). Rung mình 0,6 s rồi phóng thẳng về người chơi 1,0 s; nghỉ 2,5 s đi chậm 25 px/s |
+| `ma_troi` | Ma Trơi | 12×16 | 5 | 40 | 10 | 8 | 0 | 2 | `don_tho` (dịch chuyển) | Mờ đi 0,5 s, vòng xanh báo chỗ mới 0,5 s, hiện ra, bắn quạt 3 viên ±15° 100 px/s; mỗi 4,5 s |
+| `doi_dem` | Dơi Đêm | 16×12 | 5 | 28 | 7 | — | 45 | 1 | `bay` | Bay sin về phía người chơi (biên độ 12 px); trúng đòn thì bật lùi 16 px; chạm trúng người chơi thì bay lùi 1,0 s, 2,0 s mới chạm lại được |
+| `ho_ly` | Hồ Ly Ảo Ảnh | 16×16 | 6 | 56 | 10 | 12 | 35 | 3 | `ban_thang` | Giữ khoảng cách 80–140. Bắn 2 viên liên tiếp (cách 0,15 s) 100 px/s, nghỉ 2,2 s. Mỗi 6 s tạo 2 bóng giả (máu 1, không bắn) sống 4 s. **Bản thật có đốm lửa cáo nhấp 4 Hz ở chóp đuôi**, bóng giả không có. Bóng giả trúng đòn thì tan và nổ 3 viên lửa cáo (loại B) 60 px/s, 8 |
+| `yeu_binh` | Yêu Binh Khiên | 16×20 | 7 | 88 | 12 | — | 30 | 3 | `khien` | Khiên mặt trước (cung 120°) chặn đạn người chơi (trừ Xuyên Giáp, Rìu, Long Châu, đạn nảy). Quay về người chơi 90°/s. Trong 40 px: vạch 0,6 s rồi đâm giáo dài 32 px, sát thương 12; nghỉ 1,6 s giữa hai lần đâm |
 
 ### 2.3. Chương 3 — Rừng Thiêng
 
@@ -212,7 +212,7 @@ Gợi ý lần đầu vào pha 3 (dải chữ 3 s): "Nhặt sắt nung ở lò, 
 
 | Đòn | Báo trước | Chi tiết |
 |---|---|---|
-| A. Lửa cáo | Tụ lửa ở 3 đuôi 0,5 s | 3 quả lửa đuổi người chơi (quay 90°/s, 60 px/s, sống 4 s), mỗi quả 14 |
+| A. Lửa cáo | Tụ lửa ở 3 đuôi 0,5 s | 3 quả lửa đuổi người chơi (quay 60°/s, 60 px/s, sống 4 s), mỗi quả 14 |
 | B. Vồ chéo | Vạch đỏ 0,6 s | Lao 220 px/s hết chiều phòng, 22; đâm tường choáng 1 s |
 | C. Phân thân | Khói 0,4 s | 1 bản giả 6 s (máu 1, không đánh, **không có lửa ở 3 chóp đuôi** như bản thật). Bản giả trúng đòn: tan, nổ 4 viên lửa cáo (loại B) chéo 60 px/s, 10 |
 | Ác Mộng D | Gắn vào B | Sau mỗi lần vồ: 8 viên tỏa tròn 90 px/s (12) |
@@ -220,14 +220,14 @@ Gợi ý lần đầu vào pha 3 (dải chữ 3 s): "Nhặt sắt nung ở lò, 
 ### 4.3. Trùm — Hồ Tinh chín đuôi (phòng 20)
 
 *Tương truyền* (đã đối chiếu, doi-chieu-lncq.md §8): cáo chín đuôi hơn nghìn năm, hang dưới núi đá nhỏ phía tây thành (Thăng Long, xưa là đất Long Biên), hóa người áo trắng dụ trai gái về hang; Long Quân sai quân thủy phủ dâng nước phá hang. Việc Long Quân tự vào hang đánh là khung của game (`sang_tao`).
-**Máu 8.000** (§6), thanh máu chia **9 đốt** (mỗi đốt ≈ 889). Hình: thân cáo 64 × 48 + **9 đuôi** (mỗi đuôi chuỗi 3 đốt 12 × 12). Mất một đốt máu →
+**Máu 5.500** (§6; 28/10, trước 8.000), thanh máu chia **9 đốt** (mỗi đốt ≈ 611). Hình: thân cáo 64 × 48 + **9 đuôi** (mỗi đuôi chuỗi 3 đốt 12 × 12). Mất một đốt máu →
 một đuôi rụng (bất tử 1 s, rung) và rơi thành 1 **Cáo Lửa** (tối đa 3 Cáo Lửa sống).
 
 **Pha 1 — đuôi 9→7, "Cáo già nghìn năm"**. Chu kỳ A → B → A → C.
 
 | Đòn | Báo trước | Chi tiết |
 |---|---|---|
-| A. Lửa cáo | Tụ lửa 0,6 s | 3 quả lửa đuổi (như trùm phụ), mỗi quả 16 |
+| A. Lửa cáo | Tụ lửa 0,6 s | 3 quả lửa đuổi (như trùm phụ, quay 60°/s), mỗi quả 16 |
 | B. Móng vuốt | Giơ vuốt 0,5 s | Quạt 5 viên 100 px/s, 15 |
 | C. Vồ | Vạch đỏ 0,6 s | Lao 230 px/s, 24 |
 
@@ -235,7 +235,7 @@ một đuôi rụng (bất tử 1 s, rung) và rơi thành 1 **Cáo Lửa** (t�
 
 | Đòn | Báo trước | Chi tiết |
 |---|---|---|
-| D. Ba bóng người | Khói 0,6 s | Hóa 3 bóng người áo lông chim trắng (§1.4) ở 3 chỗ cách nhau ≥ 96 px; **chỉ bản thật lộ đuôi lửa cáo sau lưng** (3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px, nhấp 3 Hz — đọc được trên nền đêm và Ác Mộng, kiểm bằng `kiem_doc_duoc.py`). Mỗi bản bắn quạt 3 viên 90 px/s (14) mỗi 1,5 s. Bản giả máu 1: trúng đòn thì tan và **nổ 4 viên lửa cáo** chậm 60 px/s (10) **và hồi cho Hồ Tinh 2% máu tối đa** (không vượt mức đốt hiện tại). Tự ngắm chọn bản gần nhất (02 §2.2), nên người chơi phải áp sát bản thật. Kéo dài 8 s hoặc tới khi bản thật trúng 3 đòn |
+| D. Ba bóng người | Khói 0,6 s | Hóa 3 bóng người áo lông chim trắng (§1.4) ở 3 chỗ cách nhau ≥ 96 px; **chỉ bản thật lộ đuôi lửa cáo sau lưng** (3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px, nhấp 3 Hz — đọc được trên nền đêm và Ác Mộng, kiểm bằng `kiem_doc_duoc.py`). Mỗi bản bắn quạt 3 viên 90 px/s (10) mỗi 2,5 s. Bản giả máu 1: trúng đòn thì tan và **nổ 4 viên lửa cáo** chậm 60 px/s (10) **và hồi cho Hồ Tinh 1% máu tối đa** (không vượt mức đốt hiện tại). Tự ngắm chọn bản gần nhất (02 §2.2), nên người chơi phải áp sát bản thật. Kéo dài 6 s hoặc tới khi bản thật trúng 3 đòn |
 | E. Mưa lửa | 6 vòng đỏ bán kính 14 px quanh người chơi, 0,8 s | Lửa rơi, 20 mỗi vòng |
 
 **Pha 3 — đuôi 3→1, "Long Quân dâng nước"**. Chu kỳ A → F → C → B.
@@ -330,8 +330,8 @@ Máu tính theo công thức 02 §11.1: `máu = DPS_hiệu_dụng × T_giữa ×
 |---|---|---|---|---|---|---|---|
 | Thuồng Luồng | 21 (ch1, phòng 10) | 60 s | 1,0 (ngắm đầu) | 1.200 | 1.920 | 45–75 s | 30 |
 | Ngư Tinh | 48 (ch1, phòng 20) | 120 s | ≈ 1,3 (miệng ×3, choáng ×2, sắt nung 240) | 7.500 | 12.000 | 90–150 s | 30 |
-| Cáo Ba Đuôi | 28 (ch2, phòng 10) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s | 45 |
-| Hồ Tinh | 64 (ch2, phòng 20) | 120 s | ≈ 1,05 (nước dâng ×1,2 ở pha 3) | 8.000 | 12.800 | 90–150 s | 45 |
+| Cáo Ba Đuôi | 28 (ch2, phòng 10; đo 28/10: 26) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s (đo 28/10: 64,5 s) | 45 |
+| Hồ Tinh | 40 (ch2, phòng 20; đo 28/10, bảng cũ 64) | 120 s | ≈ 1,15 (nước dâng ×1,2 ở pha 3; bản giả hồi 1%) | 5.500 | 8.800 | 90–150 s (đo 28/10: 140,3 s) | 45 |
 | Rết Tinh | 35 (ch3, phòng 10) | 60 s | 1,0 | 2.100 | 3.360 | 45–75 s | 60 |
 | Mộc Tinh | 80 (ch3, phòng 20) | 120 s | ≈ 0,71 (giáp ×0,5, phá giáp ×1,5) | 6.800 | 10.880 | 90–150 s | 60 |
 

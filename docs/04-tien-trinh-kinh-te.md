@@ -68,14 +68,14 @@ Tổng: 7.600 + 17.600 + 20.000 + 24.000 = **69.200 vỏ sò**. Không có nút 
 
 | id | Vòng | Tên | Mỗi cấp |
 |---|---|---|---|
-| `mt_mau` | 1 | Thân Rồng | +10 máu tối đa |
-| `mt_cong` | 1 | Mũi Đồng | +4% công |
-| `mt_toc_danh` | 1 | Tay Nhanh | +4% tốc đánh |
-| `mt_toc_chay` | 1 | Chân Sóng | +3% tốc chạy |
-| `mt_giap` | 1 | Vảy Cứng | −3% sát thương nhận |
-| `mt_hoi_phong` | 1 | Hơi Biển | Sạch phòng chiến đấu hồi 2 máu |
+| `mt_mau` | 1 | Thân Rồng | +10 / +11 / +12 máu tối đa (cấp 1 / 2 / 3, tổng; 28/10, trước là +10 mỗi cấp) |
+| `mt_cong` | 1 | Mũi Đồng | +1% công (28/10, trước +4%) |
+| `mt_toc_danh` | 1 | Tay Nhanh | +1% tốc đánh (28/10, trước +4%) |
+| `mt_toc_chay` | 1 | Chân Sóng | +2% tốc chạy (28/10, trước +3%) |
+| `mt_giap` | 1 | Vảy Cứng | −1% sát thương nhận (28/10, trước −3%) |
+| `mt_hoi_phong` | 1 | Hơi Biển | Sạch phòng chiến đấu hồi 2 máu (mọi cấp; 28/10, trước 2 mỗi cấp) |
 | `mt_nhat_so` | 1 | Lưới Chài | +6% vỏ sò |
-| `mt_chi_mang` | 1 | Mắt Rồng | +2% chí mạng |
+| `mt_chi_mang` | 1 | Mắt Rồng | +1% chí mạng (28/10, trước +2%) |
 | `mt_doi_the` | 2 | Gieo Quẻ | +1 lượt đổi thẻ miễn phí mỗi lượt |
 | `mt_khoi_dau` | 2 | Hành Trang | Đầu lượt chọn 1 trong 3 kỹ năng: cấp 1 bậc Thường, cấp 2 bậc Quý |
 | `mt_long_khi_dau` | 2 | Rồng Thức | Long Khí đầu lượt +20 (cấp 2: +40) |
@@ -96,6 +96,8 @@ Tổng: 7.600 + 17.600 + 20.000 + 24.000 = **69.200 vỏ sò**. Không có nút 
 | `mt_ngu_hanh` | 4 | Ngũ Hành Tương Sinh | Song Kỹ mạnh thêm 25% (sát thương, thời gian hiệu lực) |
 | `mt_trong_ho_menh` | 4 | Trống Hộ Mệnh | Vào phòng trùm phụ/trùm có khiên chặn 2 đòn |
 | `mt_long_huyet` | 4 | Long Huyết | Dưới 30% máu: +20% công, +10% tốc chạy |
+
+**28/10 (story 005, cân bằng `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: vòng 1 giảm còn khoảng một phần ba số cũ. Với số cũ, bot `trung_binh` hồ sơ `vong1_day` thắng chương 1 **97,4%** (500 lượt), trong khi mục tiêu 02 §13 là 55–70% (hồ sơ trống: 26%). Đo tách: chỉ ba ô đánh (Mũi Đồng, Tay Nhanh, Mắt Rồng) 63,5%; chỉ ba ô thủ (Thân Rồng, Vảy Cứng, Hơi Biển) 77,5%; cả vòng giảm một nửa vẫn 75,5%. Số mới cho 60,8% (500 lượt, `--du-lieu-thu`). Cấp 1 của Thân Rồng (+10) và Hơi Biển (2) giữ nguyên để bản phát lại `m2_c1` (có hai ô này cấp 1) vẫn khớp. Hồ sơ trống không đổi gì. Số nằm ở `mat_trong.json › tham_so`; `MetaEffects.DEFAULTS` vẫn là số cũ cho file thiếu khóa.
 
 ## 4. Vũ khí
 

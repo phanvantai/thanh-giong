@@ -48,6 +48,7 @@
 - Từ story 002 (28/10): Ông Lão Chài chưa được vẽ ngồi ở sạp Chợ phiên trong phòng 11 (05 §4.6: "ngồi bên thúng"; hình `nhan_vat/ong_lao_chai.png` mới dùng làm chân dung trong bảng Chợ) — vẽ ở `src/view/world_view.gd`.
 - Từ story 004 (28/10): trình xem tranh truyện (05 §4.13) chưa có → bước 1 hướng dẫn (tranh `t1_len_bo` + Bỏ qua) và trang Thư Tịch văn hóa Lạc Long Quân (`tranh_da_xem`) chưa mở được; màn Luyện trùm, Thành tựu, Trang phục, Thử thách ngày, Rương ngày, Cài đặt đang "sắp có"; ngón tay hướng dẫn cách điệu đọc tạm; số sát thương + rồng đè dải hướng dẫn bước 5; chưa có cài đặt giảm chuyển động (mũi tên Làng, nhịp ô Mặt Trống luôn động).
 - Từ story 005 (28/10, agent hình): `tat_ca.py` sinh lại thì `kg_import` / `kgd_man.nhap_man` đổi cài đặt `.import` của `thu_tich/van_hoa`, `tranh/t1`, `tranh/t2`, `ui/man/khoi_dong_android_*` (đã khôi phục từ git) — sửa bộ sinh cho tái tạo đúng; dạng người Hồ Tinh khá nhỏ, xem lại trên Pixel 3 khi chơi thử chương 2.
+- Từ story 005 (28/10, sửa mỹ thuật): bước mipmap `bat_mipmap` trong `kgd_phong.py` main ghi lại 31 tệp `.import` (cả chương 1) từ `compress/mode=2` sang `0` — đã khôi phục từ git; phải sửa trước lần nướng lại sau.
 
 ---
 

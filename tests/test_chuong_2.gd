@@ -13,12 +13,13 @@ const TP := preload("res://tests/test_phong.gd")
 const C2_MAPS: PackedStringArray = ["c2_01", "c2_02", "c2_03", "c2_04", "c2_05", "c2_06", "c2_07", "c2_08", "c2_09", "c2_10", "c2_11",
 	"c2_12", "c2_phu", "c2_tru"]
 ## 03 §2.2: id → [hb, máu, chạm, đạn (null), tốc, giá, kiểu AI, bay].
+## 28/10 (story 005, bao-cao/2026-10-28-can-bang-c2-story005.md): số sau cân bằng chương 2 — docs/03 §2.2 đã sửa theo.
 const BANG_C2: Dictionary = {
-	"cao_lua": [6, 55, 14, null, 140, 2, "lao", false],
-	"ma_troi": [5, 50, 10, 12, 0, 2, "don_tho", false],
-	"doi_dem": [5, 35, 12, null, 60, 1, "bay", true],
-	"ho_ly": [6, 70, 10, 14, 35, 3, "ban_thang", false],
-	"yeu_binh": [7, 110, 12, null, 30, 3, "khien", false],
+	"cao_lua": [6, 44, 9, null, 140, 4, "lao", false],
+	"ma_troi": [5, 40, 10, 8, 0, 2, "don_tho", false],
+	"doi_dem": [5, 28, 7, null, 45, 1, "bay", true],
+	"ho_ly": [6, 56, 10, 12, 35, 3, "ban_thang", false],
+	"yeu_binh": [7, 88, 12, null, 30, 3, "khien", false],
 }
 
 
@@ -77,12 +78,12 @@ func test_quai_chuong_2_dung_bang(t: Object) -> bool:
 		t.check(EnemyAI.has_kind(str(row["ai"])), "%s có file AI" % id)
 	t.eq(_row("cao_lua").get("bay_dan"), [2.0, 3.0], "Cáo Lửa theo bầy 2–3 (giá cho cả bầy)")
 	var cl := _ps("cao_lua")
-	t.near(float(cl["rung"]), 0.45, 0.0001, "Cáo Lửa rung 0,45 s")
+	t.near(float(cl["rung"]), 0.6, 0.0001, "Cáo Lửa rung 0,6 s")
 	t.near(float(cl["thoi_gian_lao"]), 1.0, 0.0001, "phóng 1,0 s")
-	t.near(float(cl["nghi"]), 1.2, 0.0001, "nghỉ 1,2 s")
-	t.near(float(cl["toc_nghi"]), 40.0, 0.0001, "đi chậm 40 px/s")
+	t.near(float(cl["nghi"]), 2.5, 0.0001, "nghỉ 2,5 s")
+	t.near(float(cl["toc_nghi"]), 25.0, 0.0001, "đi chậm 25 px/s")
 	var mt := _ps("ma_troi")
-	t.near(float(mt["chu_ky"]), 3.0, 0.0001, "Ma Trơi mỗi 3 s")
+	t.near(float(mt["chu_ky"]), 4.5, 0.0001, "Ma Trơi mỗi 4,5 s")
 	t.near(float(mt["mo_di"]), 0.5, 0.0001, "mờ 0,5 s")
 	t.near(float(mt["bao_truoc"]), 0.5, 0.0001, "vòng báo 0,5 s")
 	t.eq(int(mt["so_vien"]), 3, "quạt 3 viên")
@@ -106,9 +107,12 @@ func test_quai_chuong_2_dung_bang(t: Object) -> bool:
 	t.near(float(yb["cung_khien"]), 120.0, 0.0001, "khiên cung 120°")
 	t.near(float(yb["toc_quay"]), 90.0, 0.0001, "quay 90°/s")
 	t.near(float(yb["tam_dam"]), 40.0, 0.0001, "đâm trong 40 px")
-	t.near(float(yb["bao_dam"]), 0.5, 0.0001, "vạch 0,5 s")
+	t.near(float(yb["bao_dam"]), 0.6, 0.0001, "vạch 0,6 s")
 	t.near(float(yb["dai_giao"]), 32.0, 0.0001, "giáo dài 32 px")
-	t.near(float(yb["st_giao"]), 20.0, 0.0001, "sát thương 20")
+	t.near(float(yb["st_giao"]), 12.0, 0.0001, "sát thương 12")
+	t.near(float(yb["nghi_dam"]), 1.6, 0.0001, "nghỉ 1,6 s giữa hai lần đâm")
+	t.near(float(dd["hoi_cham"]), 2.0, 0.0001, "Dơi chạm xong 2,0 s mới chạm lại")
+	t.near(float(dd["lui_cham"]), 1.0, 0.0001, "Dơi chạm xong bay lùi 1,0 s")
 	return true
 
 
@@ -131,7 +135,8 @@ func test_quai_chuong_2_khop_khung_hinh(t: Object) -> bool:
 
 ## Luật đọc được (02 §5.1): đòn > 15 của quái thường báo ≥ 0,45 s; đạn ≤ 110 px/s.
 func test_luat_doc_duoc_quai_chuong_2(t: Object) -> bool:
-	t.check(float(_ps("yeu_binh")["bao_dam"]) >= 0.45 and float(_ps("yeu_binh")["st_giao"]) > 15.0, "đâm giáo 20 có vạch ≥ 0,45 s")
+	t.check(float(_ps("yeu_binh")["st_giao"]) <= 15.0 or float(_ps("yeu_binh")["bao_dam"]) >= 0.45, "đâm giáo > 15 thì có vạch ≥ 0,45 s")
+	t.check(float(_ps("yeu_binh")["bao_dam"]) >= 0.45, "đâm giáo vẫn có vạch ≥ 0,45 s")
 	t.check(float(_ps("cao_lua")["rung"]) >= 0.45, "Cáo Lửa rung ≥ 0,45 s trước khi lao")
 	for id: String in ["ma_troi", "ho_ly"]:
 		t.check(float(_ps(id)["toc_dan"]) <= 110.0, "%s đạn ≤ 110 px/s" % id)
@@ -165,9 +170,9 @@ func test_cao_lua_rung_roi_lao_140(t: Object) -> bool:
 	var tels := QA.telegraphs_of(w, e.uid)
 	t.eq(tels.size(), 1, "vạch báo hướng lao")
 	var p0 := e.pos
-	var evs := BT.run(w, World.steps(0.45))
+	var evs := BT.run(w, World.steps(float(_ps("cao_lua")["rung"])))
 	t.check(e.pos.distance_to(p0) < 0.01, "đứng yên lúc rung")
-	t.eq(ai.mode, RushAI.Mode.DASH, "hết 0,45 s thì lao")
+	t.eq(ai.mode, RushAI.Mode.DASH, "hết giờ rung (0,6 s) thì lao")
 	t.eq(BT.of_type(evs, Events.ENEMY_DASH).size(), 1, "sự kiện lao")
 	var a := e.pos
 	BT.run(w, 10)
@@ -221,14 +226,14 @@ func test_ma_troi_chu_ky_3s_va_tinh_anh(t: Object) -> bool:
 	var w := QA.vulnerable(5)
 	var e := QA.spawn(w, "ma_troi", Vector2(136, 160))
 	(QA.ai_of(e, AmbushAI) as AmbushAI).timer = 1
-	var evs := BT.run(w, 60 * 8)
+	var evs := BT.run(w, 60 * 11)
 	var steps_fired := []
 	for ev in BT.of_type(evs, Events.BULLET_SPAWNED, "enemy"):
 		if steps_fired.is_empty() or int(steps_fired[steps_fired.size() - 1]) != int(ev["step"]):
 			steps_fired.append(int(ev["step"]))
 	t.check(steps_fired.size() >= 2, "bắn nhiều lần")
 	for i in range(1, steps_fired.size()):
-		t.eq(int(steps_fired[i]) - int(steps_fired[i - 1]), 180, "mỗi 3 s")
+		t.eq(int(steps_fired[i]) - int(steps_fired[i - 1]), World.steps(4.5), "mỗi 4,5 s")
 	var w2 := QA.vulnerable(5)
 	var e2 := QA.spawn(w2, "ma_troi", Vector2(136, 160), true)
 	(QA.ai_of(e2, AmbushAI) as AmbushAI).timer = 1
@@ -432,7 +437,7 @@ func test_yeu_binh_ha_khien_khi_dam(t: Object) -> bool:
 	BT.run(w, 1)
 	t.eq(ai.mode, ShellAI.Mode.DAM, "giơ giáo")
 	t.check(ai.shield_lowered() and bool(e.vars.get("ha_khien", false)), "giơ giáo: hạ khiên")
-	BT.run(w, World.steps(0.5) + 12)
+	BT.run(w, World.steps(float(_ps("yeu_binh")["bao_dam"])) + 12)
 	t.eq(ai.mode, ShellAI.Mode.BO, "đâm xong")
 	t.check(ai.shield_lowered(), "ngay sau cú đâm vẫn hạ khiên")
 	BT.run(w, World.steps(0.6))
@@ -471,8 +476,8 @@ func test_yeu_binh_dam_giao_co_vach(t: Object) -> bool:
 		t.check(not tels[0].soft, "vạch đỏ (không mờ): đòn > 15")
 		t.near(tels[0].length, e.radius + 32.0, 0.01, "dài hb + 32 px")
 		t.check(tels[0].time_total >= 0.45, "báo ≥ 0,45 s")
-	BT.run(w, World.steps(0.5))
-	t.near(float(hp0 - w.player.hp), 20.0, 0.6, "đâm trúng 20 (phòng 1)")
+	BT.run(w, World.steps(float(_ps("yeu_binh")["bao_dam"])))
+	t.near(float(hp0 - w.player.hp), 12.0, 0.6, "đâm trúng 12 (phòng 1; 28/10, trước 20)")
 	# Né ra khỏi vạch thì không trúng.
 	var w2 := QA.vulnerable(17)
 	w2.player.pos = Vector2(136, 300)
@@ -481,7 +486,7 @@ func test_yeu_binh_dam_giao_co_vach(t: Object) -> bool:
 	BT.run(w2, 1)
 	var hp1 := w2.player.hp
 	w2.player.pos = Vector2(170, 300)
-	BT.run(w2, World.steps(0.5))
+	BT.run(w2, World.steps(float(_ps("yeu_binh")["bao_dam"])))
 	t.eq(w2.player.hp, hp1, "đứng ngoài vạch: không trúng")
 	return true
 

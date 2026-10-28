@@ -442,7 +442,7 @@ Mốc khởi điểm cho luồng C (cân bằng) và luồng B (trùm). **DPS th
 | Chương (hồ sơ meta của §13) | Hệ số meta | Phòng 10: thô / hiệu dụng | Phòng 20: thô / hiệu dụng |
 |---|---|---|---|
 | 1 (`trong`) | ×1,00 | 35 / 21 | 80 / 48 |
-| 2 (`vong1_day`: Mũi Đồng +12%, Tay Nhanh +12%, Mắt Rồng +6% → 1,12 × 1,12 × 1,06) | ×1,33 | 47 / 28 | 106 / 64 |
+| 2 (`vong1_day`: Mũi Đồng +3%, Tay Nhanh +3%, Mắt Rồng +3% → 1,03 × 1,03 × 1,03; 28/10, trước ×1,33) | ×1,09 | 38 / 23 — **đo 26** | 87 / 52 — **đo 40** |
 | 3 (`giua_game`: thêm vũ khí cấp 3 ×1,16, Trảm Tinh cấp 1 ×1,08) | ×1,67 | 58 / 35 | 134 / 80 |
 | Ác Mộng 3 (`day_du`: vũ khí cấp 5 ×1,32, Lưỡi Rìu ×1,10, Trảm Tinh cấp 2 ×1,16) | ×2,24 | 78 / 47 | 179 / 108 |
 
@@ -453,6 +453,8 @@ máu_trùm = DPS_hiệu_dụng(chương, phòng) × T_giữa × V_tb
 T_giữa = 60 s (trùm phụ, mục tiêu 45–75 s) · 120 s (trùm, mục tiêu 90–150 s)
 V_tb   = hệ số V trung bình theo thời gian của trận (cơ chế điểm yếu/giáp), ghi cho từng trùm ở 03 §6
 ```
+**28/10 (story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: Mặt Trống vòng 1 giảm (04 §3) nên hệ số meta chương 2 còn ×1,09. Bot `trung_binh` hồ sơ `vong1_day` trong lượt chương 2 thật đo DPS hiệu dụng 26 ở Cáo Ba Đuôi (+13% so với bảng) và 40 ở Hồ Tinh (−23%, trong ±25% của §13; Hồ Tinh thấp hơn vì đốt máu bất tử 1 s × 8, pha 2 phải tìm bản thật và Cáo Lửa rơi ra). Máu Hồ Tinh tính theo số đo: 40 × 120 × 1,15 ≈ 5.500. Hai dòng chương 3 dưới đây vẫn nhân từ ×1,33 cũ — story 006 phải tính lại (vòng 1 mới) trước khi đặt máu Rết Tinh / Mộc Tinh.
+
 Kiểm tra Ác Mộng: Mộc Tinh 6.800 × 1,6 = 10.880 máu; hồ sơ `day_du` 108 DPS hiệu dụng × V_tb 0,71 → ≈ 142 s, trong khoảng 90–150 s.
 Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu trùm theo công thức này (không chỉnh DPS người chơi).
 

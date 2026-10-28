@@ -31,7 +31,9 @@ extends SceneTree
 ##                      assets/data/song_ky.json) trong bộ nhớ, không ghi file — so A/B hai bộ số
 ##                      cùng lúc trên cùng trạng thái data của các luồng khác (data quái / trùm đổi liên tục khi nhiều agent chạy song song)
 ##   --du-lieu-thu=<file.json>  thử số ngân sách / người chơi / vật thể KHÁC trong bộ nhớ, không ghi file: đối tượng {"ngan_sach": {...},
-##                      "nguoi_choi": {...}, "vat_the": {...}} — mỗi khóa trộn sâu (đè từng lá) vào data tương ứng; so A/B như --ky-nang-thu
+##                      "nguoi_choi": {...}, "vat_the": {...}} — mỗi khóa trộn sâu (đè từng lá) vào data tương ứng; so A/B như --ky-nang-thu.
+##                      28/10 thêm bảng theo id: "quai": {"doi_dem": {...}}, "trum": {"ho_tinh": {...}}, "chuong": {"2": {...}},
+##                      "mat_trong": {"mt_mau": {"tham_so": {...}}} (mảng thay nguyên, không trộn từng phần tử)
 ##   --ra=<file.json>   ghi báo cáo JSON (cấu hình + từng lượt + tổng hợp) — đầu vào cho tools/tong_hop_mo_phong.py
 ##   --ghi=<thư mục>    ghi bản phát lại từng lượt (định dạng 07 §7, tao_boi.cong_cu = "BotInput")
 ##   --kiem-phat-lai    phát lại từng lượt bằng RunRecorder.replay, so băm (kiểm tất định; tốn thêm ≈ thời gian mô phỏng)
@@ -334,11 +336,30 @@ func _load_trial_data(rules: RulesData, path: String) -> String:
 	if not (v is Dictionary):
 		return "--du-lieu-thu: %s không phải đối tượng" % path
 	var targets := {"ngan_sach": rules.budget, "nguoi_choi": rules.player, "vat_the": rules.props}
+	# 28/10 (story 005): thêm bảng theo id — quai {id: {...}} (hàng quai.json), trum {id: {...}} (assets/data/trum/<id>.json),
+	# chuong {"2": {...}} (hàng chuong.json), mat_trong {id: {...}} (hàng mat_trong.json, vd. {"mt_mau": {"tham_so": {"mau": [10, 15, 20]}}}).
+	var tables := {"quai": rules.enemies, "chuong": rules.chapters, "mat_trong": rules.drum}
 	var keys: PackedStringArray = []
 	for k: String in (v as Dictionary).keys():
-		if not targets.has(k) or not ((v as Dictionary)[k] is Dictionary):
-			return "--du-lieu-thu: khóa lạ hoặc không phải đối tượng '%s' (có: ngan_sach, nguoi_choi, vat_the)" % k
-		_deep_merge(targets[k], (v as Dictionary)[k])
+		if not ((v as Dictionary)[k] is Dictionary) or not (targets.has(k) or tables.has(k) or k == "trum"):
+			return "--du-lieu-thu: khóa lạ hoặc không phải đối tượng '%s' (có: ngan_sach, nguoi_choi, vat_the, quai, trum, chuong, mat_trong)" % k
+		if targets.has(k):
+			_deep_merge(targets[k], (v as Dictionary)[k])
+		else:
+			for id: Variant in ((v as Dictionary)[k] as Dictionary).keys():
+				var row: Variant = ((v as Dictionary)[k] as Dictionary)[id]
+				var dst: Variant
+				if k == "trum":
+					dst = rules.boss(str(id))
+				elif k == "chuong":
+					dst = rules.chapters.get(int(str(id)))
+				else:
+					if not (tables[k] as Dictionary).has(str(id)):
+						(tables[k] as Dictionary)[str(id)] = {"id": str(id)}
+					dst = (tables[k] as Dictionary)[str(id)]
+				if not (dst is Dictionary) or (dst as Dictionary).is_empty() or not (row is Dictionary):
+					return "--du-lieu-thu: %s lạ '%s'" % [k, str(id)]
+				_deep_merge(dst, row)
 		keys.append(k)
 	print("Dữ liệu thử (%s): %s" % [path.get_file(), ", ".join(keys)])
 	return ""

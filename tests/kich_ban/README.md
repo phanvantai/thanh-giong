@@ -512,7 +512,7 @@ máu / chu kỳ đòn / lực hút Ngư Tinh và bộ 12 kỹ năng: đổi số
 
 ## trum_ho_tinh.txt — `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 005 tiêu chí 6, 28/10/2026)
 
-Hồ Tinh chín đuôi (03 §4.3, `src/core/boss/ho_tinh.gd`): đứng tự đánh qua 3 đốt máu (≈ 56 s) → pha 2 "Hóa người": khói 0,6 s rồi 3 bóng người
+Hồ Tinh chín đuôi (03 §4.3, `src/core/boss/ho_tinh.gd`): đứng tự đánh qua 3 đốt máu (≈ 40 s; 28/10 máu 8.000 → 5.500, `cho` 56,25 → 40,25 — cân bằng story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`) → pha 2 "Hóa người": khói 0,6 s rồi 3 bóng người
 cách nhau ≥ 96 px, chỉ bản thật có lửa cáo (`kiem ho_tinh` mới: `duoi nguoi ban that lua nuoc`; `kiem trum_gia` = số bản giả) → ảnh
 `trum_ho_tinh_pha2.png` (bằng chứng `kiem_doc_duoc.py --ho-tinh`; sidecar `.json` có thêm khóa `trum` {kind, nguoi, lua_duoi, that, lua, gia}) →
 đi chéo về phía bản thật 1 s rồi đứng: tự ngắm chọn bản thật (gần nhất) → trúng 3 đòn (loạt Đa Tia tính một đòn) → hiện hình cáo, 2 bản giả
@@ -533,7 +533,7 @@ bảng (máu 12.800 → pha 2 muộn hơn; cần mốc `cho` riêng).
 | 29 | ho_tinh | `duoi:6 nguoi:co ban:3 that:40,312 lua:co nuoc:0` (chưa đủ 3 đòn) |
 | 33 | ho_tinh | `duoi:6 nguoi:khong ban:1 that:32,304 lua:co nuoc:0` (hiện hình; thân dời ra chỗ trống cho hb cáo) |
 | 34 | trum_gia | `0` |
-| 35 | trum_mau | `5218/8000` (< 5333 = ranh đốt 6: không hồi) |
+| 35 | trum_mau | `3534/5500` (< 3667 = ranh đốt 6: không hồi; 28/10, trước `5218/8000`) |
 
 ## cong_lang.txt — `--seed=7 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
 
@@ -550,7 +550,7 @@ số (28/10, luồng A). Đổi sơ đồ `c2_03`, quái chương 2 hay nhịp t
 | 22 | vi_tri | `90,203` (cách tâm cống ≈ 39 px) |
 | 26 | cong | `cong:vo nuoc:dang cham:0/0 toc_danh:1.00` (đứng bờ khô) |
 | 34 | vi_tri | `60,202` (ô (3,12), ruộng ngập) |
-| 36 | cong | `cong:vo nuoc:dang cham:2/2 toc_danh:1.20` |
+| 36 | cong | `cong:vo nuoc:dang cham:0/0 toc_danh:1.20` (28/10: trước `cham:2/2` — sau cân bằng quái chương 2 (Cáo Lửa giá 4, máu ×0,8) không còn quái đi bộ đứng trên ruộng lúc này; dòng này nay chỉ kiểm +20% tốc đánh, không kiểm quái chậm 40% — cần sửa kịch bản (luồng A)) |
 
 ## huong_dan.txt — `--seed=5 --moi --menu` (story 004 tiêu chí 6, 28/10/2026)
 

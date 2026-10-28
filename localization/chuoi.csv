@@ -274,21 +274,21 @@ vk.lao_dong.cap5,Cấp 5: chí mạng +50% sát thương,Lv 5: critical hits +50
 vk.no_dong.cap3,Cấp 3: +5% chí mạng,Lv 3: +5% critical chance
 vk.no_dong.cap5,Cấp 5: mỗi phát thứ 3 bắn đôi tên,Lv 5: every 3rd shot fires twin bolts
 mt.mt_mau.ten,Thân Rồng,Dragon Body
-mt.mt_mau.mo_ta,+10 máu tối đa mỗi cấp,+10 max HP per level
+mt.mt_mau.mo_ta,+10 / +11 / +12 máu tối đa (cấp 1 / 2 / 3),+10 / +11 / +12 max HP (level 1 / 2 / 3)
 mt.mt_cong.ten,Mũi Đồng,Bronze Tip
-mt.mt_cong.mo_ta,+4% công mỗi cấp,+4% attack per level
+mt.mt_cong.mo_ta,+1% công mỗi cấp,+1% attack per level
 mt.mt_toc_danh.ten,Tay Nhanh,Quick Hands
-mt.mt_toc_danh.mo_ta,+4% tốc đánh mỗi cấp,+4% attack speed per level
+mt.mt_toc_danh.mo_ta,+1% tốc đánh mỗi cấp,+1% attack speed per level
 mt.mt_toc_chay.ten,Chân Sóng,Wave Feet
-mt.mt_toc_chay.mo_ta,+3% tốc chạy mỗi cấp,+3% move speed per level
+mt.mt_toc_chay.mo_ta,+2% tốc chạy mỗi cấp,+2% move speed per level
 mt.mt_giap.ten,Vảy Cứng,Hard Scales
-mt.mt_giap.mo_ta,−3% sát thương nhận mỗi cấp,−3% damage taken per level
+mt.mt_giap.mo_ta,−1% sát thương nhận mỗi cấp,−1% damage taken per level
 mt.mt_hoi_phong.ten,Hơi Biển,Sea Breath
-mt.mt_hoi_phong.mo_ta,Sạch phòng chiến đấu hồi 2 máu mỗi cấp,Clearing a combat room heals 2 HP per level
+mt.mt_hoi_phong.mo_ta,Sạch phòng chiến đấu hồi 2 máu,Clearing a combat room heals 2 HP
 mt.mt_nhat_so.ten,Lưới Chài,Fishing Net
 mt.mt_nhat_so.mo_ta,+6% vỏ sò mỗi cấp,+6% shells per level
 mt.mt_chi_mang.ten,Mắt Rồng,Dragon Eye
-mt.mt_chi_mang.mo_ta,+2% chí mạng mỗi cấp,+2% critical chance per level
+mt.mt_chi_mang.mo_ta,+1% chí mạng mỗi cấp,+1% critical chance per level
 mt.mt_doi_the.ten,Gieo Quẻ,Cast Lots
 mt.mt_doi_the.mo_ta,+1 lượt đổi thẻ miễn phí mỗi lượt (mỗi cấp),+1 free card reroll per run (per level)
 mt.mt_khoi_dau.ten,Hành Trang,Travel Pack

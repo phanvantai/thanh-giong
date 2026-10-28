@@ -177,7 +177,7 @@ func test_du_lieu_cao_ba_duoi_dung_docs(t: Object) -> bool:
 	t.eq(int(d["A"]["st"]), 14, "A lửa cáo 14")
 	t.near(float(d["A"]["bao_truoc"]), 0.5, 0.0001, "A tụ lửa 0,5 s")
 	t.eq(int(d["A"]["so_vien"]), 3, "A 3 quả")
-	t.near(float(d["A"]["quay"]), 90.0, 0.0001, "A quay 90°/s")
+	t.near(float(d["A"]["quay"]), 60.0, 0.0001, "A quay 60°/s (28/10, trước 90)")
 	t.near(float(d["A"]["toc_dan"]), 60.0, 0.0001, "A 60 px/s")
 	t.near(float(d["A"]["song"]), 4.0, 0.0001, "A sống 4 s")
 	t.eq(int(d["B"]["st"]), 22, "B vồ 22")
@@ -199,7 +199,7 @@ func test_du_lieu_cao_ba_duoi_dung_docs(t: Object) -> bool:
 func test_du_lieu_ho_tinh_dung_docs(t: Object) -> bool:
 	var row := RulesData.get_default().boss("ho_tinh")
 	t.check(not row.is_empty(), "có assets/data/trum/ho_tinh.json")
-	t.eq(int(row.get("mau", 0)), 8000, "máu 8.000 (03 §6)")
+	t.eq(int(row.get("mau", 0)), 5500, "máu 5.500 (03 §6; 28/10 cân bằng, trước 8.000)")
 	var th: Array = row["nguong_pha"]
 	t.near(float(th[0]), 6.0 / 9.0, 0.0001, "pha 2 ở 6/9 (đuôi 6)")
 	t.near(float(th[1]), 3.0 / 9.0, 0.0001, "pha 3 ở 3/9 (đuôi 3)")
@@ -220,10 +220,10 @@ func test_du_lieu_ho_tinh_dung_docs(t: Object) -> bool:
 	t.near(float(d["C"]["toc_lao"]), 230.0, 0.0001, "C 230 px/s")
 	t.eq(int(d["D"]["so_bong"]), 3, "D 3 bóng")
 	t.near(float(d["D"]["cach_nhau"]), 96.0, 0.0001, "D cách nhau ≥ 96")
-	t.near(float(d["D"]["nhip"]), 1.5, 0.0001, "D mỗi 1,5 s")
-	t.eq(int(d["D"]["st"]), 14, "D quạt 14")
-	t.near(float(d["D"]["hoi_mau"]), 0.02, 0.00001, "D bản giả hồi 2%")
-	t.near(float(d["D"]["thoi_gian"]), 8.0, 0.0001, "D 8 s")
+	t.near(float(d["D"]["nhip"]), 2.5, 0.0001, "D mỗi 2,5 s")
+	t.eq(int(d["D"]["st"]), 10, "D quạt 10")
+	t.near(float(d["D"]["hoi_mau"]), 0.01, 0.00001, "D bản giả hồi 1%")
+	t.near(float(d["D"]["thoi_gian"]), 6.0, 0.0001, "D 6 s")
 	t.eq(int(d["D"]["trung_toi_da"]), 3, "D tới khi bản thật trúng 3 đòn")
 	t.eq(int(d["E"]["so_vong"]), 6, "E 6 vòng")
 	t.eq(int(d["E"]["ban_kinh"]), 14, "E bán kính 14")
@@ -474,7 +474,7 @@ func test_phong_20_chuong_2_co_ho_tinh(t: Object) -> bool:
 	if b == null:
 		return true
 	t.check(not b.sub_boss, "trùm chương")
-	t.near(b.hp_max, 8000.0, 0.001, "máu 8.000")
+	t.near(b.hp_max, 5500.0, 0.001, "máu 5.500")
 	t.eq(b.chain.size(), 28, "thân + 27 đốt đuôi")
 	var ai := ho_ai(w)
 	t.eq(ai.tails_left, 9, "9 đuôi")
@@ -482,7 +482,7 @@ func test_phong_20_chuong_2_co_ho_tinh(t: Object) -> bool:
 	t.eq(ai.bar_marks().size(), 8, "HUD: 8 vạch chia")
 	t.near(ai.bar_marks()[0], 8.0 / 9.0, 0.001, "vạch đầu ở 8/9")
 	var w2 := world_at(20, 1, true)
-	t.near(w2.get_boss().hp_max, 12800.0, 0.001, "Ác Mộng 12.800")
+	t.near(w2.get_boss().hp_max, 8800.0, 0.001, "Ác Mộng 8.800")
 	return true
 
 
@@ -639,7 +639,7 @@ func test_ho_tinh_d_ba_bong_ban_that_co_lua(t: Object) -> bool:
 	return true
 
 
-func test_ho_tinh_d_ban_gia_hoi_2_phan_tram_khong_qua_dot(t: Object) -> bool:
+func test_ho_tinh_d_ban_gia_hoi_1_phan_tram_khong_qua_dot(t: Object) -> bool:
 	var w := world_at(20, 8, false, true)
 	to_phase(w, 2)
 	run_until_attack(w, "D")
@@ -658,13 +658,13 @@ func test_ho_tinh_d_ban_gia_hoi_2_phan_tram_khong_qua_dot(t: Object) -> bool:
 	t.check(not cs[1].alive, "bản giả tan")
 	t.check(w.enemy_bullets.count - n0 >= 4, "nổ 4 viên")
 	t.near(b.hp, top, 0.001, "không hồi quá ranh trên đốt")
-	# Trừ 500 máu rồi bắn bản giả kia → hồi đúng 2% = 160.
+	# Trừ 500 máu rồi bắn bản giả kia → hồi đúng 1% = 55.
 	b.hp -= 500.0
 	var before := b.hp
 	w.take_events()
 	w.damage_enemy(cs[2], 5.0, false, "dan", cs[2].pos, 0)
 	var evs := w.take_events()
-	t.near(b.hp - before, 160.0, 0.001, "hồi 2% máu tối đa")
+	t.near(b.hp - before, 55.0, 0.001, "hồi 1% máu tối đa")
 	t.eq(actions(evs, "hoi_mau").size(), 1, "sự kiện hoi_mau")
 	return true
 
@@ -688,7 +688,7 @@ func test_ho_tinh_d_ban_that_trung_3_don_thi_het(t: Object) -> bool:
 	t.check(not ai.human, "bản thật trúng 3 đòn → hiện hình")
 	t.eq(ai.decoys.size(), 0, "bản giả tan")
 	t.near(b.chain.contact[0], 14.0, 0.001, "chạm thân về 14")
-	# Không bị bắn: hết 8 s.
+	# Không bị bắn: hết 6 s.
 	var w2 := world_at(20, 9, false, true)
 	to_phase(w2, 2)
 	run_until_attack(w2, "D")
@@ -698,7 +698,7 @@ func test_ho_tinh_d_ban_that_trung_3_don_thi_het(t: Object) -> bool:
 	while ai2.human and n < 60 * 12:
 		w2.step(InputFrame.new())
 		n += 1
-	t.check(absi(n - World.steps(8.0)) <= 2, "hóa người 8 s (%d bước)" % n)
+	t.check(absi(n - World.steps(6.0)) <= 2, "hóa người 6 s (%d bước)" % n)
 	return true
 
 

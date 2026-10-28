@@ -1,0 +1,2915 @@
+{
+ "cau_hinh": {
+  "bat_tu": false,
+  "bot": "hoan_hao",
+  "bot_tham_so": {},
+  "chuong": 2,
+  "do_kho": "thuong",
+  "dung_phong": 21,
+  "ho_so": {
+   "ky_nang_mo": [
+    "thuy_nuoc_xoay",
+    "hoa_sat_nung"
+   ],
+   "mat_trong": {
+    "mt_chi_mang": 3.0,
+    "mt_cong": 3.0,
+    "mt_giap": 3.0,
+    "mt_hoi_phong": 3.0,
+    "mt_mau": 3.0,
+    "mt_nhat_so": 3.0,
+    "mt_toc_chay": 3.0,
+    "mt_toc_danh": 3.0
+   },
+   "vu_khi": {
+    "lao_dong": 1.0,
+    "no_dong": 1.0
+   }
+  },
+  "hoi_sinh": "no",
+  "luyen_trum": 20,
+  "phien_ban_luat": 4,
+  "phong_dau": 20,
+  "phut_moi_luot": 20.0,
+  "seed_dau": 1,
+  "tong_phut": 0.0,
+  "vu_khi": "lao_dong"
+ },
+ "tong_hop": {
+  "so_luot": 20,
+  "ket_qua": {
+   "thang": 20
+  },
+  "ti_le_thang": 1.0,
+  "ti_le_qua_10": 1.0,
+  "phong_chet_trung_vi": 0.0,
+  "giay_phong_trung_vi": 191.97,
+  "trung_boi": {
+   "cao_lua:cham": 3,
+   "ho_tinh:ba_bong": 1
+  },
+  "chet_boi": {},
+  "mat_mau_phong": {
+   "20": 41
+  },
+  "trum": {
+   "ho_tinh": {
+    "tran": 20,
+    "ha": 20,
+    "ti_le_ha": 1.0,
+    "giay_ha_trung_vi": 191.97,
+    "dps_trung_vi": 30.04,
+    "trung_tb": 0.2
+   }
+  },
+  "theo_ky_nang": {
+   "hoa_chim_lac": {
+    "so_luot": 7,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 7,
+     "khong": 13,
+     "lech_diem": 0.0
+    }
+   },
+   "hoa_lua_thieu": {
+    "so_luot": 10,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 10,
+     "khong": 10,
+     "lech_diem": 0.0
+    }
+   },
+   "kim_ban_cheo": {
+    "so_luot": 8,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 8,
+     "khong": 12,
+     "lech_diem": 0.0
+    }
+   },
+   "kim_ban_nguoc": {
+    "so_luot": 7,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 7,
+     "khong": 13,
+     "lech_diem": 0.0
+    }
+   },
+   "kim_da_tia": {
+    "so_luot": 7,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 7,
+     "khong": 13,
+     "lech_diem": 0.0
+    }
+   },
+   "moc_hoi_xuan": {
+    "so_luot": 12,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 12,
+     "khong": 8,
+     "lech_diem": 0.0
+    }
+   },
+   "moc_mau_cay": {
+    "so_luot": 10,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 10,
+     "khong": 10,
+     "lech_diem": 0.0
+    }
+   },
+   "thuy_nuoc_xoay": {
+    "so_luot": 9,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 9,
+     "khong": 11,
+     "lech_diem": 0.0
+    }
+   },
+   "thuy_ran_nuoc": {
+    "so_luot": 9,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 9,
+     "khong": 11,
+     "lech_diem": 0.0
+    }
+   },
+   "thuy_song_cham": {
+    "so_luot": 9,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 9,
+     "khong": 11,
+     "lech_diem": 0.0
+    }
+   },
+   "tr_buoc_nhanh": {
+    "so_luot": 11,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 11,
+     "khong": 9,
+     "lech_diem": 0.0
+    }
+   },
+   "tr_chi_mang": {
+    "so_luot": 11,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 11,
+     "khong": 9,
+     "lech_diem": 0.0
+    }
+   },
+   "moc_gai_doc": {
+    "so_luot": 9,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 9,
+     "khong": 11,
+     "lech_diem": 0.0
+    }
+   },
+   "sk_tho_kim": {
+    "so_luot": 4,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 4,
+     "khong": 16,
+     "lech_diem": 0.0
+    }
+   },
+   "tho_khien_dat": {
+    "so_luot": 11,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 11,
+     "khong": 9,
+     "lech_diem": 0.0
+    }
+   },
+   "tho_nui_vung": {
+    "so_luot": 7,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 7,
+     "khong": 13,
+     "lech_diem": 0.0
+    }
+   },
+   "thuy_nay_tuong": {
+    "so_luot": 9,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 9,
+     "khong": 11,
+     "lech_diem": 0.0
+    }
+   },
+   "tr_toc_danh": {
+    "so_luot": 12,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 12,
+     "khong": 8,
+     "lech_diem": 0.0
+    }
+   },
+   "hoa_sat_nung": {
+    "so_luot": 8,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 8,
+     "khong": 12,
+     "lech_diem": 0.0
+    }
+   },
+   "kim_xuyen_giap": {
+    "so_luot": 11,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 11,
+     "khong": 9,
+     "lech_diem": 0.0
+    }
+   },
+   "moc_hut_nhua": {
+    "so_luot": 11,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 11,
+     "khong": 9,
+     "lech_diem": 0.0
+    }
+   },
+   "tho_da_dong": {
+    "so_luot": 7,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 7,
+     "khong": 13,
+     "lech_diem": 0.0
+    }
+   },
+   "tho_rua_vang": {
+    "so_luot": 13,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 13,
+     "khong": 7,
+     "lech_diem": 0.0
+    }
+   },
+   "hoa_hoa_khi": {
+    "so_luot": 10,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 10,
+     "khong": 10,
+     "lech_diem": 0.0
+    }
+   },
+   "sk_thuy_moc": {
+    "so_luot": 2,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 2,
+     "khong": 18,
+     "lech_diem": 0.0
+    }
+   },
+   "tr_hoi_rong": {
+    "so_luot": 10,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 10,
+     "khong": 10,
+     "lech_diem": 0.0
+    }
+   },
+   "sk_moc_hoa": {
+    "so_luot": 3,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 3,
+     "khong": 17,
+     "lech_diem": 0.0
+    }
+   },
+   "thuy_ne_don": {
+    "so_luot": 3,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 3,
+     "khong": 17,
+     "lech_diem": 0.0
+    }
+   },
+   "kim_lien_xa": {
+    "so_luot": 10,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 10,
+     "khong": 10,
+     "lech_diem": 0.0
+    }
+   },
+   "sk_hoa_tho": {
+    "so_luot": 2,
+    "ti_le_qua_10": 1.0,
+    "lech_diem": 0.0,
+    "co_khong_den_10": {
+     "co": 2,
+     "khong": 18,
+     "lech_diem": 0.0
+    }
+   }
+  },
+  "theo_so_do": {},
+  "quai_gap": 160,
+  "quai_ket": 1,
+  "ti_le_quai_ket": 0.00625,
+  "giay_ket": 46.0,
+  "vo_dau": {
+   "vo_dau_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_dau_no_cum": 0
+  },
+  "theo_ky_nang_thang": {},
+  "theo_song_ky": {
+   "sk_tho_kim": {
+    "so_luot": 4,
+    "ti_le_thang": 1.0,
+    "co_khong": 0.0
+   },
+   "sk_thuy_moc": {
+    "so_luot": 2,
+    "ti_le_thang": 1.0,
+    "co_khong": 0.0
+   },
+   "sk_moc_hoa": {
+    "so_luot": 3,
+    "ti_le_thang": 1.0,
+    "co_khong": 0.0
+   },
+   "sk_hoa_tho": {
+    "so_luot": 2,
+    "ti_le_thang": 1.0,
+    "co_khong": 0.0
+   }
+  },
+  "sat_nung": {
+   "nhat": 0,
+   "nem": 0,
+   "trung": 0,
+   "tran_toi_pha_3": 20,
+   "tran_trung_it_nhat_1": 0,
+   "ti_le": 0.0
+  },
+  "cho_mua": {},
+  "so_luot_toi_11": 0,
+  "so_luot_toi_20": 20,
+  "chang_chet": {
+   "<=10": 0,
+   "11-19": 0,
+   "20": 0
+  },
+  "vo_so_den_11_trung_vi": null
+ },
+ "luot": [
+  {
+   "bam_cuoi": "255d26594faf246429edb45e0133b74e34b3fc035466cb81fe6b87bce9ee5a39",
+   "bot": "hoan_hao",
+   "buoc": 13483,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 160,
+   "giay": 224.716666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 12,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "loi": [],
+   "mat_mau": 11,
+   "mat_mau_phong": {
+    "20": 11
+   },
+   "mau_cuoi": 134,
+   "ne": 23,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     223.22
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 223.22,
+     "loai": "trum",
+     "mat_mau": 11,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "1",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 11973.9,
+   "trum": [
+    {
+     "dealt": 5612,
+     "dps": 25.14,
+     "giay": 223.22,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 11,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 1
+    }
+   ],
+   "trung": 1,
+   "trung_boi": {
+    "cao_lua:cham": 1
+   },
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "02c0845d1cc26234cb9fa819669b251c839281474ef2597e5c033a9f8a843e4a",
+   "bot": "hoan_hao",
+   "buoc": 11617,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 155,
+   "giay": 193.616666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 15,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_da_tia": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "thuy_nay_tuong": 2,
+    "tr_buoc_nhanh": 2,
+    "tr_chi_mang": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_da_tia": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "thuy_nay_tuong": 2,
+    "tr_buoc_nhanh": 2,
+    "tr_chi_mang": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_da_tia": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "thuy_nay_tuong": 2,
+    "tr_buoc_nhanh": 2,
+    "tr_chi_mang": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 174,
+   "ne": 26,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     192.12
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 192.12,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "2",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 10038.9,
+   "trum": [
+    {
+     "dealt": 5724,
+     "dps": 29.79,
+     "giay": 192.12,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "a16700e4263503f7381297347215569aee78ccc96814433db1b179aa709d530c",
+   "bot": "hoan_hao",
+   "buoc": 13764,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 165,
+   "giay": 229.4,
+   "giay_ket": 0.0,
+   "ha_quai": 11,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 2,
+    "moc_mau_cay": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 2,
+    "moc_mau_cay": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 2,
+    "moc_mau_cay": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 134,
+   "ne": 18,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     227.9
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 227.9,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "3",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 11047.4,
+   "trum": [
+    {
+     "dealt": 5610,
+     "dps": 24.62,
+     "giay": 227.9,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "a05a80b8a8bc163ff547bd0b4634a9990a0fcac4472b2136053e65c47d34339b",
+   "bot": "hoan_hao",
+   "buoc": 16312,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 210,
+   "giay": 271.866666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 13,
+   "hoa_rong": 8,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 2,
+    "moc_hut_nhua": 1,
+    "sk_thuy_moc": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_song_cham": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 2,
+    "moc_hut_nhua": 1,
+    "sk_thuy_moc": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_song_cham": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 2,
+    "moc_hut_nhua": 1,
+    "sk_thuy_moc": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_song_cham": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 11,
+   "mat_mau_phong": {
+    "20": 11
+   },
+   "mau_cuoi": 112,
+   "ne": 9,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     270.37
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 270.37,
+     "loai": "trum",
+     "mat_mau": 11,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "4",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 11349.1,
+   "trum": [
+    {
+     "dealt": 5680,
+     "dps": 21.01,
+     "giay": 270.37,
+     "hoa_rong": 8,
+     "kind": "ho_tinh",
+     "mat_mau": 11,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 1
+    }
+   ],
+   "trung": 1,
+   "trung_boi": {
+    "cao_lua:cham": 1
+   },
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "be7a64cefe021f2549f59e2c942e1a8d177493943df00bdcbcbbdbbf5730cbea",
+   "bot": "hoan_hao",
+   "buoc": 9394,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 140,
+   "giay": 156.566666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 12,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 2,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 2,
+    "sk_moc_hoa": 1,
+    "tho_nui_vung": 1,
+    "thuy_ne_don": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 2
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 2,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 2,
+    "sk_moc_hoa": 1,
+    "tho_nui_vung": 1,
+    "thuy_ne_don": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 2
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 2,
+    "kim_ban_cheo": 2,
+    "kim_ban_nguoc": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 2,
+    "sk_moc_hoa": 1,
+    "tho_nui_vung": 1,
+    "thuy_ne_don": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 2
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 196,
+   "ne": 22,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     155.07
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 155.07,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "5",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 7654.0,
+   "trum": [
+    {
+     "dealt": 5665,
+     "dps": 36.53,
+     "giay": 155.07,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "7d7bb8702df43f366516a25fe5349bb064f9760af73320411a36547a7790afec",
+   "bot": "hoan_hao",
+   "buoc": 11599,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 149,
+   "giay": 193.316666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 20,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 1,
+    "kim_ban_cheo": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 1,
+    "kim_ban_cheo": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 1,
+    "kim_ban_cheo": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 9,
+   "mat_mau_phong": {
+    "20": 9
+   },
+   "mau_cuoi": 147,
+   "ne": 8,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     191.82
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 191.82,
+     "loai": "trum",
+     "mat_mau": 9,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "6",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 9165.3,
+   "trum": [
+    {
+     "dealt": 6093,
+     "dps": 31.76,
+     "giay": 191.82,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 9,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 1
+    }
+   ],
+   "trung": 1,
+   "trung_boi": {
+    "cao_lua:cham": 1
+   },
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "7a5108b3259b8e80b5cb1fb9ccc44dec096fcff97de31943c080face785454e4",
+   "bot": "hoan_hao",
+   "buoc": 10120,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 144,
+   "giay": 168.666666666667,
+   "giay_ket": 46.0,
+   "ha_quai": 8,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_ne_don": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_ne_don": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hut_nhua": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_ne_don": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 10,
+   "mat_mau_phong": {
+    "20": 10
+   },
+   "mau_cuoi": 152,
+   "ne": 8,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     167.17
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 167.17,
+     "loai": "trum",
+     "mat_mau": 10,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 1,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "7",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 8400.4,
+   "trum": [
+    {
+     "dealt": 5500,
+     "dps": 32.9,
+     "giay": 167.17,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 10,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 1
+    }
+   ],
+   "trung": 1,
+   "trung_boi": {
+    "ho_tinh:ba_bong": 1
+   },
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "cb275ee9dc36a8a09fc990ecda87e65c9e040f3bdb594928b8ebbde91b2d717e",
+   "bot": "hoan_hao",
+   "buoc": 8709,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 110,
+   "giay": 145.15,
+   "giay_ket": 0.0,
+   "ha_quai": 11,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 2,
+    "moc_gai_doc": 2,
+    "sk_hoa_tho": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 2,
+    "moc_gai_doc": 2,
+    "sk_hoa_tho": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_cheo": 2,
+    "moc_gai_doc": 2,
+    "sk_hoa_tho": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_hoi_rong": 2,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 10,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     143.65
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 143.65,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "8",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 6642.8,
+   "trum": [
+    {
+     "dealt": 5610,
+     "dps": 39.05,
+     "giay": 143.65,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "cb8d9a3f48713d7440dfacb9869ac1de6dbb2e2ef49034be1602e284c55a1beb",
+   "bot": "hoan_hao",
+   "buoc": 12520,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 136,
+   "giay": 208.666666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 16,
+   "hoa_rong": 6,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "tr_chi_mang": 2,
+    "tr_hoi_rong": 2
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "tr_chi_mang": 2,
+    "tr_hoi_rong": 2
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 1,
+    "tr_chi_mang": 2,
+    "tr_hoi_rong": 2
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 14,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     207.17
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 207.17,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "9",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 10400.2,
+   "trum": [
+    {
+     "dealt": 5841,
+     "dps": 28.19,
+     "giay": 207.17,
+     "hoa_rong": 6,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "1bc98687b82f74d5da5bd745894aee720fb0367964d6378c5ee4e30f3ba908ca",
+   "bot": "hoan_hao",
+   "buoc": 12278,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 140,
+   "giay": 204.633333333333,
+   "giay_ket": 0.0,
+   "ha_quai": 14,
+   "hoa_rong": 7,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 2
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 2
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 2,
+    "tho_da_dong": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 2
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 156,
+   "ne": 23,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     203.13
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 203.13,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "10",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 9647.3,
+   "trum": [
+    {
+     "dealt": 5720,
+     "dps": 28.16,
+     "giay": 203.13,
+     "hoa_rong": 7,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "d658eca51ae7e58f8e0451f35557bb5205943568b3a3b9153ff5b01d44b4722b",
+   "bot": "hoan_hao",
+   "buoc": 13446,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 186,
+   "giay": 224.1,
+   "giay_ket": 0.0,
+   "ha_quai": 19,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "kim_ban_cheo": 2,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_ne_don": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "kim_ban_cheo": 2,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_ne_don": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "kim_ban_cheo": 2,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 2,
+    "thuy_nay_tuong": 1,
+    "thuy_ne_don": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 30,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     222.6
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 222.6,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "11",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 14622.3,
+   "trum": [
+    {
+     "dealt": 5796,
+     "dps": 26.04,
+     "giay": 222.6,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "4476fcd0ecb6ef762dc84a7a6dbd77219659d445f992e93dbe626047c09941bf",
+   "bot": "hoan_hao",
+   "buoc": 7683,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 99,
+   "giay": 128.05,
+   "giay_ket": 0.0,
+   "ha_quai": 14,
+   "hoa_rong": 4,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 1,
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "kim_ban_cheo": 1,
+    "kim_ban_nguoc": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 14,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     126.55
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 126.55,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "12",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 6641.3,
+   "trum": [
+    {
+     "dealt": 5668,
+     "dps": 44.79,
+     "giay": 126.55,
+     "hoa_rong": 4,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "0e672cf261101e142be4efa655b659e9b693f1f5839ebc2ec6abfa1d6bb6b40f",
+   "bot": "hoan_hao",
+   "buoc": 9788,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 123,
+   "giay": 163.133333333333,
+   "giay_ket": 0.0,
+   "ha_quai": 11,
+   "hoa_rong": 3,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 4,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hut_nhua": 2,
+    "tho_nui_vung": 1,
+    "thuy_ran_nuoc": 2,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 4,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hut_nhua": 2,
+    "tho_nui_vung": 1,
+    "thuy_ran_nuoc": 2,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 4,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hut_nhua": 2,
+    "tho_nui_vung": 1,
+    "thuy_ran_nuoc": 2,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 152,
+   "ne": 18,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     161.63
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 161.63,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "13",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 7982.8,
+   "trum": [
+    {
+     "dealt": 5610,
+     "dps": 34.71,
+     "giay": 161.63,
+     "hoa_rong": 3,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "d8861052222d952057842b2c825951383262a58d67fa81556964f3eca205a51b",
+   "bot": "hoan_hao",
+   "buoc": 18050,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 248,
+   "giay": 300.833333333333,
+   "giay_ket": 0.0,
+   "ha_quai": 16,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_hoi_xuan": 1,
+    "moc_hut_nhua": 1,
+    "tho_da_dong": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nay_tuong": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 8,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     299.33
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 299.33,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "14",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 15622.6,
+   "trum": [
+    {
+     "dealt": 5885,
+     "dps": 19.66,
+     "giay": 299.33,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "c4cb5bf880a20f258c774f0ffaaaf0b3ffd9dd991eeab0f2d335fa82bc06b341",
+   "bot": "hoan_hao",
+   "buoc": 8931,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 106,
+   "giay": 148.85,
+   "giay_ket": 0.0,
+   "ha_quai": 12,
+   "hoa_rong": 3,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_chim_lac": 2,
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_hoa_tho": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_chim_lac": 2,
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_hoa_tho": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_chi_mang": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_chim_lac": 2,
+    "hoa_hoa_khi": 1,
+    "hoa_sat_nung": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_hut_nhua": 1,
+    "sk_hoa_tho": 1,
+    "sk_tho_kim": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_chi_mang": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 112,
+   "ne": 4,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     147.35
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 147.35,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "15",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 7806.9,
+   "trum": [
+    {
+     "dealt": 5710,
+     "dps": 38.75,
+     "giay": 147.35,
+     "hoa_rong": 3,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "cdaa5836594f1c045ff11f8ae2a3e80605d80a588a4e0a529c28963b68906863",
+   "bot": "hoan_hao",
+   "buoc": 8290,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 103,
+   "giay": 138.166666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 9,
+   "hoa_rong": 3,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 2
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 2
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 1,
+    "hoa_lua_thieu": 1,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 1,
+    "kim_lien_xa": 2,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 1,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 2
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 174,
+   "ne": 8,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     136.67
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 136.67,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "16",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 6731.1,
+   "trum": [
+    {
+     "dealt": 5500,
+     "dps": 40.24,
+     "giay": 136.67,
+     "hoa_rong": 3,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "26e3b72533d9039b3f49453a4c017c9aa77d5c47e14afc2e926d98631039eb3a",
+   "bot": "hoan_hao",
+   "buoc": 17565,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 217,
+   "giay": 292.75,
+   "giay_ket": 0.0,
+   "ha_quai": 14,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "sk_thuy_moc": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "sk_thuy_moc": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "kim_lien_xa": 1,
+    "kim_xuyen_giap": 1,
+    "moc_gai_doc": 2,
+    "moc_hoi_xuan": 1,
+    "moc_mau_cay": 1,
+    "sk_tho_kim": 1,
+    "sk_thuy_moc": 1,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 1,
+    "thuy_nay_tuong": 1,
+    "thuy_nuoc_xoay": 1,
+    "thuy_ran_nuoc": 2,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 174,
+   "ne": 21,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     291.25
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 291.25,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "17",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 15570.1,
+   "trum": [
+    {
+     "dealt": 5736,
+     "dps": 19.69,
+     "giay": 291.25,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "35336c80cc48a0a30c4edb959058d133210495372bae1beb7773e8bc1e3574c4",
+   "bot": "hoan_hao",
+   "buoc": 11898,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 152,
+   "giay": 198.3,
+   "giay_ket": 0.0,
+   "ha_quai": 10,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "moc_hoi_xuan": 3,
+    "moc_mau_cay": 1,
+    "tho_khien_dat": 1,
+    "tho_rua_vang": 2,
+    "thuy_nuoc_xoay": 1,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 134,
+   "ne": 5,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     196.8
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 196.8,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "18",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 9032.9,
+   "trum": [
+    {
+     "dealt": 5555,
+     "dps": 28.23,
+     "giay": 196.8,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "c238dd6478da503fa2f123e85328b7e60c03f73c9459edff33ec319b55993236",
+   "bot": "hoan_hao",
+   "buoc": 10125,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 129,
+   "giay": 168.75,
+   "giay_ket": 0.0,
+   "ha_quai": 13,
+   "hoa_rong": 5,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "thuy_nay_tuong": 2,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "thuy_nay_tuong": 2,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_hoa_khi": 2,
+    "hoa_lua_thieu": 1,
+    "moc_hut_nhua": 1,
+    "moc_mau_cay": 1,
+    "sk_moc_hoa": 1,
+    "tho_khien_dat": 1,
+    "thuy_nay_tuong": 2,
+    "thuy_ran_nuoc": 1,
+    "thuy_song_cham": 2,
+    "tr_buoc_nhanh": 1,
+    "tr_chi_mang": 1,
+    "tr_hoi_rong": 1,
+    "tr_toc_danh": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 134,
+   "ne": 23,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     167.25
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 167.25,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "19",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 7495.6,
+   "trum": [
+    {
+     "dealt": 5720,
+     "dps": 34.2,
+     "giay": 167.25,
+     "hoa_rong": 5,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  },
+  {
+   "bam_cuoi": "4c89bfa91789a084571bc7af8b3db1a3ed88e797152eb061532ab1329d1044fe",
+   "bot": "hoan_hao",
+   "buoc": 11146,
+   "chet_boi": "",
+   "chet_vi": [],
+   "cho_mua": [],
+   "doi_the": 0,
+   "don": 136,
+   "giay": 185.766666666667,
+   "giay_ket": 0.0,
+   "ha_quai": 11,
+   "hoa_rong": 3,
+   "hoi_sinh": 0,
+   "ket_qua": "thang",
+   "ky_nang": [],
+   "ky_nang_cuoi": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 2,
+    "thuy_song_cham": 1
+   },
+   "ky_nang_den_10": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 2,
+    "thuy_song_cham": 1
+   },
+   "ky_nang_den_11": {},
+   "ky_nang_den_20": {
+    "hoa_lua_thieu": 2,
+    "hoa_sat_nung": 1,
+    "kim_ban_nguoc": 1,
+    "kim_da_tia": 2,
+    "kim_lien_xa": 2,
+    "moc_hoi_xuan": 1,
+    "tho_da_dong": 2,
+    "tho_khien_dat": 1,
+    "tho_nui_vung": 1,
+    "tho_rua_vang": 2,
+    "thuy_song_cham": 1
+   },
+   "loi": [],
+   "mat_mau": 0,
+   "mat_mau_phong": {},
+   "mau_cuoi": 152,
+   "ne": 3,
+   "nguyen_nhan": "",
+   "phong": 20,
+   "phong_giay": [
+    [
+     20,
+     184.27
+    ]
+   ],
+   "phong_so_do": [
+    {
+     "chet": false,
+     "giay": 184.27,
+     "loai": "trum",
+     "mat_mau": 0,
+     "ngan_sach": 15,
+     "phong": 20,
+     "so_do": "c2_tru"
+    }
+   ],
+   "qua_10": true,
+   "quai_gap": 8,
+   "quai_ket": 0,
+   "sat_nung": {
+    "nem": 0,
+    "nhat": 0,
+    "trung": 0
+   },
+   "seed": "20",
+   "song_ky": [],
+   "than_khi": [],
+   "the_hoi": 0,
+   "thoi_gian_chay_ms": 8912.5,
+   "trum": [
+    {
+     "dealt": 5582,
+     "dps": 30.29,
+     "giay": 184.27,
+     "hoa_rong": 3,
+     "kind": "ho_tinh",
+     "mat_mau": 0,
+     "pha_cuoi": 3,
+     "phong": 20,
+     "phu": false,
+     "sat_nung_trung": 0,
+     "thang": true,
+     "trung": 0
+    }
+   ],
+   "trung": 0,
+   "trung_boi": {},
+   "vo_dau_no": 0,
+   "vo_dau_no_cum": 0,
+   "vo_dau_quai_no": 0,
+   "vo_dau_ta_no": 0,
+   "vo_dau_trung_quai": 0,
+   "vo_dau_trung_ta": 0,
+   "vo_so_den_11": -1
+  }
+ ]
+}
