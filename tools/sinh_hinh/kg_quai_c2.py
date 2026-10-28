@@ -134,6 +134,11 @@ def cao_lua(tr, cx, cy, k=K, khung=0, seed=0):
 
 # ---------------------------------------------------------------- Ma Trơi (dịch chuyển, bắn quạt)
 
+# Ma trơi chương 2 (06 §2 nhóm "Chương 2 Long Biên": ma trơi #7CF2C8) — duyệt mỹ thuật 28/10 mục 8: thân sáng lên một bậc từ chàm sáng
+# #5F98A8 về phía #7CF2C8, vẫn là mảng in phẳng (không quầng). ΔE00 tới lõi B #B8FF2E = 31,3 (≥ 20; sau Ác Mộng mọi chương ≥ 49).
+MA_TROI = "#70C8B8"
+
+
 def ma_troi(tr, cx, cy, k=K, khung=0, seed=0):
     """Đốm lửa ma lơ lửng (bay): thân chàm sáng ba lưỡi, lõi giấy, mặt khắc trong lõi; khói cuộn dưới. 0/1 = lửa phập; 2 = bùng (bắn quạt):
     lưỡi xoè rộng, miệng há tròn, mắt trợn."""
@@ -144,7 +149,7 @@ def ma_troi(tr, cx, cy, k=K, khung=0, seed=0):
     phong = 1.14 if bung else 1.0
     # khói cuộn dưới (đuôi ma)
     duoi_ma = [(0.6, -4.6), (-1.6 + p * 0.6, -3.0), (0.8 - p * 0.8, -1.6), (-0.6 + p * 0.4, -0.2), (-2.2, 0.4)]
-    H.phan(net_poly(muot(duoi_ma, 4), 3.6, 0.3), CHAM_SANG, vien=0.75)
+    H.phan(net_poly(muot(duoi_ma, 4), 3.6, 0.3), MA_TROI, vien=0.75)
     H.khac(muot(duoi_ma, 4)[2:-4], 0.35, 0.1, het=True)
     def S(pts):
         return [(x * phong, -8.5 + (y + 8.5) * phong) for x, y in pts]
@@ -155,8 +160,8 @@ def ma_troi(tr, cx, cy, k=K, khung=0, seed=0):
         for a in (-2.5, -2.0, -1.15, -0.65):
             ox, oy = math.cos(a), math.sin(a)
             b0 = (ox * 5.0, -9.5 + oy * 5.6)
-            H.phan([(b0[0] - oy * 0.9, b0[1] + ox * 0.9), (ox * 9.0, -9.5 + oy * 9.4), (b0[0] + oy * 0.9, b0[1] - ox * 0.9)], CHAM_SANG, vien=0.55)
-    H.phan(muot(vo, 3, kin=True), CHAM_SANG)
+            H.phan([(b0[0] - oy * 0.9, b0[1] + ox * 0.9), (ox * 9.0, -9.5 + oy * 9.4), (b0[0] + oy * 0.9, b0[1] - ox * 0.9)], MA_TROI, vien=0.55)
+    H.phan(muot(vo, 3, kin=True), MA_TROI)
     H.gach(muot(vo, 3, kin=True), khoang=1.0, day=0.36, tu=0.62)
     loi = S([(-3.0, -5.4), (-3.4, -8.6), (-2.2, -11.0), (-0.6, -12.6 + p * 0.3), (0.8, -11.0), (2.4, -12.8 - p * 0.3), (3.4, -9.6),
              (3.2, -6.0), (1.4, -4.8), (-1.4, -4.8)])

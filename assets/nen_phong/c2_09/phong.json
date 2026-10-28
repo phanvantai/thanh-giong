@@ -888,10 +888,10 @@
  "vram_mb": 15.0,
  "bang_mau_sua": 0,
  "bang_mau_vram": {
-  "vung": 3,
+  "vung": 0,
   "lan": 1,
   "astc": 0,
-  "etc2": 51,
+  "etc2": 0,
   "so_mau_sua": 0,
   "dich_max": 0.0
  },
@@ -952,8 +952,9 @@
  },
  "ghi_chu": [
   "bùn đầm (ô n)",
+  "điểm màu chương 2: sương + lửa cáo trang trí",
   "điểm nhấn sàn tự sinh: vết chân cáo (5,11 5×3)",
   "chủ đề sàn: gach_vun (48 nét)"
  ],
- "bam_nguon": "b556377a"
+ "bam_nguon": "1a771e45"
 }

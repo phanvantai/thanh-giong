@@ -91,6 +91,10 @@ CUA_Y_SAP = 17             # cửa vẽ TRÊN mảnh hàng 0 (y_sap 16) — F v�
 # phòng khi phong.json › giay_da_nuong). Đặt False để quay về truoc.png riêng.
 NUONG_TRUOC = True
 GIAY_CHUONG_NHAN = {1: (1.0, 0.985, 0.955), 2: (0.62, 0.62, 0.74), 3: (0.97, 0.99, 0.93)}   # = PaperOverlay.TINTS (F)
+# Chương 2 "giấy nhuộm chàm" (06 §0.2; duyệt mỹ thuật 28/10 mục 2): sau khi nhân sắc giấy đêm, tông KHÔNG MÀU (giấy, mực, đá, tre) được
+# ánh xạ theo độ sáng Y sang thang chàm–tím than (mực giữ đậm, giấy sáng lên một bậc); màu in có sắc (son, nghệ, chàm nước) giữ nguyên.
+CHAM_C2_Y = (0.00, 0.10, 0.20, 0.28, 0.33, 0.40, 0.50, 0.62, 0.80, 1.00)
+CHAM_C2_MAU = ("#14111D", "#221C33", "#332B4C", "#463F64", "#555275", "#6E6C8E", "#8D8BAA", "#ADAAC4", "#CFCCDD", "#EDEAF2")
 VRAM_VONG = 8              # lượt nén thử ASTC tối đa mỗi phòng (kgd_vram.giu_cach_vram, ~5 s / lượt)
 MIEU_TI = 1.6              # am đá Miếu (chơi thử lượt 2: "bàn thờ ~3 ô" → ~4 ô, vừa giữa hai cột đèn; đứng trên mặt trống đồng ~7 ô)
 
@@ -205,6 +209,7 @@ class Nuong:
         self.dong: list[dict] = []
         self.truoc = Tranh(W, H, ss=2, seed=self.seed % 991 + 5, giay=None, toi_mep=0.0)
         self.ghi_chu: list[str] = []
+        self.den_c2: list[tuple] = []      # chương 2: nguồn sáng (x, y, r, màu) in thành vòng đồng tâm (_vong_in_c2)
         self.dn_tu_sinh = self._tu_diem_nhan()
 
     def _tu_diem_nhan(self) -> list[dict]:
@@ -1488,6 +1493,9 @@ class Nuong:
             if chay:
                 mx, my = res.get("m", (cx, cy))
                 self.lua.append({"x": (mx - OX) / K, "y": (my - OY) / K + 3, "co": 0.9, "loai": "lo"})
+                if self.L.chuong == 2:          # lò gạch c2_08: quầng in vòng (duyệt mỹ thuật 28/10 mục 5), không đĩa phẳng
+                    self.den_c2.append((float(mx), float(my - 4 * K), 260 * 0.6, NGHE))
+                    return
                 q = np.zeros((H, W), np.float32)
                 cv2.circle(q, (int(mx), int(my - 4 * K)), 260, 1.0, -1)
                 self.sang = np.maximum(self.sang, C.mem(q, 80.0))
@@ -1581,7 +1589,8 @@ class Nuong:
             fx = (i + 0.5) / n
             cx, cy = self.P(min(xs) + w * fx, max(ys) + 0.62 - (i % 2) * 0.22)
             s = K * (1.55 - 0.18 * rank) if n > 1 else K * 1.35
-            self.ve_lop(lambda t, cx=cx, cy=cy, s=s, i=i: D.thach_nhu(t, cx, cy - cao, s, seed + i, rong=0.9),
+            ve = D2.thach_nhu_rong if self.L.chuong == 2 else D.thach_nhu     # chương 2: măng khoét trong (duyệt 28/10 mục 6)
+            self.ve_lop(lambda t, cx=cx, cy=cy, s=s, i=i, ve=ve: ve(t, cx, cy - cao, s, seed + i, rong=0.9),
                         cells=cells, nang=200, bong=False)
 
     def _chan_huu_co(self, cells, m, seed):
@@ -2069,6 +2078,9 @@ class Nuong:
         nguong = np.clip(1.0 - r, 0, 1) ** 1.3
         goc = C.van_gach(H, W, 9.0, 2.4, seed=17) * (nguong > 0.35 + 0.3 * self.n_lo)
         C.in_vung(self.tr, goc * (self.vung_choi(2) < 0.5), MUC, 0.55, mep=0.3)
+        if L.chuong == 2:
+            self._anh_sang_c2()
+            return
         if L.toi < 0.999:
             # ánh sáng in thành BẬC SẮC (0 / 0,55 / 1 — như hai lượt ván), không dải mờ quanh đèn/cửa (review GĐMT C2)
             s_ = self.sang
@@ -2078,6 +2090,55 @@ class Nuong:
             C.lam_toi(self.tr, 1.0 - (1.0 - L.toi) * 0.55, bac)
             gach = C.van_gach(H, W, 10.0, 2.0, seed=self.seed % 13 + 29)
             C.in_vung(self.tr, gach * np.clip(1.0 - bac, 0, 1) * min(1.0, (1.0 - L.toi) * 1.6), MUC, 0.6, mep=0.3, lo=0.3)
+
+    def _anh_sang_c2(self):
+        """Chương 2 (duyệt mỹ thuật 28/10 mục 2): đêm in trên GIẤY NHUỘM CHÀM — độ tối là sắc giấy (_nhuom_cham_c2 lúc xuất), không gạch
+        mực phủ toàn sàn. Gạch chéo chỉ còn làm BÓNG: dải hẹp quanh chân vách và chân đạo cụ khối. Nguồn sáng = vòng in (_vong_in_c2)."""
+        L = self.L
+        C.lam_toi(self.tr, 1.0 - (1.0 - L.toi) * 0.35, None)
+        khoi = np.clip(L.mat_na_o(lambda c: c in "#D") + (self.phu > 0.4), 0, 1) * (1 - self.m_sau)
+        if khoi.max() > 0:
+            d = ndimage.distance_transform_edt(khoi < 0.5)
+            dai = np.clip(1.0 - d / 34.0, 0, 1) * (khoi < 0.5) * self.vung_choi(0)
+            dai = dai * (self.n_lo > 0.25 + 0.2 * (d / 34.0))          # mép bóng răng cưa theo nhiễu (dao cắt, không dải mờ)
+            gach = C.van_gach(H, W, 10.0, 2.0, seed=self.seed % 13 + 29)
+            C.in_vung(self.tr, gach * dai, MUC, 0.5, mep=0.3, lo=0.3)
+        self._vong_in_c2()
+
+    def _vong_in_c2(self):
+        """Quầng sáng chương 2 IN BẰNG VÁN: 2–3 vòng đồng tâm mảnh, đứt quãng (mép dao), + chấm hạt ngà thưa dần ra ngoài — thay đĩa phẳng."""
+        for i, (x, y, r, mau) in enumerate(self.den_c2):
+            rnd = random.Random(self.seed + 1700 + i)
+
+            def vong(v, x=x, y=y, r=r, rnd=rnd):
+                for j, f in enumerate((0.42, 0.68, 0.94)):
+                    rr = r * f
+                    n = max(10, int(rr / 9))
+                    a0 = rnd.uniform(0, 6.28)
+                    for k in range(n):
+                        if rnd.random() < 0.28:          # đứt quãng
+                            continue
+                        a1 = a0 + 6.2832 * k / n
+                        a2 = a1 + 6.2832 / n * rnd.uniform(0.55, 0.85)
+                        pts = [(x + math.cos(a1 + (a2 - a1) * t) * rr, y + math.sin(a1 + (a2 - a1) * t) * rr * 0.8) for t in (0, 0.33, 0.66, 1)]
+                        v.net(pts, 0, wfn=lambda t, w=3.4 - j * 0.8: w * math.sin(math.pi * t) ** 0.35)
+
+            def cham(v, x=x, y=y, r=r, rnd=rnd):
+                b = 15.0
+                for yy in np.arange(y - r, y + r + 1, b * 0.8):
+                    lech = (int((yy - y) / (b * 0.8)) % 2) * b * 0.5
+                    for xx in np.arange(x - r + lech, x + r + 1, b):
+                        dd = math.hypot(xx - x, (yy - y) / 0.8) / r
+                        if dd >= 0.95:
+                            continue
+                        rad = 3.4 * (1 - dd) ** 0.8 + rnd.uniform(-0.3, 0.3)
+                        if rad > 0.7:
+                            v.tron(xx + rnd.uniform(-1.5, 1.5), yy + rnd.uniform(-1.5, 1.5), rad)
+            bb = (x - r - 8, y - r - 8, x + r + 8, y + r + 8)
+            self.tr.sang(cham, bb, mau=GIAY, a=0.42)
+            self.tr.sang(vong, bb, mau=mau, a=0.5)
+        if self.den_c2:
+            self.ghi_chu.append(f"chương 2: {len(self.den_c2)} quầng sáng in vòng + chấm hạt")
 
     # ---- lớp trước
     def _lop_truoc(self):
@@ -2181,6 +2242,15 @@ class Nuong:
         ys, xs = np.nonzero(m > 0.5)
         if len(xs):
             D2.suong(self.tr, float(xs.min()) + 30, float(ys.min()) + 120, float(xs.max()) - 30, float(ys.max()) - 40, self.seed + 911, a=0.16)
+        # mép vực sáng (duyệt mỹ thuật 28/10 mục 10): 1 nét giấy răng cưa ngay ngoài mép + 1 nét đứt mảnh trong lòng — quái thân mực
+        # đứng sát vực không chìm vào mảng đen
+        mc = (m > 0.5).astype(np.float32)
+        ngoai = np.clip(ndimage.binary_dilation(mc > 0.5, iterations=7).astype(np.float32) - mc, 0, 1)
+        rang = (self.n_lo > 0.32).astype(np.float32)
+        C.in_vung(self.tr, ngoai * rang, GIAY, 0.8, kieu="phu", mep=0.3)
+        trong = np.clip(mc - ndimage.binary_erosion(mc > 0.5, iterations=14).astype(np.float32), 0, 1)
+        trong = trong * (1 - np.clip(mc - ndimage.binary_erosion(mc > 0.5, iterations=10).astype(np.float32), 0, 1))
+        C.in_vung(self.tr, trong * (C.van_gach(H, W, 26.0, 8.0, goc=0.0, seed=self.seed % 7) > 0.5), GIAY, 0.45, kieu="phu")
         self.ghi_chu.append("vực đá (ô ~ của phòng vực)")
 
     def _le_tren_c2(self):
@@ -2303,6 +2373,27 @@ class Nuong:
         if P:
             px, py = P[0]
             D.dau_chan(self.tr, [self.P(px + 0.5 + math.sin(i * 1.3) * 0.12, py + 1.6 - i * 0.75) for i in range(5)], K)
+        self._diem_mau_c2(o_san)
+
+    def _diem_mau_c2(self, o_san):
+        """Điểm màu chương rải sàn (duyệt mỹ thuật 28/10 mục 2, ≤ 3% diện tích sàn): 2 dải sương là là, 2–3 đốm lửa cáo / ma trơi trang trí
+        nhỏ sát chân vách (chàm nhạt + lõi trắng điệp, không nhấp, không trùng màu đạn). Không đặt trên ô người chơi vào phòng."""
+        L = self.L
+        rnd = random.Random(self.seed + 47)
+        xa_p = [c for c in o_san if all(abs(c[0] - p[0]) + abs(c[1] - p[1]) > 3 for p in self._cac_o("P"))]
+        if not xa_p:
+            return
+        rnd.shuffle(xa_p)
+        dai = [c for c in xa_p if c[0] + 4 < GW and all(L.luoi[c[1]][c[0] + i] in ".sb" for i in range(4))]
+        for i, (x, y) in enumerate(dai[:2]):
+            x0, y0 = self.P(x, y + 0.3)
+            x1, y1 = self.P(x + 4, y + 0.9)
+            D2.suong(self.tr, x0, y0, x1, y1, self.seed + 48 + i, a=0.14)
+        sat = [c for c in xa_p if any(L.o(c[0] + dx, c[1] + dy) == "#" for dx, dy in ((-1, 0), (1, 0), (0, -1)))]
+        for i, (x, y) in enumerate(sat[:3 if L.san == "hang" else 2]):
+            cx, cy = self.P(x + rnd.uniform(0.3, 0.7), y + 0.7)
+            D2.lua_ma(self.tr, cx, cy, K * 0.7, self.seed + 49 + i, co=0.8)
+        self.ghi_chu.append("điểm màu chương 2: sương + lửa cáo trang trí")
 
     def _le_duoi_c2(self, m):
         """Lề dưới chương 2 (phông cảnh, không luật): đường đất tiếp phòng, vũng nước nhỏ phản trăng, đá, tre đổ, bó rơm."""
@@ -2326,6 +2417,11 @@ class Nuong:
     def _den_sang(self, x, y, r=230, a=0.9, mau=NGHE, quang=0.32):
         """Vũng sáng đèn lồng / lửa (THIET_KE_MAN §4.3 "nền tối 0,6–0,7 với vũng sáng đèn lồng và trăng"): vùng `sang` cho _anh_sang +
         quầng nhân nhẹ (chỉ lớp nền — đạn, báo trước, quái, HUD không bao giờ bị làm tối/nhuộm)."""
+        if self.L.chuong == 2:
+            # Duyệt mỹ thuật 28/10 mục 3–5: chương 2 không nướng đĩa sáng phẳng viền cứng (trông như vòng chọn) — ghi lại để _vong_in_c2
+            # in 2–3 vòng đồng tâm đứt + chấm hạt ngà thưa dần, bán kính ~60%.
+            self.den_c2.append((float(x), float(y), float(r) * 0.6, mau if quang > 0 else GIAY))
+            return
         q = np.zeros((H, W), np.float32)
         cv2.circle(q, (int(x), int(y)), int(r), 1.0, -1)
         self.sang = np.maximum(self.sang, C.mem(q, 60.0) * a)
@@ -2405,7 +2501,7 @@ class Nuong:
                          and any(0 <= c[0] + dx < GW and L.luoi[c[1] + dy][c[0] + dx] in ".sb,o|P" for dx, dy in ((1, 0), (-1, 0), (0, 1))))
             chon: list[tuple[int, int]] = []
             for c in ung:
-                if all(abs(c[0] - e[0]) + abs(c[1] - e[1]) >= 2 for e in chon) and rnd.random() < 0.75:
+                if all(abs(c[0] - e[0]) + abs(c[1] - e[1]) >= 2 for e in chon) and rnd.random() < 0.5:   # thưa ~30% (duyệt 28/10 mục 6)
                     chon.append(c)
             for (x, y) in sorted(chon, key=lambda c: c[1]):
                 tx, ty = self.P(x + 0.5, y + 0.8)
@@ -2718,6 +2814,7 @@ class Nuong:
                 nhan = np.array(GIAY_CHUONG_NHAN[self.L.chuong], np.float32)
                 for a_ in (ov_, bot_):
                     a_[..., :3] = np.clip(a_[..., :3].astype(np.float32) * nhan + 0.5, 0, 255).astype(np.uint8)
+                    a_[..., :3] = np.clip(nhuom_cham_c2(a_[..., :3].astype(np.float32) / 255.0) * 255 + 0.5, 0, 255).astype(np.uint8)
             trieu_som = (ov_, bot_)
         if NUONG_TRUOC:
             # lá dừa → nền (lá đã cắt khỏi vùng chơi + 6 px); sắc giấy chương nhân sẵn
@@ -2726,9 +2823,16 @@ class Nuong:
             self.truoc.a[:] = 0
             if self.L.chuong in GIAY_CHUONG_NHAN:      # phòng dùng chung (chuong 0: Miếu, Chợ) đổi chương → F vẫn nhân giấy theo chương
                 self.tr.img = self.tr.img * np.array(GIAY_CHUONG_NHAN[self.L.chuong], np.float32)
+        if self.L.chuong == 2:
+            self.tr.img = nhuom_cham_c2(np.clip(self.tr.img, 0, 1))
         rgb = (np.clip(self.tr.img, 0, 1) * 255 + 0.5).astype(np.uint8)
         # NỀN: PNG bảng 256 màu (không JPEG — JPEG gợn mép son/nghệ ra màu lẻ sát lõi đạn, xem review M1): lượng tử median cut
         # không hoà sắc, rồi đẩy từng màu bảng vi phạm luật màu đạn (06 §2, cả ΔE00 thuần lẫn sàn ΔE76, cả sau Ác Mộng) về mực.
+        if self.L.chuong == 2:
+            import kiem_mau as KM
+            KV.BO_AC_MONG = KM._bo_ac_mong()
+        else:
+            KV.BO_AC_MONG = None
         q = Image.fromarray(rgb, "RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
         bang = np.array(q.getpalette()[:768], np.float64).reshape(-1, 3)
         self.so_mau_bang_sua = bang_giu_cach_dan(bang)
@@ -2867,6 +2971,18 @@ class Nuong:
         return ov, bot
 
 
+def nhuom_cham_c2(img: np.ndarray) -> np.ndarray:
+    """(…, 3) float 0..1 → cùng cỡ: tông không màu → thang CHAM_C2 theo độ sáng Y; trọng số giảm dần theo độ đậm sắc (max − min)
+    để son / nghệ / chàm nước không bị nhuộm (đất kaki, giấy ố, đá xám thì nhuộm hết). Hàm thuần theo màu điểm ảnh (dùng chung cho nền và lớp ngập)."""
+    y = img[..., :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    sac = img[..., :3].max(-1) - img[..., :3].min(-1)
+    lanh = img[..., 2] > img[..., 0]                    # sắc lạnh (chàm nước) giữ từ 0,06; sắc ấm chỉ giữ son / nghệ đậm (từ 0,17)
+    w = np.clip(1.0 - (sac - np.where(lanh, 0.06, 0.17)) / 0.08, 0, 1)[..., None]
+    bang = np.array([[int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)] for h in CHAM_C2_MAU], np.float32)
+    ra = np.stack([np.interp(y, CHAM_C2_Y, bang[:, j]) for j in range(3)], axis=-1).astype(np.float32)
+    return img[..., :3] * (1 - w) + ra * w
+
+
 def _hop_bao(m: np.ndarray):
     """Hộp bao (x0, y0, x1, y1) px tờ của mặt nạ bool, mép chia hết cho K (gốc lớp cắt = số nguyên px logic). None nếu rỗng."""
     ys, xs = np.nonzero(m)
@@ -2884,15 +3000,16 @@ def _vi_pham_dan(c: np.ndarray, nguong: float = 20.5) -> np.ndarray:
     import kiem_mau as KM
     from kg_mau import DAN_A, DAN_B, DAN_VIEN
     q = np.clip(np.round(c), 0, 255).astype(np.uint8)
-    am = KM.ac_mong_nhieu(q)
     xau = np.zeros(len(q), bool)
-    for g in (DAN_A, DAN_B):
-        g = KM.hex_rgb(g)
+    for g_, n_ in (KV.BO_AC_MONG or [(None, None)]):     # chương 2: mọi bộ Ác Mộng theo chương (kiem_mau); chương 1: mặc định
+        am = KM.ac_mong_nhieu(q, g_, n_)
+        for g in (DAN_A, DAN_B):
+            g = KM.hex_rgb(g)
+            for x in (q, am):
+                xau |= KM.de00_nhieu(g, x) < nguong
+                xau |= KM.de_nhieu(g, x) < nguong
         for x in (q, am):
-            xau |= KM.de00_nhieu(g, x) < nguong
-            xau |= KM.de_nhieu(g, x) < nguong
-    for x in (q, am):
-        xau |= np.maximum(KM.de_nhieu(KM.hex_rgb(MUC), x), KM.de_nhieu(KM.hex_rgb(DAN_VIEN), x)) < nguong
+            xau |= np.maximum(KM.de_nhieu(KM.hex_rgb(MUC), x), KM.de_nhieu(KM.hex_rgb(DAN_VIEN), x)) < nguong
     return xau
 
 

@@ -983,7 +983,7 @@
  "vram_mb": 16.6,
  "bang_mau_sua": 0,
  "bang_mau_vram": {
-  "vung": 1,
+  "vung": 0,
   "lan": 1,
   "astc": 0,
   "etc2": 0,
@@ -1046,7 +1046,8 @@
   ]
  },
  "ghi_chu": [
+  "điểm màu chương 2: sương + lửa cáo trang trí",
   "bãi trùm chương 2: xương, lông chim, vết móng, chân cáo"
  ],
- "bam_nguon": "3c8fea45"
+ "bam_nguon": "5f821521"
 }

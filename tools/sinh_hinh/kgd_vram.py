@@ -50,15 +50,21 @@ def truot_px(rgb: np.ndarray) -> np.ndarray:
     return _xau(u, KM.NGUONG)[inv.reshape(-1)].reshape(rgb.shape[:2])
 
 
+# Bộ thông số Ác Mộng [(giam_bao_hoa, nhan)] để kiểm màu sau shader. None = mặc định 06 §2 (chương 1 — giữ nguyên ảnh chương 1).
+# kgd_phong đặt theo chương của phòng đang nướng (chương 2: mọi bộ của chuong.json, xem kiem_mau.ac_mong_theo_chuong).
+BO_AC_MONG: list | None = None
+
+
 def _xau(u: np.ndarray, nguong: float) -> np.ndarray:
     """Màu (N, 3) uint8 nào vi phạm (như kiem_mau.kiem_tep với nen=True)."""
-    u_am = KM.ac_mong_nhieu(u)
     xau = np.zeros(len(u), bool)
-    for goc in (kg_mau.DAN_A, kg_mau.DAN_B):
+    for g_, n_ in (BO_AC_MONG or [(None, None)]):
+        u_am = KM.ac_mong_nhieu(u, g_, n_)
+        for goc in (kg_mau.DAN_A, kg_mau.DAN_B):
+            for m in (u, u_am):
+                xau |= KM.de_nhieu(KM.hex_rgb(goc), m) < nguong
         for m in (u, u_am):
-            xau |= KM.de_nhieu(KM.hex_rgb(goc), m) < nguong
-    for m in (u, u_am):
-        xau |= np.maximum(KM.de_nhieu(KM.hex_rgb(kg_mau.MUC), m), KM.de_nhieu(KM.hex_rgb(kg_mau.DAN_VIEN), m)) < nguong
+            xau |= np.maximum(KM.de_nhieu(KM.hex_rgb(kg_mau.MUC), m), KM.de_nhieu(KM.hex_rgb(kg_mau.DAN_VIEN), m)) < nguong
     return xau
 
 

@@ -572,15 +572,40 @@ def t4_dam_xac_cao() -> np.ndarray:
     lop = Tranh(TW, TH, ss=2, seed=1406, giay=None, toi_mep=0.0)
     ho_tinh(lop, cx + 10, cy + 6, 0.78, tu_the="than_tu_lua", lat=True, xoe=(110.0, 200.0), dai=0.9, seed=4, tat=True, goc=-28.0)
     _ghep(tr, lop)
-    # nước dâng tràn qua thân dưới (Hồ Tinh đang chìm): sóng tiền cảnh quanh xoáy
-    m_c = np.zeros((h, w), np.float32)
+    # nước dâng tràn qua thân dưới (Hồ Tinh đang chìm): XOÁY IN — các dải sóng cong tiếp tuyến lồng nhau (chàm đậm / chàm sáng xen kẽ,
+    # mép bọt trắng đứt khúc, mép ngoài răng cưa) thay elip phẳng trong suốt (duyệt mỹ thuật 28/10 mục 9)
     yv, xv = np.mgrid[0:h, 0:w]
-    m_c[((xv - cx) / 230.0) ** 2 + ((yv - (cy + 70)) / 70.0) ** 2 < 1] = 1
-    m_c *= (yv > cy + 12 + 10 * np.sin(xv / 23.0))
-    duc2 = C.hoa_van_song(tr, 1407, 70.0, 26.0, vong_day=True)
-    tr.phu(m_c * (1 - duc2 * 0.85), 0, 0, CHAM, 0.97)
-    bot = (np.abs(yv - (cy + 12 + 10 * np.sin(xv / 23.0))) < 5) * (((xv - cx) / 230.0) ** 2 < 1)
-    tr.phu(bot.astype(np.float32), 0, 0, TRANG, 0.95)
+    rng = np.random.default_rng(1411)
+    bb = (cx - 270, cy - 10, cx + 270, cy + 160)
+
+    def cung_xoay(k):
+        rx = 236 - 27 * k
+        ry = rx * 0.5
+        ox = cx + (k % 2) * 10 - 5
+        a0, a1 = 0.04 * math.pi + k * 0.05, 0.96 * math.pi - k * 0.03
+        return [(ox + math.cos(a0 + (a1 - a0) * t) * rx, cy + 22 + math.sin(a0 + (a1 - a0) * t) * ry) for t in np.linspace(0, 1, 40)]
+    # nền xoáy: nửa elip dưới mép răng cưa (sóng dăm quanh vành) phủ chàm đặc — thân Hồ Tinh chìm hẳn bên dưới
+    vanh = [(cx + math.cos(a) * (244 + 9 * math.sin(a * 14)), cy + 22 + math.sin(a) * (124 + 6 * math.sin(a * 14))) for a in np.linspace(0, math.pi, 90)]
+    m, x0, y0 = tr.mat_na(lambda v: v.poly([(cx + 244, cy + 14)] + vanh + [(cx - 244, cy + 14)]), bb)
+    tr.phu(m, x0, y0, CHAM, 0.97)
+    for k in range(7):
+        P = cung_xoay(k)
+        if k % 2 == 0:
+            q = P[int(len(P) * 0.12):int(len(P) * (0.55 + 0.3 * rng.random()))]
+            tr.sang(lambda v, q=q: v.net([(x, y - 9) for x, y in q], 0, wfn=lambda t: 3.2 * math.sin(math.pi * t) ** 0.5), bb, mau=TRANG, a=0.9)
+            continue
+        m, x0, y0 = tr.mat_na(lambda v, P=P, k=k: v.net(P, 0, wfn=lambda t: (13.0 - k * 0.6) * math.sin(math.pi * t) ** 0.3), bb)
+        tr.phu(m, x0, y0, CHAM_SANG, 0.97)
+        q = P[int(len(P) * 0.12):int(len(P) * (0.55 + 0.3 * rng.random()))]
+        tr.sang(lambda v, q=q: v.net([(x, y - 9) for x, y in q], 0, wfn=lambda t: 3.2 * math.sin(math.pi * t) ** 0.5), bb, mau=TRANG, a=0.9)
+    # mép trên (mặt nước ngang thân): dải chàm lượn + răng bọt
+    m, x0, y0 = tr.mat_na(lambda v: v.poly([(cx - 240, cy + 26)] + [(x, cy + 12 + 10 * math.sin(x / 23.0)) for x in range(int(cx - 236), int(cx + 237), 8)]
+                                            + [(cx + 240, cy + 26), (cx + 200, cy + 44), (cx - 200, cy + 44)]), bb)
+    tr.phu(m, x0, y0, CHAM, 0.97)
+    for x in range(int(cx - 220), int(cx + 221), 22):
+        y = cy + 12 + 10 * math.sin(x / 23.0)
+        tr.sang(lambda v, x=x, y=y: v.net([(x - 10, y + 2), (x - 2, y - 3), (x + 6, y + 1)], 0, wfn=lambda t: 3.0 * math.sin(math.pi * t) ** 0.5),
+                (x - 14, y - 10, x + 14, y + 6), mau=TRANG, a=0.95)
     # SÓNG DÂNG lớn từ phải dưới cuộn vào hang: quân thủy phủ cưỡi sóng trên thuyền Đông Sơn, Long Quân đứng đầu sóng chỉ lao
     song = muot([(1024, 768), (1024, 470), (960, 430), (880, 440), (820, 480), (800, 530), (830, 560), (870, 540), (880, 580),
                  (820, 640), (700, 700), (600, 768)], 4, kin=True)

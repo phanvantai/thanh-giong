@@ -6,7 +6,9 @@ sách cấm) — ghép từ asset THẬT trong assets/ (chạy sau tat_ca.py --c
   tools/out/tong_hop_quai.png (+ _33)   mọi quái chương 1–2 (mọi khung, kể bóng giả Hồ Ly) cỡ thật trên giấy ngày / giấy đêm chương 2
   tools/out/tong_hop_trum.png (+ _33)   Thuồng Luồng, Ngư Tinh (ô mảnh), Cáo Ba Đuôi + Hồ Tinh GHÉP như trong trận (thân + đuôi chuỗi
                                         xoè, mọi tư thế, bản thật / bản giả, hóa người 3 bản: chỉ bản thật có đuôi lửa) + Rìu Xéo
-Nền đêm = giấy chương 2 nhân chàm đêm 0,82 (06 §0.2: đêm, tối nhất 0,5) — gần nền phòng chương 2 tối nhất. Chỉ để soát mắt, không phải asset.
+Nền chương 2 = Ô CẮT TỪ SÀN THẬT `assets/nen_phong/c2_*/nen.png` (duyệt mỹ thuật 28/10 mục 7: trước đây là "giấy chàm × 0,82" đồng
+màu, không đúng nền thật), lát kín tờ; thêm một cột / một bảng cùng ô sàn đó sau shader Ác Mộng chương 2 (thông số chuong.json, CPU =
+kiem_mau.ac_mong_nhieu; chương 2 `ap_quai: false` nên chỉ NỀN nhuộm, quái / trùm giữ màu như trong game). Chỉ để soát mắt, không phải asset.
 """
 from __future__ import annotations
 
@@ -28,6 +30,42 @@ A = chung.DIR_ASSETS
 def _d():
     with open(chung.FILE_KHUNG, encoding="utf-8") as f:
         return json.load(f)
+
+
+PHONG_C2 = ("c2_01", "c2_02", "c2_03", "c2_04", "c2_05", "c2_06", "c2_07", "c2_08", "c2_09", "c2_10", "c2_11", "c2_12", "c2_phu", "c2_tru")
+
+
+def _o_san(rel_dir, o=512):
+    """Ô o × o px của nền phòng có nhiều SÀN nhất (ít vách / mực đặc) trong vùng chơi — cắt từ nen.png thật."""
+    a = np.asarray(Image.open(os.path.join(A, "nen_phong", rel_dir, "nen.png")).convert("RGB"))
+    y = a.astype(np.float32) @ np.array([0.2126, 0.7152, 0.0722], np.float32) / 255.0
+    tot, chon = -1.0, (0, 0)
+    for yy in range(256, 256 + 1664 - o + 1, 128):
+        for xx in range(96, 96 + 1024 - o + 1, 128):
+            f = float((y[yy:yy + o, xx:xx + o] > 0.2).mean())
+            if f > tot:
+                tot, chon = f, (xx, yy)
+    return a[chon[1]:chon[1] + o, chon[0]:chon[0] + o]
+
+
+def nen_san_c2(w, h, am=False):
+    """Tờ w × h lát ô sàn thật của 14 phòng chương 2 (lần lượt); am=True: sau shader Ác Mộng chương 2 (chỉ nền)."""
+    o = 512
+    ds = [_o_san(r, o) for r in PHONG_C2 if os.path.exists(os.path.join(A, "nen_phong", r, "nen.png"))]
+    out = np.zeros((h, w, 3), np.uint8)
+    i = 0
+    for y in range(0, h, o):
+        for x in range(0, w, o):
+            t = ds[i % len(ds)]
+            i += 1
+            out[y:y + o, x:x + o] = t[:min(o, h - y), :min(o, w - x)]
+    if am:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import kiem_mau as KM
+        g, n = KM.ac_mong_theo_chuong().get(2, (KM.AC_MONG_GIAM_BAO_HOA, KM.AC_MONG_NHAN))
+        out = KM.ac_mong_nhieu(out.reshape(-1, 3), g, n).reshape(out.shape)
+    return np.dstack([out, np.full((h, w), 255, np.uint8)])
 
 
 def nen_dem(w, h, a=0.82):
@@ -121,14 +159,17 @@ def tong_hop_quai():
     for r in ds:
         hang.append((r, _anh(r)))
     H = sum(a.height + 46 for _, a in hang) + 80
-    out = Image.new("RGBA", (W * 2 + 40, H), (110, 106, 102, 255))
-    for col, nen in enumerate((Image.fromarray(KK.nen(W, H, "giay", seed=9)), Image.fromarray(nen_dem(W, H)))):
+    out = Image.new("RGBA", (W * 3 + 80, H), (110, 106, 102, 255))
+    nen_ds = (Image.fromarray(KK.nen(W, H, "giay", seed=9)), Image.fromarray(nen_san_c2(W, H)), Image.fromarray(nen_san_c2(W, H, am=True)))
+    ten_cot = ("Quái — nền giấy ngày (chương 1)", "Quái — sàn THẬT chương 2 (ô cắt nen_phong/c2_*) · Thường",
+               "Quái — sàn THẬT chương 2 · Ác Mộng (shader chỉ nhuộm nền)")
+    for col, nen in enumerate(nen_ds):
         y = 60
         for r, a in hang:
             nen.alpha_composite(a, (20, y + 30))
             _chu(nen, r + ("  (bóng giả: không lửa cáo)" if "gia" in r else ""), (20, y), 22)
             y += a.height + 46
-        _chu(nen, "Quái — nền giấy ngày (chương 1)" if col == 0 else "Quái — nền đêm chương 2 (giấy chàm × 0,82)", (20, 14), 28)
+        _chu(nen, ten_cot[col], (20, 14), 28)
         out.alpha_composite(nen, (col * (W + 40), 0))
     return _luu(out, "tong_hop_quai.png")
 
@@ -137,8 +178,9 @@ def tong_hop_trum():
     D = _d()
     W, H = 2400, 2100
     out = []
-    for nen in (Image.fromarray(nen_dem(W, H)), Image.fromarray(KK.nen(W, H, "giay", seed=9))):
+    for nen, ten in ((Image.fromarray(nen_san_c2(W, H)), "Thường"), (Image.fromarray(nen_san_c2(W, H, am=True)), "Ác Mộng")):
         cv = nen
+        _chu(cv, f"[sàn thật chương 2 — {ten}]", (W - 520, 14), 26)
         _chu(cv, "Trùm phụ Cáo Ba Đuôi — di_a · di_b · vo · tu_lua (chóp tụ lửa) · choang", (20, 14), 26)
         for i, t in enumerate(("di_a", "di_b", "vo", "tu_lua", "choang")):
             cao(D, cv, "trum/cao_ba_duoi.png", (260 + i * 450, 330), t, tu=(t == "tu_lua"), nhip=i)

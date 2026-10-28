@@ -1012,10 +1012,10 @@
  "vram_mb": 16.1,
  "bang_mau_sua": 0,
  "bang_mau_vram": {
-  "vung": 2,
+  "vung": 0,
   "lan": 1,
   "astc": 0,
-  "etc2": 50,
+  "etc2": 0,
   "so_mau_sua": 0,
   "dich_max": 0.0
  },
@@ -1068,7 +1068,9 @@
   ]
  },
  "ghi_chu": [
-  "chủ đề sàn: soi (58 nét)"
+  "điểm màu chương 2: sương + lửa cáo trang trí",
+  "chủ đề sàn: soi (58 nét)",
+  "chương 2: 2 quầng sáng in vòng + chấm hạt"
  ],
- "bam_nguon": "56a05be8"
+ "bam_nguon": "97b3f7e1"
 }

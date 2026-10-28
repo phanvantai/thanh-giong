@@ -19,6 +19,7 @@ vào 06 §2 — giữ tới khi trưởng nhóm chốt); khi bật, báo cáo li
 Chạy:  python3 tools/kiem_mau.py              (in bảng, mã thoát 0 = đạt, 1 = trượt)
        python3 tools/kiem_mau.py --json       (in kết quả JSON một dòng cho tests/test_hinh*.gd)
        python3 tools/kiem_mau.py --chi-bang   (bỏ quét asset, chỉ kiểm bảng màu)
+       python3 tools/kiem_mau.py --ac-mong    (in thông số Ác Mộng theo chương đọc từ chuong.json — mọi luật kiểm sau Ác Mộng dùng từng bộ)
        python3 tools/kiem_mau.py --san-de76   (luật NỚI đề xuất: max(ΔE00, 0,3 × ΔE76) — chưa chốt; mặc định là ΔE00 thuần)
        (--de00-thuan: cờ cũ, nay là mặc định — vẫn nhận)
        python3 tools/kiem_mau.py --tep a.png b.png  luật 1 (+ luật 2 nếu ảnh nằm dưới tiles/ hoặc nen_phong/) cho từng ảnh, in JSON
@@ -44,9 +45,13 @@ import kg_mau  # noqa: E402
 DIR_ASSETS = os.path.join(os.path.dirname(DIR), "assets")
 NGUONG = 20.0
 
-# Shader Ác Mộng (06 §2, giữ nguyên): giảm bão hoà 30% rồi nhân #6E7FB0. ac_mong.gdshader phải dùng đúng công thức này.
+# Shader Ác Mộng (06 §2): giảm bão hoà rồi nhân màu. ac_mong.gdshader phải dùng đúng công thức này. Hằng dưới đây là MẶC ĐỊNH
+# (06 §2: 30%, #6E7FB0 — = AcMong.GIAM_MAC_DINH / NHAN_MAC_DINH khi chuong.json thiếu khóa). Từ 28/10 (duyệt mỹ thuật chương 2 mục 1)
+# mỗi chương có thông số riêng ở assets/data/chuong.json › chuong[i].ac_mong → luật 1–2 kiểm màu sau Ác Mộng của TỪNG bộ thông số
+# (ac_mong_theo_chuong), lấy khoảng cách nhỏ nhất. `--ac-mong` in các bộ đã dùng (tests/test_ac_mong.gd so với data).
 AC_MONG_GIAM_BAO_HOA = 0.30
 AC_MONG_NHAN = "#6E7FB0"
+FILE_CHUONG = os.path.join(os.path.dirname(DIR), "assets", "data", "chuong.json")
 VIEN_TINH_ANH = kg_mau.SON    # tinh_anh.gdshader: viền son
 KHE_TINH_ANH = kg_mau.TRANG   # tinh_anh.gdshader: khe trắng điệp giữa hình và viền son
 
@@ -159,13 +164,57 @@ def de_nhieu(goc, mau: np.ndarray) -> np.ndarray:
     return np.maximum(de2000(lg, lm), SAN_DE76 * np.linalg.norm(lm - lg, axis=-1))
 
 
-def ac_mong_nhieu(rgb: np.ndarray) -> np.ndarray:
-    """Shader ac_mong.gdshader trên CPU (mảng (N, 3) uint8 → uint8)."""
+def ac_mong_theo_chuong() -> dict[int, tuple[float, str]]:
+    """{chương: (giam_bao_hoa, nhan)} từ chuong.json (thiếu khóa → mặc định 06 §2, như AcMong.thong_so). Không đọc được → {1: mặc định}."""
+    try:
+        with open(FILE_CHUONG, encoding="utf-8") as f:
+            ds = json.load(f).get("chuong", [])
+    except (OSError, ValueError):
+        ds = []
+    out: dict[int, tuple[float, str]] = {}
+    for c in ds:
+        am = c.get("ac_mong") if isinstance(c.get("ac_mong"), dict) else {}
+        out[int(c.get("id", len(out) + 1))] = (float(am.get("giam_bao_hoa", AC_MONG_GIAM_BAO_HOA)), str(am.get("nhan", AC_MONG_NHAN)).upper())
+    return out or {1: (AC_MONG_GIAM_BAO_HOA, AC_MONG_NHAN)}
+
+
+def _bo_ac_mong() -> list[tuple[float, str]]:
+    """Các bộ thông số Ác Mộng KHÁC NHAU cần kiểm (mọi chương + mặc định), thứ tự cố định."""
+    bo = sorted(set(ac_mong_theo_chuong().values()) | {(AC_MONG_GIAM_BAO_HOA, AC_MONG_NHAN)})
+    return bo
+
+
+def ac_mong_nhieu(rgb: np.ndarray, giam: float | None = None, nhan: str | None = None) -> np.ndarray:
+    """Shader ac_mong.gdshader trên CPU (mảng (N, 3) uint8 → uint8) với một bộ thông số (mặc định 06 §2)."""
+    giam = AC_MONG_GIAM_BAO_HOA if giam is None else giam
+    nhan = AC_MONG_NHAN if nhan is None else nhan
     c = np.asarray(rgb, dtype=np.float64) / 255.0
     y = c @ np.array([0.2126, 0.7152, 0.0722])
-    c = c * (1 - AC_MONG_GIAM_BAO_HOA) + y[..., None] * AC_MONG_GIAM_BAO_HOA
-    c = c * (np.array(hex_rgb(AC_MONG_NHAN)) / 255.0)
+    c = c * (1 - giam) + y[..., None] * giam
+    c = c * (np.array(hex_rgb(nhan)) / 255.0)
     return np.clip(np.round(c * 255), 0, 255).astype(np.uint8)
+
+
+def chuong_cua_tep(p: str) -> int | None:
+    """Chương duy nhất mà ảnh này được vẽ dưới shader Ác Mộng: nền phòng riêng chương `nen_phong/c<N>_*` (c0_huong_dan = lượt hướng dẫn
+    chương 1) → N; mọi ảnh khác (quái, vật thể, phòng dùng chung chung_*) → None (mọi chương)."""
+    import re
+    m = re.search(r"nen_phong[\\/]c(\d)_", p)
+    if not m:
+        return None
+    return max(1, int(m.group(1)))
+
+
+def ac_mong_moi_chuong(rgb: np.ndarray, chuong: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Màu sau Ác Mộng của MỌI bộ thông số chương nối nhau → (màu (M·N, 3), chỉ số màu gốc (M·N,)): luật kiểm trên đây = kiểm từng chương.
+    `chuong` = chỉ bộ của chương đó (ảnh chỉ hiện ở một chương, xem chuong_cua_tep)."""
+    rgb = np.asarray(rgb)
+    bo = _bo_ac_mong()
+    if chuong is not None:
+        bo = [ac_mong_theo_chuong().get(chuong, (AC_MONG_GIAM_BAO_HOA, AC_MONG_NHAN))]
+    if len(rgb) == 0:
+        return np.zeros((0, 3), np.uint8), np.zeros(0, int)
+    return (np.concatenate([ac_mong_nhieu(rgb, g, n) for g, n in bo]), np.tile(np.arange(len(rgb)), len(bo)))
 
 
 def ac_mong(rgb) -> tuple[int, int, int]:
@@ -245,22 +294,37 @@ def kiem_tep(p: str, nen: bool | None = None) -> dict:
         return {"dat": True, "px_truot": 0}
     goi, dem = np.unique(px[:, 0] << 16 | px[:, 1] << 8 | px[:, 2], return_counts=True)
     u = np.stack([(goi >> 16) & 255, (goi >> 8) & 255, goi & 255], axis=-1).astype(np.uint8)
-    u_am = ac_mong_nhieu(u)
+    u_am, i_am = ac_mong_moi_chuong(u, chuong_cua_tep(p))
     kq: dict = {"dat": True, "px_truot": 0}
     xau = np.zeros(len(u), bool)
     for ten, goc in (("a", kg_mau.DAN_A), ("b", kg_mau.DAN_B)):
-        for hau, m in (("", u), ("_am", u_am)):
+        for hau, m, idx in (("", u, np.arange(len(u))), ("_am", u_am, i_am)):
             d = de_nhieu(hex_rgb(goc), m)
             kq[ten + hau] = round(float(d.min()), 1)
-            xau |= d < NGUONG
+            np.logical_or.at(xau, idx, d < NGUONG)
     if nen:
         t = np.maximum(de_nhieu(hex_rgb(kg_mau.MUC), u), de_nhieu(hex_rgb(kg_mau.DAN_VIEN), u))
         t_am = np.maximum(de_nhieu(hex_rgb(kg_mau.MUC), u_am), de_nhieu(hex_rgb(kg_mau.DAN_VIEN), u_am))
         kq["tach"] = round(float(min(t.min(), t_am.min())), 1)
-        xau |= (t < NGUONG) | (t_am < NGUONG)
+        xau |= t < NGUONG
+        np.logical_or.at(xau, i_am, t_am < NGUONG)
     kq["px_truot"] = int(dem[xau].sum())
     kq["dat"] = kq["px_truot"] == 0
     return kq
+
+
+def _mau_te_nhat(mau_tat_ca: np.ndarray, idx: np.ndarray, d: np.ndarray, n: int) -> np.ndarray:
+    """Với mỗi màu gốc (n màu), chọn màu sau Ác Mộng có khoảng cách `d` nhỏ nhất qua các bộ thông số chương."""
+    out = np.zeros((n, 3), np.uint8)
+    if n == 0:
+        return out
+    tot = np.full(n, np.inf)
+    for k in np.argsort(-d, kind="stable"):    # duyệt từ xa tới gần: cái gần nhất ghi sau cùng
+        i = idx[k]
+        if d[k] <= tot[i]:
+            tot[i] = d[k]
+            out[i] = mau_tat_ca[k]
+    return out
 
 
 def _hex(c) -> str:
@@ -296,10 +360,14 @@ def kiem(quet_asset: bool = True) -> dict:
                 vi_pham_rieng.append(f"{f} dùng màu dành riêng {_hex(c)}")
 
     ket_qua: dict = {"nguong": NGUONG, "san_de76": SAN_DE76, "muc": [], "dat": True, "chi_dat_nho_san": []}
-    loi_am = ac_mong_nhieu(loi_mau)
+    loi_am_tat_ca, i_am = ac_mong_moi_chuong(loi_mau)
     for ten, goc in (("dan_a_loi", A), ("dan_b_loi", B)):
         d = de_nhieu(goc, loi_mau)
-        d_am = de_nhieu(goc, loi_am)
+        # khoảng cách sau Ác Mộng của mỗi màu gốc = nhỏ nhất qua mọi bộ thông số chương; loi_am = màu sau Ác Mộng tệ nhất (để báo cáo)
+        d_tat_ca = de_nhieu(goc, loi_am_tat_ca)
+        d_am = np.full(len(loi_mau), np.inf)
+        np.minimum.at(d_am, i_am, d_tat_ca)
+        loi_am = _mau_te_nhat(loi_am_tat_ca, i_am, d_tat_ca, len(loi_mau))
         thu = np.argsort(d)
         dat = bool(d.min() >= NGUONG and d_am.min() >= NGUONG)
         truot = [[round(float(d[i]), 1), loi_ten[i], _hex(loi_mau[i])] for i in thu if d[i] < NGUONG][:10]
@@ -324,8 +392,11 @@ def kiem(quet_asset: bool = True) -> dict:
     ket_qua["dat"] &= d_ab >= NGUONG
     # Luật 2: tách nền bằng vành mực hoặc quầng điệp (cả sau Ác Mộng)
     tach = np.maximum(de_nhieu(MUC, nen_mau), de_nhieu(V, nen_mau))
-    nen_am = ac_mong_nhieu(nen_mau)
-    tach_am = np.maximum(de_nhieu(MUC, nen_am), de_nhieu(V, nen_am))
+    nen_am_tat_ca, j_am = ac_mong_moi_chuong(nen_mau)
+    t_tat_ca = np.maximum(de_nhieu(MUC, nen_am_tat_ca), de_nhieu(V, nen_am_tat_ca))
+    tach_am = np.full(len(nen_mau), np.inf)
+    np.minimum.at(tach_am, j_am, t_tat_ca)
+    nen_am = _mau_te_nhat(nen_am_tat_ca, j_am, t_tat_ca, len(nen_mau))
     i0, i1 = int(np.argmin(tach)), int(np.argmin(tach_am))
     tach00 = np.maximum(de00_nhieu(MUC, nen_mau), de00_nhieu(V, nen_mau))
     tach00_am = np.maximum(de00_nhieu(MUC, nen_am), de00_nhieu(V, nen_am))
@@ -355,6 +426,7 @@ def kiem(quet_asset: bool = True) -> dict:
     if LOI_DOC:
         ket_qua["dat"] = False
     ket_qua["so_mau_quet"] = {"loi": int(len(loi_mau)), "nen": int(len(nen_mau))}
+    ket_qua["ac_mong_theo_chuong"] = {str(k): {"giam_bao_hoa": g, "nhan": n} for k, (g, n) in sorted(ac_mong_theo_chuong().items())}
     ket_qua["thu_muc_loi"] = list(thu_muc_loi()) if quet_asset else []
     ket_qua["dat"] = bool(ket_qua["dat"])
     return ket_qua
@@ -405,6 +477,9 @@ def main() -> int:
             if not os.path.isdir(DIR_ASSETS):
                 print(f"kiem_mau: không có thư mục {DIR_ASSETS}", file=sys.stderr)
                 return 2
+    if "--ac-mong" in sys.argv:
+        print(json.dumps({str(k): {"giam_bao_hoa": g, "nhan": n} for k, (g, n) in sorted(ac_mong_theo_chuong().items())}))
+        return 0
     if "--tep" in sys.argv:
         ds = [a for a in sys.argv[sys.argv.index("--tep") + 1:] if not a.startswith("--")]
         kq_tep = {p: kiem_tep(p) for p in ds}

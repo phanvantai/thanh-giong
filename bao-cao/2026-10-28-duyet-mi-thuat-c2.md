@@ -112,3 +112,28 @@ Ngoài mỹ thuật, chuyển ux/ui: thanh máu trùm hiện "HO_TINH", "CAO_BA_
 - `assets/shaders/ac_mong.gdshader` (chưa đọc mã, mới suy ra từ ảnh và `chuong.json`)
 - Nền chương 2 các phòng `c2_03/04/06/07/09/10/11/phu` dưới dạng ảnh nướng riêng (mới thấy `c2_01` gốc và 5 ảnh ghép)
 - Hồ Tinh dạng người trong game trên Pixel 3: không có ảnh
+
+## Đã sửa 28/10
+
+Agent technical-artist (sua-mt), sau commit 68537d8. Chụp lại TRƯỚC khi sửa trên Pixel 3 (`production/qa/evidence/story-005/sua-mi-thuat/truoc_*.jpg`):
+sàn thường Y ≈ 0,29–0,34 (đá lát xám nâu + gạch chéo toàn sàn), Ác Mộng phòng 10 Y ≈ 0,15 — mục 1 vẫn đúng. Sau sửa (`sau_*.jpg`):
+sàn thường Y ≈ 0,37–0,40 (giấy nhuộm chàm), Ác Mộng ≈ 0,26–0,27 (= 0,68 sàn gốc, ≥ 0,5).
+
+| # | Đã làm | File |
+|---|---|---|
+| 1 | Chương 2 có thông số riêng `ac_mong: {giam_bao_hoa: 0.20, nhan: "#A4ACD8", ap_quai: false}`. `ap_quai: false` = chỉ nhuộm nền: sprite quái, lớp Chains (trùm), Tinh Anh giữ màu in (thân Hồ Tinh giữ ngà); vật trên sàn (mảnh đạo cụ, vò, cửa) vẫn nhuộm cùng nền. Chương 1 không đổi. `kiem_mau.py` đọc thông số từng chương từ chuong.json và kiểm luật 1–2 sau Ác Mộng cho TỪNG bộ (ảnh nền `nen_phong/c<N>_*` chỉ theo chương của nó; còn lại mọi chương); `--ac-mong` in các bộ đã dùng. `#ACB5D6` (bản thử đầu) làm `vo_sanh.png`, `c2_cong.png` sau Ác Mộng cách lõi A 14,7 → chọn `#A4ACD8` (min 22,6) bằng dò lưới | `assets/data/chuong.json` (chỉ khối ac_mong chương 2), `src/view/ac_mong.gd`, `tools/kiem_mau.py`, `tests/test_ac_mong.gd` (khớp kiem_mau theo chương + test mới `test_ac_mong_chuong_2_chi_nhuom_nen_khong_toi_qua_nua`) |
+| 2 | Sàn chương 2 = giấy nhuộm chàm: sau khi nhân sắc giấy đêm, tông không màu (giấy, đá, đất, tre, mực) ánh xạ theo độ sáng sang thang chàm–tím than (`CHAM_C2_*`, mực giữ đậm, giấy sáng lên một bậc, đá nứt tương phản như chương 1); son / nghệ / chàm nước giữ màu. Bỏ gạch chéo toàn sàn: gạch chỉ còn là bóng hẹp (~0,5 ô) quanh chân vách và đạo cụ khối, mép răng cưa. Điểm màu chương: 2 dải sương + 2–3 lửa cáo trang trí sát vách mỗi phòng. Giữ lớp ngập (nhân sắc đêm, nay nhuộm cùng thang) và `=`/`k` vẽ bằng sprite. Bộ giữ cách màu đạn lúc nướng phòng chương 2 kiểm theo mọi bộ Ác Mộng | `tools/sinh_hinh/kgd_phong.py`, `kgd_vram.py` (BO_AC_MONG) |
+| 3 | Cổng làng: xà chỉ nằm giữa hai cột (lạt buộc ôm mép cột), mái thuyền yên ngựa Đông Sơn đầu hồi vút có đầu chim (`kgd_man.mai_yen_ngua`, cùng hàm mái nhà sàn t3/t4), đèn dầu đất nung treo ba dây thay đèn lồng giấy. Đèn cầu tre `c2_07` cũng đổi sang đèn dầu | `tools/sinh_hinh/kgd_dao_cu_c2.py` (`cong_lang`, `den_dau`, `cau_tre`) |
+| 4 | Lửa cáo sau lưng Hồ Tinh hóa người: 3 lưỡi xòe quạt đối xứng sau vai và đầu, lưỡi giữa vượt đỉnh đầu ~30%, vỏ mực + viền trắng ngà; neo dời lên giữa hai bả vai (`neo_lua_lung` −0,6, −9). Pixel 3: `kiem_doc_duoc --ho-tinh` Thường ĐẠT 232 px, Ác Mộng ĐẠT 281 / 101 px, bản giả 0 px | `tools/sinh_hinh/kg_ho_tinh.py`, `assets/trum/ho_tinh.png` |
+| 5 | Quầng sáng chương 2 (đèn cổng, lò c2_08, lửa cáo cột c2_phu, đèn cầu) thành 3 vòng đồng tâm mảnh đứt quãng + chấm hạt ngà thưa dần, bán kính 60%; không còn đĩa sáng phẳng. Trăng phản nước: cột vệt ngang đứt khúc trắng điệp, không đĩa | `kgd_phong.py` (`_den_sang`, `_vong_in_c2`, lò gạch), `kgd_dao_cu_c2.py` (`trang_nuoc`) |
+| 6 | Măng đá chương 2 (c2_04, c2_05) vẽ khoét trong: chân mực đặc 1/4 dưới, thân viền mực + ruột giấy gạch thưa (`thach_nhu_rong`; chương 1 giữ `thach_nhu`). Tre c2_02 thưa ~30% (thân/bụi, bụi tre bờ vách 75% → 50%). Quái bị mảnh đạo cụ che ≥ 30% vẫn có bản sao nhìn xuyên viền ngà của `world_view` (đã có từ M1, không đổi) | `kgd_dao_cu_c2.py`, `kgd_phong.py` |
+| 7 | Tờ tổng hợp quái (3 cột: giấy ngày, sàn thật chương 2 Thường, sàn thật Ác Mộng) và trùm (sàn thật Thường + Ác Mộng) lát ô cắt từ `nen_phong/c2_*/nen.png`. Ảnh Pixel 3 quái chương 2 trong phòng nền mới: `sau_c2_p2…p8_thuong.jpg`, `sau_c2_p2/p4_ac_mong.jpg` | `tools/sinh_hinh/kg_tong_hop.py`; `sua-mi-thuat/tong_hop_*_san_that_33.png` |
+| 8 | Ma Trơi thân `#70C8B8` (một bậc về phía `#7CF2C8`; ΔE00 tới lõi B 31,3, sau Ác Mộng ≥ 49) | `tools/sinh_hinh/kg_quai_c2.py`, `assets/quai/c2_ma_troi.png` |
+| 9 | t4: elip xanh phẳng thay bằng xoáy in: nền chàm mép răng cưa + 7 dải cung tiếp tuyến lồng nhau (chàm sáng) + bọt trắng đứt khúc | `tools/sinh_hinh/kgd_tranh.py`, `assets/tranh/t4_dam_xac_cao.png` |
+| 10 | Mép vực c2_12: một nét giấy răng cưa ngay ngoài mép + một nét đứt mảnh trong lòng vực | `kgd_phong.py` (`_vuc`) |
+
+Kiểm: nướng lại 14 phòng `c2_*`, `--import`; `kiem_mau.py` ĐẠT; test_hinh_kg / test_hinh_c2 / test_hinh_phong / test_hinh_man / test_hinh /
+test_giao_dien_kg / test_ac_mong / test_vat_the_c2 0 lỗi; phát lại chương 1 (m0b, m1, m2) khớp; mọi PNG chương 1 trùng từng byte (md5).
+`kiem_doc_duoc` trên ảnh Pixel 3 mới (phòng 10, 20; Thường + Ác Mộng; Hồ Tinh pha 2): ĐẠT, 0 TRƯỢT
+(`sua-mi-thuat/doc_duoc/kiem_doc_duoc.txt`). Còn mở: `truoc_*` không có phòng 20 (ảnh cũ chụp thiếu `--het-sau=0`; ảnh trước của trùm xem
+`ac-mong/c2_tru_am_*.jpg`).

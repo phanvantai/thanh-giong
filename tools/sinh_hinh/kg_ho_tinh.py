@@ -20,8 +20,9 @@ Mảnh (tên trong `manh`; mọi toạ độ px, +x = phía trước / về phí
   (Hồ Tinh) nguoi_a, nguoi_b  pha 2 "Hóa người" (03 §1.4, §4.3 D): bóng người áo lông chim trắng kiểu Đông Sơn (tầng lông vũ chĩa xuống như
                          người đội lông chim trên trống đồng), tóc xõa mực tới thắt lưng, mặt để trống (bóng mực, không nét mặt) — không
                          mặt nạ, không trang sức, không áo lụa, không gợi dục (06 §4); 2 khung lắc nhẹ. Bản giả dùng đúng mảnh này.
-  (Hồ Tinh) lua_lung_0/1/2  đuôi lửa cáo sau lưng CHỈ BẢN THẬT: 3 lưỡi LUA_CAO, viền trắng điệp ≥ 1 logic, vỏ mực ngoài; 3 khung nhấp 3 Hz
-                         (đọc được trên nền đêm và Ác Mộng — kiem_doc_duoc.py --ho-tinh). Gốc mảnh = gốc lửa; đặt ở `neo_lua_lung` của nguoi_*.
+  (Hồ Tinh) lua_lung_0/1/2  lửa cáo sau lưng CHỈ BẢN THẬT: 3 lưỡi LUA_CAO xòe quạt đối xứng sau vai + đầu, cao vượt đầu ~30%, viền trắng
+                         điệp ≥ 1 logic, vỏ mực ngoài; 3 khung nhấp 3 Hz (đọc được trên nền đêm và Ác Mộng — kiem_doc_duoc.py --ho-tinh).
+                         Gốc mảnh = gốc lửa giữa hai bả vai; đặt ở `neo_lua_lung` của nguoi_*.
   dau_ngam               bí danh của than_di_a (Thư Tịch lấy mảnh `dau_ngam` làm hình trang trùm)
 """
 from __future__ import annotations
@@ -410,16 +411,17 @@ def _luoi_lua(H, duong, w):
 
 
 def lua_lung(H, nhip=0):
-    """Đuôi lửa cáo sau lưng bản thật (gốc mảnh = gốc lửa ở thắt lưng sau, logic): BA lưỡi lửa dài cong vút lên-ra sau như ba đuôi cáo
-    bằng lửa (03 §4.3: "3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px"), ló hẳn khỏi mép áo trắng và tóc mực. 3 khung nhấp (đổi độ cong +
-    ngọn) — view lặp 3 Hz."""
+    """Lửa cáo sau lưng bản thật (gốc mảnh = gốc lửa giữa hai bả vai, logic; neo `neo_lua_lung`): BA lưỡi lửa XÒE QUẠT ĐỐI XỨNG sau vai
+    và đầu (duyệt mỹ thuật 28/10 mục 4; 03 §4.3 "3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px") — lưỡi giữa vút thẳng sau đầu, cao vượt
+    đỉnh đầu ~30% chiều cao người; hai lưỡi bên chĩa chéo lên qua hai vai. Tô đen thì bóng bản thật có vương miện lửa ba ngọn, bản giả
+    không (06 §0.1 câu 2). 3 khung nhấp (đổi độ cong + ngọn, đối xứng) — view lặp 3 Hz."""
     q = (0.0, 1.0, -1.0)[nhip % 3]
     luoi = [
-        ([(0.0, 0.0), (-3.6, -6.0), (-4.8 + q * 1.0, -13.0), (-2.6 + q * 1.8, -19.0), (-4.2 + q * 0.8, -23.5)], 6.6),
-        ([(0.0, 0.0), (-6.0, -3.6), (-11.0 - q * 0.8, -9.6), (-12.0 - q * 1.6, -16.0), (-15.0 - q * 0.6, -19.0)], 6.0),
-        ([(0.0, 0.0), (-6.6, -0.6), (-13.0 + q * 0.8, -3.4), (-17.0 + q * 1.0, -8.2), (-20.6, -9.0 - q * 1.0)], 5.2),
+        ([(-1.2, 0.0), (-4.4, -4.6), (-7.6 - q * 0.5, -9.4), (-9.6 - q * 0.9, -13.0), (-11.6 + q * 0.6, -15.6 - q * 0.4)], 4.6),
+        ([(1.2, 0.0), (4.4, -4.6), (7.6 + q * 0.5, -9.4), (9.6 + q * 0.9, -13.0), (11.6 - q * 0.6, -15.6 + q * 0.4)], 4.6),
+        ([(0.0, 0.0), (q * 0.4, -6.0), (-0.6 * q, -12.0), (0.9 * q, -17.0), (-0.4 * q, -21.0)], 5.6),
     ]
-    for duong, w in luoi[::-1]:
+    for duong, w in luoi:
         _luoi_lua(H, duong, w)
 
 
@@ -464,7 +466,7 @@ def sinh_ho_tinh():
         so_duoi=9, khung_than=[64, 48], khung_dot=[12, 12], neo_duoi=[round(-13.0 * HT_TI, 1), round(-1.0 * HT_TI, 1)],
         tu_the={"di": ["than_di_a", "than_di_b"], "vo": "than_vo", "tu_lua": "than_tu_lua", "gio_vuot": "than_gio_vuot",
                 "nguoi": ["nguoi_a", "nguoi_b"]},
-        them=dict(nguoi={"khung": [16, 24], "fps": 2, "neo_lua_lung": [round(-3.0 * NG_TI, 1), round(2.0 * NG_TI, 1)], "lua_lung": ["lua_lung_0", "lua_lung_1", "lua_lung_2"],
+        them=dict(nguoi={"khung": [16, 24], "fps": 2, "neo_lua_lung": [round(-0.4 * NG_TI, 1), round(-6.0 * NG_TI, 1)], "lua_lung": ["lua_lung_0", "lua_lung_1", "lua_lung_2"],
                          "lua_hz": 3},
                   ho_tinh_ghi=("Pha 2 D (03 §4.3): bản thật + 2 bản giả đều vẽ nguoi_a/nguoi_b (2 fps), ẩn mọi đốt đuôi; CHỈ bản thật vẽ "
                                "lua_lung_<i> (i = int(t × lua_hz × 3) % 3) TRƯỚC thân (sau lưng) tại neo_lua_lung logic so với tâm (lật theo "

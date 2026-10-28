@@ -73,7 +73,7 @@
       "gai_st": 8,
       "gai_chu_ky": 0.5,
       "bang_mau": "c2",
-      "ac_mong": { "giam_bao_hoa": 0.30, "nhan": "#6E7FB0" }
+      "ac_mong": { "giam_bao_hoa": 0.20, "nhan": "#A4ACD8", "ap_quai": false }
     }
   ]
 }

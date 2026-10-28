@@ -15,7 +15,9 @@ extends Node
 ##     `material == null` (Godot: use_parent_material ĐÈ material riêng). Bể sprite quái đổi material mỗi khung (chớp) → kiểm lại mỗi
 ##     khung sau WorldView._process (nút con xử lý sau cha). Tinh Anh: tinh_anh.gdshader nhuộm phần hình bằng `ac_mong_giam`/`ac_mong_nhan`,
 ##     viền son/khe/mực giữ nguyên (06 §2: viền Tinh Anh "giữ nguyên").
-## Thường: không gắn gì → từng pixel như trước. Thông số theo chương: `assets/data/chuong.json › ac_mong {giam_bao_hoa, nhan}`.
+## Thường: không gắn gì → từng pixel như trước. Thông số theo chương: `assets/data/chuong.json › ac_mong {giam_bao_hoa, nhan, ap_quai}`.
+## `ap_quai: false` (chương 2, duyệt mỹ thuật 28/10 mục 1, 06 §0.2 "ánh sáng chỉ nhân vào nền"): CHỈ nhuộm nền — sprite quái, lớp Chains
+##   (trùm) và Tinh Anh giữ màu in (thân Hồ Tinh giữ ngà); vật trên sàn trong Entities (mảnh đạo cụ, vò, cửa, lửa) vẫn nhuộm cùng nền.
 
 const SHADER_PATH := "res://assets/shaders/ac_mong.gdshader"
 const DO_KHO := "ac_mong"
@@ -31,6 +33,7 @@ const NHAN_MAC_DINH := "#6E7FB0"
 var wv: WorldView
 var bat: bool = false                    # đang nhuộm
 var chuong: int = 0
+var ap_quai: bool = true                 # thông số chương: nhuộm cả quái / trùm (false = chỉ nền)
 var material: ShaderMaterial              # material gắn lên WorldView khi bật
 var _bo_qua: Array[Node] = []
 
@@ -47,11 +50,12 @@ func _exit_tree() -> void:
 		get_tree().node_added.disconnect(_on_node_added)
 
 
-## {giam_bao_hoa: float, nhan: Color} của chương từ hàng chuong.json (thiếu khóa → giá trị 06 §2).
+## {giam_bao_hoa: float, nhan: Color, ap_quai: bool} của chương từ hàng chuong.json (thiếu khóa → giá trị 06 §2, ap_quai = true).
 static func thong_so(chapter_row: Dictionary) -> Dictionary:
 	var am: Variant = chapter_row.get("ac_mong", {})
 	var d: Dictionary = am if am is Dictionary else {}
-	return {"giam_bao_hoa": float(d.get("giam_bao_hoa", GIAM_MAC_DINH)), "nhan": Color(str(d.get("nhan", NHAN_MAC_DINH)))}
+	return {"giam_bao_hoa": float(d.get("giam_bao_hoa", GIAM_MAC_DINH)), "nhan": Color(str(d.get("nhan", NHAN_MAC_DINH))),
+		"ap_quai": bool(d.get("ap_quai", true))}
 
 
 func _process(_delta: float) -> void:
@@ -64,7 +68,7 @@ func _process(_delta: float) -> void:
 		ap_dung(muon, st.chapter, row)
 	if bat:
 		for s in wv._enemy_sprites:
-			s.use_parent_material = s.material == null
+			s.use_parent_material = ap_quai and s.material == null
 
 
 ## Bật / tắt bảng màu đêm cho chương `n` (hàng chuong.json `row`). Gọi được trực tiếp trong test.
@@ -73,12 +77,17 @@ func ap_dung(on: bool, n: int, row: Dictionary = {}) -> void:
 	chuong = n if on else 0
 	if wv == null:
 		return
+	var ts := thong_so(row)
+	ap_quai = bool(ts["ap_quai"]) or not on
 	_bo_qua.clear()
 	for p in BO_QUA:
 		var b := wv.get_node_or_null(p)
 		if b != null:
 			_bo_qua.append(b)
-	var ts := thong_so(row)
+	if not ap_quai:
+		var ch := wv.get_node_or_null("Chains")
+		if ch != null:
+			_bo_qua.append(ch)
 	if on:
 		if material == null:
 			material = ShaderMaterial.new()
@@ -92,9 +101,14 @@ func ap_dung(on: bool, n: int, row: Dictionary = {}) -> void:
 		var l := wv.get_node_or_null(ten)
 		if l != null:
 			_danh_dau(l, on)
+	if not ap_quai:
+		_bo_mau(wv.get_node_or_null("Chains"))
+	for s in wv._enemy_sprites:
+		s.use_parent_material = on and ap_quai and s.material == null
 	if wv._elite_mat != null:
-		var c: Color = ts["nhan"] if on else Color.WHITE
-		wv._elite_mat.set_shader_parameter("ac_mong_giam", float(ts["giam_bao_hoa"]) if on else 0.0)
+		var nhuom := on and ap_quai
+		var c: Color = ts["nhan"] if nhuom else Color.WHITE
+		wv._elite_mat.set_shader_parameter("ac_mong_giam", float(ts["giam_bao_hoa"]) if nhuom else 0.0)
 		wv._elite_mat.set_shader_parameter("ac_mong_nhan", c)
 
 
@@ -106,6 +120,16 @@ func _danh_dau(n: Node, on: bool) -> void:
 		ci.use_parent_material = on and ci.material == null
 	for c in n.get_children():
 		_danh_dau(c, on)
+
+
+## Tắt kế thừa material cho cả nhánh `n` (lớp Chains khi chương chỉ nhuộm nền — có thể đã bật từ lần gắn trước).
+func _bo_mau(n: Node) -> void:
+	if n == null:
+		return
+	if n is CanvasItem:
+		(n as CanvasItem).use_parent_material = false
+	for c in n.get_children():
+		_bo_mau(c)
 
 
 ## Nút mới trong lớp nền (mảnh đạo cụ, sprite sàn dựng lúc vào phòng) → đánh dấu như các nút cũ.

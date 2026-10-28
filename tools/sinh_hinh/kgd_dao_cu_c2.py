@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Đạo cụ cảnh CHƯƠNG 2 kiểu khắc gỗ (luồng D2; docs/03 §4, docs/06 §2 nhóm "Chương 2 Long Biên", THIET_KE_MAN §4.3):
-làng Long Biên đêm và hang cáo — bụi tre, cổng làng tre treo đèn lồng, hàng rào tre thưa `|`, cỏ lau `^`, măng đá `^` (hang),
+làng Long Biên đêm và hang cáo — bụi tre, cổng làng tre mái thuyền treo đèn dầu đất nung, hàng rào tre thưa `|`, cỏ lau `^`, măng đá `^` (hang),
 gốc đa, tường đình đổ, mái ngói vỡ, ổ rơm, lửa cáo trang trí, cầu tre, cầu dây đứt, trăng phản mặt nước, vết chân cáo chín ngón,
 cành tre tiền cảnh, đạo cụ bẹp rải sàn (tre đổ, bó rơm, mảnh gốm).
 
@@ -71,7 +71,7 @@ def bui_tre(tr, cx, cy, rong_u, k=4.0, seed=0, vai=False, cao=1.0):
     w2 = rong_u / 2
     bong_gach(tr, T.ds([(-w2, -2), (w2, -2), (w2 + 18, 9), (-w2 + 12, 10)]), khoang=7, day=2.4, a=0.7, seed=seed)
     H = Hinh(T, 0.85, seed)
-    n = max(5, int(rong_u / 4.2))
+    n = max(4, int(rong_u / 6.0))     # duyệt mỹ thuật 28/10 mục 6: thưa ~30% (trước rong_u / 4,2) — mỗi bụi một khối bóng rõ
     than = []
     for i in range(n):
         x = -w2 + 2.5 + (rong_u - 5) * (i + rnd.uniform(-0.25, 0.25)) / max(1, n - 1)
@@ -102,9 +102,29 @@ def bui_tre(tr, cx, cy, rong_u, k=4.0, seed=0, vai=False, cao=1.0):
     H.in_len(tr)
 
 
+def den_dau(H, x, y, co=1.0):
+    """Đèn dầu ĐẤT NUNG treo dây (thời Hùng Vương — thay đèn lồng giấy): ba dây quang buộc vào vành, bát gốm son nhạt khắc vạch,
+    ngọn lửa nghệ lõi trắng điệp trên miệng bát. (x, y) = tâm miệng bát (cục bộ)."""
+    for dx in (-2.6, 0.0, 2.6):
+        H.net([(x + dx * co, y - 0.3 * co), (x, y - 9.5 * co)], 0.35)
+    H.net([(x, y - 9.5 * co), (x, y - 12.5 * co)], 0.45)
+    bat = muot([(x - 3.4 * co, y - 0.6 * co), (x + 3.4 * co, y - 0.6 * co), (x + 2.6 * co, y + 2.2 * co), (x + 1.0 * co, y + 3.3 * co),
+                (x - 1.0 * co, y + 3.3 * co), (x - 2.6 * co, y + 2.2 * co)], 2, kin=True)
+    H.phan(bat, SON_NHAT, vien=0.6)
+    for i in range(4):
+        xx = x + (-1.8 + i * 1.2) * co
+        H.khac([(xx, y + 0.4 * co), (xx + 0.1, y + 2.2 * co)], 0.25, het=True)
+    lua = muot([(x - 1.5 * co, y - 0.7 * co), (x - 0.9 * co, y - 3.4 * co), (x + 0.2 * co, y - 6.0 * co), (x + 0.9 * co, y - 3.0 * co),
+                (x + 1.5 * co, y - 0.7 * co)], 2, kin=True)
+    H.phan(lua, NGHE, vien=0.4)
+    H.sang_poly(muot([(x - 0.6 * co, -0.8 * co + y), (x + 0.1 * co, y - 3.6 * co), (x + 0.6 * co, y - 0.8 * co)], 2, kin=True))
+
+
 def cong_lang(tr, cx, cy, rong_u, k=4.0, seed=0):
-    """Cổng làng tre trên bờ đất (khối `#`): hai cột tre đôi, xà ngang buộc lạt, mái rơm nhỏ, đèn lồng son treo giữa.
-    Trả toạ độ px tâm đèn (để nướng quầng sáng)."""
+    """Cổng làng tre trên bờ đất (khối `#`) kiểu ĐÔNG SƠN (duyệt mỹ thuật 28/10 mục 3, 06 §4.6): hai cột tre đôi, hai xà ngang CHỈ NẰM
+    GIỮA hai cột (buộc lạt, không chìa ngoài cột — tránh hình torii), mái thuyền yên ngựa nóc võng hai đầu hồi vút có đầu chim (cùng hàm
+    mái nhà sàn của tranh t3/t4, kgd_man.mai_yen_ngua), đèn dầu đất nung treo dây giữa xà. Trả toạ độ px tâm đèn (quầng in vòng)."""
+    from kgd_man import mai_yen_ngua      # nhập trễ: kgd_man nhập kgd_canh / kgd_dao_cu
     rnd = random.Random(seed)
     T = Bien(cx, cy, k)
     w2 = rong_u / 2
@@ -121,26 +141,23 @@ def cong_lang(tr, cx, cy, rong_u, k=4.0, seed=0):
         coc_tre(H, x, -3.5, -13 - rnd.uniform(0, 3), nghieng=rnd.uniform(-0.6, 0.6), rong=1.5)
     H.net([(-w2 + 0.5, -9.5), (-w2 * 0.42, -10.5)], 0.9)
     H.net([(w2 * 0.42, -10.5), (w2 - 0.5, -9.5)], 0.9)
-    # cột cổng
+    # cột cổng (đôi), mép trong cột
     cot = w2 * 0.42
+    trong = cot - 1.3 - 1.3          # mép trong của cột chính
     for s in (-1, 1):
-        coc_tre(H, s * cot - 1.3 * s, -3.5, -40, nghieng=0.0, rong=2.6)
-        coc_tre(H, s * cot + 1.5 * s, -3.5, -36, nghieng=0.0, rong=2.2)
-    # xà + lạt buộc
-    for y in (-31.0, -26.5):
-        H.phan([(-cot - 4, y - 1.1), (cot + 4, y - 1.4), (cot + 4, y + 0.9), (-cot - 4, y + 1.2)], GIAY_TOI, vien=0.6)
-    for s in (-1, 1):
-        H.phan([(s * cot - 2.4, -32.8), (s * cot + 2.4, -32.8), (s * cot + 2.4, -30.0), (s * cot - 2.4, -30.0)], NGHE, vien=0.4)
-    # mái rơm
-    mai = muot([(-cot - 8, -36.5), (-cot * 0.2, -46), (cot * 0.2, -46), (cot + 8, -36.5), (cot + 6, -34.5), (-cot - 6, -34.5)], 2, kin=True)
-    H.phan(mai, NGHE_NHAT, vien=0.85)
-    for i in range(14):
-        x = -cot - 6 + i * (2 * cot + 12) / 13
-        H.net([(x * 0.55, -44 + abs(x) * 0.05), (x, -35.2)], 0.35, 0.2)
-    H.gach(mai, khoang=1.0, day=0.4, tu=0.6)
-    den_long(H, 0.0, -21.0, 1.15)
+        coc_tre(H, s * cot - 1.3 * s, -3.5, -36, nghieng=0.0, rong=2.6)
+        coc_tre(H, s * cot + 1.5 * s, -3.5, -33, nghieng=0.0, rong=2.2)
+    # xà CHỈ giữa hai cột + lạt buộc (vòng lạt ôm mép cột, không thò ra ngoài)
+    for y in (-29.5, -24.5):
+        H.phan([(-trong, y - 1.1), (trong, y - 1.3), (trong, y + 0.9), (-trong, y + 1.1)], GIAY_TOI, vien=0.6)
+        for s in (-1, 1):
+            H.phan([(s * trong - 1.6 * s, y - 1.8), (s * trong + 0.4 * s, y - 1.8), (s * trong + 0.4 * s, y + 1.6), (s * trong - 1.6 * s, y + 1.6)],
+                   NGHE, vien=0.35)
+    # mái thuyền Đông Sơn trên đầu cột: nóc võng, hai đầu hồi vút, đầu chim; lợp rơm (nghệ nhạt) như nhà sàn tranh t3/t4
+    mai_yen_ngua(H, -cot - 3.0, cot + 3.0, -34.5, 9.0, vuot=5.5)     # khối mực đục sọc lợp trắng — y như mái nhà sàn tranh t3/t4
+    den_dau(H, 0.0, -17.5, 1.15)
     H.in_len(tr)
-    return T(0.0, -21.0)
+    return T(0.0, -19.0)
 
 
 def goc_da(tr, cx, cy, rong_u, k=4.0, seed=0):
@@ -282,6 +299,28 @@ def lua_ma(tr, cx, cy, k=4.0, seed=0, co=1.0):
     H.in_len(tr)
 
 
+def thach_nhu_rong(tr, cx, cy, k=4.0, seed=0, rong=1.0):
+    """Măng đá hang chương 2 KHOÉT TRONG (duyệt mỹ thuật 28/10 mục 6: khối đen đặc che mất quái): chân măng mực đặc (1/4 dưới), thân là
+    viền mực dày + ruột giấy ố gạch thưa, vân dọc đục — đọc rõ là đá nhọn mà nhẹ hình, quái đứng sau không bị nuốt (nhìn xuyên của F
+    vẫn vẽ bản sao viền ngà khi bị che ≥ 30%). cy = chân. Cùng ba măng, cùng cỡ như kgd_dao_cu.thach_nhu (chương 1 giữ nguyên)."""
+    rnd = random.Random(seed)
+    T = Bien(cx, cy, k)
+    bong_gach(tr, T.ds([(-12 * rong, 0), (12 * rong, 0), (24, 8), (0, 9)]))
+    H = Hinh(T, 0.9, seed)
+    for j, (dx, h, w) in enumerate(((-6, 26, 6), (3, 34, 7), (10, 18, 5))):
+        x = dx * rong
+        P = muot([(x - w, 0), (x - w * 0.6, -h * 0.5), (x - 1.2, -h), (x + 1.2, -h), (x + w * 0.6, -h * 0.5), (x + w, 0)], 3, kin=True)
+        H.phan(P, GIAY_TOI, vien=1.1)
+        H.gach(P, khoang=1.5, day=0.35, tu=0.45)
+        chan = muot([(x - w, 0), (x - w * 0.85, -h * 0.22), (x + w * 0.85, -h * 0.25), (x + w, 0)], 2, kin=True)
+        H.khoi(chan)
+        for i in range(2):
+            xx = x + rnd.uniform(-w * 0.4, w * 0.4)
+            H.net([(xx, -h * rnd.uniform(0.45, 0.7)), (xx + rnd.uniform(-0.8, 0.8), -h * 0.24)], 0.45, 0.2)
+        H.sang([(x - w * 0.45, -h * 0.3), (x - 0.8, -h * 0.85)], 0.5, 0.2)
+    H.in_len(tr)
+
+
 def be_da(tr, cx, cy, rong_u, k=4.0, seed=0):
     """Bệ đá ổ Hồ Tinh (khối `#`, c2_tru): xương người + áo lông chim trắng vương trên mặt bệ, hai nhũ đá nhỏ."""
     rnd = random.Random(seed)
@@ -404,7 +443,7 @@ def cau_tre(tr, x0, y0, x1, y1, k=4.0, seed=0, den=False, bo_tren=True):
         H2.in_len(tr, nen_giay=False)
         if den:
             H3 = Hinh(Bien(x0 + w * 0.5, y0 + yv + 8 + 16 * k / 4, k), 0.0, seed + 2)
-            den_long(H3, 0, 0, 1.0)
+            den_dau(H3, 0, 2.0, 1.0)      # đèn dầu đất nung (duyệt mỹ thuật 28/10: bỏ đèn lồng giấy)
             H3.in_len(tr)
             den_xy = (x0 + w * 0.5, y0 + yv + 8 + 16 * k / 4)
     return den_xy
@@ -433,26 +472,32 @@ def cau_day_dut(tr, x0, y0, x1, y1, k=4.0, seed=0):
 
 
 def trang_nuoc(tr, cx, cy, r, k=4.0, seed=0):
-    """Trăng phản mặt nước đen (ao / ruộng / đầm): đĩa trắng điệp bị cắt bởi các vệt gợn mực ngang, vài vệt sáng vỡ hai bên."""
+    """Trăng phản mặt nước đen (ao / ruộng / đầm) IN BẰNG VÁN (duyệt mỹ thuật 28/10 mục 5): không đĩa sáng phẳng — một cột VỆT NGANG
+    đứt khúc trắng điệp, dài nhất ở giữa, ngắn và thưa dần lên/xuống (bóng trăng vỡ trên gợn nước), mép thuôn như nét dao."""
     rnd = random.Random(seed)
 
-    def f(v):
-        v.elip(cx, cy, r, r * 0.82)
-    tr.sang(f, (cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4), mau=GIAY, a=0.82)
-
-    def cat(v):
-        for i in range(6):
-            y = cy - r * 0.8 + i * r * 0.32 + rnd.uniform(-2, 2)
-            v.net([(cx - r * 1.2, y), (cx + r * 1.2, y + rnd.uniform(-2, 2))], 0, wfn=lambda t: 3.2 * math.sin(math.pi * t) ** 0.4)
-    tr.muc(cat, (cx - r * 1.3, cy - r * 1.2, cx + r * 1.3, cy + r * 1.2), a=0.75, lo=0.3)
-
     def vet(v):
-        for i in range(7):
-            y = cy + r * rnd.uniform(-1.6, 1.8)
-            x = cx + rnd.uniform(-1, 1) * r * 1.6
-            L = rnd.uniform(0.3, 0.8) * r
-            v.net([(x - L, y), (x + L, y)], 0, wfn=lambda t: 2.4 * math.sin(math.pi * t))
-    tr.sang(vet, (cx - r * 3, cy - r * 2.2, cx + r * 3, cy + r * 2.2), mau=GIAY, a=0.6)
+        n = 9
+        for i in range(n):
+            t = (i - (n - 1) / 2) / ((n - 1) / 2)                   # −1..1
+            y = cy + t * r * 1.05 + rnd.uniform(-1.5, 1.5)
+            dai = r * (1.25 - 0.85 * abs(t)) * rnd.uniform(0.85, 1.1)
+            day = 4.2 - 2.2 * abs(t)
+            x = cx - dai
+            while x < cx + dai:                                   # mỗi hàng 1–3 khúc
+                L = rnd.uniform(0.35, 0.8) * dai
+                x1 = min(cx + dai, x + L)
+                v.net([(x, y), ((x + x1) / 2, y + rnd.uniform(-1, 1)), (x1, y)], 0, wfn=lambda u, d=day: d * math.sin(math.pi * u) ** 0.5)
+                x = x1 + rnd.uniform(4, 9)
+    tr.sang(vet, (cx - r * 1.6, cy - r * 1.4, cx + r * 1.6, cy + r * 1.4), mau=GIAY, a=0.78)
+
+    def le(v):
+        for _ in range(6):
+            y = cy + r * rnd.uniform(-1.5, 1.6)
+            x = cx + rnd.uniform(-1, 1) * r * 1.9
+            L = rnd.uniform(0.2, 0.45) * r
+            v.net([(x - L, y), (x + L, y)], 0, wfn=lambda t: 2.0 * math.sin(math.pi * t))
+    tr.sang(le, (cx - r * 3, cy - r * 2.2, cx + r * 3, cy + r * 2.2), mau=GIAY, a=0.45)
 
 
 def suong(tr, x0, y0, x1, y1, seed=0, a=0.22):
