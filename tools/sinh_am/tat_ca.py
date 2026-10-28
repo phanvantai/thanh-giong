@@ -100,12 +100,13 @@ def sinh_nhac(chon: set[str] | None) -> dict:
     ra = {}
     for id_, ham in nhac.BAN.items():
         lop_phu = nhac.LOP_PHU.get(id_, [])
-        muc = {"tep": f"nhac/{id_}.ogg", "lap": True, "lop": {f: f"nhac/{id_}_{f}.ogg" for f in lop_phu}}
+        lap = id_ not in nhac.KHONG_LAP
+        muc = {"tep": f"nhac/{id_}.ogg", "lap": lap, "lop": {f: f"nhac/{id_}_{f}.ogg" for f in lop_phu}}
         if chon is None or id_ in chon:
             ban, he_so = ham()
             chinh = [k for k in ban.lop if k not in lop_phu]
             x = nhac.tron_lop(ban, he_so, chinh)
-            x, g = nhac.hoan_thien(x, -18.0)
+            x, g = nhac.hoan_thien(x, -18.0, vong=lap)
             cac_lop = {"": x}
             for f in lop_phu:
                 y = nhac.tron_lop(ban, he_so, [f])
@@ -135,7 +136,7 @@ def sinh_nhac(chon: set[str] | None) -> dict:
                 ghi_wav(wav, y)
                 ma_hoa_ogg(wav, os.path.join(AM, "nhac", ten + ".ogg"), ten)
                 print(f"  {ten:24} {len(y) / SR:6.2f} s  {ban.so_o} ô × {ban.nhip:g} BPM  "
-                      f"LUFS {lufs(y, vong=True):6.1f}  đỉnh thật {db(dinh_that(y)):6.1f} dBTP")
+                      f"LUFS {lufs(y, vong=lap):6.1f}  đỉnh thật {db(dinh_that(y)):6.1f} dBTP")
             muc.update({"ten": ban.ten, "nhip": ban.nhip, "so_o": ban.so_o, "dai": round(ban.n / SR, 3)})
         else:
             cu = _doc_danh_sach().get("nhac", {}).get(id_, {})
@@ -189,6 +190,8 @@ def ghi_danh_sach(ds_hu: dict, ds_nh: dict) -> dict:
         "su_kien_tu_suy": hu.SU_KIEN_TU_SUY,
         "nhac_theo_phong": hu.NHAC_THEO_PHONG,
         "nhac_mac_dinh": hu.NHAC_MAC_DINH,
+        "nhac_lang": hu.NHAC_LANG,
+        "nhac_ket_qua": hu.NHAC_KET_QUA,
         "phong_yen": hu.PHONG_YEN,
         "the_theo_bac": hu.THE_THEO_BAC,
         "can_chet": hu.CAN_CHET,
@@ -226,13 +229,19 @@ def ghi_readme(ds: dict) -> None:
             ten = m.get("ten", "") if not ten_lop else f"lớp {ten_lop}: trống dồn gấp đôi, bật khi trùm < 30% máu"
             d.append(f"| `{rel}` | {ten} | {m.get('nhip', '')} | {m.get('so_o', '')} | {r.get('dai', 0):.2f} | "
                      f"{r.get('lufs', 0):.1f} | {r.get('dinh_that_db', 0):.1f} | {r.get('kb', 0):.0f} | "
-                     f"{'đạt' if noi.get('dat') else 'LỖI'} |")
+                     f"{('đạt' if noi.get('dat') else 'LỖI') if m.get('lap', True) else '— (đoạn ngắn, không lặp)'} |")
     d.append("\nLặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, "
              "nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). "
              "Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. "
              "**Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_trum 132 → "
              "124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` "
              "(FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).\n")
+    d.append(f"`{ds['nhac_lang']}` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở "
+             "đầu ô được. Làng / Chọn chương (không có RunController) gọi `AmThanh.play_village_music()`; Miếu, Chợ tự đổi "
+             f"sang `{ds['nhac_lang']}` theo `nhac_theo_phong`. Đoạn ngắn (`lap = false`, không lặp, mẫu cuối về 0): sự kiện "
+             "`run_ended` → " + ", ".join(f"`{k}` → `{v}`" for k, v in ds["nhac_ket_qua"].items()) +
+             " (thay cho tắt nhạc dần); `bo` (bỏ lượt) vẫn tắt nhạc dần. Nhịp của đoạn ngắn chỉ để đặt nốt "
+             "(st_thang 120 BPM × 2 ô = 4 s, st_thua 80 BPM × 1 ô = 3 s).\n")
     d.append(f"Lớp 2 của `nh_trum` lọc cao {nhac.LOC_CAO_LOP['lop2']:.0f} Hz, nén đỉnh mềm và dồn phách/mõ/trống cơm \"tình\" (1–4 kHz) để vẫn nghe rõ trên loa "
              "điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).\n")
     d.append("## Hiệu ứng (WAV 16-bit, 44,1 kHz mono)\n")
@@ -267,7 +276,7 @@ def ghi_readme(ds: dict) -> None:
         f"`{b}` mặc định {c['mac_dinh']:.0%} {c['tron_db']:+.0f} dB" for b, c in ds["bus"].items()) + ".")
     d.append("- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): " + ", ".join(
         f"`{i}` {m['nhuong_nhac']['db']:+.0f} dB {m['nhuong_nhac']['giay']:g} s" for i, m in ds["hieu_ung"].items()
-        if "nhuong_nhac" in m) + ". Sạch phòng −6 dB trong 2 s; Miếu/Chợ (chưa có `nh_lang`) giữ nhạc chương −6 dB.")
+        if "nhuong_nhac" in m) + ". Sạch phòng −6 dB trong 2 s; Miếu/Chợ phát `nh_lang` (khi thiếu file thì nhạc chương −6 dB).")
     cc = ds["can_chet"]
     d.append(f"- Cận chết: máu ≤ {cc['vao']:.0%} bật `{cc['id']}` lặp ({cc['db']:+.0f} dB), nhạc {cc['nhac_db']:+.0f} dB; "
              f"tắt khi máu > {cc['ra']:.0%}, chết, hết lượt.")
@@ -298,7 +307,7 @@ def ghi_readme(ds: dict) -> None:
     d.append("Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, "
              "`sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, "
              "`sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, "
-             "`sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_lang`, `nh_c2`, `nh_c3`, `nh_ket`, `st_thang`, `st_thua`.\n")
+             "`sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_c2`, `nh_c3`, `nh_ket`.\n")
     tong_hu = sum(r["kb"] for r in ket_qua if r["loai"] == "hieu_ung")
     tong_nh = sum(r["kb"] for r in ket_qua if r["loai"] == "nhac")
     d.append(f"Dung lượng: hiệu ứng {tong_hu / 1024:.2f} MB / 6 MB · nhạc {tong_nh / 1024:.2f} MB / 12 MB. "

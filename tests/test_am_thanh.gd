@@ -539,6 +539,18 @@ func test_tron_am(t: Object) -> bool:
 		t.eq(mieu, ["nh_lang", false], "Miếu → nh_lang")
 	else:
 		t.eq(mieu, ["nh_c1", true], "Miếu (chưa có nh_lang) → nhạc chương, giảm 6 dB")
+	t.eq(AudioDirector.music_for_room(map, music, "cho", "nh_c1", quiet), ["nh_lang", false], "Chợ → nh_lang")
+	# Làng + kết quả lượt (story 004): nh_lang lặp; st_thang / st_thua là đoạn ngắn không lặp
+	t.eq(str(m.get("nhac_lang", "")), "nh_lang", "nhac_lang = nh_lang")
+	t.check(bool((music.get("nh_lang", {}) as Dictionary).get("lap", false)), "nh_lang lặp")
+	var res: Dictionary = m.get("nhac_ket_qua", {}) as Dictionary
+	t.eq(AudioDirector.music_for_result(res, music, "thang"), "st_thang", "thắng → st_thang")
+	t.eq(AudioDirector.music_for_result(res, music, "het_lat_cat"), "st_thang", "hết lát cắt (qua phòng) → st_thang")
+	t.eq(AudioDirector.music_for_result(res, music, "thua"), "st_thua", "thua → st_thua")
+	t.eq(AudioDirector.music_for_result(res, music, "bo"), "", "bỏ lượt → không đoạn ngắn (tắt nhạc dần)")
+	t.eq(AudioDirector.music_for_result({"thang": "st_khong_co"}, music, "thang"), "", "bản không có → tắt nhạc dần")
+	for sid: String in ["st_thang", "st_thua"]:
+		t.check(music.has(sid) and not bool((music[sid] as Dictionary).get("lap", true)), "%s: đoạn ngắn lap = false" % sid)
 	# cận chết: vào ≤ 25%, ra > 32%, chết tắt
 	t.check(AudioDirector.low_hp_state(false, 0.25, 0.25, 0.32), "25% → bật")
 	t.check(not AudioDirector.low_hp_state(false, 0.30, 0.25, 0.32), "30% từ trên xuống → chưa bật")

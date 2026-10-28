@@ -19,7 +19,9 @@ extends Node
 ##
 ## Gọi từ lớp ui: AmThanh.play("sfx_ui_cham"), AmThanh.play_card_flip(bac), AmThanh.set_music_volume(x),
 ## AmThanh.set_sfx_volume(x), AmThanh.shutdown() (trước quit()). Khi KHÔNG có RunController (vd. Làng ở M2, test):
-## play_music, set_boss_layer, duck_music, set_nightmare.
+## play_music, set_boss_layer, duck_music, set_nightmare. Làng / Chọn chương / Khởi động: AmThanh.play_village_music()
+## (bản `nhac_lang` của danh sách = nh_lang). Hết lượt (`run_ended`): AmThanh tự phát đoạn ngắn theo `nhac_ket_qua`
+## (thang / het_lat_cat → st_thang, thua → st_thua; bỏ lượt → nhạc tắt dần) — màn Kết quả không cần gọi gì.
 ## Code chạy được cả khi không có autoload (test headless -s): dùng AudioDirector.sfx(id) / AudioDirector.sim_event(e).
 ## core/ KHÔNG gọi file này (07 §13.2) — mô phỏng phát sự kiện, âm thanh chỉ đọc sự kiện + trạng thái World.
 
@@ -41,6 +43,8 @@ const PRIORITY_ALWAYS := 2      # tiếng ưu tiên ≥ 2 không bị trần s�
 const MAX_STARTS_PER_FRAME := 8 # 12 quái chết cùng khung → không nổ 12 tiếng chồng pha (tiếng quan trọng vẫn qua)
 const SILENT_DB := -60.0
 const MUSIC_FADE := 0.8         # giây trộn chéo khi đổi bản
+const STINGER_FADE_OUT := 0.6   # hết lượt: nhạc phòng lùi trong 0,6 s nhường đoạn ngắn st_thang / st_thua
+const RUN_END_FADE := 2.0       # hết lượt không có đoạn ngắn (bỏ lượt): nhạc tắt dần 2 s
 const DUCK_DB := -6.0           # sạch phòng: nhạc giảm 6 dB trong 2 s (02 §1.2, 06 §7.4)
 const DUCK_TIME := 2.0
 const LAYER_FADE := 0.6         # bật/tắt lớp 2 nhạc trùm
@@ -81,6 +85,8 @@ var _events: Dictionary = {}       # tên sự kiện -> mảng luật {id, khi,
 var _music_map: Dictionary = {}    # loại phòng -> id nhạc
 var _music_default: String = "nh_c1"
 var _quiet_rooms: Array = []       # loại phòng yên (Miếu, Chợ) khi chưa có nhạc riêng → nhạc chương giảm 6 dB
+var _village_music: String = ""    # `nhac_lang`: bản của Làng / Chọn chương / Khởi động (play_village_music)
+var _result_music: Dictionary = {} # `nhac_ket_qua`: kết quả lượt ("thang"...) → đoạn ngắn không lặp
 var _card_tiers: Dictionary = {}   # bậc -> [[id, dB, cao độ], ...]
 var _low_hp_cfg: Dictionary = {}
 var _bus_trim: Dictionary = {}     # bus -> dB cộng thêm (trộn giữa các bus)
@@ -187,6 +193,8 @@ func reload_manifest() -> void:
 	_music_map = _manifest.get("nhac_theo_phong", {}) as Dictionary
 	_music_default = str(_manifest.get("nhac_mac_dinh", "nh_c1"))
 	_quiet_rooms = _manifest.get("phong_yen", []) as Array
+	_village_music = str(_manifest.get("nhac_lang", ""))
+	_result_music = _manifest.get("nhac_ket_qua", {}) as Dictionary
 	_card_tiers = _manifest.get("the_theo_bac", {}) as Dictionary
 	_low_hp_cfg = _manifest.get("can_chet", {}) as Dictionary
 	_wade_step_px = maxf(1.0, float((_manifest.get("loi_nuoc", {}) as Dictionary).get("buoc_px", WADE_STEP_PX)))
@@ -274,6 +282,19 @@ static func validate_manifest(m: Dictionary) -> PackedStringArray:
 	var dflt: String = str(m.get("nhac_mac_dinh", ""))
 	if not dflt.is_empty() and not music_meta.has(dflt):
 		errs.append("nhac_mac_dinh '%s' không có" % dflt)
+	var village: String = str(m.get("nhac_lang", ""))
+	if not village.is_empty():
+		if not music_meta.has(village):
+			errs.append("nhac_lang '%s' không có" % village)
+		elif not bool((music_meta[village] as Dictionary).get("lap", true)):
+			errs.append("nhac_lang '%s' phải là bản lặp" % village)
+	var res_map: Dictionary = m.get("nhac_ket_qua", {}) as Dictionary
+	for r: String in res_map:
+		var sid: String = str(res_map[r])
+		if not music_meta.has(sid):
+			errs.append("nhac_ket_qua.%s trỏ tới bản không có: %s" % [r, sid])
+		elif bool((music_meta[sid] as Dictionary).get("lap", true)):
+			errs.append("nhac_ket_qua.%s: '%s' phải là đoạn ngắn không lặp (lap = false)" % [r, sid])
 	return errs
 
 
@@ -614,7 +635,14 @@ func _track_state(ev: Dictionary, w: World) -> void:
 			stop_music(1.5)
 		"run_ended":
 			_set_low_hp(false)
-			stop_music(2.0)
+			_room_music = ""
+			var sting: String = music_for_result(_result_music, _music_meta, str(ev.get("result", "")))
+			if sting.is_empty():
+				stop_music(RUN_END_FADE)
+			else:
+				_set_boss_layer(false)
+				duck_music(false, 0.05)
+				_play_music(sting, 0.01, STINGER_FADE_OUT)
 
 
 func _enter_room_music(room_type: String, w: World) -> void:
@@ -631,8 +659,16 @@ func _enter_room_music(room_type: String, w: World) -> void:
 		duck_music(false, 0.5)
 
 
-## Nhạc cho một loại phòng (thuần, test được): [id, yên]. Loại phòng có bản riêng (trùm phụ/trùm → nh_trum) và bản đó
-## có file thì dùng; không thì nhạc chương, và phòng "yên" (Miếu, Chợ khi chưa có nh_lang) báo yên = true → giảm 6 dB.
+## Nhạc cho một loại phòng (thuần, test được): [id, yên]. Loại phòng có bản riêng (trùm phụ/trùm → nh_trum, Miếu/Chợ →
+## nh_lang) và bản đó có trong danh sách thì dùng; không thì nhạc chương, và phòng "yên" (Miếu, Chợ khi thiếu nh_lang) báo
+## yên = true → giảm 6 dB.
+## Đoạn ngắn cho kết quả lượt (thuần, test được): `result` của run_ended → id trong `nhac_ket_qua` nếu bản đó có trong
+## danh sách; "" (không có / bỏ lượt) → người gọi tắt nhạc dần.
+static func music_for_result(map: Dictionary, music_meta: Dictionary, result: String) -> String:
+	var id: String = str(map.get(result, ""))
+	return id if not id.is_empty() and music_meta.has(id) else ""
+
+
 static func music_for_room(map: Dictionary, music_meta: Dictionary, room_type: String, chapter_music: String,
 		quiet: Array) -> Array:
 	var id: String = str(map.get(room_type, ""))
@@ -1012,6 +1048,16 @@ func play_music(id: String, fade: float = MUSIC_FADE) -> void:
 
 
 ## Đã gắn RunController thì nhạc trong lượt do AmThanh điều khiển: lệnh nhạc gọi từ ngoài bị bỏ (đếm `bo_goi_tay`).
+## Nhạc Làng (Khởi động, Làng, Chọn chương — 06 §7.2): bản `nhac_lang` của danh sách (nh_lang), lặp, trộn chéo `fade` s.
+## Đang phát rồi thì để nguyên (Làng ↔ Chọn chương không phát lại từ đầu). Gọi SAU khi lượt cũ rời cây cảnh (đang gắn
+## RunController thì bị bỏ như play_music). Trả true nếu bản Làng đang/được phát.
+func play_village_music(fade: float = MUSIC_FADE) -> bool:
+	if _village_music.is_empty():
+		return false
+	play_music(_village_music, fade)
+	return current_music() == _village_music
+
+
 func _skip_external_music() -> bool:
 	if not is_attached():
 		return false
@@ -1019,7 +1065,9 @@ func _skip_external_music() -> bool:
 	return true
 
 
-func _play_music(id: String, fade: float = MUSIC_FADE) -> void:
+## `fade`: thời gian bản mới vào; `fade_out` (< 0 = như `fade`): thời gian bản cũ lùi (đoạn ngắn: vào ngay, bản cũ lùi 0,6 s).
+## Bản `lap = false` (st_thang, st_thua) phát một lần rồi thôi.
+func _play_music(id: String, fade: float = MUSIC_FADE, fade_out: float = -1.0) -> void:
 	if _slots.is_empty() or _quitting:
 		return
 	var cur: MusicSlot = _slots[_cur_slot]
@@ -1033,7 +1081,7 @@ func _play_music(id: String, fade: float = MUSIC_FADE) -> void:
 	if base_stream == null:
 		_warn_once("tep:" + id, "AmThanh: thiếu file nhạc '%s'" % id)
 		return
-	_fade_out_slot(cur, fade)
+	_fade_out_slot(cur, fade if fade_out < 0.0 else fade_out)
 	_cur_slot = 1 - _cur_slot
 	var slot: MusicSlot = _slots[_cur_slot]
 	if slot.tween != null:

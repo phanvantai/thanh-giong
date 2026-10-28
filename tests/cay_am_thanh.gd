@@ -165,6 +165,26 @@ func _run() -> void:
 	_ok(a.current_music() == "nh_c1" and is_equal_approx(a._duck_db, 0.0), "phong_thuong_tra_nhac",
 		"current_music = '%s', _duck_db = %.2f" % [a.current_music(), a._duck_db])
 
+	# --- hết lượt: đoạn ngắn không lặp thay nhạc phòng; Làng: nh_lang lặp ---
+	a.handle_run_event({"type": "run_ended", "result": "thua", "room": 6}, null)
+	await _wait(0.2)
+	var sting: AudioStreamOggVorbis = (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.stream as AudioStreamOggVorbis
+	_ok(a.current_music() == "st_thua" and sting != null and not sting.loop, "het_luot_thua_st_thua",
+		"current_music = '%s', loop = %s" % [a.current_music(), sting.loop if sting != null else "-"])
+	a.handle_run_event({"type": "run_ended", "result": "thang", "room": 20}, null)
+	await _wait(0.2)
+	_ok(a.current_music() == "st_thang", "het_luot_thang_st_thang", "current_music = '%s'" % a.current_music())
+	a.handle_run_event({"type": "run_ended", "result": "bo", "room": 3}, null)
+	_ok(a.current_music() == "", "bo_luot_tat_nhac", "current_music = '%s'" % a.current_music())
+	_ok(a.play_village_music(), "nhac_lang_phat", "current_music = '%s'" % a.current_music())
+	await _wait(0.2)
+	var lang: AudioStreamOggVorbis = (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.stream as AudioStreamOggVorbis
+	_ok(a.current_music() == "nh_lang" and lang != null and lang.loop, "nhac_lang_lap",
+		"current_music = '%s'" % a.current_music())
+	a.handle_run_event({"type": "room_started", "room": 6, "map_id": "c1_01", "room_type": "chien_dau"}, null)
+	await _wait(0.8)
+	_ok(a.current_music() == "nh_c1", "luot_moi_nhac_chuong", "current_music = '%s'" % a.current_music())
+
 	# --- cận chết: tim đập lặp + nhạc lùi; hồi máu qua ngưỡng ra thì tắt ---
 	a.handle_run_event({"type": "player_hit", "amount": 30, "hp": 20, "hp_max": 100}, null)
 	await _wait(0.6)

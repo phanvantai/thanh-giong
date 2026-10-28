@@ -9,6 +9,8 @@ Luật:
 - Mọi file: không clipping (không mẫu nào chạm ±1,0; đỉnh thật ≤ −1 dBTP), không DC (trung bình |x| < 0,002),
   mẫu đầu và cuối gần 0 (hiệu ứng: |x| ≤ 0,01 — không tiếng tách khi bắt đầu/kết thúc).
 - Hiệu ứng: đỉnh ≤ −3 dBFS (+0,3 dB dung sai); đúng 44,1 kHz mono 16-bit; dài ≤ 5 s.
+- Đoạn ngắn không lặp (`lap = false`, st_thang / st_thua): như nhạc nhưng LUFS đo không nối vòng, không kiểm chỗ nối,
+  mẫu đầu/cuối phải về 0 (|x| ≤ 0,01).
 - Nhạc (đọc bản OGG đã giải mã bằng oggdec — đúng thứ người chơi nghe): độ to −18 LUFS ± 1; dài đúng số nguyên ô nhịp
   (± 1 khung Vorbis); **chỗ nối lặp** (mẫu cuối → mẫu đầu) không có bước nhảy bất thường: |x[0] − x[N−1]| không vượt
   phân vị 99,99 của |Δx| toàn bản, và năng lượng 10 ms quanh chỗ nối khớp năng lượng 10 ms liền kề (không hụt/vọt
@@ -148,9 +150,17 @@ def kiem_tat_ca(thu_muc: str = THU_MUC_AM) -> tuple[list[dict], list[str]]:
             x = giai_ma_ogg(p)
             lop_x.append(x)
             n_mong = round(m["so_o"] * 4 * 60.0 / m["nhip"] * SR)
-            noi = kiem_noi_lap(x) if m.get("lap", True) else {"dat": True}
+            lap = bool(m.get("lap", True))
+            noi = kiem_noi_lap(x) if lap else None
             r = {"id": ten, "loai": "nhac", "dai": len(x) / SR, "dinh_db": db(dinh(x)), "dinh_that_db": db(dinh_that(x)),
-                 "rms_db": db(rms(x)), "lufs": lufs(x, vong=True), "kb": os.path.getsize(p) / 1024, "noi_lap": noi}
+                 "rms_db": db(rms(x)), "lufs": lufs(x, vong=lap), "kb": os.path.getsize(p) / 1024, "lap": lap}
+            if noi is not None:
+                r["noi_lap"] = noi
+            else:
+                # đoạn ngắn (st_*): không lặp → mẫu đầu/cuối phải về 0 như hiệu ứng (không tiếng tách khi bắt đầu/hết)
+                r["mau_dau_cuoi"] = [float(x[0]), float(x[-1])]
+                if abs(x[0]) > 0.01 or abs(x[-1]) > 0.01:
+                    loi.append(f"{ten}: đoạn ngắn — mẫu đầu/cuối không về 0 ({x[0]:.3f}, {x[-1]:.3f})")
             ket_qua.append(r)
             if abs(len(x) - n_mong) > 2048:
                 loi.append(f"{ten}: dài {len(x)} mẫu, cần {n_mong} (số nguyên ô nhịp)")
@@ -160,7 +170,7 @@ def kiem_tat_ca(thu_muc: str = THU_MUC_AM) -> tuple[list[dict], list[str]]:
                 loi.append(f"{ten}: đỉnh thật {r['dinh_that_db']:.2f} dBTP > −1")
             if not ten_lop and abs(r["lufs"] + 18.0) > 1.0:
                 loi.append(f"{ten}: độ to {r['lufs']:.1f} LUFS, cần −18 ± 1")
-            if not noi["dat"]:
+            if noi is not None and not noi["dat"]:
                 loi.append(f"{ten}: chỗ nối lặp có tiếng tách ({noi})")
         if len(lop_x) > 1:
             n = min(len(v) for v in lop_x)
@@ -194,7 +204,7 @@ def main() -> int:
         print(f"{'id':28} {'dài s':>7} {'đỉnh':>7} {'đỉnh thật':>9} {'RMS':>7} {'LUFS':>7} {'KB':>7} {'loa nhỏ':>8}  nối lặp")
         for r in ket_qua:
             noi = r.get("noi_lap")
-            noi_s = "" if noi is None else ("đạt" if noi["dat"] else "LỖI") + (
+            noi_s = ("— không lặp" if r.get("lap") is False else "") if noi is None else ("đạt" if noi["dat"] else "LỖI") + (
                 f" (bước {noi.get('buoc_noi', 0):.4f} ≤ {noi.get('nguong_buoc', 0):.4f})" if "buoc_noi" in noi else "")
             l = f"{r['lufs']:7.1f}" if "lufs" in r else f"{'':>7}"
             if "tut_loa_nho_db" in r:

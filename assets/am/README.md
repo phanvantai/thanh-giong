@@ -16,8 +16,13 @@ Cách dùng trong game: autoload `AmThanh` (`src/audio.gd`) **tự nghe** mọi 
 | `nhac/nh_c1.ogg` | Biển Đông Dậy Sóng | 110.0 | 36 | 78.55 | -18.0 | -2.5 | 536 | đạt |
 | `nhac/nh_trum.ogg` | Trừ Yêu | 132.0 | 36 | 65.45 | -18.1 | -3.4 | 495 | đạt |
 | `nhac/nh_trum_lop2.ogg` | lớp lop2: trống dồn gấp đôi, bật khi trùm < 30% máu | 132.0 | 36 | 65.45 | -20.5 | -5.6 | 639 | đạt |
+| `nhac/nh_lang.ogg` | Làng Ven Biển | 72.0 | 20 | 66.67 | -18.0 | -1.6 | 383 | đạt |
+| `nhac/st_thang.ogg` | Thắng lượt (đoạn ngắn) | 120.0 | 2 | 4.00 | -18.0 | -2.1 | 26 | — (đoạn ngắn, không lặp) |
+| `nhac/st_thua.ogg` | Thua (đoạn ngắn) | 80.0 | 1 | 3.00 | -17.9 | -5.7 | 16 | — (đoạn ngắn, không lặp) |
 
 Lặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. **Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_trum 132 → 124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` (FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).
+
+`nh_lang` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở đầu ô được. Làng / Chọn chương (không có RunController) gọi `AmThanh.play_village_music()`; Miếu, Chợ tự đổi sang `nh_lang` theo `nhac_theo_phong`. Đoạn ngắn (`lap = false`, không lặp, mẫu cuối về 0): sự kiện `run_ended` → `thang` → `st_thang`, `het_lat_cat` → `st_thang`, `thua` → `st_thua` (thay cho tắt nhạc dần); `bo` (bỏ lượt) vẫn tắt nhạc dần. Nhịp của đoạn ngắn chỉ để đặt nốt (st_thang 120 BPM × 2 ô = 4 s, st_thua 80 BPM × 1 ô = 3 s).
 
 Lớp 2 của `nh_trum` lọc cao 200 Hz, nén đỉnh mềm và dồn phách/mõ/trống cơm "tình" (1–4 kHz) để vẫn nghe rõ trên loa điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).
 
@@ -90,7 +95,7 @@ Luật im lặng (khớp thì không phát, đứng trước luật chung): `ene
 ### Trộn âm (06 §7.4)
 
 - Bus (dB cộng vào thanh âm lượng): `Nhac` mặc định 70% -2 dB, `HieuUng` mặc định 90% +0 dB, `GiaoDien` mặc định 90% -2 dB.
-- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): `sfx_trum_chet` -8 dB 3 s, `sfx_tinh_anh_chet` -3 dB 1 s, `sfx_nguoi_trung` -3 dB 0.3 s, `sfx_hoa_rong` -5 dB 1.6 s, `sfx_nuoc_troi` -3 dB 0.8 s, `sfx_ky_nang_than` -4 dB 1.4 s, `sfx_vo_dau_no` -4 dB 0.5 s, `sfx_trum_chuyen_pha` -4 dB 1.5 s, `sfx_trum_gam` -5 dB 1.2 s. Sạch phòng −6 dB trong 2 s; Miếu/Chợ (chưa có `nh_lang`) giữ nhạc chương −6 dB.
+- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): `sfx_trum_chet` -8 dB 3 s, `sfx_tinh_anh_chet` -3 dB 1 s, `sfx_nguoi_trung` -3 dB 0.3 s, `sfx_hoa_rong` -5 dB 1.6 s, `sfx_nuoc_troi` -3 dB 0.8 s, `sfx_ky_nang_than` -4 dB 1.4 s, `sfx_vo_dau_no` -4 dB 0.5 s, `sfx_trum_chuyen_pha` -4 dB 1.5 s, `sfx_trum_gam` -5 dB 1.2 s. Sạch phòng −6 dB trong 2 s; Miếu/Chợ phát `nh_lang` (khi thiếu file thì nhạc chương −6 dB).
 - Cận chết: máu ≤ 25% bật `sfx_can_chet` lặp (-5 dB), nhạc -3 dB; tắt khi máu > 32%, chết, hết lượt.
 - Nhạc theo phòng: `phu` → `nh_trum`, `trum` → `nh_trum`, `mieu` → `nh_lang`, `cho` → `nh_lang`; còn lại nhạc chương (`chuong.json` → `nhac`, mặc định `nh_c1`). Chết: nhạc tắt dần; hồi sinh: phát lại. Trùm < 30% máu: lớp 2.
 - Thẻ theo bậc (`AmThanh.play_card_flip(bac)`): thuong: `sfx_the_lat` +0 dB; quy: `sfx_the_lat` +0 dB + `sfx_the_quy` +0 dB; than: `sfx_the_lat` +0 dB + `sfx_the_hiem` +0 dB + `sfx_nhu_vang` -6 dB. Nhận kỹ năng Quý/Thần (sự kiện `skill_taken`): thêm `sfx_ky_nang_quy` / `sfx_ky_nang_than`.
@@ -127,6 +132,6 @@ Tiếng kèm (`kem`, phát cùng lúc mỗi lần tiếng chính phát): `sfx_ho
 
 Tự suy từ trạng thái World (audio.gd `_process`): lội nước nông mỗi 20 px → `player_waded`. Quái húc đâm vật chặn: AI (huc.gd) phát `enemy_action` "dam" + `tile` = ô chặn trước mặt (`coc` → `sfx_coc`, `nuoc_sau` → `sfx_rong_trung`, còn lại → `sfx_dam_da`). Tiếng kèm phát ở bus của tiếng chính; `play_card_flip` phát mọi lớp ở bus GiaoDien. Đòn làm vỡ vò (`prop_hit` hp 0) im — chỉ tiếng vỡ.
 
-Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_lang`, `nh_c2`, `nh_c3`, `nh_ket`, `st_thang`, `st_thua`.
+Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_c2`, `nh_c3`, `nh_ket`.
 
-Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 1.63 MB / 12 MB. Kiểm: 0 lỗi.
+Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 2.05 MB / 12 MB. Kiểm: 0 lỗi.

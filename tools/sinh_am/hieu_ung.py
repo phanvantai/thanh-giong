@@ -974,6 +974,11 @@ SU_KIEN_TU_SUY: dict[str, str] = {
 # Nhạc theo loại phòng (06 §7.2); id chưa có file thì audio.gd dùng nhạc chương + giảm 6 dB (Miếu/Chợ yên hơn).
 NHAC_THEO_PHONG: dict[str, str] = {"phu": "nh_trum", "trum": "nh_trum", "mieu": "nh_lang", "cho": "nh_lang"}
 NHAC_MAC_DINH = "nh_c1"
+# Màn không có RunController (Khởi động, Làng, Chọn chương — 06 §7.2): AmThanh.play_village_music() phát bản này.
+NHAC_LANG = "nh_lang"
+# Kết quả lượt (sự kiện run_ended, trường result) → đoạn ngắn không lặp (06 §7.2). Hết lát cắt M1 (`het_lat_cat`) là
+# "qua phòng" có triện mặt trời như thắng (run_overlay) → cùng st_thang. `bo` (bỏ lượt) không có → nhạc tắt dần.
+NHAC_KET_QUA: dict[str, str] = {"thang": "st_thang", "het_lat_cat": "st_thang", "thua": "st_thua"}
 PHONG_YEN = ["mieu", "cho"]
 
 # Lật thẻ theo bậc (05 §4.5, 02 §12): [id, cộng dB, nhân cao độ] — lớp ui gọi AmThanh.play_card_flip(bac).

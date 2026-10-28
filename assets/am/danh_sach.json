@@ -842,6 +842,33 @@
    "nhip": 132.0,
    "so_o": 36,
    "dai": 65.455
+  },
+  "nh_lang": {
+   "tep": "nhac/nh_lang.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Làng Ven Biển",
+   "nhip": 72.0,
+   "so_o": 20,
+   "dai": 66.667
+  },
+  "st_thang": {
+   "tep": "nhac/st_thang.ogg",
+   "lap": false,
+   "lop": {},
+   "ten": "Thắng lượt (đoạn ngắn)",
+   "nhip": 120.0,
+   "so_o": 2,
+   "dai": 4.0
+  },
+  "st_thua": {
+   "tep": "nhac/st_thua.ogg",
+   "lap": false,
+   "lop": {},
+   "ten": "Thua (đoạn ngắn)",
+   "nhip": 80.0,
+   "so_o": 1,
+   "dai": 3.0
   }
  },
  "su_kien": {
@@ -1354,6 +1381,12 @@
   "cho": "nh_lang"
  },
  "nhac_mac_dinh": "nh_c1",
+ "nhac_lang": "nh_lang",
+ "nhac_ket_qua": {
+  "thang": "st_thang",
+  "het_lat_cat": "st_thang",
+  "thua": "st_thua"
+ },
  "phong_yen": [
   "mieu",
   "cho"
