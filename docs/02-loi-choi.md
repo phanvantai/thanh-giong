@@ -218,7 +218,7 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
 | `kim_da_tia` | Đa Tia | Thường | 3 | +1 tia song song phía trước (cách 6 px); sát thương mọi tia của đòn chính ×0,65 (nhân dồn) |
-| `kim_ban_cheo` | Bắn Chéo | Thường | 2 | Lần 1: +2 tia ±30°; lần 2: +2 tia ±60°. Tia chéo 70% sát thương |
+| `kim_ban_cheo` | Bắn Chéo | Thường | 2 | Lần 1: +2 tia ±30°; lần 2: +2 tia ±60°. Tia chéo 50% sát thương (20/10 M2: từ 70%, `ky_nang.json`) |
 | `kim_ban_nguoc` | Bắn Ngược | Thường | 1 | +1 tia phía sau lưng, 120% sát thương |
 | `kim_xuyen_giap` | Xuyên Giáp | Quý | 1 | Đạn xuyên mọi quái, mỗi lần xuyên −30% sát thương (tối thiểu 40%); xuyên khiên Yêu Binh và vỏ Cua Đá |
 | `kim_lien_xa` | Liên Xạ | Quý | 2 | Mỗi đòn chính bắn thêm một loạt y hệt sau 0,12 s, loạt thêm 25% sát thương |
@@ -239,7 +239,7 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 |---|---|---|---|---|
 | `moc_hoi_xuan` | Hồi Xuân | Thường | 3 | Sạch phòng hồi 6% máu tối đa |
 | `moc_mau_cay` | Máu Cây | Thường | 3 | Máu tối đa +20% (của máu gốc + Mặt Trống) và hồi đúng lượng đó |
-| `moc_gai_doc` | Gai Độc | Thường | 2 | Trúng gây Độc 20% ATK/s trong 3 s (lần 2: 30%) |
+| `moc_gai_doc` | Gai Độc | Thường | 2 | Trúng gây Độc 25% ATK/s trong 3 s (lần 2: 35%) (20/10 M2: từ 20/30%, `ky_nang.json`) |
 | `moc_hut_nhua` | Hút Nhựa | Quý | 2 | Hạ quái hồi 1,5% máu tối đa (lần 2: 2,5%); không tính trùm; mỗi phòng tối đa 15% |
 | `moc_re_troi` | Rễ Trói | Quý | 1 | Trúng có 10% gây Trói 1,0 s (trùm 0,3 s) |
 
@@ -258,7 +258,7 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 | id | Tên | Bậc | Chồng | Mỗi lần lấy |
 |---|---|---|---|---|
 | `tho_khien_dat` | Khiên Đất | Thường | 2 | Có khiên chặn trọn 1 đòn; khiên hồi sau 12 s (lần 2: 8 s) |
-| `tho_da_dong` | Da Đồng | Thường | 3 | Giảm 8% sát thương nhận |
+| `tho_da_dong` | Da Đồng | Thường | 3 | Giảm 10% sát thương nhận (20/10 M2: từ 8%, `ky_nang.json`) |
 | `tho_nui_vung` | Núi Vững | Thường | 1 | +40 máu tối đa và hồi 40 |
 | `tho_rua_vang` | Rùa Vàng | Quý | 2 | 1 mai rùa vàng (8 × 8 px) xoay quanh bán kính 18 px (1 vòng/2 s), chặn đạn địch chạm vào; lần 2 thêm 1 mai đối xứng |
 | `tho_rung_dat` | Rung Đất | Quý | 1 | Đứng yên liên tục 1,5 s thì phát sóng đất bán kính 40 px: 100% ATK, Choáng quái thường 0,4 s; nội nghỉ 4 s |
@@ -292,10 +292,10 @@ Cột "Mỗi lần lấy" mô tả hiệu ứng một lần chồng; "Chồng" l
 
 | id | Cặp | Tên | Hiệu ứng |
 |---|---|---|---|
-| `sk_kim_thuy` | Kim sinh Thủy | Mưa Bạc | Mỗi 4 s, 6 mũi nước bạc rơi xuống 6 quái (ít quái thì lặp), mỗi mũi **100% ATK** + Chậm 30% 1 s (20/10 M2, luồng C: từ 150% — bot 300 lượt +36 điểm, 02 §13 ±15) |
+| `sk_kim_thuy` | Kim sinh Thủy | Mưa Bạc | Mỗi 4 s, 6 mũi nước bạc rơi xuống 6 quái (ít quái thì lặp), mỗi mũi **50% ATK** + Chậm 30% 1 s (20/10 M2, luồng C: 150% → 100% — bot 300 lượt +36 điểm, 02 §13 ±15; 20/10 sáng 100% → 50%, `song_ky.json`) |
 | `sk_thuy_moc` | Thủy sinh Mộc | Rừng Ngập Mặn | Quái đang Chậm mà trúng đòn bị Trói 0,5 s (mỗi quái nội nghỉ 2,5 s); quái bị Trói nhận +25% sát thương |
 | `sk_moc_hoa` | Mộc sinh Hỏa | Đuốc Rừng | Đòn chính gây Cháy và Độc nhẹ (10% ATK mỗi loại nếu chưa có mức cao hơn); quái vừa Cháy vừa Độc nhận gấp đôi sát thương theo thời gian; chết thì lây cả hai sang quái trong 32 px |
-| `sk_hoa_tho` | Hỏa sinh Thổ | Dung Nham | Mỗi 5 s để lại vũng dung nham bán kính 24 px dưới chân trong 3 s: 40% ATK mỗi 0,5 s + Cháy; sóng Rung Đất cũng để lại dung nham |
+| `sk_hoa_tho` | Hỏa sinh Thổ | Dung Nham | Mỗi 4 s để lại vũng dung nham bán kính 24 px dưới chân trong 3 s: 50% ATK mỗi 0,5 s + Cháy (20/10 M2: từ 5 s / 40%, `song_ky.json`); sóng Rung Đất cũng để lại dung nham |
 | `sk_tho_kim` | Thổ sinh Kim | Giáp Đồng Đông Sơn | Mỗi lần trúng đòn hoặc khiên chặn đòn: bắn 8 mảnh đồng tỏa tròn, mỗi mảnh 100% ATK; giảm thêm 10% sát thương nhận |
 
 ### 7.5. Thần khí (chỉ ở Miếu)

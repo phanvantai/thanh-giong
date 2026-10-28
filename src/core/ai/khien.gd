@@ -112,8 +112,14 @@ func is_pinching() -> bool:
 	return mode == Mode.KEP
 
 
-func damage_factor(_enemy: Enemy, _world: World, _hit_pos: Vector2) -> float:
-	return 1.0 if mode == Mode.GIO_CANG or mode == Mode.KEP else shell_factor
+## Vỏ đóng: ×`he_so_vo`. Xuyên Giáp (`kim_xuyen_giap.tham_so.xuyen_khien`, 02 §7.2 "xuyên vỏ Cua Đá") bỏ hệ số vỏ — mọi đòn của
+## người chơi (damage_factor không biết nguồn đòn; đề nghị ở bao-cao/giao-viec.md mục → Luồng B 1).
+func damage_factor(_enemy: Enemy, world: World, _hit_pos: Vector2) -> float:
+	if mode == Mode.GIO_CANG or mode == Mode.KEP:
+		return 1.0
+	if world != null and world.skills.has("kim_xuyen_giap") and bool(SkillEffects.params(world, "kim_xuyen_giap").get("xuyen_khien", false)):
+		return 1.0
+	return shell_factor
 
 
 func tick(enemy: Enemy, world: World) -> void:

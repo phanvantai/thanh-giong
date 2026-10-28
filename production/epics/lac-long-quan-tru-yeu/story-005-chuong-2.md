@@ -44,6 +44,7 @@
 - 27/10: `chuong.json` chỉ có chương 1; `assets/data/trum/` mới có `thuong_luong`, `ngu_tinh`; `src/core/boss/` chưa có trùm chương 2.
 - Số liệu trùm: `docs/03 §6`. Trùm nạp theo mẫu `boss_base.gd`; số liệu trong JSON.
 - Phải mở chương 2 qua màn chọn chương (story 004).
+- Từ story 003 (28/10, `bao-cao/2026-10-28-can-bang-ky-nang-story003.md`): `tk_chieng_dong` yếu (−18,7 điểm thắng, vượt ±15) — chưa chỉnh vì khe cân bằng chương 1 hẹp; cân lại khi chuyển mục tiêu chương 1 sang hồ sơ `vong1_day` (55–70%). Sát ngưỡng: `thuy_ne_don` −14,8, `kim_lien_xa` +13,9.
 
 ---
 
