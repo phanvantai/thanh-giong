@@ -43,6 +43,9 @@
 - Số đo hiệu năng và hướng xử lý đã nêu ở `bao-cao/2026-10-20-m1-ton.md`: nén VRAM ETC2/ASTC cho nền phòng, tờ trùm, tờ quái; nướng lớp đế giấy vào nền; gom lô hạt, đạn, số nổi; nạp trước tờ trùm khi cửa mở.
 - Đo lại khi máy nguội: số cũ chịu ảnh hưởng nhiệt (throttle 3–5).
 - Mọi ảnh chụp và đo trên Pixel 3 qua `tools/pixel3.sh` (`hieu_nang`, `anh`).
+- Tồn từ chơi thử story 001 lượt 4 (28/10, `bao-cao/2026-10-28-choi-thu-story001-a4.md`, `-b4.md`): sóng Cú Đáp Rồng chỉ trúng trùm khi trùm ở gần (đầu Thuồng Luồng thường cách chỗ đáp ≈ 250 px — B đề xuất rồng lao cú cuối về đốt gần nhất rồi chọn chỗ đáp trong 120 px); rồng chồng trùm thành khối tối, số sát thương chồng nhau (gộp số mỗi 0,5 s); vạch son nhắm chỗ đáp 0,25 s sau khi đáp; vòng đỏ `lan_troi` bị vòng cần điều khiển che; đạn đè chữ "Né!"; đi thẳng lên cửa kẹt đá / lưới ở phòng 1–2 (trượt theo mép khi góc < 60°); phòng 1–2 quá dễ; máy để tiếng Anh thì game mở tiếng Anh; lệnh `anh` đứng hình 2–4 s trên Pixel 3. Còn từ lượt 3: xóa đạn khi hết bất tử bước né, vạch báo chồng nhau.
+- Từ story 002 (28/10): `kiem_doc_duoc.py` trên ảnh Ngư Tinh pha 3 trượt 2 ảnh — đạn hồng ở y logic 43–50 bị thanh máu trùm che (đạn vào vùng HUD/thanh trùm); xét đẩy thanh trùm hoặc xóa / vẽ đạn trên thanh.
+- Từ story 002 (28/10): Ông Lão Chài chưa được vẽ ngồi ở sạp Chợ phiên trong phòng 11 (05 §4.6: "ngồi bên thúng"; hình `nhan_vat/ong_lao_chai.png` mới dùng làm chân dung trong bảng Chợ) — vẽ ở `src/view/world_view.gd`.
 
 ---
 

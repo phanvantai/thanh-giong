@@ -1,0 +1,31 @@
+# chet_tat_app.txt — chết rồi tắt app ở bảng Hồi sinh? (docs/07 §9.4, §9.6; 04 §8; 02 §8): đứng yên ở phòng trùm phụ (không bất tử) tới
+# máu 0 → bảng Hồi sinh? (lượt lưu ghi `cho_hoi_sinh = true` ngay lúc chết) → `mo_lai` (tắt app, mở lại) → vào thẳng bảng Hồi sinh?,
+# KHÔNG vào phòng, máu KHÔNG hồi, quyền hồi sinh chưa dùng → "Thôi" → Kết quả. Story 002 tiêu chí 4.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chet_tat_app.txt --seed=5 --moi --phong=10 [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/chet_tat_app.txt --seed=5 --moi --phong=10 --toc=4
+# `--moi` xóa thư mục kiểm thử user://kiem_thu/. Chết ở Thuồng Luồng sau ≈ 60 s mô phỏng. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Vào phòng 10, đứng yên tới chết ---
+cho 0.5
+kiem phong               # 10
+kiem mau                 # 100/100
+cho_hoi_sinh
+kiem man_hinh            # hoi_sinh
+kiem mau                 # 0/100
+kiem trang_thai          # dead
+kiem hoi_sinh            # tra_phi:chua long_mach:chua
+
+# --- 2. Tắt app ngay ở bảng Hồi sinh?, mở lại ---
+mo_lai
+kiem man_hinh            # hoi_sinh (không phải phong)
+kiem phong               # 10
+kiem mau                 # 0/100 (máu không hồi)
+kiem trang_thai          # dead
+kiem hoi_sinh            # tra_phi:chua long_mach:chua (chưa dùng quyền nào)
+
+# --- 3. Thôi → Kết quả ---
+chon_hoi_sinh khong
+cho_ket_qua
+kiem man_hinh            # ket_qua
+cho 1                    # để âm Kết quả phát xong rồi mới thoát (thoát ngay: đôi khi rò AudioStreamPlaybackWAV lúc tắt, --toc=4)
+thoat

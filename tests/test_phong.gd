@@ -1481,9 +1481,9 @@ func test_chuong_1_phong_1_10(t: Object) -> bool:
 	# Tinh Anh phòng 1–10 Thường theo 02 §8: 0% ở 1–4, bậc thang 10% / 20% / 45% ở phòng 6 / 7 / 8–9 (C 20/10, trước 30% cả 6–9;
 	# bảng ở ngan_sach.json của luồng C).
 	t.check(Spawner.elite_rate(rules, 1, "thuong") == 0.0 and Spawner.elite_rate(rules, 4, "thuong") == 0.0, "Tinh Anh 0% phòng 1–4")
-	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.2) < 0.0001 and absf(Spawner.elite_rate(rules, 7, "thuong") - 0.3) < 0.0001
-		and absf(Spawner.elite_rate(rules, 8, "thuong") - 0.6) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.6) < 0.0001,
-		"Tinh Anh 20/30/60% phòng 6/7/8–9 (02 §8; C, M2 20/10)")
+	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.3) < 0.0001 and absf(Spawner.elite_rate(rules, 7, "thuong") - 0.45) < 0.0001
+		and absf(Spawner.elite_rate(rules, 8, "thuong") - 0.8) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.8) < 0.0001,
+		"Tinh Anh 30/45/80% phòng 6/7/8–9 (02 §8; story 002 28/10)")
 	# Phòng 19 (02 §1.1): "2 đợt, 50% quái là Tinh Anh" — Spawner lấy tỉ lệ của phòng 19 cho phòng `tinh_anh`.
 	t.check(Spawner.elite_rate(rules, 19, "thuong") >= 0.5, "Tinh Anh phòng 19 ≥ 50%% (có %.2f)" % Spawner.elite_rate(rules, 19, "thuong"))
 	return true

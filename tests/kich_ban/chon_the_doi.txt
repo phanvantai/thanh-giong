@@ -12,7 +12,7 @@ anh chon_the_sau_doi.png
 chon 3
 cho 0.2
 kiem man_hinh            # phong
-kiem ky_nang             # hoa_chim_lac:1 (sau khi đổi: Lửa Thiêu / Thủy Độn / Chim Lạc Lửa) — kim_ban_cheo:1 nghĩa là Đổi thẻ KHÔNG ăn
+kiem ky_nang             # tho_rua_vang:1 (thẻ 3 sau khi đổi, bộ thẻ M2) — kim_ban_nguoc:1 nghĩa là Đổi thẻ KHÔNG ăn
 # Hết lượt miễn phí, hồ sơ kiểm thử 0 ngọc, quảng cáo Stub → nút Đổi thẻ ẩn (ảnh chon_the_sau_doi.png).
 giu 135 300
 keo 30 0 0.1

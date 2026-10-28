@@ -132,7 +132,8 @@ func start(header: Dictionary, p_rules: RulesData = null) -> void:
 
 
 ## Cờ kiểm thử trong tiêu đề (`go_loi`, nằm trong bản phát lại): `phong_dau` (bắt đầu ở phòng N), `ky_nang` (mảng id hoặc "a,b"),
-## `than_khi` (mảng id hoặc "a,b"), `long_khi` (số). `bat_tu` xử lý ở damage_player.
+## `than_khi` (mảng id hoặc "a,b"), `long_khi` (số), `vo_so` (số nguyên — vỏ sò trong lượt lúc bắt đầu, vd. `--vo-so=150` để thử Chợ).
+## `bat_tu` xử lý ở damage_player.
 func _apply_debug_start() -> void:
 	var dbg := state.debug
 	if dbg.has("phong_dau"):
@@ -148,6 +149,9 @@ func _apply_debug_start() -> void:
 		gain_relic(id)
 	if dbg.has("long_khi"):
 		player.long_khi = clampf(float(dbg["long_khi"]), 0.0, float(player.stats.get("lk_max", 100.0)))
+	if dbg.has("vo_so"):
+		state.shells_milli = maxi(0, int(dbg["vo_so"])) * 1000
+		state.shells = floori(float(state.shells_milli) / 1000.0)
 	player.hp = player.hp_max
 
 

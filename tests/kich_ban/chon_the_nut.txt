@@ -1,8 +1,8 @@
 # chon_the_nut.txt — chọn thẻ bằng chạm nút trên giao diện (chống chạm nhầm 0,3 s), do luồng F đề xuất. Luồng Q.
-# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chon_the_nut.txt --seed=5 --bat-tu --toc=4
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/chon_the_nut.txt --seed=2 --bat-tu --toc=4
 cho_the
 kiem man_hinh        # chon_the
 nut Sóng Chậm
 kiem man_hinh        # phong
-kiem ky_nang         # thuy_song_cham:1 (seed 5 phòng 1: Chí Mạng / Sóng Chậm / Bắn Chéo; Mộc không ra thẻ ở M1)
+kiem ky_nang         # thuy_song_cham:1 (seed 2 phòng 1 có Sóng Chậm; 28/10 story 002: bộ thẻ M2 54b5e25 làm seed 5 hết ra thẻ này, đổi sang seed 2)
 thoat

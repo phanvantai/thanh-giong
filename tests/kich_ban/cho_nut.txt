@@ -1,0 +1,77 @@
+# cho_nut.txt — Chợ phiên phòng 11 bằng NÚT trên màn (docs/05 §4.6, src/ui/market_pick.gd): như mieu_cho.txt nhưng mua bằng `nut <tên món>`
+# (chạm hàng món trên bảng Chợ, qua chống chạm nhầm như người) thay cho lệnh `mua`, chọn thẻ Quý bằng `nut <tên thẻ>`, rời bằng nút
+# "Đi tiếp". Sửa lỗi Pixel 3 28/10 (bao-cao/2026-10-28-kiem-c1-pixel3.md): trước đây Chợ không có bảng → kẹt ở sạp.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cho_nut.txt --seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150 [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/cho_nut.txt --seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150 --toc=4
+# Tên nút (vi): "+1 lượt đổi thẻ", "Kỹ năng Quý", "Hồi 30% máu", "Đi tiếp" — chạy với --ngon-ngu=vi (mặc định). Giá trị mong đợi:
+# tests/kich_ban/README.md.
+
+# --- 1. Vào Chợ: chưa ghé ---
+cho 0.5
+kiem phong               # 11
+kiem vo_so               # 150
+kiem cho                 # chua_ghe:
+kiem man_hinh            # phong
+
+# --- 2. Đường của mieu_cho.txt tới sạp → bảng Chợ tự mở ---
+giu 135 400
+keo -21 -21 0.1
+cho 0.85
+keo 21 -9 0.1
+cho 2.6
+keo 25 0 0.1
+cho_cho
+nha
+kiem man_hinh            # cho
+kiem cho                 # mo:
+cho 0.5
+anh cho_nut_mo.png
+
+# --- 3. Chạm "+1 lượt đổi thẻ" (30) ---
+nut +1 lượt đổi thẻ
+kiem vo_so               # 120
+kiem cho                 # mo:doi_the
+kiem man_hinh            # cho (bảng dựng lại, món đã mua đóng dấu)
+kiem doi_the             # mien_phi:2 ...
+
+# --- 4. Chạm "Kỹ năng Quý" (60) → 2 thẻ Quý (dòng phụ của Chợ) → chạm thẻ → quay lại Chợ ---
+nut Kỹ năng Quý
+cho_the
+kiem man_hinh            # chon_the
+kiem vo_so               # 60
+cho 0.3
+anh cho_nut_the_quy.png
+nut Rắn Nước
+cho 0.1
+kiem ky_nang             # thuy_ran_nuoc:1
+kiem man_hinh            # cho
+kiem cho                 # mo:doi_the,ky_nang_quy
+
+# --- 5. Chạm "Hồi 30% máu" (40) ---
+nut Hồi 30% máu
+kiem vo_so               # 20
+kiem cho                 # mo:doi_the,ky_nang_quy,hoi_mau
+cho 0.5
+anh cho_nut_da_mua.png
+
+# --- 6. Chạm "Đi tiếp" → Chợ đóng ---
+nut Đi tiếp
+cho 0.1
+kiem man_hinh            # phong
+kiem cho                 # da_roi:doi_the,ky_nang_quy,hoi_mau
+cho 0.5
+anh cho_nut_roi.png
+
+# --- 7. Vòng phải sạp lên cửa → phòng 12 (như mieu_cho.txt §7) ---
+giu 135 300
+keo 30 0 0.1
+cho 1.0
+keo -30 -30 0.1
+cho 1.0
+keo -25 0 0.1
+cho_phong
+nha
+cho 0.5
+kiem phong               # 12
+kiem vo_so               # 20
+thoat

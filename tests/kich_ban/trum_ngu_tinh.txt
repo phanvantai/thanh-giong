@@ -1,0 +1,39 @@
+# trum_ngu_tinh.txt — Ngư Tinh phòng 20 (docs/03 §3.3, src/core/boss/ngu_tinh.gd): đứng tự đánh tới pha 3 → 2 lò rèn L bật lửa → đi tới lò
+# phải nhặt Khối Sắt Nung → đứng yên, đòn kế khi miệng há là ném → trúng miệng (240 + Choáng 4 s) → hạ trùm → Kết quả. Story 002 tiêu chí 4.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/trum_ngu_tinh.txt --seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/trum_ngu_tinh.txt <cờ trên> --toc=4  (≈ 150 s mô phỏng; --toc=1 chạy ≈ 150 s thật)
+# Sơ đồ c1_tru: bờ cát hàng 9–24, lò L ở (3, 21) và (12, 21) → tâm (56, 344), (200, 344); bán kính nhặt 10 px. Đứng yên ở bờ thì bị trùm
+# hút lên mép nước (y 149). Bộ kỹ năng 12 thẻ để tới pha 3 trong ≈ 100–104 s (bộ 8 thẻ: ≈ 150 s). Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Đầu trận: pha 1, lò nguội ---
+cho 0.5
+kiem loai_phong          # trum
+kiem trum_pha            # 1
+kiem sat_nung            # lo:0/2 mang:khong bay:khong trung:0
+
+# --- 2. Đứng tự đánh tới pha 3 (< 33% máu) → lò bật lửa ---
+cho 104
+kiem trum_pha            # 3
+kiem trum_mau
+kiem sat_nung            # lo:2/2 — cả hai lò nhặt được
+kiem vi_tri              # 136,149 (bị hút lên mép nước)
+
+# --- 3. Đi chéo xuống phải tới lò (200, 344) → nhặt 1 khối (lò đó hồi 6 s) ---
+giu 135 300
+keo 6 19 0.05
+cho 4.5
+nha
+kiem vi_tri
+kiem sat_nung            # lo:1/2 mang:co
+
+# --- 4. Đứng yên: đòn kế tiếp lúc miệng há là ném khối → trúng miệng ---
+cho 11
+kiem sat_nung            # trung:1 (đã ném trúng)
+kiem trum_mau
+
+# --- 5. Đánh tiếp tới hạ trùm → Kết quả ---
+cho_ket_qua
+cho 4                    # nghi lễ hạ trùm (ba khúc, chậm 1,2 s, tranh) rồi màn Kết quả
+kiem man_hinh            # ket_qua
+kiem trum_pha            # - (trùm đã chết)
+thoat

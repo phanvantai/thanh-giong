@@ -343,6 +343,9 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 		return
 	var n := ch.size()
 	var head_dir := e.facing if e.vel.length_squared() < 1.0 else e.vel
+	var meta: Dictionary = sh.get("meta", {})
+	var sfx := str((meta.get("hau_to_pha", {}) as Dictionary).get(str(e.phase), "")) if meta.get("hau_to_pha") is Dictionary else ""
+	var head_mouth := _mouth_piece(e, meta)
 	for i in range(n - 1, -1, -1):
 		if ch.enabled[i] == 0:
 			continue
@@ -351,13 +354,47 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 		var role := ch.role[i]
 		var piece := "dot"
 		if i == ch.main_index or role == "chinh":
-			piece = "dau_ha" if e.anim == "windup" or e.anim == "attack" else "dau_ngam"
+			if head_mouth != "":
+				piece = head_mouth
+			else:
+				piece = "dau_ha" if e.anim == "windup" or e.anim == "attack" else "dau_ngam"
 		elif role == "duoi":
 			piece = "duoi"
+		piece = _phase_piece(sh, piece, sfx)
 		_add_piece(sh, piece, at, d, flashing, ch.radius[i], UiKit.SON if i == ch.main_index else UiKit.MUC)
 		_items[_items.size() - 1]["boss"] = true
 	if n > 1:
 		_trail(e.uid, ch.pos[n - 1] + shift, delta)
+
+
+## Mảnh đầu theo miệng của AI trùm (tờ có `mieng_khung` — Ngư Tinh, 03 §3.3): choáng (sắt nung) → `choang`; há (`mouth` 2) → `ha`
+## (điểm yếu mở) hoặc `bao_c` (há gầm mở đầu, điểm yếu đóng); hé (`mouth` 1) → `bao_c` lúc báo trước C (stage GAM) / `he` (báo trước A);
+## khép → `khep`. Tờ / AI không có thông tin miệng → "" (giữ luật cũ theo `anim`).
+static func _mouth_piece(e: Enemy, meta: Dictionary) -> String:
+	if not (meta.get("mieng_khung") is Dictionary):
+		return ""
+	var mk: Dictionary = meta["mieng_khung"]
+	for a in e.ai:
+		if a == null or a.get("mouth") == null:
+			continue
+		var m := int(a.get("mouth"))
+		var key := "khep"
+		if e.is_stunned() or a.get("iron_stunned") == true:
+			key = "choang"
+		elif m >= 2:
+			key = "ha" if e.weak_open else "bao_c"
+		elif m == 1:
+			key = "bao_c" if a.get("stage") == NguTinhAI.Stage.GAM else "he"
+		return str(mk.get(key, ""))
+	return ""
+
+
+## Tên mảnh theo pha (`hau_to_pha`: pha 2 `_p2`, pha 3 `_p3`); tờ thiếu bản pha thì về bản pha 1.
+static func _phase_piece(sh: Dictionary, piece: String, sfx: String) -> String:
+	if sfx == "":
+		return piece
+	var manh: Dictionary = sh.get("manh", {})
+	return piece + sfx if manh.has(piece + sfx) else piece
 
 
 ## Trùm `uid` vừa gục: chép các mảnh khung cuối thành mảnh vỡ (văng ra khỏi tâm thân rồi chìm). Không có khung nào (đang lặn) → bỏ.

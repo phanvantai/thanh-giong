@@ -43,6 +43,7 @@
 - Dữ liệu hóa: số liệu nằm trong `assets/data/*.json`, không viết cứng trong code (`.claude/docs/coding-standards.md`).
 - Test hiện có: `tests/test_ky_nang.gd`, `tests/test_ky_nang_m2.gd`.
 - Cờ lệnh `mo_phong.gd`: đầu file `tools/mo_phong.gd`; chạy headless.
+- Từ story 002 (28/10, `bao-cao/2026-10-28-can-bang-c1-story002.md`): ba tiêu chí chương 1 (thắng 25–35%, phòng chết trung vị 11–14, qua phòng 10 45–65%) chỉ cùng đạt ở khe hẹp (qua phòng 10 ≈ 63–65%, thắng ≈ 25–29%; hiện 64,4% / 26,2%). Mỗi lần chỉnh kỹ năng phải đo lại cả ba bằng 500 lượt. Ngư Tinh hạ trung vị 160 s với `trung_binh` (mục tiêu 90–150 s), 210 s / 357 s với `hoan_hao` build ngẫu nhiên Thường / Ác Mộng. Kỹ năng lệch quá ±15 điểm: `kim_lien_xa`, `kim_ban_cheo`, `thuy_ne_don`, `thuy_ran_nuoc`, `sk_kim_thuy`.
 
 ---
 

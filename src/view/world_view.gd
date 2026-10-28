@@ -144,6 +144,8 @@ var _door: Sprite2D
 var _enemy_sprites: Array[Sprite2D] = []
 var _chains: ChainView
 var _guards: GuardView
+var _forge_under: ForgeView                # Khối Sắt Nung Ngư Tinh pha 3: lửa lò + chỗ nhặt (dưới Entities)
+var _forge_over: ForgeView                 # khối đang mang / bay / tan + vạch ném (trên Entities)
 var _front: Sprite2D
 var _bottom_wall: Node2D                  # vách mực dưới hàng đá đáy (màn cao hơn 480 logic — Pixel 3: 84 px, 19,5:9: ~130 px)
 var _overlay: Node2D
@@ -373,6 +375,10 @@ func _build_layers() -> void:
 	fx_under.setup(frames, false)
 	_shadows = _layer("Shadows")
 	_shadows.draw.connect(_draw_shadows)
+	_forge_under = ForgeView.new()
+	_forge_under.name = "LoRen"
+	add_child(_forge_under)
+	_forge_under.setup(frames, false)
 	_telegraph = TelegraphView.new()
 	_telegraph.name = "Telegraphs"
 	add_child(_telegraph)
@@ -416,6 +422,10 @@ func _build_layers() -> void:
 		s.visible = false
 		_entities.add_child(s)
 		_enemy_sprites.append(s)
+	_forge_over = ForgeView.new()
+	_forge_over.name = "SatNung"
+	add_child(_forge_over)
+	_forge_over.setup(frames, true)
 	_xuyen_layer = _layer("XuyenDaoCu")
 	var xs := Shader.new()
 	xs.code = XUYEN_SHADER
@@ -601,6 +611,10 @@ func _process(delta: float) -> void:
 			flashing[e.uid] = true
 	_chains.update_chains(w, lag, delta, flashing)
 	_guards.update_guards(w, delta, _player_shift)
+	_forge_under.visible = not _pending
+	_forge_over.visible = not _pending
+	_forge_under.update_forges(w, lag, delta, _player_base)
+	_forge_over.update_forges(w, lag, delta, _player_base)
 	_bullets.update_bullets(w, lag, delta)
 	_telegraph.visible = not _pending
 	_telegraph_top.visible = not _pending
@@ -2168,6 +2182,24 @@ func _on_events(events: Array[Dictionary]) -> void:
 					fx_under.ring(rb.pos, 10.0, 64.0, 0.6, Color(UiKit.SON, 0.9), 2.0, 2)
 			Events.SKILL_PROC:
 				_on_skill_proc(e, at)
+			Events.ENEMY_ACTION:
+				if str(e.get("action", "")) == "lo_ren_bat":
+					_on_forges_lit()
+			"iron_picked":
+				# Nhặt sắt (Ngư Tinh pha 3): bùng nghệ ở lò + vòng nghệ quanh Long Quân
+				fx_over.burst(at, [UiKit.NGHE, UiKit.SON, UiKit.MUC], 10, 1.1, 0.4)
+				fx_under.ring(_player_base, 6.0, 20.0, 0.3, UiKit.NGHE, 2.5)
+			"iron_thrown":
+				fx_over.burst(at + Vector2(0, -ForgeView.CARRY_RISE), [UiKit.NGHE, UiKit.MUC], 6, 0.9, 0.3)
+			"iron_hit":
+				# Trúng miệng: nổ lửa lớn + vòng son–nghệ + vụn nhũ (khựng/rung: Juice). Số 240 + chớp trắng: enemy_hit của lõi.
+				fx_over.play("no", at, "chay", 0.0, 1.6)
+				fx_over.burst(at, [UiKit.NGHE, UiKit.SON, UiKit.NHU_SANG, UiKit.MUC], 22, 1.7, 0.55)
+				fx_under.ring(at, 8.0, 44.0, 0.45, Color(UiKit.NGHE, 0.95), 3.0, 2)
+				_flash_until[int(e.get("uid", 0))] = _t + PHASE_FLASH_S
+			"iron_miss":
+				_forge_over.miss_at(at)
+				fx_over.burst(at, [UiKit.MUC, UiKit.SON], 6, 0.8, 0.35)
 			Events.SKILL_TAKEN, Events.RELIC_GAINED:
 				# Khoảnh khắc "đã" in nhũ (06 §0.2): chỉ bậc Thần / Song Kỹ / Thần khí — nổ nhũ quanh Long Quân.
 				if str(e.get("type", "")) == Events.RELIC_GAINED or str(e.get("tier", "")) == "than":
@@ -2207,6 +2239,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_flash_until.clear()
 				_squash.clear()
 				_orbs.clear()
+				_forge_over.clear()
 
 
 func _on_skill_proc(e: Dictionary, at: Vector2) -> void:
@@ -2224,6 +2257,19 @@ func _on_skill_proc(e: Dictionary, at: Vector2) -> void:
 			fx_over.play("trung", at, "chay", 0.0, 0.6, 0.9)
 		_:
 			pass   # thuy_nuoc_xoay: GuardView vẽ xoáy theo visuals; không vẽ vòng mỗi nhịp
+
+
+## Lò rèn bật lửa (Ngư Tinh vào pha 3): bùng lửa ở miệng mỗi lò + vòng nghệ ở chỗ nhặt.
+func _on_forges_lit() -> void:
+	if rc == null or rc.world == null or rc.world.grid == null:
+		return
+	for c in rc.world.grid.forge_cells:
+		var at := Grid.cell_center(c)
+		var side := -1.0 if c.x < Grid.W / 2 else 1.0
+		var m := at + Vector2(ForgeView.MOUTH_OFF.x * side, ForgeView.MOUTH_OFF.y)
+		fx_over.play("no", m + Vector2(0, -4), "chay", 0.0, 0.9)
+		fx_over.burst(m, [UiKit.NGHE, UiKit.SON, UiKit.MUC], 12, 1.3, 0.5)
+		fx_under.ring(at, 4.0, 22.0, 0.5, UiKit.NGHE, 2.5, 2)
 
 
 ## Hạ quái (02 §12): mực loang + 6–10 mảnh màu quái; Tinh Anh nổ nghệ ×1 + 14 mảnh; trùm phụ / trùm: nổ ×2 + mực loang lớn + 40 mảnh.

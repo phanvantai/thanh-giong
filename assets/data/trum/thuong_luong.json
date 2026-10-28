@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Trùm phụ chương 1 — Thuồng Luồng (docs/03 §3.2, §6; lược đồ 07 §5). Chủ file: luồng B. AI: src/core/boss/thuong_luong.gd (BossBase). Máu không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6 máu, ×1,25 sát thương; lượt đầu ×0,8). Sát thương mỗi đòn = st × Spawner.boss_damage_scale. Không pha (nguong_pha rỗng). Đổi số/AI làm lệch bản ghi phát lại → tools/phat_lai.gd -- --ghi-lai.",
+  "_ghi_chu": "Trùm phụ chương 1 — Thuồng Luồng (docs/03 §3.2, §6; lược đồ 07 §5). Chủ file: luồng B. AI: src/core/boss/thuong_luong.gd (BossBase). Máu không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6 máu, ×1,25 sát thương; lượt đầu ×0,8). Sát thương mỗi đòn = st × Spawner.boss_damage_scale. Không pha (nguong_pha rỗng). Đổi số/AI làm lệch bản ghi phát lại → tools/phat_lai.gd -- --ghi-lai. 28/10 (story 002 AC2 + story 001 AC7, bao-cao/2026-10-28-can-bang-c1-story002.md): sát thương ×1,25 — A boi_vong 8 → 10, B lan_troi 20 → 25 (viên 10 → 12), C quay_duoi 22 → 27 (Ác Mộng D giữ 12); máu 1.200, nghỉ 1,3 s, mở đầu 12 s giữ nguyên. Lý do: bot trung_binh qua phòng 10 74,6% (> 65%) và Tinh Anh phòng 6–9 nâng tới 80% chỉ hạ được về 66–67%; chết ở phòng 10 gần hết do lan_troi. Đo 200 lượt cùng seed (kèm Tinh Anh mới): qua phòng 10 66,5% → 64,5%, hạ Thuồng Luồng 92% → 89%, thời gian hạ trung vị 61,4 → 61,6 s (giữa 45–75 s). Báo trước không đổi (B 0,75 s, C 0,7 s ≥ 0,45 s — 02 §5.1).",
   "_luoc_do": {
     "mau": "máu gốc (03 §6: DPS 21 × 60 s × V_tb 1,0 → 1.200; giữ 1.200 ở story 001 lượt 3: đo 27/10 trung vị trận bot trung_binh 59,7 s — đã giữa khoảng 45–75 s)",
     "v_tb": "hệ số V trung bình của trận (02 §11.1) — chỉ để kiểm cân bằng",
@@ -39,9 +39,9 @@
     {"id": "duoi", "loai": "duoi", "hinh": [16, 16], "hb": 8, "he_so_nhan": 0.5, "cham": 8, "khoang": 9}
   ],
   "don": {
-    "A": {"ten": "boi_vong", "bao_truoc": 0.6, "dai_vach_toi_da": 320, "st": 8, "thoi_gian": 3.0, "nhip": 1.0, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1, "tranh_diem_dap": 2.0, "cach_diem_dap": 80},
-    "B": {"ten": "lan_troi", "bao_truoc": 0.75, "bong": 1.15, "toc_bong": 260, "toc_bong_toi_da": 900, "st": 20, "ban_kinh": 20, "so_vien": 10, "toc_dan": 90, "st_vien": 10, "ban_kinh_dan": 4, "loai_dan": 0, "noi": 0.6, "tre_vien": 0.15, "cho_sau_rong": 1.2, "tranh_diem_dap": 2.0, "cach_diem_dap": 40, "duoi_them_toi_da": 0.4},
-    "C": {"ten": "quay_duoi", "bao_truoc": 0.7, "st": 22, "goc": 90, "ban_kinh": 64, "toc_luot": 160, "luot_toi_da": 1.2}
+    "A": {"ten": "boi_vong", "bao_truoc": 0.6, "dai_vach_toi_da": 320, "st": 10, "thoi_gian": 3.0, "nhip": 1.0, "toc_dan": 60, "ban_kinh_dan": 4, "loai_dan": 1, "tranh_diem_dap": 2.0, "cach_diem_dap": 80},
+    "B": {"ten": "lan_troi", "bao_truoc": 0.75, "bong": 1.15, "toc_bong": 260, "toc_bong_toi_da": 900, "st": 25, "ban_kinh": 20, "so_vien": 10, "toc_dan": 90, "st_vien": 12, "ban_kinh_dan": 4, "loai_dan": 0, "noi": 0.6, "tre_vien": 0.15, "cho_sau_rong": 1.2, "tranh_diem_dap": 2.0, "cach_diem_dap": 40, "duoi_them_toi_da": 0.4},
+    "C": {"ten": "quay_duoi", "bao_truoc": 0.7, "st": 27, "goc": 90, "ban_kinh": 64, "toc_luot": 160, "luot_toi_da": 1.2}
   },
   "chu_ky_pha": [["A", "B", "A", "C"]],
   "ac_mong_them": {

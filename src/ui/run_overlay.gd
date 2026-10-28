@@ -1,6 +1,6 @@
 class_name RunOverlay
 extends CanvasLayer
-## Lớp phủ của lượt chơi (docs/07 §3.3): chọn thẻ (CardPick), Miếu (ShrinePick), Tạm dừng, Hồi sinh?, Kết quả (05 §4.5–§4.8).
+## Lớp phủ của lượt chơi (docs/07 §3.3): chọn thẻ (CardPick), Miếu (ShrinePick), Chợ phiên (MarketPick), Tạm dừng, Hồi sinh?, Kết quả (05 §4.5–§4.8).
 ## Phong cách Khắc gỗ & Mực (06 §0): phòng tối mực 68%, bảng = tờ giấy dó in khung mực (`ui/khung_9.png` qua StyleBoxHD), chữ mực, nút
 ## giấy in (`ui/nut.png`), dải tiêu đề nghệ trên nền tối; Tạm dừng có bánh xe Ngũ hành thắp các hành đang có.
 ## Nghe `rc.decision_requested` / `rc.run_finished` / `rc.events_emitted`; mọi lựa chọn → `rc.submit_decision(...)`.
@@ -27,6 +27,7 @@ const CEREMONY_HOLD_AT := 0.9      # hết lát cắt ở phòng trùm: giây th
 var rc: RunController
 var card_pick: CardPick
 var shrine_pick: ShrinePick
+var market_pick: MarketPick
 var slice_end_room: int = SLICE_END_DEFAULT
 var safe_top: float = 0.0:          # đệm vùng an toàn (main.gd) — lớp tối của màn chọn thẻ / Miếu bắt đầu dưới xà HUD
 	set(v):
@@ -35,6 +36,8 @@ var safe_top: float = 0.0:          # đệm vùng an toàn (main.gd) — lớp 
 			card_pick.top_inset = v + Hud.BAND_H + 4.0
 		if shrine_pick != null:
 			shrine_pick.top_inset = v + Hud.BAND_H + 4.0
+		if market_pick != null:
+			market_pick.top_inset = v + Hud.BAND_H + 4.0
 var _root: Control
 var _panel: PanelContainer
 var _panel_deco: Control            # lớp in đè tờ bảng: răng cưa mép, nét đục, triện son (GĐMT lượt 1 T6 — bảng "kiểu web")
@@ -74,6 +77,11 @@ func _ready() -> void:
 	shrine_pick.name = "ShrinePick"
 	shrine_pick.rc = rc
 	_root.add_child(shrine_pick)
+	market_pick = MarketPick.new()
+	market_pick.name = "MarketPick"
+	market_pick.rc = rc
+	market_pick.top_inset = safe_top + Hud.BAND_H + 4.0
+	_root.add_child(market_pick)
 	if rc != null:
 		rc.decision_requested.connect(_on_decision)
 		rc.run_finished.connect(_on_finished)
@@ -91,6 +99,10 @@ func screen_name() -> String:
 				return "chon_the"
 			RunDecision.SHRINE:
 				return "mieu"
+			RunDecision.MARKET:
+				return "cho"
+			RunDecision.START_BONUS:
+				return "hanh_trang"
 		return "hoi_sinh"
 	return "phong"
 
@@ -129,6 +141,8 @@ func _on_decision(kind: String, options: Variant) -> void:
 			card_pick.open(options as PackedStringArray)
 		RunDecision.SHRINE:
 			shrine_pick.open(options)
+		RunDecision.MARKET:
+			market_pick.open(options)
 		RunDecision.REVIVE:
 			_show_revive(options)
 
@@ -344,6 +358,7 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		return
 	card_pick.close()
 	shrine_pick.close()
+	market_pick.close()
 	_close_panel()
 	var w := rc.world
 	# Lõi hết lát cắt ngay ở phòng cuối (A, chơi thử M1 lượt 3 C2: `cai_dat_luat.het_sau`) → kết quả `het_lat_cat`, nền vẫn là phòng trùm.

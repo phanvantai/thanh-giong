@@ -27,7 +27,7 @@ const LEVELS := {
 }
 const HITSTOP_CRIT := 0.04
 const HITSTOP_KILL := 0.06
-const HITSTOP_DRAGON_LAND := 0.08    # "Cú Đáp Rồng"
+const HITSTOP_DRAGON_LAND := 0.08    # "Cú Đáp Rồng"; cũng dùng cho khối sắt nung trúng miệng Ngư Tinh (`iron_hit`)
 const DRAGON_LAND_SHAKE := 4.0
 const DRAGON_LAND_SHAKE_S := 0.2
 const DRAGON_LAND_VIBRATE_MS := 30
@@ -148,6 +148,11 @@ func react(e: Dictionary) -> void:
 		Events.PROP_EXPLODED:
 			_hitstop(HITSTOP_CRIT)
 			shake_level(Level.VUA)
+		"iron_hit":
+			# Khối Sắt Nung trúng miệng Ngư Tinh (240 + Choáng 4 s): khựng như "Cú Đáp Rồng" + rung mức trùm ngắn. Không rung máy
+			# (02 §12 chỉ cho 3 mức rung máy).
+			_hitstop(HITSTOP_DRAGON_LAND)
+			shake_level(Level.TRUM, 0.25)
 
 
 ## Độ đậm màn tối Hóa Rồng 0..1: 1 suốt DRAGON_DARK_HOLD đầu, rồi nhạt tuyến tính về 0 (HUD nhân DRAGON_DARK).

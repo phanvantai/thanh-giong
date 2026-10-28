@@ -24,7 +24,7 @@ Mô phỏng chạy bước cố định **60 bước/giây**.
 | 12–14 | Chiến đấu, 2 đợt | Chọn kỹ năng |
 | 15 | **Miếu** | Như phòng 5 |
 | 16–18 | Chiến đấu, 2 đợt | Chọn kỹ năng |
-| 19 | **Phòng tinh anh**: 2 đợt, 50% quái là Tinh Anh | Chọn kỹ năng |
+| 19 | **Phòng tinh anh**: 2 đợt, 80% quái là Tinh Anh | Chọn kỹ năng |
 | 20 | **Trùm chương** | Thắng lượt: tranh kết chương, màn kết quả |
 
 Mỗi lượt có **16 lần chọn kỹ năng** (14 phòng chiến đấu + phòng 19 + trùm phụ) và 2 lần ở Miếu.
@@ -315,7 +315,7 @@ Miếu bày 2 lựa chọn: **Hồi 40% máu** hoặc **1 Thần khí** ngẫu n
 - Chỉ số từng quái ở 03. Máu và sát thương theo **chỉ số phòng r** (1–20) trong chương:
   `máu = máu_gốc × (1 + 0,03 × (r − 1))`, `sát_thương = st_gốc × (1 + 0,015 × (r − 1))`.
 - **Ngân sách phòng** (điểm): `B(r) = 5 + 0,5 × r` (làm tròn xuống). Mỗi **đơn vị hiện** có `gia` nguyên 1–4 (03): thường là một con; quái hiện
-  theo bầy thì `gia` tính cho **cả bầy** (bầy Ong Vò Vẽ 5 con = 3, bầy Cáo Lửa 2–3 con = 2). Phòng 1 đợt dùng trọn B; phòng 2 đợt (12–18) chia **80% / 70%** (tổng 150% B — 20/10 M2, luồng C: 60/40 làm phòng 12–18 gần như không mất máu);
+  theo bầy thì `gia` tính cho **cả bầy** (bầy Ong Vò Vẽ 5 con = 3, bầy Cáo Lửa 2–3 con = 2). Phòng 1 đợt dùng trọn B; phòng 2 đợt (12–18) chia **90% / 80%** (tổng 170% B — 20/10 M2, luồng C: 60/40 làm phòng 12–18 gần như không mất máu, 80/70 rồi 90/80 sau khi Ngư Tinh có lực hút; `ngan_sach.json` `chia_dot`);
   phòng 19: hai đợt, mỗi đợt B(19). Bảng đợt của từng sơ đồ phòng chỉ định loại quái được phép và vị trí hiện (07 §6).
 - Trọng số rút loại quái mặc định 10; `uu_tien` của sơ đồ nhân trọng số loại đó (mặc định ×3) và có thể chỉ định loại điểm hiện (07 §6).
 - **Tinh Anh** (biến thể chung, không vẽ riêng): máu ×2,5, sát thương ×1,3, tốc ×1,1, mỗi loạt đạn +1 viên (quạt) hoặc +4 viên (tỏa tròn),
@@ -324,12 +324,12 @@ Miếu bày 2 lựa chọn: **Hồi 40% máu** hoặc **1 Thần khí** ngẫu n
 
   | Phòng | 1–4 | 6 | 7 | 8–9 | 12–14 | 16–18 | 19 |
   |---|---|---|---|---|---|---|---|
-  | Thường | 0% | 20% | 30% | 60% | 50% | 25% | 50% |
-  | Ác Mộng | 10% | 30% | 40% | 70% | 60% | 35% | 60% |
+  | Thường | 0% | 30% | 45% | 80% | 60% | 70% | 80% |
+  | Ác Mộng | 10% | 40% | 55% | 90% | 70% | 80% | 90% |
 
   (19/10 tối, luồng C: phòng 6–9 nâng từ 8% / 18% để bù độ khó **có báo** — Cua Đá, Cá Kiếm thôi chạm thân không báo, bot `trung_binh` qua phòng 10
   từ 77% về 45–65% của M1 (3). Cột 12–18 thuộc M2: trưởng thiết kế xem lại để tỉ lệ không giảm khi sang nửa sau chương. 20/10, luồng C: 30% bật ngay từ phòng 6 thành bậc nhảy (chơi thử lượt 3: bot `de` mất 28–30 máu ở phòng 6), nên đổi thành bậc thang 10/20/45%; bot `trung_binh` giữ trong 45–65%. 20/10 M2, luồng C: cột 12–18 15% → 50% (12–14) / 25% (16–18), 19 giữ 50%, 6/7/8–9 → 20/30/60%; đợt 2 hiện sau 6 s (trước 10 s) — để
-phòng chết trung vị về 11–14 (M2 (1)); số đo ở `bao-cao/2026-10-20-m2-can-bang.md`.)
+phòng chết trung vị về 11–14 (M2 (1)); số đo ở `bao-cao/2026-10-20-m2-can-bang.md`. 20/10 sáng: 16–18 → 60% (Ác Mộng 70%) sau khi bot biết lực hút + Khối Sắt Nung của Ngư Tinh. 28/10 (story 002): 500 lượt bot `trung_binh` hồ sơ trống thắng 39,2%, qua phòng 10 74,6% — 6 / 7 / 8–9 → 30 / 45 / 80%, 12–14 → 60%, 16–18 → 70%, 19 → 80% (Ác Mộng +10 điểm), cùng sát thương Thuồng Luồng ×1,25 (03 §3.2); phòng 1–4 không đổi. Sau khi đổi (500 lượt): thắng 26,2%, qua phòng 10 64,4%, phòng chết trung vị 12. Qua phòng 10 ≤ 65% và phòng chết trung vị ≥ 11 chỉ cùng đạt được khi thắng < 30% (lượt chết ≤ 10 phải dưới nửa số lượt thua); số đo ở `bao-cao/2026-10-28-can-bang-c1-story002.md`.)
 
 - Rơi vỏ sò: quái thường 1–2 (theo `gia`), Tinh Anh +5, trùm phụ 25, trùm chương 60 (04 §2). Quái theo bầy rơi một lần cho cả bầy, ở chỗ con cuối cùng chết.
 

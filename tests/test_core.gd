@@ -685,10 +685,10 @@ func test_spawner_budget(t: Object) -> bool:
 	t.eq(Spawner.budget(rules, 1), 5, "B(1) = 5")
 	t.eq(Spawner.budget(rules, 9), 9, "B(9) = 9")
 	t.eq(Spawner.budget(rules, 20), 15, "B(20) = 15")
-	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([9, 8]), "phòng 12 chia 80/70 (C, M2 20/10: 150% B(r))")
+	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([10, 9]), "phòng 12 chia 90/80 (C, M2 20/10 sáng: 170% B(r), 02 §4.4)")
 	t.eq(Spawner.wave_budgets(rules, 19, "tinh_anh", 2), PackedInt32Array([14, 14]), "phòng 19: mỗi đợt B(19)")
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.6, 0.0001, "phòng 12–14 Ác Mộng 60% (C, M2 20/10)")
+	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.7, 0.0001, "phòng 12–14 Ác Mộng 70% (story 002 28/10, 02 §8)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var units := Spawner.plan_wave(rules, PackedStringArray(["tom_binh"]), {"gioi_han": {"tom_binh": 3}}, 10, rng)

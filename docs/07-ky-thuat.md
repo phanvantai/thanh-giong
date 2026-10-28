@@ -334,7 +334,8 @@ tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5   # Pix
 | `cho_cho` / `cho_hanh_trang` / `mua <id>` / `roi_cho` / `doi_the` | (M2) Chờ bảng Chợ / chờ chọn kỹ năng đầu lượt / mua món id ở Chợ / Đi tiếp / đổi thẻ miễn phí |
 | `nut <chữ>` | Chạm nút có đúng chữ đó |
 | `anh <file.png>` | Chụp màn hình vào `user://anh/` (kèm `<file>.json` vị trí đạn để kiểm đọc được) |
-| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, cho, doi_the, hoi_sinh` (đủ danh sách: docs/API.md `ScriptInput.check_value`) |
+| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, cho, doi_the, hoi_sinh, sat_nung` (đủ danh sách: docs/API.md `ScriptInput.check_value`) |
+| `mo_lai` | (M2) Tắt app rồi mở lại: bỏ lượt đang chạy (không ghi thêm), đọc lại hồ sơ + lượt lưu từ đĩa, tiếp tục như người chơi mở app (đầu phòng đã lưu; chết chưa chọn thì bảng Hồi sinh?) — `luu_giua_luot`, `chet_tat_app` |
 | `thoat` | Thoát |
 
 Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. Kịch bản tối thiểu: `co_ban.txt` (đi, đứng bắn, chọn thẻ), `cham_dup.txt` (chạm đúp đúng/sai luật),
@@ -348,12 +349,13 @@ Giá trị mong đợi của từng file ghi ở `tests/kich_ban/README.md`. K�
 tools/pixel3.sh chay --tu-dong=trung_binh --chuong=1 --toc=4                       # bot chơi có hình trên Pixel 3, tua ×4
 GODOT --path . -- --chuong=3 --phong=20 --seed=2 --tu-dong --cho=40 --anh=moc_tinh.png   # chụp vào user://anh/moc_tinh.png rồi thoát
 python3 tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_userdata/<tên project>/anh/moc_tinh.png"
-# thu nhỏ 50%, mỗi viên đạn trong .json phải còn ≥ 1 pixel màu lõi dành riêng; chạy cả với --do-kho=ac_mong (bảng màu đêm).
-# Ảnh Hồ Tinh pha 2: dấu đuôi lửa của bản thật phải còn ≥ 2 pixel màu lửa cáo ở 50% (cả Thường và Ác Mộng).
+# thu nhỏ 50% (lọc hộp), mỗi viên đạn trong .json phải còn ≥ 1 pixel màu lõi dành riêng (ΔE00 < 10); chạy cả với --do-kho=ac_mong (bảng màu đêm).
+# Ảnh Hồ Tinh pha 2: dấu đuôi lửa của bản thật phải còn ≥ 2 pixel màu lửa cáo ở 50% (cả Thường và Ác Mộng) — cờ --ho-tinh, CHƯA HỖ TRỢ (M3).
+# Mã thoát: 0 mọi ảnh ĐẠT, 1 có TRƯỢT, 2 có KHÔNG ĐÁNH GIÁ (thiếu/rỗng json) mà không TRƯỢT. Tự kiểm: --tu-kiem. Chi tiết: docs/TESTING.md §6.
 ```
 `--anh=<tên>`: tên file trong `user://anh/`; nếu bắt đầu bằng `/` thì là đường dẫn tuyệt đối (dùng cho thư mục tạm của agent). Lệnh `anh` trong kịch bản chạm theo cùng luật.
 Cờ dòng lệnh (`main.gd`): `--moi` (xóa hồ sơ), `--menu`, `--seed=N`, `--chuong=`, `--phong=`, `--do-kho=thuong|ac_mong`, `--thu-thach=YYYYMMDD`, `--vu-khi=`,
-`--ky-nang=a,b`, `--than-khi=`, `--bat-tu`, `--toc=N`, `--tu-dong[=mức]`, `--kich-ban=`, `--anh=` + `--cho=`, `--ho-so=`, `--ngon-ngu=vi|en`, `--mo-het`.
+`--ky-nang=a,b`, `--than-khi=`, `--vo-so=N` (vỏ sò trong lượt lúc vào), `--bat-tu`, `--toc=N`, `--tu-dong[=mức]`, `--kich-ban=`, `--anh=` + `--cho=`, `--ho-so=`, `--ngon-ngu=vi|en`, `--mo-het`.
 Ảnh chụp lưu vào thư mục dữ liệu người dùng của Godot trên Mac (`~/Library/Application Support/Godot/app_userdata/<tên project>/anh/`).
 Agent kiểm thử đọc ảnh (công cụ Read xem được PNG) và mô tả bất thường: chữ cắt, nút chồng, đạn khó thấy, hình sai chỗ.
 

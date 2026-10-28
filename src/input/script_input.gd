@@ -11,7 +11,9 @@ extends InputSource
 ## `mua <id>` (Chợ: mua món id — `ky_nang_quy`, `hoi_mau`, `doi_the`, `than_khi`), `roi_cho` (Chợ: Đi tiếp), `doi_the` (đổi thẻ miễn phí),
 ## `chon_hoi_sinh khong|qc|ngoc` (màn Hồi sinh: "no" / "ad" / "gem"). Đang `cho_the` / `cho_mieu` / `cho_phong` mà người chơi chết
 ## (World chờ Hồi sinh) thì báo lỗi ngay — kịch bản phải tự `cho_hoi_sinh` + `chon_hoi_sinh` nếu muốn đi qua cái chết.
-## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, và `chon` khi `handle_decisions = false`) phát tín hiệu
+## `mo_lai` (M2): giả lập **tắt app rồi mở lại** — main.gd bỏ lượt đang chạy (không ghi thêm gì, như bị giết), đọc lại hồ sơ + lượt lưu từ
+## đĩa và tiếp tục bằng `RunController.resume` như người chơi mở app (kịch bản `luu_giua_luot`, `chet_tat_app`; docs/07 §9.4, §9.6).
+## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, `mo_lai`, và `chon` khi `handle_decisions = false`) phát tín hiệu
 ## `host_command` cho main.gd (luồng F). Không ai nghe (headless): `kiem` tự in giá trị lõi, `thoat` kết thúc, `anh`/`nut` ghi cảnh báo.
 ##
 ## API cho giao diện (main.gd): `hold()` / `release()` — giữ kịch bản (chụp ảnh bất đồng bộ, chờ chống chạm nhầm); `idle_advance(n)`
@@ -25,7 +27,7 @@ const FINGER_ID := 0
 const TAP_STEPS := 3            # chạm nhanh: nhấc sau 3 bước (50 ms)
 const DOUBLE_GAP_STEPS := 5     # cách giữa hai cú của cham_dup (83 ms < 250 ms)
 const WAIT_TIMEOUT_S := 120.0
-const HOST_COMMANDS: PackedStringArray = ["anh", "nut", "kiem", "thoat"]
+const HOST_COMMANDS: PackedStringArray = ["anh", "nut", "kiem", "thoat", "mo_lai"]
 
 var touch: TouchInput                  # bộ lọc vùng chạm + cần (joystick = touch.joystick)
 var joystick: JoystickLogic
@@ -62,6 +64,17 @@ func release() -> void:
 
 func is_held() -> bool:
 	return _held
+
+
+## Sau `mo_lai` (main.gd dựng lượt mới từ bản lưu): ngón đang giữ / sự kiện chạm chưa phát / lệnh chờ bị bỏ như khi app bị tắt.
+## Ví dụ (main.gd): `script_input.reset_after_reopen()` rồi `_start_run(true)`, `script_input.release()`.
+func reset_after_reopen() -> void:
+	_sched.clear()
+	_finger_down = false
+	_wait_until = -1
+	_wait_kind = ""
+	_pending_decision = null
+	joystick.cancel()
 
 
 ## Số bước `cho GIAY` còn phải chờ (0 nếu không chờ theo thời gian).
@@ -406,6 +419,8 @@ static func check_value(world: World, muc: String) -> String:
 			return str(b2.phase) if b2 != null else "-"
 		"vat_pham":
 			return str(world.pickups.count)
+		"sat_nung":
+			return _iron_summary(world)
 		"vat_the":
 			return _props_summary(world)
 		"vo_dau":
@@ -446,6 +461,26 @@ static func _props_summary(world: World) -> String:
 			Grid.OIL_JAR:
 				oil += 1
 	return "vo:%d vo_dau:%d chay:%d" % [crates, oil, world.props.fuse_order.size()]
+
+
+## `kiem sat_nung` (M2, Ngư Tinh pha 3 — 03 §3.3, `src/core/boss/ngu_tinh.gd`): "lo:S/N mang:co|khong bay:co|khong trung:K" — S lò đang lửa
+## và hết hồi (nhặt được) / N lò, người chơi đang mang khối, khối đang bay, số lần ném trúng miệng. "-" khi không có trùm mang cơ chế này.
+## Ví dụ: `kiem sat_nung` → `lo:2/2 mang:khong bay:khong trung:0` lúc vừa vào pha 3.
+static func _iron_summary(world: World) -> String:
+	var b := world.get_boss()
+	if b == null:
+		return "-"
+	for a in b.ai:
+		if a.get("carry_iron") == null:
+			continue
+		var ready := 0
+		var cds: PackedInt32Array = PackedInt32Array(a.get("forge_cd"))
+		if a.get("forge_lit") == true:
+			for cd in cds:
+				ready += 1 if cd == 0 else 0
+		return "lo:%d/%d mang:%s bay:%s trung:%d" % [ready, world.grid.forge_cells.size(), "co" if a.get("carry_iron") == true else "khong",
+			"co" if a.get("iron_flying") == true else "khong", int(a.get("iron_hits"))]
+	return "-"
 
 
 ## `kiem vo_dau`: từng vò dầu theo thứ tự đọc lưới, "cột,hàng:máu" (còn nguyên) hoặc "cột,hàng:chay" (đang cháy); "-" nếu không có.

@@ -839,8 +839,8 @@ func test_elite_scaling(t: Object) -> bool:
 	t.check(not mi.elite, "quái phụ không bao giờ là Tinh Anh")
 	var rules := RulesData.get_default()
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.3, 0.0001, "phòng 7 Thường 30% (02 §8, bậc thang 20/30/60% của C M2 20/10)")
-	t.near(Spawner.elite_rate(rules, 19, "thuong"), 0.5, 0.0001, "phòng 19: 50%")
+	t.near(Spawner.elite_rate(rules, 7, "thuong"), 0.45, 0.0001, "phòng 7 Thường 45% (02 §8, bậc thang 30/45/80% — story 002 28/10)")
+	t.near(Spawner.elite_rate(rules, 19, "thuong"), 0.8, 0.0001, "phòng 19: 80% (story 002 28/10)")
 	t.near(Spawner.elite_rate(rules, 3, "ac_mong"), 0.1, 0.0001, "Ác Mộng phòng 1–4: 10%")
 	return true
 

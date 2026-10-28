@@ -29,7 +29,7 @@ const GAP := 4.0
 const BANNER_TIME := 2.5
 const BANNER_BIG_TIME := 2.0
 ## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
-const HINT_TIME := {"phong_1": 5.0}
+const HINT_TIME := {"phong_1": 5.0, "sat_nung": 3.0}   # sat_nung: "dải chữ 3 s" (03 §3.3)
 const DENY_TIME := 0.15
 const CHIP_DELAY := 0.35            # vệt máu đứng yên rồi mới tụt
 const CHIP_SPEED := 0.9             # tỉ lệ thanh / giây
@@ -361,6 +361,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 					hint_once("trum_phu", UiKit.tr_or("ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"))
 			Events.PHASE_CHANGED:
 				show_banner(_phase_text(e))
+			Events.ENEMY_ACTION:
+				# Ngư Tinh vào pha 3, lò rèn bật lửa (03 §3.3 "Gợi ý lần đầu vào pha 3", 05 §7.3): xếp sau dải tên pha.
+				if str(e.get("action", "")) == "lo_ren_bat":
+					hint_once("sat_nung", UiKit.tr_or("ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"))
 			Events.RELIC_GAINED:
 				show_banner(UiKit.trf("ui.thong_bao.than_khi", "Thần khí: %s", [UiKit.skill_name(str(e.get("id", "")))]))
 			Events.SKILL_TAKEN:

@@ -263,8 +263,8 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   `waiting_steps(world)`, `idle_advance(world, n)` (World đứng mà đang `cho GIAY` → trôi n bước theo thời gian thật) — **thay cho việc main.gd chạm
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
   than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
-  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`); `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
-  nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả).
+  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
+  nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`). **M2** `mo_lai` (lệnh giao diện: main.gd `_reopen_app` bỏ lượt, `Profile.unload()`, `_start_run(true)` → `resume` từ lượt lưu) + `reset_after_reopen()` (bỏ ngón giữ / sự kiện chạm / lệnh chờ).
 - **`BotInput`** (luồng C, file nằm ở `src/input/` nhưng C giữ): `BotInput.new(mức, seed)` / `BotInput.for_world(world, mức)`; `brain: BotBrain`
   (`profile: BotProfiles`, `last_scores` 17 số = 16 hướng `Vector2.RIGHT.rotated(TAU*i/16)` rồi đứng yên, `last_choice`); nghĩ mỗi 3 bước.
   `BotSim.run(header, mức, số_bước, hồi_sinh = "no", ghi = false)` → báo cáo (khóa ở đầu `src/bot/bot_sim.gd`).
@@ -302,7 +302,7 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
 
 **Cờ kiểm thử trong tiêu đề** (`go_loi`, nằm trong bản phát lại vì đổi luật — main.gd đặt `RunState.debug`): `bat_tu` (bool), **`phong_dau`** (int,
 bắt đầu ở phòng N — `--phong=`), **`ky_nang`** (mảng id hoặc `"a,b"`, lặp id = chồng — `--ky-nang=`), **`than_khi`** (mảng / `"a,b"` — `--than-khi=`),
-**`long_khi`** (số), **M2** `chet_o_phong` (int, cùng `bat_tu`: đòn đầu tiên ở phòng N vẫn hạ người chơi một lần khi chưa dùng quyền hồi sinh nào —
+**`long_khi`** (số), **M2** **`vo_so`** (int, vỏ sò trong lượt lúc bắt đầu — `--vo-so=`), `chet_o_phong` (int, cùng `bat_tu`: đòn đầu tiên ở phòng N vẫn hạ người chơi một lần khi chưa dùng quyền hồi sinh nào —
 bản ghi trọn chương phủ bảng Hồi sinh?). Chương: `chuong` của tiêu đề (`--chuong=`). **`cai_dat_luat.huong_dan`** (bool, M2): lượt bắt đầu ở phòng 0 (§19).
 
 ## 7. Định dạng bản phát lại (`tests/phat_lai/*.json`, `user://phat_lai/`)

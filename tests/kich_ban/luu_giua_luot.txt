@@ -1,0 +1,64 @@
+# luu_giua_luot.txt — lưu giữa lượt rồi mở lại (docs/07 §9.4, §9.6; 04 §8): qua phòng 1 → vào phòng 2 (lượt tự lưu đầu phòng) → đi, đánh
+# dở phòng 2 → `mo_lai` (tắt app rồi mở lại, như người chơi) → tiếp tục ĐÚNG phòng 2, từ đầu phòng: vị trí ô P, đủ quái, giữ kỹ năng,
+# vỏ sò và máu lúc vào phòng 2 (tiến độ dở dang trong phòng bị bỏ). Story 002 tiêu chí 4.
+# Chưa có Làng (M2 dừng, story 004) nên "về Làng giữa lượt" làm bằng `mo_lai`; khi Tạm dừng có nút "Lưu và về Làng" thì thêm bước đó.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/luu_giua_luot.txt --seed=5 --moi [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/luu_giua_luot.txt --seed=5 --moi --toc=4
+# `--moi` xóa thư mục kiểm thử user://kiem_thu/ (không còn lượt lưu cũ). Đường đi phòng 1 như co_ban.txt. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Phòng 1: sang phải, đứng tự đánh tới sạch phòng, chọn thẻ 1 ---
+giu 135 300
+keo 20 0 0.05
+cho 0.3
+nha
+cho 0.1
+kiem vi_tri              # 159,392
+cho_the
+chon 1
+kiem ky_nang             # tr_toc_danh:1
+
+# --- 2. Tới cửa phòng 1 (như co_ban.txt bước 6) → phòng 2 ---
+giu 135 300
+keo 20 0 0.05
+cho 0.05
+nha
+cho 0.1
+giu 135 300
+keo 0 -20 0.05
+cho 5.6
+nha
+giu 135 300
+keo -14 -14 0.05
+cho_phong
+nha
+kiem phong               # 2
+kiem vi_tri              # 88,392 (ô P của c1_08)
+kiem vo_so               # 13
+kiem mau                 # máu lúc vào phòng 2
+
+# --- 3. Đánh dở phòng 2: đứng 2 s, sang phải 0,5 s, đứng 1 s ---
+cho 2.0
+giu 135 300
+keo 20 0 0.05
+cho 0.5
+nha
+cho 1.0
+kiem vi_tri              # đã rời ô P
+kiem so_quai             # 3 (đã hạ 1)
+kiem mau
+
+# --- 4. Tắt app, mở lại → tiếp tục lượt ở đầu phòng 2 ---
+mo_lai
+kiem man_hinh            # phong
+kiem phong               # 2
+kiem vi_tri              # 88,392 (về ô P)
+kiem so_quai             # 4 (đủ quái đầu phòng)
+kiem ky_nang             # tr_toc_danh:1 (giữ kỹ năng)
+kiem vo_so               # 13 (giữ vỏ sò)
+kiem mau                 # = dòng 37 (máu lúc vào phòng 2)
+
+# --- 5. Chơi tiếp được: sạch phòng 2 → chọn thẻ ---
+cho_the
+kiem man_hinh            # chon_the
+kiem phong               # 2
+thoat

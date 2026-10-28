@@ -18,6 +18,7 @@ extends Control
 ##   --kiem-chu           màn kiểm phông chữ (05 §8, tiêu chí M0b (6)): mẫu chữ có dấu ở 8 / 10 / 12 / 16 px
 ##   --ngon-ngu=vi|en
 ##   --chuong=N, --phong=N, --ky-nang=a,b, --than-khi=x, --long-khi=N   (07 §9.5; go_loi trong tiêu đề → nằm trong bản phát lại)
+##   --vo-so=N            vỏ sò trong lượt lúc bắt đầu (go_loi.vo_so; kịch bản mieu_cho mua ở Chợ phòng 11 mà không phải đánh 10 phòng)
 ##   --the-tu-dong[=mức]  kèm --phong=N: vào phòng N sau N−2 lần chọn thẻ tự động (bộ chọn thẻ của bot mức `mức`, mặc định mức của
 ##                        --tu-dong rồi trung_binh; tất định theo seed — BotBrain.auto_picks); kết quả ghi vào go_loi.ky_nang
 ##   --het-sau=N          hết lát cắt sau phòng N (mặc định 10 ở M1 — docs/08 §1; 0 = chơi tiếp tới 20)
@@ -33,7 +34,7 @@ extends Control
 const RUN_SCENE := "res://scenes/run.tscn"
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
-	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi"]
+	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi", "vo-so"]
 const TEST_SAVE_DIR := "user://kiem_thu/"
 const MAC_WINDOW_MSG := "LỖI: CẤM chạy game có cửa sổ trên Mac (luật chủ dự án 19/10). Trên Mac chỉ chạy --headless " \
 	+ "(run_tests, phat_lai, mo_phong, bot). Muốn xem / chơi / chụp / quay: tools/pixel3.sh (bao-cao/choi-thu/PIXEL3.md)."
@@ -206,6 +207,8 @@ func _make_header() -> Dictionary:
 		dbg["than_khi"] = str(args["than-khi"])
 	if args.has("long-khi"):
 		dbg["long_khi"] = float(str(args["long-khi"]))
+	if args.has("vo-so"):
+		dbg["vo_so"] = int(str(args["vo-so"]))
 	if args.has("chuong"):
 		st.chapter = int(str(args["chuong"]))
 	if args.has("canh"):
@@ -400,6 +403,8 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 				_script_error("LỖI kịch bản dòng %d: không thấy nút '%s'" % [line, text])
 			elif overlay != null and (overlay.card_pick.card_index(b) >= 0 or overlay.shrine_pick.card_index(b) >= 0):
 				await _press_card(b, text, line)
+			elif overlay != null and overlay.market_pick.button_index(b) >= 0:
+				await _press_market(b, text, line)
 			elif overlay != null and b == overlay.card_pick.reroll_button():
 				await _press_reroll(b, text, line)
 			else:
@@ -412,12 +417,32 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 			var ok := false
 			if overlay != null and overlay.shrine_pick.visible:
 				ok = overlay.shrine_pick.choose_value(overlay.shrine_pick.value_at(idx), true)
+			elif overlay != null and overlay.market_pick.visible:
+				ok = overlay.market_pick.choose_value(overlay.market_pick.value_at(idx), true)
 			elif overlay != null:
 				ok = overlay.card_pick.choose(idx, true)
 			if not ok:
 				_script_errors.append("LỖI kịch bản dòng %d: chon khi không có màn chọn thẻ / Miếu" % line)
 		"thoat":
 			_finish_script()
+		"mo_lai":
+			# Đang ở giữa `run.advance()` của lượt cũ: giữ kịch bản, dựng lại ở khung sau (call_deferred) rồi đi tiếp.
+			script_input.hold()
+			_reopen_app.call_deferred(line)
+
+
+## Lệnh kịch bản `mo_lai`: giả lập tắt app (bị giết — không ghi gì thêm) rồi mở lại. Bỏ lượt đang chạy, bỏ hồ sơ trong bộ nhớ (đọc lại từ
+## đĩa), rồi `_start_run(true)` — đường người chơi mở app: có lượt lưu thì `resume` (đầu phòng; chờ hồi sinh thì vào thẳng bảng Hồi sinh?).
+## Kiểm thử thì vẫn trong `TEST_SAVE_DIR`. Không có lượt lưu thì vào lượt mới như mở app lần đầu (và ghi một dòng log).
+func _reopen_app(line: int) -> void:
+	if _quitting or script_input == null:
+		return
+	var had_save := SaveIO.has_run()
+	script_input.log_lines.append("dòng %d: mo_lai — %s" % [line, "tiếp tục lượt đã lưu" if had_save else "KHÔNG có lượt lưu, vào lượt mới"])
+	script_input.reset_after_reopen()
+	Profile.unload()
+	_start_run(true)
+	script_input.release()
 
 
 ## Giá trị cho lệnh `kiem` (07 §9.4): mục giao diện ở đây, mục lõi qua ScriptInput.check_value.
@@ -460,6 +485,8 @@ func press_button(text: String) -> bool:
 		return overlay.card_pick.choose(overlay.card_pick.card_index(b))
 	if overlay != null and overlay.shrine_pick.card_index(b) >= 0:
 		return overlay.shrine_pick.choose_value(overlay.shrine_pick.value_at(overlay.shrine_pick.card_index(b)))
+	if overlay != null and overlay.market_pick.button_index(b) >= 0:
+		return overlay.market_pick.choose_value(overlay.market_pick.value_at(overlay.market_pick.button_index(b)))
 	b.pressed.emit()
 	return true
 
@@ -485,6 +512,21 @@ func _press_card(b: Button, text: String, line: int) -> void:
 		ok = idx >= 0 and cp.choose(idx)
 	if not ok:
 		_script_error("LỖI kịch bản dòng %d: nut '%s' — thẻ không nhận lựa chọn (màn chọn thẻ đã đóng hoặc còn chống chạm nhầm)" % [line, text])
+
+
+## `nut <tên món>` / `nut Đi tiếp` ở Chợ phiên: như thẻ — bảng còn chống chạm nhầm thì giữ kịch bản tới khi hết rồi bấm (World đứng yên
+## lúc chờ Chợ nên bước mô phỏng không đổi theo `--toc`). Món tắt (đã mua / thiếu sò) không tìm thấy được (find_button bỏ nút tắt).
+func _press_market(b: Button, text: String, line: int) -> void:
+	var mp := overlay.market_pick
+	var wait := mp.time_until_ready()
+	if wait > 0.0 and script_input != null:
+		script_input.hold()
+		await get_tree().create_timer(wait + 0.02).timeout
+		if script_input != null:
+			script_input.release()
+	var i := mp.button_index(b)
+	if not (i >= 0 and mp.choose_value(mp.value_at(i))):
+		_script_error("LỖI kịch bản dòng %d: nut '%s' — Chợ không nhận (bảng đã đóng hoặc còn chống chạm nhầm)" % [line, text])
 
 
 ## `nut Đổi thẻ`: chạm như người (thẻ còn lật thì CardPick giữ lượt chạm, đổi ngay khi lật xong), giữ kịch bản tới khi World nhận

@@ -44,29 +44,36 @@ tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 && tool
 GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5 --toc=4
 ```
 Lệnh kịch bản: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`, `cho_the`, `cho_phong`, `cho_ket_qua`, `chon N` (N từ 1),
-`nut <chữ>`, `anh <file.png>`, `kiem <muc>`, `thoat`. Tọa độ px logic màn hình 270 × 480 (dải HUD y < 40 không nhận chạm điều khiển).
+`nut <chữ>`, `anh <file.png>`, `kiem <muc>`, `thoat`, M2 `mo_lai` (tắt app rồi mở lại: bỏ lượt đang chạy, đọc lại hồ sơ + lượt lưu từ đĩa,
+tiếp tục như người chơi mở app — đầu phòng đã lưu, hoặc bảng Hồi sinh? nếu chết chưa chọn). Tọa độ px logic màn hình 270 × 480 (dải HUD y < 40 không nhận chạm điều khiển).
 Bộ đọc lệnh: `src/input/script_input.gd`; sự kiện chạm đi qua `JoystickLogic` thật (`cham_dup` = 2 cú gõ giữ 50 ms cách 83 ms).
-Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (20/10 M1 bot lượt 4: cả 14 file đạt headless ở `--toc=1` và `--toc=4`, cùng số):
+Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có (28/10 story 002: cả 19 file đạt headless ở `--toc=1` và `--toc=4`, cùng số, khớp mọi giá trị mong đợi trong README; `luu_giua_luot` và `chet_tat_app` chạy riêng, không song song):
 
 | File | Cờ | Kiểm |
 |---|---|---|
 | `co_ban.txt` | `--seed=5` | Đi, chạm dải HUD bị bỏ, đứng yên tự đánh, chọn thẻ, đi qua cửa sang phòng 2 |
 | `cham_dup.txt` | `--seed=5 --bat-tu --long-khi=90 --phong=10` | Chạm đúp khi chưa đầy bị bỏ; 5 cách sai luật (giữ > 150 ms, xê dịch > 6 px, cách > 250 ms, xa > 24 px, kéo giữa hai cú) không Hóa Rồng; đúng luật khi đầy → `dragon`, Long Khí 0 |
-| `chon_the_nut.txt` | `--seed=5 --bat-tu` | Chạm thẻ bằng nút (chống chạm nhầm 0,3 s) |
+| `chon_the_nut.txt` | `--seed=2 --bat-tu` | Chạm thẻ bằng nút (chống chạm nhầm 0,3 s) |
 | `tam_dung_bo_luot.txt` | `--seed=5 --bat-tu` | Tạm dừng → Tiếp tục → Bỏ lượt hai bước → Kết quả |
 | `goc_da.txt` | `--seed=5 --bat-tu` | Lệch vào góc đá 1 px rồi đi thẳng lên → trượt qua góc, không kẹt (lỗi lượt kiểm 1, đã sửa) |
 | `hoa_rong.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1) Hóa Rồng ở phòng Thuồng Luồng: bất tử trong lúc hóa (máu không đổi, không `--bat-tu`), tự lao, trùm mất máu, hết sau 3,0 s (A 22:00; trước 2,0 s) |
 | `hoa_rong_hoi_rong.txt` | `--seed=5 --bat-tu --long-khi=100 --phong=10 --ky-nang=tr_hoi_rong` | (M1) Hơi Rồng: còn rồng ở 3,3 s, hết ở 3,7 s |
-| `mieu.txt` | `--seed=5 --bat-tu --phong=5` | (M1) Miếu: tới bàn thờ → màn Miếu → Thần khí `tk_vay_rong` → cửa mở sẵn → phòng 6 giữ Thần khí |
+| `mieu.txt` | `--seed=5 --bat-tu --phong=5` | (M1) Miếu: tới bàn thờ → màn Miếu → Thần khí (seed 5: `tk_chieng_dong`) → cửa mở sẵn → phòng 6 giữ Thần khí |
 | `vo_dau.txt` | `--seed=5 --phong=3` | (M1) Vò dầu rái `c1_03`: tự ngắm chọn vò khi 2 quái quanh vò, vòng cháy 0,6 s, nổ hạ 2 quái, người chơi ngoài vòng không mất máu |
 | `chon_the_doi.txt` | `--seed=5 --bat-tu` | (M1) Đổi thẻ miễn phí ra 3 thẻ mới, `chon 3`, nút Đổi ẩn khi hết lượt |
 | `chon_the_som.txt` | `--seed=5 --bat-tu` | (M1, lượt 2) Bấm Đổi thẻ ngay khi thẻ còn lật, `chon 3` ngay khi thẻ mới còn lật: không bị bỏ im lặng |
 | `vo_dau_phia_minh.txt` | `--seed=5 --phong=3` | (M1, lượt 2) Bẫy hai phía: đứng trong vòng 28 px của vò, vò bị bắn vỡ → nổ trúng người chơi −14 |
 | `hoa_rong_lai_dap.txt` | `--seed=5 --long-khi=100 --phong=10` | (M1, lượt 3) Lái rồng bằng cần, thả cần thì tự lao về trùm; hết rồng đáp cách hồ / trùm ≥ 48 px, bất tử thêm 1,0 s |
 | `mieu_dia.txt` | `--seed=5 --bat-tu --phong=5` | (M1, lượt 4) Vùng dâng hương 54 px quanh tâm bàn thờ: dừng ngoài vòng (≈ 63 px) chưa mở; bước vào vòng thì mở; dùng xong quay lại không mở lần hai |
+| `ne_sat.txt` | `--seed=5` | (story 001 lượt 3) Một viên Tôm Binh đi qua cách 11 px → đúng một lần "Né!" (`kiem so_ne` = 1), máu không đổi |
+| `mieu_cho.txt` | `--seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150` | (M2, story 002) Chợ phiên phòng 11: tới sạp → bảng Chợ mở; mua Đổi thẻ / Kỹ năng Quý (2 thẻ, quay lại Chợ) / Hồi máu, mỗi món trừ đúng giá vỏ sò (150 → 120 → 60 → 20); Đi tiếp → phòng 12 giữ vỏ sò + kỹ năng; lượt đổi thẻ mua được dùng ở phòng 12 |
+| `cho_nut.txt` | `--seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150` | (M2, story 002) Chợ phiên bằng nút trên màn: tới sạp → bảng Chợ (Ông Lão Chài + câu thoại, giá, Mua / Đi tiếp); `nut <tên món>` mua Đổi thẻ / Kỹ năng Quý (`nut <tên thẻ>`, quay lại Chợ) / Hồi máu (150 → 120 → 60 → 20); `nut Đi tiếp` → phòng 12 |
+| `luu_giua_luot.txt` | `--seed=5 --moi` | (M2, story 002) Vào phòng 2, đánh dở, `mo_lai` (tắt app, mở lại) → tiếp tục đúng phòng 2 từ đầu phòng: ô P, đủ quái, giữ kỹ năng / vỏ sò / máu lúc vào phòng; chơi tiếp tới chọn thẻ |
+| `chet_tat_app.txt` | `--seed=5 --moi --phong=10` | (M2, story 002) Chết ở Thuồng Luồng (không bất tử) → bảng Hồi sinh? → `mo_lai` → vẫn bảng Hồi sinh? (không vào phòng), máu 0, quyền hồi sinh chưa dùng → Thôi → Kết quả |
+| `trum_ngu_tinh.txt` | `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (M2, story 002) Ngư Tinh: tới pha 3 → 2 lò bật; đi tới lò nhặt Khối Sắt Nung, đứng yên ném trúng miệng (`kiem sat_nung` trung:1); hạ trùm → Kết quả (≈ 150 s mô phỏng) |
 
 Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
-`nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, hoi_sinh, tam_dung, ket_qua, kiem_chu`;
+`nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`;
 `kiem trang_thai` ∈ `standing, moving, windup, attacking, dragon, dead`. Chụp: `-- --seed=5 --cho=3 --anh=/đường/dẫn.png` (kèm `.json` vị trí đạn);
 máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
 (tiêu chí M0b (6)).
@@ -80,7 +87,9 @@ Thêm `--the-tu-dong[=mức]` thì trước khi vào phòng N áp **N−2 lần 
 
 **Thư mục kiểm thử**: có bất kỳ cờ kiểm thử nào (`--seed, --kich-ban, --anh, --tu-dong, --bat-tu, --do-hieu-nang, --kiem-chu, --ho-so`) thì hồ sơ + lượt lưu
 nằm ở `user://kiem_thu/`, không đụng hồ sơ thật; `--moi` khi đó chỉ xóa thư mục kiểm thử; ngôn ngữ mặc định `vi` (`--ngon-ngu=en` để thử tiếng Anh).
-Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) thêm `--menu` (hoặc `--tiep-tuc`) để đi đường người chơi.
+Kịch bản lưu/tải (`luu_giua_luot`, `chet_tat_app`, M2) chạy với `--moi` (thư mục kiểm thử sạch) và mở lại bằng lệnh `mo_lai` trong cùng một
+lần chạy; `--menu` (hoặc `--tiep-tuc`) vẫn dùng được khi muốn chạy hai lần Godot liên tiếp (lần sau tiếp tục lượt lần trước đã lưu).
+Kịch bản chạy song song cùng lúc dùng chung `user://kiem_thu/` → chạy `luu_giua_luot` / `chet_tat_app` **một mình** (`--moi` xóa lượt lưu của lần chạy khác).
 
 ## 3. Chơi thử trên Mac (M0b — ĐÃ BỎ từ 19/10: chơi thử trên Pixel 3, §5; bảng giữ để tra mong đợi)
 
@@ -130,3 +139,20 @@ Bản debug trên điện thoại đọc cờ từ `user://co_thu.txt` (`src/co_
 
 Chỉ coi `SCRIPT ERROR` / `E/godot` / `F/DEBUG` (crash) trong `log` là lỗi. Đo hiệu năng khi máy nguội (`thong_tin`: `throttle=0`); máy nóng
 (throttle ≥ 2) thì ghi rõ trong báo cáo. Không gỡ / xóa dữ liệu app khác trên máy (có `com.example.tayson` của quang-trung).
+
+## 6. Kiểm đọc được đạn trên ảnh chụp — `tools/kiem_doc_duoc.py` (docs/07 §9.5)
+
+Ảnh phải do **game** chụp (`--anh=<tên> --cho=N` hoặc lệnh `anh` của kịch bản chạm), vì `src/main.gd::_capture` ghi kèm `<tên>.json`
+`{anh, rong, cao, ti_le, dan: [[x, y, r, loai], ...]}` (px ảnh; `loai` 0 = A hồng, 1 = B chanh). Ảnh `tools/pixel3.sh anh` (screencap) không có
+json → KHÔNG ĐÁNH GIÁ. Trên Mac headless không chụp được (lệnh `anh` tự bỏ qua) — chụp trên Pixel 3 rồi `lay_anh` (kéo cả `.json`).
+
+```bash
+python3 tools/kiem_doc_duoc.py <thư mục>/*.png [--do-kho=thuong|ac_mong] [--ho-tinh]
+python3 tools/kiem_doc_duoc.py --tu-kiem      # sinh ảnh mẫu vào tools/out/kiem_doc_duoc_mau/ rồi kiểm — phải ra "ĐÚNG MONG ĐỢI", mã 0
+```
+Luật: thu nhỏ 50% (lọc hộp 2 × 2), mỗi viên trong json phải còn ≥ 1 pixel cách lõi dành riêng (`#FF3C8E` / `#B8FF2E`, 06 §2) < 10 ΔE00
+(nửa ngưỡng tách 20 của 06 §2) trong vòng tròn bán kính r/2 + 1 px quanh tâm. Mỗi ảnh in ĐẠT / KHÔNG ĐÁNH GIÁ (thiếu json, `dan` rỗng, mọi
+viên ngoài ảnh, luật chưa chạy được) / TRƯỢT kèm từng viên trượt (loại, toạ độ, màu gần lõi nhất). Mã thoát: 0 mọi ảnh ĐẠT, 1 có TRƯỢT,
+2 có KHÔNG ĐÁNH GIÁ mà không TRƯỢT. `--do-kho=ac_mong` chỉ ghi nhãn: shader Ác Mộng không áp lên đạn (06 §2) nên lõi giữ nguyên.
+`--ho-tinh` (đuôi lửa cáo Hồ Tinh pha 2): **chưa hỗ trợ** — json chưa có vị trí bản thật, bảng Khắc gỗ chưa có màu lửa cáo → luôn KHÔNG ĐÁNH GIÁ.
+Ảnh dùng làm dẫn chứng (M2 (4): 10 ảnh trận trùm) phải chụp lúc **đang đánh**: ảnh sau màn Hồi sinh? / Kết quả có lớp tối phủ lên đạn → TRƯỢT đúng luật.

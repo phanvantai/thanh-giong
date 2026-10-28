@@ -142,13 +142,13 @@ Mỗi sơ đồ là lưới chữ 16 × 26 (07 §6). Mặc định quái đượ
 ### 3.2. Trùm phụ — Thuồng Luồng (phòng 10)
 
 *Sáng tạo của game* (thuồng luồng là linh vật dân gian vùng sông nước). **Máu 1.200**. Ghép mảnh: đầu 24 × 24 + 7 đốt 16 × 16 + đuôi 16 × 16.
-Chỉ đầu nhận ×1; các đốt nhận ×0,5. Chu kỳ đòn: A → B → A → C, nghỉ 1,0 s giữa các đòn. **Ác Mộng**: A → B → D → A → C.
+Chỉ đầu nhận ×1; các đốt nhận ×0,5. Chu kỳ đòn: A → B → A → C, nghỉ 1,0 s giữa các đòn. **Ác Mộng**: A → B → D → A → C. 28/10 (story 002, `bao-cao/2026-10-28-can-bang-c1-story002.md`): sát thương A / B / C ×1,25 để bot `trung_binh` qua phòng 10 về ≤ 65% (02 §13); máu và báo trước giữ nguyên.
 
 | Đòn | Báo trước | Chi tiết |
 |---|---|---|
-| A. Bơi vòng | — (đạn chậm) | Bơi quanh mép hồ 3 s; đuôi thả 1 viên 60 px/s mỗi 0,5 s, sát thương 10 |
-| B. Lặn – trồi | Bóng đen 1,0 s, vòng đỏ 0,6 s cuối | Bóng đuổi tới chỗ người chơi; trồi lên bán kính 20 px sát thương 20 + vòng 10 viên 90 px/s (10) |
-| C. Quẫy đuôi | Hình quạt đỏ 90° bán kính 64 px, 0,7 s | Quét sát thương 22 |
+| A. Bơi vòng | — (đạn chậm) | Bơi quanh mép hồ 3 s; đuôi thả 1 viên 60 px/s mỗi 0,5 s, sát thương 10 (28/10: data 8 → 10, khớp lại số này) |
+| B. Lặn – trồi | Bóng đen 1,0 s, vòng đỏ 0,6 s cuối | Bóng đuổi tới chỗ người chơi; trồi lên bán kính 20 px sát thương 25 + vòng 10 viên 90 px/s (12) (28/10: 20 / 10 → 25 / 12) |
+| C. Quẫy đuôi | Hình quạt đỏ 90° bán kính 64 px, 0,7 s | Quét sát thương 27 (28/10: 22 → 27) |
 | Ác Mộng D | Vạch 0,6 s | Phun 3 tia nước thẳng 140 px/s, mỗi tia 5 viên nối nhau (12) |
 
 ### 3.3. Trùm — Ngư Tinh (phòng 20)
@@ -341,7 +341,7 @@ Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thờ
 
 | Trùm | Mảnh chính | Đốt / đuôi / cành | Ghi chú |
 |---|---|---|---|
-| Thuồng Luồng | Đầu 12 | Đốt 8, đuôi 8 | Thân ở trong hồ `~`, chỉ chạm được khi người chơi sát mép; trồi lên (B) 20 là đòn đã báo |
+| Thuồng Luồng | Đầu 12 | Đốt 8, đuôi 8 | Thân ở trong hồ `~`, chỉ chạm được khi người chơi sát mép; trồi lên (B) 25 là đòn đã báo |
 | Ngư Tinh | Đầu 14 (khi nằm trên bờ) | Đốt 10, đuôi 10 | Trồi lên (B) 25 và chạm miệng khi há (C) 30 là đòn đã báo; ngoài lúc đó miệng tính như đầu |
 | Cáo Ba Đuôi | Thân 12 | Đuôi 0 (không gây chạm) | Vồ (B) 22 là đòn đã báo |
 | Hồ Tinh | Thân 14 | Đuôi 0 | Vồ (C) 24 là đòn đã báo; bóng người (pha 2) chạm 0 |

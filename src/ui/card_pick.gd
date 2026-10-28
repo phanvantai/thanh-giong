@@ -198,7 +198,11 @@ func open(options: PackedStringArray) -> void:
 	var top := roundf(maxf(118.0, (vp.y - block_h) / 2.0 + 28.0))
 	_title.text = tr("ui.chon_the.tieu_de")
 	var room := rc.world.state.room_index if rc != null and rc.world != null else 1
-	_subtitle.text = UiKit.trf("ui.chon_the.phu_de", "Phòng %d đã sạch · lấy một phép cho lượt này", [room])
+	if rc != null and rc.world != null and rc.world.room.card_context == "market":
+		# Món "Kỹ năng Quý" ở Chợ phiên: không phải thẻ sạch phòng (Pixel 3 28/10: dòng phụ ghi "Phòng 11 đã sạch").
+		_subtitle.text = UiKit.trf("ui.chon_the.phu_de_cho", "Ông Lão Chài bày %d phép Quý · chọn một", [options.size()])
+	else:
+		_subtitle.text = UiKit.trf("ui.chon_the.phu_de", "Phòng %d đã sạch · lấy một phép cho lượt này", [room])
 	var tw := 192.0
 	_title_bg.position = Vector2(roundf((vp.x - tw) / 2.0), top - 49.0)
 	_title_bg.size = Vector2(tw, 24)

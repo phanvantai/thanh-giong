@@ -183,6 +183,26 @@ ui.goi_y.tinh_anh,"Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò 
 ui.goi_y.trum_phu,"Trùm phụ: né vạch son, đánh lúc nó trồi lên","Mini-boss: dodge the red lanes, strike when it surfaces"
 ui.goi_y.sau_da,Đứng sau đá để chặn đạn,Stand behind rocks to block bullets
 ui.goi_y.phong_1,"Thả tay là phóng lao. Kéo để chạy, né đạn hồng.","Let go to throw. Drag to run, dodge the pink shots."
+ui.goi_y.sat_nung,"Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!","Grab red-hot iron at a forge, throw it into Ngư Tinh's mouth!"
 ui.hoi_sinh.thieu_ngoc,Đang có %d Ngọc — cần %d,You have %d Pearls — need %d
 ui.ket_qua.het_lat_cat_chua_trum,Hết bản thử,End of the demo
 ui.mieu.mau_day,Máu đã đầy — không hồi thêm.,HP is already full — no extra healing.
+ui.chon_the.phu_de_cho,Ông Lão Chài bày %d phép Quý · chọn một,The Old Fisherman lays out %d Rare arts · pick one
+ui.cho.tieu_de,Chợ phiên,Village Market
+ui.cho.ong_lao,Ông Lão Chài,Old Fisherman
+ui.cho.dang_co,Đang có %d vỏ sò,You have %d shells
+ui.cho.di_tiep,Đi tiếp,Move on
+ui.cho.da_mua,Đã mua,Sold
+ui.cho.thieu,Thiếu %d sò,%d shells short
+ui.cho.ky_nang_quy,Kỹ năng Quý,Rare skill
+ui.cho.ky_nang_quy_mo_ta,Chọn 1 trong %d phép bậc Quý.,Pick 1 of %d Rare arts.
+ui.cho.doi_the,+1 lượt đổi thẻ,+1 reroll
+ui.cho.doi_the_mo_ta,Thêm một lần đổi thẻ miễn phí trong lượt này.,One more free card reroll this run.
+ui.cho.thoai_1,"Có công mài sắt, có ngày nên kim. Cháu cứ thong thả mà chọn.","Grind iron long enough and it becomes a needle. Take your time, child."
+ui.cho.thoai_2,"Sò cháu nhặt, ông đổi lấy của quý. Chẳng ai thiệt đâu.",Your shells for my treasures. Nobody loses out.
+ui.cho.thoai_3,Biển hôm nay động lắm. Mang chút thuốc theo mà đi.,The sea is restless today. Take some medicine for the road.
+ui.cho.thoai_4,Ăn quả nhớ kẻ trồng cây. Món này ông để dành cho cháu.,"When you eat the fruit, remember who planted the tree. I kept this one for you."
+ui.cho.thoai_5,"Lưới ông rách rồi, nhưng hàng thì vẫn tốt.","My net is torn, but my wares are sound."
+ui.cho.thoai_6,"Đi một ngày đàng, học một sàng khôn. Đường trước còn xa.","Travel a day, gain a basket of wisdom. The road ahead is long."
+ui.cho.thoai_7,Yêu quái quanh đầm dạo này hung lắm. Cháu giữ mình nhé.,The demons around the lagoon are fierce these days. Mind yourself.
+ui.cho.thoai_8,"Mua hay không cũng được, ngồi nghỉ chân chút đã.","Buy or not, at least rest your feet a while."

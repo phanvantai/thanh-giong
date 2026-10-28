@@ -71,7 +71,7 @@ func test_du_lieu_thuong_luong(t: Object) -> bool:
 	# hitbox thân), A 8 sát thương mỗi 1,0 s (3 viên / 3 s), B vòng đỏ 0,75 s (bóng vẫn đuổi 0,4 s), chờ 1,2 s sau khi rồng hết.
 	t.near(float(row.get("nghi_giua_don", 0)), 1.3, 0.0001, "nghỉ 1,3 s")
 	var don: Dictionary = row["don"]
-	t.eq(int(don["A"]["st"]), 8, "A: 8")
+	t.eq(int(don["A"]["st"]), 10, "A: 10 (story 002 28/10: 8 → 10, sát thương ×1,25)")
 	t.near(float(don["A"]["nhip"]), 1.0, 0.0001, "A: mỗi 1,0 s")
 	t.near(float(don["A"]["thoi_gian"]), 3.0, 0.0001, "A: 3 s")
 	t.near(float(don["A"]["toc_dan"]), 60.0, 0.0001, "A: 60 px/s")
@@ -84,15 +84,15 @@ func test_du_lieu_thuong_luong(t: Object) -> bool:
 	t.eq((row["ac_mong_them"]["mo_dau"] as Dictionary).get("chu_ky"), [], "Ác Mộng: không có chu kỳ mở đầu")
 	t.near(float(don["B"]["tranh_diem_dap"]), 2.0, 0.0001, "B: tránh chỗ đáp 2 s sau rồng")
 	t.check(float(don["B"]["cach_diem_dap"]) >= float(don["B"]["ban_kinh"]) + 4.0 + 8.0, "B: trồi cách chỗ đáp > bán kính vòng + hb + 8")
-	t.eq(int(don["B"]["st"]), 20, "B: 20")
+	t.eq(int(don["B"]["st"]), 25, "B: 25 (story 002 28/10: 20 → 25)")
 	t.eq(int(don["B"]["ban_kinh"]), 20, "B: bán kính 20")
 	t.eq(int(don["B"]["so_vien"]), 10, "B: 10 viên")
 	t.near(float(don["B"]["toc_dan"]), 90.0, 0.0001, "B: 90 px/s")
-	t.eq(int(don["B"]["st_vien"]), 10, "B: viên 10")
+	t.eq(int(don["B"]["st_vien"]), 12, "B: viên 12 (story 002 28/10: 10 → 12)")
 	t.eq(int(don["C"]["goc"]), 90, "C: quạt 90°")
 	t.eq(int(don["C"]["ban_kinh"]), 64, "C: 64 px")
 	t.near(float(don["C"]["bao_truoc"]), 0.7, 0.0001, "C: 0,7 s")
-	t.eq(int(don["C"]["st"]), 22, "C: 22")
+	t.eq(int(don["C"]["st"]), 27, "C: 27 (story 002 28/10: 22 → 27)")
 	var d: Dictionary = row["ac_mong_them"]["don"]["D"]
 	t.near(float(d["bao_truoc"]), 0.6, 0.0001, "D: vạch 0,6 s")
 	t.eq(int(d["so_tia"]), 3, "D: 3 tia")
@@ -332,7 +332,7 @@ func test_don_a_duoi_tha_dan(t: Object) -> bool:
 	var found := false
 	for i in w.enemy_bullets.count:
 		t.near(w.enemy_bullets.vel[i].length(), 60.0, 0.01, "60 px/s")
-		t.near(w.enemy_bullets.damage[i], 8.0, 0.0001, "sát thương 8")
+		t.near(w.enemy_bullets.damage[i], 10.0, 0.0001, "sát thương 10 (story 002 28/10)")
 		t.eq(w.enemy_bullets.owner[i], b.uid, "đạn có chủ (Bị hạ bởi)")
 		t.eq(w.attack_ids[w.enemy_bullets.tag[i]], "boi_vong", "id đòn")
 		if w.enemy_bullets.pos[i].distance_to(tail) < 3.0:
@@ -384,7 +384,7 @@ func test_don_b_lan_bong_vong_troi(t: Object) -> bool:
 	var hits := BT.of_type(evs, Events.PLAYER_HIT)
 	t.check(hits.size() >= 1 and str(hits[0]["source"]) == "lan_troi", "trúng đòn trồi")
 	if hits.size() >= 1:
-		t.eq(int(hits[0]["amount"]), 20, "20 sát thương")
+		t.eq(int(hits[0]["amount"]), 25, "25 sát thương (story 002 28/10)")
 		t.eq(str(hits[0]["owner_kind"]), "thuong_luong", "Bị hạ bởi: Thuồng Luồng")
 	t.check(w.player.hp <= hp0 - 20, "mất máu")
 	t.check(b.is_targetable() and b.chain.any_enabled(), "trồi: lại bị ngắm, có hitbox")
@@ -732,7 +732,7 @@ func test_don_c_quay_duoi(t: Object) -> bool:
 	for e in hits:
 		if str(e["source"]) == "quay_duoi":
 			qd += 1
-			t.eq(int(e["amount"]), 22, "22 sát thương")
+			t.eq(int(e["amount"]), 27, "27 sát thương (story 002 28/10)")
 			t.eq(int(e["step"]) - (w.step_index - 42) + 1, 42, "quét đúng bước quạt hết giờ")
 	t.eq(qd, 1, "trúng quẫy đuôi một lần")
 	var acts := []

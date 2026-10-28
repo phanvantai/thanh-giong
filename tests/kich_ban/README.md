@@ -51,7 +51,7 @@ Trước đó: **19/10/2026, M1 bot lượt 1 (Q)** — 5 file cũ đạt ở `-
 | 32 | so_quai | `3` (≥ 1; lượt 2: 5) |
 | 36 | man_hinh | `chon_the` |
 | 39 | man_hinh | `phong` |
-| 40 | ky_nang | `tr_chi_mang:1` (bể thẻ M1 của C; Mộc không ra thẻ ở M1) |
+| 40 | ky_nang | `tr_toc_danh:1` (28/10 story 002: bộ thẻ M2 `54b5e25`; M1: `tr_chi_mang:1`) |
 | 41 | so_quai | `0` |
 | 50 | vi_tri | `165,392` |
 | 55 | vi_tri | `165,21` |
@@ -80,13 +80,13 @@ giữa chừng) với Long Khí 90; đứng tự đánh ≈ 3 s là đầy. (B�
 
 Ảnh: `cham_dup_hoa_rong.png` (rồng nước HD có nhũ vàng, cạnh Thuồng Luồng).
 
-## chon_the_nut.txt — `--seed=5 --bat-tu` (từ luồng F)
+## chon_the_nut.txt — `--seed=2 --bat-tu` (từ luồng F; 28/10 story 002: seed 5 → 2 vì bộ thẻ M2)
 
 | Dòng | Mục | Mong đợi |
 |---|---|---|
 | 4 | man_hinh | `chon_the` |
 | 6 | man_hinh | `phong` |
-| 7 | ky_nang | `thuy_song_cham:1` (thẻ phòng 1 seed 5: Chí Mạng / Sóng Chậm / Bắn Chéo) |
+| 7 | ky_nang | `thuy_song_cham:1` (thẻ phòng 1 seed 2 có Sóng Chậm) |
 
 ## tam_dung_bo_luot.txt — `--seed=5 --bat-tu` (từ luồng F)
 
@@ -121,15 +121,15 @@ rồng dừng ở bờ hồ y = 293 và trúng **0** — báo cáo mục Hóa R�
 | 9 | loai_phong | `phu` |
 | 10 | long_khi | `100` |
 | 11 | so_quai | `1` |
-| 12 | trum_mau | `1145/1200` (lượt 2: 1139; lượt 1: 1147) |
-| 13 | mau | `84/100` (đứng yên 8 s ăn đạn; 20 s đầu chỉ đòn A, B 21:55; lượt 2: 64; lượt 1: 30) |
+| 12 | trum_mau | `1146/1200` (28/10; M1 lượt 3: 1145; lượt 2: 1139; lượt 1: 1147) |
+| 13 | mau | `100/100` (28/10: đứng yên 8 s không trúng — vạch báo `boi_vong` 0,6 s và mở đầu 12 s của story 001; M1 lượt 3: 84; lượt 2: 64; lượt 1: 30) |
 | 14 | vi_tri | `136,392` |
 | 19, 23 | trang_thai | `dragon` |
 | 20 | long_khi | `0` |
 | 21, 24, 31 | mau | `84/100` (bất tử trong lúc hóa + 1,0 s sau) |
-| 25 | vi_tri | `123,217` (tự lao về trùm, trên hồ cạnh đầu B; lượt 2: `129,329`; lượt 1: `85,293`) |
+| 25 | vi_tri | `153,308` (tự lao về trùm, mép dưới phải hồ; M1 lượt 3: `123,217`; lượt 2: `129,329`; lượt 1: `85,293`) |
 | 28 | trang_thai | không `dragon` (`windup`; 3,15 s) |
-| 29 | trum_mau | `1055/1200` (−90 trong lúc hóa; lượt 2: −98; lượt 1: −63) |
+| 29 | trum_mau | `991/1200` (−155: trong lúc hóa + Cú Đáp Rồng bán kính 120 ở phòng trùm, story 001 lượt 4; M1 lượt 3: −90; lượt 2: −98; lượt 1: −63) |
 | 30 | long_khi | `0` |
 
 Ảnh: `hoa_rong_giua.png`.
@@ -156,7 +156,7 @@ Miếu phòng 5: tới bàn thờ → màn Miếu → `chon 2` (Thần khí) →
 | 10 | man_hinh | `phong` |
 | 17 | man_hinh | `mieu` |
 | 21 | man_hinh | `phong` |
-| 22, 35 | than_khi | `tk_vay_rong` |
+| 22, 35 | than_khi | `tk_chieng_dong` (28/10 story 002: bể Thần khí M2 đủ 5 món; M1: `tk_vay_rong`) |
 | 25 | vi_tri | `136,164` (dừng ở mép vòng dâng hương 54 px quanh tâm bàn thờ (144,112); lượt 1–3: `136,142` sát bàn thờ) |
 | 33 | phong | `6` |
 | 34 | loai_phong | `chien_dau` (phòng 6 seed 5 rút `c1_09`) |
@@ -193,13 +193,13 @@ Sơ đồ `c1_03` (vò dầu (11,6) tâm (184,104), (3,13) tâm (56,216) và t�
 | 12 | vo_dau | `11,6:2 3,13:2 11,18:2` |
 | 13 | so_quai | `4` (G 22:50: `tom_binh 3` + `oc_muon_hon 1`; lượt 2: 5) |
 | 18 | vi_tri | `45,328` |
-| 22 | vo_dau | `11,6:1 3,13:1 11,18:2` |
-| 24 | vo_dau | `11,6:1 3,13:chay 11,18:2` |
-| 25 | vat_the | `vo:3 vo_dau:2 chay:1` |
-| 27 | so_quai | `3` (trước nổ) |
-| 28, 34 | mau | `60/100` (đạn Tôm Binh trước nổ; nổ không trúng người chơi) |
-| 32 | vo_dau | `11,6:1 11,18:2` (vò (3,13) đã nổ) |
-| 33 | so_quai | `2` (nổ hạ 1) |
+| 23 | vo_dau | `11,6:1 3,13:1 11,18:2` (28/10: chờ 7,0 s — quái phòng 1–4 trễ đòn đầu 1,0 s; số dòng +1) |
+| 25 | vo_dau | `11,6:1 3,13:chay 11,18:2` |
+| 26 | vat_the | `vo:3 vo_dau:2 chay:1` |
+| 28 | so_quai | `3` (trước nổ) |
+| 29, 35 | mau | `60/100` (đạn Tôm Binh trước nổ; nổ không trúng người chơi) |
+| 33 | vo_dau | `11,6:1 11,18:2` (vò (3,13) đã nổ) |
+| 34 | so_quai | `2` (nổ hạ 1) |
 
 Ảnh: `vo_dau_chay.png` (vòng đỏ quanh vò trái), `vo_dau_sau_no.png`.
 
@@ -238,10 +238,10 @@ Lái rồng bằng cần (02 §3), thả cần thì tự lao về trùm, và ch�
 | 16 | trum_mau | `1200/1200` |
 | 21, 26, 32 | trang_thai | `dragon` (32 ở 2,3 s) |
 | 25 | vi_tri | `21,358` (lái trái 0,8 s, sát tường trái; không bị kéo về hồ) |
-| 33 | vi_tri | `153,303` (thả cần → tự lao về trùm, mép dưới phải hồ) |
+| 33 | vi_tri | `64,284` (thả cần → tự lao về trùm, mép trái hồ; 28/10, M1 lượt 3: `153,303`) |
 | 38 | trang_thai | `attacking` (3,2 s, hết rồng) |
-| 39 | vi_tri | `104,392` (chỗ đáp: cách ô `~` gần nhất (hàng 20) 56 px ≥ 48; cách đầu rồng lúc hết ≈ 100 px) |
-| 44 | trum_mau | `1124/1200` (−76) |
+| 39 | vi_tri | `88,376` (chỗ đáp theo luật tầng / hốc / lề đầu trùm của story 001: cách đầu trùm ≥ 96 px, không ở hốc ≥ 3 phía; M1 lượt 3: `104,392`) |
+| 44 | trum_mau | `1193/1200` (−7: rồng lái xa trùm, sóng đáp không với tới; M1 lượt 3: 1124) |
 
 Ảnh (Pixel 3): `hoa_rong_lai.png` (rồng to bên trái, đi theo cần), `hoa_rong_dap.png` (chỗ đáp + sóng kết thúc).
 
@@ -253,7 +253,7 @@ Lái rồng bằng cần (02 §3), thả cần thì tự lao về trùm, và ch�
 |---|---|---|
 | 5, 10 | man_hinh | `chon_the` |
 | 14 | man_hinh | `phong` |
-| 15 | ky_nang | `hoa_chim_lac:1` (sau đổi: Lửa Thiêu / Thủy Độn / Chim Lạc Lửa). `kim_ban_cheo:1` = Đổi thẻ không ăn |
+| 15 | ky_nang | `tho_rua_vang:1` (28/10, bộ thẻ M2: thẻ 3 sau đổi; `kim_ban_nguoc:1` = Đổi thẻ không ăn. M1: `hoa_chim_lac:1` / `kim_ban_cheo:1`) |
 | 24 | phong | `2` |
 
 Ảnh: `chon_the_truoc_doi.png` (Chí Mạng / Sóng Chậm / Bắn Chéo, "còn 1 lượt miễn phí"), `chon_the_sau_doi.png` (3 thẻ mới, nút Đổi thẻ ẩn:
@@ -267,7 +267,7 @@ Bấm Đổi thẻ ngay khi màn chọn thẻ hiện (thẻ còn lật), `chon 3
 |---|---|---|
 | 8, 10 | man_hinh | `chon_the` |
 | 13 | man_hinh | `phong` |
-| 14 | ky_nang | `hoa_chim_lac:1` (Đổi thẻ đã ăn; `kim_ban_cheo:1` = không ăn) |
+| 14 | ky_nang | `tho_rua_vang:1` (Đổi thẻ đã ăn; `kim_ban_nguoc:1` = không ăn — 28/10 bộ thẻ M2; M1: `hoa_chim_lac:1` / `kim_ban_cheo:1`) |
 
 ## ne_sat.txt — `--seed=5` (KHÔNG bất tử; Q, đề xuất lượt 3 story 001 T2, 27/10/2026)
 
@@ -284,6 +284,152 @@ chữ "Né!" 16 px ngọc trên đầu Long Quân + vòng ngọc chớp 0,1 s ng
 | 19 | vi_tri | `147,392` |
 | 23 | so_ne | `1` (đúng một lần) |
 | 24 | mau | `100/100` (không trúng) |
+
+## mieu_cho.txt — `--seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150` (story 002, 28/10/2026)
+
+Chợ phiên phòng 11 (02 §1.3): tới sạp → bảng Chợ mở; mua cả ba món, mỗi món trừ đúng giá; Đi tiếp → cửa → phòng 12; lượt đổi thẻ mua
+ở Chợ dùng được ở phòng 12. `--vo-so=150` mới (go_loi.vo_so). Phần Miếu: `mieu.txt`, `mieu_dia.txt`. Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 13 | phong | `11` |
+| 14 | loai_phong | `cho` |
+| 15 | so_quai | `0` |
+| 16 | vo_so | `150` |
+| 17 | cho | `chua_ghe:` |
+| 18 | man_hinh | `phong` |
+| 29 | vi_tri | `129,116` (trong 48 px quanh tâm sạp (160, 80)) |
+| 30 | man_hinh | `cho` |
+| 31 | cho | `mo:` |
+| 36 | vo_so | `120` (Đổi thẻ 30) |
+| 37 | doi_the | `mien_phi:2 du_tru:0 tra_phi:chua da_dung:0` |
+| 38 | cho | `mo:doi_the` |
+| 43 | man_hinh | `chon_the` (2 thẻ Quý) |
+| 44 | vo_so | `60` (Kỹ năng Quý 60) |
+| 47 | ky_nang | `thuy_ran_nuoc:1` |
+| 48 | man_hinh | `cho` (chọn xong quay lại Chợ) |
+| 49 | cho | `mo:doi_the,ky_nang_quy` |
+| 54 | vo_so | `20` (Hồi máu 40) |
+| 55 | cho | `mo:doi_the,ky_nang_quy,hoi_mau` |
+| 56 | mau | `100/100` |
+| 61 | man_hinh | `phong` |
+| 62 | cho | `da_roi:doi_the,ky_nang_quy,hoi_mau` |
+| 68 | vi_tri | `205,116` |
+| 71 | vi_tri | `206,40` |
+| 76 | phong | `12` |
+| 77 | loai_phong | `chien_dau` |
+| 78 | vo_so | `20` |
+| 79 | ky_nang | `thuy_ran_nuoc:1` |
+| 80 | doi_the | `mien_phi:2 du_tru:0 tra_phi:chua da_dung:0` |
+| 84 | so_quai | `0` |
+| 87 | doi_the | `mien_phi:1 du_tru:0 tra_phi:chua da_dung:1` |
+
+## cho_nut.txt — `--seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150` (story 002, 28/10/2026)
+
+Như `mieu_cho.txt` nhưng đi đường chạm thật: bảng Chợ (`src/ui/market_pick.gd`, 05 §4.6) mua bằng `nut <tên món>` ("+1 lượt đổi thẻ",
+"Kỹ năng Quý", "Hồi 30% máu" — tooltip của hàng món), chọn thẻ Quý bằng `nut Rắn Nước`, rời bằng `nut Đi tiếp`; không dùng `mua` /
+`roi_cho`. `nut` chờ hết chống chạm nhầm của bảng (0,42 s lúc mở, 0,25 s sau mỗi lần mua) — World đứng yên khi chờ Chợ nên số không đổi
+theo `--toc`. Đạt headless `--toc=1` và `--toc=4`, cùng số. Chạy với tiếng Việt (tên nút). Sửa lỗi Pixel 3 28/10 (Chợ không có bảng → kẹt).
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | phong | `11` |
+| 12 | vo_so | `150` |
+| 13 | cho | `chua_ghe:` |
+| 14 | man_hinh | `phong` |
+| 25 | man_hinh | `cho` (tới sạp → bảng mở) |
+| 26 | cho | `mo:` |
+| 32 | vo_so | `120` (chạm "+1 lượt đổi thẻ", 30) |
+| 33 | cho | `mo:doi_the` |
+| 34 | man_hinh | `cho` (bảng dựng lại, món đã mua đóng dấu "Đã mua") |
+| 35 | doi_the | `mien_phi:2 du_tru:0 tra_phi:chua da_dung:0` |
+| 40 | man_hinh | `chon_the` (chạm "Kỹ năng Quý" → 2 thẻ Quý, dòng phụ "Ông Lão Chài bày 2 phép Quý · chọn một") |
+| 41 | vo_so | `60` |
+| 46 | ky_nang | `thuy_ran_nuoc:1` |
+| 47 | man_hinh | `cho` (chọn thẻ xong quay lại Chợ) |
+| 48 | cho | `mo:doi_the,ky_nang_quy` |
+| 52 | vo_so | `20` (chạm "Hồi 30% máu", 40) |
+| 53 | cho | `mo:doi_the,ky_nang_quy,hoi_mau` |
+| 60 | man_hinh | `phong` (chạm "Đi tiếp") |
+| 61 | cho | `da_roi:doi_the,ky_nang_quy,hoi_mau` |
+| 75 | phong | `12` |
+| 76 | vo_so | `20` |
+
+Ảnh (Pixel 3): `cho_nut_mo.png` (bảng vừa mở), `cho_nut_the_quy.png`, `cho_nut_da_mua.png` (ba món đóng dấu), `cho_nut_roi.png`.
+
+## luu_giua_luot.txt — `--seed=5 --moi` (KHÔNG bất tử; story 002, 28/10/2026)
+
+Vào phòng 2 (tự lưu đầu phòng), đánh dở, lệnh `mo_lai` (tắt app, mở lại — đọc lượt lưu từ `user://kiem_thu/`) → tiếp tục **đúng phòng 2 từ đầu
+phòng**. Log có `dòng 51: mo_lai — tiếp tục lượt đã lưu`. Chạy một mình (`--moi` xóa thư mục kiểm thử chung). Chưa có Làng → không có bước
+"Lưu và về Làng" (thêm khi Tạm dừng có nút đó, story 004). Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 15 | vi_tri | `159,392` |
+| 18 | ky_nang | `tr_toc_danh:1` |
+| 34 | phong | `2` |
+| 35 | vi_tri | `88,392` (ô P của `c1_08`) |
+| 36 | vo_so | `13` |
+| 37 | mau | `76/100` (máu lúc vào phòng 2) |
+| 46 | vi_tri | `126,392` (đã rời ô P) |
+| 47 | so_quai | `3` |
+| 48 | mau | `76/100` |
+| 52 | man_hinh | `phong` |
+| 53 | phong | `2` (đúng phòng) |
+| 54 | vi_tri | `88,392` (về ô P — đầu phòng) |
+| 55 | so_quai | `4` (đủ quái đầu phòng) |
+| 56 | ky_nang | `tr_toc_danh:1` |
+| 57 | vo_so | `13` |
+| 58 | mau | `76/100` (= dòng 37) |
+| 62 | man_hinh | `chon_the` (chơi tiếp được tới sạch phòng 2) |
+| 63 | phong | `2` |
+
+## chet_tat_app.txt — `--seed=5 --moi --phong=10` (KHÔNG bất tử; story 002, 28/10/2026)
+
+Đứng yên ở phòng Thuồng Luồng tới chết → bảng Hồi sinh? (lượt lưu có `cho_hoi_sinh = true`) → `mo_lai` → **vẫn bảng Hồi sinh?**, không vào
+phòng, máu không hồi → Thôi → Kết quả (docs/07 §9.4, §9.6). Log có `dòng 19: mo_lai — tiếp tục lượt đã lưu`. Chạy một mình. Đạt headless
+`--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | phong | `10` |
+| 11 | mau | `100/100` |
+| 13 | man_hinh | `hoi_sinh` |
+| 14 | mau | `0/100` |
+| 15 | trang_thai | `dead` |
+| 16 | hoi_sinh | `tra_phi:chua long_mach:chua` |
+| 20 | man_hinh | `hoi_sinh` (sau `mo_lai`: **không** `phong`) |
+| 21 | phong | `10` |
+| 22 | mau | `0/100` (máu không hồi) |
+| 23 | trang_thai | `dead` |
+| 24 | hoi_sinh | `tra_phi:chua long_mach:chua` |
+| 29 | man_hinh | `ket_qua` |
+
+`cho 1` trước `thoat`: thoát ngay khi Kết quả vừa hiện thỉnh thoảng in `2 ObjectDB instances were leaked` (AudioStreamPlaybackWAV, `--toc=4`,
+cả khi bỏ `mo_lai` — lỗi thoát đã biết, không do `mo_lai`); chờ 1 s thì 0 dòng `leaked`.
+
+## trum_ngu_tinh.txt — `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 002, 28/10/2026)
+
+Ngư Tinh (03 §3.3): đứng tự đánh tới pha 3 (≈ 100 s) → 2 lò L bật; đi tới lò phải (200, 344) nhặt Khối Sắt Nung; đứng yên → đòn kế lúc miệng
+há là ném → trúng (`kiem sat_nung` mới: `lo:S/N mang bay trung`); hạ trùm → Kết quả. ≈ 150 s mô phỏng (`--toc=1` ≈ 150 s thật). Phụ thuộc
+máu / chu kỳ đòn / lực hút Ngư Tinh và bộ 12 kỹ năng: đổi số trùm thì dời `cho 104` (tới pha 3) và hướng `keo 6 19` (từ chỗ bị hút tới lò).
+Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | loai_phong | `trum` |
+| 11 | trum_pha | `1` |
+| 12 | sat_nung | `lo:0/2 mang:khong bay:khong trung:0` (lò nguội ở pha 1–2) |
+| 16 | trum_pha | `3` |
+| 17 | trum_mau | `2418/7500` (< 33%) |
+| 18 | sat_nung | `lo:2/2 mang:khong bay:khong trung:0` |
+| 19 | vi_tri | `136,149` (bị hút lên mép nước) |
+| 26 | vi_tri | `203,341` (≤ 10 px tâm lò (200, 344)) |
+| 27 | sat_nung | `lo:1/2 mang:co bay:khong trung:0` |
+| 31 | sat_nung | `lo:2/2 mang:khong bay:khong trung:1` (ném trúng miệng; lò đã hồi 6 s) |
+| 32 | trum_mau | `1314/7500` |
+| 37 | man_hinh | `ket_qua` |
+| 38 | trum_pha | `-` (trùm đã chết) |
 
 ## Ghi chú viết kịch bản
 
