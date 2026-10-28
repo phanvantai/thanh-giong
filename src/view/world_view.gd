@@ -277,6 +277,7 @@ var _player_shift: Vector2 = Vector2.ZERO
 var _drawn_enemies: Array[Enemy] = []
 var _flash_until: Dictionary = {}         # uid → _t hết chớp (trùm chuyển pha)
 var _squash: Dictionary = {}              # uid → _t lúc trúng đòn: sprite bẹp 0,08 s
+var _fade_from: Dictionary = {}           # uid → _t lúc Ma Trơi bắt đầu mờ đi (anim windup của AmbushAI, 03 §2.2)
 var _pending: bool = false               # World chưa dựng phòng (mở lại lượt đang chờ hồi sinh) — xem room_pending()
 var _lag: float = 0.0
 var _shrine_room: bool = false
@@ -805,6 +806,9 @@ func _build_room(w: World) -> void:
 				Grid.CLAM:
 					_add_prop(c, KEY_CLAM, "so")
 				Grid.NET:
+					# chương 2: ô `n` là bùn đầm (THIET_KE_MAN §4.1) đã nướng vào nen_phong — không vẽ tấm lưới chài chương 1
+					if not _art.is_empty() and _map_id.begins_with("c2_"):
+						continue
 					_net_cells.append(c)
 	for c in _net_cells:
 		var m := 0
@@ -1407,10 +1411,11 @@ func _info_for(kind: String) -> Dictionary:
 	return info
 
 
-## Tên tờ quái của e: bóng giả (`Enemy.vars.gia`, 03 §2.2 Hồ Ly) dùng tờ `<kind>_gia` nếu có (quai/c2_ho_ly_gia.png: cùng cỡ, KHÔNG lửa
-## cáo ở chóp đuôi — dấu hiệu bản thật duy nhất). Kind đã là `<id>_gia` thì tự tìm đúng tờ.
+## Tên tờ quái của e: bóng giả (`Enemy.vars.gia`, 03 §2.2 Hồ Ly; `vars.bong_gia` = hai bóng giả Hồ Ly gọi ra, cùng kind `ho_ly`,
+## ban_thang.gd) dùng tờ `<kind>_gia` nếu có (quai/c2_ho_ly_gia.png: cùng cỡ, KHÔNG lửa cáo ở chóp đuôi — dấu hiệu bản thật duy nhất).
+## Kind đã là `<id>_gia` thì tự tìm đúng tờ.
 func sprite_kind(e: Enemy) -> String:
-	if bool(e.vars.get("gia", false)) and not e.kind.ends_with("_gia"):
+	if (bool(e.vars.get("gia", false)) or bool(e.vars.get("bong_gia", false))) and not e.kind.ends_with("_gia"):
 		var gk := e.kind + "_gia"
 		if not _info_for(gk).is_empty() and _info_for(gk).get("tex") != null:
 			return gk
@@ -1434,6 +1439,13 @@ func _update_enemies(w: World, lag: float) -> void:
 		_drawn_enemies.append(e)
 		var s := _enemy_sprites[idx]
 		idx += 1
+		if e.anim == "an":
+			# Ma Trơi đang ẩn (AmbushAI AN, 03 §2.2): không vẽ thân — chỉ vòng xanh báo chỗ mới của lõi (TelegraphView)
+			s.visible = false
+			s.position = e.pos
+			s.set_meta("tam", e.pos)
+			_fade_from.erase(e.uid)
+			continue
 		var info := _info_for(sprite_kind(e))
 		var at := e.pos - e.vel * lag
 		if info.is_empty() or info.get("tex") == null or e.chain != null:
@@ -1476,6 +1488,7 @@ func _update_enemies(w: World, lag: float) -> void:
 		var a := 1.0
 		if e.spawn_steps > 0:
 			a = 0.25 + 0.75 * (1.0 - clampf(float(e.spawn_steps) / SPAWN_STEPS_FULL, 0.0, 1.0))
+		a *= _fade_alpha(e)
 		s.modulate = Color(_status_tint(e), a)
 		var flash := e.hit_flash_steps > 0 or float(_flash_until.get(e.uid, -1.0)) > _t
 		if e.elite and _elite_mat != null:
@@ -1490,6 +1503,55 @@ func _update_enemies(w: World, lag: float) -> void:
 		s.visible = true
 	for i in range(idx, _enemy_sprites.size()):
 		_enemy_sprites[i].visible = false
+
+
+## Ma Trơi mờ đi (AmbushAI MO, `anim = "windup"`, `mo_di` 0,5 s): alpha 1 → 0,15 theo thời gian — "nó sắp đi" (03 §2.2). Quái khác: 1.
+func _fade_alpha(e: Enemy) -> float:
+	if e.anim != "windup" or not _is_ambush(e):
+		_fade_from.erase(e.uid)
+		return 1.0
+	if not _fade_from.has(e.uid):
+		_fade_from[e.uid] = _t
+	var dur := 0.5
+	for a in e.ai:
+		if a is AmbushAI:
+			dur = maxf(0.05, float((a as AmbushAI).fade_steps) * World.DT)
+	return lerpf(1.0, 0.15, clampf((_t - float(_fade_from[e.uid])) / dur, 0.0, 1.0))
+
+
+func _is_ambush(e: Enemy) -> bool:
+	for a in e.ai:
+		if a is AmbushAI:
+			return true
+	return false
+
+
+## Khiên Yêu Binh (ShellAI có `guard`, 03 §2.2): cung khiên quanh `shield_dir` (= facing) bán kính hb + 4 — giơ khiên: cung mực dày
+## lõi giấy trắng (bên này đạn bị chặn); hạ khiên (`vars.ha_khien`, đang đâm): cung mực mảnh mờ đứt nét (đánh được). Không màu đạn,
+## không nghệ (nghệ = đòn người chơi). Cua Đá (guard = false) không vẽ.
+func _draw_shield(e: Enemy, c: Vector2) -> void:
+	for a in e.ai:
+		if a is ShellAI and (a as ShellAI).guard:
+			var sa := a as ShellAI
+			var dir := sa.shield_dir if sa.shield_dir.length_squared() > 0.0001 else e.facing
+			var half := acos(clampf(sa.shield_cos, -1.0, 1.0))
+			var r := e.radius + 4.0
+			var a0 := dir.angle() - half
+			var a1 := dir.angle() + half
+			if bool(e.vars.get("ha_khien", false)):
+				var n := 6
+				for i in n:
+					if i % 2 == 0:
+						var t0 := lerpf(a0, a1, float(i) / n)
+						var t1 := lerpf(a0, a1, float(i + 1) / n)
+						_overlay.draw_arc(c, r, t0, t1, 4, Color(UiKit.MUC, 0.45), 1.0)
+			else:
+				_overlay.draw_arc(c, r, a0, a1, 14, UiKit.MUC, 3.0)
+				_overlay.draw_arc(c, r, a0 + 0.08, a1 - 0.08, 12, UiKit.TRANG, 1.2)
+				for t: float in [a0, a1]:
+					var u := Vector2.from_angle(t)
+					_overlay.draw_line(c + u * (r - 2.5), c + u * (r + 2.5), UiKit.MUC, 1.5)
+			return
 
 
 ## Tâm hitbox (px phòng, đã nội suy) của quái thứ i trong `_drawn_enemies`.
@@ -2003,9 +2065,12 @@ func _draw_overlay() -> void:
 		var e := _drawn_enemies[i]
 		var s := _enemy_sprites[i]
 		var c := _enemy_center(i)
+		if e.anim == "an":
+			continue        # Ma Trơi đang ẩn: không thân, không dấu trạng thái
 		if not s.visible and e.chain == null:
 			_overlay.draw_circle(c, e.radius, UiKit.SON)
 			_overlay.draw_arc(c, e.radius, 0.0, TAU, 16, UiKit.MUC, 1.0)
+		_draw_shield(e, c)
 		_draw_status_marks(e, c)
 	# Thanh máu nhỏ trên đầu Long Quân 16 × 2 khi máu < 100% (05 §3): khung mực, ruột son.
 	var pl := w.player
