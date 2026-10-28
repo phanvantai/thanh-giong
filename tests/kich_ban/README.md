@@ -510,6 +510,31 @@ máu / chu kỳ đòn / lực hút Ngư Tinh và bộ 12 kỹ năng: đổi số
 | 37 | man_hinh | `ket_qua` |
 | 38 | trum_pha | `-` (trùm đã chết) |
 
+## trum_ho_tinh.txt — `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 005 tiêu chí 6, 28/10/2026)
+
+Hồ Tinh chín đuôi (03 §4.3, `src/core/boss/ho_tinh.gd`): đứng tự đánh qua 3 đốt máu (≈ 56 s) → pha 2 "Hóa người": khói 0,6 s rồi 3 bóng người
+cách nhau ≥ 96 px, chỉ bản thật có lửa cáo (`kiem ho_tinh` mới: `duoi nguoi ban that lua nuoc`; `kiem trum_gia` = số bản giả) → ảnh
+`trum_ho_tinh_pha2.png` (bằng chứng `kiem_doc_duoc.py --ho-tinh`; sidecar `.json` có thêm khóa `trum` {kind, nguoi, lua_duoi, that, lua, gia}) →
+đi chéo về phía bản thật 1 s rồi đứng: tự ngắm chọn bản thật (gần nhất) → trúng 3 đòn (loạt Đa Tia tính một đòn) → hiện hình cáo, 2 bản giả
+tan, không bản giả nào nổ (máu không được hồi 2%). Chỗ bản thật theo seed + chỗ người chơi lúc đòn D bắt đầu: đổi máu / chu kỳ / bộ kỹ năng /
+sơ đồ `c2_tru` thì chạy lại, đọc dòng 19, sửa hướng `keo -12 -10`. Đạt headless `--toc=1` và `--toc=4`, cùng số (28/10, B). Ác Mộng: chưa có
+bảng (máu 12.800 → pha 2 muộn hơn; cần mốc `cho` riêng).
+(28/10: `ChainView.boss_rects` lấy trị tuyệt đối khi thân cáo lật trái — hết `Rect2 size is negative`.)
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | loai_phong | `trum` |
+| 13 | trum_pha | `1` |
+| 14 | ho_tinh | `duoi:9 nguoi:khong ban:1 that:120,72 lua:co nuoc:0` |
+| 18 | trum_pha | `2` |
+| 19 | ho_tinh | `duoi:6 nguoi:co ban:3 that:40,312 lua:co nuoc:0` |
+| 20 | trum_gia | `2` |
+| 28 | vi_tri | `85,350` |
+| 29 | ho_tinh | `duoi:6 nguoi:co ban:3 that:40,312 lua:co nuoc:0` (chưa đủ 3 đòn) |
+| 33 | ho_tinh | `duoi:6 nguoi:khong ban:1 that:32,304 lua:co nuoc:0` (hiện hình; thân dời ra chỗ trống cho hb cáo) |
+| 34 | trum_gia | `0` |
+| 35 | trum_mau | `5218/8000` (< 5333 = ranh đốt 6: không hồi) |
+
 ## huong_dan.txt — `--seed=5 --moi --menu` (story 004 tiêu chí 6, 28/10/2026)
 
 Lần mở app đầu tiên (05 §7.1, 07 §9.4): hồ sơ trống, đường người chơi `--menu` → vào thẳng phòng 0 "Bãi Biển" (`c0_huong_dan`, HUD ghi

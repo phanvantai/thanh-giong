@@ -1,0 +1,59 @@
+{
+  "_ghi_chu": "Hang Thạch Nhũ (docs/03 §4.1, story 005 — 28/10). Ký tự dùng lại bộ chương 1 (THIET_KE_MAN §4.1: o thúng tre / bù nhìn, x đèn dầu đổ, | rào tre thưa / cọc bẫy, n bùn đầm, , ruộng ngập / nước ngầm, ^ gai lau / măng đá). Kiểm: tests/test_phong.gd (luật 07 §6 + THIET_KE_MAN mọi sơ đồ) và tests/test_chuong_2.gd (thiết kế màn chương 2, lối ≥ 3 ô bắt buộc). Lớp trang trí (san, toi, diem_nhan) chờ bộ nướng nền chương 2 (kgd_phong.py, bảng màu đêm c2).",
+  "id": "c2_05",
+  "chuong": 2,
+  "loai": "chien_dau",
+  "ten": "Hang Thạch Nhũ",
+  "cap": 2,
+  "khuon": "dong_ho_cat",
+  "yeu_to": [
+    ",",
+    "o"
+  ],
+  "san": "hang",
+  "toi": 0.55,
+  "mot_cau": {
+    "hinh_bong": "Hang thạch nhũ thắt eo: hai sảnh rừng cột đá nhỏ 1 ô nối nhau qua eo hẹp sáu ô giữa phòng.",
+    "co_che": "Cột thạch nhũ dày che đạn từng ô: nấp sau cột để né Ma Trơi dịch chuyển; qua eo là lúc căng nhất, không có Yêu Binh chặn eo.",
+    "diem_nhan": "Khối nhũ đá lớn hai vách eo, nước ngầm nhỏ giọt thành vũng phản ánh xanh bạc hà."
+  },
+  "diem_nhan": [
+    {"loai": "nhu_da_lon", "x": 11, "y": 11, "w": 4, "h": 3, "chinh": true},
+    {"loai": "nhu_da_lon", "x": 1, "y": 11, "w": 4, "h": 3}
+  ],
+  "luoi": [
+    "##########DDD###",
+    "#,,,...........#",
+    "#,,,..s...s....#",
+    "#...#...#...#..#",
+    "#.s.......,,...#",
+    "#.........,,.s.#",
+    "#.....#........#",
+    "#..o....s......#",
+    "#...s.....b....#",
+    "##............##",
+    "####...s....####",
+    "#####......#####",
+    "#####...b..#####",
+    "#####......#####",
+    "####........####",
+    "##............##",
+    "#..s......s....#",
+    "#..............#",
+    "#...#.......#..#",
+    "#,,,,.s......s.#",
+    "#,,,,....o.....#",
+    "#.....#....#...#",
+    "#...........,,,#",
+    "#...........,,,#",
+    "#.......P...,,,#",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {
+    "yeu_binh": 0
+  },
+  "uu_tien": {
+    "ma_troi": 2
+  }
+}

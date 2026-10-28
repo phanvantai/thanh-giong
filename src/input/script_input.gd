@@ -485,6 +485,19 @@ static func check_value(world: World, muc: String) -> String:
 			return str(world.pickups.count)
 		"sat_nung":
 			return _iron_summary(world)
+		"ho_tinh":
+			return _fox_summary(world)
+		"trum_gia":
+			# Số bản giả đang sống của trùm cáo chương 2 (Cáo Ba Đuôi C, Hồ Tinh D); "-" khi trùm không có cơ chế này.
+			var bg := world.get_boss()
+			if bg == null or bg.ai.is_empty() or bg.ai[0].get("decoys") == null:
+				return "-"
+			var nlive := 0
+			for u: int in PackedInt32Array(bg.ai[0].get("decoys")):
+				var de := world.find_enemy(u)
+				if de != null and de.alive:
+					nlive += 1
+			return str(nlive)
 		"vat_the":
 			return _props_summary(world)
 		"vo_dau":
@@ -549,6 +562,18 @@ static func _iron_summary(world: World) -> String:
 		return "lo:%d/%d mang:%s bay:%s trung:%d" % [ready, world.grid.forge_cells.size(), "co" if a.get("carry_iron") == true else "khong",
 			"co" if a.get("iron_flying") == true else "khong", int(a.get("iron_hits"))]
 	return "-"
+
+
+## `kiem ho_tinh` (story 005, Hồ Tinh — 03 §4.3, `src/core/boss/ho_tinh.gd`): "duoi:N nguoi:co|khong ban:B that:x,y lua:co|khong nuoc:C"
+## — N đuôi còn (= đốt máu còn), đang hóa người (pha 2 D), B bản đang có (thật + giả), tâm bản thật (px logic), bản thật có lửa cáo,
+## C cột nước nông mỗi mép (pha 3). "-" khi trùm không phải Hồ Tinh. Ví dụ lúc vừa hóa người: `duoi:6 nguoi:co ban:3 that:200,120 lua:co nuoc:0`.
+static func _fox_summary(world: World) -> String:
+	var b := world.get_boss()
+	if b == null or b.ai.is_empty() or not (b.ai[0] is HoTinhAI):
+		return "-"
+	var ai: HoTinhAI = b.ai[0]
+	return "duoi:%d nguoi:%s ban:%d that:%d,%d lua:%s nuoc:%d" % [ai.tails_left, "co" if ai.human else "khong", ai.copies(b, world).size(),
+		roundi(b.pos.x), roundi(b.pos.y), "co" if ai.tail_fire else "khong", ai.flood_cols]
 
 
 ## `kiem vo_dau`: từng vò dầu theo thứ tự đọc lưới, "cột,hàng:máu" (còn nguyên) hoặc "cột,hàng:chay" (đang cháy); "-" nếu không có.

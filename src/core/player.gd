@@ -134,7 +134,7 @@ func _tick_attack(world: World, move: Vector2) -> void:
 	if state == State.STANDING and stand_steps >= int(stats["stand_steps"]):
 		state = State.ATTACKING
 	if state == State.ATTACKING:
-		if cooldown <= 0.0:
+		if cooldown <= 0.0 and world.can_fire_weapon():   # Rìu Xéo: chỉ một loạt bay cùng lúc (02 §14)
 			var t := world.select_aim(pos)
 			if t != null:
 				state = State.WINDUP

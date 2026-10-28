@@ -10,7 +10,14 @@ const F_NEAR := 1        # đạn địch đang trong vùng "Né!" quanh ngườ
 const F_NEAR_DONE := 2   # đã tính "Né!" (hoặc đã trúng) — không tính lại
 const F_HOMING := 4      # đạn lái (Long Châu, lửa cáo) — M2+ (chưa lái trong lõi)
 const F_BOUNCE := 8      # đạn ta nảy tường (`bounces` > 0) — World bật khi spawn có bounces
-## Bit 4 để trống cho lõi; **bit 5–7 dành cho luồng C** (SkillEffects: F_XUYEN_GIAP = 1 << 5, F_SAT_NUNG = 1 << 6, F_LIEN_XA = 1 << 7) —
+## Rìu Xéo (02 §6, §14; World `_steer_axes` / `_collide_player_bullets`): bit 4 = viên là rìu (bay ra rồi về tay, xuyên mọi quái, mỗi quái
+## tối đa 1 lần mỗi lượt đi / về — `hit_lists` xóa lúc quay đầu), bit 10 = đang bay về, bit 11 = đang nảy sang quái khác (cấp 5; uid đích ở
+## `owner`), bit 12 = đã nảy (một lần mỗi viên). Chỉ viên của vũ khí Rìu mang các bit này.
+const F_AXE := 16
+const F_AXE_BACK := 1 << 10
+const F_AXE_HOP := 1 << 11
+const F_AXE_HOPPED := 1 << 12
+## Bit 4 dùng cho Rìu (trên); **bit 5–8 dành cho luồng C** (SkillEffects: F_XUYEN_GIAP = 1 << 5, F_SAT_NUNG = 1 << 6, F_LIEN_XA = 1 << 7) —
 ## đọc lại ở `Damage.Hit.flags` (World chép cờ viên đạn vào đòn).
 
 var capacity: int = 0

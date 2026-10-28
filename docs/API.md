@@ -87,6 +87,9 @@ dragon_wave_coef, dragon_clear_radius, dragon_retarget, dragon_cluster_radius, d
 `dragon_land_clear_enemy` (40), `dragon_land_clear_head` (96), `dragon_land_open` (16), `dragon_land_invuln_steps` (30 = 0,5 s), `boss_dmg_pct` (Trảm Tinh — lõi cộng vào M
 khi mục tiêu là trùm), `twin_mult` (Ngũ Hành 1,25 — **luồng C nhân sát thương / thời gian Song Kỹ với số này**), `first_hit_reduce` (Rùa Che), `low_hp_ratio`,
 `low_hp_atk_pct`, `low_hp_move_pct` (Long Huyết — Player tự áp). Mặt Trống áp TRƯỚC `SkillEffects.modify_stats` (§18).
+**Story 005 (Rìu Xéo, chỉ có khi cầm vũ khí `dan.loai = "riu"`):** `axe_range` (px bay ra: `dan.tam` + `cap3.tam_them` từ cấp 3), `axe_hop`
+(cấp 5: bán kính nảy `cap5.nay_ban_kinh`, 0 = tắt), `axe_range_per_bounce_stack` (Nảy Tường → +16 px tầm mỗi chồng), `axe_pierce_bonus` (Xuyên Giáp →
++15% sát thương), `axe_catch` (bán kính bắt rìu về tay), `axe_life` (giây bay tối đa); `bullet_pierce` = 0 (rìu xuyên theo luật riêng). Xem §21.
 `World.damage_player`: bất tử sau trúng = `invuln_after_hit` (0,6 s); `hit.amount ≥ heavy_hit` (15) → `invuln_after_heavy` (1,0 s).
 Ví dụ: Hơi Rồng `stats.lk_mult += 0.3; stats.dragon_steps += World.steps(0.5)` mỗi lần; Lông Chim Lạc `lk_mult += 0.5, move_speed *= ...`;
 Ngọc Biển Đông `shell_pct += 0.2`.
@@ -123,11 +126,22 @@ vỏ sò (bay / nhặt) → `skill_effects.tick` → phòng (đợt 2, sạch ph
   `EnemyAI.prefetch(rules) -> int`: xin nạp nền (`ResourceLoader.load_threaded_request`) mọi script AI quái + trùm của data; `create*` lấy kết quả
   (`load_threaded_get`). `RunController` gọi khi có hình (bỏ qua dưới headless) — tránh biên dịch script trên luồng chính lúc vào phòng (Pixel 3: phòng 10).
   `ai` có thể là mảng (`["bay", "ban_toa"]`). RNG duy nhất được dùng: `world.rng.ai`.
+  **Story 005 (chương 2):** `AmbushAI` (`ai/don_tho.gd`, Ma Trơi `kieu = "dich_chuyen"`): `mode` (`Mode.HIEN/MO/AN`), `timer`, `is_hidden()`, `pick_spot(enemy, world)`
+  — lúc AN đặt `targetable = false`, `contact_enabled = false`, `anim = "an"` (view: không vẽ thân, chỉ vòng xanh `Telegraph.ring` soft sát thương 0 ở chỗ sắp hiện);
+  `FlyAI` (`ai/bay.gd`) thêm `kieu_bay = "ve_phia"` (Dơi Đêm): `bat_lui` px bật lùi khi trúng đòn (trừ Cháy/Độc), `hoi_cham` → `AIKit.ContactRecoil` và bật ra sau
+  2 bước chồng lên người chơi mà chạm không ăn; `ShooterAI` thêm **bóng giả** (Hồ Ly, bật khi `bong_chu_ky` > 0): `shadow_timer`, bóng là Enemy cùng `kind`
+  `vars.bong_gia = true`, `vars.chu = uid` bản thật, `minion`, máu 1, không chạm, không bắn; trúng đòn thì không chết mà tan 0,2 s (`targetable = false`,
+  sự kiện `enemy_action "bong_tan"`) + nổ 3 viên lửa cáo; tạo bóng phát `enemy_action "tao_bong"`; `ShellAI` (`ai/khien.gd`) thêm **Yêu Binh** (bật khi
+  `cung_khien` > 0): `shield_dir`, `in_shield(enemy, at)`, `shield_lowered()` (giơ giáo + `ha_khien_sau_dam` sau cú đâm; `vars.ha_khien` cho view),
+  `blocks_bullet` chặn đạn trúng thân trong cung khiên trừ cờ `F_XUYEN_GIAP | F_AXE | F_HOMING | F_BOUNCE` (sự kiện `enemy_action "chan_khien"`),
+  `Mode.DAM` (vạch đỏ hb + `dai_giao`, `spear_hits(enemy, p, hb)`, `enemy_action "gio_giao"` / `"dam_giao"`). Mọi nhánh mới chỉ bật theo khóa dữ liệu
+  của quái chương 2 — Tôm Binh / Sứa Lửa / Cua Đá không đổi RNG, trạng thái hay băm (bản phát lại chương 1 khớp).
   `ShooterAI` (`ai/ban_thang.gd`, luồng B): `mode` (`Mode.MOVE/AIM/FIRE`), `timer`, `aim_dir`, `muzzle`; `AIKit` (`ai/ai_kit.gd`) hàm dùng chung — dẫn đường qua `world.nav` (§15): `nav_dir`, `chase_step(…, force_flow, rush)`, `shoot_spot_dir`; `move_circle_fast`, `move_first_free`; `clear_spot_cache()` bỏ đệm ô bắn của `shoot_spot_dir` (dẫn xuất, không vào băm).
 - **`BulletManager`**: mảng rời, đạn sống ở `[0, count)`: `pos, vel, radius, damage` (float64), `age, flags, kind, pierce, ids, hit_lists`,
   **M1:** `owner, tag` (đạn địch: uid quái bắn, chỉ số id đòn trong `world.attack_ids`), `bounces, bounce_k, pierce_k, pierce_min, base_damage` (đạn ta).
   View: `for i in bm.count: pos[i], kind[i], radius[i]` → MultiMesh. Đạn địch `kind`: 0 = loại A (hồng), 1 = loại B (xanh chanh).
-  Đạn ta `kind` = `dan.hinh` của vũ khí. Cờ: `F_NEAR, F_NEAR_DONE, F_HOMING` (M2+), `F_BOUNCE`. Trần: ta 160, địch 256 (`World.*_BULLET_CAP`).
+  Đạn ta `kind` = `dan.hinh` của vũ khí. Cờ: `F_NEAR, F_NEAR_DONE, F_HOMING` (M2+), `F_BOUNCE`; story 005 Rìu: `F_AXE` (bit 4), `F_AXE_BACK`
+  (bit 10, đang về), `F_AXE_HOP` (bit 11, đang nảy — uid đích ở `owner`), `F_AXE_HOPPED` (bit 12); bit 5–8 của luồng C. Trần: ta 160, địch 256 (`World.*_BULLET_CAP`).
 - **`Telegraph`**: `uid, kind` (`"vong"`, `"vach"`, `"quat"`, `"dai"`), `pos, dir, radius, length, width, angle, time_total, time_left,
   owner_uid, damage, soft`, `progress()`, **M2:** `contains(p, margin = 0) -> bool` (điểm trong vùng báo trước — chỗ đáp, bot). Tạo: `Telegraph.ring(pos, r, giây, owner, dmg)`, `Telegraph.line(pos, dir, dài, rộng, giây, owner, dmg)`,
   **`Telegraph.fan(pos, dir, nửa_góc, bán_kính, giây, owner, dmg)`** (`angle` = nửa góc, `length = radius`; AI quái dùng trực tiếp),
@@ -229,7 +243,7 @@ Mỗi sự kiện: `{"type": <hằng>, ...trường}`. Luồng A giữ danh sác
 
 M2 thêm trường: `decision_needed` card `context, rerolls_free, reroll_paid_used, rerolls_used`; market `items [{id, price, bought, can_buy, relic}], shells`;
 start_bonus `tiers, tier`. `player_dodged.how` thêm `"shield"` (Trống Hộ Mệnh, `left`) và `"rua_che"`. `player_revived.how` thêm `"long_mach"`.
-`bullets_cleared.reason` thêm `"long_mach"`. Sắt nung Ngư Tinh: luồng B báo bằng `enemy_action` (`nhat_sat, nem_sat, sat_trung, sat_truot, lo_ren_bat`), không có sự kiện lõi riêng.
+`bullets_cleared.reason` thêm `"long_mach"`. Sắt nung Ngư Tinh: luồng B báo bằng `enemy_action` (`nhat_sat, nem_sat, sat_trung, sat_truot, lo_ren_bat`), không có sự kiện lõi riêng. Trùm cáo chương 2 (story 005, `src/core/boss/cao_chung.gd`, `cao_ba_duoi.gd`, `ho_tinh.gd`) báo bằng `enemy_action`: Cáo Ba Đuôi `gam, tu_lua, vo, choang, khoi, phan_than, gia_no, gia_tan, vong_lua`; Hồ Tinh `gam, tu_lua, gio_vuot, vuot, vo, khoi, hoa_nguoi {real, bong}, hien_hinh, goi_mua, mua_lua, tu_lua_tam, bao_lua, rung_duoi {duoi, pos}, hoi_mau {amount, pos}, dang_nuoc (HUD dải chữ), nuoc_dang {cot}, chim_nuoc` (lúc chết). Vồ phát thêm `enemy_dash`. Bản giả: quái phụ kind `<id trùm>_gia` (`cao_ba_duoi_gia`, `ho_tinh_gia`), `vars.gia = true`, `vars.chu` = uid trùm, máu 1, có `chain` như trùm. View đọc ở AI trùm: `hinh` (di / vo / tu_lua / choang / gio_vuot / nguoi), `tail_fire`, `fire_points(enemy)`, `tails_left`, `tails_hidden`, `decoys`; Hồ Tinh thêm `human`, `bar_marks()` (HUD vạch 9 đốt), `flood_cols`, `rain_rings`.
 
 ## 4. Quyết định (`src/core/run_decision.gd`)
 
@@ -263,7 +277,7 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   `waiting_steps(world)`, `idle_advance(world, n)` (World đứng mà đang `cho GIAY` → trôi n bước theo thời gian thật) — **thay cho việc main.gd chạm
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
   than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `huong_dan_ca` (bước 3b: `trung:N,qua:co|chua` — số cú húc Cá Kiếm đã trúng, đã được qua; `-` ngoài phòng 0), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
-  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), **story 004 phần 2** `vu_khi` (`<vũ khí của lượt>:<cấp>`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
+  `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), **story 004 phần 2** `vu_khi` (`<vũ khí của lượt>:<cấp>`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), **story 005** `ho_tinh` (Hồ Tinh: `duoi:N nguoi:co|khong ban:B that:x,y lua:co|khong nuoc:C` — đuôi = đốt máu còn, đang hóa người, số bản (thật + giả), tâm bản thật px logic, bản thật có lửa cáo, số cột nước nông mỗi mép; `-` nếu trùm không phải Hồ Tinh), `trum_gia` (số bản giả đang sống của trùm cáo chương 2 — Cáo Ba Đuôi C / Hồ Tinh D; `-` nếu trùm không có cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
   nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, **story 004** `lang, chon_chuong`; mục giao diện
   story 004 do main.gd trả: `lang` (tính năng đang hiện ở Làng theo `Unlocks.features` + `tiep_tuc` nếu có lượt dở, ngoài Làng `-`), `thong_bao` (dải
   "…: sắp có" của Làng, `-` nếu không), `lua_chon` (`the=<thẻ chương giữa>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`); **phần 2** `man_hinh` thêm `mat_trong, lo_duc`; `mat_trong`
@@ -598,3 +612,21 @@ Cấp ô: `state.profile.mat_trong {id: cấp}` (tiêu đề lượt → bản p
   `World.restore` (đầu phòng; `cho_hoi_sinh` → thẳng bảng Hồi sinh?, hết quyền → `thua`). Chợ / Miếu / thẻ dở dang trong phòng bị bỏ (vào lại đầu phòng).
   Kịch bản Q: `luu_giua_luot` (về Làng giữa lượt, mở lại, tiếp tục đúng phòng), `chet_tat_app` (`kiem man_hinh` = Hồi sinh? / Kết quả; máu không hồi).
 - Hồi sinh quảng cáo: UI gọi `RunController.request_revive_ad()` (không gửi thẳng `"ad"`); ngọc: UI trừ 30 ngọc trong hồ sơ rồi `submit_decision("revive", "gem")`.
+
+
+## 21. Rìu Xéo (story 005 — 02 §6, §14; 07 §8)
+
+`vu_khi.json › riu_xeo`: `he_so_st` 1,1, `he_so_toc` 0,9, `dan {loai: "riu", toc 150, tam 96, ban_kinh 5, hinh 2, ban_kinh_bat 8, song_toi_da 6}`,
+`cap3.tam_them` 24, `cap5.nay_ban_kinh` 48, `nay_tuong_tam_moi_chong` 16, `xuyen_giap_them_st` 0,15, `mo_khoa {thang_chuong: 2, do_kho: "thuong"}`
+(`LoDuc.state` → `khoa` / `mo_duoc`; trước story 005 là `sap_co`).
+
+| Thành phần | Ý nghĩa |
+|---|---|
+| `World.can_fire_weapon() -> bool` | `Player._tick_attack` hỏi trước khi ra tay: Rìu → chỉ khi `axes_in_flight() == 0` (một loạt bay cùng lúc; hồi đòn vẫn tính từ lúc ném). Vũ khí khác: luôn true |
+| `World.axes_in_flight() -> int` | Số viên `F_AXE` đang bay |
+| `World.axe_range() -> float` | `stats.axe_range` + `skills.count("thuy_nay_tuong")` × `axe_range_per_bounce_stack` |
+| `World._steer_axes()` | Mỗi bước trước `player_bullets.advance` (chỉ khi cầm Rìu): lượt đi bay thẳng tới `axe_range` (đo bằng `age × tốc`) thì quay đầu; đang nảy thì lái tới quái đích; lượt về lái thẳng về `player.pos`, tới trong `axe_catch` px (hoặc quá `axe_life` s) thì xóa = về tay |
+| `World._collide_axe(...)` | Lượt đi chạm ô chặn đạn → vật nhận 1 đòn (`Props.on_bullet`), rìu lùi 1 bước và quay về ngay; lượt về **xuyên tường** (không kẹt sau góc đá). Xuyên mọi quái; `hit_lists` xóa lúc quay đầu → mỗi quái (trùm ghép mảnh = một uid) tối đa 1 lần mỗi lượt = 2 lần cả đường; `blocks_bullet` vẫn được hỏi (khiên Yêu Binh nhận `F_AXE` nên không chặn) |
+| Cấp 5 | Lúc quay đầu: quái `is_targetable()` gần nhất trong `axe_hop` px chưa trúng ở lượt đi → bay tới nó (`F_AXE_HOP`, `owner` = uid), trúng / mất mục tiêu / quá 3 × 48 px thì về tay. Một lần mỗi viên |
+| Kỹ năng | Đa Tia / Bắn Chéo / Bắn Ngược: thêm rìu vào cùng loạt (mọi tia của `on_fire` thành rìu). Nảy Tường: bỏ nảy, +16 px tầm mỗi chồng. Xuyên Giáp: bỏ xuyên/giảm, ×1,15 sát thương (cờ `F_XUYEN_GIAP` giữ nguyên). Liên Xạ / mảnh đồng (`fire_extra_bullets`): đạn thẳng không xuyên, hình rìu |
+

@@ -35,6 +35,9 @@ NHOM_D = [
     ("fx", "kg_fx", "sinh"),                  # trúng, mực loang, nổ (+ nhũ), Long Khí, sóng, báo trước, hộ vệ, ốc tiền...
     ("ngu_tinh", "kg_ngu_tinh", "sinh"),      # M2: Ngư Tinh 3 pha (đầu khép/hé/há, đốt chân rết, đuôi), lò rèn, Khối Sắt Nung
     ("fx_m2", "kg_fx_m2", "sinh"),            # M2: Rùa Vàng, Khiên Đất, Rung Đất, hồi máu, Rễ Trói, Mưa Bạc, Dung Nham, mảnh đồng, đòn Ngư Tinh
+    ("quai_c2", "kg_quai_c2", "sinh"),        # M3: 5 quái chương 2 + bóng giả Hồ Ly
+    ("trum_c2", "kg_ho_tinh", "sinh"),        # M3: Cáo Ba Đuôi, Hồ Tinh chín đuôi (thân không xoay + đốt đuôi, hóa người, đuôi lửa)
+    ("riu", "kg_riu", "sinh"),                # M3: Rìu Xéo bay (8 khung xoay); tay cầm ở kg_nhan_vat, ô lớn ở kgd_man, biểu tượng ở kgd_bieu_tuong
 ]
 
 # Luồng D2 sửa danh sách này (đang là bộ pixel M0b/M1 cũ cho tile/UI/tranh tới khi D2 thay).

@@ -1279,14 +1279,10 @@ def vu_khi_lon(tr, id_, khoa=False):
         H.net([(0, 8), (0, -40)], 1.0)
         H.khoi([(-2.4, -38), (0, -46), (2.4, -38)])
     elif id_ == "riu_xeo":
-        H.phan([(-3, 36), (3, 36), (2, -30), (-2, -30)], GIAY_TOI)
-        H.gach([(-3, 36), (3, 36), (2, -30), (-2, -30)], khoang=1.0, day=0.4, tu=0.6)
-        blade = muot([(2, -28), (16, -38), (34, -40), (30, -24), (22, -6), (10, -2), (2, -10)], 3, kin=True)
-        H.phan(blade, NGHE)
-        H.gach(blade, khoang=0.9, day=0.32, tu=0.62)
-        D.chim_lac(H, 16, -22, 0.75)
-        H.khac([(30, -38), (24, -6)], 0.4)
-        H.phan([(-4, -32), (4, -32), (4, -26), (-4, -26)], SON, vien=0.5)
+        # M3 (luồng D): hình gốc dùng chung kg_riu.riu_xeo (rìu lưỡi hia Đông Sơn: họng tra cán, sừng dưới quặp, vòng tròn tiếp tuyến +
+        # chim Lạc khắc) — cùng một con rìu ở đạn bay, tay cầm, biểu tượng nhỏ và ô lớn này
+        import kg_riu
+        kg_riu.riu_xeo(H, ti=2.05, dx=-16.0, dy=-2.0)
     else:
         for j in range(3):
             a = math.radians(-60 - j * 30 + 180)
@@ -1348,7 +1344,7 @@ def sinh_lo_duc() -> list:
     dang_ky("ui/man/vu_khi_lon.png", ti_le=TI, khung=[VK_O, VK_O], khung_px=[VK_O, VK_O], cot=4, hang=2,
             thu_tu=[f"{i}_{t}" for i in VK_ID for t in ("mo", "khoa")],
             ghi_chu="hình vũ khí lớn 128 logic (thẻ 0,45×; chọn → phóng 1×): <id>_mo / <id>_khoa (bóng mực, chưa mở). M2 dùng lao_dong, no_dong; "
-                    "riu_xeo, long_chau chỉ hiện bóng (M3+).")
+                    "M3: riu_xeo vẽ lại theo kg_riu (cùng hình đạn / tay cầm / biểu tượng); long_chau chỉ hiện bóng (M4).")
     th = KK.to([KK.khung(THE_VK_W, THE_VK_H, lambda t, k_=k_: the_vu_khi(t, k_), seed=95) for k_ in ("thuong", "dang_chon", "khoa")], 3)
     chung.luu(th, "ui/man/lo_duc.png")
     dang_ky("ui/man/lo_duc.png", ti_le=TI, khung=[THE_VK_W, THE_VK_H], khung_px=[THE_VK_W, THE_VK_H], cot=3, hang=1,

@@ -26,6 +26,12 @@ CHAM_SANG = "#5F98A8"   # thân rồng nước (chàm in một lượt, nổi tr
 NGHE_NHAT = "#F0D9A0"   # cát, vỏ ốc, bụng rồng
 SON_NHAT = "#E3A08A"    # nét phụ hiếm (không dùng diện rộng)
 
+# ---------------------------------------------------------------- màu nhấn chương 2 (06 §2 nhóm "Chương 2 Long Biên")
+# Lửa cáo TRANG TRÍ (không phải đạn): chóp đuôi Hồ Ly / Cáo Ba Đuôi bản thật, đuôi lửa sau lưng Hồ Tinh hóa người (03 §4.3:
+# "3 lưỡi lửa màu lửa cáo, viền trắng ngà 1 px"). Cách lõi A 30,9 / lõi B 60,1 ΔE00 (sau Ác Mộng 38,3 / 72,7) — ngoài vùng cấm 20.
+# Đạn lửa cáo vẫn là lõi chanh DAN_B (06 §2), không bao giờ màu này.
+LUA_CAO = "#D8642E"
+
 # ---------------------------------------------------------------- nhũ vàng (06 §0.2)
 # In kim nhũ kiểu tranh Tết: bản nhũ có lấp lánh nhẹ, KHÔNG quầng. Chỉ cho Hóa Rồng, nổ kỹ năng bậc Thần, Song Kỹ, miệng lò trùm,
 # vành thẻ Thần; ≤ 5% diện tích màn ở mọi khung hình (luồng hiển thị giữ trần này; hình của D tự giới hạn diện tích nhũ).
@@ -56,7 +62,7 @@ CHUONG = {
 BANG: list[tuple[str, str, str]] = [
     ("giay", GIAY, "nen"), ("giay_toi", GIAY_TOI, "nen"), ("trang", TRANG, "nen"), ("muc", MUC, "nen"),
     ("cham", CHAM, "nhan"), ("cham_nhat", CHAM_NHAT, "nhan"), ("cham_sang", CHAM_SANG, "nhan"),
-    ("son", SON, "nhan"), ("son_nhat", SON_NHAT, "nhan"),
+    ("son", SON, "nhan"), ("son_nhat", SON_NHAT, "nhan"), ("lua_cao", LUA_CAO, "nhan"),
     ("nghe", NGHE, "nhan"), ("nghe_nhat", NGHE_NHAT, "nhan"),
     ("nhu", NHU, "nhu"), ("nhu_sang", NHU_SANG, "nhu"),
     ("luc", LUC, "giao_dien"), ("bac", BAC, "giao_dien"), ("tho", THO, "giao_dien"),

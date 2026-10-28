@@ -25,8 +25,11 @@ const TO_D: PackedStringArray = [
 	"vat_the/lo_ren.png", "dan/sat_nung.png", "dan/no.png", "dan/no_sat_nung.png", "dan/manh_dong.png", "ho_ve/rua_vang.png",
 	"fx/khien_dat.png", "fx/rung_dat.png", "fx/hoi_mau.png", "fx/re_troi.png", "fx/mua_bac.png", "fx/dung_nham.png", "fx/hut.png",
 	"fx/song_quet.png", "fx/gach_cham.png", "fx/chem.png",
+	# M3 (luồng D): quái chương 2 + bóng giả Hồ Ly, Rìu Xéo bay (chi tiết: tests/test_hinh_c2.gd)
+	"quai/c2_cao_lua.png", "quai/c2_ma_troi.png", "quai/c2_doi_dem.png", "quai/c2_ho_ly.png", "quai/c2_ho_ly_gia.png", "quai/c2_yeu_binh.png",
+	"dan/riu.png",
 ]
-const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png"]
+const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png", "trum/cao_ba_duoi.png", "trum/ho_tinh.png"]
 ## Thư mục asset của luồng D: mọi PNG trong đó phải có mục khung_hinh.json (06: mọi hình sinh bằng code — mục json do mã sinh ghi).
 const THU_MUC_D: PackedStringArray = ["nhan_vat", "quai", "trum", "dan", "fx", "ho_ve", "vat_pham"]
 ## Thư mục nén VRAM (khớp tools/sinh_hinh/kg_import.py NEN_VRAM_THU_MUC; dan/ để nguyên — view cắt khung, màu lõi đạn dành riêng).
@@ -506,7 +509,7 @@ func test_ngu_tinh(t: Object) -> bool:
 	for ten: String in ["mang", "bay", "tan"]:
 		t.check((sn.get("hoat_canh", {}) as Dictionary).has(ten), "khối sắt nung: hoat_canh.%s" % ten)
 	var vk: Dictionary = k.get("nhan_vat/vu_khi_tay.png", {}) as Dictionary
-	t.eq(vk.get("vu_khi", []), ["lao_dong", "no_dong"], "vu_khi_tay: hàng 0 lao, hàng 1 nỏ")
+	t.eq((vk.get("vu_khi", []) as Array).slice(0, 2), ["lao_dong", "no_dong"], "vu_khi_tay: hàng 0 lao, hàng 1 nỏ (M3 thêm hàng 2 riu_xeo)")
 	return true
 
 

@@ -228,10 +228,10 @@ func test_bieu_tuong_ky_nang(t: Object) -> bool:
 	t.eq(dem_tk, 5, "M2: đủ 5 Thần khí (02 §7.5)")
 	t.eq(da_ve.size(), 40, "M2: đủ 40 ô (30 kỹ năng + 5 Song Kỹ + 5 Thần khí)")
 	var vk: Dictionary = _khung().get("ui/bieu_tuong_vu_khi.png", {}) as Dictionary
-	t.eq(vk.get("thu_tu", []), ["lao_dong", "no_dong"], "biểu tượng vũ khí Lò Đúc M2: lao_dong, no_dong")
+	t.eq(vk.get("thu_tu", []), ["lao_dong", "no_dong", "riu_xeo"], "biểu tượng vũ khí Lò Đúc: lao_dong, no_dong (M2), riu_xeo (M3)")
 	var ivk: Image = _anh("ui/bieu_tuong_vu_khi.png")
 	if ivk != null:
-		for i in 2:
+		for i in 3:
 			t.check(not ivk.get_region(Rect2i(i * 128, 0, 128, 128)).is_invisible(), "biểu tượng vũ khí ô %d rỗng" % i)
 	return true
 

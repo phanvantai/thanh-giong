@@ -413,7 +413,7 @@ func test_mo_phong_tool(t: Object) -> bool:
 	t.check(text.find("phát lại khớp") >= 0, "phát lại lượt bot khớp băm")
 	t.check(text.find("SCRIPT ERROR") < 0, "không SCRIPT ERROR")
 	# Cờ sai → mã 2, không chạy (không in dòng tiêu chí giả).
-	for bad: String in ["--vu-khi=khong_co", "--chuong=2", "--do-kho=sieu_kho", "--hoi-sinh=co", "--phut=0", "--tong-phut=-1",
+	for bad: String in ["--vu-khi=khong_co", "--chuong=9", "--do-kho=sieu_kho", "--hoi-sinh=co", "--phut=0", "--tong-phut=-1",
 			"--luyen-trum=15", "--phong=0", "--ky-nang=khong_co", "--bot-tham-so=lapse_rate",
 			"--ky-nang-thu=res://khong_co.json"]:
 		var out2: Array = []

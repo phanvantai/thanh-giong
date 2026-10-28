@@ -28,6 +28,16 @@ extends EnemyAI
 ##   hoi_dau [min, max] s (hồi trước phát đầu, tính từ lúc hiện xong) · di_ngang (tỉ lệ tốc đi ngang khi đã trong khoảng; 0 = đứng yên) ·
 ##   ra_don s (giữ tư thế ra đòn sau khi bắn, chỉ cho view) · dai_vach_toi_da px · neo_ban, tam, khung (toạ độ khung hình, khớp
 ##   assets/khung_hinh.json — test_ai_ban_thang kiểm) · vo_gan px · ban_vo 0..1.
+##
+## **Bóng giả** (M3, Hồ Ly Ảo Ảnh — 03 §2.2, 02 §14): bật khi `bong_chu_ky` > 0. Hồi đầu `bong_dau` [min, max] s (luồng `rng.ai`, chỉ rút khi
+## bật), rồi mỗi `bong_chu_ky` (6 s) giây (đếm theo bước thật lúc đang MOVE; Choáng thì AI không chạy nên không đếm) tạo `bong_so` (2) bóng
+## giả cạnh mình (lệch `bong_cach` px hai bên, vuông góc hướng tới người chơi): cùng `kind`/hình, `vars.bong_gia = true` (view **không** vẽ đốm
+## lửa cáo nhấp 4 Hz ở chóp đuôi — chỉ bản thật có), `vars.chu` = uid bản thật, máu 1, không chạm, không bắn (cùng AI này với
+## `gia_bong = true`: chỉ đi giữ khoảng cách), quái phụ (không rơi vỏ sò, 02 §8), sống `bong_song` (4 s). Bóng trúng đòn: không chết mà
+## **tan** (`targetable = false` `bong_tan` 0,2 s — tự ngắm bỏ qua, 02 §14) và **nổ** `bong_no_vien` (3) viên lửa cáo `bong_no_loai_dan`
+## (loại B) `bong_no_toc` (60) px/s, `bong_no_st` (8, nhân phòng/độ khó) đều quanh vòng, viên đầu hướng về người chơi. Bản thật chết → mọi
+## bóng của nó tan ngay (không nổ). Không tạo bóng khi đã có ≥ `bong_toi_da_quai` quái sống (trần 16 quái của lõi, 07 §8).
+## Tắt (Tôm Binh): không rút RNG, không thêm trạng thái vào băm — bản phát lại chương 1 không đổi.
 
 enum Mode { MOVE, AIM, FIRE }
 
@@ -57,6 +67,18 @@ const DEFAULTS := {
 	"dai_vach_toi_da": 240.0,
 	"vo_gan": 24.0,
 	"ban_vo": 0.5,
+	"bong_chu_ky": 0.0,
+	"bong_dau": [2.0, 3.0],
+	"bong_so": 2,
+	"bong_song": 4.0,
+	"bong_cach": 28.0,
+	"bong_tan": 0.2,
+	"bong_no_vien": 3,
+	"bong_no_toc": 60.0,
+	"bong_no_st": 8.0,
+	"bong_no_loai_dan": 1,
+	"bong_toi_da_quai": 14,
+	"gia_bong": false,
 }
 
 # Trạng thái (có trong băm qua hash_parts)
@@ -96,6 +118,14 @@ var max_line: float = 240.0
 var jar_near: float = 24.0
 var jar_chance: float = 0.5
 
+# Bóng giả (Hồ Ly, xem đầu file) — chỉ dùng khi bật
+var shadow_period: int = 0       # bước giữa hai lần tạo bóng (0 = tắt)
+var shadow_timer: int = 0        # bản thật: bước tới lần tạo bóng kế
+var is_shadow: bool = false      # đối tượng này là AI của một bóng giả
+var shadow_life: int = 0         # bóng: bước sống còn lại
+var dissolve: int = 0            # bóng: > 0 = đang tan
+var shadow_owner: int = 0        # bóng: uid bản thật
+
 
 func p(key: String) -> Variant:
 	return AIKit.param(params, key, DEFAULTS.get(key))
@@ -129,9 +159,26 @@ func setup(enemy: Enemy, world: World) -> void:
 	los = false
 	los_steps = 0
 	enemy.anim = "idle"
+	is_shadow = bool(p("gia_bong"))
+	if is_shadow:
+		timer = 1 << 30   # bóng giả không bao giờ ngắm / bắn
+		shadow_life = World.steps(float(p("bong_song")))
+		shadow_owner = int(enemy.vars.get("chu", 0))
+	elif float(p("bong_chu_ky")) > 0.0:
+		shadow_period = maxi(1, World.steps(float(p("bong_chu_ky"))))
+		shadow_timer = AIKit.random_steps(world.rng.ai, p("bong_dau"), 2.5)
 
 
 func tick(enemy: Enemy, world: World) -> void:
+	if is_shadow:
+		if _tick_shadow(enemy, world):
+			return
+	elif shadow_period > 0:
+		if shadow_timer > 0:
+			shadow_timer -= 1
+		if shadow_timer <= 0 and mode == Mode.MOVE:
+			shadow_timer = shadow_period
+			_make_shadows(enemy, world)
 	if attack_anim_steps > 0:
 		attack_anim_steps -= 1
 	match mode:
@@ -320,6 +367,88 @@ func _fan_count(enemy: Enemy, world: World) -> int:
 	return fan + AIKit.elite_extra_fan(enemy, world)
 
 
+# ---------------------------------------------------------------- Bóng giả (Hồ Ly Ảo Ảnh)
+
+## Bóng: đếm sống / tan; trả true nếu bước này bóng không đi (đang tan, vừa tan hết, bản thật đã mất).
+func _tick_shadow(enemy: Enemy, world: World) -> bool:
+	if dissolve > 0:
+		dissolve -= 1
+		enemy.vel = Vector2.ZERO
+		if dissolve == 0:
+			world.vanish_enemy(enemy)
+		return true
+	var owner_e := world.find_enemy(shadow_owner)
+	shadow_life -= 1
+	if shadow_life <= 0 or owner_e == null or not owner_e.alive:
+		world.vanish_enemy(enemy)
+		return true
+	return false
+
+
+func _make_shadows(enemy: Enemy, world: World) -> void:
+	var n := maxi(0, int(p("bong_so")))
+	if n == 0 or world.enemies.size() + n > int(p("bong_toi_da_quai")):
+		return
+	var to_p := world.player.pos - enemy.pos
+	var side := Vector2(-to_p.y, to_p.x).normalized() if to_p.length_squared() > 0.0001 else Vector2.RIGHT
+	var gap := float(p("bong_cach"))
+	var ps := params.duplicate()
+	ps["gia_bong"] = true
+	ps["bong_chu_ky"] = 0.0
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "tao_bong"})
+	for i in n:
+		var sgn := 1.0 if i % 2 == 0 else -1.0
+		var off := side * gap * sgn * float(i / 2 + 1)
+		var at := world.grid.move_circle(enemy.pos, off, enemy.radius, enemy.flying)
+		var s := Spawner.make_enemy(world, enemy.kind, at, false, true)
+		s.vars["bong_gia"] = true
+		s.vars["chu"] = enemy.uid
+		s.elite = enemy.elite          # chỉ để vẽ giống bản thật (viền Tinh Anh); quái phụ nên không rơi gì, không bị hạ (chỉ tan)
+		s.hp_max = 1.0
+		s.hp = 1.0
+		s.contact_damage = 0.0
+		s.contact_enabled = false
+		s.spawn_steps = 0              # hiện ngay trong làn khói, không vòng sáng (vòng sáng là dấu bóng giả)
+		s.first_attack_steps = 0
+		s.facing = enemy.facing
+		for a in s.ai:
+			a.params = ps
+		world.add_enemy(s)
+
+
+## Bóng giả trúng đòn: không chết, tan `bong_tan` s và nổ lửa cáo. Bản thật: không làm gì thêm.
+func on_damaged(enemy: Enemy, world: World, _hit: Damage.Hit) -> void:
+	if not is_shadow or dissolve > 0:
+		return
+	enemy.hp = 1.0
+	enemy.targetable = false
+	dissolve = maxi(1, World.steps(float(p("bong_tan"))))
+	enemy.anim = "stun"
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "bong_tan", "pos": enemy.pos})
+	var row_dan: Variant = enemy.row.get("dan", 0)
+	var scale := enemy.bullet_damage / float(row_dan) if row_dan != null and float(row_dan) > 0.0 else 1.0
+	var dmg := float(p("bong_no_st")) * scale
+	var nb := maxi(1, int(p("bong_no_vien")))
+	var to_p := world.player.pos - enemy.pos
+	var base := to_p.normalized() if to_p.length_squared() > 0.0001 else Vector2.DOWN
+	var spd := world.enemy_bullet_speed(float(p("bong_no_toc")), false)
+	for i in nb:
+		var dv := base.rotated(TAU * float(i) / float(nb))
+		world.spawn_enemy_bullet(enemy.pos, dv * spd, bullet_radius, dmg, int(p("bong_no_loai_dan")), 0, enemy.uid, "bong_no")
+
+
+## Bản thật chết → bóng của nó tan.
+func on_death(enemy: Enemy, world: World) -> void:
+	if shadow_period <= 0:
+		return
+	for o in world.enemies:
+		if o.alive and bool(o.vars.get("bong_gia", false)) and int(o.vars.get("chu", 0)) == enemy.uid:
+			world.vanish_enemy(o)
+
+
 func hash_parts() -> Array:
-	return [mode, timer, shots_left, aim_dir, muzzle, strafe_sign, fan_side, attack_anim_steps, los, los_steps, tempo_acc, spot_cell, nav_fwd,
+	var out := [mode, timer, shots_left, aim_dir, muzzle, strafe_sign, fan_side, attack_anim_steps, los, los_steps, tempo_acc, spot_cell, nav_fwd,
 		nav_steps, nav_cell, nav_los]
+	if shadow_period > 0 or is_shadow:
+		out.append_array([shadow_period, shadow_timer, is_shadow, shadow_life, dissolve, shadow_owner])
+	return out

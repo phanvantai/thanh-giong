@@ -15,13 +15,24 @@ extends EnemyAI
 ## (`enemy_action "kep"`, `anim = "attack"` 0,2 s): người chơi trong vòng nhận `cham` (12 × phòng, nguồn `cham:cua_da`, id đòn `kep`).
 ## Rồi nghỉ kẹp `nghi_kep` (1,0 s). Người chơi chạy 72 px/s: thấy càng giơ thì lùi 10 px là thoát. Bị Choáng giữa lúc KEP → bỏ kẹp
 ## (vòng đã hết hạn), về BO. Hồi giơ càng bắn (`chu_ky`) không đếm trong lúc kẹp.
-## Khung cho M3 (Yêu Binh Khiên: khiên mặt trước chặn đạn — `blocks_bullet`, đâm giáo): chưa làm (M3), tham số dự kiến ở quai.json `_luoc_do`.
+## **M3 — Yêu Binh Khiên** (03 §2.2; bật khi `cung_khien` > 0, nhánh riêng — Cua Đá không đổi gì): khiên mặt trước cung `cung_khien` (120°)
+## quanh `shield_dir` **chặn hẳn đạn người chơi** (`blocks_bullet`: viên đạn trúng thân từ phía trước bị xóa, sự kiện `enemy_action "chan_khien"`),
+## trừ đạn có cờ Xuyên Giáp (`SkillEffects.F_XUYEN_GIAP`), Rìu Xéo (`BulletManager.F_AXE`), Long Châu (`F_HOMING`) và đạn nảy (`F_BOUNCE`).
+## Khiên quay về người chơi tối đa `toc_quay` (90°/s × (1 − Chậm)) — vòng ra sau lưng là đánh được. Đi về phía người chơi (trường dòng)
+## tới khi tâm cách người chơi ≤ `tam_dam` (40 px) và hết hồi đâm → DAM: đứng yên, khóa hướng, **vạch đỏ** (Telegraph.line, không soft) dài
+## hb + `dai_giao` (32) px rộng `rong_giao` `bao_dam` (0,5 s ≥ 0,45 s, 02 §5.1) → đâm: người chơi trong vạch nhận `st_giao` (20 × phòng × độ
+## khó, nguồn `cham:yeu_binh`, id đòn `dam_giao`) → nghỉ `nghi_dam`. Thân chạm 12 (≤ 15, không cần báo) có hồi chạm + lùi (`hoi_cham`).
+## **Hạ khiên khi đâm** (suy luận, 03 §2.2 không ghi — cùng ý "giơ càng thì mất giáp" của Cua Đá): từ lúc giơ giáo tới hết `ha_khien_sau_dam`
+## (0,6 s) sau cú đâm, khiên không chặn (`anim` windup/attack, `vars.ha_khien = true` cho view). Không có cửa sổ này thì với điều khiển
+## "đứng yên mới đánh" khiên quay 90°/s luôn kịp quay về người chơi đang đứng bắn → chỉ Xuyên Giáp / Rìu / nảy mới gây được sát thương
+## (mô phỏng 20 lượt bot chương 2: kẹt phòng 8 quá 180 s vì Yêu Binh). Né vạch giáo sang bên rồi đánh trả là lối chơi đọc được.
 ##
 ## tham_so_ai: he_so_vo · chu_ky s · mo_vo s · ban_sau s · toc_dan px/s · so_vien (mỗi bên) · goc_quat độ · ban_kinh_dan px · loai_dan ·
 ##   hoi_dau [min, max] s · dai_vach_toi_da px · neo_ban_ds [[x,y] trái, [x,y] phải] · tam_kep px · voi_kep px · bao_kep s · nghi_kep s ·
-##   tam · khung.
+##   tam · khung. Yêu Binh: cung_khien độ · toc_quay độ/s · tam_dam px · bao_dam s · dai_giao px · rong_giao px · st_giao · nghi_dam s ·
+##   hoi_dau [min, max] s · hoi_cham s · lui_cham s · toc_lui px/s.
 
-enum Mode { BO, GIO_CANG, KEP }
+enum Mode { BO, GIO_CANG, KEP, DAM }
 
 const PINCH_ANIM_STEPS := 12
 
@@ -44,6 +55,18 @@ const DEFAULTS := {
 	"voi_kep": 12.0,
 	"bao_kep": 0.5,
 	"nghi_kep": 1.0,
+	"cung_khien": 0.0,
+	"toc_quay": 90.0,
+	"tam_dam": 40.0,
+	"bao_dam": 0.5,
+	"dai_giao": 32.0,
+	"rong_giao": 8.0,
+	"st_giao": 20.0,
+	"nghi_dam": 1.0,
+	"ha_khien_sau_dam": 0.6,
+	"hoi_cham": 0.8,     # Yêu Binh: hồi chạm + lùi (AIKit.ContactRecoil)
+	"lui_cham": 0.3,
+	"toc_lui": 50.0,
 }
 
 var mode: int = Mode.BO
@@ -73,12 +96,32 @@ var pinch_reach: float = 12.0
 var pinch_windup: int = 30
 var pinch_rest: int = 60
 
+# Yêu Binh (cung_khien > 0)
+var guard: bool = false
+var shield_dir: Vector2 = Vector2.DOWN
+var shield_cos: float = 0.5      # cos(nửa cung)
+var turn_rate: float = PI * 0.5  # rad/s
+var thrust_range: float = 40.0
+var thrust_windup: int = 30
+var thrust_len: float = 32.0
+var thrust_width: float = 8.0
+var thrust_damage: float = 20.0
+var thrust_rest: int = 60
+var thrust_dir: Vector2 = Vector2.DOWN
+var thrust_cd: int = 0
+var guard_down: int = 0          # bước còn lại hạ khiên sau cú đâm
+var guard_down_total: int = 36
+var recoil := AIKit.ContactRecoil.new()
+
 
 func p(key: String) -> Variant:
 	return AIKit.param(params, key, DEFAULTS.get(key))
 
 
 func setup(enemy: Enemy, world: World) -> void:
+	if float(p("cung_khien")) > 0.0:
+		_setup_guard(enemy, world)
+		return
 	open_steps = maxi(1, World.steps(float(p("mo_vo"))))
 	closed_steps = maxi(1, World.steps(float(p("chu_ky"))) - open_steps)
 	fire_at = clampi(World.steps(float(p("ban_sau"))), 1, open_steps)
@@ -115,6 +158,8 @@ func is_pinching() -> bool:
 ## Vỏ đóng: ×`he_so_vo`. Xuyên Giáp (`kim_xuyen_giap.tham_so.xuyen_khien`, 02 §7.2 "xuyên vỏ Cua Đá") bỏ hệ số vỏ — mọi đòn của
 ## người chơi (damage_factor không biết nguồn đòn; đề nghị ở bao-cao/giao-viec.md mục → Luồng B 1).
 func damage_factor(_enemy: Enemy, world: World, _hit_pos: Vector2) -> float:
+	if guard:
+		return 1.0   # Yêu Binh không có vỏ: khiên chặn hẳn (blocks_bullet), không giảm
 	if mode == Mode.GIO_CANG or mode == Mode.KEP:
 		return 1.0
 	if world != null and world.skills.has("kim_xuyen_giap") and bool(SkillEffects.params(world, "kim_xuyen_giap").get("xuyen_khien", false)):
@@ -123,6 +168,9 @@ func damage_factor(_enemy: Enemy, world: World, _hit_pos: Vector2) -> float:
 
 
 func tick(enemy: Enemy, world: World) -> void:
+	if guard:
+		_tick_guard(enemy, world)
+		return
 	var resumed := last_step >= 0 and world.step_index - last_step > 1
 	last_step = world.step_index
 	match mode:
@@ -272,5 +320,165 @@ func _fan_count(enemy: Enemy, world: World) -> int:
 	return fan + AIKit.elite_extra_fan(enemy, world)
 
 
+# ---------------------------------------------------------------- Yêu Binh Khiên (M3)
+
+func _setup_guard(enemy: Enemy, world: World) -> void:
+	guard = true
+	shield_cos = cos(deg_to_rad(float(p("cung_khien")) * 0.5))
+	turn_rate = deg_to_rad(float(p("toc_quay")))
+	thrust_range = float(p("tam_dam"))
+	thrust_windup = maxi(1, World.steps(float(p("bao_dam"))))
+	thrust_len = float(p("dai_giao"))
+	thrust_width = float(p("rong_giao"))
+	var row_cham := float(enemy.row.get("cham", 0))
+	var scale := enemy.contact_damage / row_cham if row_cham > 0.0 else 1.0
+	thrust_damage = float(p("st_giao")) * scale
+	thrust_rest = World.steps(float(p("nghi_dam")))
+	guard_down_total = World.steps(float(p("ha_khien_sau_dam")))
+	recoil.configure(params)
+	var to_p := world.player.pos - enemy.pos
+	shield_dir = to_p.normalized() if to_p.length_squared() > 0.0001 else Vector2.DOWN
+	enemy.facing = shield_dir
+	mode = Mode.BO
+	timer = 0
+	thrust_cd = AIKit.random_steps(world.rng.ai, p("hoi_dau"), 0.8)
+	enemy.anim = "idle"
+
+
+## Đầu giáo xa nhất tính từ tâm (hb + dai_giao).
+func spear_length(enemy: Enemy) -> float:
+	return enemy.radius + thrust_len
+
+
+## Đang hạ khiên (giơ giáo, đâm, `ha_khien_sau_dam` sau đó).
+func shield_lowered() -> bool:
+	return mode == Mode.DAM or guard_down > 0
+
+
+## Điểm `at` (đạn trúng thân) có nằm trong cung khiên không.
+func in_shield(enemy: Enemy, at: Vector2) -> bool:
+	var d := at - enemy.pos
+	if d.length_squared() < 0.0001:
+		return true
+	return d.normalized().dot(shield_dir) >= shield_cos
+
+
+func blocks_bullet(enemy: Enemy, world: World, bullet_pos: Vector2, _bullet_vel: Vector2, bullet_flags: int) -> bool:
+	if not guard:
+		return false
+	if shield_lowered():
+		return false
+	var pass_mask := SkillEffects.F_XUYEN_GIAP | BulletManager.F_AXE | BulletManager.F_HOMING | BulletManager.F_BOUNCE
+	if (bullet_flags & pass_mask) != 0:
+		return false
+	if not in_shield(enemy, bullet_pos):
+		return false
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "chan_khien", "pos": bullet_pos})
+	return true
+
+
+func on_contact_hit(enemy: Enemy, world: World) -> void:
+	if guard:
+		recoil.on_hit(enemy, world)
+
+
+func _turn_shield(enemy: Enemy, world: World) -> void:
+	var to_p := world.player.pos - enemy.pos
+	if to_p.length_squared() < 0.0001:
+		return
+	var want := to_p.normalized()
+	var ang := shield_dir.angle_to(want)
+	var lim := turn_rate * World.DT * (1.0 - enemy.slow)
+	shield_dir = shield_dir.rotated(clampf(ang, -lim, lim)).normalized()
+
+
+func _tick_guard(enemy: Enemy, world: World) -> void:
+	if guard_down > 0:
+		guard_down -= 1
+	_tick_guard_body(enemy, world)
+	enemy.vars["ha_khien"] = shield_lowered()
+
+
+func _tick_guard_body(enemy: Enemy, world: World) -> void:
+	if mode == Mode.DAM:
+		_tick_thrust(enemy, world)
+		enemy.facing = shield_dir
+		return
+	if thrust_cd > 0:
+		var tk := AIKit.tempo_ticks(enemy, tempo_acc)
+		tempo_acc = tk[1]
+		thrust_cd -= int(tk[0])
+	_turn_shield(enemy, world)
+	if recoil.tick(enemy, world):
+		enemy.facing = shield_dir
+		return
+	var target := world.player.pos
+	var dist := enemy.pos.distance_to(target)
+	if dist <= thrust_range and thrust_cd <= 0 and enemy.first_attack_steps <= 0 and world.grid.line_of_sight(enemy.pos, target):
+		_begin_thrust(enemy, world)
+		return
+	if dist > thrust_range * 0.6:
+		var before := enemy.pos
+		var spd := enemy.speed * enemy.speed_mult()
+		var moved := AIKit.chase_step(enemy, world, target, enemy.speed, flow_steps > 0)
+		if flow_steps > 0:
+			flow_steps -= 1
+		elif spd > 0.0 and before.distance_to(enemy.pos) < spd * World.DT * 0.25:
+			flow_steps = STUCK_FLOW_STEPS
+		enemy.anim = "walk" if moved != Vector2.ZERO else "idle"
+	else:
+		enemy.vel = Vector2.ZERO
+		enemy.anim = "idle"
+	enemy.facing = shield_dir
+
+
+func _begin_thrust(enemy: Enemy, world: World) -> void:
+	mode = Mode.DAM
+	timer = 0
+	pinched = false
+	enemy.vel = Vector2.ZERO
+	enemy.anim = "windup"
+	var to_p := world.player.pos - enemy.pos
+	thrust_dir = to_p.normalized() if to_p.length_squared() > 0.0001 else shield_dir
+	shield_dir = thrust_dir
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "gio_giao"})
+	world.add_telegraph(Telegraph.line(enemy.pos, thrust_dir, spear_length(enemy), thrust_width, (float(thrust_windup) + 0.5) * World.DT,
+		enemy.uid, thrust_damage))
+
+
+func _tick_thrust(enemy: Enemy, world: World) -> void:
+	enemy.vel = Vector2.ZERO
+	timer += 1
+	if not pinched:
+		enemy.anim = "windup"
+		if timer >= thrust_windup:
+			pinched = true
+			timer = 0
+			enemy.anim = "attack"
+			world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "dam_giao"})
+			if spear_hits(enemy, world.player.pos, float(world.player.stats.get("hb_bullet", 4.0))):
+				world.damage_player(thrust_damage, "cham:" + enemy.kind, enemy.pos + thrust_dir * spear_length(enemy), enemy.uid, "dam_giao")
+		return
+	enemy.anim = "attack"
+	if timer >= PINCH_ANIM_STEPS:
+		mode = Mode.BO
+		pinched = false
+		timer = 0
+		thrust_cd = thrust_rest
+		guard_down = guard_down_total
+		enemy.anim = "idle"
+
+
+## Người chơi (tâm `pp`, hitbox `hb`) có nằm trong vạch giáo đã khóa không — cùng hình học với vạch báo trước.
+func spear_hits(enemy: Enemy, pp: Vector2, hb: float) -> bool:
+	var a := enemy.pos
+	var b := enemy.pos + thrust_dir * spear_length(enemy)
+	var ab := b - a
+	var tt := clampf((pp - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
+	return pp.distance_to(a + ab * tt) <= thrust_width * 0.5 + hb
+
+
 func hash_parts() -> Array:
+	if guard:
+		return [mode, timer, tempo_acc, flow_steps, shield_dir, thrust_dir, thrust_cd, pinched, guard_down, recoil.hash_parts()]
 	return [mode, timer, tempo_acc, fired, flow_steps, fan_side, muzzles, pinch_steps, pinch_cd, pinched, last_step]

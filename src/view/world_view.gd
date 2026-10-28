@@ -1407,6 +1407,16 @@ func _info_for(kind: String) -> Dictionary:
 	return info
 
 
+## Tên tờ quái của e: bóng giả (`Enemy.vars.gia`, 03 §2.2 Hồ Ly) dùng tờ `<kind>_gia` nếu có (quai/c2_ho_ly_gia.png: cùng cỡ, KHÔNG lửa
+## cáo ở chóp đuôi — dấu hiệu bản thật duy nhất). Kind đã là `<id>_gia` thì tự tìm đúng tờ.
+func sprite_kind(e: Enemy) -> String:
+	if bool(e.vars.get("gia", false)) and not e.kind.ends_with("_gia"):
+		var gk := e.kind + "_gia"
+		if not _info_for(gk).is_empty() and _info_for(gk).get("tex") != null:
+			return gk
+	return e.kind
+
+
 func _colors_for(kind: String) -> Array:
 	var info := _info_for(kind)
 	var c: Array = info.get("colors", [])
@@ -1424,7 +1434,7 @@ func _update_enemies(w: World, lag: float) -> void:
 		_drawn_enemies.append(e)
 		var s := _enemy_sprites[idx]
 		idx += 1
-		var info := _info_for(e.kind)
+		var info := _info_for(sprite_kind(e))
 		var at := e.pos - e.vel * lag
 		if info.is_empty() or info.get("tex") == null or e.chain != null:
 			s.visible = false   # thiếu hình: Overlay vẽ vòng tròn thay; trùm ghép mảnh: ChainView vẽ

@@ -303,7 +303,7 @@ QUAI = [
      "khung 2 = vươn càng; chết: vỡ vỏ (hạt nghệ nhạt) + 2 Ốc Con"),
     ("oc_con", oc_con, 2, (-0.5, -4.0), dict(tam=[5, 6], khung=[10, 10]), ("nghe_nhat", "son"), "quái phụ, lao thẳng"),
 ]
-MAU_HEX = {"son": SON, "muc": MUC, "nghe": NGHE, "nghe_nhat": NGHE_NHAT}
+MAU_HEX = {"son": SON, "muc": MUC, "nghe": NGHE, "nghe_nhat": NGHE_NHAT, "trang": TRANG, "giay_toi": "#D9C9A3", "cham_sang": "#5F98A8", "lua_cao": "#D8642E"}
 PAD = 10   # px lề quanh hình (cho viền Tinh Anh của shader và không chạm mép)
 # Chơi thử lượt 2 (19/10): "quái ~1,5 ô, mockup ~2,5 ô; ở 33% Tôm Binh chỉ còn chấm đỏ" → hình to Q_TI lần, hitbox lõi GIỮ nguyên
 # (tam/khung logic không đổi; tâm hình = tâm hitbox). neo_ban_px vẫn = điểm lõi sinh đạn (tam_px + 4 × (neo_ban − tam)): mũi kìm vẽ
@@ -312,7 +312,10 @@ Q_TI = 1.6   # lượt 3 (19/10): "người chơi và quái nhỏ hơn mockup ~1
 KQ = K * Q_TI
 
 
-def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi):
+def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi, chuong=1, hoat_canh=None, fps=None, them=None, hop_co_dinh=None):
+    """Một tờ quái. Chương 2+ (kg_quai_c2) dùng chung: `chuong` → tên quai/c<chuong>_<ten>.png, `hoat_canh`/`fps` thay mặc định
+    (đi 0–1 + ra đòn 2), `them` = khoá thêm vào mục json, `hop_co_dinh` = (W, H, tam_px, chan) của tờ khác để hai tờ cùng cỡ
+    (bản thật / bóng giả đổi tờ không xô hình). Trả tờ; với chương 2+ trả (tờ, (W, H, tam_px, chan))."""
     # 1) vẽ thử lên tấm lớn để đo hộp bao chung mọi khung (gốc chân ở (300, 300))
     big = 840
     ox0, oy0 = 420, 420
@@ -326,6 +329,8 @@ def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi):
     W = int(math.ceil(2 * nua_w / 8.0) * 8)
     Hh = int(math.ceil((hop[3] - hop[1] + 2 * PAD) / 8.0) * 8)
     tam_px = [W // 2, int(round(cyp - hop[1] + PAD))]
+    if hop_co_dinh is not None:
+        W, Hh, tam_px = hop_co_dinh[0], hop_co_dinh[1], list(hop_co_dinh[2])
     goc_x, goc_y = tam_px[0] - tam_cuc_bo[0] * KQ, tam_px[1] - tam_cuc_bo[1] * KQ
     ks = []
     for f in range(n):
@@ -333,13 +338,13 @@ def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi):
         assert not KK.cham_mep(a), f"{ten} khung {f} chạm mép"
         ks.append(a)
     to = KK.to(ks, n)
-    rel = f"quai/c1_{ten}.png"
+    rel = f"quai/c{chuong}_{ten}.png"
     chung.luu(to, rel)
     info = dict(logic)
     info.update(khung_px=[W, Hh], ti_le=KK.TI_LE, cot=n, hang=1, huong_ve="phai", tam_px=tam_px,
                 chan_px=[int(round(goc_x)), int(round(goc_y))],
-                hoat_canh={"di": [0, 1], "ra_don": [2]} if n == 3 else {"di": [0, 1]},
-                fps_goi_y={"di": 4 if ten != "oc_con" else 6},
+                hoat_canh=hoat_canh or ({"di": [0, 1], "ra_don": [2]} if n == 3 else {"di": [0, 1]}),
+                fps_goi_y=fps or {"di": 4 if ten != "oc_con" else 6},
                 mau_hat=list(mau_hat), mau_hat_hex=[MAU_HEX[m] for m in mau_hat], ti_hinh=Q_TI)
     lt = logic["tam"]
     if "neo_ban" in logic:
@@ -354,7 +359,11 @@ def _sinh_mot(ten, fn, n, tam_cuc_bo, logic, mau_hat, ghi):
     info["ghi_chu"] = (ghi + ". HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; "
                        "khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cũ cho lõi (assets/data/quai.json của B chép, test_ai_quai kiểm) — "
                        "neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (đặt bóng fx/bong.png).")
+    if them:
+        info.update(them)
     chung.dang_ky(rel, **info)
+    if chuong != 1:
+        return to, (W, Hh, tam_px)
     return to
 
 

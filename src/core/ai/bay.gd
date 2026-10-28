@@ -5,9 +5,13 @@ extends EnemyAI
 ## (lơ lửng), cộng **lượn sin** vuông góc hướng đi: biên độ `bien_do` px, `tan_so` Hz (pha đầu ngẫu nhiên theo `world.rng.ai`).
 ## Tìm đường quanh tường như quái đi bộ nhưng nước/gai không chặn. Đi kèm `ban_toa` (mảng `ai`): khi kiểu khác đặt
 ## `enemy.vars["dung"] = true` (đang sáng lên sắp nổ) thì đứng yên — đọc được, không trôi lệch khỏi vòng báo trước.
-## Khung cho M3/M4 (Dơi Đêm `ve_phia` + bật lùi khi trúng, Ong `vong_quanh`): chưa làm.
+## M3: Dơi Đêm (`kieu_bay = "ve_phia"`, 03 §2.2) — cùng đường bay (lượn sin biên độ `bien_do` 12 px quanh hướng tới người chơi) nhưng
+## `gan` = 0: bay thẳng vào người chơi (chạm 12). **Trúng đòn thì bật lùi** `bat_lui` (16) px ra xa người chơi (đòn bất kỳ trừ Cháy/Độc;
+## bay nên chỉ tường `#` / vật cao chặn). Chạm trúng thì hồi chạm + lùi (`hoi_cham`, `lui_cham`, `toc_lui` — AIKit.ContactRecoil, như Ốc).
+## Hai cơ chế này chỉ bật khi hàng có khóa (`bat_lui` > 0 / có `hoi_cham`) — Sứa Lửa M1 không đổi gì (bản phát lại chương 1 khớp).
+## Khung M4 (Ong `vong_quanh`): chưa làm.
 ##
-## tham_so_ai: kieu_bay (troi) · bien_do px · tan_so Hz · gan px.
+## tham_so_ai: kieu_bay (troi | ve_phia) · bien_do px · tan_so Hz · gan px · bat_lui px · hoi_cham s · lui_cham s · toc_lui px/s.
 
 const STUCK_FLOW_STEPS := 30
 
@@ -16,6 +20,10 @@ const DEFAULTS := {
 	"bien_do": 8.0,
 	"tan_so": 0.5,
 	"gan": 40.0,
+	"bat_lui": 0.0,
+	"hoi_cham": 0.8,     # chỉ đọc khi hàng có khóa này (Dơi Đêm)
+	"lui_cham": 0.3,
+	"toc_lui": 60.0,
 }
 
 var t_steps: int = 0             # bước đã trôi (pha lượn)
@@ -25,6 +33,10 @@ var flow_steps: int = 0
 var amplitude: float = 8.0
 var omega: float = PI            # rad/s
 var hover: float = 40.0
+var knock: float = 0.0           # bật lùi khi trúng đòn (Dơi Đêm); 0 = tắt
+var use_recoil: bool = false     # hồi chạm + lùi (có khóa `hoi_cham`)
+var recoil := AIKit.ContactRecoil.new()
+var touch_steps: int = 0         # số bước liền thân chồng lên người chơi (Dơi Đêm: ≥ 2 → bật ra dù chạm không gây được sát thương)
 
 
 func p(key: String) -> Variant:
@@ -37,6 +49,10 @@ func setup(enemy: Enemy, world: World) -> void:
 	hover = float(p("gan"))
 	phase0 = world.rng.ai.randf() * TAU
 	t_steps = 0
+	knock = float(params.get("bat_lui", 0.0))
+	use_recoil = params.has("hoi_cham")
+	if use_recoil:
+		recoil.configure(params)
 	enemy.anim = "idle"
 
 
@@ -44,6 +60,21 @@ func tick(enemy: Enemy, world: World) -> void:
 	if bool(enemy.vars.get("dung", false)):
 		enemy.vel = Vector2.ZERO
 		return
+	if use_recoil:
+		if recoil.tick(enemy, world):
+			touch_steps = 0
+			return
+		# Chồng thân lên người chơi mà chạm không ăn (người chơi đang bất tử sau trúng / Né / bất tử gỡ lỗi): bước kế cũng bật ra như vừa
+		# cắn — không dính chặt vào người chơi (bot / người chơi bị bám thì không đứng bắn được). Bước đầu chồng lên vẫn để lõi tính chạm.
+		var hb := float(world.player.stats.get("hb_bullet", 4.0))
+		if enemy.contact_enabled and enemy.pos.distance_to(world.player.pos) <= enemy.radius + hb:
+			touch_steps += 1
+			if touch_steps >= 2:
+				touch_steps = 0
+				recoil.on_hit(enemy, world)
+				return
+		else:
+			touch_steps = 0
 	t_steps += 1
 	var target := world.player.pos
 	var to_p := target - enemy.pos
@@ -70,5 +101,22 @@ func tick(enemy: Enemy, world: World) -> void:
 		enemy.facing = Vector2(signf(to_p.x), 0.0)
 
 
+func on_contact_hit(enemy: Enemy, world: World) -> void:
+	if use_recoil:
+		recoil.on_hit(enemy, world)
+
+
+## Dơi Đêm: trúng đòn (không phải Cháy/Độc) → bật lùi `bat_lui` px ra xa người chơi.
+func on_damaged(enemy: Enemy, world: World, hit: Damage.Hit) -> void:
+	if knock <= 0.0 or not enemy.alive or Status.is_dot(hit.source):
+		return
+	var away := enemy.pos - world.player.pos
+	if away.length_squared() < 0.0001:
+		away = -enemy.facing
+	enemy.pos = world.grid.move_circle(enemy.pos, away.normalized() * knock, enemy.radius, enemy.flying)
+
+
 func hash_parts() -> Array:
+	if use_recoil or knock > 0.0:
+		return [t_steps, phase0, flow_steps, recoil.hash_parts(), touch_steps]
 	return [t_steps, phase0, flow_steps]

@@ -751,11 +751,37 @@ func _capture(name: String) -> void:
 			var p := (world_view.room_to_screen(world_view.enemy_bullet_draw_pos(i)) + world_view.juice.offset) * k
 			arr.append([roundi(p.x), roundi(p.y), snappedf(bm.radius[i] * k, 0.01), bm.kind[i]])
 		info["dan"] = arr
+		var tr := _boss_sidecar(run.world, k)
+		if not tr.is_empty():
+			info["trum"] = tr
 	var f := FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(info))
 		f.close()
 	print("Đã chụp: ", path)
+
+
+## Trùm cáo chương 2 (AI có `fire_points` — Cáo Ba Đuôi, Hồ Tinh; src/core/boss/cao_chung.gd) cho `tools/kiem_doc_duoc.py --ho-tinh`:
+## {kind, nguoi (đang hóa người), lua_duoi (bản thật có lửa cáo), that [x, y] (tâm bản thật), lua [[x, y]…] (chỗ lửa cáo: chóp đuôi /
+## sau lưng), gia [[x, y]…] (bản giả)} — px ảnh, cùng phép đổi toạ độ với đạn (không nội suy). {} nếu không có trùm như thế.
+func _boss_sidecar(w: World, k: float) -> Dictionary:
+	var b := w.get_boss()
+	if b == null or not b.alive or b.ai.is_empty() or not b.ai[0].has_method("fire_points"):
+		return {}
+	var ai: Object = b.ai[0]
+	var px := func(p: Vector2) -> Array:
+		var q := (world_view.room_to_screen(p) + world_view.juice.offset) * k
+		return [roundi(q.x), roundi(q.y)]
+	var fires: Array = []
+	for p: Vector2 in ai.call("fire_points", b):
+		fires.append(px.call(p))
+	var fakes: Array = []
+	for u: int in PackedInt32Array(ai.get("decoys")):
+		var e := w.find_enemy(u)
+		if e != null and e.alive:
+			fakes.append(px.call(e.pos))
+	return {"kind": b.kind, "nguoi": ai.get("tails_hidden") == true, "lua_duoi": ai.get("tail_fire") == true, "that": px.call(b.pos),
+		"lua": fires, "gia": fakes}
 
 
 func _quit_after_results() -> void:

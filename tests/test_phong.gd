@@ -221,9 +221,9 @@ func _vat_co(rows: Array) -> PackedStringArray:
 	return out
 
 
-## Sơ đồ của chương 1 theo luật thiết kế màn mới (bể chiến đấu + Miếu + trùm phụ + Chợ + trùm).
-func _so_do_thiet_ke_moi() -> PackedStringArray:
-	var ch := _rules().chapter(1)
+## Sơ đồ của chương `n` (mặc định 1) theo luật thiết kế màn mới (bể chiến đấu + Miếu + trùm phụ + Chợ + trùm). test_chuong_2 gọi với n = 2.
+func _so_do_thiet_ke_moi(n: int = 1) -> PackedStringArray:
+	var ch := _rules().chapter(n)
 	var out := PackedStringArray()
 	for v: Variant in ch.get("so_do_chien_dau", []):
 		out.append(str(v))
@@ -570,6 +570,12 @@ func _loi_hep(g: Grid) -> Array:
 	return out
 
 
+## Lối hẹp của sơ đồ `id` (mảng Rect2i; rỗng = mọi lối rộng ≥ 3 ô) — test_chuong_2 bắt buộc cho mọi sơ đồ chương 2.
+func loi_hep_cua(id: String) -> Array:
+	var g := Grid.from_rows(_rules().room(id).get("luoi", []))
+	return [] if not g.errors.is_empty() else _loi_hep(g)
+
+
 ## Không túi cụt ở MỌI sơ đồ (gồm trùm phụ, trùm, Chợ, Miếu, phòng 0).
 func test_khong_tui_cut(t: Object) -> bool:
 	var rules := _rules()
@@ -821,9 +827,14 @@ func _la_so_do_phong_1(id: String) -> bool:
 ## chặn (≤ 20% sàn trống), ≤ 3 loại vật tương tác và `yeu_to` khai đúng, phần lấp 20–45% và trong lòng ≥ 8%; phòng chiến đấu có `cap` 1–3 và
 ## `khuon` hợp lệ.
 func test_thiet_ke_man_moi_so_do(t: Object) -> bool:
+	return kiem_thiet_ke_man(t, 1)
+
+
+## Thân của test_thiet_ke_man_moi_so_do cho chương `n` (test_chuong_2 dùng lại với n = 2).
+func kiem_thiet_ke_man(t: Object, n: int) -> bool:
 	var rules := _rules()
-	var ids := _so_do_thiet_ke_moi()
-	t.check(ids.size() >= SO_DO_CHIEN_DAU_M2 + 4, "đủ sơ đồ chương 1 theo thiết kế mới (có %d)" % ids.size())
+	var ids := _so_do_thiet_ke_moi(n)
+	t.check(ids.size() >= SO_DO_CHIEN_DAU_M2 + 4, "đủ sơ đồ chương %d theo thiết kế mới (có %d)" % [n, ids.size()])
 	for id in ids:
 		var m := rules.room(id)
 		var rows: Array = m.get("luoi", [])
@@ -911,8 +922,13 @@ func _yeu_to_chinh(rows: Array) -> String:
 ## Cả bể chương 1: cửa lệch (≥ 3 vị trí cửa khác nhau, ≥ nửa số sơ đồ có cửa lệch tâm ≥ 2 ô), hình bóng đôi một khác nhau, nhiều khuôn,
 ## hai sơ đồ cùng khuôn thì khác cơ chế chính (THIET_KE_MAN §3.2) — đo bằng yếu tố chính (vật tương tác chiếm nhiều ô nhất) khác nhau.
 func test_be_so_do_da_dang(t: Object) -> bool:
+	return kiem_be_da_dang(t, 1)
+
+
+## Thân của test_be_so_do_da_dang cho chương `n` (test_chuong_2 dùng lại với n = 2).
+func kiem_be_da_dang(t: Object, n: int) -> bool:
 	var rules := _rules()
-	var ch := rules.chapter(1)
+	var ch := rules.chapter(n)
 	var pool: Array = ch.get("so_do_chien_dau", [])
 	var cua_x := {}
 	var lech := 0
@@ -938,9 +954,9 @@ func test_be_so_do_da_dang(t: Object) -> bool:
 	t.check(cua_x.size() >= 3, "cửa ở ≥ 3 vị trí khác nhau trong bể (có %d)" % cua_x.size())
 	t.check(lech * 2 >= pool.size(), "≥ nửa bể có cửa lệch tâm ≥ 2 ô (có %d/%d)" % [lech, pool.size()])
 	# THIET_KE_MAN §3.2: 12 sơ đồ chiến đấu của chương phủ ≥ 5 trong 7 khuôn (M2: đủ 12 sơ đồ).
-	t.check(khuon.size() >= 5, "bể chương 1 phủ ≥ 5 trong 7 khuôn hình dạng (có %d: %s)" % [khuon.size(), str(khuon.keys())])
+	t.check(khuon.size() >= 5, "bể chương %d phủ ≥ 5 trong 7 khuôn hình dạng (có %d: %s)" % [n, khuon.size(), str(khuon.keys())])
 	# Hình bóng đôi một khác nhau (bể + Miếu + trùm phụ).
-	var ids := _so_do_thiet_ke_moi()
+	var ids := _so_do_thiet_ke_moi(n)
 	var na := {}
 	for id in ids:
 		na[id] = _mat_na(Grid.from_rows(rules.room(id).get("luoi", [])))

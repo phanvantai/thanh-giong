@@ -1,0 +1,51 @@
+{
+  "_ghi_chu": "Hang Hồ Tinh — phòng trùm chương 2 (docs/03 §4.1, §4.3; story 005, 28/10). Điểm trùm B (7, 4) trên bệ đầu hang; P (8, 24); không cửa D (thắng là sang tranh t4). Bốn cột đá 2 × 3 ở cột 5–6 / 9–10, hàng 8–10 và 16–18 (dải khô giữa cột 4–11 khi nước dâng tối đa). Nước dâng pha 3 (ho_tinh.gd của luồng trùm): mỗi 7 s đổi một cột ô sàn từ mỗi mép thành nước nông `,` — cột 1→3 bên trái, 14→12 bên phải; các cột đó hàng 5–20 là sàn khô (vài ô # ở mép hàng 4–5, 12–13, 21–24 chỉ là vách, bỏ qua). Lối mọi chỗ ≥ 3 ô, không túi cụt (test_phong, test_chuong_2).",
+  "id": "c2_tru",
+  "chuong": 2,
+  "loai": "trum",
+  "ten": "Hang Hồ Tinh",
+  "yeu_to": [],
+  "san": "hang",
+  "toi": 0.6,
+  "mot_cau": {
+    "hinh_bong": "Hang đá vôi lớn hình bầu dục, bốn cột đá 2×2 giữa hang; hai mép trái phải là sàn đá thấp nơi nước sẽ dâng.",
+    "co_che": "Pha 3 Long Quân dâng nước: nước nông lấn dần từ hai mép trái phải (tối đa 3 cột mỗi bên, cột 1–3 và 12–14), sàn khô còn dải giữa cột 4–11; đứng trong nước chậm nhưng đánh nhanh.",
+    "diem_nhan": "Ổ của Hồ Tinh trên bệ đá đầu hang có hai nhũ đá rủ, xương người và áo lông chim trắng vương trên đá."
+  },
+  "diem_nhan": [
+    {"loai": "be_ho_tinh", "x": 1, "y": 1, "w": 4, "h": 3, "chinh": true},
+    {"loai": "cot_da", "x": 5, "y": 8, "w": 5, "h": 3},
+    {"loai": "cot_da", "x": 5, "y": 16, "w": 5, "h": 3}
+  ],
+  "luoi": [
+    "################",
+    "################",
+    "#####......#####",
+    "###..........###",
+    "##.....B......##",
+    "##............##",
+    "#..............#",
+    "#..............#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#..............#",
+    "##............##",
+    "##............##",
+    "#..............#",
+    "#..............#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#....##..##....#",
+    "#..............#",
+    "#..............#",
+    "##............##",
+    "###..........###",
+    "####........####",
+    "####....P...####",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {}
+}

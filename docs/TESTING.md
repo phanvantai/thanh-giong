@@ -13,6 +13,7 @@ Mọi lệnh chạy ở gốc repo; `GODOT` = `/Applications/Godot.app/Contents/
 | 4 | `GODOT --headless --path . -s res://tools/do_hieu_nang.gd` | `Cảnh xấu nhất ... ĐẠT` (bước TB ≤ 500 µs) và `Mô phỏng 10 phút ... ĐẠT` (< 20 s, tiêu chí M0b (3)) |
 | 5 | `GODOT --headless --path . -s res://tools/mo_phong.gd -- --tong-phut=10` | Dòng `Tiêu chí M0b (3) … ĐẠT` (10 phút < 20 s; đo 18/10: ≈ 4,8 s) |
 | 6 | `GODOT --headless --path . -s res://tools/mo_phong.gd -- --lan=20 --seed=1 --kiem-phat-lai` | Mọi dòng `phát lại khớp`, mã thoát 0. `KẸT` / `LỖI` = lỗi thật (báo luồng C). Cờ đầy đủ ở đầu `tools/mo_phong.gd` |
+| 7 | `GODOT --headless --path . -s res://tools/mo_phong.gd -- --chuong=2 --lan=20 --bot=trung_binh --bat-tu --dung-phong=10` | (story 005) Chương 2 phòng 1–9: 20 dòng `dừng phòng 10`, 0 `KẸT` / `LỖI` / `SCRIPT ERROR`, "Quái kẹt" ≈ 1%. Thêm `--vu-khi=riu_xeo` để chạy bằng Rìu Xéo. Đo 28/10: 20/20 dừng phòng 10, phòng sạch trung vị 25 s, quái kẹt 0,7% |
 
 Các dòng `KIỂM dòng N: ...` / `LỖI kịch bản dòng N: ...` in ra trong lúc chạy (2) là của test kịch bản cố ý sai — chỉ dòng `FAIL` mới là lỗi.
 Rò rỉ lúc thoát (`ObjectDB instances were leaked`, `resources still in use`): lõi `src/core/` đã hết (18/10) — nay **thấy là lỗi thật**,
@@ -23,6 +24,10 @@ Bộ test lõi (luồng A): `tests/test_core.gd` (RNG tách luồng, lưới/đ�
 đạn và trần đạn, đi/dừng 0,06/0,04 s, tự đánh 0,08 + 0,10 s, hủy đòn, chọn mục tiêu, xuyên, đạn chạm đá, bất tử 0,6 s, "Né!", chạm thân,
 gai, luồng phòng → thẻ → cửa, đổi thẻ, chết/hồi sinh, nạp lại lúc chờ hồi sinh, rút thẻ, ngân sách/Tinh Anh, đợt 2),
 `tests/test_core_input.gd` (cần nổi, vùng chết, chạm đúp đúng/sai luật 07 §7, InputFrame, bàn phím, chạm vùng HUD, kịch bản chạm),
+`tests/test_chuong_2.gd` (story 005: 5 quái chương 2 theo 03 §2.2 — bầy Cáo Lửa, Ma Trơi mờ/ẩn/hiện bắn quạt, Dơi bật lùi và không dính người,
+bóng giả Hồ Ly, khiên + đâm giáo Yêu Binh; 14 sơ đồ c2_* theo luật thiết kế màn (dùng lại `test_phong.gd::kiem_thiet_ke_man` /
+`kiem_be_da_dang`, lối ≥ 3 ô bắt buộc), chuong.json chương 2, chuỗi rút sơ đồ 200 lượt, bể quái theo phòng, bot qua phòng 1–4; Rìu Xéo: tầm 96 / 120,
+về tay ≈ 1,28 s, xuyên + 2 lần mỗi quái, chạm tường quay về, một loạt bay cùng lúc, cấp 5 nảy, Nảy Tường / Xuyên Giáp),
 `tests/test_core_replay.gd` (tất định 3 lần, ghi → JSON → phát lại 3 lần cùng băm, seed 64 bit, lưu đầu phòng → tải → chơi tiếp cùng băm,
 SaveIO `.bak`, mọi bản ghi `tests/phat_lai/`).
 
@@ -71,6 +76,7 @@ Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có
 | `luu_giua_luot.txt` | `--seed=5 --moi` | (M2, story 002) Vào phòng 2, đánh dở, `mo_lai` (tắt app, mở lại) → tiếp tục đúng phòng 2 từ đầu phòng: ô P, đủ quái, giữ kỹ năng / vỏ sò / máu lúc vào phòng; chơi tiếp tới chọn thẻ |
 | `chet_tat_app.txt` | `--seed=5 --moi --phong=10` | (M2, story 002) Chết ở Thuồng Luồng (không bất tử) → bảng Hồi sinh? → `mo_lai` → vẫn bảng Hồi sinh? (không vào phòng), máu 0, quyền hồi sinh chưa dùng → Thôi → Kết quả |
 | `trum_ngu_tinh.txt` | `--seed=5 --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (M2, story 002) Ngư Tinh: tới pha 3 → 2 lò bật; đi tới lò nhặt Khối Sắt Nung, đứng yên ném trúng miệng (`kiem sat_nung` trung:1); hạ trùm → Kết quả (≈ 150 s mô phỏng) |
+| `trum_ho_tinh.txt` | `--seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` | (story 005 tiêu chí 6) Hồ Tinh: đứng tự đánh tới pha 2 (đuôi 9 → 6) → 3 bóng người (`kiem ho_tinh` nguoi:co ban:3), chụp `trum_ho_tinh_pha2.png` (cho `kiem_doc_duoc.py --ho-tinh`); đi về phía bản thật → trúng 3 đòn → hiện hình, bản giả tan, không hồi máu (≈ 60 s mô phỏng) |
 | `lang_luot.txt` | `--seed=5 --bat-tu --moi --lang` | (story 004 phần 1) Làng → Lên đường → Chọn chương (thẻ chương 2 khóa) → VÀO → lượt → Tạm dừng › Bỏ lượt hai bước → Kết quả → Về Làng (mở thêm Mặt Trống + Thư Tịch; Mặt Trống → màn Mặt Trống → Quay lại); lượt 2: Tạm dừng › Lưu và về Làng → thẻ Tiếp tục → Tiếp tục (đầu phòng 1) → Lưu và về Làng → Làng › Bỏ lượt → Kết quả → Làng (lưới dưới có Thành tựu / Trang phục / Thử thách). Chạy một mình (`--moi`) |
 | `mat_trong.txt` | `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/lang_mat_trong.json` | (story 004 phần 2) Mặt Trống: chọn Thân Rồng → Khắc trừ 150 vỏ sò (1000 → 850), ô vòng 4 khóa; Lò Đúc: Nâng Lao Đồng trừ 600 (→ 250), Mở Nỏ Đồng miễn phí (đã thắng chương 1); Mặt Trống: thiếu sò thì Khắc không trừ; lượt sau máu 110/110 + Lao Đồng cấp 2. Chạy một mình |
 | `cua_hang_stub.txt` | `--seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json` | (story 004 phần 4) Monetization Stub: chết ở phòng 10 → Hồi sinh? → "Xem quảng cáo · hồi 50%" (hộp [Quảng cáo giả lập] 1 s) → 50/100, đếm 1 quảng cáo; Bỏ lượt → Kết quả → "+50% vỏ sò (quảng cáo)" (40 → 60); lượt 2 chết → Thôi → Kết quả THUA; Cửa hàng: dải BẢN THỬ, mua 120 Ngọc (Đồng ý → 120), Ấn Thủy Phủ Hủy (không đổi) rồi Đồng ý (quyền + 300 → 420), Khôi phục giao dịch. Chạy một mình |

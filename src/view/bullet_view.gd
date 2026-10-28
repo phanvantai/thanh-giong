@@ -12,6 +12,8 @@ const ENEMY_SHEETS: PackedStringArray = ["dan/dan_dich_a.png", "dan/dan_dich_b.p
 const PLAYER_SHEET := "dan/lao.png"
 const HOT_SHEET := "dan/lao_sat_nung.png"
 const F_SAT_NUNG := 1 << 6              # SkillEffects.F_SAT_NUNG (luồng C, cờ đạn ta bit 6)
+const AXE_SHEET := "dan/riu.png"
+const F_AXE := 16                       # BulletManager.F_AXE: viên là Rìu Xéo → tờ xoay dan/riu.png (khung theo thời gian, không theo hướng)
 const TAIL_LEN := 15.0                  # px logic sau tâm đạn (phần trong đĩa bị đĩa che; lộ ra ~8 px)
 ## Hệ số vẽ đĩa đạn địch so với tờ (`ti_le_hien` trong khung_hinh.json). Tờ D sửa lượt 2 đã vẽ đĩa đúng cỡ mockup (bán kính ngoài 4r + 6 px
 ## texture: vành mực 3 px + quầng 3,5 px ngoài hitbox) nên = 1 — vẽ 1 : 1. Trước đây F nhân ×1,4 cho tờ cũ vẽ đúng đường kính hitbox.
@@ -28,6 +30,8 @@ var _enemy_fps: float = 6.0
 var _player_mmi: Array[MultiMeshInstance2D] = []    # 16 hướng lao thường
 var _hot_mmi: Array[MultiMeshInstance2D] = []       # 16 hướng lao Sắt Nung
 var _player_dirs: int = 16
+var _axe_mmi: Array[MultiMeshInstance2D] = []       # 8 khung xoay Rìu Xéo (rỗng nếu thiếu tờ → rìu vẽ bằng lao như cũ)
+var _axe_fps: float = 16.0
 var _t: float = 0.0
 var _col: int = -1
 
@@ -69,6 +73,16 @@ func setup(frames: Dictionary, enemy_parent: Node2D, player_parent: Node2D) -> v
 		_enemy_mmi.append(_make_mmi(texs[0], cs.x * k * enemy_vis_scale, cs.y * k * enemy_vis_scale, World.ENEMY_BULLET_CAP, enemy_layer))
 	_player_mmi = _make_dir_set(frames, PLAYER_SHEET)
 	_hot_mmi = _make_dir_set(frames, HOT_SHEET) if ResourceLoader.exists("res://assets/" + HOT_SHEET) else _player_mmi
+	if ResourceLoader.exists("res://assets/" + AXE_SHEET):
+		var ax: Dictionary = frames.get(AXE_SHEET, {})
+		var akp := UiKit.khung_px(ax, Vector2i(112, 112))
+		var ak := UiKit.ti_le(ax)
+		var acot := maxi(1, int(ax.get("cot", 8)))
+		_axe_fps = float(ax.get("fps_goi_y", 16))
+		var aimg := _load_image("res://assets/" + AXE_SHEET)
+		for f in int(ax.get("so_khung", acot)):
+			var src := Rect2i((f % acot) * akp.x, (f / acot) * akp.y, akp.x, akp.y)
+			_axe_mmi.append(_make_mmi(_cut(aimg, src), akp.x * ak, akp.y * ak, World.PLAYER_BULLET_CAP, player_layer))
 
 
 ## Ô vừa khít của hàng cỡ `row` (`khung_theo_hang`, px texture, cắt giữa ô) — quad nhỏ hơn cho đạn nhỏ, đỡ tô thừa. Thiếu thì cả ô.
@@ -218,11 +232,17 @@ func update_bullets(world: World, lag: float, delta: float) -> void:
 	var pb := world.player_bullets
 	var step_angle := TAU / float(_player_dirs)
 	var split := _hot_mmi != _player_mmi
+	var ac := PackedInt32Array()
+	ac.resize(_axe_mmi.size())
 	for i in pb.count:
 		var v := pb.vel[i]
 		var d := posmod(roundi(atan2(v.y, v.x) / step_angle), _player_dirs)
 		var p := pb.pos[i] - v * lag
-		if split and (pb.flags[i] & F_SAT_NUNG) != 0:
+		if not _axe_mmi.is_empty() and (pb.flags[i] & F_AXE) != 0:
+			var f := (int(_t * _axe_fps) + i) % _axe_mmi.size()
+			_axe_mmi[f].multimesh.set_instance_transform_2d(ac[f], Transform2D(0.0, p))
+			ac[f] += 1
+		elif split and (pb.flags[i] & F_SAT_NUNG) != 0:
 			_hot_mmi[d].multimesh.set_instance_transform_2d(hc[d], Transform2D(0.0, p))
 			hc[d] += 1
 		else:
@@ -233,6 +253,8 @@ func update_bullets(world: World, lag: float, delta: float) -> void:
 	if split:
 		for d in _hot_mmi.size():
 			_hot_mmi[d].multimesh.visible_instance_count = hc[d]
+	for f in _axe_mmi.size():
+		_axe_mmi[f].multimesh.visible_instance_count = ac[f]
 
 
 ## Số MultiMesh đang có viên (kiểm draw call).
@@ -247,4 +269,6 @@ func active_batches() -> int:
 	if _hot_mmi != _player_mmi:
 		for m in _hot_mmi:
 			n += 1 if m.multimesh.visible_instance_count > 0 else 0
+	for m in _axe_mmi:
+		n += 1 if m.multimesh.visible_instance_count > 0 else 0
 	return n

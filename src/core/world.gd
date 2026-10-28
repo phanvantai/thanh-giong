@@ -331,6 +331,19 @@ func _recompute_stats() -> void:
 		"low_hp_atk_pct": 0.0,
 		"low_hp_move_pct": 0.0,
 	}
+	# Rìu Xéo (02 §6): `dan.loai = "riu"` → bay ra `dan.tam` px rồi về tay (World._steer_axes); cấp 3 tầm +`cap3.tam_them`, cấp 5 nảy sang
+	# quái khác trong `cap5.nay_ban_kinh` px. Chỉ có khóa `axe_*` khi cầm Rìu (vũ khí khác không đổi gì).
+	if str(dan.get("loai", "")) == "riu":
+		var lv := state.weapon_level()
+		var c3: Dictionary = w.get("cap3", {}) if w.get("cap3") is Dictionary else {}
+		var c5: Dictionary = w.get("cap5", {}) if w.get("cap5") is Dictionary else {}
+		s["axe_range"] = float(dan.get("tam", 96)) + (float(c3.get("tam_them", 0)) if lv >= 3 else 0.0)
+		s["axe_hop"] = float(c5.get("nay_ban_kinh", 0)) if lv >= 5 else 0.0
+		s["axe_range_per_bounce_stack"] = float(w.get("nay_tuong_tam_moi_chong", 16))
+		s["axe_pierce_bonus"] = float(w.get("xuyen_giap_them_st", 0.15))
+		s["axe_catch"] = float(dan.get("ban_kinh_bat", 8))
+		s["axe_life"] = float(dan.get("song_toi_da", 6.0))
+		s["bullet_pierce"] = 0
 	MetaEffects.modify_stats(self, s)
 	if skill_effects != null and skill_effects.has_method("modify_stats"):
 		skill_effects.call("modify_stats", self, s)
@@ -483,6 +496,8 @@ func step(f: InputFrame) -> Array[Dictionary]:
 	_tick_enemies()
 	_separate_enemies()
 	_tick_telegraphs()
+	if player.stats.has("axe_range"):
+		_steer_axes()
 	player_bullets.advance(DT)
 	enemy_bullets.advance(DT)
 	_collide_player_bullets()
@@ -812,6 +827,8 @@ func fire_player_volley() -> bool:
 		if i >= 0:
 			n += 1
 			_apply_shot_extras(player_bullets, i, shot)
+			if s.has("axe_range"):
+				_make_axe(player_bullets, i)
 	push_event(Events.ATTACK_FIRED, {"count": n, "dir": dir})
 	if n > 0:
 		push_event(Events.BULLET_SPAWNED, {"side": "player", "count": n})
@@ -828,6 +845,111 @@ func _apply_shot_extras(bm: BulletManager, i: int, shot: Dictionary) -> void:
 	bm.bounce_k[i] = float(shot.get("bounce_k", 1.0))
 	bm.pierce_k[i] = float(shot.get("pierce_k", 1.0))
 	bm.pierce_min[i] = float(shot.get("pierce_min", 0.0))
+
+
+# ------------------------------------------------------------------ Rìu Xéo (02 §6, §14; 07 §8)
+
+## Còn được ra đòn vũ khí không: Rìu Xéo chỉ một loạt bay cùng lúc — ném lại khi **mọi rìu đã về tay** (và hồi xong, Player kiểm).
+## Vũ khí khác: luôn true.
+func can_fire_weapon() -> bool:
+	if not player.stats.has("axe_range"):
+		return true
+	return axes_in_flight() == 0
+
+
+## Số rìu đang bay.
+func axes_in_flight() -> int:
+	var pb := player_bullets
+	var n := 0
+	for i in pb.count:
+		if (pb.flags[i] & BulletManager.F_AXE) != 0:
+			n += 1
+	return n
+
+
+## Tầm bay ra của rìu (px): `axe_range` (cấp 3 đã cộng) + Nảy Tường đổi thành +16 px mỗi chồng (02 §6).
+func axe_range() -> float:
+	var s := player.stats
+	return float(s.get("axe_range", 96.0)) + float(skills.count("thuy_nay_tuong")) * float(s.get("axe_range_per_bounce_stack", 16.0))
+
+
+## Đổi viên vừa bắn thành rìu: bỏ xuyên / nảy của kỹ năng (rìu xuyên mọi quái theo luật riêng); Xuyên Giáp đổi thành +15% sát thương.
+func _make_axe(pb: BulletManager, i: int) -> void:
+	var fl := pb.flags[i] | BulletManager.F_AXE
+	fl &= ~(BulletManager.F_BOUNCE | BulletManager.F_AXE_BACK | BulletManager.F_AXE_HOP | BulletManager.F_AXE_HOPPED)
+	pb.flags[i] = fl
+	pb.pierce[i] = 0
+	pb.bounces[i] = 0
+	pb.bounce_k[i] = 1.0
+	pb.pierce_k[i] = 1.0
+	pb.pierce_min[i] = 0.0
+	pb.owner[i] = 0
+	if skills.count("kim_xuyen_giap") > 0:
+		pb.damage[i] *= 1.0 + float(player.stats.get("axe_pierce_bonus", 0.15))
+	pb.base_damage[i] = pb.damage[i]
+
+
+## Rìu quay đầu (hết tầm / chạm tường): sang lượt về, tập trúng mới (mỗi quái thêm tối đa 1 lần). Cấp 5: thử nảy sang quái khác trước.
+func _axe_turn(pb: BulletManager, i: int) -> void:
+	var fl := pb.flags[i]
+	var hop_r := float(player.stats.get("axe_hop", 0.0))
+	var out_hits := pb.hit_lists[i]
+	pb.hit_lists[i] = PackedInt32Array()
+	fl |= BulletManager.F_AXE_BACK
+	if hop_r > 0.0 and (fl & BulletManager.F_AXE_HOPPED) == 0:
+		var best: Enemy = null
+		var best_d := hop_r
+		for e in enemies:
+			if not e.is_targetable() or out_hits.has(e.uid):
+				continue
+			var d := e.aim_point().distance_to(pb.pos[i])
+			if d <= best_d:
+				best_d = d
+				best = e
+		if best != null:
+			fl |= BulletManager.F_AXE_HOP | BulletManager.F_AXE_HOPPED
+			pb.owner[i] = best.uid
+			pb.age[i] = 0.0
+	pb.flags[i] = fl
+
+
+## Mỗi bước trước khi đạn đi: rìu bay ra hết tầm thì quay đầu; đang nảy thì lái tới quái đích; đang về thì lái về tay, tới tay thì mất.
+func _steer_axes() -> void:
+	var pb := player_bullets
+	var range_px := axe_range()
+	var catch_r := float(player.stats.get("axe_catch", 8.0))
+	var life := float(player.stats.get("axe_life", 6.0))
+	var i := pb.count - 1
+	while i >= 0:
+		var fl := pb.flags[i]
+		if (fl & BulletManager.F_AXE) == 0:
+			i -= 1
+			continue
+		var spd := pb.vel[i].length()
+		if (fl & BulletManager.F_AXE_BACK) == 0:
+			if pb.age[i] * spd >= range_px:
+				_axe_turn(pb, i)
+				fl = pb.flags[i]
+			else:
+				i -= 1
+				continue
+		if (fl & BulletManager.F_AXE_HOP) != 0:
+			var t := find_enemy(pb.owner[i])
+			if t == null or not t.is_targetable() or pb.has_hit(i, t.uid) or pb.age[i] * spd > 3.0 * float(player.stats.get("axe_hop", 48.0)):
+				fl &= ~BulletManager.F_AXE_HOP
+				pb.flags[i] = fl
+			else:
+				var dt := t.aim_point() - pb.pos[i]
+				if dt.length_squared() > 0.0001:
+					pb.vel[i] = dt.normalized() * spd
+				i -= 1
+				continue
+		var to := player.pos - pb.pos[i]
+		if to.length() <= maxf(catch_r, spd * DT) or pb.age[i] > life:
+			pb.remove_at(i)
+		elif to.length_squared() > 0.0001:
+			pb.vel[i] = to.normalized() * spd
+		i -= 1
 
 
 ## Bắn thêm đạn ta ngoài đòn chính (Liên Xạ, mảnh Giáp Đồng...): mỗi phần tử như `volley` của on_fire, thêm `pos` (gốc,
@@ -856,6 +978,11 @@ func _collide_player_bullets() -> void:
 	while i >= 0:
 		var p := pb.pos[i]
 		var pc := Grid.cell_of(p)
+		var is_axe := (pb.flags[i] & BulletManager.F_AXE) != 0
+		if is_axe:
+			_collide_axe(pb, i, p, pc)
+			i -= 1
+			continue
 		if grid.blocks_bullet(pc):
 			if grid.is_prop(pc):
 				props.on_bullet(self, pc, "player")
@@ -891,6 +1018,35 @@ func _collide_player_bullets() -> void:
 				pb.remove_at(i)
 				break
 		i -= 1
+
+
+## Rìu: lượt đi chạm ô chặn đạn (tường, vò…) → vật nhận 1 đòn, rìu lùi về chỗ trước và quay về ngay. Lượt về bay xuyên tường (luôn về tới
+## tay, không kẹt sau góc đá). Xuyên mọi quái; mỗi quái một lần mỗi lượt (`hit_lists`); khiên Yêu Binh không chặn (cờ F_AXE).
+func _collide_axe(pb: BulletManager, i: int, p: Vector2, pc: Vector2i) -> void:
+	var back := (pb.flags[i] & BulletManager.F_AXE_BACK) != 0
+	if not back and grid.blocks_bullet(pc):
+		if grid.is_prop(pc):
+			props.on_bullet(self, pc, "player")
+		push_event(Events.BULLET_BLOCKED, {"side": "player", "pos": p, "cell": pc, "tile": grid.tile(pc), "riu": true})
+		pb.pos[i] = p - pb.vel[i] * DT
+		_axe_turn(pb, i)
+		return
+	var r := pb.radius[i]
+	for e in enemies:
+		if not e.is_targetable() or pb.has_hit(i, e.uid):
+			continue
+		var part := e.overlap(p, r)
+		if part < 0:
+			continue
+		e.last_hit_part = part
+		var blocked := false
+		for a in e.ai:
+			if a.blocks_bullet(e, self, p, pb.vel[i], pb.flags[i]):
+				blocked = true
+		pb.add_hit(i, e.uid)
+		if blocked:
+			continue
+		_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i], pb.flags[i])
 
 
 ## Đạn ta chạm tường còn lượt nảy: lùi về vị trí trước, lật vận tốc theo trục vừa vào tường (góc: lật cả hai), ×bounce_k.

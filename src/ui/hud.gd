@@ -395,6 +395,9 @@ func _on_events(events: Array[Dictionary]) -> void:
 				# Ngư Tinh vào pha 3, lò rèn bật lửa (03 §3.3 "Gợi ý lần đầu vào pha 3", 05 §7.3): xếp sau dải tên pha.
 				if str(e.get("action", "")) == "lo_ren_bat":
 					hint_once("sat_nung", UiKit.tr_or("ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"))
+				elif str(e.get("action", "")) == "dang_nuoc":
+					# Hồ Tinh vào pha 3 (03 §4.3 "Bắt đầu pha: dải chữ"): mỗi lần vào pha, sau dải tên pha.
+					show_banner(UiKit.tr_or("ui.thong_bao.dang_nuoc", "Long Quân dâng nước phá hang!"))
 			Events.RELIC_GAINED:
 				show_banner(UiKit.trf("ui.thong_bao.than_khi", "Thần khí: %s", [UiKit.skill_name(str(e.get("id", "")))]))
 			Events.SKILL_TAKEN:
@@ -792,7 +795,11 @@ func current_boss() -> Enemy:
 
 ## Vạch trên thanh máu trùm = ngưỡng pha thật của trùm (`phase_thresholds`, thường 66% / 33% — 05 §3). Trùm một pha (Thuồng Luồng)
 ## không có vạch: vạch giả sẽ khiến người chơi chờ một lần đổi pha không bao giờ tới (ghi chú luồng B M1).
+## Vạch chia thanh máu trùm: AI trùm có `bar_marks()` (Hồ Tinh: 8 ranh của 9 đốt máu, 03 §4.3) thì dùng nó, không thì ngưỡng pha.
 static func boss_marks(b: Enemy) -> PackedFloat32Array:
+	for a in b.ai:
+		if a.has_method("bar_marks"):
+			return a.call("bar_marks")
 	return b.phase_thresholds
 
 

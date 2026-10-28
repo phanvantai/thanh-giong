@@ -154,7 +154,8 @@ func test_nang_lao_dong_tru_vo_so(t: Object) -> bool:
 	return true
 
 
-## 02 §6: Nỏ Đồng mở khi thắng chương 1 (Thường), miễn phí, cấp 1; chưa thắng thì khóa; Rìu / Long Châu chưa có dữ liệu → sắp có.
+## 02 §6: Nỏ Đồng mở khi thắng chương 1 (Thường), miễn phí, cấp 1; chưa thắng thì khóa; Rìu Xéo (story 005) khóa tới khi thắng chương 2;
+## Long Châu chưa có dữ liệu → sắp có.
 func test_mo_no_dong_khi_thang_chuong_1(t: Object) -> bool:
 	var p := _profile({"vo_so": 5000})
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.LOCKED, "chưa thắng chương 1: khóa")
@@ -169,8 +170,30 @@ func test_mo_no_dong_khi_thang_chuong_1(t: Object) -> bool:
 	t.eq(int(p["vo_so"]), 5000, "mở không tốn vỏ sò (không bán)")
 	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ cấp 1")
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UPGRADE, "Nỏ nâng được")
-	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.SOON, "Rìu: sắp có")
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "Rìu: khóa (chưa thắng chương 2)")
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.SOON, "Long Châu: sắp có")
 	t.eq(LoDuc.summary(p), "lao_dong:1,no_dong:1", "tóm tắt")
+	return true
+
+
+## 02 §6 / 04 §4: Rìu Xéo mở khi thắng chương 2 ở Thường (Ác Mộng không thay), miễn phí, cấp 1, nâng theo gia_nang.
+func test_mo_riu_xeo_khi_thang_chuong_2(t: Object) -> bool:
+	var p := _profile({"vo_so": 5000, "chuong_thang": [1]})
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "thắng chương 1 chưa đủ")
+	p["ac_mong_thang"] = [2]
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "thắng Ác Mộng chương 2 không thay cho Thường")
+	p["chuong_thang"] = [1, 2]
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.CAN_UNLOCK, "thắng chương 2 Thường: mở được")
+	t.check(LoDuc.unlock(p, "riu_xeo"), "mở Rìu")
+	t.eq(int(p["vo_so"]), 5000, "mở không tốn vỏ sò")
+	t.eq(LoDuc.level(p, "riu_xeo"), 1, "Rìu cấp 1")
+	t.eq(LoDuc.next_cost(p, "riu_xeo"), 600, "giá lên cấp 2 = 600 (04 §4)")
+	t.check(LoDuc.upgrade(p, "riu_xeo"), "nâng Rìu")
+	t.eq(LoDuc.level(p, "riu_xeo"), 2, "Rìu cấp 2")
+	var w := _world_from(p, "riu_xeo")
+	t.eq(w.state.weapon_id, "riu_xeo", "lượt với Rìu")
+	t.near(float(w.player.stats["w_dmg"]), 1.1, 0.0001, "Rìu ×1,1 sát thương")
+	t.eq(int(w.player.stats["bullet_kind"]), 2, "đạn Rìu (dan.hinh 2)")
 	return true
 
 

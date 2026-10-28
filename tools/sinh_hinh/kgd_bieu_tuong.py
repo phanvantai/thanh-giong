@@ -339,6 +339,13 @@ def _gl_them(id_):
         G.net([(-0.8, 0.05), (0.0, 0.32), (0.8, 0.05)], 0.05)
         lao(G, 0.0, -0.18, -math.pi / 2, 1.25, 0.08)
         G.poly([(-0.14, 0.42), (0.14, 0.42), (0.14, 0.6), (-0.14, 0.6)], NGHE)
+    elif id_ == "riu_xeo":
+        # Rìu Xéo (M3): cán gỗ chéo, họng đồng, lưỡi hia lệch nghệ — sừng dưới quặp về cán (cùng hình kg_riu)
+        G.net([(-0.62, 0.86), (0.08, -0.62)], 0.15, mau=GIAY_TOI)
+        G.poly([(-0.06, -0.78), (0.24, -0.66), (0.08, -0.3), (-0.2, -0.42)], NGHE)
+        G.poly(muot([(0.18, -0.7), (0.5, -0.86), (0.86, -0.62), (0.92, -0.12), (0.72, 0.32), (0.42, 0.44), (0.5, 0.18), (0.38, -0.12),
+                     (0.12, -0.36)], 3, kin=True), NGHE)
+        G.net([(0.78, -0.6), (0.82, -0.12), (0.62, 0.24)], 0.05, mau=GIAY_TOI)
     elif id_ == "hoi_mau":
         tim(G, 0, 0.12, 0.85, mau=SON)
         G.net([(0.0, -0.32), (0.0, 0.38)], 0.16)
@@ -457,7 +464,7 @@ DANH_SACH = [
 SONG_KY_H2 = {"sk_kim_thuy": "thuy", "sk_thuy_moc": "moc", "sk_moc_hoa": "hoa", "sk_hoa_tho": "tho", "sk_tho_kim": "kim"}
 # M2 (08 §1): đủ 30 kỹ năng + 5 Song Kỹ + 5 Thần khí (M1 có 22 ô; M2 thêm 10 Mộc/Thổ, 5 Song Kỹ, 3 Thần khí — luồng D).
 DA_VE = [i for (i, _, _) in DANH_SACH]
-VU_KHI = [("lao_dong", "Lao Đồng"), ("no_dong", "Nỏ Đồng")]   # Lò Đúc M2 (05 §4.3); Rìu Xéo, Long Châu: M3+
+VU_KHI = [("lao_dong", "Lao Đồng"), ("no_dong", "Nỏ Đồng"), ("riu_xeo", "Rìu Xéo")]   # Lò Đúc M2 (05 §4.3); Rìu Xéo M3 (ô thêm cuối); Long Châu: M4
 O = 128
 
 

@@ -325,8 +325,11 @@ func _add_rot_piece(sh: Dictionary, m: Dictionary, at: Vector2, d: Vector2, k: f
 
 func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 	var ch := e.chain
-	var sh := _sheet("trum/%s.png" % e.kind)
+	var sh := _sheet("trum/%s.png" % e.kind.trim_suffix("_gia"))
 	var shift := -e.vel * lag
+	if str((sh.get("meta", {}) as Dictionary).get("kieu_than", "")) == "cao":
+		_add_fox(e, sh, shift, flashing)
+		return
 	var hidden := not ch.any_enabled()
 	if bool(_was_hidden.get(e.uid, false)) != hidden:
 		_was_hidden[e.uid] = hidden
@@ -365,6 +368,129 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 		_items[_items.size() - 1]["boss"] = true
 	if n > 1:
 		_trail(e.uid, ch.pos[n - 1] + shift, delta)
+
+
+# -----------------------------------------------------------------------------------------------------------------------------
+# Trùm cáo chương 2 (Cáo Ba Đuôi, Hồ Tinh — tờ `kieu_than` "cao" của D, khung_hinh.json): THÂN là thú bốn chân nhìn nghiêng — không xoay
+# theo hướng chạy, chỉ lật ngang theo hướng nhìn; ĐUÔI là các chuỗi 3 đốt bám mông, mỗi đốt xoay theo vector tới đốt cha (đốt 1 → thân).
+# Tư thế thân: thuộc tính AI `hinh` (hoặc `Enemy.vars.hinh`) → `tu_the` của tờ; không có thì theo `anim`. Bản giả (`vars.gia` hoặc kind
+# `<id>_gia`): chóp đuôi không lửa, hóa người không có đuôi lửa sau lưng (03 §4.2 C, §4.3 D). Chỉ là hình — hitbox/AI của luồng B.
+
+var _fox_left: Dictionary = {}         # uid → bool (giữ hướng nhìn khi đứng thẳng đứng)
+
+
+static func is_decoy(e: Enemy) -> bool:
+	return bool(e.vars.get("gia", false)) or e.kind.ends_with("_gia")
+
+
+## Tư thế thân cáo: AI `hinh` → vars.hinh → theo anim (windup/attack → vo, choáng → choang, còn lại di).
+static func fox_pose(e: Enemy) -> String:
+	for a in e.ai:
+		if a != null and a.get("hinh") != null and str(a.get("hinh")) != "":
+			return str(a.get("hinh"))
+	if e.vars.get("hinh") is String and str(e.vars["hinh"]) != "":
+		return str(e.vars["hinh"])
+	if e.is_stunned() or e.anim == "stun":
+		return "choang"
+	if e.anim == "windup" or e.anim == "attack":
+		return "vo"
+	return "di"
+
+
+## Đốt thứ mấy trong đuôi (1 = sát thân) và chỉ số đốt cha: theo id `duoi_<k>_<j>` nếu có, không thì theo thứ tự [thân, đuôi1 1..n, ...].
+static func fox_tail_link(ch: Chain, i: int, seg_n: int) -> Vector2i:
+	var main := ch.main_index
+	var id := ch.part_id[i] if i < ch.part_id.size() else ""
+	var parts := id.split("_")
+	if parts.size() >= 3 and parts[0] == "duoi" and parts[parts.size() - 1].is_valid_int():
+		var j := int(parts[parts.size() - 1])
+		if j <= 1:
+			return Vector2i(1, main)
+		var want := "_".join(parts.slice(0, parts.size() - 1)) + "_%d" % (j - 1)
+		var at := ch.part_id.find(want)
+		return Vector2i(j, at if at >= 0 else i - 1)
+	var r := i if i < main else i - 1
+	var j2 := r % maxi(1, seg_n) + 1
+	return Vector2i(j2, main if j2 == 1 else i - 1)
+
+
+func _add_fox(e: Enemy, sh: Dictionary, shift: Vector2, flashing: bool) -> void:
+	var ch := e.chain
+	var meta: Dictionary = sh.get("meta", {})
+	var manh: Dictionary = sh.get("manh", {})
+	var k := float(sh.get("k", 0.25))
+	var gia := is_decoy(e)
+	var pose := fox_pose(e)
+	var tt: Dictionary = meta.get("tu_the", {}) if meta.get("tu_the") is Dictionary else {}
+	if absf(e.facing.x) > 0.05:
+		_fox_left[e.uid] = e.facing.x < 0.0
+	var left := bool(_fox_left.get(e.uid, false))
+	var main := ch.main_index
+	var body_at := ch.pos[main] + shift
+	var human := pose == "nguoi" and tt.has("nguoi")
+	if not human:
+		var seg_n := int(meta.get("so_dot_duoi", 3))
+		var dm: Dictionary = meta.get("duoi_manh", {}) if meta.get("duoi_manh") is Dictionary else {}
+		var lua_fps := float(meta.get("fps_lua", 6))
+		for i in range(ch.size() - 1, -1, -1):
+			if i == main or ch.enabled[i] == 0:
+				continue
+			var link := fox_tail_link(ch, i, seg_n)
+			var at := ch.pos[i] + shift
+			var par := clampi(link.y, 0, ch.size() - 1)
+			var d := ch.pos[par] - ch.pos[i]
+			var piece := str(dm.get(str(link.x), "duoi_giua"))
+			if link.x >= seg_n:
+				if pose == "tu_lua" and dm.has("3_tu"):
+					piece = str(dm["3_tu"])
+				elif not gia and dm.get("3_that") is Array and not (dm["3_that"] as Array).is_empty():
+					var arr: Array = dm["3_that"]
+					piece = str(arr[(int(_t * lua_fps) + i) % arr.size()])
+				else:
+					piece = str(dm.get("3", piece))
+			_add_piece(sh, piece, at, d, flashing, ch.radius[i], UiKit.SON)
+			_items[_items.size() - 1]["boss"] = true
+	if human and not gia and meta.get("nguoi") is Dictionary:
+		var ng: Dictionary = meta["nguoi"]
+		var fl: Array = ng.get("lua_lung", [])
+		if not fl.is_empty():
+			var fi := int(_t * float(ng.get("lua_hz", 3)) * float(fl.size())) % fl.size()
+			var neo: Array = ng.get("neo_lua_lung", [0, 0])
+			var off := Vector2(float(neo[0]) * (-1.0 if left else 1.0), float(neo[1]))
+			_add_flat(sh, manh.get(str(fl[fi]), {}), body_at + off, left, k, flashing)
+	var bp := _fox_body_piece(tt, pose, e)
+	if not manh.has(bp):
+		_items.append({"circle": true, "center": body_at, "r": ch.radius[main], "col": UiKit.SON, "flash": flashing, "boss": true})
+		return
+	_add_flat(sh, manh[bp], body_at, left, k, flashing)
+
+
+## Mảnh thân theo tư thế: `tu_the[pose]` là chuỗi (một khung) hoặc mảng (chạy theo `fps_than`, nhóm `nguoi` theo `nguoi.fps`; đứng yên thì khung 0).
+func _fox_body_piece(tt: Dictionary, pose: String, e: Enemy) -> String:
+	var v: Variant = tt.get(pose, tt.get("di", ""))
+	if v is Array and not (v as Array).is_empty():
+		var arr: Array = v
+		var fps := 6.0
+		var meta_fps: Variant = (_sheets.get("trum/%s.png" % e.kind.trim_suffix("_gia"), {}) as Dictionary).get("meta", {})
+		if meta_fps is Dictionary:
+			fps = float((meta_fps as Dictionary).get("fps_than", 6))
+			if pose == "nguoi" and (meta_fps as Dictionary).get("nguoi") is Dictionary:
+				fps = float(((meta_fps as Dictionary)["nguoi"] as Dictionary).get("fps", 2))
+		if pose != "nguoi" and e.vel.length_squared() < 1.0:
+			return str(arr[0])
+		return str(arr[int(_t * fps + float(e.uid) * 0.37) % arr.size()])
+	return str(v)
+
+
+## Mảnh không xoay (thân cáo, bóng người, đuôi lửa): lật ngang khi nhìn trái (scale x âm), gốc = `tam` của mảnh.
+func _add_flat(sh: Dictionary, m: Dictionary, at: Vector2, left: bool, k: float, flashing: bool) -> void:
+	if m.is_empty():
+		return
+	var kk: Array = m.get("khung", [16, 16])
+	var sz := Vector2(float(kk[0]), float(kk[1]))
+	var tam: Array = m.get("tam", [sz.x / 2.0, sz.y / 2.0])
+	_items.append({"tex": sh["tex"], "src": Rect2(float(m.get("x", 0)), float(m.get("y", 0)), sz.x, sz.y), "center": at, "size": sz,
+		"k": -k if left else k, "ky": k, "off": Vector2(float(tam[0]), float(tam[1])), "rot": 0.0, "flash": flashing, "boss": true})
 
 
 ## Mảnh đầu theo miệng của AI trùm (tờ có `mieng_khung` — Ngư Tinh, 03 §3.3): choáng (sắt nung) → `choang`; há (`mouth` 2) → `ha`
@@ -549,7 +675,8 @@ func boss_rects() -> Array[Rect2]:
 			var r := float(it["r"]) * 0.75
 			out.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 			continue
-		var sz: Vector2 = (it["size"] as Vector2) * float(it.get("k", 1.0)) * 0.7
+		# k âm = thân cáo lật trái (dòng `"k": -k if left`): khung va chạm vẫn dương.
+		var sz: Vector2 = ((it["size"] as Vector2) * float(it.get("k", 1.0)) * 0.7).abs()
 		out.append(Rect2(c - sz / 2.0, sz))
 	return out
 

@@ -1,0 +1,192 @@
+class_name AmbushAI
+extends EnemyAI
+## Kiểu AI `don_tho` (docs/03 §2, 07 §8): quái biến mất rồi hiện ra chỗ khác.
+## M3 — `kieu = "dich_chuyen"`: **Ma Trơi** (03 §2.2). Đứng yên (`toc` 0), mỗi `chu_ky` (3 s) một vòng:
+##   HIEN  — đứng yên, bị đánh được; hết hồi (đếm theo `tempo_mult`) → MO.
+##   MO    — **mờ đi** `mo_di` (0,5 s): `anim = "windup"`, vẫn bị đánh / chạm được (đọc được: "nó sắp đi") → AN.
+##   AN    — **vòng xanh báo chỗ mới** `bao_truoc` (0,5 s): quái đã dời tới chỗ mới nhưng `targetable = false`, không chạm, `anim = "an"`
+##           (view không vẽ thân, chỉ vòng — Telegraph.ring soft, sát thương 0) → hiện ra, **bắn quạt** `so_vien` (3) viên ±`goc_quat` (15°)
+##           `toc_dan` (100) px/s về phía người chơi (Tinh Anh +1 viên quạt, 02 §8) → HIEN (hồi = chu_ky − mo_di − bao_truoc).
+##   Đạn 12 ≤ 15: báo trước không bắt buộc (02 §5.1); vòng xanh 0,5 s là báo trước của chỗ bắn.
+## Chọn chỗ mới (luồng `world.rng.ai`, một `randi_range`): ô sàn trơn (`.`; không gai, nước, vật), thân đứng vừa, cách người chơi trong
+## `khoang_cach` [gần, xa] px **và có đường bắn tới người chơi**, cách quái khác ≥ `cach_quai` px, khác ô hiện tại. Không có ô nào →
+## nới dần: bỏ dải khoảng cách (giữ ≥ 48 px + đường bắn) → bỏ đường bắn → đứng yên tại chỗ.
+## Khung M4 (Rễ Quỷ, `kieu = "chui_dat"`): chưa làm.
+##
+## tham_so_ai: kieu · chu_ky s · mo_di s · bao_truoc s · ban_kinh_bao px · so_vien · goc_quat độ · toc_dan px/s · ban_kinh_dan px ·
+##   loai_dan · khoang_cach [gần, xa] px · cach_quai px · hoi_dau [min, max] s · neo_ban, tam, khung.
+
+enum Mode { HIEN, MO, AN }
+
+const MIN_PLAYER_GAP := 48.0     # nới lọc: vẫn không hiện sát người chơi (như điểm hiện, 07 §6)
+
+const DEFAULTS := {
+	"kieu": "dich_chuyen",
+	"chu_ky": 3.0,
+	"mo_di": 0.5,
+	"bao_truoc": 0.5,
+	"ban_kinh_bao": 10.0,
+	"so_vien": 3,
+	"goc_quat": 15.0,
+	"toc_dan": 100.0,
+	"ban_kinh_dan": 3.0,
+	"loai_dan": 1,
+	"khoang_cach": [64.0, 128.0],
+	"cach_quai": 20.0,
+	"hoi_dau": [1.0, 2.0],
+}
+
+var mode: int = Mode.HIEN
+var timer: int = 0
+var tempo_acc: float = 0.0
+var fan_side: int = 1
+var dest: Vector2 = Vector2.ZERO
+
+var fade_steps: int = 30
+var warn_steps: int = 30
+var visible_steps: int = 120
+var ring_radius: float = 10.0
+var fan: int = 3
+var fan_spacing: float = 15.0
+var bullet_speed: float = 100.0
+var bullet_radius: float = 3.0
+var bullet_kind: int = 1
+var near: float = 64.0
+var far: float = 128.0
+var enemy_gap: float = 20.0
+
+
+func p(key: String) -> Variant:
+	return AIKit.param(params, key, DEFAULTS.get(key))
+
+
+func setup(enemy: Enemy, world: World) -> void:
+	fade_steps = maxi(1, World.steps(float(p("mo_di"))))
+	warn_steps = maxi(1, World.steps(float(p("bao_truoc"))))
+	visible_steps = maxi(1, World.steps(float(p("chu_ky"))) - fade_steps - warn_steps)
+	ring_radius = float(p("ban_kinh_bao"))
+	fan = maxi(1, int(p("so_vien")))
+	fan_spacing = float(p("goc_quat"))
+	bullet_speed = float(p("toc_dan"))
+	bullet_radius = float(p("ban_kinh_dan"))
+	bullet_kind = int(p("loai_dan"))
+	var band: Array = p("khoang_cach")
+	near = float(band[0])
+	far = float(band[1])
+	enemy_gap = float(p("cach_quai"))
+	mode = Mode.HIEN
+	timer = AIKit.random_steps(world.rng.ai, p("hoi_dau"), 1.5)
+	fan_side = 1 if world.rng.ai.randi_range(0, 1) == 0 else -1
+	enemy.anim = "idle"
+
+
+func tick(enemy: Enemy, world: World) -> void:
+	enemy.vel = Vector2.ZERO
+	match mode:
+		Mode.HIEN:
+			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
+			tempo_acc = tk[1]
+			timer -= int(tk[0])
+			enemy.anim = "idle"
+			_face_player(enemy, world)
+			if timer <= 0:
+				mode = Mode.MO
+				timer = fade_steps
+				enemy.anim = "windup"
+				world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "mo_di"})
+		Mode.MO:
+			enemy.anim = "windup"
+			timer -= 1
+			if timer <= 0:
+				_vanish(enemy, world)
+		Mode.AN:
+			enemy.anim = "an"
+			timer -= 1
+			if timer <= 0:
+				_appear(enemy, world)
+
+
+## Đang ẩn (không bị chọn, không chạm) — bot / test đọc.
+func is_hidden() -> bool:
+	return mode == Mode.AN
+
+
+func _vanish(enemy: Enemy, world: World) -> void:
+	mode = Mode.AN
+	timer = warn_steps
+	dest = pick_spot(enemy, world)
+	enemy.pos = dest
+	enemy.targetable = false
+	enemy.contact_enabled = false
+	enemy.anim = "an"
+	var t := Telegraph.ring(dest, ring_radius, (float(warn_steps) + 0.5) * World.DT, enemy.uid, 0.0)
+	t.soft = true
+	world.add_telegraph(t)
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "an", "pos": dest})
+
+
+func _appear(enemy: Enemy, world: World) -> void:
+	mode = Mode.HIEN
+	timer = visible_steps
+	enemy.targetable = true
+	enemy.contact_enabled = true
+	enemy.anim = "attack"
+	_face_player(enemy, world)
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "hien"})
+	var facing_left := world.player.pos.x < enemy.pos.x
+	var muzzle := AIKit.muzzle_point(enemy, world, params, facing_left)
+	var d := world.player.pos - muzzle
+	var dir := d.normalized() if d.length_squared() > 0.0001 else Vector2.DOWN
+	var spd := world.enemy_bullet_speed(bullet_speed, enemy.boss)
+	for dv in AIKit.fan_dirs(dir, fan + AIKit.elite_extra_fan(enemy, world), fan_spacing, fan_side):
+		world.spawn_enemy_bullet(muzzle, dv * spd, bullet_radius, enemy.bullet_damage, bullet_kind, 0, enemy.uid, "ban")
+	fan_side = -fan_side
+
+
+func _face_player(enemy: Enemy, world: World) -> void:
+	var to_p := world.player.pos - enemy.pos
+	if absf(to_p.x) > 0.5:
+		enemy.facing = Vector2(signf(to_p.x), 0.0)
+
+
+## Chỗ hiện ra kế tiếp (xem đầu file). Một lần rút `world.rng.ai` khi có ứng viên; không có thì giữ chỗ cũ (không rút).
+func pick_spot(enemy: Enemy, world: World) -> Vector2:
+	var g := world.grid
+	var pp := world.player.pos
+	var here := Grid.cell_of(enemy.pos)
+	var tiers: Array[Array] = [[], [], []]
+	for y in range(1, Grid.H - 1):
+		for x in range(1, Grid.W - 1):
+			var c := Vector2i(x, y)
+			if c == here or g.tile(c) != Grid.FLOOR:
+				continue
+			var at := Grid.cell_center(c)
+			if g.circle_blocked(at, enemy.radius, false):
+				continue
+			var dpl := at.distance_to(pp)
+			if dpl < MIN_PLAYER_GAP or _crowded(enemy, world, at):
+				continue
+			var los := g.line_of_sight(at, pp)
+			if los and dpl >= near and dpl <= far:
+				tiers[0].append(at)
+			elif los:
+				tiers[1].append(at)
+			else:
+				tiers[2].append(at)
+	for list: Array in tiers:
+		if not list.is_empty():
+			return list[world.rng.ai.randi_range(0, list.size() - 1)]
+	return enemy.pos
+
+
+func _crowded(enemy: Enemy, world: World, at: Vector2) -> bool:
+	for o in world.enemies:
+		if o == enemy or not o.alive or o.boss:
+			continue
+		if o.pos.distance_to(at) < enemy_gap:
+			return true
+	return false
+
+
+func hash_parts() -> Array:
+	return [mode, timer, tempo_acc, fan_side, dest]

@@ -1,0 +1,51 @@
+{
+  "_ghi_chu": "Hang Cáo Nhỏ — phòng trùm phụ chương 2, Cáo Ba Đuôi (docs/03 §4.1, §4.2; story 005, 28/10). Điểm trùm B (7, 7) giữa hai cột trên; cửa D cột 6–8 mở khi trùm phụ chết; P (8, 24). Bốn cột đá 2 × 2 (cột 4–5 / 10–11, hàng 6–7 và 17–18) để nấp và dụ Vồ chéo (B) đâm vách; vách lồi hai bên hàng 9–15. Không điểm hiện quái. Lối mọi chỗ ≥ 3 ô, không túi cụt (test_phong, test_chuong_2).",
+  "id": "c2_phu",
+  "chuong": 2,
+  "loai": "phu",
+  "ten": "Hang Cáo Nhỏ",
+  "yeu_to": [],
+  "san": "hang",
+  "toi": 0.6,
+  "mot_cau": {
+    "hinh_bong": "Hang đá tròn bầu dục, vách lồi vào hai bên giữa hang; bốn cột đá 2×2 đứng thành hình chữ nhật.",
+    "co_che": "Cáo Ba Đuôi vồ chéo hết chiều hang: nấp sau cột đá để nó đâm vách choáng; bản giả không có lửa ở ba chóp đuôi.",
+    "diem_nhan": "Vách hang hai bên khắc vết cào ba vệt, ổ rơm và xương gà dưới chân cột, lửa cáo xanh bập bùng trên đỉnh cột."
+  },
+  "diem_nhan": [
+    {"loai": "vach_cao_cao", "x": 1, "y": 10, "w": 2, "h": 5, "chinh": true},
+    {"loai": "o_rom", "x": 10, "y": 17, "w": 2, "h": 2},
+    {"loai": "lua_cao_cot", "x": 4, "y": 6, "w": 2, "h": 2}
+  ],
+  "luoi": [
+    "######DDD#######",
+    "####........####",
+    "###..........###",
+    "##............##",
+    "##............##",
+    "#..............#",
+    "#...##....##...#",
+    "#...##.B..##...#",
+    "#..............#",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "#..............#",
+    "#...##....##...#",
+    "#...##....##...#",
+    "#..............#",
+    "##............##",
+    "##............##",
+    "###..........###",
+    "####........####",
+    "####....P...####",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {}
+}
