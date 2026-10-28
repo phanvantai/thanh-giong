@@ -322,3 +322,48 @@ mt.mt_trong_ho_menh.ten,Trống Hộ Mệnh,Guardian Drum
 mt.mt_trong_ho_menh.mo_ta,Vào phòng trùm phụ và trùm có khiên chặn 2 đòn,Enter boss rooms with a shield that blocks 2 hits
 mt.mt_long_huyet.ten,Long Huyết,Dragon Blood
 mt.mt_long_huyet.mo_ta,"Dưới 30% máu: +20% công, +10% tốc chạy","Below 30% HP: +20% attack, +10% move speed"
+ui.huong_dan.keo_de_di,Kéo ở đâu cũng được để đi,Drag anywhere to move
+ui.huong_dan.tha_tay,Thả tay ra để tự đánh,Let go to attack on your own
+ui.huong_dan.sau_da,Đứng sau đá để chặn đạn,Stand behind rocks to block shots
+ui.huong_dan.vach_do,Vạch đỏ là đòn sắp tới — chạy khỏi vạch!,Red lines are attacks about to land — get out of the line!
+ui.huong_dan.cham_dup,Chạm nhanh hai lần để Hóa Rồng,Tap twice quickly for Dragon Form
+ui.huong_dan.vao_bien,Vào Biển Đông,Into the East Sea
+ui.goi_y.nut,Gợi ý (%d),Hints (%d)
+ui.goi_y.tieu_de,Gợi ý,Hints
+ui.thu_tich.nhan.tuong_truyen,Tương truyền,Legend says
+ui.thu_tich.nhan.khao_co,Theo khảo cổ,Archaeology
+ui.thu_tich.nhan.sang_tao,Sáng tạo của game,Created for the game
+ui.thu_tich.nhan.chua_doi_chieu,Bản nháp,Draft
+ui.thu_tich.dai.quai,Quái,Foes
+ui.thu_tich.dai.trum_phu,Trùm phụ,Sub boss
+ui.thu_tich.dai.trum,Trùm,Boss
+ui.thu_tich.dai.vu_khi,Vũ khí,Arms
+ui.thu_tich.dai.van_hoa,Văn hóa,Lore
+ui.thu_tich.dong,Đóng,Close
+ui.thu_tich.chua_co_chu,Trang này chưa có chữ.,This page has no text yet.
+ui.quang_cao.gia_lap,[Quảng cáo giả lập],[Simulated ad]
+ui.quang_cao.gia_lap_phu,Bản thử: không có quảng cáo thật,Test build: no real ad
+ui.cua_hang.gia_lap_mua,Giả lập mua,Simulated purchase
+ui.cua_hang.gia_lap_ghi_chu,Bản thử: không trừ tiền thật,Test build: no real money is charged
+ui.cua_hang.dong_y,Đồng ý,Confirm
+ui.cua_hang.huy,Hủy,Cancel
+ui.cua_hang.ban_thu,"BẢN THỬ — mua giả lập, không trừ tiền thật","TEST BUILD — simulated purchases, no real charge"
+ui.cua_hang.khoi_phuc,Khôi phục giao dịch,Restore purchases
+ui.cua_hang.quyen_rieng_tu,Chính sách quyền riêng tư,Privacy policy
+ui.cua_hang.atp.1,"• Nhận thưởng quảng cáo ngay, không cần xem","• Ad rewards instantly, no ads to watch"
+ui.cua_hang.atp.2,• Không giới hạn 8 quảng cáo mỗi ngày,• No 8-per-day reward limit
+ui.cua_hang.atp.3,• Trang phục Long Vương Giáp,• Dragon King Armour outfit
+ui.cua_hang.atp.4,• 300 Ngọc Trai,• 300 Pearls
+ui.cua_hang.khong_chi_so,Không cộng chỉ số,No stat boosts
+ui.cua_hang.da_co,Đã có,Owned
+ui.cua_hang.da_huy,"Đã hủy, không trừ gì","Cancelled, nothing charged"
+ui.cua_hang.da_nhan,Đã nhận %d Ngọc Trai,Received %d Pearls
+ui.cua_hang.da_khoi_phuc,Đã khôi phục %d giao dịch,Restored %d purchases
+ui.cua_hang.sp.llq_an_thuy_phu.ten,Ấn Thủy Phủ,Water Palace Seal
+ui.cua_hang.sp.llq_ngoc_120.ten,120 Ngọc Trai,120 Pearls
+ui.cua_hang.sp.llq_ngoc_650.ten,650 Ngọc Trai,650 Pearls
+ui.ket_qua.thuong_them,+50% vỏ sò (quảng cáo),+50% shells (ad)
+ui.ket_qua.vo_so_them,Vỏ sò: %d + %d,Shells: %d + %d
+ui.ket_qua.da_nhan_them,Đã nhận thêm,Bonus received
+ui.ket_qua.trang_moi,Thư Tịch mới: %s,New Codex pages: %s
+ui.hud.phong_0,Bãi Biển,The Beach

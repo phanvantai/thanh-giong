@@ -60,6 +60,9 @@ var _ceremony_left: float = 0.0     # giây thật còn lại của khoảnh kh�
 var _ceremony_slice: bool = false   # hết khoảnh khắc → bỏ lượt (hết lát cắt ở phòng trùm)
 var _ceremony_held: bool = false    # đã dừng mô phỏng ở CEREMONY_HOLD_AT
 var _pending_finish: Array = []     # [result, record] của run_finished đến trong lúc khoảnh khắc chưa hết
+var _new_pages: PackedStringArray = PackedStringArray()   # trang Thư Tịch mở trong lượt này (thẻ nhỏ ở Kết quả, 05 §4.8)
+var _bonus_button: Button           # Kết quả: "+50% vỏ sò (quảng cáo)" (04 §7.1 `thuong_them`, 1/lượt)
+var _bonus_done: bool = false
 
 
 func _ready() -> void:
@@ -151,6 +154,12 @@ func _on_decision(kind: String, options: Variant) -> void:
 
 
 func _on_events(events: Array[Dictionary]) -> void:
+	# Thư Tịch (04 §5.1): gặp quái / hạ trùm / nhặt vỏ sò / lấy Chim Lạc Lửa lần đầu → mở trang. Chỉ lượt có lưu (như so_luot).
+	if rc != null and rc.save_enabled:
+		var got := ThuTich.record_events(Profile.data(), events)
+		if not got.is_empty():
+			_new_pages.append_array(got)
+			Profile.save()
 	for e in events:
 		match str(e["type"]):
 			Events.PLAYER_HIT:
@@ -192,6 +201,8 @@ func is_slice_done() -> bool:
 # --- Tạm dừng ---------------------------------------------------------------------------------------
 
 func open_pause() -> void:
+	if _panel_kind == "goi_y":
+		_close_panel()   # Back ở Tạm dừng › Gợi ý: về bảng Tạm dừng
 	if rc == null or rc.world == null or rc.world.is_over() or _panel_kind != "":
 		return
 	rc.set_paused(true)
@@ -206,7 +217,8 @@ func open_pause() -> void:
 	box.add_child(wc)
 	_build_pause_body(box)
 	_add_button(box, tr("ui.tam_dung.tiep_tuc"), close_pause)
-	if rc.save_enabled:
+	# Phòng 0 hướng dẫn không lưu đầu phòng (RunController._in_tutorial_room) — không có "Lưu và về Làng".
+	if rc.save_enabled and not rc._in_tutorial_room():
 		_add_button(box, UiKit.tr_or("ui.tam_dung.ve_lang", "Lưu và về Làng"), func() -> void:
 			rc.save_now()
 			_close_panel()
@@ -221,6 +233,11 @@ func open_pause() -> void:
 		_close_panel()
 		rc.set_paused(false)
 		rc.submit_decision(RunDecision.QUIT, "abandon"))
+	# Gợi ý đã hiện (05 §7.3: "xem lại trong Tạm dừng › Gợi ý") — chỉ khi đã có ít nhất một.
+	var hints := _seen_hints()
+	if not hints.is_empty():
+		var hb := _add_button(box, UiKit.trf("ui.goi_y.nut", "Gợi ý (%d)", [hints.size()]), _show_hints)
+		hb.tooltip_text = UiKit.tr_or("ui.goi_y.tieu_de", "Gợi ý")
 
 
 ## Thân bảng Tạm dừng (05 §4.7): lưới kỹ năng + Thần khí (chạm xem mô tả) và 4 chỉ số.
@@ -314,6 +331,28 @@ func _show_detail(id: String, w: World) -> void:
 	_detail.add_theme_color_override("font_color", UiKit.MUC)
 
 
+func _hud() -> Hud:
+	return rc.get_node_or_null("HUD") as Hud if rc != null else null
+
+
+func _seen_hints() -> PackedStringArray:
+	var h := _hud()
+	return h.seen_hints() if h != null else PackedStringArray()
+
+
+## Tạm dừng › Gợi ý (05 §7.3): danh sách gợi ý đã hiện, "Quay lại" về bảng Tạm dừng (trận vẫn dừng).
+func _show_hints() -> void:
+	var box := _open_panel("goi_y", UiKit.tr_or("ui.goi_y.tieu_de", "Gợi ý"))
+	for id in _seen_hints():
+		var l := UiKit.label("• " + Hud.hint_text(id), 9, UiKit.MUC)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(196, 0)
+		box.add_child(l)
+	_add_button(box, UiKit.tr_or("ui.chon_chuong.quay_lai", "Quay lại"), func() -> void:
+		_close_panel()
+		open_pause())
+
+
 func close_pause() -> void:
 	if _panel_kind == "tam_dung":
 		_close_panel()
@@ -331,7 +370,7 @@ func _show_revive(options: Variant) -> void:
 	var box := _open_panel("hoi_sinh", tr("ui.hoi_sinh.tieu_de"))
 	var mon := get_node_or_null("/root/Monetization") if is_inside_tree() else null
 	if "ad" in opts and mon != null and mon.has_method("ads_available") and bool(mon.call("ads_available", "hoi_sinh")):
-		_add_button(box, tr("ui.hoi_sinh.qc"), func() -> void: _revive("ad"))
+		_add_button(box, tr("ui.hoi_sinh.qc"), _revive_ad)
 	if "gem" in opts:
 		var b := _add_button(box, tr("ui.hoi_sinh.ngoc"), func() -> void: _revive("gem"))
 		var have := int(Profile.data().get("ngoc_trai", 0))
@@ -343,6 +382,25 @@ func _show_revive(options: Variant) -> void:
 			why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(why)
 	_add_button(box, tr("ui.hoi_sinh.thoi"), func() -> void: _revive("no"))
+
+
+## Hồi sinh bằng quảng cáo (04 §7.1 `hoi_sinh`): xin qua RunController (07 §7: "ad" chỉ ghi khi quảng cáo trả ok). Đóng bảng trong lúc
+## xem; quảng cáo hỏng / bị đóng mà World còn chờ → mở lại bảng.
+func _revive_ad() -> void:
+	if rc == null:
+		return
+	_close_panel()
+	if not rc.ad_finished.is_connected(_on_revive_ad_finished):
+		rc.ad_finished.connect(_on_revive_ad_finished)
+	if not rc.request_revive_ad() and rc.world != null and rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE:
+		_show_revive(rc.world.awaiting_options)
+
+
+func _on_revive_ad_finished(kind: String, _placement: String, ok: bool) -> void:
+	if kind != RunDecision.REVIVE or ok or rc == null or rc.world == null:
+		return
+	if rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE:
+		_show_revive(rc.world.awaiting_options)
 
 
 func _revive(v: String) -> void:
@@ -432,7 +490,84 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 			tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			tl.custom_minimum_size = Vector2(196, 0)
 			box.add_child(tl)
+	if not _new_pages.is_empty():
+		box.add_child(_new_pages_row())
+	_bonus_button = null
+	_bonus_done = false
+	if rc.save_enabled and w.state.shells > 0 and _ads_ready("thuong_them"):
+		_bonus_button = _add_button(box, UiKit.tr_or("ui.ket_qua.thuong_them", "+50% vỏ sò (quảng cáo)"), _on_bonus)
+		_bonus_button.name = "NutThuongThem"
 	_add_button(box, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"), func() -> void: village_requested.emit())
+
+
+## Thẻ nhỏ "Trang Thư Tịch mới" ở Kết quả (05 §4.8): tên các trang mở trong lượt.
+func _new_pages_row() -> Control:
+	var names := PackedStringArray()
+	for id in _new_pages:
+		names.append(ThuTich.page_name(id))
+	var p := PanelContainer.new()
+	p.name = "TrangMoi"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UiKit.CHAM, 0.9)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", sb)
+	var l := UiKit.label(UiKit.trf("ui.ket_qua.trang_moi", "Thư Tịch mới: %s", [", ".join(names)]), 8, UiKit.GIAY, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(184, 0)
+	p.add_child(l)
+	return p
+
+
+func _ads() -> Object:
+	var m := get_node_or_null("/root/Monetization") if is_inside_tree() else null
+	var a: Variant = m.get("ads") if m != null else null
+	return a as Object if a is Object else null
+
+
+func _ads_ready(placement: String) -> bool:
+	var a := _ads()
+	return a != null and a.has_method("is_available") and bool(a.call("is_available", placement))
+
+
+## "+50% vỏ sò (quảng cáo)" (04 §7.1 `thuong_them`, 1/lượt; Ấn Thủy Phủ nhận ngay): cộng ⌊vỏ sò lượt × 0,5⌋ vào hồ sơ SAU khi quảng
+## cáo trả thưởng (07 §11).
+func _on_bonus() -> void:
+	var a := _ads()
+	if _bonus_done or a == null or not a.has_signal("rewarded"):
+		return
+	_bonus_done = true
+	if _bonus_button != null and is_instance_valid(_bonus_button):
+		_bonus_button.disabled = true
+	a.connect("rewarded", _on_bonus_rewarded, CONNECT_ONE_SHOT)
+	a.call("show_rewarded", "thuong_them")
+
+
+func _on_bonus_rewarded(placement: String, ok: bool) -> void:
+	if placement != "thuong_them" or rc == null or rc.world == null:
+		return
+	if not ok:
+		_bonus_done = false
+		if _bonus_button != null and is_instance_valid(_bonus_button):
+			_bonus_button.disabled = false
+		return
+	var shells := rc.world.state.shells
+	var extra := bonus_shells(shells)
+	Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + extra
+	Profile.save()
+	if _count_label != null and is_instance_valid(_count_label):
+		_count_t = 1.0
+		_count_label.text = UiKit.trf("ui.ket_qua.vo_so_them", "Vỏ sò: %d + %d", [shells, extra])
+	if _bonus_button != null and is_instance_valid(_bonus_button):
+		_bonus_button.text = UiKit.tr_or("ui.ket_qua.da_nhan_them", "Đã nhận thêm")
+
+
+## Phần thưởng thêm của nút +50% (04 §7.1): ⌊vỏ sò nhặt trong lượt × 0,5⌋.
+static func bonus_shells(shells: int) -> int:
+	return floori(float(shells) * 0.5)
 
 
 func _center(l: Label) -> Label:

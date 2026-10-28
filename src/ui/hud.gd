@@ -31,6 +31,20 @@ const BANNER_BIG_TIME := 2.0
 ## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
 const HINT_TIME := {"phong_1": 5.0, "sat_nung": 3.0}   # sat_nung: "dải chữ 3 s" (03 §3.3)
 const DENY_TIME := 0.15
+## Gợi ý theo ngữ cảnh (05 §7.3) — khóa dịch + chữ dự phòng; Tạm dừng › Gợi ý liệt kê lại những gợi ý đã hiện theo bảng này.
+const HINT_TEXTS := {
+	"phong_1": ["ui.goi_y.phong_1", "Thả tay là phóng lao. Kéo để chạy, né đạn hồng."],
+	"sau_da": ["ui.goi_y.sau_da", "Đứng sau đá để chặn đạn"],
+	"hoa_rong": ["ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng"],
+	"vach_do": ["ui.huong_dan.vach_do", "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!"],
+	"mieu": ["ui.goi_y.mieu", "Miếu — đi tới bàn thờ để dâng hương"],
+	"tinh_anh": ["ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"],
+	"trum_phu": ["ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"],
+	"sat_nung": ["ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"],
+}
+## Phòng 0 đã dạy điều gì thì gợi ý cùng nội dung ở lượt sau coi như đã hiện (05 §7.3: "Đứng sau đá" chỉ khi phòng 0 bị bỏ qua; mẹo phòng 1
+## không lặp lại bước kéo / thả tay). Bước lõi → id gợi ý.
+const TUTORIAL_TAUGHT := {"di": ["phong_1"], "ban": ["phong_1", "sau_da"], "vach_do": ["vach_do"], "hoa_rong": ["hoa_rong"]}
 const CHIP_DELAY := 0.35            # vệt máu đứng yên rồi mới tụt
 const CHIP_SPEED := 0.9             # tỉ lệ thanh / giây
 const BOSS_BAND_H := 16.0
@@ -95,6 +109,8 @@ var _banner_big: bool = false
 var _banner_hint: String = ""           # id gợi ý đang hiện ("" = không phải gợi ý)
 var _hints_shown: Dictionary = {}       # gợi ý đã hiện (lượt này; lượt có lưu thì cả hồ sơ)
 var _bar_meta: Dictionary = {}
+## Dải chữ phòng 0 hướng dẫn (05 §7.1, src/ui/tutorial_strip.gd).
+var tutorial_strip: TutorialStrip
 
 
 func _ready() -> void:
@@ -159,6 +175,8 @@ func _ready() -> void:
 	_banner.add_child(_banner_label)
 	_banner.visible = false
 	_root.add_child(_banner)
+	tutorial_strip = TutorialStrip.new()
+	_root.add_child(tutorial_strip)
 	_dragon_band = _full_rect_control("BangHoaRong")
 	_dragon_band.draw.connect(_draw_dragon_band)
 	_edge = _full_rect_control("Edge")
@@ -291,11 +309,19 @@ func _process(delta: float) -> void:
 	var v := 0.55 + 0.45 * absf(sin(_t * 5.0))
 	_lk_hint.modulate = Color(v, v, v, 1.0)
 	var total := room_total if room_total > 0 else int(w.rules.b("so_phong", 20.0))
-	_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
+	if w.state.room_index == 0:
+		_room_label.text = UiKit.tr_or("ui.hud.phong_0", "Bãi Biển")   # phòng 0 hướng dẫn (05 §7.1), không trong 20 phòng
+	else:
+		_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
 	_chapter_label.text = UiKit.tr_or("ui.hud.chuong_%d" % w.state.chapter, "Chương %d" % w.state.chapter)
 	_shell_label.text = str(w.state.shells)
 	_update_chips(delta, w)
 	_update_banner(delta)
+	sync_tutorial()
+	if tutorial_strip.visible:
+		tutorial_strip.safe_top = safe_top
+		tutorial_strip.room_offset = world_view.room_offset if world_view != null else Vector2(7.0, safe_top + BAND_H)
+		tutorial_strip.lk_center = Vector2(LK_BAR.get_center().x, safe_top + LK_BAR.get_center().y)
 	_layout()
 	_bars.queue_redraw()
 	_boss.queue_redraw()
@@ -351,8 +377,12 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_deny_left = DENY_TIME
 			Events.PICKUP_COLLECTED:
 				_shell_pop = 1.0
+			Events.TUTORIAL_HINT:
+				_on_tutorial_hint(e)
 			Events.LONG_KHI_FULL:
-				hint_once("hoa_rong", UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng"))
+				# Phòng 0: dải hướng dẫn bước 4 đã nói chạm đúp.
+				if not _in_tutorial():
+					hint_once("hoa_rong", UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng"))
 			Events.DRAGON_STARTED:
 				_drop_hint("hoa_rong")
 			Events.BOSS_APPEARED:
@@ -375,6 +405,8 @@ func _on_events(events: Array[Dictionary]) -> void:
 					hint_once("tinh_anh", UiKit.tr_or("ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"))
 			Events.ROOM_STARTED:
 				var rt := str(e.get("room_type", ""))
+				if rt != "huong_dan":
+					tutorial_strip.clear()
 				# Mẹo phòng 1 (đề xuất lượt 3 T5b): chỉ lượt đầu đời hồ sơ (`luot_dau_tien`, main.gd), xếp trước "sau_da".
 				if str(e.get("map_id", "")) == "c1_01" and rc != null and rc.world != null and rc.world.state != null \
 						and bool(rc.world.state.rule_settings.get("luot_dau_tien", false)):
@@ -383,6 +415,30 @@ func _on_events(events: Array[Dictionary]) -> void:
 					hint_once("mieu", UiKit.tr_or("ui.goi_y.mieu", "Miếu — đi tới bàn thờ để dâng hương"))
 				elif rt == "chien_dau" and rc != null and rc.world != null and _has_inner_walls(rc.world.grid):
 					hint_once("sau_da", UiKit.tr_or("ui.goi_y.sau_da", "Đứng sau đá để chặn đạn"))
+
+
+## Phòng 0 (05 §7.1): lõi báo bước → dải hướng dẫn; điều đã dạy ghi vào trí nhớ gợi ý (không lặp ở lượt sau, xem lại ở Tạm dừng › Gợi ý).
+func _on_tutorial_hint(e: Dictionary) -> void:
+	var step := str(e.get("step", ""))
+	var hint := str(e.get("hint", ""))
+	tutorial_strip.show_hint(step, hint)
+	for id: Variant in TUTORIAL_TAUGHT.get(step, []):
+		mark_hint_seen(str(id))
+	if hint == "huong_dan_sau_da":
+		mark_hint_seen("sau_da")
+
+
+## Lõi sang bước mới mà chưa báo câu nhắc → tắt câu của bước cũ (gọi mỗi khung; `kiem dai_huong_dan` gọi trước khi đọc).
+func sync_tutorial() -> void:
+	if tutorial_strip == null or not tutorial_strip.visible or not _in_tutorial() or rc.world.room.tutorial == null:
+		return
+	var now := rc.world.room.tutorial.step_name()
+	if now != tutorial_strip.step():
+		tutorial_strip.hide_main(now)
+
+
+func _in_tutorial() -> bool:
+	return rc != null and rc.world != null and rc.world.room != null and rc.world.room.is_tutorial_room()
 
 
 ## Lần trúng đòn do một quái Tinh Anh đang sống gây ra (sự kiện không mang uid: so loại quái với Tinh Anh còn sống).
@@ -442,6 +498,14 @@ func show_banner(text: String, big: bool = false, hint_id: String = "") -> void:
 func hint_once(id: String, text: String) -> void:
 	if _hints_shown.has(id):
 		return
+	mark_hint_seen(id)
+	show_banner(text, false, id)
+
+
+## Ghi gợi ý `id` là đã hiện mà không hiện dải (phòng 0 đã dạy nội dung đó). Lượt có lưu: ghi hồ sơ `goi_y_da_hien`.
+func mark_hint_seen(id: String) -> void:
+	if _hints_shown.has(id):
+		return
 	_hints_shown[id] = true
 	if rc != null and rc.save_enabled:
 		var d := Profile.data()
@@ -450,7 +514,20 @@ func hint_once(id: String, text: String) -> void:
 			arr.append(id)
 			d["goi_y_da_hien"] = arr
 			Profile.save()
-	show_banner(text, false, id)
+
+
+## Gợi ý đã hiện (theo thứ tự hiện) có trong `HINT_TEXTS` — Tạm dừng › Gợi ý (05 §7.3).
+func seen_hints() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: String in _hints_shown:
+		if HINT_TEXTS.has(id):
+			out.append(id)
+	return out
+
+
+static func hint_text(id: String) -> String:
+	var pair: Array = HINT_TEXTS.get(id, [])
+	return UiKit.tr_or(str(pair[0]), str(pair[1])) if not pair.is_empty() else id
 
 
 func hint_seen(id: String) -> bool:

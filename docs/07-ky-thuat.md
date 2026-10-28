@@ -332,9 +332,10 @@ tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/co_ban.txt --seed=5   # Pix
 | `chon_hoi_sinh khong\|qc\|ngoc` | Chọn ở bảng Hồi sinh? (`no` / `ad` / `gem`) |
 | `chon N` | Chạm thẻ thứ N (Miếu: 1 hồi máu / 2 Thần khí; Chợ: món thứ N còn bày, món cuối = Đi tiếp; Hành Trang: thẻ N) |
 | `cho_cho` / `cho_hanh_trang` / `mua <id>` / `roi_cho` / `doi_the` | (M2) Chờ bảng Chợ / chờ chọn kỹ năng đầu lượt / mua món id ở Chợ / Đi tiếp / đổi thẻ miễn phí |
+| `cho_vach` / `cho_huong_dan <bước>` | (M2) Chờ một vạch báo trước mới / chờ bước phòng 0 (`di, ban, vach_do, hoa_rong, ra_cua`, `-` = đã rời phòng 0) — `huong_dan.txt` |
 | `nut <chữ>` | Chạm nút có đúng chữ đó |
 | `anh <file.png>` | Chụp màn hình vào `user://anh/` (kèm `<file>.json` vị trí đạn để kiểm đọc được) |
-| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, cho, doi_the, hoi_sinh, sat_nung` (đủ danh sách: docs/API.md `ScriptInput.check_value`) |
+| `kiem <muc>` | In `KIỂM dòng N: <muc> = <giá trị>`; `muc` ∈ `mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, man_hinh, trum_pha, tien, vat_the, vo_dau`, M2 `huong_dan, huong_dan_ca, dai_huong_dan, goi_y, cho, doi_the, hoi_sinh, sat_nung` (đủ danh sách: docs/API.md `ScriptInput.check_value`) |
 | `mo_lai` | (M2) Tắt app rồi mở lại: bỏ lượt đang chạy (không ghi thêm), đọc lại hồ sơ + lượt lưu từ đĩa, tiếp tục như người chơi mở app (đầu phòng đã lưu; chết chưa chọn thì bảng Hồi sinh?) — `luu_giua_luot`, `chet_tat_app` |
 | `thoat` | Thoát |
 

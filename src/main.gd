@@ -5,7 +5,8 @@ extends Control
 ## (`scenes/chapter_select.tscn`, src/ui/chapter_select.gd); luồng 05 §2: Làng → Chọn chương → lượt → Kết quả "Về Làng" → Làng;
 ## Tạm dừng › "Lưu và về Làng"; Làng › thẻ "Tiếp tục" / "Bỏ lượt" khi có lượt dở. Story 004 phần 2: Làng › Mặt Trống
 ## (`scenes/drum_tree.tscn`, src/ui/drum_tree.gd) và Lò Đúc (`scenes/forge.tscn`, src/ui/forge.gd); khắc / nâng ghi hồ sơ, lượt sau đọc qua
-## `Profile.run_profile()`. Khởi động / Cài đặt / Thư Tịch...: phần sau.
+## `Profile.run_profile()`. Story 004 phần 4: Thư Tịch (`scenes/codex.tscn`, src/ui/codex.gd) và Cửa hàng Stub (`scenes/shop.tscn`,
+## src/ui/shop.gd; Monetization Stub 07 §11). Khởi động / Cài đặt...: phần sau.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -45,7 +46,9 @@ const VILLAGE_SCENE := "res://scenes/village.tscn"
 const CHAPTER_SCENE := "res://scenes/chapter_select.tscn"
 const DRUM_SCENE := "res://scenes/drum_tree.tscn"
 const FORGE_SCENE := "res://scenes/forge.tscn"
-const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc"]
+const CODEX_SCENE := "res://scenes/codex.tscn"
+const SHOP_SCENE := "res://scenes/shop.tscn"
+const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc", "thu_tich", "cua_hang"]
 const FADE_S := 0.2                 # chuyển màn: mờ đen 0,2 s (05 §2) — chỉ là hình, không giữ kịch bản
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
@@ -73,9 +76,13 @@ var village: Village
 var chapter_select: ChapterSelect
 var drum_tree: DrumTree
 var forge: Forge
+var codex: Codex
+var shop: Shop
 var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
 var _fade: ColorRect
+## Lượt kế bắt đầu ở phòng 0 hướng dẫn (05 §7.1): chỉ đặt ở đường mở app lần đầu (`_boot_player`), `_make_header` dùng rồi xóa.
+var _tutorial_next: bool = false
 
 
 ## true = phải thoát ngay: macOS + có cửa sổ (không phải --headless). Agent cứ chạy `GODOT --path .` / `--always-on-top` /
@@ -240,8 +247,13 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 	st.profile = Profile.run_profile()
 	# Lượt đầu tiên đời người chơi (02 §8 bảng độ khó, §7.1): quái −20% máu/sát thương, phòng 2 có thẻ Quý. Lượt kiểm thử chỉ bật khi có
 	# cờ --luot-dau (giữ kịch bản/ảnh cũ tất định với hồ sơ trống); bot mô phỏng không bật (02 §13 "không tính giảm lượt đầu").
-	var first_run := int(Profile.data().get("so_luot", 0)) == 0 and (args.has("luot-dau") or not _is_test_run())
+	var first_run := int(Profile.data().get("so_luot", 0)) == 0 and (args.has("luot-dau") or not _is_test_run() or _tutorial_next)
 	st.rule_settings = {"hoa_rong_tu_dong": bool(Profile.setting("hoa_rong_tu_dong", false)), "luot_dau_tien": first_run}
+	# Phòng 0 hướng dẫn (05 §7.1): chỉ lượt mở từ đường "lần đầu" của `_boot_player` (cả kịch bản `--moi --menu`); cờ kiểm thử khác,
+	# bot, mô phỏng không bao giờ có phòng 0 (tiêu đề không có khóa → lượt như cũ).
+	if _tutorial_next:
+		st.rule_settings["huong_dan"] = true
+		_tutorial_next = false
 	# Hết lát cắt M1 trong LÕI (A, chơi thử lượt 3 C2): hạ Thuồng Luồng ở phòng 10 là hết lượt `het_lat_cat` — không dựng phòng 11, không
 	# hồi máu trùm phụ / mời thẻ. 0 = chơi tiếp tới 20 (không ghi khóa → tiêu đề như cũ).
 	var slice_end := int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
@@ -480,6 +492,7 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 				await _press_reroll(b, text, line)
 			else:
 				b.pressed.emit()
+				await _wait_monetization()
 		"kiem":
 			var muc := a[0] if a.size() > 0 else ""
 			print("KIỂM dòng %d: %s = %s" % [line, muc, check_value(muc)])
@@ -537,7 +550,7 @@ func check_value(muc: String) -> String:
 			# Tính năng đang hiện ở Làng (05 §7.2) + "tiep_tuc" nếu có lượt dở; ngoài Làng: "-".
 			return ",".join(village.visible_features()) if village != null else "-"
 		"thong_bao":
-			var tt := village.toast_text() if village != null else ""
+			var tt := village.toast_text() if village != null else (shop.toast_text() if shop != null else "")
 			return tt if tt != "" else "-"
 		"lua_chon":
 			if chapter_select != null:
@@ -557,6 +570,38 @@ func check_value(muc: String) -> String:
 			return LoDuc.summary(Profile.data())
 		"vk_chon":
 			return forge.selected_text() if forge != null else "-"
+		"thu_tich":
+			# Trang Thư Tịch đã mở / chưa xem trong hồ sơ: "6/30,moi:6" (đọc được ở mọi màn).
+			return ThuTich.summary(Profile.data())
+		"trang_tt":
+			# Trang đang mở ở Thư Tịch: "quai_tom_binh:mo,nhan=sang_tao" | "quai_cao_lua:khoa,nhan=chua_doi_chieu"; "-" ở lưới / ngoài Thư Tịch.
+			return codex.selected_text() if codex != null else "-"
+		"quyen_mua":
+			# Quyền không tiêu hao trong hồ sơ (bộ đệm store, 04 §8): "llq_an_thuy_phu" | "-".
+			return CuaHang.summary(Profile.data())
+		"quang_cao":
+			# Quảng cáo thưởng đã xem hôm nay (trần 8/ngày, 04 §7.1): "hom_nay:N".
+			var mon := get_node_or_null("/root/Monetization")
+			var ads: Variant = mon.get("ads") if mon != null else null
+			return "hom_nay:%d" % (int((ads as Object).call("watched_today")) if ads is Object else 0)
+		"dai_huong_dan":
+			# Dải chữ phòng 0 (05 §7.1): "<khóa dải chính>[+<khóa dòng phụ>]" — vd. "huong_dan_tha_tay+huong_dan_sau_da"; "-" khi tắt.
+			if hud != null:
+				hud.sync_tutorial()
+			if hud == null or hud.tutorial_strip == null or hud.tutorial_strip.hint_key() == "":
+				return "-"
+			var sub := hud.tutorial_strip.sub_key()
+			return hud.tutorial_strip.hint_key() + ("+" + sub if sub != "" else "")
+		"dai_thong_bao":
+			# Chữ trên dải thông báo trong trận (05 §3; gợi ý 05 §7.3), "-" khi không hiện.
+			var bt := hud.banner_text() if hud != null else ""
+			return bt if bt != "" else "-"
+		"goi_y":
+			# Gợi ý đã hiện / đã dạy (05 §7.3), theo thứ tự: "phong_1,hoa_rong"; "-" khi chưa có.
+			if hud == null:
+				return "-"
+			var ids := hud.seen_hints()
+			return ",".join(ids) if not ids.is_empty() else "-"
 	if run == null or run.world == null:
 		return "?"
 	return ScriptInput.check_value(run.world, muc)
@@ -567,9 +612,30 @@ func _script_error(msg: String) -> void:
 	_script_errors.append(msg)
 
 
-## Nút đang hiện, bấm được, có đúng chữ (hoặc tooltip — nút biểu tượng như ≡, thẻ kỹ năng); null nếu không có.
+## `nut` bấm vào quảng cáo giả lập (Monetization Stub, 07 §11): giữ kịch bản tới khi hộp "[Quảng cáo giả lập]" đóng (thưởng đã trả)
+## — dòng sau thấy kết quả ở mọi `--toc`. Hộp "Giả lập mua" thì không chờ (kịch bản tự `nut Đồng ý` / `nut Hủy`).
+func _wait_monetization() -> void:
+	var mon := get_node_or_null("/root/Monetization")
+	var ads: Variant = mon.get("ads") if mon != null else null
+	if not (ads is Object) or not (ads as Object).has_method("is_showing") or not bool((ads as Object).call("is_showing")):
+		return
+	if script_input != null:
+		script_input.hold()
+	while bool((ads as Object).call("is_showing")) and not _quitting:
+		await get_tree().process_frame
+	await get_tree().process_frame   # tín hiệu thưởng → quyết định của World / hồ sơ đã áp
+	if script_input != null:
+		script_input.release()
+
+
+## Nút đang hiện, bấm được, có đúng chữ (hoặc tooltip — nút biểu tượng như ≡, thẻ kỹ năng); null nếu không có. Tìm cả trong hộp giả lập
+## của autoload Monetization (Stub: "Đồng ý" / "Hủy").
 func find_button(text: String) -> Button:
-	for n in find_children("*", "Button", true, false):
+	var found: Array[Node] = find_children("*", "Button", true, false)
+	var mon := get_node_or_null("/root/Monetization")
+	if mon != null:
+		found.append_array(mon.find_children("*", "Button", true, false))
+	for n in found:
 		var b := n as Button
 		if b == null or b.disabled or not b.is_visible_in_tree() or b.is_queued_for_deletion():
 			continue
@@ -643,6 +709,7 @@ func _press_reroll(b: Button, text: String, line: int) -> void:
 	while cp.reroll_pending() and left > 0.0 and not _quitting:
 		await get_tree().process_frame
 		left -= get_process_delta_time()
+	await _wait_monetization()   # lượt đổi trả phí bằng quảng cáo giả lập: chờ hộp đóng, World đã nhận "ad"
 	if script_input != null:
 		script_input.release()
 	if run == null or run.world == null or run.world.state.rerolls_used != used + 1:
@@ -744,8 +811,11 @@ func _notification(what: int) -> void:
 ## Nút Back Android (05 §2): Chọn chương → Làng; Làng → hỏi "Thoát game?"; trong lượt → Tạm dừng.
 func _on_back() -> void:
 	match _screen:
-		"chon_chuong", "mat_trong", "lo_duc":
+		"chon_chuong", "mat_trong", "lo_duc", "cua_hang":
 			go_to("lang")
+		"thu_tich":
+			if codex != null:
+				codex.go_back()   # đang mở trang → đóng trang; ở lưới → Làng
 		"lang":
 			if village != null:
 				village.toggle_quit_dialog()
@@ -779,6 +849,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 ## còn lại → Làng (lượt dở → thẻ "Tiếp tục" ở Làng, kể cả lượt đang chờ hồi sinh).
 func _boot_player() -> void:
 	if Unlocks.boot_target(Profile.data(), SaveIO.has_run()) == "luot":
+		_tutorial_next = Unlocks.tutorial_on_boot(Profile.data(), SaveIO.has_run())
 		_start_run(false)
 	else:
 		_show_village()
@@ -805,6 +876,10 @@ func _do_go(target: String, choice: Dictionary) -> void:
 			_show_drum_tree()
 		"lo_duc":
 			_show_forge()
+		"thu_tich":
+			_show_codex()
+		"cua_hang":
+			_show_shop()
 		"luot":
 			_start_run(false, choice)
 		"tiep_tuc":
@@ -891,8 +966,32 @@ func _show_forge() -> void:
 	add_child(forge)
 
 
+## Thư Tịch (05 §4.11) — quay lại → Làng.
+func _show_codex() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "thu_tich"
+	_menu_acc = 0.0
+	codex = (load(CODEX_SCENE) as PackedScene).instantiate() as Codex
+	codex.safe_top = _safe_top
+	codex.back_requested.connect(func() -> void: go_to("lang"))
+	add_child(codex)
+
+
+## Cửa hàng (05 §4.12; Stub tới story 008) — quay lại → Làng.
+func _show_shop() -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "cua_hang"
+	_menu_acc = 0.0
+	shop = (load(SHOP_SCENE) as PackedScene).instantiate() as Shop
+	shop.safe_top = _safe_top
+	shop.back_requested.connect(func() -> void: go_to("lang"))
+	add_child(shop)
+
+
 func _clear_menus() -> void:
-	for n: Control in [village, chapter_select, drum_tree, forge]:
+	for n: Control in [village, chapter_select, drum_tree, forge, codex, shop]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()
@@ -900,6 +999,8 @@ func _clear_menus() -> void:
 	chapter_select = null
 	drum_tree = null
 	forge = null
+	codex = null
+	shop = null
 
 
 ## Mờ đen 0,2 s khi đổi màn (05 §2): lớp đen trên cùng, alpha 1 → 0, không nhận chạm.

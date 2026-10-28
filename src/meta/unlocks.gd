@@ -116,6 +116,24 @@ static func boot_target(profile: Dictionary, has_saved_run: bool) -> String:
 	return "lang"
 
 
+## Lượt mở từ đường "lần đầu" có phòng 0 hướng dẫn không (05 §7.1): đúng lần mở đầu tiên (`boot_target` "luot") và chưa xong phòng 0
+## (`huong_dan_xong`). Đã qua phòng 0 mà chưa hết lượt nào (vd. bỏ lượt dở sau phòng 1) → lượt thường, không chiếu lại phòng 0.
+static func tutorial_on_boot(profile: Dictionary, has_saved_run: bool) -> bool:
+	return boot_target(profile, has_saved_run) == "luot" and not bool(profile.get("huong_dan_xong", false))
+
+
+## Mũi tên chỉ đường ở Làng (05 §7.1 bước 6): sau lượt đầu tiên, chưa khắc ô Mặt Trống nào → chỉ "mat_trong" (ô gợi ý `mt_mau`, giá 150);
+## đã khắc ô đầu tiên → "" (không mũi tên). Village vẽ mũi tên trên nhà này, Mặt Trống nhấp sáng ô `village_pointer_cell()`.
+static func village_pointer(profile: Dictionary) -> String:
+	if int(profile.get("so_luot", 0)) >= 1 and MatTrong.summary(profile) == "-":
+		return "mat_trong"
+	return ""
+
+
+static func village_pointer_cell() -> String:
+	return "mt_mau"
+
+
 static func _has_int(arr: Variant, n: int) -> bool:
 	if not (arr is Array):
 		return false

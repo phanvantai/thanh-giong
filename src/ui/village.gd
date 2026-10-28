@@ -5,8 +5,10 @@ extends Control
 ## `ui/man/lang_nha.png` (khung_hinh.json › nha: vung_cham_px, bien_px, vi_tri_px): thuyền Đông Sơn ở bến = LÊN ĐƯỜNG (→ Chọn chương),
 ## Mặt Trống, Lò Đúc, Thư Tịch. Nhà chưa mở (05 §7.2 mở dần) vẽ đè bản `vung_khoa` và không bấm được; ô lưới dưới (`ui/man/lang_o.png`:
 ## Thành tựu, Trang phục, Thử thách, Rương, Cửa hàng) chưa mở thì KHÔNG hiện (05 §4.2). Mặt Trống, Lò Đúc → `screen_requested(id)`
-## (story 004 phần 2: src/ui/drum_tree.gd, src/ui/forge.gd); tính năng đã mở mà chưa làm màn (Thư Tịch, các ô lưới, Cài đặt — phần sau
-## của story 004 / story 007) hiện dải "…: sắp có". Nhạc Làng (nh_lang) bật ở `_ready` (AmThanh.play_village_music, giữ khi sang Chọn
+## (story 004 phần 2: src/ui/drum_tree.gd, src/ui/forge.gd), Thư Tịch, Cửa hàng (story 004: src/ui/codex.gd, src/ui/shop.gd) →
+## `screen_requested(id)`; tính năng đã mở mà chưa làm màn (Thành tựu, Trang phục, Thử thách, Rương, Cài đặt — story 007) hiện dải
+## "…: sắp có". Thư Tịch có trang mới chưa xem (`thu_tich_moi`) → chấm đỏ `ui/nut_nho.png › cham_do` ở góc biển (05 §4.2); mở Làng thì
+## mở các trang đủ điều kiện theo hồ sơ (ThuTich.sync: vũ khí, Mặt Trống, tranh). Cửa hàng ẩn khi storefront VN (04 §7.2 `iap_tat_o_vn`). Nhạc Làng (nh_lang) bật ở `_ready` (AmThanh.play_village_music, giữ khi sang Chọn
 ## chương / Mặt Trống / Lò Đúc).
 ## Trên: vỏ sò, ngọc trai, nút Cài đặt (bánh răng). Có lượt dở (SaveIO.has_run): thẻ "Tiếp tục: Chương c · Phòng p" + nút nhỏ "Bỏ lượt"
 ## (chạm hai lần) ở trên thuyền; còn lượt dở thì thuyền không mở Chọn chương (lượt mới sẽ ghi đè bản lưu).
@@ -18,7 +20,7 @@ extends Control
 ##   v.chapter_select_requested.connect(...); v.continue_requested.connect(...); v.abandon_requested.connect(...); add_child(v)
 
 signal chapter_select_requested
-signal screen_requested(id: String)     # "mat_trong" | "lo_duc"
+signal screen_requested(id: String)     # "mat_trong" | "lo_duc" | "thu_tich" | "cua_hang"
 signal continue_requested
 signal abandon_requested
 signal quit_requested
@@ -34,7 +36,7 @@ const LONG_QUAN := "res://assets/nhan_vat/long_quan.png"
 const K := 0.25                         # px tờ HD → px logic
 const BG_SIZE := Vector2(304, 624)
 const TOAST_S := 2.0
-const SCREENS: PackedStringArray = ["mat_trong", "lo_duc"]   # nhà đã có màn riêng
+const SCREENS: PackedStringArray = ["mat_trong", "lo_duc", "thu_tich", "cua_hang"]   # nhà / ô đã có màn riêng
 const NAME_KEYS := {
 	"chon_chuong": "ui.lang.len_duong", "mat_trong": "ui.lang.mat_trong", "lo_duc": "ui.lang.lo_duc", "thu_tich": "ui.lang.thu_tich",
 	"thanh_tuu": "ui.lang.thanh_tuu", "trang_phuc": "ui.lang.trang_phuc", "thu_thach": "ui.lang.thu_thach", "ruong": "ui.lang.ruong",
@@ -63,6 +65,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiKit.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ThuTich.sync(Profile.data()).size() > 0:
+		Profile.save()
 	var vp := UiKit.view_size(self)
 	var sky := ColorRect.new()          # màn cao hơn 624 logic (máy tính bảng / máy rất dài): phần dư là màu trời của tờ
 	sky.color = UiKit.GIAY
@@ -183,6 +187,13 @@ func _add_sign(id: String, center: Vector2) -> void:
 		p.position.x += 2.0 - gx
 	elif gx + p.size.x > vp_x - 2.0:
 		p.position.x -= gx + p.size.x - (vp_x - 2.0)
+	if id == "thu_tich" and ThuTich.new_count(Profile.data()) > 0:
+		var dot_tex := UiKit.cell(NUT_NHO, 4)   # cham_do
+		var dot := UiKit.icon_rect(dot_tex, Vector2(10, 10)) if dot_tex != null else null
+		if dot != null:
+			dot.name = "ChamDo_thu_tich"
+			dot.position = p.position + Vector2(p.size.x - 7.0, -3.0)   # trên _bg (PanelContainer tự xếp con của nó)
+			_bg.add_child(dot)
 
 
 func _build_long_quan() -> void:
@@ -206,7 +217,7 @@ func _build_grid(vp: Vector2) -> void:
 	var ids := PackedStringArray()
 	var profile := Profile.data()
 	for id in Unlocks.GRID:
-		if Unlocks.is_feature_open(profile, id):
+		if Unlocks.is_feature_open(profile, id) and (id != "cua_hang" or _shop_allowed()):
 			ids.append(id)
 	if ids.is_empty():
 		return
@@ -371,6 +382,14 @@ func _on_feature(id: String) -> void:
 	show_toast(UiKit.trf("ui.lang.sap_co", "%s: sắp có", [feature_name(id)]))
 
 
+## 04 §7.2: storefront VN + `iap_tat_o_vn` → không có ô Cửa hàng (StubStoreProvider trả "" → luôn hiện).
+func _shop_allowed() -> bool:
+	var m := get_node_or_null("/root/Monetization") if is_inside_tree() else null
+	var st: Variant = m.get("store") if m != null else null
+	var country := str((st as Object).call("storefront_country")) if st is Object and (st as Object).has_method("storefront_country") else ""
+	return CuaHang.visible_for(country)
+
+
 func show_toast(text: String) -> void:
 	_toast.text = text
 	_toast.visible = true
@@ -441,9 +460,11 @@ func toggle_quit_dialog() -> void:
 
 # --- Tiện ích --------------------------------------------------------------------------------------------
 
-## Tính năng đang hiện (kịch bản `kiem lang`): như Unlocks.features + "tiep_tuc" nếu có lượt dở.
+## Tính năng đang hiện (kịch bản `kiem lang`): như Unlocks.features (trừ Cửa hàng khi storefront VN) + "tiep_tuc" nếu có lượt dở.
 func visible_features() -> PackedStringArray:
 	var out := Unlocks.features(Profile.data())
+	if not _shop_allowed() and out.has("cua_hang"):
+		out.remove_at(out.find("cua_hang"))
 	if has_saved_run:
 		out.append("tiep_tuc")
 	return out

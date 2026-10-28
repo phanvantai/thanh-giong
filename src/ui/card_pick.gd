@@ -614,6 +614,9 @@ func _update_reroll() -> void:
 	if rc == null or rc.world == null:
 		_reroll.visible = false
 		return
+	if rc.world.room != null and rc.world.room.card_context == "co_dinh":
+		_reroll.visible = false   # phòng 0: bộ thẻ cố định, không đổi thẻ (05 §7.1, API §19)
+		return
 	var st := rc.world.state
 	var max_total := int(RulesData.num(rc.world.rules.player, "doi_the/toi_da", 4.0))
 	_reroll_main.text = UiKit.tr_or("ui.chon_the.doi_the", "Đổi thẻ")
@@ -682,7 +685,11 @@ func _do_reroll() -> void:
 		return
 	UiKit.ui_sound(self)
 	var v := _reroll_value
-	# M0b: quảng cáo chưa có (Stub) — chỉ ghi `ad` khi quảng cáo trả ok (07 §7); luồng M nối Monetization.show_rewarded ở M2.
+	# Quảng cáo (story 004: Monetization Stub): xin qua RunController — chỉ ghi `ad` khi quảng cáo trả ok (07 §7).
+	if v == "ad":
+		if rc != null:
+			rc.request_ad(RunDecision.REROLL, "doi_the")
+		return
 	if rc != null and rc.submit_decision(RunDecision.REROLL, v) and v == "gem":
 		Profile.data()["ngoc_trai"] = int(Profile.data()["ngoc_trai"]) - 10
 		Profile.save()

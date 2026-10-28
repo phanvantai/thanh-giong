@@ -93,7 +93,7 @@ func _button(root: Node, text: String) -> Button:
 
 
 ## Làng hồ sơ trống: chỉ thuyền bấm được, nhà chưa mở vẽ bản khóa, không ô lưới; thuyền → chapter_select_requested;
-## Thư Tịch (đã mở sau lượt 1, chưa có màn) → dải "sắp có" (Mặt Trống / Lò Đúc có màn: test_mat_trong).
+## Thư Tịch (đã mở sau lượt 1) → screen_requested("thu_tich") (màn: test_thu_tich; Mặt Trống / Lò Đúc: test_mat_trong).
 func test_lang_ho_so_trong_chi_co_thuyen(t: Object) -> bool:
 	var old := _with_profile({})
 	var v := Village.new()
@@ -114,9 +114,12 @@ func test_lang_ho_so_trong_chi_co_thuyen(t: Object) -> bool:
 	var mt := _button(v, Village.feature_name("mat_trong"))
 	t.check(mt != null, "sau lượt 1: Mặt Trống bấm được")
 	var th := _button(v, Village.feature_name("thu_tich"))
+	t.check(th != null, "sau lượt 1: Thư Tịch bấm được")
 	if th != null:
+		var asked: Array = []
+		v.screen_requested.connect(func(id: String) -> void: asked.append(id))
 		th.pressed.emit()
-		t.eq(v.toast_text(), UiKit.trf("ui.lang.sap_co", "%s: sắp có", [Village.feature_name("thu_tich")]), "Thư Tịch → sắp có")
+		t.eq(asked, ["thu_tich"], "Thư Tịch → màn Thư Tịch (story 004 phần 4; trước: sắp có)")
 	t.check(v.find_child("O_thanh_tuu", true, false) != null, "sau lượt 2: ô Thành tựu")
 	t.check(v.find_child("O_cua_hang", true, false) == null, "chưa tới lượt 3: không ô Cửa hàng")
 	_free(t, v)

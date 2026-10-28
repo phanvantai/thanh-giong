@@ -261,12 +261,33 @@ func _after_events(events: Array[Dictionary]) -> void:
 				decision_requested.emit(str(e["kind"]), e["options"])
 			Events.TUTORIAL_HINT:
 				_freeze_left = maxf(_freeze_left, float(e.get("pause", 0.0)))
+			Events.ROOM_EXITED:
+				if int(e.get("room", -1)) == 0 and world.state.has_tutorial():
+					_mark_tutorial_done()
 			Events.RUN_ENDED:
 				_on_run_ended(str(e["result"]))
 	events_emitted.emit(events)
 
 
+## Hết phòng 0 (05 §7.1): hồ sơ ghi `huong_dan_xong` — lần mở app sau (dù lượt này chưa hết) không chiếu lại phòng 0.
+func _mark_tutorial_done() -> void:
+	if not save_enabled:
+		return
+	var d := Profile.data()
+	if not bool(d.get("huong_dan_xong", false)):
+		d["huong_dan_xong"] = true
+		Profile.save()
+
+
+## Phòng 0 không lưu đầu phòng (05 §7.1 "lần mở đầu tiên"): tắt app giữa phòng 0 thì lần mở sau vẫn là lần đầu (vào lại phòng 0),
+## không hiện Làng với thẻ "Tiếp tục".
+func _in_tutorial_room() -> bool:
+	return world != null and world.room != null and world.room.is_tutorial_room()
+
+
 func _on_room_started() -> void:
+	if _in_tutorial_room():
+		return
 	if save_enabled and world != null and not world.room_snapshot.is_empty():
 		_save_pending = true   # ghi ở đầu lần `advance` kế (khung sau) — xem `_save_pending`
 
@@ -275,7 +296,7 @@ func _on_room_started() -> void:
 ## Tiếp tục bằng `resume(SaveIO.load_run())`: vào lại **đầu** phòng (tiến độ trong phòng dở dang bị bỏ), đang chờ hồi sinh thì vào thẳng bảng Hồi sinh?.
 func save_now() -> bool:
 	_save_pending = false
-	if not save_enabled or world == null or world.room_snapshot.is_empty() or world.is_over():
+	if not save_enabled or world == null or world.room_snapshot.is_empty() or world.is_over() or _in_tutorial_room():
 		return false
 	return SaveIO.save_run(world.room_snapshot)
 
@@ -416,6 +437,10 @@ func slow_motion(scale: float, seconds: float) -> void:
 
 func set_paused(p: bool) -> void:
 	paused = p
+	if p and _save_pending:
+		# Đầu phòng chưa kịp ghi (hoãn sang khung kế) mà đã Tạm dừng: ghi luôn — đang dừng thì `advance` không chạy, tắt app lúc này
+		# (kịch bản `huong_dan`: vào phòng 1 → ≡ → `mo_lai` cùng khung) không được mất bản lưu đầu phòng.
+		save_now()
 	if p and touch != null:
 		touch.joystick.cancel()
 

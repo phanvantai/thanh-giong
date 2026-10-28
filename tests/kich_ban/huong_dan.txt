@@ -1,0 +1,119 @@
+# huong_dan.txt — lần mở app đầu tiên: phòng 0 "Bãi Biển" → phòng 1 (docs/05 §7.1, 07 §9.4; story 004 tiêu chí 6). Hồ sơ trống (--moi),
+# đường người chơi (--menu: chưa chơi lượt nào, không lượt dở → vào thẳng lượt, không menu). Kiểm đủ các bước 2, 3, 3b, 4, 5 của 05 §7.1:
+# đi 64 px → 3 Tôm Binh + "Thả tay ra" → thẻ cố định Đa Tia · Tốc Đánh · Máu Cây → Cá Kiếm: cú húc đầu TRÚNG thì CHƯA sang bước 4 (vạch đỏ)
+# → né cú sau → bước 4 Long Khí đầy + 4 Ốc Con + "Chạm nhanh hai lần" → Hóa Rồng → "Vào Biển Đông", cửa mở → phòng 1 (kỹ năng mang sang,
+# máu đầy, Long Khí 0, mẹo phòng 1 không lặp) → Tạm dừng › Gợi ý → mở lại app: không có phòng 0 → Bỏ lượt → Làng → mở lại: vẫn Làng.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/huong_dan.txt --seed=5 --moi --menu [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/huong_dan.txt --seed=5 --moi --menu --toc=4
+# Chạy một mình (dùng chung user://kiem_thu/ với các kịch bản --moi khác). Giá trị mong đợi: tests/kich_ban/README.md.
+# Sơ đồ c0_huong_dan: P (8, 24) = (136, 392); đá ## cột 7–8 hàng 12–13 (x 112–144, y 192–224); cửa D hàng 0 cột 6–8 (x 96–144).
+
+# --- 1. Mở app lần đầu: vào thẳng phòng 0, bước "di" ---
+kiem man_hinh            # phong
+kiem phong               # 0
+kiem loai_phong          # huong_dan
+kiem huong_dan           # di
+kiem dai_huong_dan       # huong_dan_keo_de_di
+anh huong_dan_1_di.png
+
+# --- 2. Bước 2: kéo lên 1,5 s (> 64 px) → bước "ban", 3 Tôm Binh ---
+giu 135 300
+keo 0 -20 0.05
+cho 0.6
+kiem huong_dan           # di (mới ≈ 40 px)
+cho 0.85
+nha
+kiem vi_tri              # 136,287
+kiem huong_dan           # ban
+kiem dai_huong_dan       # huong_dan_tha_tay
+kiem so_quai             # 3
+anh huong_dan_2_ban.png
+
+# --- 3. Bước 3: đứng yên tự đánh → hạ hết → thẻ cố định (không đổi thẻ) ---
+cho_the
+kiem man_hinh            # chon_the
+kiem huong_dan           # ban
+anh huong_dan_3_the.png
+chon 1
+kiem ky_nang             # kim_da_tia:1
+
+# --- 4. Bước 3b: Cá Kiếm. Đứng yên: cú húc đầu trúng → vẫn bước vach_do (chưa né thành công thì chưa sang bước 4) ---
+cho_huong_dan vach_do
+kiem dai_huong_dan       # - (chưa có vạch: thôi hiện câu bước cũ)
+cho_vach
+kiem dai_huong_dan       # huong_dan_vach_do
+anh huong_dan_4_vach_do.png
+cho_vach
+kiem huong_dan_ca        # trung:1,qua:chua
+kiem huong_dan           # vach_do
+kiem mau                 # 92/100
+
+# --- 5. Vạch thứ hai vừa hiện: chạy ngang khỏi vạch → cú húc trượt → hạ cá → bước 4 ---
+giu 135 300
+keo 20 0 0.05
+cho 0.6
+nha
+cho_huong_dan hoa_rong
+kiem huong_dan_ca        # trung:1,qua:co
+kiem dai_huong_dan       # huong_dan_cham_dup
+kiem long_khi            # 100
+kiem so_quai             # 4
+anh huong_dan_5_hoa_rong.png
+
+# --- 6. Bước 4: chạm nhanh hai lần → Hóa Rồng → bước 5 "Vào Biển Đông", cửa mở ---
+cham_dup 135 300
+cho 0.1
+kiem trang_thai          # dragon
+cho_huong_dan ra_cua
+kiem dai_huong_dan       # huong_dan_vao_bien
+kiem so_quai             # 0
+anh huong_dan_6_ra_cua.png
+cho 3.5
+kiem trang_thai          # không dragon (hết rồng)
+kiem vi_tri              # 85,117
+
+# --- 7. Bước 5: đi vào cửa → phòng 1 (kỹ năng mang sang, máu đầy, Long Khí 0), mẹo phòng 1 không lặp lại ---
+giu 135 300
+keo 20 0 0.05
+cho 0.45
+nha
+kiem vi_tri              # ≈ 117,117 (giữa cửa x 96–144)
+giu 135 300
+keo 0 -20 0.05
+cho_phong
+nha
+kiem phong               # 1
+kiem huong_dan           # -
+kiem dai_huong_dan       # -
+kiem ky_nang             # kim_da_tia:1
+kiem mau                 # 100/100
+kiem long_khi            # 0
+kiem dai_thong_bao       # - (không có "Thả tay là phóng lao..." của phòng 1)
+kiem goi_y               # phong_1,sau_da?,vach_do,hoa_rong (đã dạy ở phòng 0)
+anh huong_dan_7_phong_1.png
+
+# --- 8. Tạm dừng › Gợi ý (05 §7.3) → Quay lại → Tiếp tục ---
+nut ≡
+kiem man_hinh            # tam_dung
+nut Gợi ý
+kiem man_hinh            # goi_y
+anh huong_dan_8_goi_y.png
+nut Quay lại
+kiem man_hinh            # tam_dung
+nut Tiếp tục
+
+# --- 9. Mở lại app giữa lượt: tiếp tục phòng 1, KHÔNG về phòng 0 ---
+mo_lai
+kiem phong               # 1
+kiem huong_dan           # -
+
+# --- 10. Bỏ lượt → Kết quả → Về Làng; mở lại app: Làng (không vào lượt, không phòng 0) ---
+nut ≡
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+nut Về Làng
+kiem man_hinh            # lang
+mo_lai
+kiem man_hinh            # lang
+thoat

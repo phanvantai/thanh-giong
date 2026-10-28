@@ -44,6 +44,7 @@
 - Nhiều việc cần chủ dự án (`docs/08 §6`): tài khoản Apple Developer, AdMob, Play Console, hồ sơ thuế, quyết định NĐ 147/2024 và cờ `iap_tat_o_vn`, keystore. Agent soạn nội dung và lệnh, chủ dự án đăng ký và giữ file.
 - `docs/08 §1` M6: nếu plugin trục trặc, phát hành 1.0 với Stub (không quảng cáo, Cửa hàng "Sắp có") và gắn plugin ở 1.0.1. Đó là đổi phạm vi: phải hỏi chủ dự án, không tự quyết.
 - iOS: `docs/08 §1` M6 cần "template simulator arm64" tự build. Kiểm tra template chính thức 4.7.2 có chạy trên simulator iOS đang cài không trước khi tự build.
+- Từ story 004 (28/10): quảng cáo / mua hàng giả lập (`src/monetization/stub_ads.gd`, `stub_store.gd`) bật ở mọi bản debug, kể cả APK Pixel 3 — bản release phải dùng plugin thật và **không** còn đường giả lập; link chính sách quyền riêng tư trong Cửa hàng đang "sắp có"; trang Thư Tịch văn hóa Lạc Long Quân chỉ mở khi có trình xem tranh truyện ghi `tranh_da_xem`.
 
 ---
 

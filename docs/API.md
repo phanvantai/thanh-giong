@@ -257,22 +257,37 @@ M1 nhận: `card` (0..n-1), `reroll` (`free` trước, rồi một lần `ad`/`g
   ô loại trừ — `RunController` chép bộ lọc từ `rc.touch` mỗi bước khi `override_source` là ScriptInput; chạm bị bỏ ghi một dòng `log_lines`) rồi vào
   `joystick`; `handle_decisions` (true: `chon N` tự tạo RunDecision — thẻ, hoặc Miếu `chon 1` hồi máu / `chon 2` Thần khí; false: phát
   `host_command`); tín hiệu `host_command(cmd, args, line)` cho `anh, nut, kiem, thoat` (và `chon` khi GUI); lệnh chờ `cho_the`, **`cho_mieu`**,
-  `cho_phong`, **`cho_hoi_sinh`**, `cho_ket_qua` (hết giờ 120 s đếm cả lần hỏi khi World đứng chờ quyết định; đang chờ thẻ/Miếu/phòng mà người chơi
+  `cho_phong`, **`cho_hoi_sinh`**, `cho_ket_qua`, **M2** `cho_vach` (tới khi một vạch báo trước mới hiện), `cho_huong_dan <bước>` (tới khi bước phòng 0 là `<bước>`, `-` = đã rời phòng 0) (hết giờ 120 s đếm cả lần hỏi khi World đứng chờ quyết định; đang chờ thẻ/Miếu/phòng mà người chơi
   chết → lỗi ngay), **`chon_hoi_sinh khong|qc|ngoc`** (revive `no`/`ad`/`gem`); **M2:** `cho_cho` (bảng Chợ), `cho_hanh_trang`, `mua <id>`, `roi_cho`,
   `doi_the` (reroll free), `chon N` ở Chợ (món thứ N của `awaiting_options`, cuối = Đi tiếp) / Hành Trang; `errors`, `log_lines`; **M1:** `hold()` / `release()` / `is_held()` (giữ kịch bản khi chụp ảnh, chờ chống chạm nhầm),
   `waiting_steps(world)`, `idle_advance(world, n)` (World đứng mà đang `cho GIAY` → trôi n bước theo thời gian thật) — **thay cho việc main.gd chạm
   `_wait_until`**; tĩnh `check_value(world, muc)` cho `kiem` (`mau, long_khi, phong, vo_so, ky_nang, vi_tri, so_quai, so_dan, trang_thai,
-  than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
+  than_khi, loai_phong, so_do, trum_mau, trum_pha, vat_pham, vat_the, vo_dau`, **M2** `huong_dan` (bước phòng 0 hoặc `-`), `huong_dan_ca` (bước 3b: `trung:N,qua:co|chua` — số cú húc Cá Kiếm đã trúng, đã được qua; `-` ngoài phòng 0), `cho` (`mo|da_roi|chua_ghe:<món đã mua>`),
   `doi_the` (`mien_phi:N du_tru:N tra_phi:co|chua da_dung:N`), `hoi_sinh` (`tra_phi:co|chua long_mach:co|chua`), **story 004 phần 2** `vu_khi` (`<vũ khí của lượt>:<cấp>`), `sat_nung` (Ngư Tinh: `lo:S/N mang:co|khong bay:co|khong trung:K`, `-` nếu không có trùm mang cơ chế), `so_ne`; `so_do` = id sơ đồ phòng (vd. `c1_03`, `-` nếu chưa có); `vat_the` = `"vo:N vo_dau:N chay:N"` (vò còn nguyên / vò dầu còn
   nguyên / vò dầu đang cháy), `vo_dau` = `"cột,hàng:máu"` hoặc `"cột,hàng:chay"` từng vò dầu, `-` nếu không có; `man_hinh, tien` do main.gd trả); `man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, **story 004** `lang, chon_chuong`; mục giao diện
   story 004 do main.gd trả: `lang` (tính năng đang hiện ở Làng theo `Unlocks.features` + `tiep_tuc` nếu có lượt dở, ngoài Làng `-`), `thong_bao` (dải
   "…: sắp có" của Làng, `-` nếu không), `lua_chon` (`the=<thẻ chương giữa>:<mo|khoa|sap_co>,do_kho=…,vu_khi=…`); **phần 2** `man_hinh` thêm `mat_trong, lo_duc`; `mat_trong`
   (ô đã khắc trong hồ sơ `mt_mau:1,…` / `-`, `MatTrong.summary`), `o_chon` (ô đang chọn ở Mặt Trống `<id>:cap=n/m,gia=<giá|->,trang_thai=<du_tien|thieu_so|khoa|toi_da>`,
   `-` ngoài màn / chưa chọn), `vu_khi_ho_so` (`lao_dong:2,no_dong:1`, `LoDuc.summary`), `vk_chon` (thẻ đang chọn ở Lò Đúc
-  `<id>:cap=n/m,gia=…,trang_thai=<nang_duoc|thieu_so|toi_da|mo_duoc|khoa|sap_co>`)). **M2** `mo_lai` (lệnh giao diện: main.gd
+  `<id>:cap=n/m,gia=…,trang_thai=<nang_duoc|thieu_so|toi_da|mo_duoc|khoa|sap_co>`); **phần 4** `man_hinh` thêm `thu_tich, cua_hang`; `thu_tich`
+  (trang Thư Tịch trong hồ sơ `<đã mở>/30,moi:<chưa xem>`, `ThuTich.summary`), `trang_tt` (trang đang mở ở Thư Tịch
+  `<id>:mo|khoa,nhan=<nhãn|->`, `-` ở lưới / ngoài màn), `quyen_mua` (quyền không tiêu hao trong hồ sơ, `llq_an_thuy_phu` | `-`), `quang_cao`
+  (quảng cáo thưởng đã xem hôm nay `hom_nay:N`, trần 8); `thong_bao` thêm dải thông báo của Cửa hàng; `nut` bấm vào quảng cáo giả lập thì giữ
+  kịch bản tới khi hộp "[Quảng cáo giả lập]" đóng; `nut` tìm cả nút trong hộp giả lập của autoload Monetization (`Đồng ý` / `Hủy`)). **M2** `mo_lai` (lệnh giao diện: main.gd
   `_reopen_app` bỏ lượt, `Profile.unload()`, `_start_run(true)` → `resume` từ lượt lưu — như mở app rồi bấm "Tiếp tục"; đang ở Làng / Chọn chương thì
   `_boot_player()`) + `reset_after_reopen()` (bỏ ngón giữ / sự kiện chạm / lệnh chờ). **Story 004** `update_menu(step)`: chạy kịch bản ở màn ngoài
   lượt (Làng, Chọn chương — không có World): chỉ `cho GIAY` (đồng hồ bước của main.gd, thời gian thật × `--toc`) và lệnh giao diện; lệnh cần lượt là lỗi.
+- **Thư Tịch, Cửa hàng, Monetization Stub (story 004 phần 4)**: `ThuTich` (`src/meta/thu_tich.gd`, tĩnh, thuần dữ liệu trên hồ sơ +
+  `assets/data/thu_tich.json`): `sync(hồ_sơ)` mở trang theo trạng thái hồ sơ (`mo_vu_khi`, `xem_tranh`, `khac_mat_trong`, `chim_lac.vong_mat_trong`),
+  `record_events(hồ_sơ, sự_kiện)` theo sự kiện lõi (`gap_quai` ← `enemy_spawn_started.kind`, `ha_trum_phu`/`ha_trum` ← `boss_defeated`,
+  `nhat_vo_so` ← `pickup_collected`, `chim_lac.ky_nang` ← `skill_taken`) — trả id trang mới mở, ghi `thu_tich` + `thu_tich_moi`, không ghi đĩa;
+  `mark_seen`, `summary`, `label_text(nhan)` (03 §1.2; `chua_doi_chieu` chỉ ở bản dev). RunOverlay gọi `record_events` khi lượt có lưu; Làng và
+  Thư Tịch gọi `sync`. `CuaHang` (`src/meta/cua_hang.gd`): `PRODUCTS` (04 §7.2), `grant(hồ_sơ, id)` (sau `purchase_finished(id, true)`),
+  `restore(hồ_sơ, ids)`, `visible_for(storefront)`. Autoload `Monetization`: `ads: StubAdsProvider` (`is_available(pl)`, `show_rewarded(pl)` →
+  hộp 1 s → `rewarded(pl, ok)` + `finished(pl)`, trần 8/ngày trong `quang_cao_hom_nay`, Ấn Thủy Phủ nhận ngay), `store: StubStoreProvider`
+  (`is_available`, `query_products`, `purchase(id)` → hộp "Giả lập mua: Đồng ý / Hủy" → `purchase_finished(id, ok)`, `restore` → `restored(ids)`,
+  `owns`, `storefront_country` = ""); cả hai chỉ bật ở bản debug (`OS.is_debug_build()`); `ads_available(pl)` giữ cho mã cũ. Hồi sinh bằng
+  quảng cáo và đổi thẻ trả phí bằng quảng cáo đi qua `RunController.request_ad` (07 §7: "ad" chỉ ghi khi quảng cáo trả ok).
 - **Làng / Chọn chương (story 004 phần 1)**: `Unlocks` (`src/meta/unlocks.gd`, tĩnh, thuần dữ liệu trên `Profile.data()`): `features(hồ_sơ)` (05 §7.2:
   `chon_chuong` luôn; `mat_trong, thu_tich` sau 1 lượt; `thanh_tuu, trang_phuc, thu_thach` sau 2; `ruong, cua_hang` sau 3; `lo_duc` khi mở Nỏ / vũ khí
   cấp > 1 / vũ khí đủ điều kiện mở / ≥ 600 sò), `chapter_state(hồ_sơ, n)` → `mo | khoa | sap_co` (02 §9: chương n+1 mở khi thắng chương n Thường; `sap_co` = chưa có trong
@@ -563,6 +578,16 @@ Cấp ô: `state.profile.mat_trong {id: cấp}` (tiêu đề lượt → bản p
   Long Khí đầy + 4 Ốc Con → Hóa Rồng xong (hoặc hạ hết): quái tan, cửa mở → chạm cửa: phòng 1 (Long Khí 0 + Rồng Thức, máu đầy, kỹ năng giữ, `tutorial_done`).
 - Người chơi không chết ở phòng 0 (máu dừng ở 1). Mỗi bước phát `tutorial_hint {step, hint, pause}`; khóa dịch: `huong_dan_keo_de_di, huong_dan_tha_tay,
   huong_dan_sau_da, huong_dan_vach_do, huong_dan_cham_dup, huong_dan_vao_bien` (F thêm vào `chuoi.csv`). Kịch bản: `kiem huong_dan`.
+- **F (story 004):** `main._boot_player` đặt `cai_dat_luat.huong_dan` (+ `luot_dau_tien`) chỉ khi `Unlocks.tutorial_on_boot(hồ sơ, có lượt dở)` — lần mở đầu
+  (`boot_target` "luot") và hồ sơ chưa `huong_dan_xong`; cờ kiểm thử khác / bot / `mo_phong` không bao giờ có khóa này (lượt như cũ). `RunController`: phòng 0
+  không lưu đầu phòng (`save_now` false, không có "Lưu và về Làng"), `ROOM_EXITED {room 0}` → hồ sơ `huong_dan_xong = true`. HUD: `Hud.tutorial_strip:
+  TutorialStrip` (src/ui/tutorial_strip.gd) hiện câu `ui.huong_dan.*` theo `tutorial_hint` (giữ tới bước sau; `huong_dan_sau_da` là dòng phụ 4 s; bàn tay
+  động / vòng nhấp thanh Long Khí / mũi tên chỉ cửa), `sync_tutorial()` tắt câu bước cũ khi lõi sang bước chưa báo câu. Điều phòng 0 đã dạy ghi vào
+  trí nhớ gợi ý (`Hud.mark_hint_seen`: `phong_1`, `sau_da`, `vach_do`, `hoa_rong`) → mẹo phòng 1 / "Long Khí đầy" không lặp; Tạm dừng › Gợi ý
+  (`Hud.seen_hints()`, `HINT_TEXTS`, 05 §7.3). `kiem` giao diện: `dai_huong_dan` (`<khóa dải>[+<khóa dòng phụ>]` / `-`), `dai_thong_bao` (chữ dải thông báo / `-`),
+  `goi_y` (id gợi ý đã hiện, theo thứ tự / `-`); `man_hinh` thêm `goi_y`.
+  `Unlocks.village_pointer(hồ sơ)` → `"mat_trong"` sau lượt 1 khi chưa khắc ô nào (05 §7.1 bước 6: mũi tên ở Làng, ô `Unlocks.village_pointer_cell()` =
+  `mt_mau` nhấp sáng), còn lại `""` — Làng / Mặt Trống đọc để vẽ (chưa nối). Phòng 0 ẩn nút Đổi thẻ (`card_context "co_dinh"`); HUD ghi "Bãi Biển" (`ui.hud.phong_0`).
 
 ## 20. Chương 20 phòng, lưu và tiếp tục (M2)
 

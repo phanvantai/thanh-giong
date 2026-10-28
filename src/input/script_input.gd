@@ -5,7 +5,8 @@ extends InputSource
 ## nút ≡ — RunController chép từ `rc.touch` mỗi bước) vào JoystickLogic thật → kiểm được cả luật chạm đúp lẫn vùng chạm 02 §2.1.
 ##
 ## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`,
-## `cho_the`, `cho_mieu`, `cho_cho` (M2: bảng Chợ), `cho_hanh_trang` (M2: chọn kỹ năng đầu lượt), `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua`
+## `cho_the`, `cho_mieu`, `cho_cho` (M2: bảng Chợ), `cho_hanh_trang` (M2: chọn kỹ năng đầu lượt), `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua`,
+## `cho_vach` (M2: vạch báo trước mới hiện), `cho_huong_dan <bước>` (M2: bước phòng 0)
 ## (hết giờ 120 s thì báo lỗi — đếm cả lúc World đứng chờ quyết định: mỗi lần hỏi mà bước không tiến tính 1 bước), `chon N` (N từ 1; khi
 ## `handle_decisions`; ở Miếu: 1 = Hồi máu, 2 = Thần khí; ở Chợ: món thứ N trong `awaiting_options`, món cuối là "Đi tiếp"; Hành Trang: thẻ N),
 ## `mua <id>` (Chợ: mua món id — `ky_nang_quy`, `hoi_mau`, `doi_the`, `than_khi`), `roi_cho` (Chợ: Đi tiếp), `doi_the` (đổi thẻ miễn phí),
@@ -47,6 +48,8 @@ var _wait_line: int = 0
 var _wait_room_serial: int = 0
 var _wait_idle: int = 0                 # số lần hỏi mà World không tiến bước (đang chờ quyết định / tạm dừng) — cộng vào hết giờ
 var _wait_last_step: int = -1
+var _wait_arg: String = ""              # cho_huong_dan: tên bước chờ
+var _wait_tg_uid: int = 0               # cho_vach: uid vạch báo trước lớn nhất lúc bắt đầu chờ
 var _finger_down: bool = false
 var _finger_pos: Vector2 = Vector2.ZERO
 var _pending_decision: RunDecision = null
@@ -238,6 +241,11 @@ func _blocked(world: World) -> bool:
 			ok = world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE
 		"ket_qua":
 			ok = world.is_over() or (world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE)
+		"vach":
+			ok = _max_telegraph_uid(world) > _wait_tg_uid
+		"huong_dan":
+			var tu: Tutorial = world.room.tutorial if world.room != null else null
+			ok = (tu.step_name() if tu != null and world.room.is_tutorial_room() else "-") == _wait_arg
 	if ok:
 		_wait_kind = ""
 		return false
@@ -257,6 +265,13 @@ func _blocked(world: World) -> bool:
 		_wait_kind = ""
 		return false
 	return true
+
+
+static func _max_telegraph_uid(world: World) -> int:
+	var m := 0
+	for tg in world.telegraphs:
+		m = maxi(m, tg.uid)
+	return m
 
 
 func _exec(c: Dictionary, world: World) -> void:
@@ -317,6 +332,19 @@ func _exec(c: Dictionary, world: World) -> void:
 		"cho_the", "cho_mieu", "cho_cho", "cho_hanh_trang", "cho_phong", "cho_hoi_sinh", "cho_ket_qua":
 			_wait_kind = {"cho_the": "the", "cho_mieu": "mieu", "cho_cho": "cho", "cho_hanh_trang": "hanh_trang", "cho_phong": "phong",
 				"cho_hoi_sinh": "hoi_sinh", "cho_ket_qua": "ket_qua"}[cmd]
+			_wait_start = now
+			_wait_line = line
+			_wait_room_serial = world.room_serial
+			_wait_idle = 0
+			_wait_last_step = now
+		"cho_vach", "cho_huong_dan":
+			# M2 (phòng 0, 05 §7.1): `cho_vach` — tới khi một vạch báo trước MỚI hiện (uid lớn hơn mọi vạch đang có);
+			# `cho_huong_dan <bước>` — tới khi bước phòng 0 là <bước> (di | ban | vach_do | hoa_rong | ra_cua; "-" = đã rời phòng 0).
+			if cmd == "cho_huong_dan" and not _need(args, 1, line):
+				return
+			_wait_kind = "vach" if cmd == "cho_vach" else "huong_dan"
+			_wait_arg = args[0] if cmd == "cho_huong_dan" else ""
+			_wait_tg_uid = _max_telegraph_uid(world)
 			_wait_start = now
 			_wait_line = line
 			_wait_room_serial = world.room_serial
@@ -464,6 +492,10 @@ static func check_value(world: World, muc: String) -> String:
 		"huong_dan":
 			# Bước phòng 0 (05 §7.1): di | ban | vach_do | hoa_rong | ra_cua; "-" ngoài phòng 0.
 			return world.room.tutorial.step_name() if world.room.tutorial != null else "-"
+		"huong_dan_ca":
+			# Phòng 0 bước 3b (05 §7.1): "trung:N,qua:co|chua" — số cú húc của Cá Kiếm đã trúng, đã được qua (né thành công hoặc trúng 3 lần); "-" ngoài phòng 0.
+			var tu: Tutorial = world.room.tutorial
+			return "trung:%d,qua:%s" % [tu.hits, "co" if tu.dodged else "chua"] if tu != null else "-"
 		"cho":
 			# Chợ: "mo" (đang mở bảng) | "da_roi" | "chua_ghe"; món đã mua sau dấu ":" — vd. "mo:hoi_mau,doi_the"; "-" ngoài Chợ.
 			if not world.room.is_market_room():

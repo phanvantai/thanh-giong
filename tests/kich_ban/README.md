@@ -510,6 +510,132 @@ máu / chu kỳ đòn / lực hút Ngư Tinh và bộ 12 kỹ năng: đổi số
 | 37 | man_hinh | `ket_qua` |
 | 38 | trum_pha | `-` (trùm đã chết) |
 
+## huong_dan.txt — `--seed=5 --moi --menu` (story 004 tiêu chí 6, 28/10/2026)
+
+Lần mở app đầu tiên (05 §7.1, 07 §9.4): hồ sơ trống, đường người chơi `--menu` → vào thẳng phòng 0 "Bãi Biển" (`c0_huong_dan`, HUD ghi
+"Bãi Biển"). Các bước do lõi (`src/core/tutorial.gd`) quyết; giao diện chỉ hiện dải chữ (`src/ui/tutorial_strip.gd`). Lệnh chờ mới:
+`cho_huong_dan <bước>`, `cho_vach` (vạch báo trước mới). Mục `kiem` mới: `huong_dan_ca` (`trung:N,qua:co|chua`), `dai_huong_dan` (khóa dải
+đang hiện), `dai_thong_bao`, `goi_y`; `man_hinh` thêm `goi_y`. Bước 3b: cú húc thứ nhất của Cá Kiếm **trúng** (đứng yên) → vẫn `vach_do`
+(`qua:chua`); cú thứ hai né (chạy ngang ngay khi vạch hiện) → `qua:co` → hạ cá → bước 4. Sau phòng 1: `mo_lai` tiếp tục phòng 1 (không về
+phòng 0; hồ sơ `huong_dan_xong`), Bỏ lượt → Làng, `mo_lai` ở Làng → Làng. Chạy một mình (`--moi`, dùng chung `user://kiem_thu/`).
+Đạt headless `--toc=1` và `--toc=4`, cùng số; Pixel 3 (APK 28/10 13:47) cùng mọi dòng, trừ `vi_tri` dòng 80 lệch 1 px (`119,117` — `anh` trên máy
+chiếm khung). Ảnh: `huong_dan_1_di.png` … `huong_dan_8_goi_y.png` (bằng chứng `production/qa/evidence/story-004-meta-lang-mat-trong/40–47`).
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `phong` (lần đầu: không menu) |
+| 13 | phong | `0` |
+| 14 | loai_phong | `huong_dan` |
+| 15 | huong_dan | `di` |
+| 16 | dai_huong_dan | `huong_dan_keo_de_di` |
+| 23 | huong_dan | `di` (mới ≈ 40 px < 64) |
+| 26 | vi_tri | `136,287` |
+| 27 | huong_dan | `ban` |
+| 28 | dai_huong_dan | `huong_dan_tha_tay` |
+| 29 | so_quai | `3` (Tôm Binh) |
+| 34 | man_hinh | `chon_the` (bộ cố định Đa Tia · Tốc Đánh · Máu Cây, không nút Đổi thẻ) |
+| 35 | huong_dan | `ban` |
+| 38 | ky_nang | `kim_da_tia:1` |
+| 42 | dai_huong_dan | `-` (Cá Kiếm hiện, chưa có vạch) |
+| 44 | dai_huong_dan | `huong_dan_vach_do` (trận đứng 0,3 s) |
+| 47 | huong_dan_ca | `trung:1,qua:chua` (cú húc đầu trúng) |
+| 48 | huong_dan | `vach_do` (**chưa né thành công thì chưa sang bước 4**) |
+| 49 | mau | `92/100` (1 đạn Tôm Binh + 1 cú húc, mỗi đòn 4) |
+| 57 | huong_dan_ca | `trung:1,qua:co` (né cú thứ hai) |
+| 58 | dai_huong_dan | `huong_dan_cham_dup` |
+| 59 | long_khi | `100` |
+| 60 | so_quai | `4` (Ốc Con) |
+| 66 | trang_thai | `dragon` |
+| 68 | dai_huong_dan | `huong_dan_vao_bien` (cửa mở) |
+| 69 | so_quai | `0` |
+| 72 | trang_thai | không `dragon` (`attacking`) |
+| 73 | vi_tri | `85,117` |
+| 80 | vi_tri | `118,117` (giữa cửa x 96–144; Pixel 3: `119,117`) |
+| 85 | phong | `1` |
+| 86 | huong_dan | `-` |
+| 87 | dai_huong_dan | `-` |
+| 88 | ky_nang | `kim_da_tia:1` (mang sang) |
+| 89 | mau | `100/100` (máu đầy khi vào phòng 1) |
+| 90 | long_khi | `0` |
+| 91 | dai_thong_bao | `-` (không lặp mẹo phòng 1 / "Đứng sau đá") |
+| 92 | goi_y | `phong_1,sau_da,vach_do,hoa_rong` (đã dạy ở phòng 0) |
+| 97 | man_hinh | `tam_dung` |
+| 99 | man_hinh | `goi_y` (Tạm dừng › Gợi ý) |
+| 102 | man_hinh | `tam_dung` |
+| 107 | phong | `1` (`mo_lai`: tiếp tục lượt đã lưu — không phòng 0) |
+| 108 | huong_dan | `-` |
+| 114 | man_hinh | `ket_qua` |
+| 116 | man_hinh | `lang` |
+| 118 | man_hinh | `lang` (`mo_lai` ở Làng: đã chơi 1 lượt → Làng) |
+
+## cua_hang_stub.txt — `--seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json` (story 004 phần 4, 28/10/2026)
+
+Hồi sinh và Kết quả với quảng cáo Stub, Cửa hàng Stub (05 §4.8, §4.12; 04 §7.1, §7.2; 07 §9.4, §11). Hồ sơ mẫu `cua_hang.json`: sau lượt 3
+(có ô Cửa hàng), 0 vỏ sò, 0 ngọc. Quảng cáo / mua giả lập chỉ có ở bản debug (bản release chưa plugin: ẩn nút quảng cáo, Cửa hàng "Sắp có").
+`nut Xem quảng cáo · hồi 50%` / `nut +50% vỏ sò (quảng cáo)` giữ kịch bản tới khi hộp "[Quảng cáo giả lập]" (1 s thật) đóng. Sau hồi sinh không
+đứng chờ chết lần hai: Long Quân tự đánh hạ Thuồng Luồng → "QUA PHÒNG 10", không phải THUA — THUA lấy ở lượt 2 (Thôi). `quang_cao` đếm theo
+ngày máy (hồ sơ mẫu nạp lại mỗi lần chạy nên luôn bắt đầu từ 0).
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 18 | man_hinh | `lang` |
+| 19 | lang | `chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach,ruong,cua_hang` |
+| 20 | tien | `vo_so=0,ngoc_trai=0` |
+| 21 | quang_cao | `hom_nay:0` |
+| 26 | phong | `10` |
+| 27 | vo_so | `40` |
+| 29 | man_hinh | `hoi_sinh` |
+| 30 | mau | `0/100` |
+| 31 | hoi_sinh | `tra_phi:chua long_mach:chua` |
+| 35 | man_hinh | `phong` (quảng cáo xong → hồi sinh) |
+| 36 | mau | `50/100` |
+| 37 | hoi_sinh | `tra_phi:co long_mach:chua` |
+| 38 | quang_cao | `hom_nay:1` |
+| 44 | man_hinh | `ket_qua` |
+| 45 | tien | `vo_so=40,ngoc_trai=0` (vỏ sò lượt về hồ sơ) |
+| 47 | tien | `vo_so=60,ngoc_trai=0` (+⌊40 × 0,5⌋) |
+| 48 | quang_cao | `hom_nay:2` |
+| 54 | man_hinh | `lang` |
+| 58 | man_hinh | `hoi_sinh` |
+| 60 | man_hinh | `ket_qua` (THUA) |
+| 61 | tien | `vo_so=100,ngoc_trai=0` |
+| 67 | man_hinh | `lang` |
+| 69 | man_hinh | `cua_hang` |
+| 70 | quyen_mua | `-` |
+| 77 | tien | `vo_so=100,ngoc_trai=120` |
+| 78 | thong_bao | `Đã nhận 120 Ngọc Trai` |
+| 81 | tien | `vo_so=100,ngoc_trai=120` (Hủy: không đổi) |
+| 82 | quyen_mua | `-` |
+| 85 | tien | `vo_so=100,ngoc_trai=420` (Ấn Thủy Phủ +300) |
+| 86 | quyen_mua | `llq_an_thuy_phu` |
+| 88 | thong_bao | `Đã khôi phục 1 giao dịch` |
+| 89 | tien | `vo_so=100,ngoc_trai=420` (khôi phục không cộng lại) |
+| 93 | man_hinh | `lang` |
+
+Ảnh: `hoi_sinh.png`, `ket_qua_thuong_them.png`, `ket_qua_thua.png`, `cua_hang.png`, `cua_hang_gia_lap_mua.png`, `cua_hang_da_mua.png`.
+
+## thu_tich.txt — `--seed=5 --lang --ho-so=res://tests/ho_so/thu_tich.json` (story 004 phần 4, 28/10/2026)
+
+Thư Tịch (05 §4.11, 04 §5.1, 03 §1.2). Hồ sơ mẫu `thu_tich.json`: sau lượt 1, đã mở Tôm Binh (đã xem), Cua Đá, Cá Kiếm, Ốc tiền, Thuồng Luồng
+(chưa xem); vào Làng mở thêm Lao Đồng (vũ khí có sẵn) → 6/30. Ô chưa mở bấm bằng id trang (tooltip, không lộ tên).
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | man_hinh | `lang` |
+| 12 | thu_tich | `6/30,moi:5` |
+| 16 | man_hinh | `thu_tich` |
+| 17 | trang_tt | `-` |
+| 21 | trang_tt | `quai_tom_binh:mo,nhan=sang_tao` |
+| 25 | trang_tt | `-` |
+| 27 | trang_tt | `trum_phu_thuong_luong:mo,nhan=sang_tao` |
+| 28 | thu_tich | `6/30,moi:4` (xem trang → bỏ chấm mới) |
+| 33 | trang_tt | `quai_cao_lua:khoa,nhan=chua_doi_chieu` |
+| 34 | thu_tich | `6/30,moi:4` |
+| 39 | trang_tt | `mo_dau:mo,nhan=-` |
+| 44 | man_hinh | `lang` |
+
+Ảnh: `thu_tich_lang.png`, `thu_tich_luoi.png`, `thu_tich_tom_binh.png`, `thu_tich_thuong_luong.png`, `thu_tich_chua_mo.png`, `thu_tich_mo_dau.png`.
+
 ## Ghi chú viết kịch bản
 
 - Tọa độ px logic màn 270 × 480; phòng lệch (7, 40), ô 16 px. Chạm điều khiển phải ở y ≥ 40 (dải HUD bị bỏ).

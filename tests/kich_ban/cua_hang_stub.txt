@@ -1,0 +1,94 @@
+# cua_hang_stub.txt — Hồi sinh và Kết quả với quảng cáo Stub, Cửa hàng Stub (story 004 tiêu chí 4; docs/07 §9.4, §11; 05 §4.8, §4.12;
+# 04 §7.1, §7.2). Hồ sơ mẫu tests/ho_so/cua_hang.json: sau lượt 3 (có ô Cửa hàng), 0 vỏ sò, 0 ngọc.
+# 1. Làng → Lên đường → VÀO: lượt vào thẳng phòng 10 (--phong=10) với 40 vỏ sò (--vo-so=40), đứng yên tới chết ở Thuồng Luồng →
+#    Hồi sinh? (nút quảng cáo, nút 30 Ngọc mờ "Đang có 0 Ngọc — cần 30", Thôi) → "Xem quảng cáo · hồi 50%" → hộp [Quảng cáo giả lập]
+#    1 s → hồi 50% máu, quyền hồi sinh trả phí đã dùng, đếm 1 quảng cáo hôm nay.
+# 2. Tạm dừng › Bỏ lượt → Kết quả → "+50% vỏ sò (quảng cáo)" → vỏ sò hồ sơ 40 + 20 → Về Làng. (Không đứng chờ chết lần hai: sau
+#    hồi sinh Long Quân tự đánh hạ Thuồng Luồng → hết bản thử, không phải THUA.)
+# 3. Lượt 2: chết ở phòng 10 → Thôi → Kết quả THUA (vỏ sò 60 + 40) → Về Làng.
+# 4. Cửa hàng: dải "BẢN THỬ"; mua 120 Ngọc (Đồng ý) → 120 ngọc; Ấn Thủy Phủ → Hủy (không đổi) → lần nữa Đồng ý → quyền + 300 ngọc
+#    (420), nút "Đã có"; Khôi phục giao dịch → 1 giao dịch, ngọc không đổi → Quay lại Làng.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cua_hang_stub.txt --seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/cua_hang_stub.txt --seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json --toc=4
+# Quảng cáo / mua giả lập chỉ có ở bản debug (07 §11). Hồ sơ mẫu nằm ở thư mục riêng (--ho-so) — vẫn chạy một mình (user://kiem_thu/
+# dùng chung cho kịch bản). Mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Làng: có ô Cửa hàng ---
+cho 0.5
+kiem man_hinh            # lang
+kiem lang                # chon_chuong,mat_trong,thu_tich,thanh_tuu,trang_phuc,thu_thach,ruong,cua_hang
+kiem tien                # vo_so=0,ngoc_trai=0
+kiem quang_cao           # hom_nay:0
+
+# --- 2. Lượt: chết ở phòng 10 → Hồi sinh bằng quảng cáo Stub ---
+nut Lên đường
+nut VÀO
+kiem phong               # 10
+kiem vo_so               # 40
+cho_hoi_sinh
+kiem man_hinh            # hoi_sinh
+kiem mau                 # 0/100
+kiem hoi_sinh            # tra_phi:chua long_mach:chua
+cho 0.5
+anh hoi_sinh.png
+nut Xem quảng cáo · hồi 50%
+kiem man_hinh            # phong
+kiem mau                 # 50/100
+kiem hoi_sinh            # tra_phi:co long_mach:chua
+kiem quang_cao           # hom_nay:1
+
+# --- 3. Tạm dừng › Bỏ lượt → Kết quả (BỎ LƯỢT) → +50% vỏ sò (quảng cáo) → Về Làng ---
+nut ≡
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+kiem tien                # vo_so=40,ngoc_trai=0 (vỏ sò lượt đã về hồ sơ)
+nut +50% vỏ sò (quảng cáo)
+kiem tien                # vo_so=60,ngoc_trai=0
+kiem quang_cao           # hom_nay:2
+cho 1
+anh ket_qua_thuong_them.png
+nut Về Làng
+
+# --- 4. Lượt 2: chết → Thôi → Kết quả THUA ("Bị hạ bởi", mẹo) → Về Làng ---
+kiem man_hinh            # lang
+nut Lên đường
+nut VÀO
+cho_hoi_sinh
+kiem man_hinh            # hoi_sinh
+nut Thôi
+kiem man_hinh            # ket_qua
+kiem tien                # vo_so=100,ngoc_trai=0
+cho 1
+anh ket_qua_thua.png
+nut Về Làng
+
+# --- 5. Cửa hàng Stub ---
+kiem man_hinh            # lang
+nut Cửa hàng
+kiem man_hinh            # cua_hang
+kiem quyen_mua           # -
+cho 0.5
+anh cua_hang.png
+nut 120 Ngọc Trai
+cho 0.3
+anh cua_hang_gia_lap_mua.png
+nut Đồng ý
+kiem tien                # vo_so=100,ngoc_trai=120
+kiem thong_bao           # Đã nhận 120 Ngọc Trai
+nut Ấn Thủy Phủ
+nut Hủy
+kiem tien                # vo_so=100,ngoc_trai=120
+kiem quyen_mua           # -
+nut Ấn Thủy Phủ
+nut Đồng ý
+kiem tien                # vo_so=100,ngoc_trai=420
+kiem quyen_mua           # llq_an_thuy_phu
+nut Khôi phục giao dịch
+kiem thong_bao           # Đã khôi phục 1 giao dịch
+kiem tien                # vo_so=100,ngoc_trai=420
+cho 0.5
+anh cua_hang_da_mua.png
+nut Quay lại
+kiem man_hinh            # lang
+thoat
