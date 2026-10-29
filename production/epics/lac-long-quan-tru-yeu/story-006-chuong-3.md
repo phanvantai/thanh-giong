@@ -34,7 +34,7 @@
 - [ ] Mọi mục tiêu ở `docs/02 §13` đạt (500 lượt mỗi cấu hình bot).
 - [ ] `mo_phong.gd --chuoi-luot=400 --tieu-tien=tham_lam --quang-cao=khong`: mốc tiến độ `docs/04 §9` lệch ≤ 30%; bản `--quang-cao=moi_luot` nhanh hơn không quá 35%.
 - [ ] 1.000 lượt bot, 0 lỗi.
-- [ ] Agent chơi thử trọn game: "đã tay", "đọc được", "công bằng" đều ≥ 7/10, 0 lỗi chặn; chủ dự án chơi tới thắng chương 3.
+- [ ] Agent chơi thử trọn game: "đã tay", "đọc được", "công bằng" đều ≥ 7/10, 0 lỗi chặn. (29/10, chủ dự án: thay phần "chủ dự án chơi tới thắng chương 3" bằng một agent chơi thử chuyên biệt; chủ dự án chỉ chơi bản đã lên TestFlight / internal test — story 008.)
 - [ ] Viết `tools/kiem_du_lieu.gd --release` (hiện chưa có) và đạt: 0 mục `chua_doi_chieu`.
 - [ ] Đối chiếu truyền thuyết (luồng R) xong và khóa lời tiếng Việt cho tranh, Thư Tịch, mô tả store (`docs/08 §3`).
 

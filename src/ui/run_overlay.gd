@@ -1,6 +1,6 @@
 class_name RunOverlay
 extends CanvasLayer
-## Lớp phủ của lượt chơi (docs/07 §3.3): chọn thẻ (CardPick), Miếu (ShrinePick), Chợ phiên (MarketPick), Tạm dừng, Hồi sinh?, Kết quả (05 §4.5–§4.8).
+## Lớp phủ của lượt chơi (docs/07 §3.3): chọn thẻ (CardPick; cả Hành Trang đầu lượt), Miếu (ShrinePick), Chợ phiên (MarketPick), Tạm dừng, Hồi sinh?, Kết quả (05 §4.5–§4.8).
 ## Phong cách Khắc gỗ & Mực (06 §0): phòng tối mực 68%, bảng = tờ giấy dó in khung mực (`ui/khung_9.png` qua StyleBoxHD), chữ mực, nút
 ## giấy in (`ui/nut.png`), dải tiêu đề nghệ trên nền tối; Tạm dừng có bánh xe Ngũ hành thắp các hành đang có.
 ## Nghe `rc.decision_requested` / `rc.run_finished` / `rc.events_emitted`; mọi lựa chọn → `rc.submit_decision(...)`.
@@ -150,6 +150,10 @@ func _on_decision(kind: String, options: Variant) -> void:
 			shrine_pick.open(options)
 		RunDecision.MARKET:
 			market_pick.open(options)
+		RunDecision.START_BONUS:
+			# Hành Trang (Mặt Trống `mt_khoi_dau`, 04 §3): đầu lượt, trước phòng 1 — cùng màn thẻ, không Đổi thẻ (chơi thử 29/10: thiếu nhánh
+			# này thì phòng 1 không bao giờ dựng; tests/test_quyet_dinh_giao_dien.gd chốt mọi loại quyết định đều có màn).
+			card_pick.open(options as PackedStringArray, RunDecision.START_BONUS)
 		RunDecision.REVIVE:
 			_show_revive(options)
 

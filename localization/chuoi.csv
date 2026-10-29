@@ -195,6 +195,8 @@ ui.hoi_sinh.thieu_ngoc,Đang có %d Ngọc — cần %d,You have %d Pearls — n
 ui.ket_qua.het_lat_cat_chua_trum,Hết bản thử,End of the demo
 ui.mieu.mau_day,Máu đã đầy — không hồi thêm.,HP is already full — no extra healing.
 ui.chon_the.phu_de_cho,Ông Lão Chài bày %d phép Quý · chọn một,The Old Fisherman lays out %d Rare arts · pick one
+ui.hanh_trang.tieu_de,Hành Trang — mang theo một phép,Travel Pack — take one art along
+ui.hanh_trang.phu_de,Mặt Trống ban %d phép bậc %s · mang vào lượt này,The Bronze Drum grants %d %s arts · take one into this run
 ui.cho.tieu_de,Chợ phiên,Village Market
 ui.cho.ong_lao,Ông Lão Chài,Old Fisherman
 ui.cho.dang_co,Đang có %d vỏ sò,You have %d shells

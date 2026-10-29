@@ -655,6 +655,12 @@ func check_value(muc: String) -> String:
 			# Chữ trên dải thông báo trong trận (05 §3; gợi ý 05 §7.3), "-" khi không hiện.
 			var bt := hud.banner_text() if hud != null else ""
 			return bt if bt != "" else "-"
+		"the_hien":
+			# Màn chọn thẻ đang hiện (CardPick, cả Hành Trang): "<loại quyết định>:<id1>,<id2>,<id3>" — vd. "start_bonus:tr_toc_danh,…"; "-" khi đóng.
+			var cp := overlay.card_pick if overlay != null else null
+			if cp == null or not cp.visible or cp.card_ids().is_empty():
+				return "-"
+			return "%s:%s" % [cp.kind, ",".join(cp.card_ids())]
 		"goi_y":
 			# Gợi ý đã hiện / đã dạy (05 §7.3), theo thứ tự: "phong_1,hoa_rong"; "-" khi chưa có.
 			if hud == null:

@@ -10,6 +10,9 @@ extends Control
 ## Chạm thẻ một lần là chọn → `rc.submit_decision("card", i)`; thẻ vừa chọn được đóng **dấu triện son** (scale 1,4 → 1 / 0,12 s) rồi mờ
 ## đi trên một lớp "bóng" ngoài màn này (màn đóng ngay, World chạy tiếp — kịch bản/test thấy màn đóng tức thì).
 ## Mọi quyết định đi qua RunController (UI không sửa World). Tự ẩn khi World không còn chờ chọn thẻ (kịch bản `chon N`, phím 1/2/3).
+## `kind` (tham số `open`): `RunDecision.CARD` (thẻ sạch phòng / trùm phụ / Chợ / phòng 0) hoặc `RunDecision.START_BONUS` — Hành Trang đầu lượt
+## (Mặt Trống `mt_khoi_dau`, 04 §3): tiêu đề "Hành Trang — mang theo một phép", dòng phụ theo bậc, **không** Đổi thẻ (World chỉ nhận
+## `reroll` khi chờ CARD); chọn → `rc.submit_decision("start_bonus", i)` rồi World mới dựng phòng 1.
 ## Âm: lật `AmThanh.play_card_flip(bac)` (Quý chuông ngọc, Thần trống đồng — luồng E), chạm chọn `sfx_chon_the`.
 
 const CARD_SIZE := Vector2(220, 78)       # 880 × 312 px texture × 0,25 (6 px trên là nhãn bậc)
@@ -52,6 +55,8 @@ var _reroll_nudge_t: float = -1.0         # _clock lúc chạm sớm (nút rung 
 var _ready_at: float = 0.0
 var _clock: float = 0.0
 var _options: PackedStringArray = PackedStringArray()
+## Loại quyết định màn đang hỏi (`open(options, kind)`): RunDecision.CARD hoặc RunDecision.START_BONUS.
+var kind: String = RunDecision.CARD
 var _shine: Array[AtlasTexture] = []      # nền thẻ Thần (đổi hàng 2 ↔ 3)
 var _flip_tweens: Array[Tween] = []       # tween lật của bộ thẻ đang hiện — hủy khi đóng / đổi thẻ (không lật "ma" sau khi chọn)
 var _rays_center: Vector2 = Vector2(135, 358)
@@ -115,6 +120,18 @@ func _ensure_built() -> void:
 	visible = false
 
 
+## Cỡ chữ tiêu đề vừa bề ngang màn `vp_w` (20 px như "Chọn kỹ năng"; tiêu đề dài như "Hành Trang — mang theo một phép" hạ dần tới 11 px).
+## Trả bề rộng dải tiêu đề (≥ 192 px, chữ + 24 px mỗi bên, không quá màn − 8 px).
+func _fit_title(vp_w: float) -> float:
+	var max_text := vp_w - 8.0 - 48.0
+	var fs := 20
+	_title.add_theme_font_size_override("font_size", fs)
+	while fs > 11 and label_size(_title).x > max_text:
+		fs -= 1
+		_title.add_theme_font_size_override("font_size", fs)
+	return clampf(label_size(_title).x + 48.0, 192.0, vp_w - 8.0)
+
+
 ## Dải tiêu đề 9-slice HD (`ui/bang_tieu_de.png`: thoi + gạch nghệ hai đầu, lề 128/32 px texture) — dùng chung cho Miếu, Tạm dừng,
 ## Kết quả. Vẽ trong `_draw` của Control (StyleBoxHD).
 static func title_panel() -> Control:
@@ -174,7 +191,7 @@ func _process(delta: float) -> void:
 	for at in _shine:
 		at.region = Rect2(0, row * at.region.size.y, at.region.size.x, at.region.size.y)
 	_rays.queue_redraw()
-	if rc == null or rc.world == null or not (rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.CARD):
+	if rc == null or rc.world == null or not (rc.world.is_awaiting() and rc.world.awaiting_kind == kind):
 		close()
 		return
 	_update_nudge()
@@ -183,8 +200,10 @@ func _process(delta: float) -> void:
 		_do_reroll()
 
 
-func open(options: PackedStringArray) -> void:
+## Mở màn với bộ thẻ `options` cho quyết định `p_kind` (RunDecision.CARD / RunDecision.START_BONUS).
+func open(options: PackedStringArray, p_kind: String = RunDecision.CARD) -> void:
 	_ensure_built()
+	kind = p_kind
 	_options = options
 	_kill_flips()
 	for c in _cards:
@@ -198,12 +217,17 @@ func open(options: PackedStringArray) -> void:
 	var top := roundf(maxf(118.0, (vp.y - block_h) / 2.0 + 28.0))
 	_title.text = tr("ui.chon_the.tieu_de")
 	var room := rc.world.state.room_index if rc != null and rc.world != null else 1
-	if rc != null and rc.world != null and rc.world.room.card_context == "market":
+	if kind == RunDecision.START_BONUS:
+		_title.text = UiKit.tr_or("ui.hanh_trang.tieu_de", "Hành Trang — mang theo một phép")
+		var tier := MetaEffects.start_bonus_tier(rc.world.rules, rc.world.state) if rc != null and rc.world != null else Skills.THUONG
+		_subtitle.text = UiKit.trf("ui.hanh_trang.phu_de", "Mặt Trống ban %d phép bậc %s · mang vào lượt này",
+			[options.size(), UiKit.tr_or("bac." + tier, tier)])
+	elif rc != null and rc.world != null and rc.world.room.card_context == "market":
 		# Món "Kỹ năng Quý" ở Chợ phiên: không phải thẻ sạch phòng (Pixel 3 28/10: dòng phụ ghi "Phòng 11 đã sạch").
 		_subtitle.text = UiKit.trf("ui.chon_the.phu_de_cho", "Ông Lão Chài bày %d phép Quý · chọn một", [options.size()])
 	else:
 		_subtitle.text = UiKit.trf("ui.chon_the.phu_de", "Phòng %d đã sạch · lấy một phép cho lượt này", [room])
-	var tw := 192.0
+	var tw := _fit_title(vp.x)
 	_title_bg.position = Vector2(roundf((vp.x - tw) / 2.0), top - 49.0)
 	_title_bg.size = Vector2(tw, 24)
 	_title.position = Vector2(0, top - 50.0)
@@ -268,7 +292,7 @@ func choose(i: int, force: bool = false) -> bool:
 		return false
 	if not force and _clock < _ready_at:
 		return false
-	if rc != null and rc.submit_decision(RunDecision.CARD, i):
+	if rc != null and rc.submit_decision(kind, i):
 		UiKit.ui_sound(self, "sfx_chon_the")
 		if i < _cards.size():
 			stamp_ghost(self, _cards[i], "tron" if bool(_cards[i].get_meta("than", false)) else "vuong")
@@ -611,8 +635,8 @@ static func no_widow(text: String, size: int, width: float) -> String:
 
 func _update_reroll() -> void:
 	_reroll_value = ""
-	if rc == null or rc.world == null:
-		_reroll.visible = false
+	if rc == null or rc.world == null or kind != RunDecision.CARD:
+		_reroll.visible = false   # Hành Trang: không đổi thẻ (World chỉ nhận `reroll` khi chờ CARD)
 		return
 	if rc.world.room != null and rc.world.room.card_context == "co_dinh":
 		_reroll.visible = false   # phòng 0: bộ thẻ cố định, không đổi thẻ (05 §7.1, API §19)

@@ -258,6 +258,10 @@ func _after_events(events: Array[Dictionary]) -> void:
 				if save_enabled and not world.room_snapshot.is_empty():
 					SaveIO.save_run(world.room_snapshot)
 			Events.DECISION_NEEDED:
+				if str(e["kind"]) == RunDecision.START_BONUS:
+					# Đầu lượt chờ Hành Trang (chưa có phòng nào): lưu bản "trước lượt rút" như đầu phòng — tắt app / "Lưu và về Làng" lúc đang
+					# chọn thì Làng có thẻ "Tiếp tục" và hỏi lại đúng bộ thẻ (World._begin_start_bonus; chơi thử 29/10 mất lượt).
+					_on_room_started()
 				decision_requested.emit(str(e["kind"]), e["options"])
 			Events.TUTORIAL_HINT:
 				_freeze_left = maxf(_freeze_left, float(e.get("pause", 0.0)))

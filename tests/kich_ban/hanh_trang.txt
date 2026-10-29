@@ -1,0 +1,49 @@
+# hanh_trang.txt — Hành Trang đầu lượt (Mặt Trống `mt_khoi_dau`, 04 §3; story 006, lỗi chặn chơi thử 29/10: thiếu màn chọn → phòng 1 trống,
+# không đi được, "Lưu và về Làng" mất lượt). Chọn bằng CHẠM NÚT THẺ THẬT (`nut <tên thẻ>`), không `chon` (chon trả lời hộ World, không cần
+# màn nào hiện — chính vì vậy lỗi lọt qua mọi kịch bản cũ).
+# Làng (hồ sơ mẫu tests/ho_so/hanh_trang.json: Hành Trang cấp 1) → Lên đường → VÀO → màn Hành Trang (3 phép bậc Thường) → ≡ → Lưu và về Làng
+# → Làng có Tiếp tục → Tiếp tục → vẫn màn Hành Trang, CÙNG bộ thẻ → chạm thẻ "Tốc Đánh" → phòng 1 có quái, đi được, nhạc trận lên.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/hanh_trang.txt --seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/hanh_trang.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/hanh_trang.txt --seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/hanh_trang.json --toc=4
+# Lưu lượt (thư mục kiểm thử chung): chạy một mình. Mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Làng → lượt mới: màn Hành Trang trước phòng 1 ---
+cho 0.5
+kiem man_hinh            # lang
+nut Lên đường
+nut VÀO
+kiem man_hinh            # hanh_trang
+kiem the_hien            # start_bonus:hoa_lua_thieu,tr_toc_danh,kim_ban_cheo
+kiem so_quai             # 0 (phòng 1 chưa dựng)
+kiem ky_nang             # (trống)
+cho 1
+anh hanh_trang_chon.png
+
+# --- 2. Lưu và về Làng lúc đang chọn → Tiếp tục: cùng bộ thẻ ---
+nut ≡
+kiem man_hinh            # tam_dung
+nut Lưu và về Làng
+kiem man_hinh            # lang
+kiem lang                # chon_chuong,mat_trong,lo_duc,thu_tich,tiep_tuc
+nut Tiếp tục
+kiem man_hinh            # hanh_trang
+kiem the_hien            # start_bonus:hoa_lua_thieu,tr_toc_danh,kim_ban_cheo (= dòng 16)
+
+# --- 3. Chạm thẻ thật → phòng 1 dựng, chơi được ---
+nut Tốc Đánh
+kiem man_hinh            # phong
+kiem the_hien            # -
+kiem phong               # 1
+kiem ky_nang             # tr_toc_danh:1
+kiem so_quai             # 3
+kiem nhac                # nh_c1 (nhạc trận chương 1)
+kiem vi_tri              # 136,392 (ô P)
+giu 135 300
+keo 20 0 0.05
+cho 0.3
+kiem trang_thai          # moving
+nha
+cho 0.1
+kiem vi_tri              # 159,392 (đã đi)
+anh hanh_trang_phong_1.png
+thoat

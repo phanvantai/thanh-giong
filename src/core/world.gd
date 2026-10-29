@@ -174,9 +174,24 @@ func _preroll_maps() -> void:
 
 ## Hành Trang (Mặt Trống `mt_khoi_dau`, 04 §3): trước khi dựng phòng đầu, chọn 1 trong 3 kỹ năng bậc Thường (cấp 1) / Quý (cấp 2) — quyết định
 ## `start_bonus` (0..n-1). Rút bằng luồng `cards`. Lưới trống tới khi chọn (`is_room_pending`).
+## `room_snapshot` = trạng thái NGAY TRƯỚC lượt rút (`hanh_trang_xong = false`, luồng rng chưa rút): lưu lúc đang chọn ("Lưu và về Làng",
+## app xuống nền / bị tắt) thì `restore` hỏi lại đúng bộ thẻ đó — không mất lượt, không rút lại được bằng cách tắt app (chơi thử 29/10).
+## Chỉ chép ra bản lưu, không đổi `state` (băm / bản phát lại không đổi).
 func _begin_start_bonus() -> void:
 	_pending_start_bonus = true
 	grid = Grid.new()
+	var snap := state.to_dict()
+	snap["mau"] = player.hp
+	snap["mau_toi_da"] = player.hp_max
+	snap["long_khi"] = player.long_khi
+	snap["long_khi_bit"] = RunState.float_bits(player.long_khi)
+	snap["so_don"] = player.shots_fired
+	snap["ky_nang"] = skills.to_dict()
+	snap["rng"] = rng.get_state()
+	snap["buoc"] = step_index
+	snap["cho_hoi_sinh"] = false
+	snap["hanh_trang_xong"] = false
+	room_snapshot = snap
 	var tier := MetaEffects.start_bonus_tier(rules, state)
 	var n := maxi(1, MetaEffects.start_bonus_cards(rules, state))
 	var opts := {"tier_only": tier}
@@ -214,7 +229,11 @@ func restore(snapshot: Dictionary, p_rules: RulesData = null) -> void:
 	step_index = state.step_index
 	room_snapshot = snapshot.duplicate(true)
 	room_serial = 1
-	if state.awaiting_revive:
+	if not state.start_bonus_done and not state.awaiting_revive and MetaEffects.start_bonus_tier(rules, state) != "":
+		# Lưu lúc đang chọn Hành Trang (đầu lượt, chưa vào phòng nào): hỏi lại cùng bộ thẻ (rng của bản lưu = ngay trước lượt rút).
+		room_serial = 0
+		_begin_start_bonus()
+	elif state.awaiting_revive:
 		_pending_room_build = true
 		grid = Grid.new()
 		player.state = Player.State.DEAD

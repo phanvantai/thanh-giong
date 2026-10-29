@@ -775,6 +775,38 @@ gặp Âu Cơ (`man_hinh` = `ket`; lời của luồng R ở khóa `ket` truyen.
 | 72 | phong | `20` |
 | 73 | tranh_da_xem | `t1_len_bo,t2_ba_khuc,t3_hang_cao,t4_dam_xac_cao,t6_chieng_trong,t7_day_dan,t8_au_co,ket,t5_cay_quy` |
 
+## hanh_trang.txt — `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/hanh_trang.json` (story 006, lỗi chặn chơi thử 29/10/2026)
+
+Hành Trang (Mặt Trống `mt_khoi_dau`, 04 §3): đầu lượt chọn 1 trong 3 phép bậc Thường **trước** phòng 1. Lỗi chặn của chơi thử trọn game A
+(`bao-cao/2026-10-29-choi-thu-tron-game-a.md`): World chờ quyết định `start_bonus` mà lớp phủ không có màn nào → phòng 1 trống, không đi được,
+nhạc không lên, "Lưu và về Làng" mất lượt. Kịch bản cũ không thấy vì `chon` trả lời hộ World — ở đây chọn bằng **`nut <tên thẻ>`** (nút thẻ thật
+của CardPick, chờ chống chạm nhầm như người). Hồ sơ mẫu `hanh_trang.json`: sau lượt 1 (đã thắng chương 1), `mat_trong` = `{"mt_khoi_dau": 1}`,
+200 vỏ sò. `nut ≡` bấm nút Tạm dừng trực tiếp; trên máy, lúc màn thẻ phủ cả màn (che ≡), người chơi mở Tạm dừng bằng nút Back / app xuống
+nền (main.gd `_on_back`, `NOTIFICATION_APPLICATION_PAUSED`) — kiểm tay trên Pixel 3. Mục `kiem` mới: `the_hien` = `<loại quyết định>:<id thẻ,…>` của màn chọn thẻ đang hiện (`-` khi đóng). Lưu lượt → chạy một mình.
+Đạt headless `--toc=1` và `--toc=4`, cùng mọi dòng `KIỂM` (29/10/2026). Ảnh: `hanh_trang_chon.png`, `hanh_trang_phong_1.png`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `lang` |
+| 15 | man_hinh | `hanh_trang` (màn Hành Trang hiện ngay khi VÀO — trước bản sửa: World chờ, không có màn) |
+| 16 | the_hien | `start_bonus:hoa_lua_thieu,tr_toc_danh,kim_ban_cheo` |
+| 17 | so_quai | `0` (phòng 1 chưa dựng) |
+| 18 | ky_nang | (trống) |
+| 24 | man_hinh | `tam_dung` |
+| 26 | man_hinh | `lang` (Tạm dừng › Lưu và về Làng lúc đang chọn) |
+| 27 | lang | `chon_chuong,mat_trong,lo_duc,thu_tich,tiep_tuc` (lượt được lưu — trước bản sửa: không có `tiep_tuc`) |
+| 29 | man_hinh | `hanh_trang` (Tiếp tục: vẫn hỏi Hành Trang) |
+| 30 | the_hien | `start_bonus:hoa_lua_thieu,tr_toc_danh,kim_ban_cheo` (= dòng 16: bản lưu giữ rng trước lượt rút, không rút lại) |
+| 34 | man_hinh | `phong` |
+| 35 | the_hien | `-` |
+| 36 | phong | `1` |
+| 37 | ky_nang | `tr_toc_danh:1` |
+| 38 | so_quai | `3` |
+| 39 | nhac | `nh_c1` |
+| 40 | vi_tri | `136,392` (ô P) |
+| 44 | trang_thai | `moving` |
+| 47 | vi_tri | `159,392` |
+
 ## Ghi chú viết kịch bản
 
 - Tọa độ px logic màn 270 × 480; phòng lệch (7, 40), ô 16 px. Chạm điều khiển phải ở y ≥ 40 (dải HUD bị bỏ).
