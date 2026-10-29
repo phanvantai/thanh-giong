@@ -235,6 +235,45 @@ func test_re_quy_ban_chui_vong_do_troi_len(t: Object) -> bool:
 	return true
 
 
+## Chơi thử B 29/10 lỗi 2: đứng yên tự đánh trên chỗ Rễ Quỷ trồi → trước khi sửa bị cắn chạm thân 12 mỗi lần hết bất tử (7 nhát / 6 s).
+## Cú trồi là MỘT đòn (`troi_len`, 03 §2.3): còn trong vòng trồi thì không chạm thân; ra khỏi vòng rồi đụng thân thì chạm như cũ.
+func test_re_quy_troi_duoi_chan_khong_can_lien_tuc(t: Object) -> bool:
+	var w := QA.vulnerable(36)
+	w.player.pos = Vector2(136, 300)
+	var e := QA.spawn(w, "re_quy", Vector2(136, 200))
+	var ai := QA.ai_of(e, AmbushAI) as AmbushAI
+	ai.timer = 1   # chui ngay → dời xuống dưới chân người chơi đứng yên
+	ai.shot_done = true
+	var troi := 0
+	var cham := 0
+	for ev in BT.run(w, World.steps(6.0)):
+		w.enemy_bullets.clear()   # chỉ đo đòn của thân (gai rễ là đòn khác, có vạch riêng)
+		if ev["type"] == Events.PLAYER_HIT and str(ev.get("source", "")) == "cham:re_quy":
+			if str(ev.get("attack", "")) == "troi_len":
+				troi += 1
+			else:
+				cham += 1
+	t.check(troi >= 1, "đứng yên: trúng trồi lên (%d lần trong 6 s)" % troi)
+	t.eq(cham, 0, "đứng yên trên chỗ trồi: không bị cắn chạm thân")
+	# Ra khỏi vòng trồi rồi bước vào thân lúc Rễ Quỷ đang trên mặt → chạm như mọi quái.
+	ai.mode = AmbushAI.Mode.AN
+	ai.timer = 1
+	BT.run(w, 2)
+	t.eq(ai.mode, AmbushAI.Mode.HIEN, "trồi lại")
+	t.check(not e.contact_enabled, "vừa trồi dưới chân: tắt chạm thân")
+	w.player.pos = e.pos + Vector2(40, 0)
+	BT.run(w, 1)
+	t.check(e.contact_enabled, "người chơi ra khỏi vòng trồi: bật chạm thân")
+	w.player.pos = e.pos + Vector2(4, 0)
+	w.player.invuln_steps = 0
+	var bites := 0
+	for ev in BT.run(w, 3):
+		if ev["type"] == Events.PLAYER_HIT and str(ev.get("source", "")) == "cham:re_quy" and str(ev.get("attack", "")) != "troi_len":
+			bites += 1
+	t.eq(bites, 1, "đụng thân sau khi đã ra khỏi vòng: chạm thân")
+	return true
+
+
 # ---------------------------------------------------------------- Ong Vò Vẽ
 
 func test_ong_vo_ve_bay_vong_roi_lao_tung_con(t: Object) -> bool:
@@ -279,6 +318,77 @@ func test_ong_vach_nhay_truoc_khi_lao(t: Object) -> bool:
 	if lines.size() == 1:
 		t.eq(lines[0].kind, Telegraph.LINE, "vạch thẳng")
 		t.check(lines[0].time_total >= 0.45, "nháy ≥ 0,45 s")
+	return true
+
+
+## Chơi thử B 29/10 lỗi 3: Ong Vò Vẽ bay vòng mà điểm trên vòng nằm sau rễ cái / tường chéo → ép vào tường, nháy + húc tại chỗ mỗi ~3 s,
+## lao người chơi trúng tường — phòng đứng ~45 s. Mọi sơ đồ chiến đấu chương 3: người chơi đứng ở một điểm `s` / `P`, một con Ong hiện ở
+## điểm `s` khác. Kẹt = trong `seconds` (14 s) chưa lần nào thấy người chơi, hoặc đã thấy rồi lại mất đường nhìn liền ≥ ONG_KET_S (không
+## thấy nhau thì lao của người chơi và lao của Ong đều trúng vật chắn). Lần thấy đầu tính riêng: Ong hiện ở điểm `s` xa sau mấy lớp rễ phải
+## bay đường vòng dài. Trả [số cặp, số cặp kẹt, cặp kẹt đầu tiên].
+const ONG_KET_S := 4.0
+
+
+static func measure_wasp_stuck(ids: PackedStringArray, seconds: float = 14.0) -> Array:
+	var rules := RulesData.get_default()
+	var pairs := 0
+	var stuck := 0
+	var first := ""
+	for id in ids:
+		var m := rules.room(id)
+		if str(m.get("loai", "")) != "chien_dau":
+			continue
+		var rows: Array = m.get("luoi", [])
+		var spots: Array[Vector2i] = []
+		var starts: Array[Vector2i] = []
+		for y in rows.size():
+			var line := str(rows[y])
+			for x in line.length():
+				if line[x] == "s":
+					spots.append(Vector2i(x, y))
+					starts.append(Vector2i(x, y))
+				elif line[x] == "P":
+					starts.append(Vector2i(x, y))
+		for pi in starts.size():
+			var pc := starts[pi]
+			for si in spots.size():
+				var sc := spots[si]
+				if sc == pc or (pi + si) % 2 == 1:   # nửa số cặp (xen kẽ) — đủ phủ mọi sơ đồ, test nhanh gấp đôi
+					continue
+				var w := sandbox_c3(rows)
+				BT.pacify(w)
+				w.player.hp_max = 100000
+				w.player.hp = 100000
+				w.player.pos = Grid.cell_center(pc)
+				QA.spawn(w, "ong_vo_ve", Grid.cell_center(sc))
+				var e: Enemy = w.enemies[0]
+				var blind := 0
+				var worst := 0
+				var seen := false
+				for i in World.steps(seconds):
+					w.step(BT.idle())
+					w.enemy_bullets.clear()
+					w.player.pos = Grid.cell_center(pc)   # đứng yên (không bị đẩy lùi đi chỗ khác)
+					if w.grid.line_of_sight(e.pos, w.player.pos):
+						seen = true
+						blind = 0
+					elif seen:
+						blind += 1
+						worst = maxi(worst, blind)
+				pairs += 1
+				if not seen:
+					worst = World.steps(seconds)
+				if float(worst) * World.DT >= ONG_KET_S:
+					stuck += 1
+					if first == "":
+						first = "%s người chơi %s, Ong từ %s → kẹt ở %s (%.1f s không thấy nhau)" % [id, pc, sc, e.pos.round(), float(worst) * World.DT]
+	return [pairs, stuck, first]
+
+
+func test_ong_vo_ve_khong_ket_sau_vat_chan_c3(t: Object) -> bool:
+	var m := measure_wasp_stuck(C3_MAPS)
+	t.check(int(m[0]) > 50, "đủ cặp đo (%d)" % int(m[0]))
+	t.eq(int(m[1]), 0, "Ong không kẹt sau vật chắn (%d/%d cặp; %s)" % [int(m[1]), int(m[0]), str(m[2])])
 	return true
 
 

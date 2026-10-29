@@ -69,6 +69,11 @@ func is_tap(ready_at: float, clock: float) -> bool:
 	return _down_t >= ready_at and _up_t - _down_t <= MAX_S and _moved <= MAX_MOVE
 
 
+## Vừa có một lần nhấc ngón thật (cùng khung với `pressed`)? Không có → nút được bấm bằng mã (kịch bản / test), không qua lọc.
+func just_released(clock: float) -> bool:
+	return _up_t != -INF and clock - _up_t <= 0.05
+
+
 ## Mô phỏng một lần chạm (test): đặt ở `at` lúc `t0`, nhấc ở `at + move` lúc `t1`.
 func simulate(at: Vector2, t0: float, t1: float, move: Vector2 = Vector2.ZERO) -> void:
 	var d := InputEventScreenTouch.new()

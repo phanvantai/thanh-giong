@@ -462,8 +462,27 @@ func _attach_script(path: String) -> void:
 	script_input = ScriptInput.from_file(path, RulesData.get_default().player.get("can_dieu_khien", {}))
 	script_input.handle_decisions = true
 	script_input.host_command.connect(_on_host_command)
+	script_input.gui_touch.connect(_on_script_gui_touch)
 	if run != null:
 		run.override_source = script_input
+
+
+## `cham` / `cham_dup` của kịch bản lúc bảng Hồi sinh? đang mở (ScriptInput.gui_touch): chuột trái thật qua Viewport (px logic — như chuột
+## giả Godot phát từ chạm trên điện thoại) → `_input` của lớp phủ (TapGuard) rồi nút bảng, đúng đường của ngón thật.
+func _on_script_gui_touch(down: bool, pos: Vector2, target: String) -> void:
+	if target != "":
+		var b := find_button(target)
+		if b == null:
+			_script_error("LỖI kịch bản: cham @%s — không thấy nút" % target)
+			return
+		pos = b.get_global_rect().get_center()
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = down
+	mb.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	mb.position = pos
+	mb.global_position = pos
+	get_viewport().push_input(mb, true)
 
 
 func _process(delta: float) -> void:

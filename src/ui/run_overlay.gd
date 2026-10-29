@@ -24,6 +24,12 @@ const SLICE_END_DEFAULT := 10
 const SEAL_TEX := "res://assets/ui/dau_trien.png"
 const REVIVE_GEMS := 30                  # giá hồi sinh bằng Ngọc (05 §4.7, chuỗi ui.hoi_sinh.ngoc "30 Ngọc")
 const BOSS_CEREMONY_S := WorldView.BOSS_CEREMONY_S
+## Chống chạm nhầm cho bảng do TRẬN mở (Hồi sinh? lúc chết, Kết quả lúc hết lượt) — chơi thử B 29/10 lỗi 1: cú chạm đúp Hóa Rồng đúng lúc
+## chết rơi vào nút Thôi → mất quyền hồi sinh. Chạm tay thật (Button `pressed` ngay sau một lần nhấc ngón thật) chỉ nhận khi là chạm đúng
+## nghĩa (TapGuard) và ngón ĐẶT XUỐNG sau lúc bảng mở + PANEL_TAP_GUARD. Bảng người chơi tự mở (Tạm dừng, Gợi ý) không lọc. Kịch bản
+## (`nut`, `chon_hoi_sinh`) và test bấm thẳng (`pressed.emit()` không kèm lần nhấc ngón nào) không qua lọc này.
+const PANEL_TAP_GUARD := 0.45
+const GUARDED_PANELS: PackedStringArray = ["hoi_sinh", "ket_qua"]
 const CEREMONY_HOLD_AT := 0.9      # hết lát cắt ở phòng trùm: giây thứ 0,9 dừng mô phỏng (vỏ sò đã bay về, chưa tới màn thẻ / cửa) —
                                    # bot / người chơi không đi sang phòng 11 trong lúc triện TRỪ YÊU còn đứng
 
@@ -64,6 +70,9 @@ var _pending_finish: Array = []     # [result, record] của run_finished đến
 var _new_pages: PackedStringArray = PackedStringArray()   # trang Thư Tịch mở trong lượt này (thẻ nhỏ ở Kết quả, 05 §4.8)
 var _bonus_button: Button           # Kết quả: "+50% vỏ sò (quảng cáo)" (04 §7.1 `thuong_them`, 1/lượt)
 var _bonus_done: bool = false
+var _clock: float = 0.0             # giây thật của lớp phủ (đồng hồ của TapGuard)
+var _panel_ready_at: float = -INF   # bảng trong GUARDED_PANELS: mốc nhận chạm tay; −INF = bảng không lọc
+var _tap := TapGuard.new()
 
 
 func _ready() -> void:
@@ -115,6 +124,7 @@ func screen_name() -> String:
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	# Quyết định đến từ nguồn khác (kịch bản, bot, phím) thì đóng bảng Hồi sinh.
 	if _panel_kind == "hoi_sinh" and rc != null and rc.world != null and not (rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE):
 		_close_panel()
@@ -693,6 +703,7 @@ static func tip_for(hit: Dictionary, salt: int) -> String:
 func _open_panel(kind: String, title: String, title_size: int = 16, title_col: Color = UiKit.MUC) -> VBoxContainer:
 	_close_panel()
 	_panel_kind = kind
+	_panel_ready_at = _clock + PANEL_TAP_GUARD if kind in GUARDED_PANELS else -INF
 	var dim := ColorRect.new()
 	dim.name = "Dim"
 	dim.color = Color(UiKit.MUC * 0.5, CardPick.DIM)
@@ -798,6 +809,8 @@ func _add_button(box: VBoxContainer, text: String, cb: Callable) -> Button:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if cb.is_valid():
 		b.pressed.connect(func() -> void:
+			if not panel_tap_ok():
+				return
 			UiKit.ui_sound(self)
 			cb.call())
 	box.add_child(b)
@@ -805,8 +818,35 @@ func _add_button(box: VBoxContainer, text: String, cb: Callable) -> Button:
 	return b
 
 
+func _input(ev: InputEvent) -> void:
+	if _panel_kind != "":
+		_tap.feed(ev, _clock)
+
+
+## Nút của bảng vừa được bấm có nhận không: bảng không lọc, hoặc bấm không do một lần nhấc ngón thật (kịch bản / test `pressed.emit()`)
+## → nhận; chạm tay thật → chỉ khi TapGuard cho là chạm đúng nghĩa, ngón đặt sau `_panel_ready_at`.
+func panel_tap_ok() -> bool:
+	if _panel_ready_at == -INF or not _tap.just_released(_clock):
+		return true
+	return _tap.is_tap(_panel_ready_at, _clock)
+
+
+## Còn bao nhiêu giây bảng hiện tại chưa nhận chạm tay (0 = nhận ngay / bảng không lọc) — test, kịch bản.
+func panel_time_until_ready() -> float:
+	return maxf(0.0, _panel_ready_at - _clock) if _panel_kind != "" and _panel_ready_at != -INF else 0.0
+
+
+func tap_guard() -> TapGuard:
+	return _tap
+
+
+func clock() -> float:
+	return _clock
+
+
 func _close_panel() -> void:
 	_panel_kind = ""
+	_panel_ready_at = -INF
 	_detail = null
 	_count_label = null
 	var dim := _root.get_node_or_null("Dim")

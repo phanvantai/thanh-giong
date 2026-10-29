@@ -408,6 +408,27 @@ phòng, máu không hồi → Thôi → Kết quả (docs/07 §9.4, §9.6). Log 
 `cho 1` trước `thoat`: thoát ngay khi Kết quả vừa hiện thỉnh thoảng in `2 ObjectDB instances were leaked` (AudioStreamPlaybackWAV, `--toc=4`,
 cả khi bỏ `mo_lai` — lỗi thoát đã biết, không do `mo_lai`); chờ 1 s thì 0 dòng `leaked`.
 
+## hoi_sinh_cham_dup.txt — `--seed=5 --moi --phong=10` (KHÔNG bất tử; chơi thử B 29/10/2026 lỗi 1)
+
+Chạm đúp Hóa Rồng đúng lúc chết không bấm hộ nút Thôi: đứng yên ở phòng Thuồng Luồng tới chết → bảng Hồi sinh? → **ngay lúc bảng mở**
+`cham_dup @Thôi` (hai cú gõ vào giữa nút Thôi, ≈ 0,05 s ở `--toc=4`, 0,18 s ở `--toc=1` — trong 0,45 s chống chạm nhầm `RunOverlay.PANEL_TAP_GUARD`)
+→ vẫn bảng Hồi sinh?, quyền hồi sinh chưa dùng → `cho 2` (≥ 0,45 s thật) → `cham @Thôi` → Kết quả. Lúc World chờ Hồi sinh, `cham` / `cham_dup`
+của kịch bản đi vào **giao diện** (ScriptInput `gui_touch` → main.gd đẩy chuột trái thật qua Viewport → `_input` của lớp phủ (TapGuard) →
+nút) — `@<chữ nút>` chạm vào giữa nút đó (bố cục bảng khác nhau giữa Mac headless 480 × 480 và điện thoại). Trước khi sửa: dòng 19 =
+`ket_qua` (cú gõ đầu bấm Thôi), dòng 25 báo `LỖI … cham @nút chỉ dùng được lúc bảng Hồi sinh? đang mở`. Chạy một mình (`--moi`).
+Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | phong | `10` |
+| 14 | man_hinh | `hoi_sinh` |
+| 15 | trang_thai | `dead` |
+| 19 | man_hinh | `hoi_sinh` (chạm đúp lúc bảng mở **không** bấm Thôi) |
+| 20 | hoi_sinh | `tra_phi:chua long_mach:chua` |
+| 21 | trang_thai | `dead` |
+| 26 | man_hinh | `ket_qua` (chạm đúng nghĩa sau 0,45 s thì bấm được) |
+| 27 | trang_thai | `dead` |
+
 ## lang_luot.txt — `--seed=5 --bat-tu --moi --lang` (story 004 phần 1, 28/10/2026)
 
 Làng → Chọn chương → lượt → Kết quả → Làng (05 §2, §4.2, §4.3, §4.7, §4.8; tiêu chí 1 story 004). `--lang` mở thẳng Làng (đường người chơi lần

@@ -441,6 +441,7 @@
         "toc_lao": 120,
         "thoi_gian_lao": 0.8,
         "rong_vach": 6,
+        "go_ket": 1.0,
         "hoi_cham": 0.8,
         "lui_cham": 0.3,
         "toc_lui": 80,

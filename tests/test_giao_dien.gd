@@ -415,6 +415,64 @@ func test_mo_lai_cho_hoi_sinh(t: Object) -> bool:
 	return true
 
 
+## Chơi thử B 29/10 lỗi 1: bảng Hồi sinh? (và Kết quả) do trận mở nhận chạm tay ngay → cú chạm đúp Hóa Rồng đúng lúc chết bấm Thôi. Chạm
+## tay thật mà ngón đặt xuống trước lúc bảng mở + PANEL_TAP_GUARD bị bỏ (World vẫn chờ Hồi sinh); chạm đúng nghĩa sau đó thì nhận. Bấm
+## bằng mã (`pressed.emit()` không kèm lần nhấc ngón nào — kịch bản `nut`, test khác) vẫn đi thẳng.
+func test_hoi_sinh_chong_cham_nham(t: Object) -> bool:
+	var rc := _make_run(t)
+	if rc == null:
+		t.check(false, "dựng được run.tscn")
+		return true
+	rc.start_new(_header(11))
+	var snap := rc.world.room_snapshot.duplicate(true)
+	snap["cho_hoi_sinh"] = true
+	_free_run(t, rc)
+	rc = _make_run(t)
+	var ov := rc.get_node("Overlay") as RunOverlay
+	rc.resume(snap)
+	_frame(rc)
+	t.eq(ov.screen_name(), "hoi_sinh", "bảng Hồi sinh? mở")
+	t.near(ov.panel_time_until_ready(), RunOverlay.PANEL_TAP_GUARD - DT, 0.02, "bảng vừa mở: còn ≈ PANEL_TAP_GUARD chống chạm nhầm")
+	var thoi := _button(ov, _tr("ui.hoi_sinh.thoi"))
+	t.check(thoi != null, "có nút Thôi")
+	if thoi == null:
+		_free_run(t, rc)
+		return true
+	# (a) cú thứ hai của chạm đúp: ngón đặt xuống ngay sau lúc bảng mở, nhấc lên 50 ms sau → bỏ
+	var c := ov.clock()
+	ov.tap_guard().simulate(Vector2(135, 330), c, c)
+	thoi.pressed.emit()
+	t.check(rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE, "chạm trong lúc chống chạm nhầm: World vẫn chờ Hồi sinh")
+	t.eq(ov.screen_name(), "hoi_sinh", "chạm sớm không bấm Thôi")
+	# (b) ngón đặt từ trước khi bảng mở, nhấc sau mốc → vẫn bỏ (ngón đặt trước mốc)
+	for i in 40:
+		_frame(rc)
+	t.eq(ov.panel_time_until_ready(), 0.0, "hết chống chạm nhầm")
+	ov.tap_guard().simulate(Vector2(135, 330), c, ov.clock())
+	thoi.pressed.emit()
+	t.eq(ov.screen_name(), "hoi_sinh", "ngón đặt trước mốc, giữ lâu: không bấm")
+	# (c) chạm đúng nghĩa sau mốc → nhận: Thôi → Kết quả (bảng Kết quả cũng lọc)
+	ov.tap_guard().simulate(Vector2(135, 330), ov.clock() - 0.05, ov.clock())
+	thoi.pressed.emit()
+	t.check(rc.world.is_over() and rc.world.result == "thua", "chạm đúng nghĩa sau mốc: Thôi → thua")
+	t.eq(ov.screen_name(), "ket_qua", "→ Kết quả")
+	t.check(ov.panel_time_until_ready() > 0.4, "Kết quả do trận mở cũng chống chạm nhầm")
+	var went := [false]
+	ov.village_requested.connect(func() -> void: went[0] = true)
+	var ve := _button(ov, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"))
+	t.check(ve != null, "Kết quả có nút Về Làng")
+	if ve != null:
+		ov.tap_guard().simulate(Vector2(135, 330), ov.clock(), ov.clock())
+		ve.pressed.emit()
+		t.check(not went[0], "chạm ngay lúc Kết quả mở: không về Làng")
+		for i in 4:
+			_frame(rc)
+		ve.pressed.emit()   # bấm bằng mã (kịch bản `nut Về Làng`, không có lần nhấc ngón nào cùng khung) → nhận
+		t.check(went[0], "bấm bằng mã: về Làng")
+	_free_run(t, rc)
+	return true
+
+
 ## Vùng nhận chạm (02 §2.1): ô nút ≡ nằm trong excluded_rects của TouchInput (main.gd wire_touch / sync_touch), dải HUD + đệm an toàn bị bỏ.
 func test_vung_cham_nut_tam_dung(t: Object) -> bool:
 	var rc := _make_run(t)

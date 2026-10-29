@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay).",
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng.",
   "vach_do": {
     "vi": [
       "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!",
@@ -87,6 +87,84 @@
           ],
           "en": [
             "Don't hug the River Wyrm's body — it can surface onto the sand; run the moment you see a red ring."
+          ]
+        }
+      }
+    },
+    "ngu_tinh": {
+      "vi": [
+        "Ngư Tinh chỉ hở đầu khi trườn lên bờ hay há miệng — dồn đòn lúc đó; đâm trúng miệng đang há ăn gấp ba.",
+        "Pha 3 hai lò rèn góc dưới đỏ lửa: đi qua lò nhặt sắt nung, chờ miệng há rồi ném — 240 sát thương, Ngư Tinh choáng 4 s."
+      ],
+      "en": [
+        "The Fish Demon only exposes its head when it lunges ashore or gapes — unload then; hits on the open maw deal triple damage.",
+        "In phase 3 the two forges in the lower corners blaze: walk over one for hot iron, wait for the maw to gape, throw — 240 damage and a 4 s stun."
+      ],
+      "don": {
+        "ha_mieng": {
+          "vi": [
+            "Miệng đỏ rực, tiếng gầm vang là sắp há miệng hút về phía nó (30 px/s, pha 3 là 40) — chạy ngược ra xa bờ ngay, đừng đứng trước miệng.",
+            "Đứng sát mép nước lúc Ngư Tinh há miệng là bị hút thẳng vào hàm — luôn chừa khoảng trống sau lưng để chạy ra xa."
+          ],
+          "en": [
+            "A glowing red maw and a roar mean it is about to gape and drag you in (30 px/s, 40 in phase 3) — run away from the shore at once, never stand before the mouth.",
+            "Standing at the water's edge when the Fish Demon gapes gets you dragged into its jaws — always keep room behind you to back away."
+          ]
+        },
+        "song_quet": {
+          "vi": [
+            "Cả sàn tô đỏ nhạt, chỉ chừa một khe xanh rộng 32 px — chạy vào khe xanh trong 1 s, trước khi sóng quét từ trên xuống."
+          ],
+          "en": [
+            "The whole floor turns pale red with one 32 px green gap — get into the green gap within 1 s, before the wave sweeps down."
+          ]
+        },
+        "phun_nuoc": {
+          "vi": [
+            "Miệng hé sáng là sắp phun ba loạt nước hình quạt — lùi xa miệng cho khe giữa các tia rộng ra rồi lách vào khe; pha 3 mỗi loạt 7 tia, dồn dập hơn."
+          ],
+          "en": [
+            "A glowing, half-open mouth means three fan volleys of water — back off so the gaps widen, then slip into one; in phase 3 each volley has 7 jets and comes faster."
+          ]
+        },
+        "truon_bo": {
+          "vi": [
+            "Bóng đen dưới nước đuổi theo rồi dừng dưới vòng đỏ — chạy khỏi vòng trong 0,8 s; nó nằm trên bờ 2 s, quay lại đánh đầu."
+          ],
+          "en": [
+            "A dark shadow chases you, then stops under a red ring — leave the ring within 0.8 s; it lies ashore for 2 s, turn and hit the head."
+          ]
+        },
+        "vong_song": {
+          "vi": [
+            "Pha 3 mỗi lần trườn lên bờ, Ngư Tinh bung vòng sóng 16 viên — ra khỏi vòng đỏ rồi đứng xa đầu, khe giữa các viên rộng dần, lách qua khe."
+          ],
+          "en": [
+            "In phase 3 every lunge ashore bursts into a ring of 16 water shots — leave the red ring, stay far from the head where gaps widen, and slip through."
+          ]
+        },
+        "goi_ca": {
+          "vi": [
+            "Tiếng tù và là Ngư Tinh gọi 2 Cá Kiếm — hạ cá trước khi chúng thành bầy 4, rồi quay lại đánh đầu."
+          ],
+          "en": [
+            "The conch horn means the Fish Demon calls 2 Swordfish — kill them before they pile up to 4, then go back to the head."
+          ]
+        },
+        "chan_ret": {
+          "vi": [
+            "Ác Mộng: Ngư Tinh nằm trên bờ, 10 đốt chân rết nháy rồi mỗi đốt bắn một viên thẳng xuống — đứng vào khe giữa hai đốt, đừng đứng ngay dưới thân."
+          ],
+          "en": [
+            "Nightmare: while it lies ashore, its 10 centipede segments flash, then each fires one shot straight down — stand in a gap between two segments, never right under the body."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đầu Ngư Tinh nằm trên bờ vẫn cắn, thân rết cũng đau — đánh từ ngoài tầm thân, đừng đứng đè lên đầu."
+          ],
+          "en": [
+            "The head lying ashore still bites and the centipede body hurts too — strike from outside its reach, never stand on the head."
           ]
         }
       }
@@ -208,6 +286,14 @@
           "en": [
             "Don't hug the Nine-Tailed Fox — keep your distance; fallen tails turn into Fire Foxes that lunge at you."
           ]
+        },
+        "cao_lua_doi": {
+          "vi": [
+            "Ác Mộng: mỗi đuôi rụng hóa 2 Cáo Lửa (tối đa 4) — hạ cáo ngay khi chúng rung mình, đừng để cả bầy phóng cùng lúc."
+          ],
+          "en": [
+            "Nightmare: every shed tail becomes 2 Fire Foxes (up to 4) — kill them while they shiver, don't let the whole pack lunge at once."
+          ]
         }
       }
     },
@@ -303,6 +389,22 @@
           ],
           "en": [
             "In phase 3 the tree chases you and its touch hurts a lot — keep your distance, it is much slower than you."
+          ]
+        },
+        "moc_cay": {
+          "vi": [
+            "Mầm nhú dưới đất là Mộc Tinh sắp mọc 2 Mầm Gỗ (tối đa 4) — hạ mầm khi còn ít, đừng để chúng dồn bạn vào góc."
+          ],
+          "en": [
+            "Sprouts breaking the soil mean the Tree Demon is growing 2 Wood Sprouts (up to 4) — cut them down early, don't let them corner you."
+          ]
+        },
+        "re_troi_chan": {
+          "vi": [
+            "Ác Mộng: vòng xanh lá dưới chân là rễ trói — bước ra trong 0,6 s; bị trói thì đứng chôn chân giữa mưa lá và rễ trồi."
+          ],
+          "en": [
+            "Nightmare: a leaf-green ring under you is a binding root — step out within 0.6 s, or you stand rooted amid leaves and bursting roots."
           ]
         }
       }
@@ -599,6 +701,11 @@
   "goi_y_trum": {
     "thuong_luong": {
       "mo_dau": "trum_phu"
+    },
+    "ngu_tinh": {
+      "mo_dau": "trum_ngu_tinh",
+      "pha_2": "trum_ngu_tinh_pha_2",
+      "pha_3": "sat_nung"
     },
     "cao_ba_duoi": {
       "mo_dau": "trum_cao_ba_duoi"

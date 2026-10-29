@@ -38,7 +38,11 @@ func test_goi_y_trum_theo_du_lieu_co_chu_dich(t: Object) -> bool:
 	t.eq(Hud.boss_hint_id("cao_ba_duoi", "mo_dau"), "trum_cao_ba_duoi", "Cáo Ba Đuôi có gợi ý riêng")
 	t.eq(Hud.boss_hint_id("ho_tinh", "pha_2"), "trum_ho_tinh_pha_2", "Hồ Tinh pha 2")
 	t.eq(Hud.boss_hint_id("ho_tinh", "pha_3"), "trum_ho_tinh_pha_3", "Hồ Tinh pha 3")
-	t.eq(Hud.boss_hint_id("ngu_tinh", "mo_dau"), "", "trùm không có mục → không gợi ý")
+	# 29/10 (chơi thử B lỗi 4): Ngư Tinh nay có mục riêng — loại không có mục (quái thường) vẫn không gợi ý.
+	t.eq(Hud.boss_hint_id("tom_binh", "mo_dau"), "", "loại không có mục → không gợi ý")
+	t.eq(Hud.boss_hint_id("ngu_tinh", "mo_dau"), "trum_ngu_tinh", "Ngư Tinh có gợi ý riêng")
+	t.eq(Hud.boss_hint_id("ngu_tinh", "pha_2"), "trum_ngu_tinh_pha_2", "Ngư Tinh pha 2")
+	t.eq(Hud.boss_hint_id("ngu_tinh", "pha_3"), "sat_nung", "Ngư Tinh pha 3: sắt nung")
 	var keys := _csv_keys()
 	for id: String in Hud.HINT_TEXTS:
 		t.check(keys.has(str((Hud.HINT_TEXTS[id] as Array)[0])), "gợi ý %s có khóa dịch vi + en" % id)

@@ -1,0 +1,29 @@
+# hoi_sinh_cham_dup.txt — chạm đúp Hóa Rồng đúng lúc chết không được bấm hộ nút Thôi (chơi thử B 29/10 lỗi 1; docs/07 §9.4, 05 §4.7).
+# Đứng yên ở phòng trùm phụ (không bất tử) tới máu 0 → bảng Hồi sinh? mở → NGAY LÚC ĐÓ chạm đúp đúng chỗ nút Thôi (cú chạm của người
+# đang chạm đúp Hóa Rồng giữa màn) → bảng vẫn mở, quyền hồi sinh chưa dùng (TapGuard của bảng: ngón đặt trước lúc mở + 0,45 s bị bỏ).
+# Hết chống chạm nhầm → một chạm đúng nghĩa vào Thôi → Kết quả (chứng minh tọa độ trúng nút Thôi và chạm thật vẫn bấm được).
+# Lúc World chờ Hồi sinh, `cham` / `cham_dup` của kịch bản đi vào GIAO DIỆN (ScriptInput.gui_touch → main.gd đẩy chuột thật qua Viewport).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/hoi_sinh_cham_dup.txt --seed=5 --moi --phong=10 [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/hoi_sinh_cham_dup.txt --seed=5 --moi --phong=10 --toc=4
+# `--moi` xóa thư mục kiểm thử user://kiem_thu/ — chạy MỘT MÌNH (không song song với kịch bản lưu/tải khác). Giá trị mong đợi: README.
+
+# --- 1. Vào phòng 10, đứng yên tới chết ---
+cho 0.5
+kiem phong               # 10
+cho_hoi_sinh
+kiem man_hinh            # hoi_sinh
+kiem trang_thai          # dead
+
+# --- 2. Chạm đúp đúng nút Thôi ngay khi bảng mở (≈ 0,2 s, trong 0,45 s chống chạm nhầm) ---
+cham_dup @Thôi
+kiem man_hinh            # hoi_sinh (trước khi sửa: ket_qua — Thôi bị bấm hộ)
+kiem hoi_sinh            # tra_phi:chua long_mach:chua
+kiem trang_thai          # dead
+
+# --- 3. Chờ hết chống chạm nhầm, chạm đúng nghĩa vào Thôi → Kết quả ---
+cho 2                    # ≥ 0,45 s thật cả ở --toc=4 (chờ lúc World đứng trôi theo thời gian thật × tốc)
+cham @Thôi
+kiem man_hinh            # ket_qua
+kiem trang_thai          # dead (người chơi vẫn chết; lượt đã hết)
+cho 1                    # âm Kết quả phát xong rồi mới thoát (như chet_tat_app)
+thoat

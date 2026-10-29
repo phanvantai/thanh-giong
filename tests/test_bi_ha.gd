@@ -182,3 +182,34 @@ func test_meo_chuong_2_theo_tung_don(t: Object) -> bool:
 	t.check(trap.find("bẫy kẹp") >= 0, "bẫy kẹp: mẹo riêng (%s)" % trap)
 	TranslationServer.set_locale(old)
 	return true
+
+
+## Chơi thử B 29/10 lỗi 4: Ngư Tinh (trùm cuối chương 1) không có mẹo riêng — chết vì "há miệng" chỉ có mẹo chung. MỌI trùm trong
+## `assets/data/trum/*.json` (rút từ thư mục, không liệt kê tay): mỗi đòn `don.*.ten` + `ac_mong_them.don.*.ten` + chạm thân "cham" có mẹo
+## riêng vi + en ở meo.json › trum.<id>.don.<đòn> và tip_for chọn đúng mẹo đó; mỗi trùm có gợi ý HUD lúc hiện (goi_y_trum.<id>.mo_dau).
+func test_moi_don_cua_moi_trum_co_meo_rieng(t: Object) -> bool:
+	var meo := _json(TIPS)
+	var ids := PackedStringArray()
+	for f in DirAccess.get_files_at("res://assets/data/trum"):
+		if f.ends_with(".json"):
+			ids.append(f.get_basename())
+	t.check(ids.size() >= 6, "đủ trùm trong assets/data/trum (%d)" % ids.size())
+	var old := TranslationServer.get_locale()
+	TranslationServer.set_locale("vi")
+	for boss in ids:
+		var tk: Dictionary = (meo.get("trum", {}) as Dictionary).get(boss, {})
+		t.check(not (tk.get("vi", []) as Array).is_empty() and not (tk.get("en", []) as Array).is_empty(), "meo.json › trum.%s mẹo chung (vi + en)" % boss)
+		var atks := _boss_attacks(boss)
+		for atk: String in atks:
+			var row: Dictionary = (tk.get("don", {}) as Dictionary).get(atk, {})
+			t.check(not (row.get("vi", []) as Array).is_empty() and not (row.get("en", []) as Array).is_empty(),
+				"mẹo trum.%s.don.%s (vi + en)" % [boss, atk])
+			if row.is_empty():
+				continue
+			var src := "cham:" + boss if atk == "cham" else "dan"
+			var tip := RunOverlay.tip_for({"source": src, "owner_kind": boss, "attack": "" if atk == "cham" else atk}, 0)
+			t.check((row.get("vi", []) as Array).has(tip), "%s/%s → mẹo riêng (%s)" % [boss, atk, tip])
+		t.check(Hud.boss_hint_id(boss, "mo_dau") != "", "goi_y_trum.%s.mo_dau là một gợi ý HUD có chữ" % boss)
+	TranslationServer.set_locale(old)
+	return true
+

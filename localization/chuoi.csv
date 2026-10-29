@@ -191,6 +191,8 @@ ui.goi_y.trum_phu,"Trùm phụ: né vạch son, đánh lúc nó trồi lên","Mi
 ui.goi_y.sau_da,Đứng sau đá để chặn đạn,Stand behind rocks to block bullets
 ui.goi_y.phong_1,"Thả tay là phóng lao. Kéo để chạy, né đạn hồng.","Let go to throw. Drag to run, dodge the pink shots."
 ui.goi_y.sat_nung,"Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!","Grab red-hot iron at a forge, throw it into Ngư Tinh's mouth!"
+ui.goi_y.trum_ngu_tinh,Ngư Tinh hở đầu khi trườn lên bờ hay há miệng — đánh vào miệng há gấp ba,The Fish Demon shows its head when it lunges ashore or gapes — hit the open maw for triple damage
+ui.goi_y.trum_ngu_tinh_pha_2,Sàn đỏ chừa một khe xanh — vào khe trước khi sóng quét; tù và rúc là Cá Kiếm tới,The red floor leaves one green gap — get in before the wave sweeps; a conch horn means Swordfish
 ui.hoi_sinh.thieu_ngoc,Đang có %d Ngọc — cần %d,You have %d Pearls — need %d
 ui.ket_qua.het_lat_cat_chua_trum,Hết bản thử,End of the demo
 ui.mieu.mau_day,Máu đã đầy — không hồi thêm.,HP is already full — no extra healing.

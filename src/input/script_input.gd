@@ -4,7 +4,8 @@ extends InputSource
 ## sinh sự kiện chạm thô theo **bước mô phỏng** và đẩy qua một TouchInput thật (bộ lọc vùng nhận chạm: dải HUD 40 px + đệm an toàn,
 ## nút ≡ — RunController chép từ `rc.touch` mỗi bước) vào JoystickLogic thật → kiểm được cả luật chạm đúp lẫn vùng chạm 02 §2.1.
 ##
-## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y`, `cho GIAY`,
+## Lệnh do lớp này tự làm: `cham X Y`, `giu X Y`, `keo DX DY GIAY`, `nha`, `cham_dup X Y` (lúc bảng Hồi sinh? mở: vào giao diện, xem
+## `gui_touch`; `cham @<chữ nút>` / `cham_dup @<chữ nút>` = giữa nút đó), `cho GIAY`,
 ## `cho_the`, `cho_mieu`, `cho_cho` (M2: bảng Chợ), `cho_hanh_trang` (M2: chọn kỹ năng đầu lượt), `cho_phong`, `cho_hoi_sinh`, `cho_ket_qua`,
 ## `cho_vach` (M2: vạch báo trước mới hiện), `cho_huong_dan <bước>` (M2: bước phòng 0)
 ## (hết giờ 120 s thì báo lỗi — đếm cả lúc World đứng chờ quyết định: mỗi lần hỏi mà bước không tiến tính 1 bước), `chon N` (N từ 1; khi
@@ -23,6 +24,12 @@ extends InputSource
 ## Thứ tự gọi mỗi bước (RunController): `next_frame(world)` trước `world.step()`; khi World chờ quyết định: `poll_decision(world)`.
 
 signal host_command(cmd: String, args: PackedStringArray, line: int)
+## `cham` / `cham_dup` lúc World đứng chờ Hồi sinh (bảng Hồi sinh? đang mở, trận không bước): chạm không vào cần mà vào GIAO DIỆN —
+## main.gd đẩy thành sự kiện chuột/chạm thật qua Viewport (lọc TapGuard của bảng thấy như ngón thật; chơi thử B 29/10 lỗi 1, kịch bản
+## `hoi_sinh_cham_dup`). Thời gian theo đồng hồ chờ (`idle_advance`, thời gian thật × `--toc`). Không ai nghe → chạm vào cần như cũ.
+## `cham @<chữ nút>` / `cham_dup @<chữ nút>`: chạm vào giữa nút đó (main.gd tìm nút lúc phát — bố cục bảng khác nhau giữa Mac headless và
+## điện thoại); chỉ dùng được lúc bảng Hồi sinh? mở.
+signal gui_touch(down: bool, pos: Vector2, target: String)
 
 const FINGER_ID := 0
 const TAP_STEPS := 3            # chạm nhanh: nhấc sau 3 bước (50 ms)
@@ -54,6 +61,8 @@ var _finger_down: bool = false
 var _finger_pos: Vector2 = Vector2.ZERO
 var _pending_decision: RunDecision = null
 var _held: bool = false
+var _gui_sched: Array[Dictionary] = []  # {at: int (bước đồng hồ chờ), down: bool, pos: Vector2} — chạm vào giao diện (gui_touch)
+var _gui_clock: int = 0
 
 
 ## Giữ kịch bản (không chạy lệnh kế) tới khi `release()`.
@@ -73,6 +82,7 @@ func is_held() -> bool:
 ## Ví dụ (main.gd): `script_input.reset_after_reopen()` rồi `_start_run(true)`, `script_input.release()`.
 func reset_after_reopen() -> void:
 	_sched.clear()
+	_gui_sched.clear()
 	_finger_down = false
 	_wait_until = -1
 	_wait_kind = ""
@@ -89,6 +99,32 @@ func waiting_steps(world: World) -> int:
 func idle_advance(world: World, n: int) -> void:
 	if _wait_until >= 0 and n > 0:
 		_wait_until = maxi(world.step_index, _wait_until - n)
+	if n > 0:
+		_gui_clock += n
+		while not _gui_sched.is_empty() and int(_gui_sched[0]["at"]) <= _gui_clock:
+			var ev: Dictionary = _gui_sched.pop_front()
+			gui_touch.emit(bool(ev["down"]), ev["pos"], str(ev.get("target", "")))
+
+
+## Chạm lúc này vào giao diện (bảng Hồi sinh?) thay vì vào cần — xem `gui_touch`.
+func _gui_mode(world: World) -> bool:
+	return world.is_awaiting() and world.awaiting_kind == RunDecision.REVIVE and gui_touch.get_connections().size() > 0
+
+
+func _gui_tap(offsets: Array, p: Vector2, target: String = "") -> void:
+	for k in offsets.size():
+		_gui_sched.append({"at": _gui_clock + int(offsets[k]), "down": k % 2 == 0, "pos": p, "target": target})
+
+
+## `cham @Thôi`: true nếu lệnh nhắm nút (đã lên lịch, hoặc đã báo lỗi khi không có bảng Hồi sinh? mở).
+func _gui_target(args: PackedStringArray, world: World, line: int, offsets: Array) -> bool:
+	if args.is_empty() or not args[0].begins_with("@"):
+		return false
+	if not _gui_mode(world):
+		_error(line, "cham @nút chỉ dùng được lúc bảng Hồi sinh? đang mở")
+		return true
+	_gui_tap(offsets, Vector2.ZERO, " ".join(args).substr(1))
+	return true
 
 
 func _init(text: String = "", cfg: Dictionary = {}) -> void:
@@ -167,7 +203,7 @@ func poll_decision(world: World) -> RunDecision:
 
 
 func is_finished() -> bool:
-	return finished and _sched.is_empty()
+	return finished and _sched.is_empty() and _gui_sched.is_empty()
 
 
 ## Chạy lệnh tới khi gặp lệnh phải chờ.
@@ -281,9 +317,16 @@ func _exec(c: Dictionary, world: World) -> void:
 	var now := world.step_index
 	match cmd:
 		"cham":
+			if _gui_target(args, world, line, [0, TAP_STEPS]):
+				_wait_until = now + TAP_STEPS
+				return
 			if not _need(args, 2, line):
 				return
 			var p := Vector2(args[0].to_float(), args[1].to_float())
+			if _gui_mode(world):
+				_gui_tap([0, TAP_STEPS], p)
+				_wait_until = now + TAP_STEPS
+				return
 			_schedule(now, "down", p)
 			_schedule(now + TAP_STEPS, "up", p)
 			_finger_pos = p
@@ -315,10 +358,18 @@ func _exec(c: Dictionary, world: World) -> void:
 			_schedule(now, "up", _finger_pos)
 			_finger_down = false
 		"cham_dup":
+			var t2 := now + TAP_STEPS + DOUBLE_GAP_STEPS
+			var dup := [0, TAP_STEPS, TAP_STEPS + DOUBLE_GAP_STEPS, 2 * TAP_STEPS + DOUBLE_GAP_STEPS]
+			if _gui_target(args, world, line, dup):
+				_wait_until = t2 + TAP_STEPS
+				return
 			if not _need(args, 2, line):
 				return
 			var p := Vector2(args[0].to_float(), args[1].to_float())
-			var t2 := now + TAP_STEPS + DOUBLE_GAP_STEPS
+			if _gui_mode(world):
+				_gui_tap(dup, p)
+				_wait_until = t2 + TAP_STEPS
+				return
 			_schedule(now, "down", p)
 			_schedule(now + TAP_STEPS, "up", p)
 			_schedule(t2, "down", p)

@@ -41,6 +41,8 @@ const HINT_TEXTS := {
 	"tinh_anh": ["ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"],
 	"trum_phu": ["ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"],
 	"sat_nung": ["ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"],
+	"trum_ngu_tinh": ["ui.goi_y.trum_ngu_tinh", "Ngư Tinh hở đầu khi trườn lên bờ hay há miệng — đánh vào miệng há gấp ba"],
+	"trum_ngu_tinh_pha_2": ["ui.goi_y.trum_ngu_tinh_pha_2", "Sàn đỏ chừa một khe xanh — vào khe trước khi sóng quét; tù và rúc là Cá Kiếm tới"],
 	"trum_cao_ba_duoi": ["ui.goi_y.trum_cao_ba_duoi", "Bản thật có lửa ở 3 chóp đuôi — đánh bản giả là nổ lửa"],
 	"trum_ho_tinh": ["ui.goi_y.trum_ho_tinh", "Lửa cáo đuổi theo nhưng quay chậm — chạy vòng, dụ nó đâm cột"],
 	"trum_ho_tinh_pha_2": ["ui.goi_y.trum_ho_tinh_pha_2", "Bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là hồi máu cho Hồ Tinh"],

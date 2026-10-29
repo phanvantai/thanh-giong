@@ -18,6 +18,9 @@ extends EnemyAI
 ##   AN    — ẩn (`targetable = false`, không chạm, `anim = "an"`), dời tới **dưới chân người chơi** (tâm người chơi lúc bắt đầu ẩn; ô không đứng
 ##           vừa thì ô sàn gần nhất) + **vòng đỏ** bán kính `ban_kinh_troi` (12) px `bao_truoc` (0,7 s ≥ 0,45 s, 02 §5.1; Telegraph không soft,
 ##           vẽ trên quái) → **trồi lên**: người chơi trong vòng mất `st_troi` (25 × phòng × độ khó, id "troi_len") → HIEN.
+##           Cú trồi là MỘT đòn: người chơi còn trong vòng `ban_kinh_troi` lúc trồi thì Rễ Quỷ **không chạm thân** tới khi người chơi ra
+##           khỏi vòng (hoặc nó chui lại) — chơi thử B 29/10 lỗi 2: đứng yên tự đánh (tư thế gốc) trên chỗ trồi bị cắn chạm 12 mỗi lần hết
+##           bất tử, 7 nhát / 6 s, màn THUA ghi "chạm thân" thay vì "trồi lên".
 ##   Nhịp chung theo `tempo_mult` ở HIEN (Chậm/Choáng kéo dài); chui / vòng đỏ theo bước thật (khớp vạch).
 ##
 ## tham_so_ai: kieu · chu_ky s · mo_di s · bao_truoc s · ban_kinh_bao px · so_vien · goc_quat độ · toc_dan px/s · ban_kinh_dan px ·
@@ -74,6 +77,7 @@ var shot_at: int = 60            # HIEN: bắn khi `timer` còn ngần này bư�
 var shot_done: bool = false
 var emerge_radius: float = 12.0
 var emerge_damage: float = 25.0
+var contact_hold: bool = false   # vừa trồi dưới người chơi: tắt chạm thân tới khi người chơi ra khỏi vòng trồi
 
 
 func p(key: String) -> Variant:
@@ -216,7 +220,7 @@ func _crowded(enemy: Enemy, world: World, at: Vector2) -> bool:
 
 func hash_parts() -> Array:
 	if burrow:
-		return [mode, timer, tempo_acc, fan_side, dest, shot_done]
+		return [mode, timer, tempo_acc, fan_side, dest, shot_done, contact_hold]
 	return [mode, timer, tempo_acc, fan_side, dest]
 
 
@@ -247,6 +251,9 @@ func _setup_burrow(enemy: Enemy, world: World) -> void:
 
 
 func _tick_burrow(enemy: Enemy, world: World) -> void:
+	if contact_hold and not _player_in_emerge_ring(enemy, world):
+		contact_hold = false
+		enemy.contact_enabled = true
 	match mode:
 		Mode.HIEN:
 			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
@@ -286,6 +293,12 @@ func _burrow_shot(enemy: Enemy, world: World) -> void:
 	fan_side = -fan_side
 
 
+## Người chơi (vòng trúng đạn `hb_bullet`) còn trong vòng trồi `ban_kinh_troi` quanh Rễ Quỷ.
+func _player_in_emerge_ring(enemy: Enemy, world: World) -> bool:
+	var pl := world.player
+	return AIKit.in_ring(pl.pos, float(pl.stats.get("hb_bullet", 4.0)), enemy.pos, emerge_radius)
+
+
 ## Chỗ trồi: tâm người chơi nếu thân Rễ Quỷ đứng vừa (ô đi bộ được), không thì tâm ô đi bộ được gần nhất trong 2 ô; không có thì chỗ cũ.
 func burrow_spot(enemy: Enemy, world: World) -> Vector2:
 	var g := world.grid
@@ -314,6 +327,7 @@ func _burrow_hide(enemy: Enemy, world: World) -> void:
 	enemy.pos = dest
 	enemy.targetable = false
 	enemy.contact_enabled = false
+	contact_hold = false
 	enemy.anim = "an"
 	world.add_telegraph(Telegraph.ring(dest, emerge_radius, (float(warn_steps) + 0.5) * World.DT, enemy.uid, emerge_damage))
 	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "nut_dat", "pos": dest})
@@ -324,11 +338,11 @@ func _burrow_emerge(enemy: Enemy, world: World) -> void:
 	timer = visible_steps
 	shot_done = false
 	enemy.targetable = true
-	enemy.contact_enabled = true
 	enemy.anim = "attack"
 	_face_player(enemy, world)
-	var pl := world.player
-	var hb := float(pl.stats.get("hb_bullet", 4.0))
-	if pl.state != Player.State.DEAD and AIKit.in_ring(pl.pos, hb, enemy.pos, emerge_radius):
+	var under := _player_in_emerge_ring(enemy, world)
+	contact_hold = under
+	enemy.contact_enabled = not under
+	if under and world.player.state != Player.State.DEAD:
 		world.damage_player(emerge_damage, "cham:" + enemy.kind, enemy.pos, enemy.uid, "troi_len")
 	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "troi_len", "pos": enemy.pos})

@@ -13,12 +13,17 @@ extends EnemyAI
 ## (80 px/s) trong `vong` (2 s), các con trong bầy cách đều nhau trên vòng; rồi **từng con** (thứ tự theo uid trong bầy, cách `cach_lao`
 ## 0,3 s) **nháy** `rung` (0,45 s — `anim = "windup"`, vạch Telegraph dài `toc_lao × thoi_gian_lao`) và **lao** `toc_lao` (120) px/s theo hướng
 ## đã khóa `thoi_gian_lao` (0,8 s), chạm `cham` (10). Lao xong (hoặc đâm tường / vật) thì về vòng. Chạm trúng → hồi chạm + lùi (ContactRecoil).
+## **Gỡ kẹt** (chơi thử B 29/10 lỗi 3): đang bay vòng mà mất đường nhìn tới người chơi liền `go_ket` (1 s) — điểm trên vòng nằm sau rễ cái /
+## tường chéo, Ong ép vào tường rồi nháy + húc tại chỗ, phòng đứng ~45 s — thì bỏ vòng, theo trường dòng NavField (đường bay) về phía người
+## chơi tới khi thấy lại người chơi (tối đa `go_ket` × GO_KET_MAX lần), rồi bay vòng tiếp; trong lúc gỡ kẹt không nháy / lao vào tường.
 ## Chỉ bật khi hàng có `kieu_bay = "vong_quanh"`.
 ##
 ## tham_so_ai: kieu_bay (troi | ve_phia | vong_quanh) · bien_do px · tan_so Hz · gan px · bat_lui px · hoi_cham s · lui_cham s · toc_lui px/s
-##   · (vong_quanh) ban_kinh_vong px · vong s · cach_lao s · rung s · toc_lao px/s · thoi_gian_lao s · rong_vach px.
+##   · (vong_quanh) ban_kinh_vong px · vong s · cach_lao s · rung s · toc_lao px/s · thoi_gian_lao s · rong_vach px · go_ket s.
 
 const STUCK_FLOW_STEPS := 30
+const GO_KET_MAX := 8            # gỡ kẹt theo trường dòng tới khi thấy người chơi, tối đa go_ket × 8 (đường vòng dài nhất của một phòng
+                                 # 16 × 26 ô ở 80 px/s) rồi thử bay vòng lại
 
 const DEFAULTS := {
 	"kieu_bay": "troi",
@@ -37,6 +42,7 @@ const DEFAULTS := {
 	"toc_lao": 120.0,
 	"thoi_gian_lao": 0.8,
 	"rong_vach": 6.0,
+	"go_ket": 1.0,
 }
 
 var t_steps: int = 0             # bước đã trôi (pha lượn)
@@ -66,6 +72,8 @@ var flash_steps: int = 27
 var dash_steps: int = 48
 var dash_speed: float = 120.0
 var line_width: float = 6.0
+var unstick_steps: int = 60      # go_ket: số bước mất đường nhìn liền trước khi gỡ kẹt
+var blind_steps: int = 0         # số bước liền (bay vòng) không thấy người chơi
 
 
 func p(key: String) -> Variant:
@@ -155,7 +163,8 @@ func on_damaged(enemy: Enemy, world: World, hit: Damage.Hit) -> void:
 
 func hash_parts() -> Array:
 	if orbit:
-		return [t_steps, flow_steps, recoil.hash_parts(), orbit_mode, orbit_timer, orbit_angle, orbit_rank, orbit_size, dash_dir, tempo_acc_orbit]
+		return [t_steps, flow_steps, recoil.hash_parts(), orbit_mode, orbit_timer, orbit_angle, orbit_rank, orbit_size, dash_dir, tempo_acc_orbit,
+			blind_steps]
 	if use_recoil or knock > 0.0:
 		return [t_steps, phase0, flow_steps, recoil.hash_parts(), touch_steps]
 	return [t_steps, phase0, flow_steps]
@@ -172,6 +181,7 @@ func _setup_orbit(enemy: Enemy, _world: World) -> void:
 	dash_steps = maxi(1, World.steps(float(params.get("thoi_gian_lao", 0.8))))
 	dash_speed = float(params.get("toc_lao", 120.0))
 	line_width = float(params.get("rong_vach", 6.0))
+	unstick_steps = maxi(1, World.steps(float(p("go_ket"))))
 	use_recoil = params.has("hoi_cham")
 	if use_recoil:
 		recoil.configure(params)
@@ -218,10 +228,16 @@ func _tick_orbit(enemy: Enemy, world: World) -> void:
 		Orbit.VONG:
 			var sm := enemy.speed_mult()
 			orbit_angle = fposmod(orbit_angle + enemy.speed * sm / maxf(1.0, orbit_radius) * World.DT, TAU)
-			var target := pp + Vector2.RIGHT.rotated(orbit_angle) * orbit_radius
-			var to_t := target - enemy.pos
-			var stepd := enemy.speed * sm * World.DT * 1.5
-			var motion := to_t if to_t.length() <= stepd else to_t.normalized() * stepd
+			var motion := Vector2.ZERO
+			if flow_steps > 0:
+				# Gỡ kẹt: theo trường dòng về phía người chơi (như kiểu bay khác), thấy người chơi thì về vòng.
+				motion = AIKit.nav_dir(world, enemy.pos, pp, enemy.flying, enemy.radius, true) * enemy.speed * sm * World.DT
+				flow_steps -= 1
+			else:
+				var target := pp + Vector2.RIGHT.rotated(orbit_angle) * orbit_radius
+				var to_t := target - enemy.pos
+				var stepd := enemy.speed * sm * World.DT * 1.5
+				motion = to_t if to_t.length() <= stepd else to_t.normalized() * stepd
 			var old := enemy.pos
 			if motion.length_squared() > 0.0:
 				enemy.pos = AIKit.move_circle_fast(world.grid, old, motion, enemy.radius, enemy.flying)
@@ -230,10 +246,18 @@ func _tick_orbit(enemy: Enemy, world: World) -> void:
 			var to_p := pp - enemy.pos
 			if absf(to_p.x) > 0.5:
 				enemy.facing = Vector2(signf(to_p.x), 0.0)
+			if world.grid.line_of_sight(enemy.pos, pp):
+				blind_steps = 0
+				flow_steps = 0
+			elif flow_steps == 0:
+				blind_steps += 1
+				if blind_steps >= unstick_steps:
+					blind_steps = 0
+					flow_steps = unstick_steps * GO_KET_MAX
 			var tk := AIKit.tempo_ticks(enemy, tempo_acc_orbit)
 			tempo_acc_orbit = tk[1]
 			orbit_timer -= int(tk[0])
-			if orbit_timer <= 0:
+			if orbit_timer <= 0 and flow_steps == 0:
 				_begin_flash(enemy, world)
 		Orbit.NHAY:
 			enemy.vel = Vector2.ZERO
