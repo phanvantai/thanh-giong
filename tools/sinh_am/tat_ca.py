@@ -191,6 +191,7 @@ def ghi_danh_sach(ds_hu: dict, ds_nh: dict) -> dict:
         "nhac_theo_phong": hu.NHAC_THEO_PHONG,
         "nhac_mac_dinh": hu.NHAC_MAC_DINH,
         "nhac_lang": hu.NHAC_LANG,
+        "nhac_ket": hu.NHAC_KET,
         "nhac_ket_qua": hu.NHAC_KET_QUA,
         "phong_yen": hu.PHONG_YEN,
         "the_theo_bac": hu.THE_THEO_BAC,
@@ -233,7 +234,7 @@ def ghi_readme(ds: dict) -> None:
     d.append("\nLặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, "
              "nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). "
              "Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. "
-             "**Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_trum 132 → "
+             "**Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_trum 132 → "
              "124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` "
              "(FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).\n")
     d.append(f"`{ds['nhac_lang']}` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở "
@@ -249,6 +250,17 @@ def ghi_readme(ds: dict) -> None:
              "(`giai_dieu(..., oan=True)`). Sáo điệu Oán dẫn, mõ hai tiếng so le, cồng trầm mở mỗi câu (06); thêm đàn bầu đáp và "
              "độc tấu trượt (chữ ký cả bộ), trống cơm \"tùng\" thưa, dây gảy trầm, nền đêm (gió hang, dế, giọt nước) thay sóng; "
              "sáo/đàn bầu có vang hang dội vòng (giữ lặp liền). Trùm phụ/trùm chương 2 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.\n")
+    d.append("`nh_c3` (Rừng Thiêng, chương 3 — `chuong.json` → `nhac`): 104 BPM × 34 ô = 78,5 s (06 §7.2 ghi 80 s: 80 s × 104 "
+             "BPM = 34,67 ô, không đặt điểm lặp ở đầu ô được) = 2 ô mở (chiêng một mình) + 8 câu × 4 ô. Xoay quanh Xê (G) trên "
+             "cùng ngũ cung C D F G A. Chiêng Mường ostinato so le (06 §7.1; bộ 6 chiếc A2 C3 D3 F3 G3 A3 — F3 thay E3 để giữ "
+             "đúng thang), trống đồng Đông Sơn (vệt đồng sáng), sáo dẫn, đàn đá điểm xuyết (06); thêm đàn bầu đáp và độc tấu trượt, "
+             "dây gảy trầm, phách tre thưa, nền rừng (lá xào xạc, chim gọi). Chiêng con quãng 8 trên đỡ phách lẻ để ostinato còn "
+             "nghe trên loa điện thoại. Trùm phụ/trùm chương 3 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.\n")
+    d.append(f"`{ds['nhac_ket']}` (Rồng Tiên — tranh truyện, lời kết): 60 BPM × 18 ô = 72 s đúng 06 §7.2; **bản lặp** (06 xếp "
+             "trong 6 bản lặp) nên màn lời kết đọc lâu bao nhiêu cũng không tắt giữa chừng. Đàn bầu độc tấu + sáo (06), dây gảy "
+             "trầm ngân, trống đồng khẽ mở mỗi câu, cồng/chuông đồng, nền biển + gió núi rất khẽ; khép về Hò (C). Lớp ui gọi "
+             "`AmThanh.play_ending_music()` (trộn chéo 2 s) — sau khi lượt cuối đã hết (`run_ended`) hoặc khi không có "
+             "RunController; giữa lượt thì bị bỏ như `play_music`.\n")
     d.append(f"Lớp 2 của `nh_trum` lọc cao {nhac.LOC_CAO_LOP['lop2']:.0f} Hz, nén đỉnh mềm và dồn phách/mõ/trống cơm \"tình\" (1–4 kHz) để vẫn nghe rõ trên loa "
              "điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).\n")
     d.append("## Hiệu ứng (WAV 16-bit, 44,1 kHz mono)\n")
@@ -314,7 +326,7 @@ def ghi_readme(ds: dict) -> None:
     d.append("Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, "
              "`sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, "
              "`sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, "
-             "`sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_c3`, `nh_ket`.\n")
+             "`sfx_ui_thieu`, `sfx_ui_thuong`.\n")
     tong_hu = sum(r["kb"] for r in ket_qua if r["loai"] == "hieu_ung")
     tong_nh = sum(r["kb"] for r in ket_qua if r["loai"] == "nhac")
     d.append(f"Dung lượng: hiệu ứng {tong_hu / 1024:.2f} MB / 6 MB · nhạc {tong_nh / 1024:.2f} MB / 12 MB. "

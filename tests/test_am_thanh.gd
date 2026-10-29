@@ -543,6 +543,10 @@ func test_tron_am(t: Object) -> bool:
 	# Làng + kết quả lượt (story 004): nh_lang lặp; st_thang / st_thua là đoạn ngắn không lặp
 	t.eq(str(m.get("nhac_lang", "")), "nh_lang", "nhac_lang = nh_lang")
 	t.check(bool((music.get("nh_lang", {}) as Dictionary).get("lap", false)), "nh_lang lặp")
+	# story 006: nh_c3 (chương 3) và nh_ket (lời kết) đều là bản lặp (06 §7.2 "6 bản lặp")
+	for lid: String in ["nh_c3", "nh_ket"]:
+		t.check(music.has(lid) and bool((music[lid] as Dictionary).get("lap", false)), "%s: bản lặp" % lid)
+	t.eq(str(m.get("nhac_ket", "")), "nh_ket", "nhac_ket = nh_ket")
 	var res: Dictionary = m.get("nhac_ket_qua", {}) as Dictionary
 	t.eq(AudioDirector.music_for_result(res, music, "thang"), "st_thang", "thắng → st_thang")
 	t.eq(AudioDirector.music_for_result(res, music, "het_lat_cat"), "st_thang", "hết lát cắt (qua phòng) → st_thang")

@@ -976,6 +976,9 @@ NHAC_THEO_PHONG: dict[str, str] = {"phu": "nh_trum", "trum": "nh_trum", "mieu": 
 NHAC_MAC_DINH = "nh_c1"
 # Màn không có RunController (Khởi động, Làng, Chọn chương — 06 §7.2): AmThanh.play_village_music() phát bản này.
 NHAC_LANG = "nh_lang"
+# Tranh truyện, lời kết (06 §7.2 "Rồng Tiên", bản lặp): lớp ui gọi AmThanh.play_ending_music() — sau khi lượt cuối đã
+# hết (run_ended) hoặc khi không có RunController.
+NHAC_KET = "nh_ket"
 # Kết quả lượt (sự kiện run_ended, trường result) → đoạn ngắn không lặp (06 §7.2). Hết lát cắt M1 (`het_lat_cat`) là
 # "qua phòng" có triện mặt trời như thắng (run_overlay) → cùng st_thang. `bo` (bỏ lượt) không có → nhạc tắt dần.
 NHAC_KET_QUA: dict[str, str] = {"thang": "st_thang", "het_lat_cat": "st_thang", "thua": "st_thua"}

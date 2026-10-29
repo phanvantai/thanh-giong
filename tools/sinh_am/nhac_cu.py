@@ -123,10 +123,13 @@ def cong(f: float = 150.0, luc: float = 1.0, ngan: float = 2.5, rng: np.random.G
     return luc * (ra * bao + 0.3 * go) * bao_nha(n, ngan * 0.25) / 1.9
 
 
-def chieng_muong(bac: int = 0, luc: float = 1.0, rng: np.random.Generator | None = None) -> np.ndarray:
-    """Chiêng Mường — bộ 6 chiếc (bac 0–5, trầm → cao): FM tỉ lệ 1 : 1,5 + vệt kim loại, có núm nên tắt 0,8–1,2 s."""
-    cao_do = [110.0, 131.0, 147.0, 165.0, 196.0, 220.0]  # ≈ A2 C3 D3 E3 G3 A3
-    f = cao_do[int(bac) % 6]
+def chieng_muong(bac: int = 0, luc: float = 1.0, rng: np.random.Generator | None = None,
+                 quang8: int = 0) -> np.ndarray:
+    """Chiêng Mường — bộ 6 chiếc (bac 0–5, trầm → cao): FM tỉ lệ 1 : 1,5 + vệt kim loại, có núm nên tắt 0,8–1,2 s.
+    Cao độ theo ngũ cung của cả bộ (C D F G A): A2 C3 D3 F3 G3 A3 (bậc 3 là F3 chứ không E3 — E ngoài thang).
+    `quang8`: dời quãng 8 (1 = bộ chiêng nhỏ cao hơn 1 quãng 8 — lớp đỡ cho loa điện thoại cắt dưới ~400 Hz)."""
+    cao_do = [110.0, 131.0, 147.0, 174.6, 196.0, 220.0]  # ≈ A2 C3 D3 F3 G3 A3
+    f = cao_do[int(bac) % 6] * 2.0 ** int(quang8)
     r = rng if rng is not None else np.random.default_rng(17 + bac)
     tat = 1.2 - 0.08 * bac
     n = so_mau(tat * 3.0)

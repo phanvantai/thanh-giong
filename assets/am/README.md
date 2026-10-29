@@ -20,12 +20,18 @@ Cách dùng trong game: autoload `AmThanh` (`src/audio.gd`) **tự nghe** mọi 
 | `nhac/nh_lang.ogg` | Làng Ven Biển | 72.0 | 20 | 66.67 | -18.0 | -1.6 | 383 | đạt |
 | `nhac/st_thang.ogg` | Thắng lượt (đoạn ngắn) | 120.0 | 2 | 4.00 | -18.0 | -2.1 | 26 | — (đoạn ngắn, không lặp) |
 | `nhac/st_thua.ogg` | Thua (đoạn ngắn) | 80.0 | 1 | 3.00 | -17.9 | -5.7 | 16 | — (đoạn ngắn, không lặp) |
+| `nhac/nh_c3.ogg` | Rừng Thiêng | 104.0 | 34 | 78.46 | -18.0 | -1.6 | 544 | đạt |
+| `nhac/nh_ket.ogg` | Rồng Tiên | 60.0 | 18 | 72.00 | -18.0 | -3.6 | 425 | đạt |
 
-Lặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. **Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_trum 132 → 124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` (FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).
+Lặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. **Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_trum 132 → 124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` (FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).
 
 `nh_lang` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở đầu ô được. Làng / Chọn chương (không có RunController) gọi `AmThanh.play_village_music()`; Miếu, Chợ tự đổi sang `nh_lang` theo `nhac_theo_phong`. Đoạn ngắn (`lap = false`, không lặp, mẫu cuối về 0): sự kiện `run_ended` → `thang` → `st_thang`, `het_lat_cat` → `st_thang`, `thua` → `st_thua` (thay cho tắt nhạc dần); `bo` (bỏ lượt) vẫn tắt nhạc dần. Nhịp của đoạn ngắn chỉ để đặt nốt (st_thang 120 BPM × 2 ô = 4 s, st_thua 80 BPM × 1 ô = 3 s).
 
 `nh_c2` (Hang Cáo Đêm, chương 2 — `chuong.json` → `nhac`): 96 BPM × 32 ô = 80 s đúng 06 §7.2. Cùng ngũ cung C D F G A nhưng hát theo **điệu Oán** (06 §7.1): mọi nốt Xự (D) và Cống (A) vào non −30 cent, nhấn lên rồi rung rộng ±30 cent 4,5 Hz (`giai_dieu(..., oan=True)`). Sáo điệu Oán dẫn, mõ hai tiếng so le, cồng trầm mở mỗi câu (06); thêm đàn bầu đáp và độc tấu trượt (chữ ký cả bộ), trống cơm "tùng" thưa, dây gảy trầm, nền đêm (gió hang, dế, giọt nước) thay sóng; sáo/đàn bầu có vang hang dội vòng (giữ lặp liền). Trùm phụ/trùm chương 2 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.
+
+`nh_c3` (Rừng Thiêng, chương 3 — `chuong.json` → `nhac`): 104 BPM × 34 ô = 78,5 s (06 §7.2 ghi 80 s: 80 s × 104 BPM = 34,67 ô, không đặt điểm lặp ở đầu ô được) = 2 ô mở (chiêng một mình) + 8 câu × 4 ô. Xoay quanh Xê (G) trên cùng ngũ cung C D F G A. Chiêng Mường ostinato so le (06 §7.1; bộ 6 chiếc A2 C3 D3 F3 G3 A3 — F3 thay E3 để giữ đúng thang), trống đồng Đông Sơn (vệt đồng sáng), sáo dẫn, đàn đá điểm xuyết (06); thêm đàn bầu đáp và độc tấu trượt, dây gảy trầm, phách tre thưa, nền rừng (lá xào xạc, chim gọi). Chiêng con quãng 8 trên đỡ phách lẻ để ostinato còn nghe trên loa điện thoại. Trùm phụ/trùm chương 3 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.
+
+`nh_ket` (Rồng Tiên — tranh truyện, lời kết): 60 BPM × 18 ô = 72 s đúng 06 §7.2; **bản lặp** (06 xếp trong 6 bản lặp) nên màn lời kết đọc lâu bao nhiêu cũng không tắt giữa chừng. Đàn bầu độc tấu + sáo (06), dây gảy trầm ngân, trống đồng khẽ mở mỗi câu, cồng/chuông đồng, nền biển + gió núi rất khẽ; khép về Hò (C). Lớp ui gọi `AmThanh.play_ending_music()` (trộn chéo 2 s) — sau khi lượt cuối đã hết (`run_ended`) hoặc khi không có RunController; giữa lượt thì bị bỏ như `play_music`.
 
 Lớp 2 của `nh_trum` lọc cao 200 Hz, nén đỉnh mềm và dồn phách/mõ/trống cơm "tình" (1–4 kHz) để vẫn nghe rõ trên loa điện thoại; `kiem_am.py` bắt buộc bật lớp 2 làm bản to thêm ≥ 2 LU sau lọc thông cao 400 Hz (giả lập loa nhỏ).
 
@@ -135,6 +141,6 @@ Tiếng kèm (`kem`, phát cùng lúc mỗi lần tiếng chính phát): `sfx_ho
 
 Tự suy từ trạng thái World (audio.gd `_process`): lội nước nông mỗi 20 px → `player_waded`. Quái húc đâm vật chặn: AI (huc.gd) phát `enemy_action` "dam" + `tile` = ô chặn trước mặt (`coc` → `sfx_coc`, `nuoc_sau` → `sfx_rong_trung`, còn lại → `sfx_dam_da`). Tiếng kèm phát ở bus của tiếng chính; `play_card_flip` phát mọi lớp ở bus GiaoDien. Đòn làm vỡ vò (`prop_hit` hp 0) im — chỉ tiếng vỡ.
 
-Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`; nhạc `nh_c3`, `nh_ket`.
+Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`.
 
-Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 2.51 MB / 12 MB. Kiểm: 0 lỗi.
+Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 3.46 MB / 12 MB. Kiểm: 0 lỗi.

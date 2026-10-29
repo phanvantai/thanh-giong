@@ -181,6 +181,11 @@ func _run() -> void:
 	var lang: AudioStreamOggVorbis = (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.stream as AudioStreamOggVorbis
 	_ok(a.current_music() == "nh_lang" and lang != null and lang.loop, "nhac_lang_lap",
 		"current_music = '%s'" % a.current_music())
+	# lời kết / tranh truyện (06 §7.2 "Rồng Tiên"): nh_ket lặp, gọi ngoài lượt
+	_ok(a.play_ending_music(0.05), "nhac_ket_phat", "current_music = '%s'" % a.current_music())
+	await _wait(0.2)
+	var ket: AudioStreamOggVorbis = (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.stream as AudioStreamOggVorbis
+	_ok(a.current_music() == "nh_ket" and ket != null and ket.loop, "nhac_ket_lap", "current_music = '%s'" % a.current_music())
 	a.handle_run_event({"type": "room_started", "room": 6, "map_id": "c1_01", "room_type": "chien_dau"}, null)
 	await _wait(0.8)
 	_ok(a.current_music() == "nh_c1", "luot_moi_nhac_chuong", "current_music = '%s'" % a.current_music())
@@ -274,10 +279,16 @@ func _run() -> void:
 	await _wait(0.2)
 	_ok(a.current_music() == "nh_c1" and not a.is_boss_layer_on() and int(a.stats["bo_goi_tay"]) - bo0 == 2,
 		"nhac_ngoai_bi_bo", "current_music = '%s', lớp 2 = %s" % [a.current_music(), a.is_boss_layer_on()])
+	_ok(not a.play_ending_music() and a.current_music() == "nh_c1" and int(a.stats["bo_goi_tay"]) - bo0 == 3,
+		"nhac_ket_giua_luot_bi_bo", "current_music = '%s'" % a.current_music())
 	await _wait(4.0)
 	_ok(int(a.stats["su_kien"]) - ev0 > 5, "rc_nghe_su_kien", "chỉ %d sự kiện" % (int(a.stats["su_kien"]) - ev0))
 	_ok(int(a.stats["phat"]) - ph0 > 2, "rc_phat_am", "chỉ %d tiếng" % (int(a.stats["phat"]) - ph0))
 	_ok(not a.play_sim_event({"type": "enemy_hit", "crit": false}), "goi_tay_bi_bo", "đã gắn RC mà gọi tay vẫn phát (phát đôi)")
+	# lượt đã hết (run_ended) mà RC chưa rời cây: màn lời kết vẫn gọi được nhạc lời kết
+	a.handle_run_event({"type": "run_ended", "result": "thang", "room": 20}, rc.world)
+	_ok(a.play_ending_music(0.05) and a.current_music() == "nh_ket", "nhac_ket_sau_run_ended",
+		"current_music = '%s'" % a.current_music())
 	root.remove_child(rc)
 	_ok(not a.is_attached(), "nha_run_controller", "RC rời cây mà vẫn gắn")
 	rc.free()

@@ -878,6 +878,24 @@
    "nhip": 80.0,
    "so_o": 1,
    "dai": 3.0
+  },
+  "nh_c3": {
+   "tep": "nhac/nh_c3.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Rừng Thiêng",
+   "nhip": 104.0,
+   "so_o": 34,
+   "dai": 78.462
+  },
+  "nh_ket": {
+   "tep": "nhac/nh_ket.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Rồng Tiên",
+   "nhip": 60.0,
+   "so_o": 18,
+   "dai": 72.0
   }
  },
  "su_kien": {
@@ -1391,6 +1409,7 @@
  },
  "nhac_mac_dinh": "nh_c1",
  "nhac_lang": "nh_lang",
+ "nhac_ket": "nh_ket",
  "nhac_ket_qua": {
   "thang": "st_thang",
   "het_lat_cat": "st_thang",

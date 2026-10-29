@@ -20,7 +20,8 @@ extends Node
 ## Gọi từ lớp ui: AmThanh.play("sfx_ui_cham"), AmThanh.play_card_flip(bac), AmThanh.set_music_volume(x),
 ## AmThanh.set_sfx_volume(x), AmThanh.shutdown() (trước quit()). Khi KHÔNG có RunController (vd. Làng ở M2, test):
 ## play_music, set_boss_layer, duck_music, set_nightmare. Làng / Chọn chương / Khởi động: AmThanh.play_village_music()
-## (bản `nhac_lang` của danh sách = nh_lang). Hết lượt (`run_ended`): AmThanh tự phát đoạn ngắn theo `nhac_ket_qua`
+## (bản `nhac_lang` của danh sách = nh_lang). Tranh truyện / lời kết: AmThanh.play_ending_music() (`nhac_ket` = nh_ket,
+## lặp). Hết lượt (`run_ended`): AmThanh tự phát đoạn ngắn theo `nhac_ket_qua`
 ## (thang / het_lat_cat → st_thang, thua → st_thua; bỏ lượt → nhạc tắt dần) — màn Kết quả không cần gọi gì.
 ## Code chạy được cả khi không có autoload (test headless -s): dùng AudioDirector.sfx(id) / AudioDirector.sim_event(e).
 ## core/ KHÔNG gọi file này (07 §13.2) — mô phỏng phát sự kiện, âm thanh chỉ đọc sự kiện + trạng thái World.
@@ -44,6 +45,7 @@ const MAX_STARTS_PER_FRAME := 8 # 12 quái chết cùng khung → không nổ 12
 const SILENT_DB := -60.0
 const MUSIC_FADE := 0.8         # giây trộn chéo khi đổi bản
 const STINGER_FADE_OUT := 0.6   # hết lượt: nhạc phòng lùi trong 0,6 s nhường đoạn ngắn st_thang / st_thua
+const ENDING_FADE := 2.0       # nhạc lời kết vào chậm (trộn chéo với đuôi st_thang)
 const RUN_END_FADE := 2.0       # hết lượt không có đoạn ngắn (bỏ lượt): nhạc tắt dần 2 s
 const DUCK_DB := -6.0           # sạch phòng: nhạc giảm 6 dB trong 2 s (02 §1.2, 06 §7.4)
 const DUCK_TIME := 2.0
@@ -86,6 +88,8 @@ var _music_map: Dictionary = {}    # loại phòng -> id nhạc
 var _music_default: String = "nh_c1"
 var _quiet_rooms: Array = []       # loại phòng yên (Miếu, Chợ) khi chưa có nhạc riêng → nhạc chương giảm 6 dB
 var _village_music: String = ""    # `nhac_lang`: bản của Làng / Chọn chương / Khởi động (play_village_music)
+var _ending_music: String = ""     # `nhac_ket`: bản của tranh truyện / lời kết (play_ending_music)
+var _run_over: bool = false        # RunController đang gắn đã phát run_ended (lượt đã hết — cho phép nhạc lời kết)
 var _result_music: Dictionary = {} # `nhac_ket_qua`: kết quả lượt ("thang"...) → đoạn ngắn không lặp
 var _card_tiers: Dictionary = {}   # bậc -> [[id, dB, cao độ], ...]
 var _low_hp_cfg: Dictionary = {}
@@ -194,6 +198,7 @@ func reload_manifest() -> void:
 	_music_default = str(_manifest.get("nhac_mac_dinh", "nh_c1"))
 	_quiet_rooms = _manifest.get("phong_yen", []) as Array
 	_village_music = str(_manifest.get("nhac_lang", ""))
+	_ending_music = str(_manifest.get("nhac_ket", ""))
 	_result_music = _manifest.get("nhac_ket_qua", {}) as Dictionary
 	_card_tiers = _manifest.get("the_theo_bac", {}) as Dictionary
 	_low_hp_cfg = _manifest.get("can_chet", {}) as Dictionary
@@ -288,6 +293,12 @@ static func validate_manifest(m: Dictionary) -> PackedStringArray:
 			errs.append("nhac_lang '%s' không có" % village)
 		elif not bool((music_meta[village] as Dictionary).get("lap", true)):
 			errs.append("nhac_lang '%s' phải là bản lặp" % village)
+	var ending: String = str(m.get("nhac_ket", ""))
+	if not ending.is_empty():
+		if not music_meta.has(ending):
+			errs.append("nhac_ket '%s' không có" % ending)
+		elif not bool((music_meta[ending] as Dictionary).get("lap", true)):
+			errs.append("nhac_ket '%s' phải là bản lặp (06 §7.2)" % ending)
 	var res_map: Dictionary = m.get("nhac_ket_qua", {}) as Dictionary
 	for r: String in res_map:
 		var sid: String = str(res_map[r])
@@ -397,6 +408,7 @@ func attach_run(rc: RunController) -> void:
 		return
 	detach_run()
 	_rc = rc
+	_run_over = false
 	if not rc.events_emitted.is_connected(_on_rc_events):
 		rc.events_emitted.connect(_on_rc_events)
 	if not rc.tree_exiting.is_connected(_on_rc_exiting):
@@ -590,6 +602,7 @@ func _play_rule(ev: Dictionary) -> bool:
 func _track_state(ev: Dictionary, w: World) -> void:
 	match str(ev.get("type", "")):
 		"room_started":
+			_run_over = false   # cùng RunController bắt đầu lượt mới
 			_pending_tele.clear()
 			_action_owners.clear()
 			_reset_wade()
@@ -636,6 +649,7 @@ func _track_state(ev: Dictionary, w: World) -> void:
 		"run_ended":
 			_set_low_hp(false)
 			_room_music = ""
+			_run_over = true
 			var sting: String = music_for_result(_result_music, _music_meta, str(ev.get("result", "")))
 			if sting.is_empty():
 				stop_music(RUN_END_FADE)
@@ -1056,6 +1070,20 @@ func play_village_music(fade: float = MUSIC_FADE) -> bool:
 		return false
 	play_music(_village_music, fade)
 	return current_music() == _village_music
+
+
+## Nhạc lời kết / tranh truyện (06 §7.2 "Rồng Tiên"): bản `nhac_ket` của danh sách (nh_ket), LẶP, trộn chéo `fade` s
+## (mặc định 2 s — nhường đuôi st_thang). Đang phát rồi thì để nguyên. Gọi được khi không gắn RunController, hoặc khi
+## RunController đang gắn đã phát `run_ended` (màn lời kết mở ngay sau trận trùm cuối, lượt chưa rời cây cảnh); giữa
+## lượt thì bị bỏ như play_music (đếm `bo_goi_tay`). Trả true nếu bản lời kết đang/được phát.
+func play_ending_music(fade: float = ENDING_FADE) -> bool:
+	if _ending_music.is_empty():
+		return false
+	if is_attached() and not _run_over:
+		stats["bo_goi_tay"] = int(stats["bo_goi_tay"]) + 1
+		return false
+	_play_music(_ending_music, fade)
+	return current_music() == _ending_music
 
 
 func _skip_external_music() -> bool:
