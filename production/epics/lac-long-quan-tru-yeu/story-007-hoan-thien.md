@@ -51,6 +51,8 @@
 - Từ story 005 (28/10, sửa mỹ thuật): bước mipmap `bat_mipmap` trong `kgd_phong.py` main ghi lại 31 tệp `.import` (cả chương 1) từ `compress/mode=2` sang `0` — đã khôi phục từ git; phải sửa trước lần nướng lại sau.
 - Từ chơi thử chương 2 (29/10, `bao-cao/2026-10-29-choi-thu-story005-a.md`): màn "đang in…" 6–11 s mỗi lần mở trên Pixel 3 nóng; APK debug 203 MB — nén / cắt tài nguyên; phòng 1–4 với `vong1_day` sạch trong 5–10 s đứng yên (quá dễ khi đã mạnh), độ khó phẳng phòng 1–9 rồi nhảy mạnh từ phòng 12 (Tinh Anh dày).
 - Từ chơi thử chương 2 lượt 2 (29/10, `bao-cao/2026-10-29-choi-thu-story005-{a2,b2}.md`, đều 7/7/7): giới hạn 1 biểu tượng trạng thái / quái, ẩn trong 24 px quanh người chơi, gộp số nhỏ, vạch báo vẽ trên lớp biểu tượng; vòng gồng xoắn F vẽ trên thân Hồ Tinh; vạch giáo Yêu Binh trên lớp nhân vật hoặc "!"; báo trước cột nước rõ hơn (viền nhấp nháy); bẫy kẹp ~20 px / răng lóe khi gần; gợi ý trùm xuống dải dưới, bỏ gợi ý pha 2 khi không còn bản giả; thứ tự banner "nổi giận" / "dâng nước"; ưu tiên gợi ý ngữ cảnh (cống trước "sau đá"); màn BỎ LƯỢT từ Làng hiện trên Làng; cân nhắc thêm quái cấp 2 ở phòng 6–9, Ma Trơi Tinh Anh thêm thời gian hiện trước khi bắn.
+- Từ story 006 (29/10): băng HUD "Phá giáp!" (và các băng giữa màn) vẽ đè lên đạn → `kiem_doc_duoc` trượt `mt_am2/mt_pha_giap.png`; đưa băng ra dải không có đạn hoặc vẽ đạn trên băng.
+- Từ tranh t5–t8 (29/10, tự nhận của họa sĩ): t8 dáng Long Quân hóa chàng trai hơi cứng cạnh Âu Cơ; t6 Long Quân giơ dùi cạnh trống chứ chưa gõ; t5 rừng xa thành một mảng tối — cần duyệt mỹ thuật độc lập trước phát hành.
 
 ---
 

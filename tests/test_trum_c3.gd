@@ -204,7 +204,7 @@ func test_du_lieu_ret_tinh_dung_docs(t: Object) -> bool:
 	t.near(float(d["C"]["toc_dan"]), 100.0, 0.0001, "C 100 px/s")
 	t.eq(int(d["C"]["st"]), 16, "C 16")
 	var dd: Dictionary = row["ac_mong_them"]["don"]["D"]
-	t.near(float(dd["song"]), 1.5, 0.0001, "D vệt 1,5 s")
+	t.near(float(dd["song"]), 2.5, 0.0001, "D vệt 2,5 s (29/10: từ 1,5 — vệt phải lộ ra sau đuôi)")
 	t.eq(int(dd["st"]), 8, "D 8")
 	t.near(float(dd["nhip"]), 0.5, 0.0001, "D mỗi 0,5 s")
 	t.eq(str(row["ac_mong_them"]["gan_vao"]["D"]["don_goc"]), "A", "D gắn vào A")

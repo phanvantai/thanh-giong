@@ -172,7 +172,12 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 		var cap_now := room_cap * BOSS_ROOM_CAP_MULT if w.room != null and w.room.is_boss_room() else room_cap
 		if room_cap > 0 and w.step_index - int(ctx["room_start"]) > cap_now:
 			r["ket_qua"] = "ket"
-			(r["loi"] as Array).append("kẹt ở phòng %d (%s) quá %d s" % [w.state.room_index, w.room.map_id, int(float(cap_now) * World.DT)])
+			var left: PackedStringArray = []   # 29/10: quái còn sống + chỗ người chơi, để chẩn đoán phòng kẹt
+			for e in w.enemies:
+				if e.alive:
+					left.append("%s@%d,%d(%d)" % [e.kind, int(e.pos.x), int(e.pos.y), int(e.hp)])
+			(r["loi"] as Array).append("kẹt ở phòng %d (%s) quá %d s — người chơi @%d,%d, còn: %s" % [w.state.room_index, w.room.map_id,
+				int(float(cap_now) * World.DT), int(w.player.pos.x), int(w.player.pos.y), ", ".join(left)])
 			break
 		var f := bot.next_frame(w)
 		if rec != null:
@@ -191,6 +196,7 @@ static func run(header: Dictionary, level: String, max_steps: int, revive: Strin
 	r["buoc"] = w.step_index
 	r["giay"] = float(w.step_index) * World.DT
 	r["mau_cuoi"] = w.player.hp
+	r["vo_so_cuoi"] = w.state.shells   # vỏ sò mang về (màn Kết quả cộng đúng số này vào hồ sơ) — chuỗi lượt (ChuoiLuot)
 	r["ky_nang_cuoi"] = w.skills.to_dict()
 	r["than_khi"] = w.state.relics.duplicate()
 	r["qua_10"] = w.state.room_index > 10 or str(r["ket_qua"]) == "thang"

@@ -467,6 +467,10 @@ phá giáp trung vị 9 lần/trận (§13: ≥ 3). Đo lại trong lượt chư
 Kiểm tra Ác Mộng (29/10): Mộc Tinh 4.300 × 1,6 = 6.880 máu; `day_du` `trung_binh` luyện trùm hạ 16/20, trung vị 163,6 s (DPS sau giáp 42); Rết Tinh
 1.900 × 1,6 = 3.040, trung vị 75,7 s (DPS 41 = bảng). (Cũ: Mộc Tinh 6.800 × 1,6 = 10.880; `day_du` 108 × 0,71 → ≈ 142 s.)
 Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu trùm theo công thức này (không chỉnh DPS người chơi).
+**29/10 lượt 2 (story 006 AC4, lượt chương 3 thật, `bao-cao/2026-10-29-can-bang-c3-story006.md`)**: sau khi giảm máu **quái thường chương 3**
+(03 §2.3: ×≈0,53 — trước đó thắng chương chỉ 0,7%), đo 200 lượt `trung_binh` `giua_game`: Rết Tinh hạ 87%, trung vị 56,9 s, DPS hiệu dụng
+33,4 (+8% so với 31); Mộc Tinh hạ 84%, trung vị 110,6 s, DPS hiệu dụng (máu thật mất ÷ thời gian trận) 38,9, phá giáp trung vị 6,5 lần/trận,
+≥ 2 lần ở 100% trận. Không đổi máu hai trùm (thời gian trong khoảng).
 
 ## 12. Cảm giác đánh
 
@@ -492,7 +496,7 @@ Hiện số sát thương bật/tắt trong Cài đặt.
 |---|---|
 | Bot `trung_binh`, Mặt Trống trống, Lao cấp 1, chương 1 Thường (không tính giảm lượt đầu) | Thắng 25–35%; phòng chết trung vị 11–14 |
 | Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | **75–90%** / 25–35% (28/10 lượt 2: chương 1 từ 55–70%, xem dưới bảng) |
-| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 16.000 vỏ sò, ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% |
+| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 16.000 vỏ sò, ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% (29/10: đo 28,5%, 200 lượt, phòng chết trung vị 13, sau khi giảm máu quái chương 3 — 03 §2.3) |
 | Bot `trung_binh`, Mặt Trống đầy, vũ khí cấp 5, Ác Mộng chương 3, **không quảng cáo, không ngọc** | 30–45% (chứng minh phá được Ác Mộng không trả tiền) |
 | Bot `hoan_hao` (biết trước đạn, phản xạ 0) mọi trùm Thường **và Ác Mộng**, 20 seed | Không chết lần nào (mọi đòn đều né được) |
 | Thời gian | Phòng chiến đấu trung vị 25–45 s; trùm phụ 45–75 s; trùm 90–150 s; cả lượt 12–15 phút |

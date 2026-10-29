@@ -560,7 +560,7 @@ thì chạy lại; chỗ đứng sau mỗi đoạn (thêm `kiem vi_tri`): (197,3
 | 35 | moc_tinh | `trong:3/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0` |
 | 42 | moc_tinh | `trong:0/4 giap:vo pha_giap:1 choang:co duoi:khong gai:0` → ảnh `trum_moc_tinh_pha_giap.png` |
 | 47 | trum_pha | `3` |
-| 48 | moc_tinh | `trong:1/4 giap:co pha_giap:1 choang:khong duoi:co gai:3` → ảnh `trum_moc_tinh_pha3.png` |
+| 48 | moc_tinh | `trong:1/4 giap:co pha_giap:1 choang:khong duoi:co gai:1` → ảnh `trum_moc_tinh_pha3.png` (29/10 luồng C: từ `gai:3` — Mầm Gỗ máu 60 → 32, chết sớm hơn nên nhịp pha 3 lệch; đo `--toc=1` và `--toc=4` cùng số) |
 
 ## cong_lang.txt — `--seed=10 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
 

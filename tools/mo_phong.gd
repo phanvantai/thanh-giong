@@ -53,7 +53,13 @@ extends SceneTree
 ## **theo kỹ năng** (build lúc vào phòng 11; tỉ lệ thắng khi có, và "có − không" chỉ trong lượt vào được phòng 11 — 02 §13 ±15);
 ## **theo Song Kỹ** (số lượt lấy, tỉ lệ thắng khi có, "có − không" trong lượt vào được phòng 20 theo build lúc vào phòng 20);
 ## **Khối Sắt Nung** (trận Ngư Tinh tới pha 3: % trận ném trúng ≥ 1 lần — 02 §13: ≥ 60%); **Chợ** (món đã mua).
-## Chưa có (M4): --chuoi-luot, --tieu-tien, --quang-cao.
+## 29/10 (story 006 AC5) — **chuỗi lượt** (07 §9.3, 04 §9; luật giữa các lượt ở src/bot/chuoi_luot.gd, test tests/test_chuoi_luot.gd):
+##   GODOT … -s res://tools/mo_phong.gd -- --chuoi-luot=400 --tieu-tien=tham_lam --quang-cao=khong --bot=trung_binh --seed-dau=1 --im --ra=…
+##   --chuoi-luot=N     N lượt nối nhau từ hồ sơ trống (dừng sớm khi đủ Mặt Trống + 4 vũ khí cấp 5); chọn chương Thường cao nhất chưa thắng,
+##                      rồi Ác Mộng thấp nhất chưa thắng; lượt đầu có `luot_dau_tien`. Bỏ qua --lan / --ho-so / --chuong / --do-kho.
+##   --tieu-tien=tham_lam|khong   sau mỗi lượt mua thứ rẻ nhất mua được (ô Mặt Trống vòng thấp trước, rồi vũ khí đang dùng, rồi vũ khí khác)
+##   --quang-cao=khong|moi_luot   moi_luot: "+50% vỏ sò" mọi lượt + hồi sinh bằng quảng cáo (1/lượt). Chưa mô phỏng rương ngày / ngọc.
+##   In: giờ chơi mô phỏng tới từng mốc 04 §9, lệch so với khoảng giờ mục tiêu (≤ 30%) và vỏ sò đã tiêu; --ra ghi JSON (moc, luot, ho_so_cuoi).
 
 
 ## Giây canh thêm sau khi xong việc, cho bước thoát của engine (quit) — quá thì tiến trình canh `kill -9`.
@@ -80,7 +86,7 @@ func _init() -> void:
 static func _deadline_s(args: Dictionary) -> int:
 	if args.has("han-giay"):
 		return maxi(0, int(str(args["han-giay"]).to_float()))
-	var runs := maxi(1, str(args.get("lan", "1")).to_int())
+	var runs := maxi(1, str(args.get("chuoi-luot", args.get("lan", "1"))).to_int())
 	var per_min := maxf(0.0, str(args.get("phut", "20")).to_float())
 	var total_min := maxf(0.0, str(args.get("tong-phut", "0")).to_float())
 	var sim_s := total_min * 60.0 if total_min > 0.0 else float(runs) * per_min * 60.0
@@ -102,10 +108,16 @@ static func _watchdog(limit_s: int) -> int:
 
 
 func _main(args: Dictionary) -> int:
-	for k: String in ["chuoi-luot", "tieu-tien", "quang-cao"]:
-		if args.has(k):
-			printerr("--%s: mô phỏng chuỗi lượt là việc M4 (07 §9.3), chưa có." % k)
+	for k: String in ["tieu-tien", "quang-cao"]:
+		if args.has(k) and not args.has("chuoi-luot"):
+			printerr("--%s chỉ dùng cùng --chuoi-luot=N" % k)
 			return 2
+	if not str(args.get("tieu-tien", "tham_lam")) in ["tham_lam", "khong"]:
+		printerr("--tieu-tien=%s lạ; có: tham_lam, khong" % str(args["tieu-tien"]))
+		return 2
+	if not str(args.get("quang-cao", "khong")) in ["khong", "moi_luot"]:
+		printerr("--quang-cao=%s lạ; có: khong, moi_luot" % str(args["quang-cao"]))
+		return 2
 	var level := str(args.get("bot", BotProfiles.DEFAULT))
 	if not BotProfiles.has_level(level):
 		printerr("--bot=%s lạ; có: %s" % [level, ", ".join(BotProfiles.NAMES)])
@@ -212,6 +224,9 @@ func _main(args: Dictionary) -> int:
 		", bất tử" if opts["bat_tu"] else "", extra,
 		("tới khi đủ %.1f phút mô phỏng" % total_min) if total_min > 0.0 else ("%d lượt" % runs), seed0])
 
+	if args.has("chuoi-luot"):
+		return _run_chain(args, level, seed0, per_run_min, revive, rules, opts)
+
 	var reports: Array = []
 	var code := 0
 	var sim_steps := 0
@@ -298,6 +313,90 @@ func _main(args: Dictionary) -> int:
 			f.store_string(JSON.stringify(out, "  ") + "\n")
 			f.close()
 			print("Đã ghi ", path)
+	return code
+
+
+## Mô phỏng chuỗi lượt (07 §9.3, 04 §9; story 006 AC5): `n` lượt liên tiếp từ hồ sơ trống, luật giữa các lượt ở ChuoiLuot (chọn chương /
+## độ khó, cộng vỏ sò + "+50%" quảng cáo, mở kỹ năng / vũ khí, tiêu tham lam). Giờ chơi = tổng thời gian mô phỏng các lượt. Lượt đầu
+## đời có `luot_dau_tien` (quái ×0,8, 02 §8). `--quang-cao=moi_luot` còn hồi sinh bằng quảng cáo (04 §7.1, 1/lượt). In mốc 04 §9.
+func _run_chain(args: Dictionary, level: String, seed0: int, per_run_min: float, revive: String, rules: RulesData,
+		base_opts: Dictionary) -> int:
+	var n := maxi(1, str(args["chuoi-luot"]).to_int())
+	var policy := str(args.get("tieu-tien", "tham_lam"))
+	var ads := str(args.get("quang-cao", "khong"))
+	if ads == "moi_luot":
+		revive = "ad"
+	var quiet := args.has("im")
+	var p := ChuoiLuot.new_profile()
+	var reached := {}
+	var play_s := 0.0
+	var code := 0
+	var rows: Array = []
+	print("Chuỗi lượt: %d lượt, bot %s, tiêu %s, quảng cáo %s, seed từ %d" % [n, level, policy, ads, seed0])
+	for i in n:
+		var mode := ChuoiLuot.pick_mode(p)
+		var o := base_opts.duplicate(true)
+		o.erase("ho_so")
+		o["seed"] = seed0 + i
+		o["chuong"] = mode["chuong"]
+		o["do_kho"] = mode["do_kho"]
+		o["ho_so"] = ChuoiLuot.run_profile(p)
+		var header := BotSim.make_header(o)
+		if i == 0:
+			var rs: Dictionary = header.get("cai_dat_luat", {})
+			rs["luot_dau_tien"] = true
+			header["cai_dat_luat"] = rs
+		var r := BotSim.run(header, level, World.steps(per_run_min * 60.0), revive, false, BotSim.DEFAULT_ROOM_CAP_S, rules)
+		if not (r["loi"] as Array).is_empty():
+			code = 1
+			printerr("lượt %d (seed %d): %s" % [i + 1, seed0 + i, "; ".join(PackedStringArray(r["loi"]))])
+		r["chuong"] = mode["chuong"]
+		r["do_kho"] = mode["do_kho"]
+		play_s += float(r["giay"])
+		var gain := ChuoiLuot.apply_run(p, r, ads, rules)
+		var bought := ChuoiLuot.spend(p, policy, str(base_opts.get("vu_khi", "lao_dong")), rules)
+		for m: String in ChuoiLuot.milestones(p, rules):
+			if not reached.has(m):
+				reached[m] = {"luot": i + 1, "gio": snappedf(play_s / 3600.0, 0.01), "da_tieu": int(p["da_tieu"])}
+		rows.append({"luot": i + 1, "chuong": mode["chuong"], "do_kho": mode["do_kho"], "ket_qua": r["ket_qua"], "phong": r["phong"],
+			"giay": r["giay"], "vo_so": gain, "da_tieu": p["da_tieu"], "mua": bought})
+		if not quiet:
+			print("%3d c%d %-7s %-5s phòng %2d · %5.1f phút · +%d sò · đã tiêu %d · mua %s" % [i + 1, mode["chuong"], mode["do_kho"],
+				r["ket_qua"], r["phong"], float(r["giay"]) / 60.0, gain, p["da_tieu"], ",".join(bought)])
+		if reached.has("day_du"):
+			break
+	print("Giờ chơi mô phỏng: %.2f giờ, %d lượt, đã tiêu %d vỏ sò, còn %d" % [play_s / 3600.0, rows.size(), p["da_tieu"], p["vo_so"]])
+	print("Mốc 04 §9 (giờ chơi · lệch so với khoảng mục tiêu, ≤ 30% · vỏ sò đã tiêu so với ước):")
+	var miles := {}
+	for m: String in ChuoiLuot.MOC_IDS:
+		var t: Array = ChuoiLuot.MOC[m]
+		if not reached.has(m):
+			print("  %-10s CHƯA ĐẠT sau %d lượt (mục tiêu %.1f–%.1f giờ)" % [m, rows.size(), t[0], t[1]])
+			miles[m] = {}
+			continue
+		var h := float(reached[m]["gio"])
+		var dev := 0.0
+		if h < float(t[0]):
+			dev = (h - float(t[0])) / float(t[0])
+		elif h > float(t[1]):
+			dev = (h - float(t[1])) / float(t[1])
+		reached[m]["lech"] = snappedf(dev, 0.001)
+		miles[m] = reached[m]
+		print("  %-10s lượt %3d · %6.2f giờ (mục tiêu %.1f–%.1f, lệch %+.0f%%) · đã tiêu %d (ước %d)" % [m, reached[m]["luot"], h,
+			t[0], t[1], dev * 100.0, reached[m]["da_tieu"], t[2]])
+	if args.has("ra"):
+		var out := {"cau_hinh": {"bot": level, "chuoi_luot": n, "tieu_tien": policy, "quang_cao": ads, "seed_dau": seed0,
+			"hoi_sinh": revive, "phut_moi_luot": per_run_min}, "moc": miles, "gio_choi": snappedf(play_s / 3600.0, 0.01),
+			"ho_so_cuoi": {"mat_trong": p["mat_trong"], "vu_khi": p["vu_khi"], "ky_nang_mo": p["ky_nang_mo"], "vo_so": p["vo_so"],
+				"da_tieu": p["da_tieu"], "chuong_thang": p["chuong_thang"], "ac_mong_thang": p["ac_mong_thang"]}, "luot": rows}
+		var path := _out_path(str(args["ra"]))
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f == null:
+			return 1
+		f.store_string(JSON.stringify(out, "  ") + "\n")
+		f.close()
+		print("Đã ghi ", path)
 	return code
 
 

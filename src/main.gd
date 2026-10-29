@@ -130,6 +130,10 @@ func _ready() -> void:
 		_script_errors.append(msg)
 	elif args.has("ho-so"):
 		_load_translations(str(args.get("ngon-ngu", "")))   # ngôn ngữ của hồ sơ mẫu (lần nạp trên đọc hồ sơ trống → ngôn ngữ máy)
+	for bad in bad_debug_ids(args, RulesData.get_default()):
+		var msg := "LỖI: id lạ (không có trong dữ liệu, lượt bỏ qua) %s" % bad
+		printerr(msg)
+		_script_errors.append(msg)
 	_apply_audio_settings()
 	_safe_top = _read_safe_top()
 	if args.has("kiem-chu"):
@@ -168,6 +172,20 @@ static func save_dir_for(a: Dictionary) -> String:
 		if a.has(f):
 			return TEST_SAVE_DIR
 	return "user://"
+
+
+## Id lạ trong `--ky-nang` / `--than-khi` (07 §9.5): "--ky-nang: <id>" mỗi id không có trong ky_nang.json / song_ky.json / than_khi.json.
+## World._apply_debug_start bỏ qua id lạ không báo — lỗi 29/10: ô cờ `--ky-nang=<như trum_moc_tinh>` chép từ docs/TESTING.md làm
+## ket_thuc.txt vào trận Mộc Tinh tay trắng, trùm mất 3,5 máu/s thay 22 và kẹt pha 1 mà không dòng nào chỉ ra cờ sai. _ready in LỖI, mã thoát 1.
+static func bad_debug_ids(a: Dictionary, rules: RulesData) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in World._id_list(str(a.get("ky-nang", ""))):
+		if not (rules.skills.has(id) or rules.twins.has(id)):
+			out.append("--ky-nang: %s" % id)
+	for id in World._id_list(str(a.get("than-khi", ""))):
+		if not rules.relics.has(id):
+			out.append("--than-khi: %s" % id)
+	return out
 
 
 ## Lượt có ghi lưu / hồ sơ không: lượt MỚI của bot (`--tu-dong`), ảnh chụp (`--anh`), đo hiệu năng → không lưu. Lượt dở NẠP LẠI từ

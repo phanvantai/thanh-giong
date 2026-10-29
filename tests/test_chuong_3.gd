@@ -18,13 +18,14 @@ const BH := preload("res://tests/test_bi_ha.gd")
 const C3_MAPS: PackedStringArray = ["c3_01", "c3_02", "c3_03", "c3_04", "c3_05", "c3_06", "c3_07", "c3_08", "c3_09", "c3_10", "c3_11",
 	"c3_12", "c3_phu", "c3_tru"]
 ## 03 §2.3: id → [hb, máu, chạm, đạn (null), tốc, giá (null = quái phụ), kiểu AI, bay].
+## Máu 29/10 (story 006 AC4, luồng C): ×≈0,53 so với số đầu (90/120/25/100/300/60) — bot trung_binh giua_game 200 lượt: thắng chương 3 28,5% (bao-cao/2026-10-29-can-bang-c3-story006.md).
 const BANG_C3: Dictionary = {
-	"nam_doc": [6, 90, 10, 15, 0, 2, "ban_toa", false],
-	"re_quy": [6, 120, 12, 14, 0, 3, "don_tho", false],
-	"ong_vo_ve": [4, 25, 10, null, 80, 3, "bay", true],
-	"khi_nem": [6, 100, 10, 22, 50, 2, "nem_vong", false],
-	"moc_nhan": [8, 300, 18, 15, 22, 4, ["lao", "ban_toa"], false],   # hb 8 (03 §2.3 ghi 9 — quai.json _ghi_chu: hb 9 kẹt NavField)
-	"mam_go": [5, 60, 15, null, 30, null, "lao", false],
+	"nam_doc": [6, 48, 10, 15, 0, 2, "ban_toa", false],
+	"re_quy": [6, 64, 12, 14, 0, 3, "don_tho", false],
+	"ong_vo_ve": [4, 13, 10, null, 80, 3, "bay", true],
+	"khi_nem": [6, 52, 10, 22, 50, 2, "nem_vong", false],
+	"moc_nhan": [8, 160, 18, 15, 22, 4, ["lao", "ban_toa"], false],   # hb 8 (03 §2.3 ghi 9 — quai.json _ghi_chu: hb 9 kẹt NavField)
+	"mam_go": [5, 32, 15, null, 30, null, "lao", false],
 }
 ## Điểm s đứng vừa thân 9 px (03 §2.3 gốc của Mộc Nhân — dữ liệu dùng 8, sơ đồ vẫn chừa chỗ cho 9).
 const HB_MOC_NHAN := 9.0

@@ -187,7 +187,7 @@ func _choose_dir(world: World) -> Vector2:
 				throw_dir = (head - p.pos).normalized()
 		else:
 			iron_dir = _iron_dir(world, iron_ai)
-	var los_now := target != null and g.line_of_sight(p.pos, aim_pt)
+	var los_now := target != null and _shot_clear(world, p.pos, aim_pt, target.radius)
 	var path_dir := Vector2.ZERO
 	var path_w := prof.w_path
 	# Gợi ý chỗ đứng của AI trùm (móc tùy chọn `bot_goal(enemy, world) -> Vector2`, luồng B — vd. khe an toàn của sóng quét Ngư Tinh):
@@ -329,7 +329,7 @@ func _choose_dir(world: World) -> Vector2:
 				if los_cache.has(cell):
 					los_end = los_cache[cell]
 				else:
-					los_end = g.line_of_sight(pos, aim)
+					los_end = _shot_clear(world, pos, aim, target.radius)
 					los_cache[cell] = los_end
 			if los_end:
 				score += prof.w_los
@@ -859,6 +859,30 @@ static func _telegraph_clearance(t: Telegraph, p: Vector2, hb: float) -> float:
 				return maxf(u, v)
 			return Vector2(maxf(u, 0.0), maxf(v, 0.0)).length()
 	return INF
+
+
+## Đường bắn THẬT của loạt đạn (29/10, story 006 AC6): Đa Tia bắn các tia song song lệch ±khoảng_cách/2 so với đường ngắm, không có tia
+## giữa khi số tia chẵn — đường ngắm trống mà mọi tia lệch đều vướng cột (Rừng Trúc c3_08: thân trúc 1 ô) thì bot đứng bắn vào cột mãi
+## (2 lượt Ác Mộng kẹt 180 s). Có ít nhất một tia của loạt tới được điểm ngắm mới tính là có đường bắn — chỉ tính tia lệch không quá
+## `target_r` − 1 px (tia lệch xa hơn bay sượt qua thân quái: Đa Tia 2–3 chồng có tia ±6 / ±9 px, Nấm Độc hb 6 → kẹt 180 s ở c3_05, c3_06).
+func _shot_clear(world: World, from: Vector2, to: Vector2, target_r: float = 6.0) -> bool:
+	var g := world.grid
+	var n_da := world.skills.count("kim_da_tia")
+	if n_da <= 0:
+		return g.line_of_sight(from, to)
+	var tp := SkillEffects.params(world, "kim_da_tia")
+	var rays := 1 + n_da * int(SkillEffects.pv(tp, "them_tia", n_da, 1))
+	var gap := SkillEffects.pv(tp, "khoang_cach", n_da, 6.0)
+	var d := to - from
+	if d.length_squared() < 0.0001:
+		return true
+	var perp := d.normalized().orthogonal()
+	var reach := target_r - 1.0   # tia phải đi vào trong thân (lệch ±6 với hb 6 vẫn trượt: c3_06 seed 272 Ác Mộng)
+	for i in rays:
+		var off := perp * ((float(i) - float(rays - 1) * 0.5) * gap)
+		if off.length() <= reach and g.line_of_sight(from + off, to + off):
+			return true
+	return false
 
 
 func _nearest_enemy(world: World, from: Vector2) -> Enemy:

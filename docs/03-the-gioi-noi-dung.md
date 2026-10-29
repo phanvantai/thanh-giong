@@ -100,14 +100,16 @@ Hành vi dùng 9 **kiểu AI** dùng lại (07 §8): `lao`, `huc`, `ban_thang`, 
 
 ### 2.3. Chương 3 — Rừng Thiêng
 
+**Máu 29/10 (story 006 AC4, `bao-cao/2026-10-29-can-bang-c3-story006.md`)**: số đầu 90 / 120 / 25 / 100 / 300 / 60 cho bot `trung_binh` hồ sơ `giua_game` thắng chương 3 **0,7%** (cần 25–35%; 76% lượt chết trước phòng 10): máu quái chương 3 gấp ≈ 2 lần chương 2 mà hệ số meta chỉ tăng ×1,26 (02 §11.1), phòng dài ra là ăn thêm đạn. Giảm còn ≈ ×0,53 (lượt thử trước: ×0,7 → 7%, ×0,6 → 16%, ×0,6 + sát thương ×0,85 → 22%, ×0,5 + ×0,85 → 41% — số của lượt bị dừng giữa chừng, không đo lại); sát thương giữ nguyên để đòn trúng chương 3 vẫn 15–30 (02 §13). **Đo lại với số mới, 200 lượt: thắng 28,5%, phòng chết trung vị 13, qua phòng 10 76,5%.**
+
 | id | Tên | Hình | HB | Máu | Chạm | Đạn | Tốc | Giá | Kiểu | Hành vi |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `nam_doc` | Nấm Độc | 16×16 | 6 | 90 | 10 | 15 | 0 | 2 | `ban_toa` | Đứng yên. Mỗi 3 s phồng 0,5 s rồi phun 6 bào tử tỏa 80 px/s. Chết để lại **mây độc** bán kính 20 px trong 3 s (8 mỗi 0,5 s, màu tím xanh rõ) |
-| `re_quy` | Rễ Quỷ | 16×16 | 6 | 120 | 12 | 14 | 0 | 3 | `don_tho` | Chui xuống 1 s; vết nứt + vòng đỏ 0,7 s dưới chỗ người chơi; trồi lên bán kính 12 px sát thương 25; đứng trên mặt 2 s, bắn 1 viên 90 px/s |
-| `ong_vo_ve` | Ong Vò Vẽ | 10×10 | 4 | 25 | 10 | — | 80 | 3 (bầy) | `bay` + `lao` | Bầy 5 (giá tính cho cả bầy). Bay vòng quanh người chơi bán kính 60 trong 2 s, rồi từng con (cách 0,3 s) nháy 0,45 s và lao 120 px/s |
-| `khi_nem` | Khỉ Ném Quả | 16×16 | 6 | 100 | 10 | 22 | 50 | 2 | `nem_vong` | Nhảy giữa các điểm cao `h` của sơ đồ (chỉ hiện ở sơ đồ có ≥ 3 điểm `h`, 07 §6). Ném quả: vòng đỏ bán kính 16 px báo 0,9 s tại chỗ người chơi, quả rơi gây 22. Mỗi 2,5 s |
-| `moc_nhan` | Mộc Nhân | 24×24 | 9 | 300 | 18 | 15 | 22 | 4 | `lao` + `ban_toa` | Đi chậm về phía người chơi. Mỗi 4 s dậm đất: vòng đỏ bán kính 32 px 0,7 s → 28 sát thương trong vòng + 12 viên tỏa 70 px/s |
-| `mam_go` | Mầm Gỗ (quái phụ của Mộc Tinh) | 12×12 | 5 | 60 | 15 | — | 30 | — | `lao` | Đi về phía người chơi; không rơi vỏ sò |
+| `nam_doc` | Nấm Độc | 16×16 | 6 | 48 | 10 | 15 | 0 | 2 | `ban_toa` | Đứng yên. Mỗi 3 s phồng 0,5 s rồi phun 6 bào tử tỏa 80 px/s. Chết để lại **mây độc** bán kính 20 px trong 3 s (8 mỗi 0,5 s, màu tím xanh rõ) |
+| `re_quy` | Rễ Quỷ | 16×16 | 6 | 64 | 12 | 14 | 0 | 3 | `don_tho` | Chui xuống 1 s; vết nứt + vòng đỏ 0,7 s dưới chỗ người chơi; trồi lên bán kính 12 px sát thương 25; đứng trên mặt 2 s, bắn 1 viên 90 px/s |
+| `ong_vo_ve` | Ong Vò Vẽ | 10×10 | 4 | 13 | 10 | — | 80 | 3 (bầy) | `bay` + `lao` | Bầy 5 (giá tính cho cả bầy). Bay vòng quanh người chơi bán kính 60 trong 2 s, rồi từng con (cách 0,3 s) nháy 0,45 s và lao 120 px/s |
+| `khi_nem` | Khỉ Ném Quả | 16×16 | 6 | 52 | 10 | 22 | 50 | 2 | `nem_vong` | Nhảy giữa các điểm cao `h` của sơ đồ (chỉ hiện ở sơ đồ có ≥ 3 điểm `h`, 07 §6). Ném quả: vòng đỏ bán kính 16 px báo 0,9 s tại chỗ người chơi, quả rơi gây 22. Mỗi 2,5 s |
+| `moc_nhan` | Mộc Nhân | 24×24 | 9 | 160 | 18 | 15 | 22 | 4 | `lao` + `ban_toa` | Đi chậm về phía người chơi. Mỗi 4 s dậm đất: vòng đỏ bán kính 32 px 0,7 s → 28 sát thương trong vòng + 12 viên tỏa 70 px/s |
+| `mam_go` | Mầm Gỗ (quái phụ của Mộc Tinh) | 12×12 | 5 | 32 | 15 | — | 30 | — | `lao` | Đi về phía người chơi; không rơi vỏ sò |
 
 ## 3. Chương 1 — Biển Đông
 
@@ -287,7 +289,7 @@ rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ
 | A. Bò ziczac | 3 đốt cuối nháy 0,5 s trước mỗi lần rẽ | Bò quanh phòng 100 px/s 4 s; mỗi lần rẽ, 3 đốt cuối mỗi đốt bắn 2 viên ngang 90 px/s (14). Chạm đầu 14 |
 | B. Chui đất | Vết nứt chạy về người chơi 1,2 s, vòng đỏ 0,7 s | Trồi lên bán kính 20 px, 26 |
 | C. Phun độc | Đầu ngẩng 0,5 s | Quạt 5 viên 100 px/s (16) |
-| Ác Mộng D | Gắn vào A | Khi bò để lại vệt độc 1,5 s (8 mỗi 0,5 s), màu tím xanh như mây độc |
+| Ác Mộng D | Gắn vào A | Khi bò để lại vệt độc 2,5 s (8 mỗi 0,5 s), màu tím xanh như mây độc (29/10: từ 1,5 s — 1,5 s × 100 px/s ≈ chiều dài thân, vệt khuất dưới thân) |
 
 ### 5.3. Trùm — Mộc Tinh (phòng 20)
 
@@ -338,8 +340,8 @@ Máu tính theo công thức 02 §11.1: `máu = DPS_hiệu_dụng × T_giữa ×
 | Ngư Tinh | 48 (ch1, phòng 20) | 120 s | ≈ 1,3 (miệng ×3, choáng ×2, sắt nung 240) | 7.500 | 12.000 | 90–150 s | 30 |
 | Cáo Ba Đuôi | 28 (ch2, phòng 10; đo 28/10: 26) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s (đo 28/10: 64,5 s) | 45 |
 | Hồ Tinh | 40 (ch2, phòng 20; đo 28/10, bảng cũ 64) | 120 s | ≈ 1,15 (nước dâng ×1,2 ở pha 3; bản giả hồi 1%) | 5.500 | 8.800 | 90–150 s (đo 28/10: 140,3 s) | 45 |
-| Rết Tinh | 31 (ch3, phòng 10; 29/10 tính lại ×1,47, bảng cũ 35; đo luyện trùm 28,5) | 60 s | 1,0 | 1.900 | 3.040 | 45–75 s (đo luyện trùm 29/10: 67,2 s) | 60 |
-| Mộc Tinh | 70 (ch3, phòng 20; 29/10 tính lại ×1,47, bảng cũ 80) | 120 s | ≈ 0,71 theo công thức; **đo ≈ 0,4** (đi đánh trống là không bắn — 02 §11.1) | 4.300 (theo đo; công thức 6.000) | 6.880 | 90–150 s (đo luyện trùm 29/10: 139,3 s) | 60 |
+| Rết Tinh | 31 (ch3, phòng 10; 29/10 tính lại ×1,47, bảng cũ 35; đo luyện trùm 28,5) | 60 s | 1,0 | 1.900 | 3.040 | 45–75 s (đo luyện trùm 29/10: 67,2 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 56,9 s, hạ 87%) | 60 |
+| Mộc Tinh | 70 (ch3, phòng 20; 29/10 tính lại ×1,47, bảng cũ 80) | 120 s | ≈ 0,71 theo công thức; **đo ≈ 0,4** (đi đánh trống là không bắn — 02 §11.1) | 4.300 (theo đo; công thức 6.000) | 6.880 | 90–150 s (đo luyện trùm 29/10: 139,3 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 110,6 s, hạ 84%, phá giáp trung vị 6,5) | 60 |
 
 Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thời lượng; lệch thì sửa DPS ở 02 §11.1 rồi tính lại cột Máu.
 

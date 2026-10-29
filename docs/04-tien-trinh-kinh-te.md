@@ -286,3 +286,7 @@ Thêm trường thì tăng `save_version` và viết hàm chuyển đổi; test 
 Đây là **bảng giờ chơi chuẩn** mà 01 §5, 02 §13, 05 §7.1 tham chiếu. Mốc tính cho người **không xem quảng cáo, không mua**; người xem "+50% vỏ sò"
 mọi lượt phải tới mỗi mốc nhanh hơn không quá 35% (02 §13). Lượt đầu tiên: 8–12 phút, chết trung vị phòng 11–14.
 Bot kiểm các mốc này (mô phỏng chuỗi lượt, 07 §9.3); lệch quá 30% thì chỉnh giá hoặc thu nhập, không chỉnh độ khó quái.
+**29/10 (story 006 AC5, `bao-cao/2026-10-29-can-bang-c3-story006.md`)**: đã có công cụ chuỗi lượt (`tools/mo_phong.gd --chuoi-luot`, luật giữa lượt
+`src/bot/chuoi_luot.gd`, test `tests/test_chuoi_luot.gd`; bot `trung_binh`, tiêu tham lam, giờ chơi = tổng thời gian mô phỏng trong lượt — không
+tính Làng / menu / tranh). **Chưa có số đo mốc**: lần chạy kiểm ngắn bị hoãn vì máy dùng chung đang tải cao; chuỗi 400 lượt dời sang lượt chạy
+ngoài giờ. Chưa chỉnh giá / thu nhập.
