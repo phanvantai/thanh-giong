@@ -189,7 +189,7 @@ static func _raise_hp(w: World, add: int) -> void:
 	if add <= 0:
 		return
 	w.player.hp_max += add
-	w.heal_player(add)
+	w.heal_from_skill(add)
 
 
 func on_relic(w: World, id: String) -> void:
@@ -262,7 +262,7 @@ func on_room_clear(w: World) -> void:
 		if not nb.is_empty():
 			heal += roundi(hp_max * float(nb.get("hoi", 0.08)))
 	if heal > 0 and w.player.state != Player.State.DEAD:
-		w.heal_player(heal)
+		w.heal_from_skill(heal)
 
 
 # =====================================================================================================
@@ -468,7 +468,7 @@ func on_kill(w: World, e: Enemy) -> void:
 		var amt := mini(cap, roundi(float(w.player.hp_max) * pv(tp, "hoi", n, 0.015)))
 		if amt > 0:
 			_sap_healed += amt
-			w.heal_player(amt)
+			w.heal_from_skill(amt)
 
 
 # =====================================================================================================

@@ -5,9 +5,11 @@ extends Control
 ## `ui/man/lang_nha.png` (khung_hinh.json › nha: vung_cham_px, bien_px, vi_tri_px): thuyền Đông Sơn ở bến = LÊN ĐƯỜNG (→ Chọn chương),
 ## Mặt Trống, Lò Đúc, Thư Tịch. Nhà chưa mở (05 §7.2 mở dần) vẽ đè bản `vung_khoa` và không bấm được; ô lưới dưới (`ui/man/lang_o.png`:
 ## Thành tựu, Trang phục, Thử thách, Rương, Cửa hàng) chưa mở thì KHÔNG hiện (05 §4.2). Mặt Trống, Lò Đúc → `screen_requested(id)`
-## (story 004 phần 2: src/ui/drum_tree.gd, src/ui/forge.gd), Thư Tịch, Cửa hàng (story 004: src/ui/codex.gd, src/ui/shop.gd) →
-## `screen_requested(id)`; tính năng đã mở mà chưa làm màn (Thành tựu, Trang phục, Thử thách, Rương, Cài đặt — story 007) hiện dải
-## "…: sắp có". Thư Tịch có trang mới chưa xem (`thu_tich_moi`) → chấm đỏ `ui/nut_nho.png › cham_do` ở góc biển (05 §4.2); mở Làng thì
+## (story 004 phần 2: src/ui/drum_tree.gd, src/ui/forge.gd), Thư Tịch, Cửa hàng (story 004: src/ui/codex.gd, src/ui/shop.gd), Thành tựu,
+## Trang phục, Thử thách, Rương, Cài đặt (story 007: achievements.gd, wardrobe.gd, daily_challenge.gd, daily_chest.gd, settings.gd) →
+## `screen_requested(id)` — mọi tính năng đã mở đều có màn (không còn "sắp có"; tests/test_lang_007.gd chốt). Chấm đỏ (05 §4.2): Thư Tịch có
+## trang mới chưa xem (`thu_tich_moi`) ở góc biển; ô Thành tựu có cái xong chưa Nhận; ô Rương hôm nay chưa mở. Long Quân mặc trang phục đang
+## chọn (TrangPhuc.material). Giảm chuyển động (Cài đặt): mũi tên chỉ đường đứng yên. Mở Làng thì
 ## mở các trang đủ điều kiện theo hồ sơ (ThuTich.sync: vũ khí, Mặt Trống, tranh). Cửa hàng ẩn khi storefront VN (04 §7.2 `iap_tat_o_vn`). Nhạc Làng (nh_lang) bật ở `_ready` (AmThanh.play_village_music, giữ khi sang Chọn
 ## chương / Mặt Trống / Lò Đúc).
 ## Trên: vỏ sò, ngọc trai, nút Cài đặt (bánh răng). Có lượt dở (SaveIO.has_run): thẻ "Tiếp tục: Chương c · Phòng p" + nút nhỏ "Bỏ lượt"
@@ -20,7 +22,7 @@ extends Control
 ##   v.chapter_select_requested.connect(...); v.continue_requested.connect(...); v.abandon_requested.connect(...); add_child(v)
 
 signal chapter_select_requested
-signal screen_requested(id: String)     # "mat_trong" | "lo_duc" | "thu_tich" | "cua_hang"
+signal screen_requested(id: String)     # "mat_trong" | "lo_duc" | "thu_tich" | "cua_hang" | "thanh_tuu" | "trang_phuc" | "thu_thach" | "ruong" | "cai_dat"
 signal continue_requested
 signal abandon_requested
 signal quit_requested
@@ -36,7 +38,8 @@ const LONG_QUAN := "res://assets/nhan_vat/long_quan.png"
 const K := 0.25                         # px tờ HD → px logic
 const BG_SIZE := Vector2(304, 624)
 const TOAST_S := 2.0
-const SCREENS: PackedStringArray = ["mat_trong", "lo_duc", "thu_tich", "cua_hang"]   # nhà / ô đã có màn riêng
+const SCREENS: PackedStringArray = ["mat_trong", "lo_duc", "thu_tich", "cua_hang", "thanh_tuu", "trang_phuc", "thu_thach", "ruong",
+	"cai_dat"]   # nhà / ô / nút có màn riêng (story 007: tất cả)
 const NAME_KEYS := {
 	"chon_chuong": "ui.lang.len_duong", "mat_trong": "ui.lang.mat_trong", "lo_duc": "ui.lang.lo_duc", "thu_tich": "ui.lang.thu_tich",
 	"thanh_tuu": "ui.lang.thanh_tuu", "trang_phuc": "ui.lang.trang_phuc", "thu_thach": "ui.lang.thu_thach", "ruong": "ui.lang.ruong",
@@ -65,7 +68,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiKit.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if ThuTich.sync(Profile.data()).size() > 0:
+	var opened := ThuTich.sync(Profile.data()).size() + ThanhTuu.sync(Profile.data()).size()
+	if opened > 0:
 		Profile.save()
 	var vp := UiKit.view_size(self)
 	var sky := ColorRect.new()          # màn cao hơn 624 logic (máy tính bảng / máy rất dài): phần dư là màu trời của tờ
@@ -212,6 +216,7 @@ func _build_long_quan() -> void:
 	var chan := _v2(lm.get("chan", [156, 298])) * UiKit.ti_le(lm)
 	_lq = UiKit.icon_rect(tex, cs)
 	_lq.name = "LongQuan"
+	_lq.material = TrangPhuc.material(TrangPhuc.equipped(Profile.data()))   # 05 §4.2: "mặc trang phục đang chọn"
 	_lq.position = (foot - chan).round()
 	_bg.add_child(_lq)
 
@@ -253,6 +258,13 @@ func _build_grid(vp: Vector2) -> void:
 		var icon := UiKit.cell(O, maxi(0, order.find(id)))
 		if icon != null:
 			b.add_child(UiKit.icon_rect(icon, Vector2(48, 48)))
+		if has_news(id):
+			var dot_tex := UiKit.cell(NUT_NHO, 4)   # cham_do góc trên-phải (lang_o ghi_chu)
+			if dot_tex != null:
+				var dot := UiKit.icon_rect(dot_tex, Vector2(10, 10))
+				dot.name = "ChamDo_" + id
+				dot.position = Vector2(38, 0)
+				b.add_child(dot)
 		b.pressed.connect(_on_feature.bind(id))
 		cell.add_child(b)
 		var l := UiKit.label(feature_name(id), 8, UiKit.MUC, true)
@@ -383,8 +395,19 @@ func _on_feature(id: String) -> void:
 	if id in SCREENS:
 		screen_requested.emit(id)
 		return
-	# Màn chưa làm (phần sau của story 004 / story 007).
-	show_toast(UiKit.trf("ui.lang.sap_co", "%s: sắp có", [feature_name(id)]))
+	# Không còn tính năng nào chưa có màn (story 007) — id lạ: bỏ qua, ghi cảnh báo.
+	push_warning("Làng: tính năng không có màn '%s'" % id)
+
+
+## Chấm đỏ ô lưới (05 §4.2 "khi có thứ mới"): Thành tựu xong chưa Nhận, Rương hôm nay chưa mở.
+static func has_news(id: String) -> bool:
+	var p := Profile.data()
+	match id:
+		"thanh_tuu":
+			return ThanhTuu.claimable_count(p) > 0
+		"ruong":
+			return not RuongNgay.opened_today(p, Lich.hom_nay())
+	return false
 
 
 ## 04 §7.2: storefront VN + `iap_tat_o_vn` → không có ô Cửa hàng (StubStoreProvider trả "" → luôn hiện).
@@ -520,11 +543,13 @@ class _MuiTen extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _process(delta: float) -> void:
+		if Profile.reduced_motion():
+			return   # Giảm chuyển động: mũi tên đứng yên (vẫn chỉ đường)
 		_t += delta
 		queue_redraw()
 
 	func _draw() -> void:
-		var bob := sin(_t * 5.0) * 4.0
+		var bob := 0.0 if Profile.reduced_motion() else sin(_t * 5.0) * 4.0
 		for i in 2:
 			var y := -float(i) * 14.0 + bob
 			var pts := PackedVector2Array([Vector2(-10, y - 7), Vector2(0, y + 3), Vector2(10, y - 7)])

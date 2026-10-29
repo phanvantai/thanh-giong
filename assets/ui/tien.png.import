@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgutgenx48dgy"
-path.bptc="res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.bptc.ctex"
-path.astc="res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.astc.ctex"
+path="res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/tien.png"
-dest_files=["res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.bptc.ctex", "res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.astc.ctex"]
+dest_files=["res://.godot/imported/tien.png-32ffab0a132b74f043f03063ccf97857.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

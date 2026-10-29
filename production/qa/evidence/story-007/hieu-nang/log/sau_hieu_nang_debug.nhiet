@@ -1,0 +1,30 @@
+== nhiệt lúc đầu: cpu=55.3 gpu=41.5 vo=36.1 throttle=0
+t=10s cpu=48.1 gpu=46.7 vo=37.2 throttle=0 pss_cpu_kb=253806
+t=20s cpu=51.0 gpu=48.4 vo=37.8 throttle=0 pss_cpu_kb=228594
+t=30s cpu=49.0 gpu=48.4 vo=38.3 throttle=0 pss_cpu_kb=227844
+t=40s cpu=49.0 gpu=48.1 vo=38.8 throttle=0 pss_cpu_kb=229332
+t=50s cpu=49.4 gpu=48.4 vo=39.0 throttle=0 pss_cpu_kb=229207
+t=60s cpu=51.0 gpu=50.0 vo=39.3 throttle=1 pss_cpu_kb=232256
+t=70s cpu=53.6 gpu=49.7 vo=39.6 throttle=1 pss_cpu_kb=234587
+t=80s cpu=49.7 gpu=49.0 vo=39.8 throttle=1 pss_cpu_kb=243008
+t=90s cpu=52.6 gpu=51.3 vo=40.0 throttle=1 pss_cpu_kb=239583
+t=100s cpu=52.0 gpu=52.3 vo=40.4 throttle=1 pss_cpu_kb=239277
+t=110s cpu=50.7 gpu=50.3 vo=40.6 throttle=1 pss_cpu_kb=245697
+t=120s cpu=54.9 gpu=61.8 vo=41.5 throttle=1 pss_cpu_kb=240509
+t=130s cpu=56.9 gpu=59.5 vo=42.3 throttle=1 pss_cpu_kb=240669
+t=140s cpu=54.3 gpu=55.3 vo=42.6 throttle=1 pss_cpu_kb=240440
+t=150s cpu=55.3 gpu=59.5 vo=42.7 throttle=1 pss_cpu_kb=241792
+t=160s cpu=57.9 gpu=63.8 vo=43.3 throttle=2 pss_cpu_kb=241728
+t=170s cpu=55.6 gpu=56.9 vo=43.6 throttle=2 pss_cpu_kb=241728
+t=180s cpu=57.5 gpu=64.7 vo=43.6 throttle=2 pss_cpu_kb=245768
+t=190s cpu=57.5 gpu=60.2 vo=44.0 throttle=2 pss_cpu_kb=245307
+t=200s cpu=54.3 gpu=54.3 vo=43.6 throttle=2 pss_cpu_kb=245080
+t=210s cpu=55.6 gpu=53.0 vo=43.1 throttle=2 pss_cpu_kb=233532
+t=220s cpu=53.3 gpu=52.0 vo=43.0 throttle=2 pss_cpu_kb=231560
+t=230s cpu=53.3 gpu=53.0 vo=42.8 throttle=2 pss_cpu_kb=231411
+t=240s cpu=53.9 gpu=51.7 vo=42.6 throttle=2 pss_cpu_kb=230389
+t=250s cpu=52.6 gpu=52.3 vo=42.6 throttle=2 pss_cpu_kb=230413
+t=260s cpu=53.3 gpu=51.7 vo=42.5 throttle=2 pss_cpu_kb=230119
+t=270s cpu=52.3 gpu=51.7 vo=42.4 throttle=2 pss_cpu_kb=234422
+t=280s cpu=53.6 gpu=52.0 vo=42.4 throttle=2 pss_cpu_kb=228345
+SF-TONG khung=16813 fps=58.7 tb=17.03 p99=32.92 max=164.60 tre25=546 tre33=18 (3.25% khung rớt vsync)

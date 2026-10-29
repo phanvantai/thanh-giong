@@ -9,7 +9,8 @@ extends RefCounted
 ##   `vach_do`   — 1 Cá Kiếm (máu 20, chạm 4, vạch đỏ `ca_kiem.bao_truoc` 1,0 s). Vạch đỏ đầu tiên: "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!"
 ##                 + `pause` 0,3 s (RunController đứng hình thật, mô phỏng không đổi). Cá Kiếm **không chết** (`hp_floor` 1) tới khi người chơi
 ##                 né thành công 1 cú húc (húc xong mà không trúng); trúng thì cá húc lại, tối đa `ne_toi_da` (3) lần trúng rồi cho qua. Hạ cá → bước kế.
-##   `hoa_rong`  — Long Khí đầy, 4 Ốc Con. "Chạm nhanh hai lần để Hóa Rồng". Hóa Rồng xong (hoặc hạ hết) → quái còn lại tan, cửa mở.
+##   `hoa_rong`  — Long Khí đầy, 4 Ốc Con. "Chạm nhanh hai lần để Hóa Rồng". Ốc Con giữ 1 máu (`hp_floor`) tới khi rồng hiện (story 007:
+##                 tự đánh không được bỏ bước). Hóa Rồng xong (hoặc rồng hạ hết) → quái còn lại tan, cửa mở.
 ##   `ra_cua`    — "Vào Biển Đông"; chạm cửa → phòng 1 (World._exit_room: Long Khí về 0 (+ Rồng Thức), máu đầy, kỹ năng mang theo).
 ## Người chơi không chết ở phòng 0 (máu dừng ở 1). Mọi bước phát `tutorial_hint {step, hint, pause}` (khóa dịch `hint`; `pause` > 0 = RunController
 ## đứng hình thật `pause` giây). Số liệu: `room_row.huong_dan {...}` (sơ đồ c0_huong_dan, luồng G) — thiếu thì số 05 §7.1 (`DEFAULTS`).
@@ -92,6 +93,9 @@ func _advance(world: World) -> void:
 			p.long_khi = float(p.stats.get("lk_max", 100.0))
 			world.push_event(Events.LONG_KHI_FULL)
 			_spawn(world, "oc_con", cfg(world, "oc_con"))
+			for e in world.enemies:
+				if e.alive and e.kind == "oc_con":
+					e.hp_floor = 1.0
 			_hint(world, "hoa_rong")
 		"ra_cua":
 			for e in world.enemies:
@@ -142,13 +146,24 @@ func tick(world: World) -> bool:
 			_tick_fish(world)
 		"hoa_rong":
 			for ev in world.pending_events():
-				if ev["type"] == Events.DRAGON_ENDED:
+				if ev["type"] == Events.DRAGON_STARTED:
+					_release_snails(world)
+				elif ev["type"] == Events.DRAGON_ENDED:
 					dragon_done = true
-			if dragon_done or world.alive_enemy_count(true) == 0:
+			# Story 007 (chơi thử trọn game 29/10 lỗi 5): tự đánh hạ hết Ốc Con trong ~2 s thì bước này bị qua khi người chơi chưa
+			# Hóa Rồng — Ốc Con giữ 1 máu (`hp_floor`) tới lúc rồng hiện, nên bước chỉ qua khi đã Hóa Rồng.
+			if dragon_done or (world.player.state == Player.State.DRAGON and world.alive_enemy_count(true) == 0):
 				_advance(world)
 		"ra_cua":
 			return world.room.player_at_door(world)
 	return false
+
+
+## Rồng đã hiện: Ốc Con chết được (bỏ `hp_floor` của bước `hoa_rong`).
+func _release_snails(world: World) -> void:
+	for e in world.enemies:
+		if e.kind == "oc_con":
+			e.hp_floor = 0.0
 
 
 func _tick_fish(world: World) -> void:

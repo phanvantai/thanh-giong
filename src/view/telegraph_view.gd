@@ -29,6 +29,8 @@ const MARCH_PX_S: Array[float] = [10.0, 34.0]   # sọc chạy dọc làn (px lo
 ## Làn húc / vồ của quái (LINE cứng có chủ) hiện tối thiểu ngần này px (chơi thử 29/10 B lỗi 5: Cáo Ba Đuôi vồ khi đứng sát người chơi —
 ## làn chỉ dài tới tường, nằm lọt dưới thân cáo). Chỉ là hình: dài thêm tới chỗ đạn bị chặn (tường / cột), lõi + bot giữ đúng độ dài thật.
 const MIN_LINE_PX := 96.0
+## Alpha gạch tô thêm ở lớp trên (`top_fill`): đủ thấy làn đè lên nhân vật, vẫn thấy dáng nhân vật dưới.
+const ALPHA_TOP_FILL := 0.22
 
 var world: World
 ## Lớp TRÊN (WorldView: sau người chơi, quái, lớp trước và nổ nhũ): chỉ nét viền mực + son của báo trước cứng và dấu "!" — không tô
@@ -178,6 +180,9 @@ func _draw_edges_on_top() -> void:
 				draw_set_transform(t.pos + dl * ll, dl.angle())
 				draw_texture_rect_region(_fx_tex, Rect2(-sz / 2.0, sz), _fx_src("mui_huc"))
 				draw_set_transform(Vector2.ZERO)
+		if pts.size() >= 3 and top_fill(t, world):
+			var ax := t.dir.normalized() if t.kind == Telegraph.LINE and t.dir != Vector2.ZERO else Vector2.RIGHT
+			_hatch_poly(pts, t.pos, ax, march_offset(t), ALPHA_TOP_FILL)
 		if pts.size() >= 2:
 			var locking := is_locking(t)
 			var loop := pts.duplicate()
@@ -190,6 +195,21 @@ func _draw_edges_on_top() -> void:
 				for i in pts.size():
 					carry = _dashed(pts[i], pts[(i + 1) % pts.size()], Color(COLOR_HARD, 0.95), 1.5, carry)
 		_draw_warn(t)
+
+
+## Báo trước cứng nào được tô thêm một lớp gạch nhạt (ALPHA_TOP_FILL) ở lớp TRÊN — story 007 (chơi thử chương 2 lượt 2 B lỗi 3 / A):
+## làn có chủ (vạch giáo Yêu Binh, vồ / lao / húc) — đâm khi cách ~40 px nên nửa làn nằm dưới thân Long Quân; và vòng có chủ đặt ở
+## THÂN chủ đòn (tâm cách chủ ≤ bán kính thân + 4 px: vòng gồng bão lửa F của Hồ Tinh) — thân trùm che phần tô ở lớp dưới.
+## Ví dụ: `TelegraphView.top_fill(Telegraph.line(p, d, 40, 8, 0.5, uid, 12), world)` → true.
+static func top_fill(t: Telegraph, w: World) -> bool:
+	if t.soft or t.owner_uid == 0:
+		return false
+	if t.kind == Telegraph.LINE:
+		return true
+	if t.kind == Telegraph.RING and w != null:
+		var e := w.find_enemy(t.owner_uid)
+		return e != null and e.alive and t.pos.distance_to(e.pos) <= e.radius + 4.0
+	return false
 
 
 ## Độ dài làn VẼ của LINE `t`: làn có chủ (quái / trùm vồ, húc) ngắn hơn `MIN_LINE_PX` thì kéo tới `MIN_LINE_PX`, nhưng không quá chỗ

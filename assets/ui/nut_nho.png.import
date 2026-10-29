@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://yooky4b8bym5"
-path.bptc="res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.bptc.ctex"
-path.astc="res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.astc.ctex"
+path="res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/nut_nho.png"
-dest_files=["res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.bptc.ctex", "res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.astc.ctex"]
+dest_files=["res://.godot/imported/nut_nho.png-99c9c59960ee039420bf3b38ec6e820b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -10,7 +10,7 @@
     "dan_toi_da": "trần đạn của trùm (03 §6; = tran_dan chương 1) — BossBase.shoot không bắn thêm khi đạn địch trên màn đã chạm trần",
     "mo_dau": "gam (giây): hiện xong thì trồi + gầm (boss_roar), đứng yên rồi mới vào chu kỳ",
     "bien": "lui_dau: tâm đầu cách mép nước (mép dưới ô ~ của cột) px về phía biển · toc_troi: trôi dọc mép biển theo người chơi lúc nghỉ · toc_ve: bóng lặn về biển · ve_toi_da: giây, lưới an toàn",
-    "mieng": "he_so: V khi miệng há (02 §11: ×3) cho đòn trúng đầu · he_so_choang: V mọi mảnh khi choáng (×2)",
+    "mieng": "he_so: V khi miệng há (02 §11: ×3) cho đòn trúng đầu · he_so_choang: V mọi mảnh khi choáng (×2) · tranh_dap [dài, nửa rộng] px: vùng trước miệng (theo hướng mặt) mà chỗ đáp Hóa Rồng tránh — móc landing_unsafe (29/10 story 007, chơi thử trọn game B lỗi 6: rồng đáp ngay trước miệng đúng lúc há miệng hút; 140 px ≈ hút 40 px/s × 3 s + hb đầu 22, nửa rộng 40 ≈ hb đầu + hb người chơi + 13)",
     "sat_nung": "pha 3 (03 §3.3 Khối Sắt Nung; AI trùm src/core/boss/ngu_tinh.gd làm trọn — lõi không có iron.gd): ban_kinh_nhat px từ tâm ô L · hoi_lo giây lò hồi sau khi lấy · toc px/s · st sát thương cố định khi trúng miệng (không nhân V / độ khó) · tam px bay tối đa (cũng là tầm tối đa để ném) · ban_kinh khối · choang giây",
     "manh": "Chain.from_parts: id, loai (chinh|dot|duoi), hinh [w,h] (03 §3.3), hb (đầu 22 = tờ D trum/ngu_tinh.png gợi ý, trong lõi 48 × 40; đốt/đuôi 12 = đĩa vẽ r 18 logic của tờ trum/ngu_tinh.png trừ chân rết — D gợi ý, tránh 'hình to hơn hitbox' như Thuồng Luồng M1), he_so_nhan (đầu 1, đốt/đuôi 0,5), cham (03 §6: đầu 14 chỉ khi nằm trên bờ — AI tắt khi đầu ở biển; đốt/đuôi 10), khoang",
     "don": "id đòn → {ten (id đòn trong player_hit.attack, khóa dịch don.<ten> phía F), bao_truoc s (0 = không có báo trước), st, ...}. Luật 02 §5.1: trùm chương st > 15 → bao_truoc ≥ 0,6",
@@ -31,7 +31,7 @@
   "dan_toi_da": 30,
   "mo_dau": {"gam": 1.2},
   "bien": {"lui_dau": 18, "toc_troi": 50, "toc_ve": 220, "ve_toi_da": 3.0},
-  "mieng": {"he_so": 3.0, "he_so_choang": 2.0},
+  "mieng": {"he_so": 3.0, "he_so_choang": 2.0, "tranh_dap": [140, 40]},
   "sat_nung": {"ban_kinh_nhat": 10, "hoi_lo": 6.0, "toc": 200, "st": 240, "tam": 360, "ban_kinh": 5, "choang": 4.0},
   "manh": [
     {"id": "dau", "loai": "chinh", "hinh": [48, 40], "hb": 22, "he_so_nhan": 1.0, "cham": 14},

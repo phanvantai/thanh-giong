@@ -54,6 +54,13 @@ var _wreck: Array[Dictionary] = []     # {it, vel, spin, t, sunk}
 const HALO_DOTS := 14
 const HALO_DOT_R := 1.3                # px logic (vành điệp); lõi chàm 0,8
 var _dot_tex: Texture2D               # (không dùng static var: giữ tài nguyên tới lúc thoát → "resources still in use")
+var _dragon_node: Node2D
+## Material trang phục cho thân rồng của người chơi (WorldView.costume_material chuyển xuống); null = màu gốc.
+var costume_material: Material:
+	set(m):
+		costume_material = m
+		if _dragon_node != null:
+			_dragon_node.material = m
 
 
 func setup(frames: Dictionary, flash_mat: Material) -> void:
@@ -66,6 +73,12 @@ func setup(frames: Dictionary, flash_mat: Material) -> void:
 	_normal.name = "Normal"
 	_normal.draw.connect(_draw_items.bind(false))
 	add_child(_normal)
+	# Story 007 (trang phục, 04 §6): thân rồng của người chơi vẽ ở nút riêng để gắn `costume_material` (đổi bảng màu) mà không tô màu trùm.
+	# Không trang phục: material = null → vẽ y như trước (cùng thứ tự: rồng vẫn sau mọi mảnh trùm thường, dưới lớp chớp).
+	_dragon_node = Node2D.new()
+	_dragon_node.name = "Rong"
+	_dragon_node.draw.connect(_draw_items.bind(false, true))
+	add_child(_dragon_node)
 	_flash = Node2D.new()
 	_flash.name = "Flash"
 	_flash.material = flash_mat
@@ -125,11 +138,16 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 	_update_wreck(delta)
 	var p := w.player
 	if p.state == Player.State.DRAGON and p.dragon_chain != null and p.dragon_chain.size() > 0:
+		var from_d := _items.size()
 		_add_dragon(p, lag, delta)
+		for j in range(from_d, _items.size()):
+			if not _items[j].has("halo"):   # vòng chấm vùng chạm giữ màu chàm (đọc luật), chỉ thân rồng đổi màu trang phục
+				_items[j]["rong"] = true
 	elif _dr_on:
 		_dr_on = false
 		_dr_path.clear()
 	_normal.queue_redraw()
+	_dragon_node.queue_redraw()
 	_fire.queue_redraw()
 	_flash.queue_redraw()
 
@@ -719,10 +737,10 @@ func _draw_fire() -> void:
 	_fire.draw_set_transform(Vector2.ZERO)
 
 
-func _draw_items(flash_layer: bool) -> void:
-	var layer := _flash if flash_layer else _normal
+func _draw_items(flash_layer: bool, dragon_layer: bool = false) -> void:
+	var layer := _dragon_node if dragon_layer else (_flash if flash_layer else _normal)
 	for it in _items:
-		if bool(it["flash"]) != flash_layer or it.has("lua_that"):
+		if bool(it["flash"]) != flash_layer or it.has("lua_that") or it.has("rong") != dragon_layer:
 			continue
 		if it.has("halo"):
 			# vòng chấm in: 14 chấm chàm có vành điệp, xoay chậm

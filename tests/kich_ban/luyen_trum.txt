@@ -1,0 +1,35 @@
+# luyen_trum.txt — Luyện trùm (docs/02 §9, 05 §2, §4.11; story 007): Thư Tịch › trang Thuồng Luồng (đã gặp) → Luyện trùm → vào thẳng phòng 10
+# với 8 kỹ năng theo seed, Long Khí 50, máu đầy; không bảng Hồi sinh?; hết trận → Kết quả "LUYỆN XONG" / "THUA", không thưởng, không
+# tính lượt → Về Thư Tịch.
+# Hồ sơ mẫu tests/ho_so/meta_007.json.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/luyen_trum.txt --seed=5 --lang --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/luyen_trum.txt --seed=5 --lang --ho-so=res://tests/ho_so/meta_007.json --toc=4
+# Mong đợi: tests/kich_ban/README.md.
+
+cho 0.5
+kiem man_hinh            # lang
+kiem luyen_trum          # thuong_luong,ngu_tinh
+kiem tien                # vo_so=700,ngoc_trai=330
+nut Thư Tịch
+kiem man_hinh            # thu_tich
+nut Thuồng Luồng
+kiem trang_tt            # trum_phu_thuong_luong:mo,nhan=sang_tao
+cho 0.3
+anh luyen_trum_trang.png
+nut Luyện trùm
+kiem man_hinh            # phong
+kiem che_do              # luyen_trum:thuong_luong
+kiem phong               # 10
+kiem mau                 # 100/100 (máu đầy)
+kiem ky_nang             # 8 kỹ năng theo seed 5
+cho 3
+anh luyen_trum_tran.png
+cho_ket_qua
+cho 8                    # nghi lễ hạ trùm (1,7 s thật) rồi màn Kết quả — đủ ở cả --toc=4
+kiem man_hinh            # ket_qua
+kiem tien                # vo_so=700,ngoc_trai=330 (không thưởng)
+cho 1
+anh luyen_trum_ket_qua.png
+nut Về Thư Tịch
+kiem man_hinh            # thu_tich
+thoat

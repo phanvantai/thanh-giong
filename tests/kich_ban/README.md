@@ -15,6 +15,10 @@ tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/<file>.txt <cờ> [--toc=4]
 Kịch bản phụ thuộc sơ đồ `c1_01` (vị trí tảng đá) và luật/AI hiện tại: đổi sơ đồ, AI Tôm Binh, tốc chạy hay luật Long Khí thì số ở đây đổi —
 chạy lại, xem lại ảnh, cập nhật bảng (luồng Q), giống `phat_lai.gd --ghi-lai`.
 
+**29/10/2026 tối (story 007, W3 — nhịp phòng + thử thách ngày): HEADLESS trên Mac**, cả **36 file** trong bảng docs/TESTING.md đạt ở
+`--toc=1` và `--toc=4`, cùng số, mã 0, 0 `LỖI kịch bản`. Đổi có chủ ý (lý do ở từng mục): `vo_dau` (seed 38, mốc chờ), `vo_dau_phia_minh`
+(mốc chờ), `luu_giua_luot` dòng 55, `thu_thach_ngay` (ngày 30/12/2026), `meta_007` dòng 71, `lang_luot` dòng 44 (sàn 150 vỏ sò của story 006).
+
 **Đo lần cuối: 20/10/2026 00:30–00:46, M1 bot lượt 4 (Q) — HEADLESS trên Mac**: cả **14 file đạt ở `--toc=1` và `--toc=4`, cùng số**, 0 dòng
 `leaked` (kể cả `chon_the_som` `--toc=4` 6/6 lần). Đổi lượt 4: `mieu` dòng 25 `136,142` → **`136,164`** (A: Miếu mở khi vào vòng 54 px quanh tâm
 bàn thờ, không cần tới sát bàn thờ). **Mới** `mieu_dia` (vòng dâng hương), chạy lại trên Pixel 3 (APK 00:27): cùng mọi dòng `KIỂM`.
@@ -182,24 +186,28 @@ Vùng dâng hương (A 20/10: `nguoi_choi.mieu.ban_kinh` = 54 px quanh tâm bàn
 
 Ảnh (Pixel 3): `mieu_dia_mo.png` (màn Miếu lúc vừa mở, thẻ còn lật). Lưu ý `keo DX DY` tính từ chỗ ngón **đang** ở (dòng 39 `keo 0 -60` = đổi từ +30 sang −30).
 
-## vo_dau.txt — `--seed=5 --phong=3` (KHÔNG bất tử; Q, M1 lượt 1, viết lại lượt 2)
+## vo_dau.txt — `--seed=38 --phong=3` (KHÔNG bất tử; Q, M1 lượt 1, viết lại lượt 2; story 007 đổi seed)
 
 Sơ đồ `c1_03` (vò dầu (11,6) tâm (184,104), (3,13) tâm (56,216) và từ lượt 3 (11,18) của G — toạ độ trong phòng như `vi_tri`). Người chơi đứng ở (45,328), cách vò
 (3,13) ≈ 113 px, tự đánh; vò ăn 1 đòn, đòn 2 → cháy → nổ hạ quái, **không** trúng người chơi. Kiểm trực tiếp bằng `kiem vo_dau` / `kiem vat_the` (A).
+**29/10 tối (story 007, nhịp phòng — có chủ ý):** phòng 2–4 hai đợt, đợt 1 = 70% B(3) → với seed 5 không quái nào đứng quanh vò (3,13), vò không ăn
+đòn nào trong 12 s. Đổi seed 5 → **38** (cũng `c1_03`, đo dò 0,1 s/lần ở `--toc=1` và `--toc=4`: ăn đòn 1,7–2,6 s → cháy 2,7–3,2 s → nổ 3,3 s),
+chờ 7,0 / 1,0 / 0,5 → 2,2 / 0,8 / 0,5; dòng +2 (chú thích). Máu sau nổ 92 = một viên Tôm Binh (−8) ở 3,2 s, không phải nổ (−14).
 
 | Dòng | Mục | Mong đợi |
 |---|---|---|
-| 11 | so_do | `c1_03` |
-| 12 | vo_dau | `11,6:2 3,13:2 11,18:2` |
-| 13 | so_quai | `4` (G 22:50: `tom_binh 3` + `oc_muon_hon 1`; lượt 2: 5) |
-| 18 | vi_tri | `45,328` |
-| 23 | vo_dau | `11,6:1 3,13:1 11,18:2` (28/10: chờ 7,0 s — quái phòng 1–4 trễ đòn đầu 1,0 s; số dòng +1) |
-| 25 | vo_dau | `11,6:1 3,13:chay 11,18:2` |
-| 26 | vat_the | `vo:3 vo_dau:2 chay:1` |
-| 28 | so_quai | `3` (trước nổ) |
-| 29, 35 | mau | `60/100` (đạn Tôm Binh trước nổ; nổ không trúng người chơi) |
-| 33 | vo_dau | `11,6:1 11,18:2` (vò (3,13) đã nổ) |
-| 34 | so_quai | `2` (nổ hạ 1) |
+| 13 | so_do | `c1_03` |
+| 14 | vo_dau | `11,6:2 3,13:2 11,18:2` |
+| 15 | so_quai | `3` (đợt 1 của 2; trước story 007: 4) |
+| 20 | vi_tri | `45,328` |
+| 26 | vo_dau | `11,6:2 3,13:1 11,18:2` |
+| 28 | vo_dau | `11,6:2 3,13:chay 11,18:2` |
+| 29 | vat_the | `vo:3 vo_dau:2 chay:1` |
+| 31 | so_quai | `3` (trước nổ) |
+| 32 | mau | `100/100` (trước nổ) |
+| 36 | vo_dau | `11,6:2 11,18:2` (vò (3,13) đã nổ) |
+| 37 | so_quai | `2` (nổ hạ 1) |
+| 38 | mau | `92/100` (một viên Tôm Binh −8 lúc 3,2 s; nổ không trúng người chơi) |
 
 Ảnh: `vo_dau_chay.png` (vòng đỏ quanh vò trái), `vo_dau_sau_no.png`.
 
@@ -212,12 +220,15 @@ Mặt "phía mình" của bẫy hai phía: người chơi đứng (56,239), các
 | 13 | so_do | `c1_03` |
 | 23 | vi_tri | `55,240` |
 | 27 | mau | `100/100` |
-| 29 | vo_dau | `11,6:2 3,13:1 11,18:2` (4,3 s sau khi tới chỗ; lượt 2: 2,5 s) |
-| 30, 33 | mau | `84/100` (2 viên Tôm Binh −8, chưa nổ) |
-| 32 | vo_dau | `11,6:2 3,13:chay 11,18:2` |
-| 36 | vo_dau | `11,6:2 11,18:2` (đã nổ) |
-| 37 | mau | `70/100` (nổ trúng người chơi −14) |
-| 38 | vi_tri | `56,239` |
+| 31 | vo_dau | `11,6:2 3,13:1 11,18:2` (4,7 s sau khi tới chỗ) |
+| 32, 35 | mau | `84/100` (2 viên Tôm Binh −8, chưa nổ) |
+| 34 | vo_dau | `11,6:2 3,13:chay 11,18:2` |
+| 38 | vo_dau | `11,6:2 11,18:2` (đã nổ) |
+| 39 | mau | `70/100` (nổ trúng người chơi −14) |
+| 40 | vi_tri | `56,239` |
+
+**29/10 tối (story 007, nhịp phòng — có chủ ý):** phòng 3 hai đợt nên vò ăn đòn muộn hơn: đo dò 0,1 s/lần ở `--toc=1/4` — ăn đòn 4,4 s → cháy 5,1 s →
+nổ 5,7 s; chờ 4,05 / 0,4 / 0,6 → 4,45 / 0,75 / 0,55, dòng +2 (chú thích). Giá trị (máu 84 → 70, −14 khi đứng trong vòng) không đổi.
 
 Lượt 3: bản lượt 2 hết khớp vì vò (3,13) chỉ ăn đòn ở ≈ 4,2 s (G dời điểm hiện + `hoi_dau` Tôm Binh). Đo dò 0,1 s/lần: ăn đòn 4,2 s →
 cháy 4,5 s → nổ 5,0–5,1 s; các mốc mới nằm giữa các bước đổi trạng thái. Luật "phía mình" vẫn đúng (−14 khi đứng trong vòng).
@@ -377,7 +388,7 @@ phòng**. Log có `dòng 51: mo_lai — tiếp tục lượt đã lưu`. Chạy 
 | 52 | man_hinh | `phong` |
 | 53 | phong | `2` (đúng phòng) |
 | 54 | vi_tri | `88,392` (về ô P — đầu phòng) |
-| 55 | so_quai | `4` (đủ quái đầu phòng) |
+| 55 | so_quai | `3` (đủ quái đầu phòng — đợt 1 của 2; 29/10 tối story 007: phòng 2 hai đợt 70% / 60% B(2), trước 1 đợt: 4) |
 | 56 | ky_nang | `tr_toc_danh:1` |
 | 57 | vo_so | `13` |
 | 58 | mau | `76/100` (= dòng 37) |
@@ -452,7 +463,7 @@ kịch bản chỉ dùng `cho`, `nut`, `kiem`, `anh` (đồng hồ của main.gd
 | 38 | man_hinh | `ket_qua` (ảnh `ket_qua.png`: "BỎ LƯỢT", nút "Về Làng") |
 | 42 | man_hinh | `lang` |
 | 43 | lang | `chon_chuong,mat_trong,thu_tich` (sau lượt 1, 05 §7.2) |
-| 44 | tien | `vo_so=0,ngoc_trai=0` (bỏ lượt sau 1 s: chưa nhặt sò) |
+| 44 | tien | `vo_so=150,ngoc_trai=0` (bỏ lượt sau 1 s: chưa nhặt sò, nhưng lượt đầu đời mang về tối thiểu 150 — sàn `MatTrong.shells_home`, story 006 29/10, 04 §2.1; bảng này chưa cập nhật lúc đó — đo lại 29/10 tối story 007) |
 | 46 | man_hinh | `mat_trong` (story 004 phần 2: nhà Mặt Trống mở màn Mặt Trống; trước là dải "Mặt Trống: sắp có") |
 | 48 | man_hinh | `lang` (Quay lại) |
 | 55 | man_hinh | `phong` |
@@ -827,6 +838,112 @@ nền (main.gd `_on_back`, `NOTIFICATION_APPLICATION_PAUSED`) — kiểm tay tr�
 | 40 | vi_tri | `136,392` (ô P) |
 | 44 | trang_thai | `moving` |
 | 47 | vi_tri | `159,392` |
+
+## meta_007.txt — `--seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json` (story 007 AC1 + Cài đặt)
+
+Màn meta story 007 (05 §4.11, §4.12, §5): Làng đủ ô — **không còn dải "sắp có"** (test_lang_007 chốt) → Thành tựu (`nut Nhận Lên bờ` +10 ngọc)
+→ Trang phục (`nut Xem Hắc Long`, mua Áo Lông Vũ Đông Sơn hai chạm `nut Mua Áo Lông Vũ Đông Sơn` ×2 −300, mua xong khoác luôn) → Làng (Long
+Quân đỏ son) → Rương ngày thứ Năm (`nut Mở`: quảng cáo giả lập 1 s → 150 vỏ sò + 1 lượt đổi thẻ dự trữ) → Thử thách ngày (xem) → Cài đặt
+(Giảm chuyển động bật, `nut Nhạc -` 70 → 60%, `nut English` dựng lại màn bằng tiếng Anh, `nut Tiếng Việt`). Mục `kiem` mới: `thanh_tuu`,
+`trang_phuc` (+`xem=` ở màn Trang phục), `ruong`, `thu_thach`, `cai_dat`, `luyen_trum`, `che_do`; `thong_bao` đọc dải thông báo của mọi màn meta.
+`--ngay=YYYYMMDD` ghim "hôm nay" (Lich.ngay_gia) — luật thử thách / thứ của rương tất định. Hồ sơ mẫu ở thư mục riêng (`--ho-so`).
+Đạt headless `--toc=1` và `--toc=4`, cùng mọi dòng `KIỂM` (29/10/2026). Ảnh: `meta_lang.png`, `meta_thanh_tuu.png`, `meta_thanh_tuu_nhan.png`,
+`meta_trang_phuc.png`, `meta_trang_phuc_hac_long.png`, `meta_trang_phuc_dong_son.png`, `meta_lang_dong_son.png`, `meta_ruong.png`,
+`meta_ruong_mo.png`, `meta_thu_thach.png`, `meta_cai_dat.png`, `meta_cai_dat_en.png`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | man_hinh | `lang` |
+| 12 | lang | `chon_chuong,mat_trong,lo_duc,thu_tich,thanh_tuu,trang_phuc,thu_thach,ruong,cua_hang` |
+| 13 | thanh_tuu | `xong:2/25,nhan:0,cho:tt01+tt02` (Làng sync: hướng dẫn xong, thắng chương 1) |
+| 14 | tien | `vo_so=700,ngoc_trai=330` |
+| 20 | man_hinh | `thanh_tuu` |
+| 24 | tien | `vo_so=700,ngoc_trai=340` |
+| 25 | thanh_tuu | `xong:2/25,nhan:1,cho:tt02` |
+| 26 | thong_bao | `Lên bờ: +10 Ngọc Trai` |
+| 32 | man_hinh | `lang` |
+| 34 | man_hinh | `trang_phuc` |
+| 35 | trang_phuc | `dung=tp_mac_dinh,co=-,xem=tp_mac_dinh` |
+| 39 | trang_phuc | `dung=tp_mac_dinh,co=-,xem=tp_hac_long` |
+| 43 | tien | `vo_so=700,ngoc_trai=340` (chạm 1: "Chắc chắn mua?", chưa trừ) |
+| 45 | tien | `vo_so=700,ngoc_trai=40` |
+| 46 | trang_phuc | `dung=tp_dong_son,co=tp_dong_son,xem=tp_dong_son` |
+| 50 | man_hinh | `lang` |
+| 56 | man_hinh | `ruong` |
+| 57 | ruong | `thu5:vo_so=150+doi_the_du_tru=1,mo=chua` |
+| 61 | ruong | `thu5:vo_so=150+doi_the_du_tru=1,mo=co` |
+| 62 | tien | `vo_so=850,ngoc_trai=40` |
+| 68 | man_hinh | `lang` |
+| 70 | man_hinh | `thu_thach` |
+| 71 | thu_thach | `ngay=20261029,chuong=2,luat=mau_mong+no_chet,thang=chua` (29/10 tối W3: 8 luật lõi bật → bể luật đổi; trước `chi_riu+khoi_dau`) (pool hiện chỉ 2 luật có hiệu lực — xem thu_thach.json `co_hieu_luc`) |
+| 77 | man_hinh | `lang` |
+| 79 | man_hinh | `cai_dat` |
+| 80 | cai_dat | `nhac=0.7,hieu_ung=0.9,rung=true,ban_kinh_can=28,an_can=false,hoa_rong_tu_dong=false,hien_so=true,rung_man=1.0,ngon_ngu=vi,giam_chuyen_dong=false` |
+| 85 | cai_dat | `nhac=0.6,…,ngon_ngu=vi,giam_chuyen_dong=true` |
+| 87 | man_hinh | `cai_dat` (dựng lại bằng tiếng Anh) |
+| 88 | cai_dat | `nhac=0.6,…,ngon_ngu=en,giam_chuyen_dong=true` |
+| 93 | man_hinh | `lang` |
+
+## meta_007_en.txt — `--seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json` (story 007, ảnh tiếng Anh)
+
+Đi qua cùng các màn bằng nút tiếng Anh (Feats, Outfits, Daily chest, Daily trial, Settings, Codex › River Wyrm › Boss practice), chỉ chụp
+(`meta_en_*.png`) + kiểm màn. Đạt headless `--toc=4` (29/10/2026).
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 9 | man_hinh | `lang` |
+| 13 | man_hinh | `thanh_tuu` |
+| 18 | man_hinh | `trang_phuc` |
+| 20 | trang_phuc | `dung=tp_mac_dinh,co=-,xem=tp_hac_long` |
+| 25 | man_hinh | `ruong` |
+| 30 | man_hinh | `thu_thach` |
+| 35 | man_hinh | `cai_dat` |
+| 40 | man_hinh | `thu_tich` |
+| 42 | trang_tt | `trum_phu_thuong_luong:mo,nhan=sang_tao` |
+| 47 | man_hinh | `lang` |
+
+## luyen_trum.txt — `--seed=5 --lang --ho-so=res://tests/ho_so/meta_007.json` (story 007, Luyện trùm)
+
+Thư Tịch › trang Thuồng Luồng (đã gặp) → `nut Luyện trùm` → lượt LuyenTrum: vào thẳng phòng 10, máu đầy, Long Khí 50, 8 kỹ năng rút theo
+seed (BotBrain.auto_picks — tất định); đứng yên tự đánh tới hết trận (không bảng Hồi sinh?: lớp phủ tự trả "Thôi"); Kết quả LUYỆN XONG / THUA
+"không nhận thưởng", vỏ sò / ngọc không đổi, không tính lượt → `nut Về Thư Tịch`. Đạt headless `--toc=1` và `--toc=4`, cùng mọi dòng `KIỂM`
+(29/10/2026). Ảnh: `luyen_trum_trang.png`, `luyen_trum_tran.png`, `luyen_trum_ket_qua.png`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | man_hinh | `lang` |
+| 11 | luyen_trum | `thuong_luong,ngu_tinh` |
+| 12 | tien | `vo_so=700,ngoc_trai=330` |
+| 14 | man_hinh | `thu_tich` |
+| 16 | trang_tt | `trum_phu_thuong_luong:mo,nhan=sang_tao` |
+| 20 | man_hinh | `phong` |
+| 21 | che_do | `luyen_trum:thuong_luong` |
+| 22 | phong | `10` |
+| 23 | mau | `120/120` (máu đầy — Lao Đồng cấp 2 + hồ sơ) |
+| 24 | ky_nang | `moc_mau_cay:1,tho_rua_vang:1,thuy_ran_nuoc:1,hoa_hoa_khi:1,sk_hoa_tho:1,kim_lien_xa:1,kim_ban_cheo:1,tho_da_dong:1` (đổi khi bộ thẻ / trọng số bot đổi) |
+| 29 | man_hinh | `ket_qua` |
+| 30 | tien | `vo_so=700,ngoc_trai=330` (không thưởng) |
+| 34 | man_hinh | `thu_tich` |
+
+## thu_thach_ngay.txt — `--lang --ngay=20261230 --ho-so=res://tests/ho_so/meta_007.json` (story 007, Thử thách ngày)
+
+Làng › Thử thách (30/12/2026: chương 2, Phúc trời + Chỉ Rìu) → VÀO → lượt thử thách: seed 20261230 (không cần `--seed`), chương 2, Lao
+Đồng (chưa có Rìu Xéo), 3 kỹ năng Quý của Phúc trời; ≡ › Bỏ lượt → Kết quả ("Thử thách ngày · 30/12/2026") → Về Làng: chưa nhận thưởng
+(chưa tới phòng 10). Ảnh: `thu_thach_luot.png`, `thu_thach_ket_qua.png`.
+**29/10 tối (W3, story 007 — có chủ ý):** 8 luật lõi bật (`thu_thach.json › co_hieu_luc`) nên bể luật đổi và 29/10/2026 nay rút Liều mạng + Yêu nổ;
+đổi ngày kiểm sang 30/12/2026 (vẫn chương 2, Chỉ Rìu + Phúc trời), dòng +3 (chú thích). Đạt headless `--toc=1` và `--toc=4`, cùng số.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `lang` |
+| 14 | thu_thach | `ngay=20261230,chuong=2,luat=khoi_dau+chi_riu,thang=chua` |
+| 16 | man_hinh | `phong` |
+| 17 | che_do | `thu_thach:20261230` |
+| 18 | phong | `1` |
+| 19 | ky_nang | `tho_rua_vang:1,kim_lien_xa:1,kim_xuyen_giap:1` |
+| 25 | man_hinh | `ket_qua` |
+| 29 | man_hinh | `lang` |
+| 30 | thu_thach | `ngay=20261230,chuong=2,luat=khoi_dau+chi_riu,thang=chua` |
 
 ## Ghi chú viết kịch bản
 

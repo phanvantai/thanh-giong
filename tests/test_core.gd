@@ -578,11 +578,12 @@ func test_room_flow(t: Object) -> bool:
 	t.eq(w.player.pos, Grid.cell_center(w.grid.player_start), "đứng ở P")
 	# B(2) = 6 là trần. Sơ đồ bể phòng 2–4 có gioi_han tom_binh 3 + oc_muon_hon 1 (G, chơi thử M1 lượt 2: phòng 2–3 nặng hơn 7–9) →
 	# phòng 2 (chỉ Tôm Binh giá 1, Ốc Muộn Hồn giá 2) tiêu tối đa 3 + 2 = 5, thừa 1 điểm không quái nào mua được.
+	# Story 007: phòng 2 hai đợt — đợt 1 = 70% B(2) = 4 điểm (ngan_sach.chia_dot_theo_phong); quái giá 1–2 nên tiêu 3–4 điểm.
 	var gh2: Dictionary = w.rules.room(w.room.map_id).get("gioi_han", {})
-	var tran2 := Spawner.budget(w.rules, 2)
+	var tran2 := int(Spawner.wave_budgets(w.rules, 2, "chien_dau", w.room.waves_total, w.rules.chapter(1))[0])
 	if gh2.has("tom_binh") and gh2.has("oc_muon_hon"):
 		tran2 = mini(tran2, int(gh2["tom_binh"]) + 2 * int(gh2["oc_muon_hon"]))
-	t.eq(spent_budget(w), tran2, "B(2) = 6 điểm ngân sách, cắt theo gioi_han của sơ đồ phòng 2")
+	t.check(spent_budget(w) <= tran2 and spent_budget(w) >= tran2 - 1, "đợt 1 phòng 2: %d / %d điểm (70%% B(2), cắt theo gioi_han)" % [spent_budget(w), tran2])
 	t.eq(w.room_snapshot.get("phong"), 2, "đã chụp trạng thái đầu phòng 2")
 	t.eq((w.room_snapshot.get("ky_nang") as Dictionary).size(), 1, "trạng thái đầu phòng có kỹ năng")
 	return true
@@ -685,10 +686,12 @@ func test_spawner_budget(t: Object) -> bool:
 	t.eq(Spawner.budget(rules, 1), 5, "B(1) = 5")
 	t.eq(Spawner.budget(rules, 9), 9, "B(9) = 9")
 	t.eq(Spawner.budget(rules, 20), 15, "B(20) = 15")
-	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([10, 9]), "phòng 12 chia 90/80 (C, M2 20/10 sáng: 170% B(r), 02 §4.4)")
-	t.eq(Spawner.wave_budgets(rules, 19, "tinh_anh", 2), PackedInt32Array([14, 14]), "phòng 19: mỗi đợt B(19)")
+	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 2), PackedInt32Array([10, 9]), "2 đợt không có hàng chia_dot_theo_phong: chia_dot 90/80")
+	# Story 007 (29/10 tối, nhịp phòng): phòng 12 ba đợt 60 / 55 / 50% B(12) = 11; phòng 19 ba đợt, mỗi đợt 70% B(19) = 14.
+	t.eq(Spawner.wave_budgets(rules, 12, "chien_dau", 3), PackedInt32Array([7, 6, 6]), "phòng 12 chia 60/55/50 (ngan_sach.chia_dot_theo_phong)")
+	t.eq(Spawner.wave_budgets(rules, 19, "tinh_anh", 3), PackedInt32Array([10, 10, 10]), "phòng 19: ba đợt 70% B(19)")
 	t.near(Spawner.elite_rate(rules, 3, "thuong"), 0.0, 0.0001, "phòng 1–4 Thường 0%")
-	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.7, 0.0001, "phòng 12–14 Ác Mộng 70% (story 002 28/10, 02 §8)")
+	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.85, 0.0001, "phòng 12–14 Ác Mộng 85% (story 007 29/10: Thường 75% + 10 điểm, 02 §8)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var units := Spawner.plan_wave(rules, PackedStringArray(["tom_binh"]), {"gioi_han": {"tom_binh": 3}}, 10, rng)
@@ -704,19 +707,19 @@ func test_spawner_budget(t: Object) -> bool:
 func test_wave_two(t: Object) -> bool:
 	var w := World.new()
 	w.start(header(4, {"go_loi": {"bat_tu": true}}))
-	# Nhảy thẳng tới phòng 12 (2 đợt): dựng lại phòng với room_index = 12.
+	# Nhảy thẳng tới phòng 12 (story 007: 3 đợt): dựng lại phòng với room_index = 12.
 	w.state.room_index = 12
 	w._enter_room(w.step_index)
 	w.take_events()
-	t.eq(w.room.waves_total, 2, "phòng 12 có 2 đợt")
-	var b1 := int(Spawner.wave_budgets(w.rules, 12, "chien_dau", 2)[0])   # chia_dot[0] × B(12) — số ở ngan_sach.json (luồng C chỉnh ở M2)
+	t.eq(w.room.waves_total, 3, "phòng 12 có 3 đợt (story 007)")
+	var b1 := int(Spawner.wave_budgets(w.rules, 12, "chien_dau", 3)[0])   # chia_dot_theo_phong[12–18][0] × B(12) — ngan_sach.json
 	t.eq(spent_budget(w), b1, "đợt 1 = chia_dot[0] × B(12) = %d điểm ngân sách" % b1)
 	var waves := 0
-	for i in 60 * 11:
+	for i in 60 * 13:
 		waves += count_type(w.step(idle()), Events.WAVE_SPAWNED)
 		if waves > 0:
 			break
-	t.eq(waves, 1, "đợt 2 hiện (≤ 2 quái sống hoặc sau 10 s)")
+	t.eq(waves, 1, "đợt 2 hiện (hết quái + nghỉ 2 s, hoặc sau 12 s — dot_ke_theo_phong)")
 	return true
 
 

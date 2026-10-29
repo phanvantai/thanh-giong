@@ -10,17 +10,52 @@ static func budget(rules: RulesData, room: int) -> int:
 
 
 ## Ngân sách từng đợt của phòng.
-static func wave_budgets(rules: RulesData, room: int, room_type: String, waves: int) -> PackedInt32Array:
+## `chapter_row` (hàng chuong.json, tùy chọn): có khóa `chia_dot_theo_phong` thì hàng của chương được xét trước bảng chung (story 007).
+static func wave_budgets(rules: RulesData, room: int, room_type: String, waves: int, chapter_row: Dictionary = {}) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var total := budget(rules, room)
 	if waves <= 1:
 		out.append(total)
 		return out
 	var split: Array = rules.budget.get("chia_dot_tinh_anh" if room_type == "tinh_anh" else "chia_dot", [0.6, 0.4])
+	if room_type != "tinh_anh":
+		var by_room := room_split(rules, room, waves, chapter_row)
+		if not by_room.is_empty():
+			split = by_room
 	for i in waves:
 		var frac := float(split[i]) if i < split.size() else 0.0
 		out.append(maxi(1, roundi(total * frac)))
 	return out
+
+
+## Phần ngân sách từng đợt theo phòng (`ngan_sach.json › chia_dot_theo_phong`: hàng [phòng_từ, phòng_tới, [phần đợt 1, đợt 2, …]],
+## story 007 nhịp phòng) — chỉ dùng khi số phần đúng bằng `waves` (số đợt của phòng ở `chuong.so_dot`); không có hàng khớp → [] (dùng
+## `chia_dot`). Ví dụ: `[[2, 4, [0.6, 0.6]]]` → phòng 3 hai đợt, mỗi đợt 60% B(3).
+## Chương có bảng riêng (`chuong.json › chia_dot_theo_phong`, cùng lược đồ) thì hàng khớp của chương thắng hàng chung.
+static func room_split(rules: RulesData, room: int, waves: int, chapter_row: Dictionary = {}) -> Array:
+	for rows: Variant in [chapter_row.get("chia_dot_theo_phong", []), rules.budget.get("chia_dot_theo_phong", [])]:
+		if not (rows is Array):
+			continue
+		for r: Variant in rows:
+			if not (r is Array) or (r as Array).size() < 3 or not ((r as Array)[2] is Array):
+				continue
+			var a: Array = r
+			if room >= int(a[0]) and room <= int(a[1]) and (a[2] as Array).size() == waves:
+				return a[2]
+	return []
+
+
+## Luật hiện đợt kế của phòng: [còn tối đa N quái sống, hoặc sau S giây kể từ đợt trước, nghỉ G giây] — `ngan_sach.json ›
+## dot_ke_theo_phong` (hàng [phòng_từ, phòng_tới, N, S] hoặc [.., G], story 007), không có hàng khớp thì `dot2_khi_con_toi_da` /
+## `dot2_sau_giay` chung, G = 0. G > 0: khi còn ≤ N quái thì chờ thêm G giây (khoảng thở giữa hai đợt) rồi mới hiện; hết S giây thì hiện ngay.
+## Ví dụ: `var r := Spawner.next_wave_rule(rules, 6)` → `r.x` = N, `r.y` = S, `r.z` = G.
+static func next_wave_rule(rules: RulesData, room: int) -> Vector3:
+	var rows: Variant = rules.budget.get("dot_ke_theo_phong", [])
+	if rows is Array:
+		for r: Variant in rows:
+			if r is Array and (r as Array).size() >= 4 and room >= int(r[0]) and room <= int(r[1]):
+				return Vector3(float(r[2]), float(r[3]), float(r[4]) if (r as Array).size() >= 5 else 0.0)
+	return Vector3(rules.b("dot2_khi_con_toi_da", 2.0), rules.b("dot2_sau_giay", 10.0), 0.0)
 
 
 ## Danh sách loại quái được phép cho sơ đồ: `quai_cho_phep` (rỗng = cả chương), chỉ quái có `gia` (không quái phụ).
@@ -130,6 +165,8 @@ static func difficulty_mults(rules: RulesData, state: RunState) -> Dictionary:
 	var hp_m := float(cur.get("mau", 1.0))
 	var dmg_m := float(cur.get("st", 1.0))
 	var bullet_m := float(cur.get("toc_dan", 1.0))
+	hp_m *= float(state.challenge_mod("mau_quai", 1.0))        # "Bầy đông" (thử thách ngày): quái −30% máu
+	bullet_m *= float(state.challenge_mod("toc_dan", 1.0))     # "Sóng dữ"
 	if bool(state.rule_settings.get("luot_dau_tien", false)):
 		var first: Dictionary = dk.get("luot_dau", {})
 		hp_m *= float(first.get("mau", 1.0))
@@ -281,14 +318,21 @@ static func cells_center(cells: Array[Vector2i]) -> Vector2:
 	return sum / float(cells.size())
 
 
-## Hiện cả đợt. Trả số quái đã thêm. `away_from` → `pick_point`; `out_cells` (nếu truyền) nhận các ô điểm hiện đã dùng.
-static func spawn_wave(world: World, units: PackedStringArray, room_row: Dictionary, away_from: Vector2 = Vector2.INF,
-		out_cells: Array[Vector2i] = []) -> int:
-	var rng := world.rng.spawn
+## Tỉ lệ Tinh Anh của đợt đang hiện: theo phòng / độ khó (phòng `tinh_anh` ≥ tỉ lệ phòng 19), × luật "Đêm yêu" của thử thách ngày
+## (`he_so.tinh_anh`, trần 100%).
+static func wave_elite_rate(world: World) -> float:
 	var rate := elite_rate(world.rules, world.state.room_index, world.state.difficulty)
 	var room_type := str(world.room.room_type) if world.room != null else "chien_dau"
 	if room_type == "tinh_anh":
 		rate = maxf(rate, elite_rate(world.rules, 19, world.state.difficulty))
+	return minf(1.0, rate * float(world.state.challenge_mod("tinh_anh", 1.0)))
+
+
+## Hiện cả đợt. Trả số quái đã thêm. `away_from` → `pick_point`; `out_cells` (nếu truyền) nhận các ô điểm hiện đã dùng.
+static func spawn_wave(world: World, units: PackedStringArray, room_row: Dictionary, away_from: Vector2 = Vector2.INF,
+		out_cells: Array[Vector2i] = []) -> int:
+	var rng := world.rng.spawn
+	var rate := wave_elite_rate(world)
 	var prio: Dictionary = room_row.get("uu_tien", {})
 	var used: Array[Vector2i] = []
 	var cap := int(world.rules.b("toi_da_quai_song", 12.0))

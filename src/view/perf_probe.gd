@@ -203,4 +203,12 @@ func _report() -> void:
 	var locked := absf(float(fi["mean"]) - TARGET_MS) < 0.6
 	print("Khung trễ (> %.0f ms): %d / %d (%.1f%%)%s" % [LATE_MS, late, _intervals.size(), 100.0 * late / maxf(1.0, _intervals.size()),
 		" — khung TB ≈ 16,7 ms: máy đang ép vsync, đọc 60 fps theo số khung trễ" if locked else ""])
+	# Story 007 AC4 (Pixel 3 nguội): p99 khung ≤ 20 ms ở cảnh xấu nhất, draw call ≤ 60. Thêm trung vị draw call — số tối đa dao động ±2
+	# giữa các lần chạy (một khung đổi lô), trung vị cho biết mức thường của cảnh.
+	var dcs := _draw_calls.duplicate()
+	dcs.sort()
+	var dc_med := dcs[dcs.size() / 2] if not dcs.is_empty() else 0
+	var ok7 := float(fi["p99"]) <= LATE_MS and dc <= DRAW_CALL_MAX
+	print("Story 007 (p99 ≤ %.0f ms, draw call ≤ %d): p99 %.2f ms, draw call trung vị %d / tối đa %d → %s" % [LATE_MS, DRAW_CALL_MAX,
+		fi["p99"], dc_med, dc, "ĐẠT" if ok7 else "CHƯA ĐẠT"])
 	finished.emit(ok)

@@ -1,8 +1,10 @@
 # vo_dau.txt — vò dầu rái (THIET_KE_MAN §3.4, assets/data/vat_the.json vo_dau): 2 đòn → cháy 0,6 s (vòng đỏ 28 px) → nổ
 # (quái thường −60, người chơi −14). Luồng Q, M1 lượt 1; viết lại lượt 2 (19/10) bằng `kiem vo_dau` / `kiem vat_the` của A.
-# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/vo_dau.txt --seed=5 --phong=3 [--toc=4]
-#       hoặc headless trên Mac (lệnh `anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/vo_dau.txt --seed=5 --phong=3
-# Seed 5 phòng 3 = sơ đồ c1_03 "Thuyền Bị Nuốt": vò dầu (11,6) tâm (184,104) và (3,13) tâm (56,216) — toạ độ px trong phòng như `vi_tri`.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/vo_dau.txt --seed=38 --phong=3 [--toc=4]
+#       hoặc headless trên Mac (lệnh `anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/vo_dau.txt --seed=38 --phong=3
+# 29/10 tối (story 007, nhịp phòng): phòng 2–4 hai đợt — đợt 1 chỉ 70% B(3) nên seed 5 không còn quái nào đứng quanh vò (3,13) (dò 0,5 s/lần
+# tới 12 s: vò không ăn đòn nào). Đổi sang seed 38 (cũng c1_03; dò 0,1 s/lần ở --toc=1 và 4: ăn đòn 1,7–2,6 s → cháy 2,7–3,2 s → nổ 3,3 s).
+# Seed 38 phòng 3 = sơ đồ c1_03 "Thuyền Bị Nuốt": vò dầu (11,6) tâm (184,104) và (3,13) tâm (56,216) — toạ độ px trong phòng như `vi_tri`.
 # Mặt "phía quái": người chơi đứng XA vò (3,13) (≈ 113 px), tự đánh; vò (3,13) ăn 2 đòn → cháy → nổ hạ quái, KHÔNG trúng người chơi.
 # Mặt "phía mình" (đứng sát vò, bị nổ −14): vo_dau_phia_minh.txt. Giá trị mong đợi: tests/kich_ban/README.md.
 
@@ -19,9 +21,10 @@ kiem vi_tri              # 45,328
 
 # --- 2. Đứng tự đánh; vò (3,13) bị bắn 1 đòn, rồi đòn 2 → cháy ---
 # 28/10 (story 002): chờ 6,0 / 1,0 → 7,0 / 1,0 — quái phòng 1–4 trễ đòn đầu 1,0 s (ngan_sach hien_quai.tre_don_dau, story 001 lượt 3) nên vò cháy muộn ≈ 1,5 s.
-cho 7.0
-kiem vo_dau              # 11,6:1 3,13:1 (ăn 1 đòn, chưa cháy)
-cho 1.0
+# 29/10 tối (story 007, seed 38): 2,2 / 0,8 / 0,5 — giữa các mốc đổi trạng thái đo dò ở trên.
+cho 2.2
+kiem vo_dau              # 11,6:2 3,13:1 (ăn 1 đòn, chưa cháy)
+cho 0.8
 kiem vo_dau              # 11,6:2 3,13:chay (đang cháy âm ỉ, vòng đỏ 28 px)
 kiem vat_the             # vo:N vo_dau:1 chay:1
 anh vo_dau_chay.png

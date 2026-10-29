@@ -1,0 +1,247 @@
+{
+  "_ghi_chu": "25 thành tựu (docs/04 §5.2; story 007). Chữ (tên, điều kiện, lời) ở localization/chuoi.csv: thanh_tuu.<id>.ten / .mo_ta / .loi. `nhom` = 1 trong 8 nhóm biểu tượng (05 §4.11, 06 §5 bieu_tuong_thanh_tuu; 09: 8 biểu tượng nhóm dùng chung). `dieu_kien.loai`: theo hồ sơ (huong_dan_xong, thang_chuong, thang_ac_mong, dem — hồ sơ `dem.<dem>` ≥ can, mat_trong_vong, mat_trong_du, vu_khi_cap, so_vu_khi, thu_tich) hoặc trong_luot (bản tổng kết lượt của TheoDoiLuot: `dem.<dem>` ≥ can hoặc cờ `co`). Luyện trùm không tính (02 §9). Tổng ngọc 455 (04 §2.2).",
+  "nhom": [
+    "truyen",
+    "trum",
+    "ac_mong",
+    "ky_nang",
+    "hoa_rong",
+    "quai",
+    "mat_trong",
+    "thu_thach"
+  ],
+  "thanh_tuu": [
+    {
+      "id": "tt01",
+      "nhom": "truyen",
+      "ngoc": 10,
+      "dieu_kien": {
+        "loai": "huong_dan_xong"
+      }
+    },
+    {
+      "id": "tt02",
+      "nhom": "truyen",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "thang_chuong",
+        "chuong": 1
+      }
+    },
+    {
+      "id": "tt03",
+      "nhom": "truyen",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "thang_chuong",
+        "chuong": 2
+      }
+    },
+    {
+      "id": "tt04",
+      "nhom": "truyen",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_chuong",
+        "chuong": 3
+      }
+    },
+    {
+      "id": "tt05",
+      "nhom": "ac_mong",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "thang_ac_mong",
+        "chuong": 1
+      }
+    },
+    {
+      "id": "tt06",
+      "nhom": "ac_mong",
+      "ngoc": 25,
+      "dieu_kien": {
+        "loai": "thang_ac_mong",
+        "chuong": 2
+      }
+    },
+    {
+      "id": "tt07",
+      "nhom": "ac_mong",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_ac_mong",
+        "chuong": 3
+      }
+    },
+    {
+      "id": "tt08",
+      "nhom": "trum",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "dem": "sat_trung",
+        "can": 3
+      }
+    },
+    {
+      "id": "tt09",
+      "nhom": "trum",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "co": "ho_tinh_pha3_sach"
+      }
+    },
+    {
+      "id": "tt10",
+      "nhom": "trum",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "dem": "pha_giap",
+        "can": 3
+      }
+    },
+    {
+      "id": "tt11",
+      "nhom": "ky_nang",
+      "ngoc": 10,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "co": "song_ky"
+      }
+    },
+    {
+      "id": "tt12",
+      "nhom": "ky_nang",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "dem": "so_hanh",
+        "can": 5
+      }
+    },
+    {
+      "id": "tt13",
+      "nhom": "hoa_rong",
+      "ngoc": 10,
+      "dieu_kien": {
+        "loai": "dem",
+        "dem": "hoa_rong",
+        "can": 50
+      }
+    },
+    {
+      "id": "tt14",
+      "nhom": "hoa_rong",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "dem": "ne",
+        "can": 100
+      }
+    },
+    {
+      "id": "tt15",
+      "nhom": "quai",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "dem",
+        "dem": "khong_xuoc_lien",
+        "can": 10
+      }
+    },
+    {
+      "id": "tt16",
+      "nhom": "quai",
+      "ngoc": 10,
+      "dieu_kien": {
+        "loai": "dem",
+        "dem": "quai_ha",
+        "can": 1000
+      }
+    },
+    {
+      "id": "tt17",
+      "nhom": "quai",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "dem",
+        "dem": "quai_ha",
+        "can": 10000
+      }
+    },
+    {
+      "id": "tt18",
+      "nhom": "mat_trong",
+      "ngoc": 10,
+      "dieu_kien": {
+        "loai": "mat_trong_vong",
+        "vong": 1
+      }
+    },
+    {
+      "id": "tt19",
+      "nhom": "mat_trong",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "mat_trong_du"
+      }
+    },
+    {
+      "id": "tt20",
+      "nhom": "mat_trong",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "vu_khi_cap",
+        "can": 5
+      }
+    },
+    {
+      "id": "tt21",
+      "nhom": "mat_trong",
+      "ngoc": 15,
+      "dieu_kien": {
+        "loai": "so_vu_khi",
+        "can": 4
+      }
+    },
+    {
+      "id": "tt22",
+      "nhom": "truyen",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "thu_tich",
+        "can": 30
+      }
+    },
+    {
+      "id": "tt23",
+      "nhom": "thu_thach",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "dem",
+        "dem": "thu_thach_thang",
+        "can": 7
+      }
+    },
+    {
+      "id": "tt24",
+      "nhom": "thu_thach",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "co": "mot_lao"
+      }
+    },
+    {
+      "id": "tt25",
+      "nhom": "thu_thach",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "co": "khong_can_phuc"
+      }
+    }
+  ]
+}

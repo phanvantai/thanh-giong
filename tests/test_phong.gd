@@ -29,11 +29,11 @@ const QUAI_DOCS: PackedStringArray = [
 ## Loại phòng 1–10 chương 1 (docs/02 §1.1) và số đợt.
 const LOAI_PHONG_1_10: PackedStringArray = ["chien_dau", "chien_dau", "chien_dau", "chien_dau", "mieu",
 	"chien_dau", "chien_dau", "chien_dau", "chien_dau", "phu"]
-const DOT_PHONG_1_10: Array[int] = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0]
-## Đủ 20 phòng (docs/02 §1.1): 11 Chợ, 12–14 / 16–18 chiến đấu 2 đợt, 15 Miếu, 19 Tinh Anh 2 đợt, 20 trùm.
+const DOT_PHONG_1_10: Array[int] = [1, 2, 2, 2, 0, 2, 2, 2, 2, 0]   # story 007 (29/10 tối, nhịp phòng): 2–4, 6–9 hai đợt
+## Đủ 20 phòng (docs/02 §1.1): 11 Chợ, 12–14 / 16–18 chiến đấu 3 đợt, 15 Miếu, 19 Tinh Anh 3 đợt (story 007; trước 2), 20 trùm.
 const LOAI_PHONG_11_20: PackedStringArray = ["cho", "chien_dau", "chien_dau", "chien_dau", "mieu",
 	"chien_dau", "chien_dau", "chien_dau", "tinh_anh", "trum"]
-const DOT_PHONG_11_20: Array[int] = [0, 2, 2, 2, 0, 2, 2, 2, 2, 0]
+const DOT_PHONG_11_20: Array[int] = [0, 3, 3, 3, 0, 3, 3, 3, 3, 0]   # story 007: 12–19 ba đợt
 const DIEM_CACH_P_TOI_THIEU: float = 48.0
 const HB_TOI_DA_MAC_DINH: float = 8.0      # Cua Đá (03 §2.1), lớn nhất chương 1
 const SO_DO_CHIEN_DAU_M1: int = 6           # docs/08 §1: ≥ 6 sơ đồ c1_* ở M1
@@ -1504,9 +1504,9 @@ func test_chuong_1_phong_1_10(t: Object) -> bool:
 	# Tinh Anh phòng 1–10 Thường theo 02 §8: 0% ở 1–4, bậc thang 10% / 20% / 45% ở phòng 6 / 7 / 8–9 (C 20/10, trước 30% cả 6–9;
 	# bảng ở ngan_sach.json của luồng C).
 	t.check(Spawner.elite_rate(rules, 1, "thuong") == 0.0 and Spawner.elite_rate(rules, 4, "thuong") == 0.0, "Tinh Anh 0% phòng 1–4")
-	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.3) < 0.0001 and absf(Spawner.elite_rate(rules, 7, "thuong") - 0.45) < 0.0001
-		and absf(Spawner.elite_rate(rules, 8, "thuong") - 0.8) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.8) < 0.0001,
-		"Tinh Anh 30/45/80% phòng 6/7/8–9 (02 §8; story 002 28/10)")
+	t.check(absf(Spawner.elite_rate(rules, 6, "thuong") - 0.15) < 0.0001 and absf(Spawner.elite_rate(rules, 7, "thuong") - 0.25) < 0.0001
+		and absf(Spawner.elite_rate(rules, 8, "thuong") - 0.35) < 0.0001 and absf(Spawner.elite_rate(rules, 9, "thuong") - 0.35) < 0.0001,
+		"Tinh Anh 15/25/35% phòng 6/7/8–9 (02 §8; story 007 29/10 — phòng 6–9 hai đợt)")
 	# Phòng 19 (02 §1.1): "2 đợt, 50% quái là Tinh Anh" — Spawner lấy tỉ lệ của phòng 19 cho phòng `tinh_anh`.
 	t.check(Spawner.elite_rate(rules, 19, "thuong") >= 0.5, "Tinh Anh phòng 19 ≥ 50%% (có %.2f)" % Spawner.elite_rate(rules, 19, "thuong"))
 	return true

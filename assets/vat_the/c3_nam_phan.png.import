@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cll0x05rax111"
-path.bptc="res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.bptc.ctex"
-path.astc="res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.astc.ctex"
+path="res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/vat_the/c3_nam_phan.png"
-dest_files=["res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.bptc.ctex", "res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.astc.ctex"]
+dest_files=["res://.godot/imported/c3_nam_phan.png-c3348720af8973a3ff7c79817138fe27.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

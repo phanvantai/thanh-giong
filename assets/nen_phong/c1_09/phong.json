@@ -1260,5 +1260,14 @@
  "ghi_chu": [
   "chủ đề sàn: xuong_vun (35 nét)"
  ],
- "bam_nguon": "c3254aaa"
+ "bam_nguon": "c3254aaa",
+ "bang_mau_vram": {
+  "vung": 12,
+  "lan": 2,
+  "astc": 0,
+  "etc2": 1382,
+  "so_mau_sua": 1,
+  "dich_max": 2.1,
+  "sua_sau": "story007 sua_vram (dao_cu đổi 995 px)"
+ }
 }

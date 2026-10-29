@@ -946,7 +946,7 @@ func test_quai_phong_12_19(t: Object) -> bool:
 		w.start(st.to_header())
 		w.take_events()
 		t.eq(w.room.room_type, "tinh_anh" if r == 19 else "chien_dau", "phòng %d đúng loại" % r)
-		t.eq(w.room.waves_total, 2, "phòng %d: 2 đợt" % r)
+		t.eq(w.room.waves_total, 3, "phòng %d: 3 đợt (story 007 nhịp phòng; trước 2)" % r)
 		for e in w.enemies:
 			t.check(kinds.has(e.kind), "phòng %d: quái chương 1 (%s)" % [r, e.kind])
 			for a in e.ai:
@@ -967,8 +967,8 @@ func test_quai_phong_12_19(t: Object) -> bool:
 				break
 			if w.is_awaiting():
 				break
-		t.check(cleared, "phòng %d sạch được (2 đợt)" % r)
-		t.check(w.room.wave_index >= 2, "phòng %d: đợt 2 đã hiện" % r)
+		t.check(cleared, "phòng %d sạch được (3 đợt)" % r)
+		t.check(w.room.wave_index >= 3, "phòng %d: đợt 3 đã hiện" % r)
 		t.check(max_b <= cap, "phòng %d: đạn địch ≤ trần chương %d (%d)" % [r, cap, max_b])
 	return true
 

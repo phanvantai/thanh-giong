@@ -67,6 +67,10 @@ func test_cao_ba_duoi_khong_hien_goi_y_troi_len(t: Object) -> bool:
 		{"type": Events.PHASE_CHANGED, "uid": 98, "kind": "ho_tinh", "phase": 2, "name": "", "invuln": 1.5},
 		{"type": Events.PHASE_CHANGED, "uid": 98, "kind": "ho_tinh", "phase": 3, "name": "", "invuln": 1.5}]
 	hud._on_events(ph)
+	# Story 007: gợi ý pha 2 (về bản giả) hiện lúc Hồ Tinh hóa người (`enemy_action hoa_nguoi`), không lúc đổi pha.
+	t.check(not hud.hint_seen("trum_ho_tinh_pha_2"), "Hồ Tinh pha 2: chưa có bản giả → chưa hiện gợi ý bản giả")
+	var hn: Array[Dictionary] = [{"type": Events.ENEMY_ACTION, "uid": 98, "kind": "ho_tinh", "action": "hoa_nguoi"}]
+	hud._on_events(hn)
 	for id: String in ["trum_ho_tinh", "trum_ho_tinh_pha_2", "trum_ho_tinh_pha_3"]:
 		t.check(hud.hint_seen(id) and Array(hud.seen_hints()).has(id), "Hồ Tinh: %s đã hiện, có ở Tạm dừng › Gợi ý" % id)
 	_free_run(t, rc)

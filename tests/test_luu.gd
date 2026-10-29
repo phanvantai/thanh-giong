@@ -9,13 +9,13 @@ extends RefCounted
 const DIR := "user://test_luu_ho_so/"
 const CORE := "res://tests/test_core.gd"
 
-## Khóa của ho_so.json theo bảng docs/04 §8 (save_version = 1).
+## Khóa của ho_so.json theo bảng docs/04 §8 (save_version = 2: thêm `thu_tich_moc`, `cai_dat.giam_chuyen_dong` — story 007).
 const KHOA_04_8: PackedStringArray = ["save_version", "vo_so", "ngoc_trai", "mat_trong", "vu_khi", "chuong_thang", "ac_mong_thang",
 	"ky_luc_phong", "trum_da_ha", "trum_da_gap", "ky_nang_mo", "thu_tich", "thu_tich_moi", "thanh_tuu", "dem", "trang_phuc_co",
 	"trang_phuc_dung", "so_luot", "huong_dan_xong", "tranh_da_xem", "goi_y_da_hien", "doi_the_du_tru", "thu_thach", "ruong_ngay",
-	"quang_cao_hom_nay", "quyen_mua", "cai_dat"]
+	"quang_cao_hom_nay", "quyen_mua", "cai_dat", "thu_tich_moc"]
 const KHOA_CAI_DAT: PackedStringArray = ["nhac", "hieu_ung", "rung", "ban_kinh_can", "an_can", "hoa_rong_tu_dong", "hien_so",
-	"rung_man", "ngon_ngu"]
+	"rung_man", "ngon_ngu", "giam_chuyen_dong"]
 
 ## Các kiểu hỏng bản chính: rác, rỗng, JSON cụt giữa chừng (ghi dở), JSON hợp lệ nhưng không phải object.
 const HONG := {"rac": "{hỏng", "rong": "", "cut": "{\n\t\"vo_so\": 9", "khong_phai_object": "[1, 2]"}
@@ -129,7 +129,7 @@ func test_save_version_cu_chuyen_doi(t: Object) -> bool:
 	_ghi(Profile.path(), JSON.stringify({"vo_so": 50, "mat_trong": {"mt_mau": 2}, "vu_khi": {}}))
 	Profile.unload()
 	var d := Profile.data()
-	t.eq(Profile.last_migration, [0], "chạy bước chuyển đổi 0 → 1")
+	t.eq(Profile.last_migration, [0, 1], "chạy bước chuyển đổi 0 → 1 → 2")
 	t.eq(int(d["save_version"]), Profile.SAVE_VERSION, "save_version lên %d" % Profile.SAVE_VERSION)
 	t.eq(int(d["vo_so"]), 50, "giữ vỏ sò")
 	t.eq(int((d["mat_trong"] as Dictionary).get("mt_mau", 0)), 2, "giữ Mặt Trống")

@@ -237,7 +237,8 @@ func test_ma_troi_chu_ky_3s_va_tinh_anh(t: Object) -> bool:
 	var w2 := QA.vulnerable(5)
 	var e2 := QA.spawn(w2, "ma_troi", Vector2(136, 160), true)
 	(QA.ai_of(e2, AmbushAI) as AmbushAI).timer = 1
-	var evs2 := BT.run(w2, 70)
+	# Story 007: Tinh Anh hiện thân rồi chờ `tre_ban_tinh_anh` (0,25 s) mới bắn → chạy thêm ngần ấy bước.
+	var evs2 := BT.run(w2, 70 + World.steps(0.25))
 	t.eq(BT.of_type(evs2, Events.BULLET_SPAWNED, "enemy").size(), 4, "Tinh Anh +1 viên quạt (02 §8)")
 	return true
 

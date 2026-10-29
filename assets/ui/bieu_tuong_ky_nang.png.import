@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cogn1vvjpmf0p"
-path.bptc="res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.bptc.ctex"
-path.astc="res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.astc.ctex"
+path="res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/bieu_tuong_ky_nang.png"
-dest_files=["res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.bptc.ctex", "res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.astc.ctex"]
+dest_files=["res://.godot/imported/bieu_tuong_ky_nang.png-e67d4c8059cc4d431144e23c60d99a5c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -74,13 +74,32 @@ func _init() -> void:
 	quit(0 if loi.is_empty() else 1)
 
 
-## Mọi ảnh dưới `goc` có `.import` nén VRAM (compress/mode=2).
+## Basis Universal (`compress/mode=4`, UASTC — story 007: tờ có alpha + nền phòng nhỏ hơn ASTC thô ~4 lần trên đĩa, cùng ASTC 4×4 trong
+## bộ nhớ điện thoại): một .ctex cho mọi máy, chuyển mã lúc nạp (điện thoại → ASTC 4×4, Mac → BC7). Giải qua chính trình nạp của Godot
+## (CompressedTexture2D → get_image → decompress) → RGBA8. UASTC → BC7 / ASTC đều là bản chuyển mã gần như không mất của cùng khối UASTC.
+static func _giai_basis(res: String) -> Variant:
+	var tex := ResourceLoader.load(res, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
+	if tex == null:
+		return "không nạp được (basis)"
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return "get_image rỗng (basis)"
+	if img.has_mipmaps():
+		img.clear_mipmaps()
+	if img.is_compressed() and img.decompress() != OK:
+		return "decompress lỗi (basis, fmt %d)" % img.get_format()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Mọi ảnh dưới `goc` có `.import` nén VRAM (compress/mode=2) hoặc Basis Universal (compress/mode=4).
 static func _anh_nen_vram(goc: String) -> PackedStringArray:
 	var ds: PackedStringArray = []
 	for d: String in DirAccess.get_directories_at(goc):
 		ds.append_array(_anh_nen_vram(goc.path_join(d)))
 	for f: String in DirAccess.get_files_at(goc):
-		if f.ends_with(".png.import") and FileAccess.get_file_as_string(goc.path_join(f)).find("compress/mode=2") >= 0:
+		var t := FileAccess.get_file_as_string(goc.path_join(f)) if f.ends_with(".png.import") else ""
+		if t.find("compress/mode=2") >= 0 or t.find("compress/mode=4") >= 0:
 			ds.append(goc.path_join(f.trim_suffix(".import")))
 	return ds
 
@@ -91,6 +110,8 @@ static func giai_ctex(res: String) -> Variant:
 	var imp := FileAccess.get_file_as_string(res + ".import")
 	if imp.is_empty():
 		return "chưa nhập"
+	if imp.find("compress/mode=4") >= 0:
+		return _giai_basis(res)
 	var m := RegEx.create_from_string('path\\.(?:etc2|astc)="(res://[^"]+\\.ctex)"').search(imp)
 	if m == null:
 		return "không có bản etc2/astc trong .import"

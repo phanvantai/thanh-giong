@@ -45,7 +45,7 @@ func test_cap_phan_mua_dung_bang_04(t: Object) -> bool:
 	t.eq(CuaHang.summary(p), "-", "chưa có quyền")
 	t.eq(CuaHang.grant(p, CuaHang.AN_THUY_PHU), 300, "Ấn Thủy Phủ +300")
 	t.check(CuaHang.owns_an_thuy_phu(p), "có quyền Ấn Thủy Phủ")
-	t.check((p["trang_phuc_co"] as Array).has("long_vuong_giap"), "trang phục Long Vương Giáp")
+	t.check((p["trang_phuc_co"] as Array).has("tp_long_vuong"), "trang phục Long Vương Giáp (04 §6 id tp_long_vuong)")
 	t.eq(CuaHang.grant(p, CuaHang.AN_THUY_PHU), 0, "mua lại: không cấp lại")
 	t.eq(int(p["ngoc_trai"]), 1190, "ngọc không nhân đôi")
 	t.eq(CuaHang.grant(p, "llq_la"), -1, "id lạ")

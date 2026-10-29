@@ -12,7 +12,7 @@ extends CanvasLayer
 ##     nằm trong `rc.touch.excluded_rects`).
 ## Ngoài dải: thanh máu trùm đè **hàng tường 0** của phòng (05 §3: dải 16 px — tên 10 px + thanh 240 × 6, nền mực 50%, mốc nghệ ở ngưỡng
 ## pha thật, vệt máu, chớp khi trùm bất tử); dải chữ thông báo (không chặn chạm): tên trùm to (30% chiều cao), tên pha / Thần khí / gợi ý
-## nhỏ ở hàng 1–2 của phòng (vùng tường + cửa — không che vùng trùm đánh ở phòng 10, review F M1).
+## nhỏ ở dải đáy phòng — hàng tường đáy + chân tranh (story 007: hàng 1–2 cũ đè đạn trùm và che trùm ở hàng trên; `banner_y`).
 ## Gợi ý (05 §7.3): mỗi gợi ý MỘT lần — nhớ trong hồ sơ (`goi_y_da_hien`) khi lượt có lưu; lượt kiểm thử nhớ trong lượt.
 ## Lớp phủ màn (đọc `WorldView.juice`): tối mực 30% khi Hóa Rồng, viền son khi trúng đòn, viền son cận chết nhấp nhịp tim, chớp trắng điệp
 ## khi trùm chết — vẽ bằng dải bậc (không gradient mịn).
@@ -52,6 +52,11 @@ const HINT_TEXTS := {
 	"trum_moc_tinh_pha_3": ["ui.goi_y.trum_moc_tinh_pha_3", "Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s"],
 	"cong": ["ui.goi_y.cong", "Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn"],
 }
+## Story 007 (chơi thử chương 2 lượt 2 A lỗi 1): gợi ý pha 2 Hồ Tinh "Bản thật có lửa cáo sau lưng…" xếp sau dải "Hồ Tinh nổi giận!"
+## nên hiện lúc bản giả đã tan. Gợi ý trong HINT_ON_ACTION hiện ở `enemy_action` đó (bản giả vừa hiện) thay vì lúc đổi pha; gợi ý trong
+## HINT_NEEDS_KIND đang hiện mà không còn quái loại đó thì tắt sớm.
+const HINT_ON_ACTION := {"trum_ho_tinh_pha_2": "hoa_nguoi"}
+const HINT_NEEDS_KIND := {"trum_ho_tinh_pha_2": "ho_tinh_gia"}
 ## Gợi ý theo trùm (05 §7.3; chơi thử story 005: Cáo Ba Đuôi hiện câu "trồi lên" của Thuồng Luồng): `assets/data/meo.json` › `goi_y_trum`
 ## › <loại trùm> › `mo_dau` (trùm hiện) / `pha_<N>` (sang pha N) = id trong HINT_TEXTS. Trùm không có mục thì không gợi ý.
 const TIPS_PATH := "res://assets/data/meo.json"
@@ -261,7 +266,33 @@ func _layout() -> void:
 		_layout_banner(vp)
 
 
-## Dải thông báo: rộng theo chữ (tối đa 240 px, quá thì xuống dòng), giữa ngang. Tên trùm (to) ở 30% chiều cao; còn lại ở hàng 1–2 phòng.
+## Story 007 (chơi thử trọn game 29/10 lỗi 7): dải "Vào Biển Đông" (bước `ra_cua`, hàng ≈ 92 px của phòng) đè lên Long Quân khi người chơi
+## đi lên cửa. Người chơi lên quá STRIP_LOW_ENTER px phòng thì dải hạ xuống STRIP_LOW_Y (dưới người chơi; mũi tên vẫn chỉ lên cửa), xuống
+## lại dưới STRIP_LOW_LEAVE thì về chỗ cũ (trễ hai ngưỡng để không nhảy qua lại). Chỉ dời độ lệch phòng truyền cho TutorialStrip.
+const STRIP_LOW_ENTER := 170.0
+const STRIP_LOW_LEAVE := 260.0
+const STRIP_LOW_Y := 300.0
+var _strip_low: bool = false
+## Story 007 (W1 bàn giao): cài đặt "Giảm chuyển động" (`Profile.reduced_motion`) — nhịp TRANG TRÍ của HUD đứng yên ở độ sáng giữa
+## (Long Khí đầy "×2" + ruột nhũ, thanh máu thấp, thanh thời gian rồng, nhịp tim cận chết). Giữ nguyên: chớp thanh trùm lúc bất tử chuyển pha
+## (báo trùm không nhận đòn), rung thanh khi chạm đúp chưa đầy (phản hồi thao tác), mọi báo trước đòn (TelegraphView). Đọc mỗi khung.
+var _calm: bool = false
+
+
+func strip_offset(room_offset: Vector2, w: World) -> Vector2:
+	if tutorial_strip.step() != "ra_cua" or w == null:
+		_strip_low = false
+		return room_offset
+	var py := w.player.pos.y
+	if py < STRIP_LOW_ENTER:
+		_strip_low = true
+	elif py > STRIP_LOW_LEAVE:
+		_strip_low = false
+	return room_offset + Vector2(0, STRIP_LOW_Y - TutorialStrip.DOOR_GAP) if _strip_low else room_offset
+
+
+## Dải thông báo: rộng theo chữ (tối đa 240 px, quá thì xuống dòng), giữa ngang. Tên trùm (to) ở 30% chiều cao; còn lại ở dải đáy phòng
+## (`banner_y`, story 007).
 func _layout_banner(vp: Vector2) -> void:
 	var size := 24 if _banner_big else 11
 	var f := _banner_label.get_theme_font("font")
@@ -275,8 +306,25 @@ func _layout_banner(vp: Vector2) -> void:
 	var h := maxf(_banner_label.size.y, float(size) + 4.0) + (14.0 if _banner_big else 8.0)
 	_banner.size = Vector2(w, h)
 	_banner_label.position = Vector2(11.0, (h - _banner_label.size.y) / 2.0)
-	var y := roundf(vp.y * 0.30) if _banner_big else (world_view.room_offset.y + 20.0 if world_view != null else safe_top + BAND_H + 20.0)
-	_banner.position = Vector2(roundf((vp.x - w) / 2.0), y)
+	var top := world_view.room_offset.y if world_view != null else safe_top + BAND_H
+	var dr := Rect2()
+	if world_view != null and world_view.juice != null:
+		dr = dragon_band_rect(vp, world_view.juice.dragon_band_left, room_bottom())
+	_banner.position = Vector2(roundf((vp.x - w) / 2.0), banner_y(_banner_big, vp, top, h, dr.position.y if dr.size.y > 0.0 else -1.0))
+
+
+## Mép trên dải thông báo (px logic màn). Tên trùm (to): 30% chiều cao. Dải nhỏ (tên pha, "Phá giáp!", gợi ý trùm, Thần khí…): story 007 —
+## trước ở hàng 1–2 phòng thì đè đạn trùm (kiem_doc_duoc trượt `mt_pha_giap`) và che trùm ở hàng trên; nay ở **dải không có đạn**: mép
+## trên = hàng tường đáy phòng (đạn tan ở tường, người chơi không vào được), kéo dài xuống chân tranh dưới phòng. Màn thấp quá thì đẩy lên cho
+## vừa màn; băng HÓA RỒNG đang hiện (`dragon_top` ≥ 0) thì nằm ngay trên băng. Ví dụ: `banner_y(false, Vector2(270, 540), 40, 20)` → 441.
+static func banner_y(big: bool, vp: Vector2, room_top: float, h: float, dragon_top: float = -1.0) -> float:
+	if big:
+		return roundf(vp.y * 0.30)
+	var y := room_top + float(WorldView.ROOM_H) - float(Grid.TILE) + 1.0
+	y = minf(y, vp.y - h - 1.0)
+	if dragon_top >= 0.0:
+		y = minf(y, dragon_top - h - 2.0)
+	return roundf(y)
 
 
 ## Bề rộng chữ đo bằng chính phông + cỡ của nhãn (đúng cả khi nhãn ngoài cây cảnh).
@@ -319,7 +367,8 @@ func _process(delta: float) -> void:
 	var full := p.long_khi >= lk_max - 0.001 and p.state != Player.State.DRAGON
 	_lk_hint.visible = full
 	# Nhấp nháy bằng độ sáng, alpha giữ 1 (alpha < 1 làm viền chung giữa "×" và "2" thành vạch tối).
-	var v := 0.55 + 0.45 * absf(sin(_t * 5.0))
+	_calm = Profile.reduced_motion()
+	var v := 1.0 if _calm else 0.55 + 0.45 * absf(sin(_t * 5.0))
 	_lk_hint.modulate = Color(v, v, v, 1.0)
 	var total := room_total if room_total > 0 else int(w.rules.b("so_phong", 20.0))
 	if w.state.room_index == 0:
@@ -333,7 +382,7 @@ func _process(delta: float) -> void:
 	sync_tutorial()
 	if tutorial_strip.visible:
 		tutorial_strip.safe_top = safe_top
-		tutorial_strip.room_offset = world_view.room_offset if world_view != null else Vector2(7.0, safe_top + BAND_H)
+		tutorial_strip.room_offset = strip_offset(world_view.room_offset if world_view != null else Vector2(7.0, safe_top + BAND_H), w)
 		tutorial_strip.lk_center = Vector2(LK_BAR.get_center().x, safe_top + LK_BAR.get_center().y)
 	_layout()
 	_bars.queue_redraw()
@@ -403,7 +452,9 @@ func _on_events(events: Array[Dictionary]) -> void:
 				_boss_hint(str(e.get("kind", "")), "mo_dau")
 			Events.PHASE_CHANGED:
 				show_banner(_phase_text(e))
-				_boss_hint(str(e.get("kind", "")), "pha_%d" % int(e.get("phase", 0)))
+				var ph_id := boss_hint_id(str(e.get("kind", "")), "pha_%d" % int(e.get("phase", 0)))
+				if not HINT_ON_ACTION.has(ph_id):
+					_boss_hint(str(e.get("kind", "")), "pha_%d" % int(e.get("phase", 0)))
 			Events.ENEMY_ACTION:
 				# Ngư Tinh vào pha 3, lò rèn bật lửa (03 §3.3 "Gợi ý lần đầu vào pha 3", 05 §7.3): xếp sau dải tên pha.
 				if str(e.get("action", "")) == "lo_ren_bat":
@@ -411,6 +462,11 @@ func _on_events(events: Array[Dictionary]) -> void:
 				elif str(e.get("action", "")) == "pha_giap":
 					# Mộc Tinh: đủ 4 trống đồng (03 §5.3).
 					show_banner(UiKit.tr_or("ui.thong_bao.pha_giap", "Phá giáp!"))
+				elif str(e.get("action", "")) == "hoa_nguoi":
+					# Hồ Tinh hóa người (bản giả hiện): gợi ý pha 2 nói về bản giả — hiện lúc này, không lúc đổi pha (story 007).
+					for hid: String in HINT_ON_ACTION:
+						if HINT_ON_ACTION[hid] == "hoa_nguoi" and boss_hint_id(str(e.get("kind", "")), "pha_2") == hid:
+							hint_once(hid, hint_text(hid))
 				elif str(e.get("action", "")) == "dang_nuoc":
 					# Hồ Tinh vào pha 3 (03 §4.3 "Bắt đầu pha: dải chữ"): mỗi lần vào pha, sau dải tên pha.
 					show_banner(UiKit.tr_or("ui.thong_bao.dang_nuoc", "Long Quân dâng nước phá hang!"))
@@ -619,6 +675,8 @@ func _next_banner() -> void:
 func _update_banner(delta: float) -> void:
 	if _banner_left <= 0.0:
 		return
+	if HINT_NEEDS_KIND.has(_banner_hint) and not _kind_alive(str(HINT_NEEDS_KIND[_banner_hint])):
+		_banner_left = minf(_banner_left, 0.12)   # bản giả đã tan: gợi ý về bản giả thôi hiện (story 007)
 	_banner_left -= delta
 	if _banner_left <= 0.0:
 		_next_banner()
@@ -628,6 +686,15 @@ func _update_banner(delta: float) -> void:
 
 
 ## Chữ đang hiện trên dải thông báo ("" nếu không có) — test + kịch bản.
+func _kind_alive(kind: String) -> bool:
+	if rc == null or rc.world == null:
+		return false
+	for e in rc.world.enemies:
+		if e.alive and e.kind == kind:
+			return true
+	return false
+
+
 func banner_text() -> String:
 	return _banner_label.text if _banner.visible else ""
 
@@ -707,7 +774,7 @@ func _draw_bars() -> void:
 	var hk := clampf(float(p.hp) / maxf(1.0, float(p.hp_max)), 0.0, 1.0)
 	var hmod := Color.WHITE
 	if hk <= Juice.NEAR_DEATH_RATIO and p.hp > 0:
-		var pulse := 0.5 + 0.5 * sin(_t * 9.0)
+		var pulse := 0.5 if _calm else 0.5 + 0.5 * sin(_t * 9.0)
 		hmod = Color(1.0, 0.8 + 0.2 * pulse, 0.8 + 0.2 * pulse)
 	var lk_max := float(p.stats.get("lk_max", 100.0))
 	var lk := p.long_khi / maxf(1.0, lk_max)
@@ -716,13 +783,13 @@ func _draw_bars() -> void:
 	if p.state == Player.State.DRAGON:
 		# Đang Hóa Rồng: thanh là thời gian rồng còn lại (cạn dần, nhấp điệp).
 		lk = float(p.dragon_steps) / maxf(1.0, float(p.stats.get("dragon_steps", 120)))
-		var f := 0.5 + 0.5 * sin(_t * 20.0)
+		var f := 0.5 if _calm else 0.5 + 0.5 * sin(_t * 20.0)
 		lmod = Color(1.0 + 0.4 * f, 1.0 + 0.4 * f, 1.0 + 0.3 * f)
 	elif _deny_left > 0.0:
 		lat.x += sin(_deny_left * 120.0) * 2.0
 		lmod = Color(1.6, 0.7, 0.6)
 	elif lk >= 0.999:
-		var f2 := absf(sin(_t * 5.0))
+		var f2 := 1.0 if _calm else absf(sin(_t * 5.0))
 		lmod = Color(1.0 + 0.5 * f2, 1.0 + 0.5 * f2, 1.0 + 0.4 * f2)
 	var hp_r := Rect2(HP_BAR.position + top, HP_BAR.size)
 	var lk_r := Rect2(lat, LK_BAR.size)
@@ -737,7 +804,7 @@ func _draw_bars() -> void:
 	if lk >= 0.999 and p.state != Player.State.DRAGON and _deny_left <= 0.0:
 		# Long Khí đầy (nc lượt 3: ruột chàm trên lòng tối khó thấy): in nhũ phẳng đè ruột + vệt nhũ sáng nhấp 2 bậc — chỉ khi đầy.
 		_bars.draw_rect(lk_r, UiKit.NHU)
-		var hi := 1.0 if int(_t * 4.0) % 2 == 0 else 0.55
+		var hi := 1.0 if _calm or int(_t * 4.0) % 2 == 0 else 0.55
 		_bars.draw_rect(Rect2(lk_r.position + Vector2(1.0, 1.0), Vector2(lk_r.size.x - 2.0, maxf(1.0, lk_r.size.y * 0.4))),
 			Color(UiKit.NHU_SANG, hi))
 	_bar_frame(_bars, hp_r)
@@ -961,13 +1028,22 @@ func room_bottom() -> float:
 	return world_view.room_offset.y + float(WorldView.ROOM_H)
 
 
-## Dòng phụ son của băng HÓA RỒNG: có trùm thì "quật <trùm> giữa sóng", không thì "cuộn sóng <vùng>".
+## Dòng phụ son của băng HÓA RỒNG: có trùm thì "quật <trùm> giữa sóng", không thì "cuộn sóng <vùng>". Story 007 (chơi thử trọn game
+## 29/10 lỗi 9: "quật Rết Tinh giữa sóng" giữa rừng): chương 2 / 3 có câu riêng (`ui.hoa_rong.phu_trum_c<n>`, `ui.hoa_rong.phu_c<n>`),
+## chương 1 giữ câu sóng biển.
 func dragon_subtitle() -> String:
 	var b: Enemy = current_boss()
-	if b != null:
-		return UiKit.trf("ui.hoa_rong.phu_trum", "quật %s giữa sóng", [UiKit.monster_name(b.kind)])
 	var ch := rc.world.state.chapter if rc != null and rc.world != null else 1
-	return UiKit.trf("ui.hoa_rong.phu", "cuộn sóng %s", [UiKit.tr_or("ui.hud.chuong_%d" % ch, "Biển Đông")])
+	if b != null:
+		return UiKit.trf(subtitle_key(ch, true), "quật %s giữa sóng", [UiKit.monster_name(b.kind)])
+	return UiKit.trf(subtitle_key(ch, false), "cuộn sóng %s", [UiKit.tr_or("ui.hud.chuong_%d" % ch, "Biển Đông")])
+
+
+## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương lạ) → khóa gốc; 2, 3 → khóa `_c2` / `_c3`.
+## Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3".
+static func subtitle_key(chapter: int, boss: bool) -> String:
+	var base := "ui.hoa_rong.phu_trum" if boss else "ui.hoa_rong.phu"
+	return base + "_c%d" % chapter if chapter == 2 or chapter == 3 else base
 
 
 ## Băng "HÓA RỒNG" (mockup_trum): dải giấy điệp mép trên rách + nét mực, chữ khắc mực đậm, gạch nhũ mảnh dưới chữ (nhũ chỉ ở đây,
@@ -1067,7 +1143,7 @@ func _draw_screen_fx() -> void:
 		_screen_fx.draw_rect(Rect2(Vector2.ZERO, vp), Color(UiKit.MUC, Juice.DRAGON_DARK * j.dark_alpha()))
 	if j.near_death_k > 0.01:
 		var beat := fmod(_t * 1.35, 1.0)
-		var pulse := maxf(exp(-beat * 9.0), 0.7 * exp(-absf(beat - 0.22) * 14.0))
+		var pulse := 0.5 if _calm else maxf(exp(-beat * 9.0), 0.7 * exp(-absf(beat - 0.22) * 14.0))
 		var a := j.near_death_k * (0.55 + 0.35 * pulse)
 		# GĐMT lượt 1 T7: không viền đỏ mờ toàn màn (gradient) — hai vệt son loang mép sần ở hai góc chéo (dưới xà HUD bên trái, đáy
 		# bên phải), một lớp son + lõi son sẫm, phình theo nhịp tim.

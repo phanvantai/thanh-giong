@@ -9,15 +9,19 @@ extends RefCounted
 ## Gọi một chỗ duy nhất: main.gd `args = parse_args(CoThu.gop(OS.get_cmdline_user_args()))`.
 
 const FILE := "user://co_thu.txt"
+## Bản ĐO HIỆU NĂNG release (story 007): preset xuất "Android HieuNang" (export_presets.cfg) = template release + thẻ tính năng riêng
+## `hieu_nang`. Bản release không `run-as` được → cờ đọc từ thư mục ngoài riêng của app (adb ghi được, app đọc không cần quyền).
+## Preset phát hành "Android" KHÔNG có thẻ này → bản phát hành không bao giờ đọc file cờ (không mở đường gian lận --bat-tu).
+const FILE_HIEU_NANG := "/sdcard/Android/data/com.example.laclongquan/files/co_thu.txt"
 
 
-## Cờ dòng lệnh + cờ từ file (chỉ bản debug trên điện thoại). Có `--log-hieu-nang` thì gắn PerfLog vào gốc cây (hoãn một khung).
+## Cờ dòng lệnh + cờ từ file (chỉ bản debug trên điện thoại, hoặc bản đo hiệu năng release có thẻ `hieu_nang`). Có `--log-hieu-nang` thì gắn PerfLog vào gốc cây (hoãn một khung).
 static func gop(raw: PackedStringArray) -> PackedStringArray:
 	var out := raw.duplicate()
-	if OS.is_debug_build() and OS.has_feature("mobile"):
-		var extra := doc(FILE)
+	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang")):
+		var extra := doc(FILE if OS.is_debug_build() else FILE_HIEU_NANG)
 		if not extra.is_empty():
-			print("CoThu: thêm cờ từ %s: %s" % [FILE, " ".join(extra)])
+			print("CoThu: thêm cờ từ %s: %s" % [FILE if OS.is_debug_build() else FILE_HIEU_NANG, " ".join(extra)])
 			out.append_array(extra)
 	for a in out:
 		if a == "--log-hieu-nang" or a.begins_with("--log-hieu-nang="):

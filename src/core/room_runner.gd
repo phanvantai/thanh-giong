@@ -30,6 +30,7 @@ var waves_total: int = 1
 var wave_index: int = 0          # số đợt đã hiện
 var wave_budgets: PackedInt32Array = PackedInt32Array()
 var wave_steps: int = 0          # số bước kể từ đợt gần nhất
+var wave_gap_left: int = -1      # story 007: bước nghỉ còn lại trước đợt kế (-1 = chưa nghỉ; Spawner.next_wave_rule G)
 var wave_counts: Dictionary = {} # số quái mỗi loại đã rút trong phòng (mọi đợt) — `gioi_han` tính cho cả phòng (03 §3.1, 07 §6)
 var wave1_center: Vector2 = Vector2.INF   # tâm điểm hiện đợt 1 (`chuong.dot2_nua_doi_dien`: đợt sau hiện ở nửa phòng đối diện)
 var cleared: bool = false
@@ -333,9 +334,14 @@ func _enter_combat(world: World) -> void:
 	if st.room_index - 1 < waves_cfg.size():
 		waves_total = maxi(1, int(waves_cfg[st.room_index - 1]))
 	var budget_type := room_type if not placeholder else "chien_dau"
-	wave_budgets = Spawner.wave_budgets(rules, st.room_index, budget_type, waves_total)
+	wave_budgets = Spawner.wave_budgets(rules, st.room_index, budget_type, waves_total, rules.chapter(st.chapter))
+	var bk := float(st.challenge_mod("ngan_sach", 1.0))   # "Bầy đông" (thử thách ngày): ngân sách ×1,4
+	if bk != 1.0:
+		for i in wave_budgets.size():
+			wave_budgets[i] = maxi(1, roundi(float(wave_budgets[i]) * bk))
 	wave_index = 0
 	wave_steps = 0
+	wave_gap_left = -1
 	wave_counts = {}
 	wave1_center = Vector2.INF
 	cleared = false
@@ -456,6 +462,7 @@ func _spawn_next_wave(world: World) -> void:
 		wave1_center = Spawner.cells_center(cells)
 	wave_index += 1
 	wave_steps = 0
+	wave_gap_left = -1
 	world.push_event(Events.WAVE_SPAWNED, {"wave": wave_index, "count": n})
 
 
@@ -506,8 +513,17 @@ func tick(world: World) -> bool:
 			return false
 		if wave_index < waves_total:
 			var alive := world.alive_enemy_count(false)
-			if alive <= int(world.rules.b("dot2_khi_con_toi_da", 2.0)) or wave_steps >= World.steps(world.rules.b("dot2_sau_giay", 10.0)):
+			var nw := Spawner.next_wave_rule(world.rules, world.state.room_index)
+			if wave_steps >= World.steps(nw.y) or wave_gap_left == 0:
 				_spawn_next_wave(world)
+			elif wave_gap_left > 0:
+				wave_gap_left -= 1
+			elif alive <= int(nw.x):
+				var gap := World.steps(nw.z)
+				if gap > 0:
+					wave_gap_left = gap
+				else:
+					_spawn_next_wave(world)
 		elif world.alive_enemy_count(true) == 0:
 			_on_cleared(world)
 		return false
@@ -527,9 +543,19 @@ func tick(world: World) -> bool:
 
 
 func _at_open_door(world: World) -> bool:
-	if world.grid.door_open and not world.is_awaiting():
-		var c := Grid.cell_of(world.player.pos)
-		if world.grid.door_cells.has(c):
+	return world.grid.door_open and not world.is_awaiting() and in_door_reach(world.grid, world.player.pos)
+
+
+## Vùng chạm cửa (story 007 — chơi thử trọn game 29/10 A lỗi 6 / B lỗi 8: đứng trong khung cửa rồi vẫn phải đẩy thêm): tâm người chơi trong
+## ô cửa `D` nới DOOR_REACH_PX px mỗi phía (khung cửa vẽ thấp hơn hàng 0; tường cạnh cửa giữ tâm người chơi cách mép ô cửa `hb_tuong`).
+## Ví dụ: cửa ô (10, 0) → (168, 20) trong vùng, (168, 24) ngoài.
+const DOOR_REACH_PX := 6.0
+
+
+static func in_door_reach(g: Grid, pos: Vector2) -> bool:
+	for c in g.door_cells:
+		var r := Rect2(Vector2(c.x * Grid.TILE, c.y * Grid.TILE), Vector2(Grid.TILE, Grid.TILE)).grow(DOOR_REACH_PX)
+		if r.has_point(pos):
 			return true
 	return false
 
@@ -538,7 +564,7 @@ func _tick_shrine(world: World) -> bool:
 	if world.is_awaiting():
 		return false
 	if not shrine_used:
-		if shrine_in_reach(world) or world.grid.door_cells.has(Grid.cell_of(world.player.pos)):
+		if shrine_in_reach(world) or in_door_reach(world.grid, world.player.pos):
 			world.begin_shrine()
 		return false
 	return _at_open_door(world)
@@ -548,7 +574,7 @@ func _tick_market(world: World) -> bool:
 	if world.is_awaiting():
 		return false
 	if not market_done:
-		var at_door := world.grid.door_cells.has(Grid.cell_of(world.player.pos))
+		var at_door := in_door_reach(world.grid, world.player.pos)
 		if market_in_reach(world) or (at_door and not market_opened):
 			Market.open(world)
 			return false
@@ -663,7 +689,7 @@ static func card_delay(world: World) -> int:
 
 
 func hash_parts() -> Array:
-	return [room_type, map_id, waves_total, wave_index, wave_steps, cleared, card_delay_steps, card_taken, card_min_tier,
+	return [room_type, map_id, waves_total, wave_index, wave_steps, wave_gap_left, cleared, card_delay_steps, card_taken, card_min_tier,
 		placeholder, last_kill_pos, shrine_pos, shrine_used, boss_id, boss_uid, end_delay_steps, World.canonical(wave_counts), wave1_center,
 		market_pos, market_opened, market_done, market_relic, market_relic_drawn, card_context, card_count,
 		tutorial.hash_parts() if tutorial != null else null]

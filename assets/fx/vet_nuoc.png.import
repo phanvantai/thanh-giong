@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cm62b1sy2jdq7"
-path.bptc="res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.bptc.ctex"
-path.astc="res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.astc.ctex"
+path="res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/fx/vet_nuoc.png"
-dest_files=["res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.bptc.ctex", "res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.astc.ctex"]
+dest_files=["res://.godot/imported/vet_nuoc.png-38c621c5fa133237e0b4c0ffdf3b1c5a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

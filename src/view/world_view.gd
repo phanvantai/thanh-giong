@@ -45,6 +45,8 @@ const FLYING_SHADOW_DROP := 4.0           # quái bay (Sứa Lửa): bóng thấ
 const PHASE_FLASH_S := 0.3                # trùm chuyển pha: chớp trắng (02 §12)
 const BLINK_ALPHA := 0.45                 # nhịp "tắt" của nhấp nháy bất tử — mờ đi, không ẩn (GĐMT lượt 1 C1)
 const POPUP_MERGE_S := 0.1                # cùng quái, cùng kiểu số trong 0,1 s → cộng vào số cũ (người chơi 2 lượt 1: "15" đè "15")
+const POPUP_SMALL := 10                   # story 007: đòn < 10 gộp lâu hơn (POPUP_MERGE_SMALL_S)
+const POPUP_MERGE_SMALL_S := 0.3
 const BOTTOM_WALL_TOOTH := 2.5            # vách mực dưới phòng: biên độ răng mép trên (px logic)
 const SQUASH_S := 0.08                    # quái trúng đòn: bẹp ngang rồi bật lại
 const PROP_SHAKE_S := 0.12
@@ -88,6 +90,8 @@ const C3_CLOUD_TEAL := Color("#4E9A8C") # vệt xanh trong mây (tím xanh — 0
 const C3_SPORE := Color("#E2C25A")     # mũ nấm phấn
 const C3_HONEY := Color("#D9A13A")
 const TRAP_SCALE := 1.3                             # bẫy kẹp vẽ to hơn ô (21 px) — đọc được là bẫy, không phải đồ nhặt
+const TRAP_NEAR_PX := 32.0                          # story 007: người chơi gần hơn ngần này thì răng bẫy lóe
+const TRAP_FLASH_HZ := 6.0
 const KEY_REED_ASH := "vat_the/c2_tro_lau.png"     # ô lau cháy (than hồng) → tro
 const REED_FIRE_SCALE := 0.45                      # ngọn lửa trên ô lau cháy (lua.png × 0,45 ≈ 1 ô)
 const KEY_DIVE := "fx/bong_lan.png"
@@ -146,6 +150,16 @@ var sound_enabled: bool = true            # giữ cho tương thích (âm thanh 
 var last_build_room_ms: float = 0.0
 var max_build_room_ms: float = 0.0
 var paper_enabled: bool = true            # Cài đặt › giấy (tắt ở chế độ tiết kiệm pin, HUONG §11)
+## Trang phục (04 §6, story 007): ShaderMaterial đổi bảng màu (assets/shaders/trang_phuc.gdshader, TrangPhuc.material) — main.gd đặt khi
+## dựng lượt. Gắn lên Long Quân (thay `null` khi không chớp trúng đòn), bản in lại "tren" của Long Quân và thân rồng (ChainView). null =
+## mặc định, mọi hình y như cũ.
+var costume_material: Material:
+	set(m):
+		costume_material = m
+		if _chains != null:
+			_chains.costume_material = m
+		if _player_ghost != null and _player_ghost_mode == "tren":
+			_player_ghost.material = _ghost_top_material()
 
 var _k := 0.25                            # ti_le chung của tờ HD
 var _backdrop: Node2D
@@ -325,6 +339,9 @@ var _popup_big: PackedByteArray = PackedByteArray()       # 1 = số Hóa Rồng
 var _popup_born: PackedFloat32Array = PackedFloat32Array() # _t lúc ô số sinh (cửa sổ gộp số rồng)
 var _lk_tip_left: float = 0.0
 var _lk_tip_done: bool = false
+## Cài đặt › Giảm chuyển động (Profile.reduced_motion, story 007): vòng lặp TRANG TRÍ đứng yên (mũi tên cửa nhấp nhô, bọt bùn, vật trôi
+## trong nước, quầng Ma Trơi phập phồng). Báo trước / vạch đòn / nhấp nháy bất tử KHÔNG đổi (luật đọc đòn). Đọc lúc dựng view.
+var reduced_motion: bool = false
 var _bd: Dictionary = {}                  # khoảnh khắc hạ trùm: {pos, t0, stamped}
 
 
@@ -332,6 +349,7 @@ func _ready() -> void:
 	if rc == null:
 		rc = get_parent() as RunController
 	juice = Juice.new(rc)
+	reduced_motion = Profile.reduced_motion()
 	var txt := FileAccess.get_file_as_string(FRAMES_PATH)
 	var parsed: Variant = JSON.parse_string(txt)
 	frames = parsed if parsed is Dictionary else {}
@@ -494,6 +512,7 @@ func _build_layers() -> void:
 	_chains.name = "Chains"
 	add_child(_chains)
 	_chains.setup(frames, _flash_mat)
+	_chains.costume_material = costume_material
 	_chains.fx_under = fx_under
 	_chains.draw_dive_shadow = false
 	_dive_tex = _load_tex(KEY_DIVE)
@@ -534,10 +553,6 @@ func _build_layers() -> void:
 	fx_over.name = "FxOver"
 	add_child(fx_over)
 	fx_over.setup(frames, true)
-	_telegraph_top = TelegraphView.new()
-	_telegraph_top.name = "TelegraphsTop"
-	_telegraph_top.edges_only = true
-	add_child(_telegraph_top)
 	_popups = _layer("Popups")
 	for i in POPUP_POOL:
 		var l := UiKit.number_label("")
@@ -546,6 +561,12 @@ func _build_layers() -> void:
 		_popup_labels.append(l)
 	_popup_draw = _layer("SoNoi", _popups)
 	_popup_draw.draw.connect(_draw_popups)
+	# Story 007 (chơi thử chương 2 lượt 2 B lỗi 1): lớp viền báo trước TRÊN cả số nổi (trước đây số nằm trên vạch báo) — vạch báo trên
+	# người chơi, quái, dấu trạng thái, nổ nhũ và số sát thương; chỉ đạn (LopDanDich) còn ở trên nó.
+	_telegraph_top = TelegraphView.new()
+	_telegraph_top.name = "TelegraphsTop"
+	_telegraph_top.edges_only = true
+	add_child(_telegraph_top)
 	_popup_age.resize(POPUP_POOL)
 	_popup_age.fill(99.0)
 	_popup_from.resize(POPUP_POOL)
@@ -592,6 +613,10 @@ func drain_preloads() -> void:
 	for p: String in _preload_req:
 		ResourceLoader.load_threaded_get(p)
 	_preload_req.clear()
+	if _boss_req != "":
+		ResourceLoader.load_threaded_get(_boss_req)
+		_boss_req = ""
+	_boss_hold = null
 	_preload_next = ""
 
 
@@ -619,6 +644,7 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_layout()
+	_collect_boss_sheet()
 	var w := rc.world
 	var pl := w.player
 	var ratio := -1.0
@@ -671,7 +697,7 @@ func _process(delta: float) -> void:
 	update_flood_state(w)
 	_update_boss_death()
 	_update_pieces(w)
-	_update_see_through()
+	_update_see_through(true)
 	_update_popups(delta)
 	_update_orbs(delta)
 	_shadows.queue_redraw()
@@ -788,6 +814,8 @@ func _build_room(w: World) -> void:
 	_clear_room_nodes()
 	if paper != null and w.state != null:
 		paper.set_chapter(w.state.chapter)
+	if w.state != null and w.state.chapter == 2:
+		wisp_glow_texture()   # dựng quầng Ma Trơi lúc dựng phòng (đang chuyển màn), không phải giữa trận khi Ma Trơi đầu tiên hiện
 	_art = {}
 	_art_dir = ""
 	_map_id = w.room.map_id if w.room != null else ""
@@ -995,6 +1023,34 @@ func _preload_room_art(map_id: String) -> void:
 			_preload_req.append(p)
 
 
+## Tồn M1 (Pixel 3: khung vào phòng Thuồng Luồng 145,8 ms — nạp + chuyển mã tờ trùm đồng bộ lúc trùm hiện): cửa mở mà phòng kế có trùm /
+## trùm phụ (`door_opened.next_boss`) → nạp tờ `trum/<id>.png` ở luồng nền; giữ tham chiếu (`_boss_hold`) tới lần mở cửa sau để ChainView
+## `load()` lấy ngay từ bộ đệm tài nguyên. Story 007.
+var _boss_req: String = ""
+var _boss_hold: Resource
+
+
+func _preload_boss_sheet(boss_id: String) -> void:
+	_collect_boss_sheet()
+	if boss_id == "":
+		return
+	var p := "res://assets/trum/%s.png" % boss_id
+	if p == _boss_req or not ResourceLoader.exists(p):
+		return
+	if ResourceLoader.load_threaded_request(p, "Texture2D") == OK:
+		_boss_req = p
+
+
+## Lấy kết quả nạp nền của tờ trùm khi xong (không chờ) — gọi mỗi khung từ _process và trước lượt nạp mới.
+func _collect_boss_sheet() -> void:
+	if _boss_req == "":
+		return
+	var st := ResourceLoader.load_threaded_get_status(_boss_req)
+	if st == ResourceLoader.THREAD_LOAD_LOADED or st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_boss_hold = ResourceLoader.load_threaded_get(_boss_req) if st == ResourceLoader.THREAD_LOAD_LOADED else null
+		_boss_req = ""
+
+
 ## Gọi cuối `_build_room`: bỏ các lượt nạp trước không dùng (của phòng vừa dựng mà không cần, hoặc đoán sai) — lấy kết quả rồi
 ## thả để loader không giữ ảnh. Giữ ảnh của phòng kế đã đoán (`_preload_next`) khi nó khác phòng vừa dựng: Miếu mở cửa ngay lúc vào
 ## phòng nên `door_opened` (nạp trước phòng sau Miếu) tới trước khi dựng xong Miếu.
@@ -1057,6 +1113,17 @@ func _update_pieces(w: World) -> void:
 ## 80% giữa ô hình quái; điểm bị che khi pixel mảnh tại đó đặc (alpha > 0,5 — đọc ảnh tờ mảnh, không theo bbox vì mảnh chéo như xác
 ## thuyền có bbox rỗng lớn). Không có ảnh CPU thì tính theo giao bbox.
 func piece_cover(s: Sprite2D) -> float:
+	return _piece_cover(s, -1.0)
+
+
+## `piece_cover(s) >= ratio` — cùng phép lấy mẫu nhưng DỪNG SỚM khi đã đủ / không thể đủ số điểm bị che (story 007: _update_see_through
+## gọi cho mọi quái mỗi khung, 49 mẫu × mảnh phía trước; kết quả bật / tắt bản nhìn xuyên y hệt).
+func piece_covers(s: Sprite2D, ratio: float) -> bool:
+	return _piece_cover(s, ratio) >= ratio
+
+
+## `stop_at` < 0: tỉ lệ che đủ 49 mẫu; ≥ 0: trả ngay 1,0 khi số điểm che đủ đạt `stop_at`, 0,0 khi phần còn lại không đủ để đạt.
+func _piece_cover(s: Sprite2D, stop_at: float) -> float:
 	var r := _sprite_rect(s)
 	if r.get_area() <= 0.0:
 		return 0.0
@@ -1076,8 +1143,16 @@ func piece_cover(s: Sprite2D) -> float:
 	var isz := Vector2(_piece_img.get_size())
 	var hit := 0
 	const N := 7
+	var need := int(ceil(stop_at * float(N * N) - 0.0001)) if stop_at >= 0.0 else -1
+	var seen := 0
 	for gy in N:
 		for gx in N:
+			if need >= 0:
+				if hit >= need:
+					return 1.0
+				if hit + (N * N - seen) < need:
+					return 0.0
+			seen += 1
 			var p := inner.position + inner.size * Vector2((gx + 0.5) / N, (gy + 0.5) / N)
 			for i in front:
 				var pr := _piece_rects[i]
@@ -1093,14 +1168,35 @@ func piece_cover(s: Sprite2D) -> float:
 
 
 ## Bản sao "nhìn xuyên" cho quái bị che ≥ 30% (chép khung, lật, vị trí, tỉ lệ; alpha theo quái đang hiện).
-func _update_see_through() -> void:
+## Story 007 (CPU Pixel 3: phòng 12 quái lấy mẫu che 12 × 49 điểm mỗi khung): `stagger` = true (gọi từ _process) thì mỗi quái chỉ đo lại độ
+## che 1 khung / XUYEN_STAGGER (lệch pha theo ô), giữa hai lần đo dùng kết quả cũ — bản nhìn xuyên vẫn bám vị trí / khung hình mỗi khung, chỉ
+## quyết định bật / tắt trễ tối đa 2 khung (33 ms). Ô đổi quái (uid khác) thì đo ngay. Gọi trực tiếp (test) = đo hết như trước.
+const XUYEN_STAGGER := 3
+var _cover_frame: int = 0
+var _cover_uid := PackedInt32Array()
+var _cover_on := PackedByteArray()
+
+
+func _update_see_through(stagger: bool = false) -> void:
 	var n := 0
+	_cover_frame += 1
+	if _cover_uid.size() != _enemy_sprites.size():
+		_cover_uid.resize(_enemy_sprites.size())
+		_cover_uid.fill(-1)
+		_cover_on.resize(_enemy_sprites.size())
 	if not _pieces.is_empty():
 		for i in _drawn_enemies.size():
 			if i >= _enemy_sprites.size() or n >= _xuyen.size():
 				break
 			var s := _enemy_sprites[i]
-			if not s.visible or s.texture == null or piece_cover(s) < XUYEN_RATIO:
+			if not s.visible or s.texture == null:
+				_cover_uid[i] = -1
+				continue
+			var uid := _drawn_enemies[i].uid
+			if not stagger or _cover_uid[i] != uid or (_cover_frame + i) % XUYEN_STAGGER == 0:
+				_cover_uid[i] = uid
+				_cover_on[i] = 1 if piece_covers(s, XUYEN_RATIO) else 0
+			if _cover_on[i] == 0:
 				continue
 			var g := _xuyen[n]
 			n += 1
@@ -1166,7 +1262,7 @@ func _update_player_ghost() -> void:
 	if mode != _player_ghost_mode:
 		_player_ghost_mode = mode
 		if on:
-			_player_ghost.material = _player_top_mat if mode == "tren" else _player_ink_mat
+			_player_ghost.material = _ghost_top_material() if mode == "tren" else _player_ink_mat
 	if on:
 		_player_ghost.texture = _player.texture
 		_player_ghost.region_enabled = _player.region_enabled
@@ -1181,6 +1277,12 @@ func _update_player_ghost() -> void:
 		_player_ghost.modulate = Color(1, 1, 1, _player.modulate.a)
 	if _player_ghost.visible != on:
 		_player_ghost.visible = on
+
+
+## Bản in lại "tren" (đủ màu + viền nghệ). Có trang phục: in lại bằng material trang phục (đúng màu đang mặc; bỏ viền nghệ — shader viền
+## giữ màu gốc của tờ, in đè màu gốc lên người chơi đang mặc màu khác sẽ sai hơn mất viền).
+func _ghost_top_material() -> Material:
+	return costume_material if costume_material != null else _player_top_mat
 
 
 ## Độ đậm sprite Long Quân đang vẽ: 0 = không vẽ (Hóa Rồng / ẩn), ngược lại alpha (nhấp nháy bất tử ≥ BLINK_ALPHA) — test.
@@ -1316,6 +1418,8 @@ func _update_props(w: World, delta: float) -> void:
 					frame = _anim_frame(anims, "hp%d" % clampi(hp3, 1, 3), 3 - clampi(hp3, 1, 3))
 			"bay_kep":
 				frame = _anim_frame(anims, "mo", 0) if g.tile(c) == Grid.TRAP else _anim_frame(anims, "sap", 1)
+				# Story 007 (chơi thử chương 2 lượt 2 B lỗi 5): bẫy còn giương mà người chơi trong TRAP_NEAR_PX thì răng lóe (nhấp sáng 6 Hz).
+				sp.self_modulate = trap_flash(g.tile(c) == Grid.TRAP, Grid.cell_center(c).distance_to(w.player.pos), _t)
 			"trong":
 				frame = _anim_frame(anims, drum_state(drum_ai(w), w, c), 0)
 			"chieng":
@@ -1527,7 +1631,7 @@ func _update_player(w: World, lag: float) -> void:
 	_player.visible = p.state != Player.State.DRAGON
 	_player.modulate = Color(1, 1, 1, BLINK_ALPHA if blink and int(_t * 15.0) % 2 == 1 else 1.0)
 	# Trúng đòn: chớp "in bản trắng" 60 ms trước khi nhấp nháy bất tử — đòn trúng "đập" vào mắt người chơi (02 §12).
-	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else null
+	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else costume_material
 	_weapon_row = weapon_row(w.state.weapon_id if w.state != null else "lao_dong")
 	_update_weapon(pinfo, weapon_col)
 	_update_stick(w, pinfo)
@@ -1800,14 +1904,28 @@ func _draw_shield(e: Enemy, c: Vector2) -> void:
 					if i % 2 == 0:
 						var t0 := lerpf(a0, a1, float(i) / n)
 						var t1 := lerpf(a0, a1, float(i + 1) / n)
-						_overlay.draw_arc(c, r, t0, t1, 4, Color(UiKit.MUC, 0.45), 1.0)
+						_arc_lines(_overlay, c, r, t0, t1, 4, Color(UiKit.MUC, 0.45), 1.0)
 			else:
-				_overlay.draw_arc(c, r, a0, a1, 14, UiKit.MUC, 3.0)
-				_overlay.draw_arc(c, r, a0 + 0.08, a1 - 0.08, 12, UiKit.TRANG, 1.2)
+				_arc_lines(_overlay, c, r, a0, a1, 14, UiKit.MUC, 3.0)
+				_arc_lines(_overlay, c, r, a0 + 0.08, a1 - 0.08, 12, UiKit.TRANG, 1.2)
 				for t: float in [a0, a1]:
 					var u := Vector2.from_angle(t)
 					_overlay.draw_line(c + u * (r - 2.5), c + u * (r + 2.5), UiKit.MUC, 1.5)
 			return
+
+
+## Cung tròn vẽ bằng `segs` đoạn draw_line có bề rộng (primitive 4 đỉnh — GL Compatibility gom lô được), thay draw_arc (= draw_polyline =
+## một polygon riêng = một draw call mỗi cung). Mỗi đoạn kéo dài nửa bề rộng ở hai đầu cho kín khớp nối (màu đặc; màu có alpha thì chỗ chồng
+## đậm hơn một chút — chỉ dùng cho nét mảnh / nét đặc).
+static func _arc_lines(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, segs: int, col: Color, width: float) -> void:
+	var n := maxi(1, segs)
+	var ext := width * 0.5 if col.a >= 0.99 else 0.0
+	var prev := c + Vector2.from_angle(a0) * r
+	for i in n:
+		var p := c + Vector2.from_angle(lerpf(a0, a1, float(i + 1) / float(n))) * r
+		var d := (p - prev).normalized() * ext
+		ci.draw_line(prev - d, p + d, col, width)
+		prev = p
 
 
 ## Tâm hitbox (px phòng, đã nội suy) của quái thứ i trong `_drawn_enemies`.
@@ -1918,7 +2036,7 @@ func _draw_door_hint() -> void:
 	var nhip := 0.5 + 0.5 * sin(_t * TAU * DOOR_HINT_HZ)
 	var a := 0.35 + 0.45 * nhip
 	_overlay.draw_circle(_door_hint_at - Vector2(0, 10), 18.0, Color(UiKit.NGHE, a * 0.5))
-	var dinh := _door_arrow_at + Vector2(0, -DOOR_ARROW_H * 0.5 + 3.0 * sin(_t * TAU * DOOR_HINT_HZ))
+	var dinh := _door_arrow_at + Vector2(0, -DOOR_ARROW_H * 0.5 + (0.0 if reduced_motion else 3.0 * sin(_t * TAU * DOOR_HINT_HZ)))
 	var hw := DOOR_ARROW_HALF_W
 	var mui := PackedVector2Array([dinh, dinh + Vector2(hw, 8), dinh + Vector2(3, 8), dinh + Vector2(3, DOOR_ARROW_H),
 			dinh + Vector2(-3, DOOR_ARROW_H), dinh + Vector2(-3, 8), dinh + Vector2(-hw, 8)])
@@ -2216,11 +2334,22 @@ func _draw_risen_water(g: Grid) -> void:
 			if g.tile(c) != Grid.FLOOR:
 				continue
 			var r := Rect2(Vector2(c) * T, Vector2(T, T))
-			fl.draw_rect(r, Color(RISE_FILL, 0.25 + 0.2 * pulse))
+			fl.draw_rect(r, Color(RISE_FILL, 0.3 + 0.3 * pulse))
+			# Story 007 (chơi thử chương 2 lượt 2 A lỗi 2: báo trước cột nước chỉ là vạch sáng mảnh): khung ô nhấp nháy như ô lau sắp cháy.
+			fl.draw_rect(r.grow(-1.0), Color(RISE_FOAM, 0.35 + 0.65 * pulse), false, 1.5)
 			var inner := x * 2 > Grid.W
 			var ex := r.position.x if inner else r.end.x       # mép giáp sàn khô (phía giữa phòng)
 			fl.draw_line(Vector2(ex, r.position.y), Vector2(ex, r.end.y), Color(RISE_FOAM, 0.4 + 0.6 * pulse), 2.0)
 			fl.draw_circle(r.get_center() + Vector2(0, -3.0 + 2.0 * pulse), 1.2, Color(RISE_FOAM, 0.4 + 0.6 * pulse))
+
+
+## Màu nhân của bẫy kẹp: giương (`armed`) và người chơi cách < TRAP_NEAR_PX → nhấp sáng (≤ ×1,6) theo TRAP_FLASH_HZ; còn lại trắng.
+## Ví dụ: `trap_flash(true, 20.0, 0.04)` sáng hơn Color.WHITE; `trap_flash(true, 40.0, 0.04)` = Color.WHITE.
+static func trap_flash(armed: bool, dist: float, t: float) -> Color:
+	if not armed or dist >= TRAP_NEAR_PX:
+		return Color.WHITE
+	var k := 1.0 + 0.6 * absf(sin(t * PI * TRAP_FLASH_HZ))
+	return Color(k, k, k * 0.85, 1.0)
 
 
 ## Bùn đầm chương 2 (ô `n`, chậm 25%): nền nướng chỉ là mảng tối, người chơi tưởng bóng ao (chơi thử 29/10 A lỗi 4). Vẽ thêm: bọt bùn
@@ -2235,7 +2364,7 @@ func _draw_mud() -> void:
 		var h := floor_hash(c.x, c.y)
 		fl.draw_rect(r, Color(RISE_INK, 0.18))
 		var b1 := r.position + Vector2(3.0 + float(h % 9), 3.0 + float((h >> 4) % 9))
-		var bob := 0.5 + 0.5 * sin(_t * 2.0 + float(h % 7))
+		var bob := 0.5 if reduced_motion else 0.5 + 0.5 * sin(_t * 2.0 + float(h % 7))
 		fl.draw_arc(b1, 1.4 + 0.5 * bob, 0.0, TAU, 8, Color(MUD_LINE, 0.65), 1.0)
 		fl.draw_arc(r.position + Vector2(4.0 + float((h >> 8) % 8), 6.0 + float((h >> 12) % 8)), 0.9, 0.0, TAU, 6, Color(MUD_LINE, 0.5), 1.0)
 		var sx := r.position.x + 2.0 + float((h >> 16) % 12)
@@ -2296,7 +2425,7 @@ func _draw_floor() -> void:
 		var vung: Rect2 = _ghost["vung"]
 		var sz := tex.get_size() * k
 		var amp := clampf((vung.size.y - sz.y) / 2.0 + 24.0, 0.0, 8.0 * float(_ghost["period"]) / TAU)
-		var c := vung.get_center() + Vector2(sin(_t * TAU / float(_ghost["period"]) * 0.5) * 3.0,
+		var c := vung.get_center() if reduced_motion else vung.get_center() + Vector2(sin(_t * TAU / float(_ghost["period"]) * 0.5) * 3.0,
 			sin(_t * TAU / float(_ghost["period"])) * amp)
 		var dest := Rect2(c - sz / 2.0, sz)
 		for wr: Rect2 in _ghost["water"]:
@@ -2314,7 +2443,8 @@ func _draw_shadows() -> void:
 	var p := w.player
 	_draw_boss_ink()
 	var feet := _player.position
-	if p.state != Player.State.DEAD and p.state != Player.State.DRAGON:
+	var player_on := p.state != Player.State.DEAD and p.state != Player.State.DRAGON
+	if player_on:
 		# Đế giấy sáng dưới chân (GĐMT lượt 3 T5: trên mỏm đá sọc mực Long Quân lẫn vào đá) — giấy điệp phẳng, dưới bóng + vòng nghệ.
 		var pad := PackedVector2Array()
 		for i in 16:
@@ -2322,6 +2452,22 @@ func _draw_shadows() -> void:
 			pad.append(feet + Vector2(cos(t) * 12.0, sin(t) * 4.6 - 0.5))
 		_shadows.draw_colored_polygon(pad, Color(UiKit.TRANG, 0.55))
 		_shadow(1, feet + Vector2(0, -0.5))
+	# Story 007 (draw call ≤ 60): bóng quái vẽ NGAY SAU bóng người chơi — cùng texture fx/bong.png nên gom MỘT lô (trước đây xen giữa là vòng
+	# nghệ / Long Khí / rễ / vệt độc → mỗi lần đổi texture một draw call). Quầng Ma Trơi (hình không texture) dồn xuống cuối.
+	var wisps: Array[int] = []
+	for i in _drawn_enemies.size():
+		var s := _enemy_sprites[i]
+		if not s.visible:
+			continue
+		var info := _info_for(_drawn_enemies[i].kind)
+		var foot := s.position
+		if bool(info.get("flying", false)):
+			foot += Vector2(0, FLYING_SHADOW_DROP)
+		var wpx := int(info["w"])
+		_shadow(0 if wpx <= 100 else (1 if wpx <= 160 else 2), foot)
+		if _drawn_enemies[i].kind == "ma_troi":
+			wisps.append(i)
+	if player_on:
 		# Vòng nghệ + 4 thoi dưới chân (HUONG §6.4): tìm ra nhân vật trong 0,2 s trên mọi nền.
 		if _ring_tex != null:
 			var rm: Dictionary = frames.get(KEY_RING, {})
@@ -2345,18 +2491,8 @@ func _draw_shadows() -> void:
 				_draw_burrow(e)
 			else:
 				_draw_dive_shadow(e)
-	for i in _drawn_enemies.size():
-		var s := _enemy_sprites[i]
-		if not s.visible:
-			continue
-		var info := _info_for(_drawn_enemies[i].kind)
-		var foot := s.position
-		if bool(info.get("flying", false)):
-			foot += Vector2(0, FLYING_SHADOW_DROP)
-		var wpx := int(info["w"])
-		_shadow(0 if wpx <= 100 else (1 if wpx <= 160 else 2), foot)
-		if _drawn_enemies[i].kind == "ma_troi":
-			_draw_wisp_glow(_enemy_center(i), s.modulate.a)
+	for i in wisps:
+		_draw_wisp_glow(_enemy_center(i), _enemy_sprites[i].modulate.a)
 
 
 ## Quầng lửa ma dưới Ma Trơi (chơi thử 29/10 B lỗi 6: quái nhạt nhất trên sàn chàm): 3 đĩa đồng tâm màu thân Ma Trơi (#70C8B8, kg_quai_c2
@@ -2365,11 +2501,56 @@ const WISP_GLOW := Color("#70C8B8")
 func _draw_wisp_glow(c: Vector2, a: float) -> void:
 	if a <= 0.02:
 		return
-	var pul := 1.0 + 0.08 * sin(_t * TAU * 1.5)
-	_shadows.draw_circle(c, 14.0 * pul, Color(WISP_GLOW, 0.10 * a))
-	_shadows.draw_circle(c, 10.5 * pul, Color(WISP_GLOW, 0.14 * a))
-	_shadows.draw_circle(c, 7.5 * pul, Color(WISP_GLOW, 0.22 * a))
-	_shadows.draw_arc(c, 14.0 * pul, 0.0, TAU, 24, Color(UiKit.MUC, 0.45 * a), 1.0)
+	var pul := 1.0 if reduced_motion else 1.0 + 0.08 * sin(_t * TAU * 1.5)
+	# Story 007 (draw call): 3 đĩa + 1 vòng = 4 polygon = 4 draw call mỗi Ma Trơi → MỘT texture dựng sẵn cùng hình (wisp_glow_texture),
+	# mọi quầng gom một lô với bóng quái.
+	var half := WISP_TEX_R * pul
+	_shadows.draw_texture_rect(wisp_glow_texture(), Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0), false, Color(1, 1, 1, a))
+
+
+const WISP_TEX_R := 15.5     # px logic: bán kính texture (vòng mực 14 + nửa nét + lề lọc)
+const WISP_TEX_K := 4        # px texture / px logic (như tờ HD ×4)
+var _wisp_tex: Texture2D
+
+
+## Quầng Ma Trơi dựng sẵn (một lần): 3 đĩa WISP_GLOW alpha 0,10 / 0,14 / 0,22 (bán kính 14 / 10,5 / 7,5) chồng nhau + vòng mực 0,45 nét 1 px
+## tại 14 — đúng thứ tự / alpha của bản vẽ polygon cũ, khử răng 1 texel.
+func wisp_glow_texture() -> Texture2D:
+	if _wisp_tex != null:
+		return _wisp_tex
+	var n := int(ceil(WISP_TEX_R * 2.0 * WISP_TEX_K))
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var ctr := float(n) / 2.0
+	# Hồ sơ theo bán kính (đối xứng tròn): bảng màu theo khoảng cách (bước 1/16 texel), rồi tô một góc phần tư và lật ra 4 góc.
+	const STEPS := 16
+	var prof: Array[Color] = []
+	for j in int(ceil(ctr * 1.5)) * STEPS:
+		var d := float(j) / float(STEPS) / WISP_TEX_K
+		var col := Color(WISP_GLOW, 0.0)
+		for disc: Vector2 in [Vector2(14.0, 0.10), Vector2(10.5, 0.14), Vector2(7.5, 0.22)]:
+			col = _over(col, Color(WISP_GLOW, disc.y * clampf((disc.x - d) * WISP_TEX_K + 0.5, 0.0, 1.0)))
+		col = _over(col, Color(UiKit.MUC, 0.45 * clampf((0.5 - absf(d - 14.0)) * WISP_TEX_K + 0.5, 0.0, 1.0)))
+		prof.append(col)
+	var h := n / 2
+	for y in h:
+		for x in h:
+			var j := mini(prof.size() - 1, int(Vector2(float(x) + 0.5 - ctr, float(y) + 0.5 - ctr).length() * STEPS))
+			var col := prof[j]
+			img.set_pixel(x, y, col)
+			img.set_pixel(n - 1 - x, y, col)
+			img.set_pixel(x, n - 1 - y, col)
+			img.set_pixel(n - 1 - x, n - 1 - y, col)
+	_wisp_tex = ImageTexture.create_from_image(img)
+	return _wisp_tex
+
+
+## Trộn "src over dst" (alpha thẳng).
+static func _over(dst: Color, src: Color) -> Color:
+	var a := src.a + dst.a * (1.0 - src.a)
+	if a <= 0.0:
+		return Color(src, 0.0)
+	var rgb := (Vector3(src.r, src.g, src.b) * src.a + Vector3(dst.r, dst.g, dst.b) * dst.a * (1.0 - src.a)) / a
+	return Color(rgb.x, rgb.y, rgb.z, a)
 
 
 ## Trùm chui ĐẤT (tờ trum/<kind>.png có `lan` = "dat" — Rết Tinh, 03 §5.2 B): không bóng nước.
@@ -2580,6 +2761,12 @@ func _draw_overlay() -> void:
 	var w := rc.world
 	if _door_hint_on:
 		_draw_door_hint()
+	# Story 007 (draw call ≤ 60; soak 29/10: phòng 9–12 quái tới 70–120 draw call): hai lượt — khiên của MỌI quái trước (vạch thẳng = primitive,
+	# gom một lô), rồi dấu trạng thái (một texture, một lô). Trước đây xen khiên / dấu từng quái → mỗi quái 3–4 lần đổi lô.
+	for i in _drawn_enemies.size():
+		var e := _drawn_enemies[i]
+		if e.anim != "an":
+			_draw_shield(e, _enemy_center(i))
 	for i in _drawn_enemies.size():
 		var e := _drawn_enemies[i]
 		var s := _enemy_sprites[i]
@@ -2589,7 +2776,6 @@ func _draw_overlay() -> void:
 		if not s.visible and e.chain == null:
 			_overlay.draw_circle(c, e.radius, UiKit.SON)
 			_overlay.draw_arc(c, e.radius, 0.0, TAU, 16, UiKit.MUC, 1.0)
-		_draw_shield(e, c)
 		_draw_status_marks(e, c)
 		_draw_lob_fruit(e)
 	_draw_bark_break(w)
@@ -2698,26 +2884,49 @@ func _draw_shrine_hint(w: World) -> void:
 		f.draw_string(_overlay.get_canvas_item(), at, shrine_hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FS, UiKit.NHU_SANG)
 
 
+## Story 007 (chơi thử chương 2 lượt 2 B lỗi 1: hàng 2–4 biểu tượng mỗi quái + số nhỏ thành mảng trắng che vạch báo trước khi bầy dồn):
+## mỗi quái tối đa MỘT dấu — trạng thái mạnh nhất theo STATUS_PRIORITY — và ẩn hẳn khi tâm quái cách người chơi < STATUS_HIDE_R px.
+const STATUS_PRIORITY: PackedStringArray = ["choang", "troi", "chay", "doc", "cham"]
+const STATUS_HIDE_R := 24.0
+
+
+## Dấu trạng thái sẽ vẽ trên quái `e` khi người chơi ở `player_pos` (px phòng): id trong STATUS_PRIORITY hoặc "" (không có / quá gần).
+## Ví dụ: quái vừa Cháy vừa Chậm, cách 60 px → "chay"; cách 20 px → "".
+static func status_mark(e: Enemy, player_pos: Vector2) -> String:
+	if player_pos.is_finite() and e.pos.distance_to(player_pos) < STATUS_HIDE_R:
+		return ""
+	for id in STATUS_PRIORITY:
+		match id:
+			"choang":
+				if e.stun_steps > 0:
+					return id
+			"troi":
+				if e.root_steps > 0:
+					return id
+			"chay":
+				if e.burn_steps > 0:
+					return id
+			"doc":
+				if e.poison_steps > 0:
+					return id
+			"cham":
+				if e.slow_steps > 0:
+					return id
+	return ""
+
+
 ## Dấu trạng thái trên đầu quái (02 §4.4) — `fx/dau_trang_thai.png` (hàng = Cháy/Độc/Chậm/Trói/Choáng, 2 khung nhấp), 12 px logic,
-## xếp ngang giữa đầu quái.
+## giữa đầu quái; một dấu mỗi quái (`status_mark`, story 007).
 func _draw_status_marks(e: Enemy, c: Vector2) -> void:
 	if _status_tex == null:
 		return
 	var meta: Dictionary = frames.get(KEY_STATUS, {})
 	var order: Array = meta.get("thu_tu", ["chay", "doc", "cham", "troi", "choang"])
-	var on := PackedStringArray()
-	if e.burn_steps > 0:
-		on.append("chay")
-	if e.poison_steps > 0:
-		on.append("doc")
-	if e.slow_steps > 0:
-		on.append("cham")
-	if e.root_steps > 0:
-		on.append("troi")
-	if e.stun_steps > 0:
-		on.append("choang")
-	if on.is_empty():
+	var pp := rc.world.player.pos if rc != null and rc.world != null else Vector2.INF
+	var mark := status_mark(e, pp)
+	if mark == "":
 		return
+	var on := PackedStringArray([mark])
 	var kp := Vector2(UiKit.khung_px(meta, Vector2i(48, 48)))
 	var k := UiKit.ti_le(meta) if meta.has("ti_le") else 0.25
 	var sz := kp * k
@@ -2876,6 +3085,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 			Events.DOOR_OPENED:
 				_door_open_t = _t
 				_preload_room_art(str(e.get("next_map", "")))
+				_preload_boss_sheet(str(e.get("next_boss", "")))
 			Events.ROOM_STARTED:
 				_door_open_t = -1.0
 				_bd = {}
@@ -2950,10 +3160,16 @@ func _update_orbs(delta: float) -> void:
 
 ## Số sát thương trên quái `uid`. Cùng quái + cùng kiểu đã có số mới hiện < POPUP_MERGE_S → CỘNG vào số đó (đòn nhiều tia / nhiều
 ## đốt rồng trúng một lượt không còn "15" đè "15"); chí mạng gộp thì dập lại. Trả về ô pool.
+## Cửa sổ gộp số (giây) cho một đòn `amount`: số nhỏ (< POPUP_SMALL) gộp trong POPUP_MERGE_SMALL_S (story 007: chơi thử chương 2 lượt 2
+## B lỗi 1 — số Cháy / Độc / tia nhỏ chồng nhau che vạch báo trước), số thường trong POPUP_MERGE_S.
+static func merge_window(amount: int) -> float:
+	return POPUP_MERGE_SMALL_S if amount < POPUP_SMALL else POPUP_MERGE_S
+
+
 func popup_damage(amount: int, at: Vector2, kind: String, uid: int) -> int:
 	if uid >= 0:
 		for j in POPUP_POOL:
-			if _popup_age[j] < POPUP_MERGE_S and _popup_uid[j] == uid and _popup_kind[j] == kind:
+			if _popup_age[j] < merge_window(amount) and _popup_uid[j] == uid and _popup_kind[j] == kind:
 				_popup_amount[j] += amount
 				_relabel_popup(j, str(_popup_amount[j]))
 				if kind == "chi_mang":

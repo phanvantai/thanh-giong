@@ -1,12 +1,12 @@
 # Story 007: Hoàn thiện nội dung và chất lượng (M4–M5)
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-10-29
 
 ## Context
 
@@ -34,7 +34,7 @@
 - [ ] Hiệu ứng trên Pixel 3 nguội (rút sạc): p99 khung ≤ 20 ms ở cảnh xấu nhất, 60 fps ổn định, draw call ≤ 60, bộ nhớ ≤ 250 MB, app ≤ 80 MB, khởi động ≤ 3 s tới Làng. (Đo 20/10: p99 32,9 ms, PSS 432 MB, 87 draw call ở Miếu, khởi động 6–7 s.)
 - [ ] `do_hieu_nang.gd` đạt `docs/07 §10` trên Mac (headless).
 - [ ] APK chạy liên tục 30 phút trên Pixel 3 không lỗi.
-- [ ] Cài đặt đủ, trộn âm xong; chủ dự án duyệt bản "ứng viên 1.0".
+- [ ] Cài đặt đủ, trộn âm xong; agent chơi thử duyệt bản "ứng viên 1.0" (29/10, chủ dự án: chỉ chơi bản trên TestFlight / internal test ở story 008).
 
 ---
 

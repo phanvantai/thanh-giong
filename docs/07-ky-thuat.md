@@ -361,7 +361,7 @@ python3 tools/kiem_doc_duoc.py "$HOME/Library/Application Support/Godot/app_user
 # Mã thoát: 0 mọi ảnh ĐẠT, 1 có TRƯỢT, 2 có KHÔNG ĐÁNH GIÁ (thiếu/rỗng json) mà không TRƯỢT. Tự kiểm: --tu-kiem. Chi tiết: docs/TESTING.md §6.
 ```
 `--anh=<tên>`: tên file trong `user://anh/`; nếu bắt đầu bằng `/` thì là đường dẫn tuyệt đối (dùng cho thư mục tạm của agent). Lệnh `anh` trong kịch bản chạm theo cùng luật.
-Cờ dòng lệnh (`main.gd`): `--moi` (xóa hồ sơ), `--menu`, `--seed=N`, `--chuong=`, `--phong=`, `--do-kho=thuong|ac_mong`, `--thu-thach=YYYYMMDD`, `--vu-khi=`,
+Cờ dòng lệnh (`main.gd`): `--moi` (xóa hồ sơ), `--menu`, `--seed=N`, `--chuong=`, `--phong=`, `--do-kho=thuong|ac_mong`, `--thu-thach=YYYYMMDD`, `--luyen-trum=<id trùm>`, `--ngay=YYYYMMDD` (ghim ngày hôm nay), `--vu-khi=`,
 `--ky-nang=a,b`, `--than-khi=`, `--vo-so=N` (vỏ sò trong lượt lúc vào), `--bat-tu`, `--toc=N`, `--tu-dong[=mức]`, `--kich-ban=`, `--anh=` + `--cho=`, `--ho-so=`, `--ngon-ngu=vi|en`, `--mo-het`.
 Ảnh chụp lưu vào thư mục dữ liệu người dùng của Godot trên Mac (`~/Library/Application Support/Godot/app_userdata/<tên project>/anh/`).
 Agent kiểm thử đọc ảnh (công cụ Read xem được PNG) và mô tả bất thường: chữ cắt, nút chồng, đạn khó thấy, hình sai chỗ.

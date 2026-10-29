@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqopbq402b01q"
-path.bptc="res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.bptc.ctex"
-path.astc="res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.astc.ctex"
+path="res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/fx/no_vo_dau.png"
-dest_files=["res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.bptc.ctex", "res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.astc.ctex"]
+dest_files=["res://.godot/imported/no_vo_dau.png-1658719e45148c4f61b4573ed8dd1563.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -130,12 +130,16 @@ static func draw_offer(rules: RulesData, owned: Dictionary, unlocked: Array, rng
 		opts: Dictionary = {}) -> PackedStringArray:
 	var g_thuong := PackedStringArray()
 	var g_quy := PackedStringArray()
+	# "Nhất hành" (thử thách ngày, `opts.hanh`): chỉ kỹ năng của hành đó + trung tính, không Song Kỹ; thiếu thẻ thì bù HEAL_CARD (02 §14).
+	var only := str(opts.get("hanh", ""))
 	for id in pool(rules, owned, unlocked):
+		if only != "" and not str((rules.skills[id] as Dictionary).get("hanh", "")) in [only, "trung_tinh"]:
+			continue
 		if tier_of(rules, id) == QUY:
 			g_quy.append(id)
 		else:
 			g_thuong.append(id)   # bậc lạ / "than" ghi nhầm ở kỹ năng thường → coi như Thường
-	var groups := {THUONG: g_thuong, QUY: g_quy, THAN: eligible_twins(rules, owned)}
+	var groups := {THUONG: g_thuong, QUY: g_quy, THAN: eligible_twins(rules, owned) if only == "" else PackedStringArray()}
 	var rates := tier_rates(rules, float(opts.get("than_bonus", 0.0)))
 	var min_tier := str(opts.get("min_tier", ""))
 	var tier_only := str(opts.get("tier_only", ""))

@@ -7,10 +7,20 @@ extends Node
 ##      dan_ta=<> quai=<> hat=<> dc=<draw call> cpu=<ms xử lý> nho=<MB tĩnh> rong=<0|1>
 ## Đổi phòng: `HN-PHONG phong=<n> giay=<> khung=<> fps=<> tb=<> p99=<> max=<> dan_dich_max=<> quai_max=<>`.
 ## Hết lượt / thoát: `HN-TONG ...` (bỏ WARMUP_FRAMES khung đầu) — tools/pixel3.sh `hieu_nang` lọc các dòng này.
+## Tách thời gian khung (29/10, story 007): `xl=<TB>/<p99>` ms xử lý script (mọi _process, từ nút mốc ưu tiên −100000 tới node này) và
+## `ve=<TB>/<p99>` ms CPU dựng hình (RenderingServer frame_pre_draw → frame_post_draw). Khoảng khung − xl − ve ≈ chờ vsync / GPU.
+## Thử A/B lớp vẽ (tìm chỗ tốn GPU): `--an-lop=Ten1,Ten2` ẩn các nút có tên đó trong cảnh hiện tại (find_child, áp lại mỗi chu kỳ in).
+## Khung đầu tiên vẽ xong: `HN-KHUNG-DAU ms=<Time.get_ticks_msec()> man=<tên màn của main>` (khởi động tới Làng, 07 §10 ≤ 3 s).
 
 const WARMUP_FRAMES := 60
 
 var interval: float = 1.0
+var hide_layers: PackedStringArray = PackedStringArray()
+var loop_runs: bool = false               # --hn-lap: hết lượt 3 s thì main.go_to("luot") — chạy dài liên tục (soak 30 phút, story 007 AC6)
+var _last_world: Object = null
+var _idle_t: float = 0.0
+var runs_done: int = 0
+var dump_resources: bool = false          # --hn-tai-nguyen: đầu mỗi phòng in số đối tượng / tài nguyên / nút (bộ nhớ, story 007)
 
 var _last_us: int = 0
 var _frames_seen: int = 0
@@ -19,18 +29,69 @@ var _win := PackedFloat64Array()        # khung trong chu kỳ in hiện tại
 var _room := PackedFloat64Array()       # khung trong phòng hiện tại
 var _all := PackedFloat64Array()        # cả lượt
 var _room_index: int = -1
+var _room_map: String = ""
+var _build_seen: float = -1.0
 var _room_t0: float = 0.0
 var _max := {"dan_dich": 0, "dan_ta": 0, "quai": 0, "hat": 0, "dc": 0}
 var _room_max := {"dan_dich": 0, "quai": 0}
 var _dragon_s: float = 0.0
 var _summary_done: bool = false
+var _proc_t0: int = 0                   # µs đầu lượt _process (nút mốc chạy trước mọi nút)
+var _pre_us: int = 0
+var _first_draw: bool = false
+var _win_proc := PackedFloat64Array()
+var _win_draw := PackedFloat64Array()
+var _all_proc := PackedFloat64Array()
+var _all_draw := PackedFloat64Array()
+
+
+## Nút mốc: chạy trước mọi _process (ưu tiên −100000) để PerfLog đo thời gian xử lý script của cả khung.
+class Moc:
+	extends Node
+	var log_node: Node
+
+	func _process(_delta: float) -> void:
+		log_node.set("_proc_t0", Time.get_ticks_usec())
 
 
 func _ready() -> void:
 	process_priority = 1000
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var all := OS.get_cmdline_user_args()
+	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang")):   # cùng nguồn cờ như CoThu.gop
+		all.append_array(CoThu.doc(CoThu.FILE if OS.is_debug_build() else CoThu.FILE_HIEU_NANG))
+	for a in all:
+		if a.begins_with("--an-lop="):
+			hide_layers = a.substr(9).split(",", false)
+		elif a == "--hn-tai-nguyen":
+			dump_resources = true
+		elif a == "--hn-lap":
+			loop_runs = true
+		elif a == "--hn-truc-tiep":
+			# thử: vẽ thẳng lên màn (bỏ render target trung gian của viewport gốc + lượt chép ra màn). Không đọc được ảnh viewport (--anh).
+			RenderingServer.viewport_set_render_direct_to_screen(get_tree().root.get_viewport_rid(), true)
+			print("HN-TRUC-TIEP bat")
+	var moc := Moc.new()
+	moc.log_node = self
+	moc.process_priority = -100000
+	moc.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(moc)
+	RenderingServer.frame_pre_draw.connect(func() -> void: _pre_us = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(_on_post_draw)
 	print("HN-BAT chu_ky=%.2f s, may=%s, man=%s, vsync=%d" % [interval, OS.get_model_name(), str(DisplayServer.screen_get_size()),
 		DisplayServer.window_get_vsync_mode()])
+
+
+func _on_post_draw() -> void:
+	var now := Time.get_ticks_usec()
+	if not _first_draw:
+		_first_draw = true
+		var scene := get_tree().current_scene
+		print("HN-KHUNG-DAU ms=%d man=%s" % [Time.get_ticks_msec(), str(scene.get("_screen")) if scene != null else "?"])
+	if _pre_us > 0 and _frames_seen > WARMUP_FRAMES:
+		var d := float(now - _pre_us) / 1000.0
+		_win_draw.append(d)
+		_all_draw.append(d)
 
 
 func _rc() -> RunController:
@@ -47,6 +108,10 @@ func _process(_delta: float) -> void:
 		ms = float(now - _last_us) / 1000.0
 	_last_us = now
 	_frames_seen += 1
+	if _proc_t0 > 0 and _frames_seen > WARMUP_FRAMES:
+		var pm := float(now - _proc_t0) / 1000.0
+		_win_proc.append(pm)
+		_all_proc.append(pm)
 	var rc := _rc()
 	var w: World = rc.world if rc != null else null
 	if ms > 0.0 and _frames_seen > WARMUP_FRAMES:
@@ -54,7 +119,17 @@ func _process(_delta: float) -> void:
 		_room.append(ms)
 		_all.append(ms)
 		_t += ms / 1000.0
+	if loop_runs:
+		_tick_loop(w, _delta)
 	if w == null:
+		if _sum(_win) >= interval * 1000.0:
+			var s0 := _stats(_win)
+			print("HN t=%.1f man=ngoai fps=%.1f tb=%.2f p99=%.2f max=%.2f %s tex=%.1f vram=%.1f nho=%.0f" % [_t, s0["fps"], s0["mean"], s0["p99"],
+				s0["max"], _split_text(_win_proc, _win_draw), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+			_win.clear()
+			_win_proc.clear()
+			_win_draw.clear()
 		return
 	var eb := w.enemy_bullets.count
 	var pb := w.player_bullets.count
@@ -77,21 +152,38 @@ func _process(_delta: float) -> void:
 		if _room_index >= 0:
 			_print_room()
 		_room_index = ri
+		_room_map = w.room.map_id if w.room != null else ""
+
+		if dump_resources:
+			print("HN-DOI-TUONG phong=%d obj=%d res=%d node=%d orphan=%d nho_tinh=%.1f MB" % [ri, Performance.get_monitor(Performance.OBJECT_COUNT),
+				Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
 		_room_t0 = _t
 		_room.clear()
 		_room_max = {"dan_dich": eb, "quai": en}
+	if wv != null and wv.last_build_room_ms != _build_seen:   # mỗi lần WorldView dựng lại phòng (đổi phòng / hết màn chờ)
+		_build_seen = wv.last_build_room_ms
+		print("HN-DUNG-PHONG phong=%d map=%s dung_ms=%.1f lon_nhat_ms=%.1f" % [ri, _room_map, wv.last_build_room_ms, wv.max_build_room_ms])
 	if _sum(_win) >= interval * 1000.0:
+		_apply_hide()
 		var s := _stats(_win)
 		# tex / vram (D lượt 2): MB texture + MB tổng bộ nhớ video Godot tự đếm — tách phần texture khỏi "GL mtrack" của meminfo
-		print("HN t=%.1f phong=%d man=%s fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich=%d dan_ta=%d quai=%d hat=%d dc=%d cpu=%.2f nho=%.0f rong=%d tex=%.1f vram=%.1f" % [
+		print(("HN t=%.1f phong=%d man=%s fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich=%d dan_ta=%d quai=%d hat=%d dc=%d cpu=%.2f nho=%.0f rong=%d tex=%.1f vram=%.1f" % [
 			_t, ri, _screen(w), s["fps"], s["mean"], s["p99"], s["max"], s["over20"], s["over33"], eb, pb, en, hat, dc,
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 			1 if dragon else 0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
-			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0]) + " " + _split_text(_win_proc, _win_draw))
 		_win.clear()
+		_win_proc.clear()
+		_win_draw.clear()
+	if w != _last_world:
+		_last_world = w
+		_summary_done = false
+		_room_index = -1
 	if w.is_over() and not _summary_done:
 		_print_room()
 		_print_summary("het_luot=" + w.result)
+		runs_done += 1
 
 
 func _notification(what: int) -> void:
@@ -113,17 +205,52 @@ func _print_room() -> void:
 	if _room.is_empty():
 		return
 	var s := _stats(_room)
-	print("HN-PHONG phong=%d giay=%.1f khung=%d fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich_max=%d quai_max=%d" % [
-		_room_index, _t - _room_t0, _room.size(), s["fps"], s["mean"], s["p99"], s["max"], s["over20"], s["over33"],
+	print("HN-PHONG phong=%d map=%s giay=%.1f khung=%d fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich_max=%d quai_max=%d" % [
+		_room_index, _room_map, _t - _room_t0, _room.size(), s["fps"], s["mean"], s["p99"], s["max"], s["over20"], s["over33"],
 		int(_room_max["dan_dich"]), int(_room_max["quai"])])
 
 
 func _print_summary(reason: String) -> void:
 	_summary_done = true
 	var s := _stats(_all)
-	print("HN-TONG %s giay=%.1f khung=%d fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich_max=%d dan_ta_max=%d quai_max=%d hat_max=%d dc_max=%d rong_giay=%.1f" % [
+	print(("HN-TONG %s giay=%.1f khung=%d fps=%.1f tb=%.2f p99=%.2f max=%.2f tre20=%d tre33=%d dan_dich_max=%d dan_ta_max=%d quai_max=%d hat_max=%d dc_max=%d rong_giay=%.1f" % [
 		reason, _t, _all.size(), s["fps"], s["mean"], s["p99"], s["max"], s["over20"], s["over33"], int(_max["dan_dich"]),
-		int(_max["dan_ta"]), int(_max["quai"]), int(_max["hat"]), int(_max["dc"]), _dragon_s])
+		int(_max["dan_ta"]), int(_max["quai"]), int(_max["hat"]), int(_max["dc"]), _dragon_s]) + " " + _split_text(_all_proc, _all_draw))
+
+
+## --hn-lap: không có lượt đang chơi (hết lượt, màn Kết quả, lời kết / tranh sau khi thắng chương, Làng) quá 4 s → main.go_to("luot").
+func _tick_loop(w: World, delta: float) -> void:
+	if w != null and not w.is_over():
+		_idle_t = 0.0
+		return
+	_idle_t += delta
+	if _idle_t <= 4.0:
+		return
+	_idle_t = 0.0
+	var scene := get_tree().current_scene
+	print("HN-LAP luot=%d nho_tinh=%.1f MB obj=%d node=%d" % [runs_done + 1, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+	if scene != null and scene.has_method("go_to"):
+		scene.call("go_to", "luot")
+
+
+func _apply_hide() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	for nm in hide_layers:
+		var n := scene.find_child(nm, true, false)
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+		elif n is CanvasLayer:
+			(n as CanvasLayer).visible = false
+
+
+## "xl=<TB>/<p99> ve=<TB>/<p99>" (ms) — thời gian xử lý script và CPU dựng hình của các khung đã gom.
+static func _split_text(proc: PackedFloat64Array, draw: PackedFloat64Array) -> String:
+	var a := _stats(proc)
+	var b := _stats(draw)
+	return "xl=%.2f/%.2f ve=%.2f/%.2f" % [a["mean"], a["p99"], b["mean"], b["p99"]]
 
 
 static func _sum(a: PackedFloat64Array) -> float:

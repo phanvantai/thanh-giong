@@ -243,7 +243,7 @@ mua người dùng: giữ chân ngày 1 ≈ 30–35%, ngày 7 ≈ 10–12%; tỉ
 | `user://ho_so.json` | JSON (chỉ chuỗi, bool, số nhỏ) | Bảng trường dưới; mẫu chuẩn `tests/ho_so/trong.json` (luồng A và F dùng chung) | Sau mỗi thay đổi tiền/mở khóa, kết thúc lượt, đổi cài đặt, app xuống nền |
 | `user://luot_choi.txt` | `var_to_str` (giữ đúng `int` 64 bit cho seed) | Trạng thái lượt ở **đầu phòng**: seed lượt, chương, độ khó, thử thách ngày (nếu có), cài đặt ảnh hưởng luật lúc bắt đầu lượt (Hóa Rồng tự động), chỉ số phòng, vũ khí + cấp, danh sách kỹ năng (id, số chồng), Thần khí, máu hiện tại / tối đa, Long Khí, vỏ sò trong lượt, lượt đổi thẻ còn lại (miễn phí / trả phí), đã hồi sinh chưa (2 loại), món đã mua ở Chợ, sơ đồ đã dùng gần đây, trạng thái RNG; **`cho_hoi_sinh: bool`** | Đầu mỗi phòng (sau màn chuyển); **ngay khi máu về 0** (ghi `cho_hoi_sinh = true`, giữ trạng thái đầu phòng); xóa khi lượt kết thúc |
 
-Trường của `ho_so.json` (`save_version` = 1):
+Trường của `ho_so.json` (`save_version` = 2 từ story 007 — 1 → 2: id trang phục `long_vuong_giap` → `tp_long_vuong`, `trum_da_gap` bù từ `trum_da_ha`, thêm `thu_tich_moc`, `cai_dat.giam_chuyen_dong`):
 
 | Khóa | Kiểu | Dùng ở |
 |---|---|---|
@@ -258,6 +258,7 @@ Trường của `ho_so.json` (`save_version` = 1):
 | `ky_nang_mo` | `[id]` (24 mở sẵn không lưu) | 02 §7.3 |
 | `thu_tich` | `[id trang]` | §5.1 |
 | `thu_tich_moi` | `[id trang]` chưa xem (chấm đỏ) | 05 §4.2 |
+| `thu_tich_moc` | int — số mốc 10 trang đã trả 30 ngọc (§2.2) | §5.1 |
 | `thanh_tuu` | `{id: {"xong": bool, "nhan": bool}}` | §5.2 |
 | `dem` | `{"quai_ha": int, "hoa_rong": int, "thu_thach_thang": int, "khong_xuoc_lien": int}` | tt13, tt16–17, tt23, tt15 |
 | `trang_phuc_co`, `trang_phuc_dung` | `[id]`, `id` | §6 |
@@ -270,7 +271,7 @@ Trường của `ho_so.json` (`save_version` = 1):
 | `ruong_ngay` | `"YYYYMMDD"` đã mở | §7.1 |
 | `quang_cao_hom_nay` | `{"ngay": "YYYYMMDD", "so": int}` | §7.1 |
 | `quyen_mua` | `[id sản phẩm]` (bộ đệm; nguồn chuẩn là store) | §7.2 |
-| `cai_dat` | `{"nhac": float, "hieu_ung": float, "rung": bool, "ban_kinh_can": int, "an_can": bool, "hoa_rong_tu_dong": bool, "hien_so": bool, "rung_man": float, "ngon_ngu": "vi"\|"en"}` | 05 §5 |
+| `cai_dat` | `{"nhac": float, "hieu_ung": float, "rung": bool, "ban_kinh_can": int, "an_can": bool, "hoa_rong_tu_dong": bool, "hien_so": bool, "rung_man": float, "ngon_ngu": "vi"\|"en", "giam_chuyen_dong": bool}` | 05 §5 (Giảm chuyển động: story 007) |
 
 Thêm trường thì tăng `save_version` và viết hàm chuyển đổi; test đọc mẫu cũ (07 §9.6).
 

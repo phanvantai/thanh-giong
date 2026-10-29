@@ -51,6 +51,9 @@ const SUB_BOSS_FREEZE_SCALE := 0.05        # máu ≤ 25%: đỏ viền + tim đ
 
 var rc: RunController
 var shake_scale: float = 1.0          # Cài đặt › Rung màn (0 / 0,5 / 1)
+## Cài đặt › Giảm chuyển động (Profile.reduced_motion, story 007): không rung màn, không chớp trắng toàn màn khi hạ trùm. Khựng / chậm thời
+## gian, viền đỏ trúng đòn, màn tối Hóa Rồng giữ (không phải chuyển động; viền đỏ là phản hồi trúng đòn).
+var reduced_motion: bool = false
 var vibrate_enabled: bool = true      # Cài đặt › Rung máy
 var offset: Vector2 = Vector2.ZERO
 var red_edge_left: float = 0.0        # giây còn lại của viền đỏ mép màn khi trúng đòn (HUD vẽ)
@@ -74,10 +77,11 @@ var _rng := RandomNumberGenerator.new()   # chỉ cho hiển thị (không phả
 func _init(p_rc: RunController = null) -> void:
 	rc = p_rc
 	_rng.seed = 12345
+	reduced_motion = Profile.reduced_motion()
 
 
 func shake(amplitude_px: float, seconds: float) -> void:
-	var a := amplitude_px * shake_scale
+	var a := 0.0 if reduced_motion else amplitude_px * shake_scale
 	if a <= 0.0:
 		return
 	if a >= _shake_amp * (_shake_left / maxf(_shake_total, 0.001)):
@@ -120,13 +124,13 @@ func react(e: Dictionary) -> void:
 				shake_level(Level.VUA)
 				if rc != null:
 					rc.slow_motion(SUB_BOSS_FREEZE_SCALE, SUB_BOSS_FREEZE_S)
-				white_left = white_total
+				white_left = 0.0 if reduced_motion else white_total
 			else:
 				# 02 §12 "Trùm chết": chậm thời gian 0,25× trong 1,2 s, rung 4 px, rung máy 40 ms (40 hạt: WorldView), chớp trắng.
 				if rc != null:
 					rc.slow_motion(0.25, 1.2)
 				shake_level(Level.TRUM, 0.4)
-				white_left = white_total
+				white_left = 0.0 if reduced_motion else white_total
 				vibrate(40)
 		Events.PLAYER_HIT:
 			shake_level(Level.MANH)

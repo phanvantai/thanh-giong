@@ -7,7 +7,8 @@ extends Control
 ## 44 × 44: `o_mo` (hình trang), `o_moi` (góc son: mở mà chưa xem), `o_chua_mo` ("?"). Chạm ô → trang: tên, `khung_tranh` có hình,
 ## nhãn nguồn `nhan_<loai>` theo từng trang (bản dev: chữ đỏ "Bản nháp" cho `chua_doi_chieu`), chữ 2–4 câu; trang chưa mở: "?", tên nhóm,
 ## gợi ý cách mở (`goi_y`). Xem trang thì bỏ chấm mới (`thu_tich_moi`) và lưu hồ sơ. Luật mở ở ThuTich (src/meta/thu_tich.gd).
-## Luyện trùm (05 §4.11, 02 §9) thuộc story 007 — chưa có nút.
+## Luyện trùm (05 §4.11, 02 §9; story 007): trang trùm / trùm phụ đã GẶP (LuyenTrum.met — kể cả trang chưa mở vì chưa hạ) có nút
+## **Luyện trùm** + dòng phụ "Không nhận thưởng" → `practice_requested(kind)` (main.gd dựng lượt LuyenTrum, xong về lại Thư Tịch).
 ## Story 006: hàng "Tranh truyện" dưới trang mở đầu — xem lại tranh đã xem (03 §1.3 "xem lại trong Thư Tịch") + lời kết; chạm ô →
 ## `story_requested(id)` (main.gd mở StoryViewer ở chế độ xem lại, xong quay về Thư Tịch). Ô chưa xem: "?" (tắt).
 ##
@@ -16,6 +17,7 @@ extends Control
 
 signal back_requested
 signal story_requested(id: String)
+signal practice_requested(kind: String)
 
 const NEN := "res://assets/ui/man/man_nen.png"
 const SHEET := "res://assets/ui/man/thu_tich.png"
@@ -374,6 +376,19 @@ func open_page(id: String) -> void:
 		hint.name = "GoiY"
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(hint)
+	var boss := LuyenTrum.kind_of_page(id)
+	if boss != "" and LuyenTrum.met(profile, boss):
+		var lt := UiKit.button(UiKit.tr_or("ui.thu_tich.luyen_trum", "Luyện trùm"), Vector2(160, 36))
+		lt.name = "NutLuyenTrum"
+		lt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		lt.pressed.connect(func() -> void:
+			UiKit.ui_sound(self)
+			practice_requested.emit(boss))
+		box.add_child(lt)
+		var sub := UiKit.label(UiKit.tr_or("ui.thu_tich.khong_thuong", "Không nhận thưởng"), 8, UiKit.CHU_LAN, true)
+		sub.name = "KhongThuong"
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(sub)
 	var close := UiKit.button(UiKit.tr_or("ui.thu_tich.dong", "Đóng"), Vector2(120, 36))
 	close.name = "NutDong"
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

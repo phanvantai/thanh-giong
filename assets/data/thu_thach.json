@@ -1,0 +1,26 @@
+{
+  "_ghi_chu": "Thử thách ngày (docs/02 §9, 04 §2.2, 05 §4.12; story 007). Seed = YYYYMMDD theo ngày giờ máy; chương = 1 + seed % 3 (chưa mở → chương cao nhất đã mở); 2 luật rút theo seed (ThuThach.rules_for, LCG tất định — không phụ thuộc RandomNumberGenerator); không bảng Hồi sinh? (lõi: World._can_revive khi `thu_thach` ≠ null). Thưởng lần thắng đầu trong ngày 300 vỏ sò + 10 ngọc; tới phòng `phong_moc` lần đầu trong ngày 100 vỏ sò. Luật: `he_so` đi thẳng vào tiêu đề lượt (`cai_dat_luat.thu_thach.he_so`) — lõi đọc từ tiêu đề, dữ liệu này đổi sau cũng không lệch bản phát lại cũ. `ap_dung`: `tieu_de` (main/ThuThach áp khi dựng tiêu đề: vũ khí, kỹ năng khởi đầu qua go_loi.ky_nang) | `loi` (lõi phải đọc he_so — xem `co_hieu_luc`). Chỉ luật `co_hieu_luc: true` được rút: luật `loi` bật khi World đọc he_so tương ứng (bàn giao W3, xem `moc_loi`). 29/10 tối (W3, story 007): cả 8 luật `loi` đã có móc lõi (RunState.challenge_mod / challenge_element; test tests/test_thu_thach_loi.gd) → co_hieu_luc true. Chữ: thu_thach.luat.<id>.ten / .mo_ta ở localization/chuoi.csv.",
+  "thuong": {"thang": {"vo_so": 300, "ngoc_trai": 10}, "phong_moc": {"vo_so": 100}},
+  "phong_moc": 10,
+  "so_luat": 2,
+  "luat": [
+    {"id": "dan_nhanh", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"toc_dan": 1.3, "bo_tran_dan": true},
+      "moc_loi": "Spawner.difficulty_mults bullet_speed ×toc_dan; bỏ kẹp tran_toc_dan khi bo_tran_dan"},
+    {"id": "chi_riu", "ap_dung": "tieu_de", "co_hieu_luc": true, "vu_khi": "riu_xeo", "du_phong": "lao_dong"},
+    {"id": "mot_hanh", "ap_dung": "loi", "co_hieu_luc": true, "hanh": ["kim", "thuy", "moc", "hoa", "tho"],
+      "moc_loi": "Skills.draw_offer: chỉ kỹ năng hành `he_so.hanh` + trung tính; thiếu thẻ thì bù HEAL_CARD (02 §14)"},
+    {"id": "tinh_anh", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"tinh_anh": 2.0},
+      "moc_loi": "Spawner: tỉ lệ Tinh Anh ×tinh_anh"},
+    {"id": "khong_hoi", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"khong_hoi": true},
+      "moc_loi": "SkillEffects: kỹ năng không hồi máu (Miếu vẫn hồi)"},
+    {"id": "rong_gian", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"long_khi": 2.0},
+      "moc_loi": "LongKhi: mọi nguồn nạp ×long_khi"},
+    {"id": "bay_dong", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"ngan_sach": 1.4, "mau_quai": 0.7},
+      "moc_loi": "Spawner: ngân sách phòng ×ngan_sach; difficulty_mults hp ×mau_quai"},
+    {"id": "khoi_dau", "ap_dung": "tieu_de", "co_hieu_luc": true, "ky_nang_quy": 3},
+    {"id": "mau_mong", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"mau_toi_da": 0.7, "cong": 1.3},
+      "moc_loi": "World.start hp_max ×mau_toi_da; Damage: công người chơi ×cong"},
+    {"id": "no_chet", "ap_dung": "loi", "co_hieu_luc": true, "he_so": {"no_chet": {"so_dan": 4, "toc": 60}},
+      "moc_loi": "World: quái chết bắn vòng so_dan viên đạn chậm toc px/s"}
+  ]
+}

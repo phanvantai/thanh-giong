@@ -184,7 +184,9 @@ func add_long_khi(world: World, amount: float) -> void:
 	var cap: float = stats["lk_max"]
 	if long_khi >= cap or state == State.DRAGON or state == State.DEAD:
 		return
-	long_khi = minf(cap, long_khi + amount * float(stats.get("lk_mult", 1.0)))
+	# "Rồng giận" (thử thách ngày): mọi nguồn nạp × `he_so.long_khi`.
+	var k := float(world.state.challenge_mod("long_khi", 1.0)) if world != null and world.state != null else 1.0
+	long_khi = minf(cap, long_khi + amount * float(stats.get("lk_mult", 1.0)) * k)
 	if long_khi >= cap:
 		world.push_event(Events.LONG_KHI_FULL)
 

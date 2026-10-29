@@ -16,15 +16,15 @@ Mô phỏng chạy bước cố định **60 bước/giây**.
 
 | Phòng | Loại | Sau khi xong |
 |---|---|---|
-| 1–4 | Chiến đấu, 1 đợt | Chọn 1 trong 3 kỹ năng |
+| 1–4 | Chiến đấu: phòng 1 một đợt, 2–4 hai đợt (29/10 story 007) | Chọn 1 trong 3 kỹ năng |
 | 5 | **Miếu** | Chọn: hồi 40% máu tối đa **hoặc** 1 Thần khí ngẫu nhiên chưa có |
-| 6–9 | Chiến đấu, 1 đợt | Chọn kỹ năng |
+| 6–9 | Chiến đấu, 2 đợt | Chọn kỹ năng |
 | 10 | **Trùm phụ** | Chọn kỹ năng, cả 3 thẻ bậc Quý trở lên; hồi 20% máu |
 | 11 | **Chợ phiên** (Ông Lão Chài) | Tiêu vỏ sò nhặt trong lượt (§1.3) |
-| 12–14 | Chiến đấu, 2 đợt | Chọn kỹ năng |
+| 12–14 | Chiến đấu, 3 đợt | Chọn kỹ năng |
 | 15 | **Miếu** | Như phòng 5 |
-| 16–18 | Chiến đấu, 2 đợt | Chọn kỹ năng |
-| 19 | **Phòng tinh anh**: 2 đợt, 80% quái là Tinh Anh | Chọn kỹ năng |
+| 16–18 | Chiến đấu, 3 đợt | Chọn kỹ năng |
+| 19 | **Phòng tinh anh**: 3 đợt, 80% quái là Tinh Anh | Chọn kỹ năng |
 | 20 | **Trùm chương** | Thắng lượt: tranh kết chương, màn kết quả |
 
 Mỗi lượt có **16 lần chọn kỹ năng** (14 phòng chiến đấu + phòng 19 + trùm phụ) và 2 lần ở Miếu.
@@ -37,7 +37,10 @@ trong 12 sơ đồ của chương, **gồm cả 01**, với luật: không trùn
 2. Quái của đợt 1 hiện: vòng sáng tại chỗ 0,6 s, trong lúc đó quái **không gây sát thương và không nhận sát thương**.
    Phòng 1–4: mỗi quái mới hiện chờ thêm `hien_quai.tre_don_dau` (1,0 s) mới ra đòn đầu (vẫn đi, chạm vẫn đau; trùm không áp dụng) — story 001 lượt 3: người mới mất máu khi chưa kịp nhìn.
    Không điểm hiện nào cách người chơi dưới **48 px** (bỏ điểm đó, lấy điểm khác của sơ đồ).
-3. Phòng 12–19: đợt 2 hiện khi còn ≤ 2 quái sống hoặc sau **6 s** kể từ đợt 1 (20/10 M2: từ 10 s), tùy cái nào đến trước.
+3. Phòng nhiều đợt (2–4, 6–9, 12–19): đợt kế hiện khi **hết quái** của đợt trước rồi **nghỉ 2 s** (khoảng thở: đạn tan dần, người chơi
+   đứng lại chỗ), hoặc sau **12 s** kể từ đợt trước, tùy cái nào đến trước; phòng 19: còn ≤ 1 quái + nghỉ 1 s, hoặc sau 10 s
+   (`ngan_sach.json › dot_ke_theo_phong`). 29/10 tối (story 007): trước đó chỉ phòng 12–19 có đợt 2, hiện khi còn ≤ 2 quái hoặc sau 6 s —
+   phòng chiến đấu trung vị 20–24 s, lượt thắng 8–12 phút, dưới §13; đo ở `bao-cao/2026-10-29-nhip-story007.md`.
 4. Hết quái (gồm quái phụ như Ốc Con) → **khoảnh khắc thở**: đạn địch còn trên màn tan, nhạc giảm 6 dB trong 2 s, cửa đồng ở mép trên mở (tiếng chiêng), mọi vỏ sò
    trên sàn bay về người chơi theo đường cong trong 0,6 s.
 5. 0,4 s sau khi hút xong: 3 thẻ kỹ năng lật ra (05 §4.5). Chọn xong → đi vào cửa (chạm cửa là sang phòng).
@@ -315,8 +318,10 @@ Miếu bày 2 lựa chọn: **Hồi 40% máu** hoặc **1 Thần khí** ngẫu n
 - Chỉ số từng quái ở 03. Máu và sát thương theo **chỉ số phòng r** (1–20) trong chương:
   `máu = máu_gốc × (1 + 0,03 × (r − 1))`, `sát_thương = st_gốc × (1 + 0,015 × (r − 1))`.
 - **Ngân sách phòng** (điểm): `B(r) = 5 + 0,5 × r` (làm tròn xuống). Mỗi **đơn vị hiện** có `gia` nguyên 1–4 (03): thường là một con; quái hiện
-  theo bầy thì `gia` tính cho **cả bầy** (bầy Ong Vò Vẽ 5 con = 3, bầy Cáo Lửa 2–3 con = 2). Phòng 1 đợt dùng trọn B; phòng 2 đợt (12–18) chia **90% / 80%** (tổng 170% B — 20/10 M2, luồng C: 60/40 làm phòng 12–18 gần như không mất máu, 80/70 rồi 90/80 sau khi Ngư Tinh có lực hút; `ngan_sach.json` `chia_dot`);
-  phòng 19: hai đợt, mỗi đợt B(19). Bảng đợt của từng sơ đồ phòng chỉ định loại quái được phép và vị trí hiện (07 §6).
+  theo bầy thì `gia` tính cho **cả bầy** (bầy Ong Vò Vẽ 5 con = 3, bầy Cáo Lửa 2–3 con = 2). Phòng 1 đợt dùng trọn B. 29/10 tối (story 007, nhịp phòng — `ngan_sach.json › chia_dot_theo_phong`, chương có bảng riêng cùng khóa
+  ở `chuong.json` thì thắng): phòng 2–4 và 6–9 hai đợt **70% / 60%** (chương 2: 80 / 70% cả hai dải; chương 3: 90 / 80% ở 2–4, 80 / 70% ở 6–9 —
+  quái chương 2–3 chết nhanh hơn); phòng 12–18 ba đợt **60 / 55 / 50%** (165% B; trước: hai đợt 90 / 80%, 20/10 M2); phòng 19 ba đợt, mỗi
+  đợt **70%** B(19) (trước hai đợt B(19)). `chia_dot` 90 / 80% còn dùng cho phòng 2 đợt không có hàng nào. Bảng đợt của từng sơ đồ phòng chỉ định loại quái được phép và vị trí hiện (07 §6).
 - Trọng số rút loại quái mặc định 10; `uu_tien` của sơ đồ nhân trọng số loại đó (mặc định ×3) và có thể chỉ định loại điểm hiện (07 §6).
 - **Tinh Anh** (biến thể chung, không vẽ riêng): máu ×2,5, sát thương ×1,3, tốc ×1,1, mỗi loạt đạn +1 viên (quạt) hoặc +4 viên (tỏa tròn),
   shader viền vàng nhấp nháy + hào quang. Rơi thêm 5 vỏ sò và +4 Long Khí. Quái phụ (Ốc Con, Mầm Gỗ) và quái do trùm gọi ra (Cá Kiếm, Cáo Lửa,
@@ -324,8 +329,12 @@ Miếu bày 2 lựa chọn: **Hồi 40% máu** hoặc **1 Thần khí** ngẫu n
 
   | Phòng | 1–4 | 6 | 7 | 8–9 | 12–14 | 16–18 | 19 |
   |---|---|---|---|---|---|---|---|
-  | Thường | 0% | 30% | 45% | 80% | 60% | 70% | 80% |
-  | Ác Mộng | 10% | 40% | 55% | 90% | 70% | 80% | 90% |
+  | Thường | 0% | 15% | 25% | 35% | 75% | 85% | 80% |
+  | Ác Mộng | 10% | 25% | 35% | 45% | 85% | 95% | 90% |
+
+  (29/10 tối, story 007 — nhịp phòng: 6–9 hai đợt nối nhau thì 30 / 45 / 80% làm phòng 6–9 mất 27–37 máu và phòng chết trung vị chương 1
+  rơi về 8–9; hạ 6–9 về 15 / 25 / 35%, nâng 12–14 / 16–18 lên 75 / 85% để nửa sau gánh độ khó → chương 1 trống thắng 28,5%, phòng chết trung vị
+  13 (200 lượt; xác nhận 300 lượt ở báo cáo). Ác Mộng giữ +10 điểm mỗi bậc. Bảng cũ và lý do cũ ở dưới.)
 
   (19/10 tối, luồng C: phòng 6–9 nâng từ 8% / 18% để bù độ khó **có báo** — Cua Đá, Cá Kiếm thôi chạm thân không báo, bot `trung_binh` qua phòng 10
   từ 77% về 45–65% của M1 (3). Cột 12–18 thuộc M2: trưởng thiết kế xem lại để tỉ lệ không giảm khi sang nửa sau chương. 20/10, luồng C: 30% bật ngay từ phòng 6 thành bậc nhảy (chơi thử lượt 3: bot `de` mất 28–30 máu ở phòng 6), nên đổi thành bậc thang 10/20/45%; bot `trung_binh` giữ trong 45–65%. 20/10 M2, luồng C: cột 12–18 15% → 50% (12–14) / 25% (16–18), 19 giữ 50%, 6/7/8–9 → 20/30/60%; đợt 2 hiện sau 6 s (trước 10 s) — để
@@ -494,12 +503,12 @@ Hiện số sát thương bật/tắt trong Cài đặt.
 
 | Kiểm tra | Mục tiêu |
 |---|---|
-| Bot `trung_binh`, Mặt Trống trống, Lao cấp 1, chương 1 Thường (không tính giảm lượt đầu) | Thắng 25–35%; phòng chết trung vị 11–14 |
-| Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | **75–90%** / 25–35% (28/10 lượt 2: chương 1 từ 55–70%, xem dưới bảng) |
-| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 22.400 vỏ sò theo giá 29/10 — trước ≈ 16.000; ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% (29/10: đo 28,5%, 200 lượt, phòng chết trung vị 13, sau khi giảm máu quái chương 3 — 03 §2.3) |
+| Bot `trung_binh`, Mặt Trống trống, Lao cấp 1, chương 1 Thường (không tính giảm lượt đầu) | Thắng 25–35%; phòng chết trung vị 11–14 (29/10 tối, story 007, sau khi đổi nhịp phòng: 28,0%, phòng chết trung vị 13, 300 lượt — trước 31,0% / 10) |
+| Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | **75–90%** / 25–35% (28/10 lượt 2: chương 1 từ 55–70%, xem dưới bảng; 29/10 tối story 007: 84,0% / 29,7%, 300 lượt) |
+| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 22.400 vỏ sò theo giá 29/10 — trước ≈ 16.000; ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% (29/10: đo 28,5%, 200 lượt, phòng chết trung vị 13, sau khi giảm máu quái chương 3 — 03 §2.3; 29/10 tối story 007 nhịp phòng: 27,0%, phòng chết trung vị 14, 300 lượt) |
 | Bot `trung_binh`, Mặt Trống đầy, vũ khí cấp 5, Ác Mộng chương 3, **không quảng cáo, không ngọc** | 30–45% (chứng minh phá được Ác Mộng không trả tiền) (29/10 tối: đo **46,0%**, 500 lượt `day_du` — 300 lượt 44,7% + 200 lượt sau khi đổi Ác Mộng vỏ sò ×1,25 48,0%; phòng chết trung vị 13–15; sát trần, trong sai số ±2,2 điểm — chưa chỉnh) |
 | Bot `hoan_hao` (biết trước đạn, phản xạ 0) mọi trùm Thường **và Ác Mộng**, 20 seed | Không chết lần nào (mọi đòn đều né được) (29/10 tối, chương 3: Rết Tinh / Mộc Tinh × Thường / Ác Mộng, 20 seed mỗi cặp — **0 chết**, 80/80 hạ; trúng 4 lần chạm Rết Tinh Thường, 1 lần Mưa Lá Mộc Tinh Thường, Ác Mộng 0) |
-| Thời gian | Phòng chiến đấu trung vị 25–45 s; trùm phụ 45–75 s; trùm 90–150 s; cả lượt 12–15 phút |
+| Thời gian | Phòng chiến đấu trung vị 25–45 s; trùm phụ 45–75 s; trùm 90–150 s; cả lượt 12–15 phút (29/10 tối, story 007, 300 lượt bot `trung_binh`, giờ mô phỏng — bot chọn thẻ trong 0 s: phòng trung vị c1 trống 26,6 s · c1 `vong1_day` 30,0 · c2 `vong1_day` 24,8 · c3 `giua_game` 25,4; lượt thắng trung vị 12,5 / 11,9 / 11,6 / 11,1 phút — trước 20,4 / 20,9 / 17,9 / 18,4 s và 10,3 / 9,8 / 9,8 / 9,7 phút; `bao-cao/2026-10-29-nhip-story007.md`) |
 | DPS | DPS hiệu dụng đo được của bot ở phòng 10 và 20 lệch ≤ 25% so với bảng §11.1; lệch hơn thì sửa bảng rồi tính lại máu trùm |
 | Cơ chế trùm | Mộc Tinh: bot `trung_binh` phá giáp trung vị ≥ 3 lần/trận và ≥ 2 lần ở ≥ 70% trận. Ngư Tinh: bot ném trúng sắt nung ≥ 1 lần ở ≥ 60% trận tới pha 3 |
 | Kỹ năng | Không kỹ năng nào làm tỉ lệ thắng (khi có trong build) lệch quá ±15 điểm % so với trung bình. `trong_so_bot` của mọi kỹ năng nằm trong [0,5 ; 2] × trung bình (để bot không "che" kỹ năng yếu bằng cách không chọn) |

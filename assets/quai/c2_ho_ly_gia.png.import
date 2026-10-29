@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr4avl56xrk4b"
-path.bptc="res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.bptc.ctex"
-path.astc="res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.astc.ctex"
+path="res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/quai/c2_ho_ly_gia.png"
-dest_files=["res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.bptc.ctex", "res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.astc.ctex"]
+dest_files=["res://.godot/imported/c2_ho_ly_gia.png-9b5b2875872c622337ae40c43a9d3869.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

@@ -605,7 +605,7 @@ func test_luong_chuong_20_phong(t: Object) -> bool:
 	for r in range(1, 21):
 		t.eq(str(types.get(r, "")), str(expect[r - 1]), "phòng %d loại %s" % [r, str(expect[r - 1])])
 	for r: int in [12, 16, 19]:
-		t.eq(int(waves.get(r, 0)), 2, "phòng %d có 2 đợt" % r)
+		t.eq(int(waves.get(r, 0)), 3, "phòng %d có 3 đợt (story 007)" % r)
 	var r19 := Spawner.elite_rate(w.rules, 19, "thuong")
 	t.check(room19 > 0 and float(elites) / float(room19) >= r19 * 0.5, "phòng 19 nhiều Tinh Anh (%d/%d đơn vị, tỉ lệ data %.2f)" % [elites,
 		room19, r19])
@@ -733,6 +733,31 @@ func test_phong_0_huong_dan(t: Object) -> bool:
 	t.near(w.player.long_khi, 0.0, 0.001, "Long Khí đặt lại 0")
 	t.eq(w.player.hp, w.player.hp_max, "máu đầy khi vào phòng 1")
 	t.check(w.state.tutorial_done, "đã xong phòng 0")
+	return true
+
+
+## Story 007 (chơi thử trọn game 29/10 lỗi 5): bước "Chạm nhanh hai lần để Hóa Rồng" không bị qua khi tự đánh hạ hết Ốc Con —
+## Ốc Con giữ 1 máu tới lúc rồng hiện; Hóa Rồng thì rồng hạ được và bước qua `ra_cua`.
+func test_phong_0_hoa_rong_khong_bo_qua_khi_tu_danh(t: Object) -> bool:
+	var w := World.new()
+	w.start(header(5, {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": true, "huong_dan": true}}))
+	w.take_events()
+	var tu: Tutorial = w.room.tutorial
+	tu.step = 2
+	tu._advance(w)
+	t.eq(tu.step_name(), "hoa_rong", "vào bước Hóa Rồng")
+	t.eq(w.alive_enemy_count(true), 4, "4 Ốc Con")
+	for i in 600:
+		w.step(idle())
+	t.eq(tu.step_name(), "hoa_rong", "đứng tự đánh 10 s: vẫn bước Hóa Rồng")
+	t.eq(w.alive_enemy_count(true), 4, "Ốc Con chưa chết (giữ 1 máu)")
+	w.step(InputFrame.new(Vector2.ZERO, true))
+	t.eq(w.player.state, Player.State.DRAGON, "chạm đúp → Hóa Rồng")
+	for i in 600:
+		w.step(idle())
+		if tu.step_name() == "ra_cua":
+			break
+	t.eq(tu.step_name(), "ra_cua", "Hóa Rồng → bước ra cửa")
 	return true
 
 

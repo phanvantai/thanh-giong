@@ -2,10 +2,11 @@ class_name Profile
 extends RefCounted
 ## Hồ sơ người chơi `user://ho_so.json` (docs/04 §8) — KHUNG M0b của luồng F: đủ khóa `save_version = 1`, đọc/ghi an toàn
 ## (qua SaveIO.write_text_safe / read_safe: .tmp → đổi tên, giữ .bak; đọc lỗi thì lấy .bak, bản hỏng cất .hong), chuyển đổi save_version (migrate), cài đặt, phần hồ sơ đưa vào tiêu đề lượt.
-## M2 thêm: hàm chuyển đổi save_version, kinh tế, mở khóa, thành tựu (economy.gd, unlocks.gd, achievements.gd).
+## M2 thêm: hàm chuyển đổi save_version, kinh tế, mở khóa. Story 007 (v2): thành tựu (ThanhTuu), trang phục (TrangPhuc), thử thách ngày
+## (ThuThach), rương ngày (RuongNgay), phần hồ sơ sau lượt (KetThucLuot), cài đặt Giảm chuyển động.
 ## Lớp tĩnh nạp lười (test headless dùng được).
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2   # 2 = story 007: thu_tich_moc, cai_dat.giam_chuyen_dong, id trang phục 04 §6 (tp_*), trum_da_gap bù từ trum_da_ha
 const FILE_NAME := "ho_so.json"
 
 static var _data: Dictionary = {}
@@ -32,6 +33,7 @@ static func defaults() -> Dictionary:
 		"ky_nang_mo": [],
 		"thu_tich": [],
 		"thu_tich_moi": [],
+		"thu_tich_moc": 0,
 		"thanh_tuu": {},
 		"dem": {"quai_ha": 0, "hoa_rong": 0, "thu_thach_thang": 0, "khong_xuoc_lien": 0},
 		"trang_phuc_co": [],
@@ -46,7 +48,8 @@ static func defaults() -> Dictionary:
 		"quang_cao_hom_nay": {"ngay": "", "so": 0},
 		"quyen_mua": [],
 		"cai_dat": {"nhac": 0.7, "hieu_ung": 0.9, "rung": true, "ban_kinh_can": 28, "an_can": false,
-			"hoa_rong_tu_dong": false, "hien_so": true, "rung_man": 1.0, "ngon_ngu": default_language()},
+			"hoa_rong_tu_dong": false, "hien_so": true, "rung_man": 1.0, "ngon_ngu": default_language(),
+			"giam_chuyen_dong": false},
 	}
 
 
@@ -101,6 +104,8 @@ static func migrate(src: Dictionary) -> Dictionary:
 		match v:
 			0:
 				d = _chuyen_0_len_1(d)
+			1:
+				d = _chuyen_1_len_2(d)
 		last_migration.append(v)
 		v += 1
 		d["save_version"] = v
@@ -114,6 +119,28 @@ static func _chuyen_0_len_1(d: Dictionary) -> Dictionary:
 		d["vu_khi"] = {}
 	if not (d["vu_khi"] as Dictionary).has("lao_dong"):
 		d["vu_khi"]["lao_dong"] = 1
+	return d
+
+
+## 1 → 2 (story 007): id trang phục theo 04 §6 — "long_vuong_giap" (Cửa hàng story 004) → "tp_long_vuong" ở `trang_phuc_co` / `trang_phuc_dung`;
+## `trum_da_gap` (mở Luyện trùm, trước story 007 chưa ghi) bù bằng `trum_da_ha` (đã hạ thì đã gặp). Khóa mới (`thu_tich_moc`,
+## `cai_dat.giam_chuyen_dong`) do _merge_defaults bù.
+static func _chuyen_1_len_2(d: Dictionary) -> Dictionary:
+	var ren := {"long_vuong_giap": "tp_long_vuong"}
+	if d.get("trang_phuc_co") is Array:
+		var co: Array = []
+		for v: Variant in d["trang_phuc_co"]:
+			var id := str(ren.get(str(v), str(v)))
+			if not co.has(id):
+				co.append(id)
+		d["trang_phuc_co"] = co
+	if d.has("trang_phuc_dung"):
+		d["trang_phuc_dung"] = str(ren.get(str(d["trang_phuc_dung"]), str(d["trang_phuc_dung"])))
+	var gap: Array = d.get("trum_da_gap", []) if d.get("trum_da_gap") is Array else []
+	for k: Variant in (d.get("trum_da_ha", []) if d.get("trum_da_ha") is Array else []):
+		if not gap.has(k):
+			gap.append(k)
+	d["trum_da_gap"] = gap
 	return d
 
 
@@ -170,12 +197,22 @@ static func set_setting(key: String, value: Variant) -> void:
 	save()
 
 
+## Cài đặt "Giảm chuyển động" (story 007, 05 §5): mọi hiệu ứng trang trí lặp / rung đọc ở đây — mũi tên Làng nhún, nhịp ô Mặt Trống,
+## rung màn (Juice), lửa lò… Bật thì đứng yên (giữ hình, bỏ chuyển động); không đổi luật.
+static func reduced_motion() -> bool:
+	return bool(setting("giam_chuyen_dong", false))
+
+
 ## Phần hồ sơ ảnh hưởng luật, đưa vào tiêu đề lượt (RunState.profile, docs/07 §7 `ho_so`).
 static func run_profile() -> Dictionary:
 	var d := data()
-	return {"mat_trong": (d["mat_trong"] as Dictionary).duplicate(true),
+	var out := {"mat_trong": (d["mat_trong"] as Dictionary).duplicate(true),
 		"vu_khi": (d["vu_khi"] as Dictionary).duplicate(true),
 		"ky_nang_mo": (d["ky_nang_mo"] as Array).duplicate(true)}
+	# Lượt đổi thẻ dự trữ của rương thứ Năm (04 §7.1; World đọc `ho_so.doi_the_du_tru`) — chỉ ghi khi có, tiêu đề lượt khác không đổi.
+	if int(d.get("doi_the_du_tru", 0)) > 0:
+		out["doi_the_du_tru"] = int(d["doi_the_du_tru"])
+	return out
 
 
 ## Ghi nhận một lượt kết thúc (M0b: đếm lượt, kỷ lục phòng).

@@ -62,6 +62,25 @@ func drum_level(id: String) -> int:
 	return int((mt as Dictionary).get(id, 0)) if mt is Dictionary else 0
 
 
+## Hệ số luật thử thách ngày (02 §9, `assets/data/thu_thach.json`): `cai_dat_luat.thu_thach.he_so[key]` do ThuThach.header_patch ghi
+## vào tiêu đề (lõi đọc từ tiêu đề nên bản phát lại cũ không lệch khi data đổi). Không phải thử thách / không có khóa → `default`.
+## Ví dụ: `state.challenge_mod("tinh_anh", 1.0)` → 2.0 ở ngày có luật "Đêm yêu".
+func challenge_mod(key: String, default: Variant) -> Variant:
+	var tt: Variant = rule_settings.get("thu_thach")
+	if not (tt is Dictionary):
+		return default
+	var hs: Variant = (tt as Dictionary).get("he_so")
+	return (hs as Dictionary).get(key, default) if hs is Dictionary else default
+
+
+## Hành của luật "Nhất hành" (`cai_dat_luat.thu_thach.hanh`, chỉ khi luật `mot_hanh` có trong ngày); "" = không lọc.
+func challenge_element() -> String:
+	var tt: Variant = rule_settings.get("thu_thach")
+	if not (tt is Dictionary) or not ((tt as Dictionary).get("luat", []) as Array).has("mot_hanh"):
+		return ""
+	return str((tt as Dictionary).get("hanh", ""))
+
+
 ## Lượt có phòng 0 hướng dẫn (`cai_dat_luat.huong_dan`, 05 §7.1 — lần mở đầu tiên).
 func has_tutorial() -> bool:
 	return bool(rule_settings.get("huong_dan", false))

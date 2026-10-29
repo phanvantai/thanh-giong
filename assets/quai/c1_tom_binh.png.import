@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg7rdnorbetyk"
-path.bptc="res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.bptc.ctex"
-path.astc="res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.astc.ctex"
+path="res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/quai/c1_tom_binh.png"
-dest_files=["res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.bptc.ctex", "res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.astc.ctex"]
+dest_files=["res://.godot/imported/c1_tom_binh.png-19572d718de844b6c00ea5d1a44a7e0f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

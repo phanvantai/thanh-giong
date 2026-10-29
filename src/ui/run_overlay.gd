@@ -15,6 +15,11 @@ extends CanvasLayer
 ##   6 s đi bộ trong phòng trống) — giữ phòng trùm làm nền, chờ khoảnh khắc hạ trùm BOSS_CEREMONY_S (khựng + chớp trắng, đốt vỡ chìm, mực
 ##   loang, triện TRỪ YÊU — WorldView / ChainView / Juice) rồi mới bỏ lượt và hiện bảng. Màn chọn thẻ của trùm phụ không mở nữa.
 ##   Trùm chương (thắng lượt): bảng Kết quả cũng chờ hết khoảnh khắc này.
+## - Story 007: TheoDoiLuot đọc sự kiện suốt lượt; hết lượt có lưu → KetThucLuot.apply (đếm cộng dồn, lần đầu hạ trùm, kỹ năng mở, Ác Mộng
+##   lần đầu, thưởng thử thách ngày, mốc Thư Tịch, thành tựu) trước record_chapter_win; Kết quả thêm dải "Phần thưởng" (ngọc, thành tựu mới,
+##   trang phục, kỹ năng mở). Thử thách ngày (`state.challenge`): không tính thắng chương / kỷ lục phòng (chế độ riêng), dòng "Thử thách
+##   ngày · <ngày>". Luyện trùm (`cai_dat_luat.luyen_trum`): không Hồi sinh? (tự trả "Thôi"), không ghi hồ sơ, tiêu đề LUYỆN XONG / THUA,
+##   nút "Về Thư Tịch".
 
 signal restart_requested
 signal village_requested
@@ -74,6 +79,8 @@ var _home_shells: int = 0   # vỏ sò mang về của lượt vừa xong (MatTr
 var _clock: float = 0.0             # giây thật của lớp phủ (đồng hồ của TapGuard)
 var _panel_ready_at: float = -INF   # bảng trong GUARDED_PANELS: mốc nhận chạm tay; −INF = bảng không lọc
 var _tap := TapGuard.new()
+var _tracker: TheoDoiLuot          # story 007: theo dõi lượt cho thành tựu / đếm / lần đầu hạ trùm (tạo khi có sự kiện đầu tiên)
+var _rewards: Dictionary = {}      # KetThucLuot.apply của lượt vừa xong (dải Phần thưởng ở Kết quả; test đọc)
 
 
 func _ready() -> void:
@@ -166,12 +173,35 @@ func _on_decision(kind: String, options: Variant) -> void:
 			# này thì phòng 1 không bao giờ dựng; tests/test_quyet_dinh_giao_dien.gd chốt mọi loại quyết định đều có màn).
 			card_pick.open(options as PackedStringArray, RunDecision.START_BONUS)
 		RunDecision.REVIVE:
+			if is_practice():
+				# Luyện trùm (02 §9): không có bảng Hồi sinh? — thua là về Thư Tịch.
+				rc.submit_decision(RunDecision.REVIVE, "no")
+				return
 			_show_revive(options)
 
 
+## Lượt Luyện trùm (02 §9; `cai_dat_luat.luyen_trum`).
+func is_practice() -> bool:
+	return rc != null and rc.world != null and LuyenTrum.is_practice(rc.world.state.rule_settings)
+
+
+## Lượt thử thách ngày (`thu_thach` trong tiêu đề).
+func is_daily() -> bool:
+	return rc != null and rc.world != null and rc.world.state.challenge != null
+
+
+## Phần thưởng của lượt vừa xong (KetThucLuot.apply) — {} nếu chưa hết lượt / lượt không lưu.
+func rewards() -> Dictionary:
+	return _rewards
+
+
 func _on_events(events: Array[Dictionary]) -> void:
-	# Thư Tịch (04 §5.1): gặp quái / hạ trùm / nhặt vỏ sò / lấy Chim Lạc Lửa lần đầu → mở trang. Chỉ lượt có lưu (như so_luot).
-	if rc != null and rc.save_enabled:
+	if rc != null and rc.world != null and not is_practice():
+		if _tracker == null:
+			_tracker = TheoDoiLuot.new(rc.world.rules, int((Profile.data().get("dem", {}) as Dictionary).get("khong_xuoc_lien", 0)))
+		_tracker.feed(events)
+	# Thư Tịch (04 §5.1): gặp quái / hạ trùm / nhặt vỏ sò / lấy Chim Lạc Lửa lần đầu → mở trang. Chỉ lượt có lưu (như so_luot); Luyện trùm không.
+	if rc != null and rc.save_enabled and not is_practice():
 		var got := ThuTich.record_events(Profile.data(), events)
 		if not got.is_empty():
 			_new_pages.append_array(got)
@@ -457,16 +487,32 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		room = mini(room, slice_end_room)
 	# 04 §2.1: lượt đầu đời mang về tối thiểu giá ô Mặt Trống đầu tiên (MatTrong.shells_home) — tính trước record_run_end (tăng so_luot).
 	_home_shells = MatTrong.shells_home(w.state.shells, int(Profile.data().get("so_luot", 0))) if rc.save_enabled else w.state.shells
-	if rc.save_enabled:
-		Profile.record_run_end(w.state.chapter, room, w.state.difficulty)
-		if result == "thang" and not _slice_done:
+	var practice := is_practice()
+	var daily := is_daily()
+	if practice:
+		_home_shells = 0   # Luyện trùm: không thưởng vỏ sò (02 §9)
+	_rewards = {}
+	if rc.save_enabled and not practice:
+		# Story 007: phần hồ sơ sau lượt — TRƯỚC record_chapter_win (lần đầu thắng Ác Mộng).
+		var won := result == "thang" and not _slice_done
+		var tk := _tracker.tong_ket(w.state, "thang" if won else result) if _tracker != null else {}
+		_rewards = KetThucLuot.apply(Profile.data(), tk, {"che_do": "thu_thach" if daily else "thuong", "chuong": w.state.chapter,
+			"do_kho": w.state.difficulty, "ket_qua": "thang" if won else result, "phong": room, "ngay": str(w.state.challenge),
+			"doi_the_du_tru_da_dung": w.state.rerolls_reserve_used}, w.rules)
+		Profile.record_run_end(w.state.chapter, room, "thu_thach" if daily else w.state.difficulty)
+		if won and not daily:
 			Profile.record_chapter_win(w.state.chapter, w.state.difficulty)
+			for id in ThanhTuu.sync(Profile.data()):
+				(_rewards["thanh_tuu"] as Array).append(id)
 		# Vỏ sò nhặt trong lượt về hồ sơ (04 §2.1 — phần thưởng đường xa / thắng: M2, Kết quả đầy đủ).
 		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + _home_shells
 		Profile.save()
 	var title := tr({"thang": "ui.ket_qua.thang", "thua": "ui.ket_qua.thua", "bo": "ui.ket_qua.bo"}.get(result, "ui.ket_qua.thua") as String)
 	var title_col := UiKit.MUC
-	if _slice_done:
+	if practice:
+		title = UiKit.tr_or("ui.ket_qua.luyen_xong", "LUYỆN XONG") if result == "thang" or _slice_done else title
+		title_col = UiKit.SON if result == "thua" else UiKit.CHAM
+	elif _slice_done:
 		title = UiKit.trf("ui.ket_qua.qua_phong", "QUA PHÒNG %d", [slice_end_room])
 		title_col = UiKit.CHAM
 	elif result == "thua":
@@ -474,7 +520,14 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	var box := _open_panel("ket_qua", title, 24, title_col)
 	if result == "thang" or _slice_done:
 		_panel_seal = 1   # thắng / qua lát cắt: triện tròn mặt trời (thua: vuông chim Lạc)
-	if _slice_done:
+	if practice:
+		var kind := str(w.state.rule_settings.get("luyen_trum", ""))
+		var sub := UiKit.trf("ui.ket_qua.luyen_trum", "Luyện trùm · %s · không nhận thưởng", [killer_name(kind)])
+		box.add_child(_center(UiKit.label(sub, 8, UiKit.CHU_LAN)))
+	elif daily:
+		var dl := UiKit.trf("ui.ket_qua.thu_thach", "Thử thách ngày · %s", [Lich.hien_thi(str(w.state.challenge))])
+		box.add_child(_center(UiKit.label(dl, 8, UiKit.CHAM, true)))
+	if _slice_done and not practice:
 		# GĐMT lượt 1 §5: `--het-sau=9` ghi "Thuồng Luồng đã bị trừ" khi chưa gặp trùm — chỉ ghi khi thật sự đã hạ trùm phụ / trùm.
 		# Tên trùm theo con vừa hạ (chơi thử story 005: chương 2 ghi "Thuồng Luồng" dù vừa hạ Cáo Ba Đuôi); thiếu thì `trum_phu` của chương.
 		var sub := UiKit.tr_or("ui.ket_qua.het_lat_cat_chua_trum", "Hết bản thử")
@@ -513,12 +566,16 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 			box.add_child(tl)
 	if not _new_pages.is_empty():
 		box.add_child(_new_pages_row())
+	var rw := _rewards_row()
+	if rw != null:
+		box.add_child(rw)
 	_bonus_button = null
 	_bonus_done = false
 	if rc.save_enabled and _home_shells > 0 and _ads_ready("thuong_them"):
 		_bonus_button = _add_button(box, UiKit.tr_or("ui.ket_qua.thuong_them", "+50% vỏ sò (quảng cáo)"), _on_bonus)
 		_bonus_button.name = "NutThuongThem"
-	_add_button(box, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"), func() -> void: village_requested.emit())
+	var back_text := UiKit.tr_or("ui.ket_qua.ve_thu_tich", "Về Thư Tịch") if practice else UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng")
+	_add_button(box, back_text, func() -> void: village_requested.emit())
 
 
 ## Trùm đã hạ trong lượt cho dòng "Hết bản thử — <trùm> đã bị trừ": loại trùm của sự kiện ENEMY_KILLED, không có thì `trum_phu` của chương.
@@ -528,6 +585,49 @@ func slain_boss_kind(w: World) -> String:
 	if w != null and w.rules != null and w.state != null:
 		return str(w.rules.chapter(w.state.chapter).get("trum_phu", ""))
 	return ""
+
+
+## Dải "Phần thưởng" ở Kết quả (05 §4.8 "thành tựu mới hiện dạng thẻ nhỏ"): ngọc, thưởng thử thách ngày, thành tựu mới, trang phục,
+## kỹ năng mở. null khi không có gì.
+func _rewards_row() -> Control:
+	if _rewards.is_empty():
+		return null
+	var lines := PackedStringArray()
+	var tt: Dictionary = _rewards.get("thu_thach", {})
+	if int(tt.get("vo_so", 0)) > 0 or int(tt.get("ngoc_trai", 0)) > 0:
+		lines.append(UiKit.trf("ui.ket_qua.thuong_thu_thach", "Thử thách ngày: +%d vỏ sò, +%d Ngọc", [int(tt.get("vo_so", 0)),
+			int(tt.get("ngoc_trai", 0))]))
+	if int(_rewards.get("ngoc", 0)) > 0:
+		lines.append(UiKit.trf("ui.ket_qua.ngoc_them", "+%d Ngọc Trai", [int(_rewards["ngoc"])]))
+	var names := PackedStringArray()
+	for id: Variant in _rewards.get("thanh_tuu", []):
+		names.append(ThanhTuu.title(str(id)))
+	if not names.is_empty():
+		lines.append(UiKit.trf("ui.ket_qua.thanh_tuu_moi", "Thành tựu mới: %s", [", ".join(names)]))
+	for id: Variant in _rewards.get("trang_phuc", []):
+		lines.append(UiKit.trf("ui.ket_qua.trang_phuc_moi", "Trang phục mới: %s", [TrangPhuc.title(str(id))]))
+	var sk := PackedStringArray()
+	for id: Variant in _rewards.get("ky_nang", []):
+		sk.append(UiKit.skill_name(str(id)))
+	if not sk.is_empty():
+		lines.append(UiKit.trf("ui.ket_qua.ky_nang_moi", "Kỹ năng mới mở: %s", [", ".join(sk)]))
+	if lines.is_empty():
+		return null
+	var p := PanelContainer.new()
+	p.name = "PhanThuong"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UiKit.NHU, 0.92)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", sb)
+	var l := UiKit.label("\n".join(lines), 8, UiKit.MUC, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(184, 0)
+	p.add_child(l)
+	return p
 
 
 ## Thẻ nhỏ "Trang Thư Tịch mới" ở Kết quả (05 §4.8): tên các trang mở trong lượt.

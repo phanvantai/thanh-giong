@@ -11,7 +11,7 @@ extends RefCounted
 const AN_THUY_PHU := "llq_an_thuy_phu"
 ## 04 §7.2: id → loại, ngọc cấp, giá tham khảo (Stub hiện giá này; store thật trả price_text của nó).
 const PRODUCTS := {
-	"llq_an_thuy_phu": {"loai": "khong_tieu_hao", "ngoc": 300, "trang_phuc": "long_vuong_giap", "gia": {"vi": "79.000đ", "en": "US$2.99"}},
+	"llq_an_thuy_phu": {"loai": "khong_tieu_hao", "ngoc": 300, "trang_phuc": "tp_long_vuong", "gia": {"vi": "79.000đ", "en": "US$2.99"}},
 	"llq_ngoc_120": {"loai": "tieu_hao", "ngoc": 120, "gia": {"vi": "25.000đ", "en": "US$0.99"}},
 	"llq_ngoc_650": {"loai": "tieu_hao", "ngoc": 650, "gia": {"vi": "129.000đ", "en": "US$4.99"}},
 }

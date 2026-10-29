@@ -323,7 +323,8 @@ func _refresh_panel(profile: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var a := 0.55 + 0.45 * sin(_t * TAU * 2.0)
+	# Giảm chuyển động (Cài đặt, story 007): ô gợi ý sáng đứng, không nhịp.
+	var a := 0.85 if Profile.reduced_motion() else 0.55 + 0.45 * sin(_t * TAU * 2.0)
 	for id: String in _cells:
 		(_cells[id]["glow"] as CanvasItem).modulate.a = a
 	if _shake_left > 0.0:

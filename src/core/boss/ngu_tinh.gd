@@ -302,6 +302,19 @@ func mouth_pos(enemy: Enemy) -> Vector2:
 	return head_pos(enemy) + enemy.facing * 14.0
 
 
+## Móc chỗ đáp Hóa Rồng (LongKhi.landing_context, story 007 — chơi thử trọn game 29/10 B lỗi 6): ô `q` nằm trong dải trước miệng
+## (`mieng.tranh_dap` = [dài, nửa rộng] px theo hướng mặt) thì không an toàn — rồng đáp trước miệng đúng lúc há miệng hút. Ví dụ: đầu ở
+## (128, 60) mặt xuống → (128, 150) không an toàn, (40, 150) an toàn.
+func landing_unsafe(enemy: Enemy, _world: World, q: Vector2) -> bool:
+	var band: Array = (params.get("mieng", {}) as Dictionary).get("tranh_dap", []) if params.get("mieng") is Dictionary else []
+	if band.size() < 2 or not enemy.alive:
+		return false
+	var f := enemy.facing.normalized() if enemy.facing != Vector2.ZERO else Vector2.DOWN
+	var v := q - mouth_pos(enemy)
+	var along := v.dot(f)
+	return along > -8.0 and along < float(band[0]) and absf(v.cross(f)) < float(band[1])
+
+
 ## Đặt trạng thái miệng (0 khép · 1 hé · 2 há) và điểm yếu của lõi: há ⇔ `enemy.weak_open` (tự ngắm ưu tiên, khối sắt nung trúng được).
 func _set_mouth(enemy: Enemy, m: int) -> void:
 	mouth = m

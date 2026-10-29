@@ -1,0 +1,29 @@
+== nhiệt lúc đầu: cpu=49.4 gpu=39.9 vo=36.9 throttle=0
+t=10s cpu=46.1 gpu=46.1 vo=37.6 throttle=0 pss_cpu_kb=?
+t=20s cpu=47.1 gpu=46.7 vo=38.1 throttle=0 pss_cpu_kb=?
+t=30s cpu=47.7 gpu=47.1 vo=38.4 throttle=0 pss_cpu_kb=?
+t=40s cpu=48.4 gpu=47.7 vo=38.7 throttle=0 pss_cpu_kb=?
+t=50s cpu=48.7 gpu=48.1 vo=39.0 throttle=0 pss_cpu_kb=?
+t=60s cpu=48.7 gpu=48.1 vo=39.2 throttle=1 pss_cpu_kb=?
+t=70s cpu=49.4 gpu=48.1 vo=39.3 throttle=1 pss_cpu_kb=?
+t=80s cpu=49.7 gpu=48.4 vo=39.4 throttle=1 pss_cpu_kb=?
+t=90s cpu=50.3 gpu=54.6 vo=39.5 throttle=1 pss_cpu_kb=?
+t=100s cpu=51.0 gpu=51.3 vo=40.1 throttle=1 pss_cpu_kb=?
+t=110s cpu=51.3 gpu=50.7 vo=40.2 throttle=1 pss_cpu_kb=?
+t=120s cpu=51.3 gpu=51.3 vo=40.2 throttle=1 pss_cpu_kb=?
+t=130s cpu=51.7 gpu=52.0 vo=40.4 throttle=1 pss_cpu_kb=?
+t=140s cpu=60.2 gpu=50.3 vo=40.5 throttle=1 pss_cpu_kb=?
+t=150s cpu=52.0 gpu=55.9 vo=40.5 throttle=1 pss_cpu_kb=?
+t=160s cpu=54.9 gpu=61.5 vo=41.2 throttle=1 pss_cpu_kb=?
+t=170s cpu=54.3 gpu=55.3 vo=42.0 throttle=1 pss_cpu_kb=?
+t=180s cpu=53.3 gpu=58.5 vo=41.7 throttle=1 pss_cpu_kb=?
+t=190s cpu=56.2 gpu=61.5 vo=42.0 throttle=1 pss_cpu_kb=?
+t=200s cpu=53.6 gpu=53.3 vo=42.4 throttle=1 pss_cpu_kb=?
+t=210s cpu=53.3 gpu=52.3 vo=41.9 throttle=1 pss_cpu_kb=?
+t=220s cpu=53.0 gpu=52.0 vo=41.7 throttle=1 pss_cpu_kb=?
+t=230s cpu=52.6 gpu=51.7 vo=41.6 throttle=1 pss_cpu_kb=?
+t=240s cpu=52.6 gpu=51.3 vo=41.5 throttle=1 pss_cpu_kb=?
+t=250s cpu=53.0 gpu=51.3 vo=41.4 throttle=1 pss_cpu_kb=?
+t=260s cpu=52.0 gpu=51.0 vo=41.4 throttle=1 pss_cpu_kb=?
+t=270s cpu=51.0 gpu=51.0 vo=41.3 throttle=1 pss_cpu_kb=?
+SF-TONG khung=16713 fps=60.6 tb=16.50 p99=16.49 max=98.75 tre25=27 tre33=11 (0.16% khung rớt vsync)

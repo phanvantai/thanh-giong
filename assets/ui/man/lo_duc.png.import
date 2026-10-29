@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyiqdtggexoru"
-path.bptc="res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.bptc.ctex"
-path.astc="res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.astc.ctex"
+path="res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/man/lo_duc.png"
-dest_files=["res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.bptc.ctex", "res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.astc.ctex"]
+dest_files=["res://.godot/imported/lo_duc.png-70c923d62f564359de15ba9fd4780b6b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

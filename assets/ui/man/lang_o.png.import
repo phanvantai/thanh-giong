@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xb0kwdlksolk"
-path.bptc="res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.bptc.ctex"
-path.astc="res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.astc.ctex"
+path="res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/ui/man/lang_o.png"
-dest_files=["res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.bptc.ctex", "res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.astc.ctex"]
+dest_files=["res://.godot/imported/lang_o.png-923786d76f57e89728046ae19c27a0ee.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

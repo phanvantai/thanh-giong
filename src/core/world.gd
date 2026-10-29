@@ -115,6 +115,9 @@ func start(header: Dictionary, p_rules: RulesData = null) -> void:
 	state.rerolls_free = int(RulesData.num(rules.player, "doi_the/mien_phi_goc", 1.0)) + MetaEffects.extra_free_rerolls(rules, state)
 	state.rerolls_reserve = maxi(0, int(state.profile.get("doi_the_du_tru", 0)))
 	player.hp_max = MetaEffects.start_hp_max(rules, state, int(rules.p("mau_toi_da", 100.0)))
+	var hp_k := float(state.challenge_mod("mau_toi_da", 1.0))   # "Liều mạng" (thử thách ngày): máu tối đa −30%
+	if hp_k != 1.0:
+		player.hp_max = maxi(1, roundi(float(player.hp_max) * hp_k))
 	player.hp = player.hp_max
 	player.long_khi = 0.0
 	if state.has_tutorial():
@@ -194,7 +197,7 @@ func _begin_start_bonus() -> void:
 	room_snapshot = snap
 	var tier := MetaEffects.start_bonus_tier(rules, state)
 	var n := maxi(1, MetaEffects.start_bonus_cards(rules, state))
-	var opts := {"tier_only": tier}
+	var opts := {"tier_only": tier, "hanh": state.challenge_element()}
 	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, n, opts)
 	var tiers := PackedStringArray()
 	for id in offer:
@@ -295,7 +298,7 @@ func _recompute_stats() -> void:
 	var s := {
 		"atk_base": rules.p("cong", 10.0),
 		"atk_flat": 0.0,
-		"atk_pct": 0.0,
+		"atk_pct": float(state.challenge_mod("cong", 1.0)) - 1.0,   # "Liều mạng" (thử thách ngày): công +30% vào Σ%công
 		"weapon_level": state.weapon_level(),
 		"level_coef": float(rules.weapon_meta.get("he_so_moi_cap", 0.08)),
 		"w_dmg": float(w.get("he_so_st", 1.0)),
@@ -353,6 +356,8 @@ func _recompute_stats() -> void:
 		"dragon_wave_coef": rules.p("long_khi/song_he_so", 4.0),
 		"dragon_clear_radius": rules.p("long_khi/xoa_dan_ban_kinh", 16.0),
 		"dragon_retarget": rules.p("long_khi/tu_lai_nhip", 0.3),
+		# Story 007: giây cuối của rồng tự lái thì lao về trùm (LongKhi.final_rush_boss) — Cú Đáp Rồng tới được trùm.
+		"dragon_final_rush": rules.p("long_khi/lao_cuoi_trum", 0.5),
 		"dragon_cluster_radius": rules.p("long_khi/tu_lai_cum", 48.0),
 		"dragon_auto_radius": rules.p("long_khi/tu_dong_ban_kinh", 96.0),
 		"dragon_auto_count": int(rules.p("long_khi/tu_dong_so_quai", 3.0)),
@@ -1348,11 +1353,27 @@ func kill_enemy(e: Enemy) -> void:
 		room.last_kill_pos = e.pos
 	if e.elite:
 		player.add_long_khi(self, rules.p("long_khi/moi_tinh_anh", 4.0))
+	_death_burst(e)
 	drop_shells(e.pos, shell_base_for(e))
 	if e.boss:
 		push_event(Events.BOSS_DEFEATED, {"uid": e.uid, "kind": e.kind, "sub_boss": e.sub_boss, "pos": e.pos})
 	if skill_effects != null and skill_effects.has_method("on_kill"):
 		skill_effects.call("on_kill", self, e)
+
+
+## "Yêu nổ" (thử thách ngày, `he_so.no_chet` = {so_dan, toc}): quái thường chết (không trùm) bắn vòng `so_dan` viên đạn chậm `toc` px/s,
+## viên đầu nhắm người chơi. Sát thương = đạn của quái (quái không có đạn: chạm thân).
+func _death_burst(e: Enemy) -> void:
+	var nc: Variant = state.challenge_mod("no_chet", null)
+	if not (nc is Dictionary) or e.boss:
+		return
+	var n := int((nc as Dictionary).get("so_dan", 4))
+	var spd := float((nc as Dictionary).get("toc", 60.0))
+	var aim := (player.pos - e.pos).angle() if player.pos.distance_squared_to(e.pos) > 0.01 else PI / 2.0
+	var dmg := e.bullet_damage if e.bullet_damage > 0.0 else e.contact_damage
+	for i in n:
+		var a := aim + TAU * float(i) / float(maxi(1, n))
+		spawn_enemy_bullet(e.pos, Vector2.RIGHT.rotated(a) * spd, 3.0, dmg, 0, 0, e.uid, "no_chet")
 
 
 ## Quái tan, không tính là hạ (quái phụ khi trùm chết, 02 §14): không rơi, không Long Khí, không on_kill.
@@ -1470,7 +1491,9 @@ func spawn_enemy_bullet(p: Vector2, v: Vector2, r: float, dmg: float, kind_id: i
 ## Tốc đạn địch theo độ khó, có trần (02 §5.3, §9).
 func enemy_bullet_speed(base: float, is_boss: bool = false) -> float:
 	var dk: Dictionary = (rules.budget.get("do_kho", {}) as Dictionary).get(state.difficulty, {})
-	var spd := base * float(dk.get("toc_dan", 1.0))
+	var spd := base * float(dk.get("toc_dan", 1.0)) * float(state.challenge_mod("toc_dan", 1.0))   # "Sóng dữ" (thử thách ngày)
+	if bool(state.challenge_mod("bo_tran_dan", false)):
+		return spd
 	var caps: Dictionary = rules.budget.get("tran_toc_dan", {})
 	var key := "trum" if is_boss else "quai"
 	if state.difficulty == "ac_mong":
@@ -1657,6 +1680,13 @@ func _owner_kind(uid: int) -> String:
 	return e.kind if e != null else ""
 
 
+## Hồi máu từ KỸ NĂNG (SkillEffects): luật thử thách "Hạn hán" (`khong_hoi`) chặn — Miếu, Chợ, thẻ hồi, tổ ong vẫn hồi (02 §9).
+func heal_from_skill(amount: int) -> void:
+	if bool(state.challenge_mod("khong_hoi", false)):
+		return
+	heal_player(amount)
+
+
 func heal_player(amount: int) -> void:
 	var before := player.hp
 	player.hp = mini(player.hp_max, player.hp + maxi(0, amount))
@@ -1774,6 +1804,7 @@ func _offer_cards_now() -> void:
 		"than_bonus": MetaEffects.than_bonus(rules, state)}
 	if room.card_context == "market":
 		opts = {"tier_only": Skills.QUY, "than_bonus": 0.0}
+	opts["hanh"] = state.challenge_element()   # "Nhất hành" (thử thách ngày)
 	var offer := Skills.draw_offer(rules, skills.stacks, state.unlocked_skills(), rng.cards, room.card_count, opts)
 	_begin_card_decision(offer)
 

@@ -82,6 +82,12 @@ static func tick_dragon(world: World, p: Player, move: Vector2) -> void:
 		if p.dragon_retarget <= 0:
 			p.dragon_retarget = maxi(1, World.steps(float(s.get("dragon_retarget", 0.3))))
 			var g := densest_point(world, p.pos, float(s.get("dragon_cluster_radius", 48.0)))
+			# Story 007 (chơi thử story 001 lượt 4: Cú Đáp Rồng chỉ trúng trùm khi trùm ở gần — chỗ đáp thường cách đầu ≈ 250 px):
+			# `dragon_final_rush` giây cuối, phòng có trùm thì lao về mảnh trùm gần nhất (không theo cụm quái phụ), để chỗ đáp (≥ 96 px
+			# đầu, ≥ 48 px thân) còn trong sóng 120 px.
+			var boss := final_rush_boss(world, p)
+			if boss != null:
+				g = _rush_point(boss, p.pos)
 			p.dragon_has_goal = g.is_finite()
 			if p.dragon_has_goal:
 				p.dragon_goal = g
@@ -736,6 +742,16 @@ static func densest_point(world: World, from: Vector2, radius: float) -> Vector2
 			best_d = d
 			best = a
 	return best
+
+
+## Trùm để lao cú cuối (`tick_dragon`): rồng còn ≤ `dragon_final_rush` s và phòng có trùm sống, nhắm được → trùm đó; không thì null.
+static func final_rush_boss(world: World, p: Player) -> Enemy:
+	if p.dragon_steps > World.steps(float(p.stats.get("dragon_final_rush", 0.0))):
+		return null
+	for e in world.enemies:
+		if e.boss and e.alive and e.is_targetable():
+			return e
+	return null
 
 
 static func _rush_point(e: Enemy, from: Vector2) -> Vector2:

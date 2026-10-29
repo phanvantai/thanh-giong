@@ -4,6 +4,7 @@
   "cai_dat": {
     "an_can": false,
     "ban_kinh_can": 28,
+    "giam_chuyen_dong": false,
     "hien_so": true,
     "hieu_ung": 0.9,
     "hoa_rong_tu_dong": false,
@@ -36,7 +37,7 @@
   },
   "quyen_mua": [],
   "ruong_ngay": "",
-  "save_version": 1,
+  "save_version": 2,
   "so_luot": 0,
   "thanh_tuu": {},
   "thu_thach": {
@@ -44,6 +45,7 @@
     "ngay_thuong": ""
   },
   "thu_tich": [],
+  "thu_tich_moc": 0,
   "thu_tich_moi": [],
   "trang_phuc_co": [],
   "trang_phuc_dung": "",

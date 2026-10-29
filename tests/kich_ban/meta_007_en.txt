@@ -1,0 +1,48 @@
+# meta_007_en.txt — màn meta story 007 bằng tiếng Anh (05 §10 ảnh duyệt × 2 ngôn ngữ): Làng → Feats → Outfits (xem Black Dragon) →
+# Daily chest → Daily trial → Settings → Codex › River Wyrm (Boss practice) → Làng. Chỉ đi + chụp + kiểm màn (không mua / mở).
+# Hồ sơ mẫu tests/ho_so/meta_007.json; ngày ghim 29/10/2026.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/meta_007_en.txt --seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/meta_007_en.txt --seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json --toc=4
+# Mong đợi: tests/kich_ban/README.md.
+
+cho 0.5
+kiem man_hinh            # lang
+cho 0.3
+anh meta_en_lang.png
+nut Feats
+kiem man_hinh            # thanh_tuu
+cho 0.3
+anh meta_en_thanh_tuu.png
+nut Back
+nut Outfits
+kiem man_hinh            # trang_phuc
+nut Preview Black Dragon
+kiem trang_phuc          # dung=tp_mac_dinh,co=-,xem=tp_hac_long
+cho 0.3
+anh meta_en_trang_phuc.png
+nut Back
+nut Daily chest
+kiem man_hinh            # ruong
+cho 0.3
+anh meta_en_ruong.png
+nut Back
+nut Daily trial
+kiem man_hinh            # thu_thach
+cho 0.3
+anh meta_en_thu_thach.png
+nut Back
+nut Settings
+kiem man_hinh            # cai_dat
+cho 0.3
+anh meta_en_cai_dat.png
+nut Back
+nut Codex
+kiem man_hinh            # thu_tich
+nut River Wyrm
+kiem trang_tt            # trum_phu_thuong_luong:mo,nhan=sang_tao
+cho 0.3
+anh meta_en_luyen_trum_trang.png
+nut Close
+nut Back
+kiem man_hinh            # lang
+thoat

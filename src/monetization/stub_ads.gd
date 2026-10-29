@@ -31,7 +31,7 @@ func _profile() -> Dictionary:
 
 
 static func today() -> String:
-	return Time.get_date_string_from_system().replace("-", "")
+	return Lich.hom_nay()   # ngày máy; `--ngay=` ghim (Lich.ngay_gia) — trần 8/ngày cùng ngày với rương / thử thách
 
 
 ## Số quảng cáo đã xem hôm nay (0 nếu ngày lưu khác hôm nay).

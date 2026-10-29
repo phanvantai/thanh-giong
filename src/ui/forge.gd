@@ -289,7 +289,7 @@ func _refresh() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _fire != null:
+	if _fire != null and not Profile.reduced_motion():   # Giảm chuyển động: lửa lò đứng một khung
 		var f := UiKit.cell(LUA, int(_t * 8.0) % 4)
 		if f != null and _fire.texture != f:
 			_fire.texture = f

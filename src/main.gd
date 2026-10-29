@@ -9,7 +9,10 @@ extends Control
 ## src/ui/shop.gd; Monetization Stub 07 §11). Story 006: Tranh truyện (src/ui/story_viewer.gd, luật TranhTruyen src/meta/tranh_truyen.gd;
 ## 05 §2, §4.13, §7.1): lần mở đầu → t1 (Bỏ qua) → phòng 0; Chọn chương › VÀO lần đầu vào chương → tranh mở chương; Kết quả › Về Làng
 ## sau lần thắng chương đầu (Thường) → tranh kết chương; thắng chương 3 → t6 → t7 → t8 → lời kết gặp Âu Cơ (nhạc kết) → Làng; xem lại ở
-## Thư Tịch. Lượt người chơi thật đi đủ 20 phòng (lát cắt M1 "hết sau phòng 10" chỉ còn ở lần chạy kiểm thử). Cài đặt...: phần sau.
+## Thư Tịch. Lượt người chơi thật đi đủ 20 phòng (lát cắt M1 "hết sau phòng 10" chỉ còn ở lần chạy kiểm thử).
+## Story 007: Làng › Thành tựu (`scenes/achievements.tscn`), Trang phục (`scenes/wardrobe.tscn`), Thử thách ngày (`scenes/daily_challenge.tscn`
+## → lượt thử thách: ThuThach.header_patch), Rương ngày (`scenes/daily_chest.tscn`), Cài đặt (`scenes/settings.tscn`, bánh răng); Thư Tịch ›
+## trang trùm › Luyện trùm (LuyenTrum.make_header → lượt → Kết quả "Về Thư Tịch"). Phần hồ sơ sau lượt: RunOverlay + KetThucLuot.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -37,6 +40,9 @@ extends Control
 ##                        kịch bản / bản phát lại cũ; đường người chơi (không cờ kiểm thử, kể cả `--menu` trần) 0 — đủ 20 phòng (story 006 AC3)
 ##   --dem-an-toan=N      giả lập đệm vùng an toàn trên N px logic (tai thỏ / đảo động, như mockup 24) khi chạy trên Mac
 ##   --giay=0             tắt lượt nhân giấy toàn màn (so ảnh / chế độ tiết kiệm pin)
+##   --thu-thach=YYYYMMDD vào thẳng lượt thử thách ngày của ngày đó (02 §9; ghim cả ngày hôm nay = ngày đó nếu không có --ngay)
+##   --luyen-trum=<id>    vào thẳng Luyện trùm trùm <id> (thuong_luong, ngu_tinh, cao_ba_duoi, ho_tinh, ret_tinh, moc_tinh; 02 §9)
+##   --ngay=YYYYMMDD      ghim "hôm nay" (Lich.ngay_gia): thử thách ngày, rương ngày, trần quảng cáo — kịch bản / ảnh tất định
 ##   --canh=<tên>         cảnh trưng bày cảm giác đánh / giao diện (tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua)
 ## Không có cờ kiểm thử nào → đường người chơi như --menu (lần đầu: vào thẳng lượt; đã chơi / có lượt dở: Làng).
 ## Có cờ kiểm thử (TEST_FLAGS, kể cả khi kèm --menu) → hồ sơ + lượt lưu nằm ở TEST_SAVE_DIR, không chạm user://ho_so.json /
@@ -52,11 +58,20 @@ const DRUM_SCENE := "res://scenes/drum_tree.tscn"
 const FORGE_SCENE := "res://scenes/forge.tscn"
 const CODEX_SCENE := "res://scenes/codex.tscn"
 const SHOP_SCENE := "res://scenes/shop.tscn"
-const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc", "thu_tich", "cua_hang", "tranh"]
+const ACHIEVEMENTS_SCENE := "res://scenes/achievements.tscn"
+const WARDROBE_SCENE := "res://scenes/wardrobe.tscn"
+const DAILY_SCENE := "res://scenes/daily_challenge.tscn"
+const CHEST_SCENE := "res://scenes/daily_chest.tscn"
+const SETTINGS_SCENE := "res://scenes/settings.tscn"
+const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc", "thu_tich", "cua_hang", "tranh", "thanh_tuu",
+	"trang_phuc", "thu_thach", "ruong", "cai_dat"]
+## Màn meta có nút quay lại về Làng (Back Android → Làng).
+const BACK_TO_VILLAGE: PackedStringArray = ["chon_chuong", "mat_trong", "lo_duc", "cua_hang", "thanh_tuu", "trang_phuc", "thu_thach",
+	"ruong", "cai_dat"]
 const FADE_S := 0.2                 # chuyển màn: mờ đen 0,2 s (05 §2) — chỉ là hình, không giữ kịch bản
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
-	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi", "vo-so"]
+	"canh", "phong", "ky-nang", "than-khi", "chuong", "long-khi", "vo-so", "thu-thach", "luyen-trum", "ngay"]
 const TEST_SAVE_DIR := "user://kiem_thu/"
 const TEST_SAMPLE_DIR := "user://kiem_thu_ho_so/"   # lần chạy có --ho-so (xóa sạch đầu mỗi lần chạy)
 const MAC_WINDOW_MSG := "LỖI: CẤM chạy game có cửa sổ trên Mac (luật chủ dự án 19/10). Trên Mac chỉ chạy --headless " \
@@ -83,6 +98,11 @@ var forge: Forge
 var codex: Codex
 var shop: Shop
 var story_viewer: StoryViewer
+var achievements: Achievements
+var wardrobe: Wardrobe
+var daily: DailyChallenge
+var chest: DailyChest
+var settings: Settings
 var _ending_music: bool = false     # nhạc kết (nh_ket) đã bật trong chuỗi tranh này
 var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
@@ -113,6 +133,7 @@ func _ready() -> void:
 	# Đóng cửa sổ cũng đi qua _quit (nhả âm thanh, chờ 0,1 s) — không thì rò AudioStreamPlaybackWAV khi thoát.
 	get_tree().auto_accept_quit = false
 	args = parse_args(CoThu.gop(OS.get_cmdline_user_args()))   # + user://co_thu.txt ở bản debug trên điện thoại (src/co_thu.gd)
+	Lich.ngay_gia = str(args.get("ngay", args.get("thu-thach", "")))
 	if _is_test_run():
 		prepare_save_dir(args, save_dir_for(args))   # trước mọi lần đọc Profile
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -142,6 +163,10 @@ func _ready() -> void:
 		_show_village()
 	elif args.has("tiep-tuc"):
 		_start_run(true)
+	elif args.has("thu-thach"):
+		_start_run(false, {"thu_thach": Lich.hom_nay(), "vu_khi": str(args.get("vu-khi", "lao_dong"))})
+	elif args.has("luyen-trum"):
+		_start_run(false, {"luyen_trum": str(args["luyen-trum"]), "vu_khi": str(args.get("vu-khi", "lao_dong"))})
 	elif args.has("menu") or not _is_test_run():
 		_boot_player()
 	else:
@@ -274,6 +299,14 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 		var r := RandomNumberGenerator.new()
 		r.randomize()
 		st.seed_value = r.randi()
+	# Luyện trùm (02 §9): tiêu đề riêng — vào thẳng phòng trùm, build theo seed, không thưởng (LuyenTrum, RunOverlay).
+	if choice.has("luyen_trum"):
+		_tutorial_next = false
+		var w := str(choice.get("vu_khi", "lao_dong"))
+		if Unlocks.weapon_level(Profile.data(), w) <= 0:
+			w = "lao_dong"
+		return LuyenTrum.make_header(Profile.run_profile(), str(choice["luyen_trum"]), st.seed_value, w,
+			bool(Profile.setting("hoa_rong_tu_dong", false)))
 	# Chọn chương (choice) thắng cờ dòng lệnh; không qua Chọn chương thì theo cờ như cũ.
 	st.difficulty = str(choice.get("do_kho", args.get("do-kho", "thuong")))
 	st.weapon_id = str(choice.get("vu_khi", args.get("vu-khi", "lao_dong")))
@@ -307,12 +340,28 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 		dbg["long_khi"] = float(str(args["long-khi"]))
 	if args.has("vo-so"):
 		dbg["vo_so"] = int(str(args["vo-so"]))
-	if choice.has("chuong"):
+	if choice.has("chuong") and not choice.has("thu_thach"):
 		st.chapter = int(choice["chuong"])
-	elif args.has("chuong"):
+	elif args.has("chuong") and not choice.has("thu_thach"):
 		st.chapter = int(str(args["chuong"]))
 	if args.has("canh"):
 		dbg.merge(Showcase.header_debug(str(args["canh"])), true)
+	# Thử thách ngày (02 §9): seed = ngày, chương / luật / vũ khí theo ngày (ThuThach), `thu_thach` trong tiêu đề → lõi bỏ bảng Hồi sinh?;
+	# Phúc trời: kỹ năng Quý khởi đầu qua go_loi.ky_nang (cùng đường cờ --ky-nang).
+	if choice.has("thu_thach"):
+		var tt := ThuThach.header_patch(Profile.data(), str(choice["thu_thach"]), str(choice.get("vu_khi", "lao_dong")))
+		st.seed_value = int(tt["seed"])
+		st.challenge = str(tt["thu_thach"])
+		st.chapter = int(tt["chuong"])
+		st.difficulty = "thuong"
+		st.weapon_id = str(tt["vu_khi"])
+		st.rule_settings["thu_thach"] = tt["thu_thach_luat"]
+		st.rule_settings["luot_dau_tien"] = false
+		if tt.has("ky_nang"):
+			var ks := PackedStringArray(tt["ky_nang"])
+			if dbg.has("ky_nang"):
+				ks.insert(0, str(dbg["ky_nang"]))
+			dbg["ky_nang"] = ",".join(ks)
 	st.debug = dbg
 	# --the-tu-dong[=mức] kèm --phong=N: N−2 lần chọn thẻ tự động (bộ chọn của bot, World nháp cùng tiêu đề → tất định theo seed) nối sau
 	# --ky-nang vào go_loi.ky_nang. Không có --phong thì bỏ qua; không có cờ thì --phong vẫn vào tay trắng như cũ (kịch bản, bản phát lại).
@@ -343,11 +392,16 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	overlay = run.get_node("Overlay") as RunOverlay
 	world_view.safe_top = _safe_top
 	world_view.show_numbers = bool(Profile.setting("hien_so", true))
-	world_view.juice.shake_scale = float(Profile.setting("rung_man", 1.0))
+	# Giảm chuyển động (Cài đặt, story 007): rung màn tắt hẳn trong trận.
+	world_view.juice.shake_scale = 0.0 if Profile.reduced_motion() else float(Profile.setting("rung_man", 1.0))
 	world_view.juice.vibrate_enabled = bool(Profile.setting("rung", true))
 	world_view.paper_enabled = bool(Profile.setting("giay", true)) and str(args.get("giay", "1")) != "0"
 	hud.safe_top = _safe_top
 	overlay.safe_top = _safe_top
+	# Trang phục (04 §6, story 007): bảng màu của trang phục đang mặc. Móc cho luồng hình — WorldView có `costume_material` (gắn lên
+	# người chơi + rồng) thì nhận; chưa có thì bỏ qua (lượt vẫn chạy, chỉ chưa đổi màu trong trận).
+	if "costume_material" in world_view:
+		world_view.set("costume_material", TrangPhuc.material(TrangPhuc.equipped(Profile.data())))
 	run.touch.joystick.set_radius(float(Profile.setting("ban_kinh_can", 28)))
 	wire_touch(run, hud, _safe_top)
 	hud.joystick_view.hidden_by_setting = bool(Profile.setting("an_can", false))
@@ -360,7 +414,7 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	if _is_test_run():
 		run.record_to_disk = args.has("kich-ban")
 	var resuming := allow_resume and SaveIO.has_run()
-	run.save_enabled = run_saves(args, resuming)
+	run.save_enabled = run_saves(args, resuming) and not choice.has("luyen_trum")   # Luyện trùm không lưu lượt, không ghi hồ sơ (02 §9)
 	if resuming:
 		run.resume(SaveIO.load_run())
 	else:
@@ -617,8 +671,40 @@ func check_value(muc: String) -> String:
 			# Tính năng đang hiện ở Làng (05 §7.2) + "tiep_tuc" nếu có lượt dở; ngoài Làng: "-".
 			return ",".join(village.visible_features()) if village != null else "-"
 		"thong_bao":
-			var tt := village.toast_text() if village != null else (shop.toast_text() if shop != null else "")
+			var tt := ""
+			for n: Control in [village, shop, achievements, wardrobe, daily, chest, settings]:
+				if n != null and is_instance_valid(n) and n.has_method("toast_text"):
+					tt = str(n.call("toast_text"))
+					break
 			return tt if tt != "" else "-"
+		"thanh_tuu":
+			# Thành tựu trong hồ sơ: "xong:3/25,nhan:1,cho:tt02+tt16" (ThanhTuu.summary; đọc được ở mọi màn).
+			return ThanhTuu.summary(Profile.data())
+		"trang_phuc":
+			# "dung=tp_dong_son,co=tp_dong_son" (TrangPhuc.summary); ở màn Trang phục thêm ",xem=<id đang xem thử>".
+			var tp := TrangPhuc.summary(Profile.data())
+			return tp + (",xem=" + wardrobe.selected_text() if wardrobe != null else "")
+		"thu_thach":
+			# Thử thách hôm nay (Lich.hom_nay): "ngay=20261029,chuong=2,luat=chi_riu+khoi_dau,thang=chua|da_nhan".
+			return ThuThach.summary(Profile.data(), Lich.hom_nay())
+		"ruong":
+			# Rương hôm nay: "thu5:vo_so=150+doi_the_du_tru=1,mo=chua|co".
+			return RuongNgay.summary(Profile.data(), Lich.hom_nay())
+		"cai_dat":
+			# Cài đặt trong hồ sơ: "nhac=0.7,hieu_ung=0.9,rung=true,…,giam_chuyen_dong=false".
+			return Settings.summary()
+		"luyen_trum":
+			# Trùm Luyện được (đã gặp): "thuong_luong,ngu_tinh" | "-".
+			var lt := LuyenTrum.available(Profile.data())
+			return ",".join(lt) if not lt.is_empty() else "-"
+		"che_do":
+			# Chế độ lượt đang chạy: "thuong" | "thu_thach:<ngày>" | "luyen_trum:<trùm>" | "-" ngoài lượt.
+			if run == null or run.world == null:
+				return "-"
+			var rs := run.world.state
+			if LuyenTrum.is_practice(rs.rule_settings):
+				return "luyen_trum:" + str(rs.rule_settings["luyen_trum"])
+			return "thu_thach:%s" % str(rs.challenge) if rs.challenge != null else "thuong"
 		"lua_chon":
 			if chapter_select != null:
 				return chapter_select.choice_text()
@@ -922,7 +1008,7 @@ func _notification(what: int) -> void:
 ## Nút Back Android (05 §2): Chọn chương → Làng; Làng → hỏi "Thoát game?"; trong lượt → Tạm dừng.
 func _on_back() -> void:
 	match _screen:
-		"chon_chuong", "mat_trong", "lo_duc", "cua_hang":
+		_ when _screen in BACK_TO_VILLAGE:
 			go_to("lang")
 		"thu_tich":
 			if codex != null:
@@ -999,6 +1085,16 @@ func _do_go(target: String, choice: Dictionary) -> void:
 			_show_codex()
 		"cua_hang":
 			_show_shop()
+		"thanh_tuu":
+			_show_menu_screen("thanh_tuu")
+		"trang_phuc":
+			_show_menu_screen("trang_phuc")
+		"thu_thach":
+			_show_menu_screen("thu_thach")
+		"ruong":
+			_show_menu_screen("ruong")
+		"cai_dat":
+			_show_menu_screen("cai_dat")
 		"luot":
 			_start_run(false, choice)
 		"tiep_tuc":
@@ -1007,6 +1103,8 @@ func _do_go(target: String, choice: Dictionary) -> void:
 			_abandon_saved_run()
 		"tranh":
 			_show_story(choice)
+		"mo_app":
+			_boot_player()
 	_fade_in()
 	if script_input != null:
 		script_input.hold()
@@ -1103,6 +1201,8 @@ func _show_codex() -> void:
 	codex.back_requested.connect(func() -> void: go_to("lang"))
 	codex.story_requested.connect(func(id: String) -> void:
 		go_to("tranh", {"ids": PackedStringArray([id]), "sau": "thu_tich", "xem_lai": true}))
+	codex.practice_requested.connect(func(kind: String) -> void:
+		go_to("luot", {"luyen_trum": kind, "vu_khi": str(_choice.get("vu_khi", "lao_dong"))}))
 	add_child(codex)
 
 
@@ -1118,8 +1218,48 @@ func _show_shop() -> void:
 	add_child(shop)
 
 
+## Màn meta story 007 (05 §4.11, §4.12, §5): Thành tựu, Trang phục, Thử thách ngày, Rương ngày, Cài đặt — quay lại → Làng.
+func _show_menu_screen(id: String) -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = id
+	_menu_acc = 0.0
+	var scene_path: String = {"thanh_tuu": ACHIEVEMENTS_SCENE, "trang_phuc": WARDROBE_SCENE, "thu_thach": DAILY_SCENE,
+		"ruong": CHEST_SCENE, "cai_dat": SETTINGS_SCENE}[id]
+	var n := (load(scene_path) as PackedScene).instantiate() as Control
+	n.set("safe_top", _safe_top)
+	match id:
+		"thanh_tuu":
+			achievements = n as Achievements
+		"trang_phuc":
+			wardrobe = n as Wardrobe
+		"thu_thach":
+			daily = n as DailyChallenge
+			daily.ngay = Lich.hom_nay()
+			daily.weapon = str(_choice.get("vu_khi", "lao_dong"))
+			daily.has_saved_run = SaveIO.has_run()
+			daily.start_requested.connect(func(w: String) -> void:
+				go_to("luot", {"thu_thach": daily.ngay, "vu_khi": w}))
+		"ruong":
+			chest = n as DailyChest
+			chest.ngay = Lich.hom_nay()
+		"cai_dat":
+			settings = n as Settings
+			settings.language_changed.connect(func(lang: String) -> void:
+				_load_translations(lang)
+				UiKit.clear_cache()
+				go_to("cai_dat"))
+			settings.data_cleared.connect(func() -> void:
+				_choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
+				go_to("mo_app"))
+	n.connect("back_requested", func() -> void: go_to("lang"))
+	add_child(n)
+	if args.has("kich-ban") and script_input == null:
+		_attach_script(str(args["kich-ban"]))
+
+
 func _clear_menus() -> void:
-	for n: Control in [village, chapter_select, drum_tree, forge, codex, shop, story_viewer]:
+	for n: Control in [village, chapter_select, drum_tree, forge, codex, shop, story_viewer, achievements, wardrobe, daily, chest, settings]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()
@@ -1130,11 +1270,19 @@ func _clear_menus() -> void:
 	codex = null
 	shop = null
 	story_viewer = null
+	achievements = null
+	wardrobe = null
+	daily = null
+	chest = null
+	settings = null
 
 
 ## Kết quả › "Về Làng" (05 §2: Kết quả → (Tranh kết chương) → Làng): lần thắng chương n ở Thường của lượt có lưu → tranh kết chương
 ## chưa xem (`thang_chuong_<n>`; chương 3: t6 → t7 → t8 → lời kết) rồi Làng. Còn lại → Làng.
 func _on_results_village() -> void:
+	if run != null and run.world != null and LuyenTrum.is_practice(run.world.state.rule_settings):
+		go_to("thu_tich")   # Luyện trùm: thắng / thua về lại Thư Tịch (02 §9, 05 §2)
+		return
 	var pics := PackedStringArray()
 	if run != null and run.world != null and run.save_enabled and overlay != null and not overlay.is_slice_done() \
 			and run.world.result == "thang" and run.world.state.difficulty == "thuong":

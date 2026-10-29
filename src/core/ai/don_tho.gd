@@ -45,6 +45,7 @@ const DEFAULTS := {
 	"khoang_cach": [64.0, 128.0],
 	"cach_quai": 20.0,
 	"hoi_dau": [1.0, 2.0],
+	"tre_ban_tinh_anh": 0.0,
 	# chui_dat (Rễ Quỷ, M4)
 	"tren_mat": 2.0,
 	"ban_sau": 1.0,
@@ -58,6 +59,9 @@ var timer: int = 0
 var tempo_acc: float = 0.0
 var fan_side: int = 1
 var dest: Vector2 = Vector2.ZERO
+## Story 007 (chơi thử chương 2 lượt 2 A lỗi 5: bot chết 2/2 lượt vì Ma Trơi Tinh Anh bắn quạt ngay lúc vừa hiện): Tinh Anh hiện thân,
+## nhắm được, rồi mới bắn sau `tre_ban_tinh_anh` giây (0 = bắn ngay như quái thường). Bước còn chờ (0 = không chờ).
+var shot_wait: int = 0
 
 var fade_steps: int = 30
 var warn_steps: int = 30
@@ -114,6 +118,13 @@ func tick(enemy: Enemy, world: World) -> void:
 		return
 	match mode:
 		Mode.HIEN:
+			if shot_wait > 0:
+				shot_wait -= 1
+				enemy.anim = "attack"
+				_face_player(enemy, world)
+				if shot_wait == 0:
+					_shoot(enemy, world)
+				return
 			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
 			tempo_acc = tk[1]
 			timer -= int(tk[0])
@@ -163,6 +174,14 @@ func _appear(enemy: Enemy, world: World) -> void:
 	enemy.anim = "attack"
 	_face_player(enemy, world)
 	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "hien"})
+	var wait := World.steps(float(p("tre_ban_tinh_anh"))) if enemy.elite else 0
+	if wait > 0:
+		shot_wait = wait
+		return
+	_shoot(enemy, world)
+
+
+func _shoot(enemy: Enemy, world: World) -> void:
 	var facing_left := world.player.pos.x < enemy.pos.x
 	var muzzle := AIKit.muzzle_point(enemy, world, params, facing_left)
 	var d := world.player.pos - muzzle
@@ -221,7 +240,7 @@ func _crowded(enemy: Enemy, world: World, at: Vector2) -> bool:
 func hash_parts() -> Array:
 	if burrow:
 		return [mode, timer, tempo_acc, fan_side, dest, shot_done, contact_hold]
-	return [mode, timer, tempo_acc, fan_side, dest]
+	return [mode, timer, tempo_acc, fan_side, dest, shot_wait]
 
 
 # ---------------------------------------------------------------- chui_dat (Rễ Quỷ, M4)
@@ -256,6 +275,13 @@ func _tick_burrow(enemy: Enemy, world: World) -> void:
 		enemy.contact_enabled = true
 	match mode:
 		Mode.HIEN:
+			if shot_wait > 0:
+				shot_wait -= 1
+				enemy.anim = "attack"
+				_face_player(enemy, world)
+				if shot_wait == 0:
+					_shoot(enemy, world)
+				return
 			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
 			tempo_acc = tk[1]
 			timer -= int(tk[0])

@@ -411,6 +411,24 @@
     }
   },
   "quai": {
+    "sua_lua": {
+      "vi": [
+        "Sứa Lửa phình sáng rồi nổ tỏa 8 viên chậm thành vòng — đứng xa, thấy phình là lách vào khe giữa hai viên."
+      ],
+      "en": [
+        "A Fire Jelly swells and glows, then bursts 8 slow shots in a ring — keep your distance and slip through a gap between two shots."
+      ],
+      "don": {
+        "no_toa": {
+          "vi": [
+            "Sứa Lửa phình sáng 0,6 s rồi nổ tỏa 8 viên chậm — đứng xa, thấy phình là lách vào khe giữa hai viên, đừng chạy theo một viên."
+          ],
+          "en": [
+            "A Fire Jelly glows for 0.6 s, then bursts 8 slow shots in a ring — keep away; when it swells, slip into the gap between two shots."
+          ]
+        }
+      }
+    },
     "cao_lua": {
       "vi": [
         "Cáo Lửa rung mình 0,6 s rồi phóng thẳng — thấy rung là bước ngang khỏi đường phóng."

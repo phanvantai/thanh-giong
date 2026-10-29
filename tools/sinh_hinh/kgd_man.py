@@ -30,6 +30,7 @@ from __future__ import annotations
 import math
 import os
 import random
+import re
 import sys
 
 import numpy as np
@@ -1978,11 +1979,31 @@ def khoi_dong(chu_dang_in=True) -> np.ndarray:
     return out
 
 
+SPLASH_PNG = "ui/man/khoi_dong_splash.png"
+
+
+def luu_splash_png() -> str:
+    """Story 007 (07 §10 khởi động ≤ 3 s, APK ≤ 80 MB): bản PNG BẢNG 256 MÀU (không alpha) của khoi_dong.png cho boot splash Godot
+    (project.godot application/boot_splash/image — Godot chỉ nhận PNG). Godot xuất ảnh splash THÔ (không qua trình nhập) và giải nó trên
+    luồng chính trước khi nạp cảnh chính: RGBA 3,4 MB → bảng màu 1,9 MB (PSNR 41,8 dB — giấy dó + triện, mắt không thấy khác), ít dữ liệu
+    phải giải nén hơn. `.import` = skip (không tạo texture trùng). Sinh lại từ PNG mỗi lần `sinh_khoi_dong`;
+    `python3 tools/sinh_hinh/kgd_man.py --splash` chỉ làm bước này."""
+    src = os.path.join(chung.DIR_ASSETS, "ui", "man", "khoi_dong.png")
+    dst = os.path.join(chung.DIR_ASSETS, SPLASH_PNG)
+    Image.open(src).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(dst, "PNG", optimize=True)
+    imp = dst + ".import"
+    if not os.path.exists(imp):
+        with open(imp, "w", encoding="utf-8") as f:
+            f.write('[remap]\n\nimporter="skip"\n')
+    return dst
+
+
 def sinh_khoi_dong() -> list:
     a = khoi_dong(True)
     b = khoi_dong(False)
     chung.luu(a, "ui/man/khoi_dong.png")
     chung.luu(b, "ui/man/khoi_dong_trong.png")
+    luu_splash_png()
     for rel in ("ui/man/khoi_dong.png", "ui/man/khoi_dong_trong.png"):
         dang_ky(rel, ti_le=TI, khung=[1080, 2400], khung_px=[1080, 2400], cot=1, hang=1, mau_nen="#EEE3C8",
                 ghi_chu="màn khởi động (05 §4.1 + tồn M1): tờ giấy dó có triện 'LẠC LONG QUÂN'. khoi_dong.png (có chữ 'đang in…') = "
@@ -2217,25 +2238,26 @@ def nhap_man() -> int:
       - TẮT mipmap: màn meta vẽ 1 : 1 trên máy 1080 (ti_le 0,25 × 4), không thu nhỏ → mip chỉ tốn +33%.
       - Tờ KÍN (alpha 255 mọi pixel: lang_nen, lo_duc_nen, man_nen, khoi_dong*) → VRAM `high_quality=false` = ETC2 RGB 4 bit/px
         trên điện thoại (như nen_phong); ASTC 4×4 là 8 bit/px kể cả không alpha.
-      - Tờ có alpha: VRAM ASTC 4×4 (8 bit/px) như cũ. khoi_dong.png (boot splash, A bật `boot_splash/image`) cũng VRAM: Godot
+      - Tờ có alpha: Basis UASTC (story 007, kg_import mục 6) — chuyển mã ASTC 4×4 (8 bit/px) lúc nạp như cũ, tệp APK nhỏ 2–20 lần. khoi_dong.png (boot splash, A bật `boot_splash/image`) cũng VRAM: Godot
         xuất PNG gốc riêng cho splash, bản nhập chỉ để F dùng nếu cần.
     Trả số file .import đã sửa (≠ 0 → cần `GODOT --headless --path . --import`)."""
     import kg_import
     goc = os.path.join(chung.DIR_ASSETS, "ui", "man")
     sua = 0
     for f in sorted(os.listdir(goc)):
-        if not f.endswith(".png"):
-            continue
+        if not f.endswith(".png") or f.startswith("khoi_dong_android_"):
+            continue   # khoi_dong_android_*: ảnh splash Android, export_presets đọc PNG gốc — giữ .import do kgd_khoi_dong_android đặt (tồn story 005)
         p = os.path.join(goc, f + ".import")
         if not os.path.exists(p):
             continue
         kin = Image.open(os.path.join(goc, f)).convert("RGBA").getextrema()[3][0] == 255
         s = open(p, encoding="utf-8").read()
         moi = s.replace("mipmaps/generate=true", "mipmaps/generate=false")
-        moi = moi.replace("compress/mode=0", "compress/mode=2").replace("compress/mode=1", "compress/mode=2")
-        hq = "false" if kin else "true"
-        moi = moi.replace("compress/high_quality=true", "compress/high_quality=" + hq).replace(
-            "compress/high_quality=false", "compress/high_quality=" + hq)
+        if kin:
+            moi = re.sub(r"compress/mode=\d+", "compress/mode=2", moi)
+            moi = moi.replace("compress/high_quality=true", "compress/high_quality=false")
+        else:
+            moi = kg_import.dat_basis(moi)   # story 007 (kg_import mục 6): alpha → Basis UASTC = ASTC 4×4 trên máy, tệp nhỏ 2–20 lần
         if moi != s:
             open(p, "w", encoding="utf-8").write(moi)
             kg_import._xoa_md5(s)
@@ -2247,6 +2269,9 @@ def nhap_man() -> int:
 def main(argv) -> int:
     if "--nhap" in argv:
         nhap_man()
+        return 0
+    if "--splash" in argv:
+        print("kgd_man: " + luu_splash_png())
         return 0
     ids = [a for a in argv if not a.startswith("--")] or list(NHOM)
     for ten in ids:

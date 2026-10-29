@@ -429,5 +429,14 @@
  "ghi_chu": [
   "Miếu: mặt trống đồng r 3,5 ô dưới bàn thờ"
  ],
- "bam_nguon": "88e4e356"
+ "bam_nguon": "88e4e356",
+ "bang_mau_vram": {
+  "vung": 39,
+  "lan": 2,
+  "astc": 0,
+  "etc2": 8426,
+  "so_mau_sua": 1,
+  "dich_max": 1.8,
+  "sua_sau": "story007 sua_vram (dao_cu đổi 712 px)"
+ }
 }

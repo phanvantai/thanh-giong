@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6dlpdp3jrj6t"
-path.bptc="res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.bptc.ctex"
-path.astc="res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.astc.ctex"
+path.s3tc="res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.s3tc.ctex"
+path.etc2="res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,12 +13,12 @@ metadata={
 [deps]
 
 source_file="res://assets/nen_phong/c2_05/nen.png"
-dest_files=["res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.bptc.ctex", "res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.astc.ctex"]
+dest_files=["res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.s3tc.ctex", "res://.godot/imported/nen.png-807d0b424532a5fc837882b5b30c37bc.etc2.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=true
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

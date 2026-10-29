@@ -33,6 +33,14 @@ File `.import` do Godot tạo khi nhập lần đầu → quy trình:
    A/B cả sau Ác Mộng + luật 2 tách nền, ngưỡng 20, ΔE00 thuần) có ≥ 1 điểm ảnh dưới ngưỡng. Thử nén bằng Godot headless
    (`giai_vram.gd thu`, cùng etcpak / astcenc với trình nhập); kết quả nhớ theo md5 PNG + md5 luật (kiem_mau.py, kg_mau.py, giai_vram.gd: `_khoa_luat`) trong tools/out/vram_nen.json. Không có Godot (CI)
    → GIỮ nguyên kiểu nén trong .import. tests/test_hinh_kg.gd::test_nen_phong_vram_giai giải .ctex đã nhập và kiểm lại.
+6. Story 007 (07 §10 APK ≤ 80 MB; APK debug 270 MB, 230 MB là texture lưu THÔ — .ctex không được zip nén trong APK): tờ HD nén VRAM chuyển
+   sang **Basis Universal UASTC** (`compress/mode=4`, `uastc_level` / `rdo_quality_loss` = BASIS_*). Trên điện thoại Godot chuyển mã
+   UASTC → ASTC 4×4 lúc nạp: CÙNG bộ nhớ GPU như ASTC (8 bit/px), nhưng tệp nhỏ hơn 3–10 lần (khối RDO + zstd; vùng trong suốt gần
+   như 0 byte). Chất lượng (PSNR premultiplied so với PNG gốc): moc_tinh 44,3 dB, chon_chuong 44,0, dao_cu c1_07 41,4 — trên 40 dB là
+   mắt không thấy. Nền phòng (mục 5) có thêm kiểu "basis" trong bộ chọn theo bản đã giải: dao_cu thử basis → ETC2 → ASTC → lossless,
+   nen.png thử ETC2 (4 bit/px, nhỏ nhất) → basis → ASTC → lossless. Thử basis phải qua trình nhập thật (Image.compress không có
+   Basis): `_thu_basis` dựng project tạm, `--import`, giải .ctex bằng giai_vram.gd (mode 4: CompressedTexture2D → BC7 trên Mac — UASTC
+   → BC7 / ASTC đều là chuyển mã gần như không mất của cùng khối).
 Mã thoát 0; in "cần nhập lại" nếu có file vừa sửa. Dùng chung cho D2 (tờ HD nào có `ti_le` trong khung_hinh.json đều được bật).
 Đề nghị luồng A: đặt mặc định nhập texture trong project.godot (`importer_defaults/texture` › mipmaps/generate=true) thì không cần bước này.
 """
@@ -66,10 +74,21 @@ def can_nen(rel: str) -> bool:
     return rel.split("/", 1)[0] in NEN_VRAM_THU_MUC
 
 
+# Mục 6 (story 007): Basis Universal UASTC. uastc_level 2 = mặc định của basisu; RDO 1,0 = mất rất ít (đo: −0,3 dB) mà tệp nhỏ thêm ~10%.
+BASIS_UASTC_LEVEL = "2"
+BASIS_RDO = "1.0"
+
+
+def dat_basis(s: str) -> str:
+    """Tham số .import → Basis Universal UASTC (mục 6)."""
+    s = re.sub(r"compress/mode=\d+", "compress/mode=4", s)
+    s = re.sub(r"compress/uastc_level=\d+", "compress/uastc_level=" + BASIS_UASTC_LEVEL, s)
+    return re.sub(r"compress/rdo_quality_loss=[\d.]+", "compress/rdo_quality_loss=" + BASIS_RDO, s)
+
+
 def _xoa_md5(s: str) -> None:
     """Xoá .md5 của bản nhập cũ để `--import` nhập lại ngay (Godot không luôn nhận ra .import vừa đổi tham số)."""
-    m = re.search(r'path(?:\.\w+)?="res://(\.godot/imported/[^"]+?)(?:\.(?:s3tc|etc2|bptc|astc))?\.ctex"', s)
-    if m:
+    for m in re.finditer(r'path(?:\.\w+)?="res://(\.godot/imported/[^"]+?)(?:\.(?:s3tc|etc2|bptc|astc))?\.ctex"', s):
         p = os.path.join(os.path.dirname(chung.DIR_ASSETS), m.group(1) + ".md5")
         if os.path.exists(p):
             os.remove(p)
@@ -80,6 +99,10 @@ def bat_mipmap(rels: list[str]) -> tuple[int, list[str]]:
     for rel in rels:
         if rel.startswith("ui/man/"):   # D2 tự đặt (kgd_man.nhap_man: tắt mipmap, tờ kín ETC2) — chạy kg_import.py riêng lẻ không được đè
             continue
+        if rel.startswith(("tranh/", "thu_tich/")):
+            # Story 005 (tồn): tranh truyện / trang Thư Tịch nhập như t1 (lossless, không mipmap — tests/test_tranh_hinh.gd) do kgd_tranh tự
+            # đặt; bước này từng ghi đè thành mipmap + nén VRAM mỗi lần tat_ca.py chạy (phải khôi phục từ git).
+            continue
         p = os.path.join(chung.DIR_ASSETS, rel + ".import")
         if not os.path.exists(p):
             thieu.append(rel)
@@ -87,7 +110,7 @@ def bat_mipmap(rels: list[str]) -> tuple[int, list[str]]:
         s = open(p, encoding="utf-8").read()
         moi = s.replace("mipmaps/generate=false", "mipmaps/generate=true")
         if can_nen(rel):
-            moi = moi.replace("compress/mode=0", "compress/mode=2").replace("compress/high_quality=false", "compress/high_quality=true")
+            moi = dat_basis(moi)   # mục 6: trước là mode=2 + high_quality=true (ASTC 4×4 thô trong APK)
         if moi != s:
             open(p, "w", encoding="utf-8").write(moi)
             _xoa_md5(s)
@@ -117,8 +140,11 @@ def la_lop_nen_vram(rel: str) -> bool:
 
 GODOT = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot")
 FILE_CHON = os.path.join(chung.DIR_OUT, "vram_nen.json")
-KIEU_THU = ("etc2", "astc")    # thứ tự thử; hết thì lossless
-PHIEN_BAN_CHON = 2             # 2: thử nén có fix_alpha_edges (khớp trình nhập process/fix_alpha_border)
+KIEU_THU = ("etc2", "astc")    # (cũ) thứ tự thử; hết thì lossless
+# Mục 6: thứ tự thử theo cỡ tệp trong APK (nhỏ trước). nen.png kín: ETC2 RGB 1,5 MB < basis 1,8–2,0 < ASTC 3,0; dao_cu (alpha): basis 0,2–0,5
+# < ETC2 RGBA 0,6–1,3 < ASTC.
+KIEU_THU_LOP = {"nen.png": ("etc2", "basis", "astc"), "dao_cu.png": ("basis", "etc2", "astc")}
+PHIEN_BAN_CHON = 3             # 2: thử nén có fix_alpha_edges (khớp trình nhập process/fix_alpha_border); 3: thêm kiểu "basis" (mục 6)
 
 
 def _md5(p: str) -> str:
@@ -162,8 +188,51 @@ def _thu_nen(rels: list[str], kieu: str, ra: str) -> dict[str, dict]:
     return kq
 
 
+def _thu_basis(rels: list[str], ra: str) -> dict[str, dict]:
+    """Mục 6: nhập thử `rels` bằng Basis UASTC qua TRÌNH NHẬP THẬT trong project tạm (Image.compress không có Basis), giải .ctex bằng
+    giai_vram.gd rồi kiem_mau.kiem_tep bản đã giải → {rel: kết quả}. Lỗi Godot → {}."""
+    import shutil
+    import subprocess
+    sys.path.insert(0, chung.DIR_TOOLS)
+    import kiem_mau
+    goc_repo = os.path.dirname(chung.DIR_ASSETS)
+    pj = os.path.join(ra, "pj_basis")
+    os.makedirs(os.path.join(pj, "tools"), exist_ok=True)
+    with open(os.path.join(goc_repo, "project.godot"), encoding="utf-8") as f:
+        cfg = f.read()
+    keep = [l for l in cfg.splitlines() if l.startswith(("config_version", "textures/vram_compression", "[rendering]", "renderer/"))]
+    with open(os.path.join(pj, "project.godot"), "w", encoding="utf-8") as f:
+        f.write("config_version=5\n[application]\nconfig/name=\"kg_import_basis\"\n[rendering]\n" +
+                "\n".join(l for l in keep if not l.startswith(("config_version", "[rendering]"))) + "\n")
+    shutil.copy(os.path.join(DIR, "giai_vram.gd"), os.path.join(pj, "tools", "giai_vram.gd"))
+    for r in rels:
+        src = os.path.join(chung.DIR_ASSETS, r)
+        dst = os.path.join(pj, "assets", r)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(src, dst)
+        with open(src + ".import", encoding="utf-8") as f:
+            imp = f.read()
+        imp = "\n".join(l for l in imp.splitlines() if not l.startswith(("path", "dest_files", "uid=")))
+        imp = dat_basis(imp).replace("mipmaps/generate=true", "mipmaps/generate=false")
+        with open(dst + ".import", "w", encoding="utf-8") as f:
+            f.write(imp + "\n")
+    try:
+        subprocess.run([GODOT, "--headless", "--path", pj, "--import"], check=False, capture_output=True, timeout=3600)
+        subprocess.run([GODOT, "--headless", "--path", pj, "-s", "res://tools/giai_vram.gd", "--", "ctex", os.path.join(ra, "basis")]
+                       + ["res://assets/" + r for r in rels], check=False, capture_output=True, timeout=1800)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"  kg_import: không chạy được Godot để thử Basis ({e}) — bỏ kiểu basis")
+        return {}
+    kq = {}
+    for r in rels:
+        p = os.path.join(ra, "basis", r)
+        if os.path.exists(p):
+            kq[r] = kiem_mau.kiem_tep(p, nen=True)
+    return kq
+
+
 def chon_kieu_nen(rels: list[str]) -> dict[str, str]:
-    """Mục 5: rel → "etc2" | "astc" | "lossless" theo bản ĐÃ GIẢI (kiem_mau luật 1 + 2). Nhớ theo md5 PNG (tools/out/vram_nen.json).
+    """Mục 5–6: rel → "etc2" | "basis" | "astc" | "lossless" theo bản ĐÃ GIẢI (kiem_mau luật 1 + 2). Nhớ theo md5 PNG (tools/out/vram_nen.json).
     Rel không quyết được (không có Godot) thì không có trong kết quả."""
     import shutil
     import tempfile
@@ -187,14 +256,23 @@ def chon_kieu_nen(rels: list[str]) -> dict[str, str]:
         can = []
     ra = tempfile.mkdtemp(prefix="kg_import_vram_")
     try:
-        for kieu in KIEU_THU:
+        for buoc in range(3):
             if not can:
                 break
-            kq = _thu_nen(can, kieu, ra)
+            # mỗi bước: mỗi lớp thử kiểu thứ `buoc` của nó (KIEU_THU_LOP); gom theo kiểu để một lần Godot cho mỗi kiểu
+            theo_kieu: dict[str, list[str]] = {}
+            for r in can:
+                ds_k = KIEU_THU_LOP.get(os.path.basename(r), KIEU_THU)
+                if buoc < len(ds_k):
+                    theo_kieu.setdefault(ds_k[buoc], []).append(r)
+            kq = {}
+            for kieu, ds in theo_kieu.items():
+                kq_k = _thu_basis(ds, ra) if kieu == "basis" else _thu_nen(ds, kieu, ra)
+                kq.update({r: (kieu, v) for r, v in kq_k.items()})
             if not kq:
                 can = []
                 break
-            for r, v in kq.items():
+            for r, (kieu, v) in kq.items():
                 if v.get("dat"):
                     chon[r] = kieu
                 if nho.get(r, {}).get("md5") != md5[r]:
@@ -216,7 +294,7 @@ def chon_kieu_nen(rels: list[str]) -> dict[str, str]:
 
 
 def nen_lossy(rels: list[str]) -> tuple[int, list[str]]:
-    """Nền phòng: `nen.png` + `dao_cu.png` nén VRAM theo kiểu `chon_kieu_nen` (mục 5: ETC2 → ASTC → lossless, theo bản đã giải), lớp khác
+    """Nền phòng: `nen.png` + `dao_cu.png` nén theo kiểu `chon_kieu_nen` (mục 5–6: ETC2 / basis / ASTC / lossless, theo bản đã giải), lớp khác
     lossless — tên hàm giữ cho nơi gọi cũ. TẮT mipmap mọi lớp."""
     sua, thieu = 0, []
     chon = chon_kieu_nen([r for r in rels if la_lop_nen_vram(r)])
@@ -232,6 +310,8 @@ def nen_lossy(rels: list[str]) -> tuple[int, list[str]]:
                 moi = s
             elif kieu == "lossless":
                 moi = re.sub(r"compress/mode=\d+", "compress/mode=0", s)
+            elif kieu == "basis":
+                moi = dat_basis(s)
             else:
                 moi = re.sub(r"compress/mode=\d+", "compress/mode=2", s)
                 hq = "true" if kieu == "astc" else "false"
@@ -252,7 +332,7 @@ def main() -> int:
     sua_n, thieu_n = nen_lossy(danh_sach_nen_phong())
     sua += sua_n
     thieu += thieu_n
-    print(f"kg_import: sửa tham số nhập (mipmap / nén VRAM / nền phòng ETC2·ASTC·lossless theo bản đã giải) {sua} file" + (" — cần nhập lại (GODOT --headless --path . --import)" if sua else ""))
+    print(f"kg_import: sửa tham số nhập (mipmap / Basis UASTC / nền phòng ETC2·basis·ASTC·lossless theo bản đã giải) {sua} file" + (" — cần nhập lại (GODOT --headless --path . --import)" if sua else ""))
     if thieu:
         print("  chưa có .import (chạy --import trước):", ", ".join(thieu))
     return 0

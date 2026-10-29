@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb56klp8nkvy0"
-path.bptc="res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.bptc.ctex"
-path.astc="res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.astc.ctex"
+path="res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/nen_phong/c0_huong_dan/dao_cu.png"
-dest_files=["res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.bptc.ctex", "res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.astc.ctex"]
+dest_files=["res://.godot/imported/dao_cu.png-b3d30a236732313fc477c412c761a0e8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.9
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

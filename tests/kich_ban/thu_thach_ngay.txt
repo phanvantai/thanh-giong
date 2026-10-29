@@ -1,0 +1,31 @@
+# thu_thach_ngay.txt — Thử thách ngày (docs/02 §9, 05 §4.12; story 007): Làng › Thử thách (30/12/2026: chương 2, Chỉ Rìu + Phúc trời) →
+# VÀO → lượt seed 20261230, chương 2, vũ khí theo luật (chưa có Rìu → Lao Đồng), 3 kỹ năng Quý khởi đầu; Tạm dừng › Bỏ lượt → Kết quả
+# (dòng "Thử thách ngày · 30/12/2026", chưa tới phòng 10: không thưởng thử thách) → Về Làng → Thử thách: chưa nhận.
+# Hồ sơ mẫu tests/ho_so/meta_007.json.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/thu_thach_ngay.txt --lang --ngay=20261230 --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/thu_thach_ngay.txt --lang --ngay=20261230 --ho-so=res://tests/ho_so/meta_007.json --toc=4
+# Mong đợi: tests/kich_ban/README.md.
+# 29/10 tối (W3, story 007): 8 luật lõi của thử thách ngày bật (`co_hieu_luc: true`) nên bể luật đổi — ngày 29/10/2026 nay rút Liều mạng +
+# Yêu nổ. Đổi ngày kiểm sang 30/12/2026 (vẫn chương 2, Chỉ Rìu + Phúc trời — dò ThuThach.rules_for tháng 10–12/2026).
+
+cho 0.5
+kiem man_hinh            # lang
+nut Thử thách
+kiem thu_thach           # ngay=20261230,chuong=2,luat=chi_riu+khoi_dau,thang=chua
+nut VÀO
+kiem man_hinh            # phong
+kiem che_do              # thu_thach:20261230
+kiem phong               # 1
+kiem ky_nang             # 3 kỹ năng Quý (Phúc trời)
+cho 2
+anh thu_thach_luot.png
+nut ≡
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+cho 1
+anh thu_thach_ket_qua.png
+nut Về Làng
+kiem man_hinh            # lang
+kiem thu_thach           # ngay=20261230,chuong=2,luat=chi_riu+khoi_dau,thang=chua
+thoat

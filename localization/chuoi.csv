@@ -450,3 +450,201 @@ ui.thu_tich.tranh_truyen,Tranh truyện,Story pictures
 ui.ket.tieu_de,Lời kết,Epilogue
 ui.ket.cam_on,Cảm ơn bạn đã cùng Long Quân trừ yêu.,Thank you for driving out the demons with Long Quân.
 ui.ket.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (OFL) · Làm bằng Godot Engine,Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (OFL) · Made with Godot Engine
+# W3,# W3 (story 007 đánh đấm),# W3 (story 007 combat)
+ui.hoa_rong.phu_trum_c2,quật %s giữa đêm trăng,lash the %s under the moon
+ui.hoa_rong.phu_trum_c3,quật %s giữa rừng thiêng,lash the %s through the sacred forest
+ui.hoa_rong.phu_c2,cuộn gió %s,a gale sweeps %s
+ui.hoa_rong.phu_c3,cuộn gió %s,a gale sweeps the %s
+thanh_tuu.tt01.ten,Lên bờ,Ashore
+thanh_tuu.tt01.mo_ta,Xong phòng 0,Complete room 0
+thanh_tuu.tt01.loi,"Rồng từ Biển Đông lên bờ, dân chài thắp lửa đón người.",The dragon rises from the East Sea; fisherfolk light fires to greet him.
+thanh_tuu.tt02.ten,Trừ Ngư Tinh,Fish Demon Slain
+thanh_tuu.tt02.mo_ta,Thắng chương 1,Win chapter 1
+thanh_tuu.tt02.loi,"Khối sắt nung vào miệng, Ngư Tinh đứt làm ba khúc, sóng lặng từ đó.","Red-hot iron in its maw, the Fish Demon split in three. The sea fell still."
+thanh_tuu.tt03.ten,Phá hang cáo,The Fox Den Broken
+thanh_tuu.tt03.mo_ta,Thắng chương 2,Win chapter 2
+thanh_tuu.tt03.loi,"Nước dâng phá hang cáo, chỗ ấy thành Đầm Xác Cáo, nay là Hồ Tây.","The waters broke the den; it became Fox Corpse Marsh, now West Lake."
+thanh_tuu.tt04.ten,Đuổi Mộc Tinh,Tree Demon Driven Out
+thanh_tuu.tt04.mo_ta,Thắng chương 3,Win chapter 3
+thanh_tuu.tt04.loi,"Trống đồng rền vang, Mộc Tinh khiếp vía nhổ rễ bỏ rừng mà chạy.",The bronze drums thundered; the Tree Demon tore up its roots and fled.
+thanh_tuu.tt05.ten,Ác mộng biển,Nightmare Sea
+thanh_tuu.tt05.mo_ta,Thắng chương 1 ở Ác Mộng,Win chapter 1 on Nightmare
+thanh_tuu.tt05.loi,"Đêm Biển Đông đen như mực, sóng nào cũng có răng.","The East Sea at night, black as ink, and every wave has teeth."
+thanh_tuu.tt06.ten,Ác mộng hang,Nightmare Den
+thanh_tuu.tt06.mo_ta,Thắng chương 2 ở Ác Mộng,Win chapter 2 on Nightmare
+thanh_tuu.tt06.loi,"Trong hang tối, chín đuôi cáo cháy như chín ngọn đuốc ma.","In the dark den, nine fox tails burn like nine ghost torches."
+thanh_tuu.tt07.ten,Ác mộng rừng,Nightmare Forest
+thanh_tuu.tt07.mo_ta,Thắng chương 3 ở Ác Mộng,Win chapter 3 on Nightmare
+thanh_tuu.tt07.loi,"Rừng đêm nghìn năm tuổi, cây nào cũng mở mắt nhìn theo.","A thousand-year forest by night, and every tree opens its eyes."
+thanh_tuu.tt08.ten,Sắt nung,Red-Hot Iron
+thanh_tuu.tt08.mo_ta,Ném sắt nung trúng miệng Ngư Tinh 3 lần trong một trận,Throw iron into the Fish Demon's maw 3 times in one fight
+thanh_tuu.tt08.loi,"Ông bà dặn: muốn trị cá dữ, phải nung sắt cho đỏ.","The elders say: to tame a monstrous fish, first heat the iron red."
+thanh_tuu.tt09.ten,Chín đuôi,Nine Tails
+thanh_tuu.tt09.mo_ta,Hạ Hồ Tinh mà không trúng đòn nào ở pha 3,Beat the Nine-Tailed Fox taking no hits in phase 3
+thanh_tuu.tt09.loi,Mỗi đuôi cáo là một mưu; chín mưu không chạm được vạt áo Long Quân.,"Each tail a trick. Nine tricks, and not one grazed the dragon's cloak."
+thanh_tuu.tt10.ten,Bốn trống,Four Drums
+thanh_tuu.tt10.mo_ta,Phá giáp Mộc Tinh 3 lần trong một trận,Break the Tree Demon's armour 3 times in one fight
+thanh_tuu.tt10.loi,"Bốn mặt trống, bốn phương trời; trống đánh đủ thì gỗ cũng nứt.",Four drums for the four winds; strike them all and even heartwood cracks.
+thanh_tuu.tt11.ten,Tương sinh,Generating Cycle
+thanh_tuu.tt11.mo_ta,Lấy một Song Kỹ,Gain a Twin Art
+thanh_tuu.tt11.loi,"Kim sinh Thủy, Thủy sinh Mộc: hành này nuôi hành kia mà mạnh.","Metal begets Water, Water begets Wood: each element feeds the next."
+thanh_tuu.tt12.ten,Ngũ hành viên mãn,Five Elements Whole
+thanh_tuu.tt12.mo_ta,Có kỹ năng của cả 5 hành trong một lượt,Hold skills of all 5 elements in one run
+thanh_tuu.tt12.loi,"Kim, Mộc, Thủy, Hỏa, Thổ về đủ một tay, trời đất cũng thuận.","Metal, Wood, Water, Fire, Earth in one hand, and heaven and earth agree."
+thanh_tuu.tt13.ten,Long hóa,Dragon Within
+thanh_tuu.tt13.mo_ta,Hóa Rồng 50 lần (cộng dồn),Take Dragon Form 50 times (total)
+thanh_tuu.tt13.loi,"Người là nòi rồng, lâu lâu lại nhớ mình có vảy.","Born of dragons, he now and then remembers his scales."
+thanh_tuu.tt14.ten,Né như nước,Flow Like Water
+thanh_tuu.tt14.mo_ta,"100 lần ""Né!"" trong một lượt","Get 100 ""Dodge!"" in one run"
+thanh_tuu.tt14.loi,"Nước không cãi đá, nước chỉ lách qua.",Water never argues with stone; it simply slips past.
+thanh_tuu.tt15.ten,Không xước,Without a Scratch
+thanh_tuu.tt15.mo_ta,Sạch 10 phòng chiến đấu liền không mất máu,Clear 10 combat rooms in a row without losing HP
+thanh_tuu.tt15.loi,"Mười cửa yêu đi qua, áo lông vũ không sứt một sợi.","Ten demon gates passed, and not one feather of the cloak out of place."
+thanh_tuu.tt16.ten,Trăm yêu,Demon Hunter
+thanh_tuu.tt16.mo_ta,Hạ 1.000 quái (cộng dồn),"Defeat 1,000 foes (total)"
+thanh_tuu.tt16.loi,"Yêu tinh đếm không xuể, nhưng dân làng đếm được từng mùa yên.","Too many demons to count, but the village counts each peaceful season."
+thanh_tuu.tt17.ten,Nghìn yêu,Demon Scourge
+thanh_tuu.tt17.mo_ta,Hạ 10.000 quái (cộng dồn),"Defeat 10,000 foes (total)"
+thanh_tuu.tt17.loi,"Ông kể cháu nghe, cháu kể con nghe: có người trừ nghìn yêu cho Lĩnh Nam.","Told by grandparents, retold by grandchildren: the one who cleared Lĩnh Nam."
+thanh_tuu.tt18.ten,Khắc trống,Drum Carver
+thanh_tuu.tt18.mo_ta,Khắc đủ vòng 1 Mặt Trống,Carve all of ring 1 on the Bronze Drum
+thanh_tuu.tt18.loi,"Nhát đục đầu tiên lên đồng, tiếng ngân còn ở lại nghìn năm.",The first chisel stroke on bronze still rings a thousand years on.
+thanh_tuu.tt19.ten,Mặt trời 14 cánh,Fourteen-Rayed Sun
+thanh_tuu.tt19.mo_ta,Khắc đủ 28 ô Mặt Trống,Carve all 28 Bronze Drum cells
+thanh_tuu.tt19.loi,"Giữa mặt trống, mặt trời mười bốn cánh; quanh đó, chim Lạc bay mãi không thôi.","At the drum's heart, a fourteen-rayed sun; around it, Lạc birds fly forever."
+thanh_tuu.tt20.ten,Thợ đúc đồng,Bronze Founder
+thanh_tuu.tt20.mo_ta,Một vũ khí lên cấp 5,Raise one weapon to level 5
+thanh_tuu.tt20.loi,Lò đúc đỏ suốt đêm; đồng tốt là đồng đã qua nhiều lửa.,The forge glows all night; good bronze is bronze that has known many fires.
+thanh_tuu.tt21.ten,Đủ binh khí,Full Armoury
+thanh_tuu.tt21.mo_ta,Mở cả 4 vũ khí,Unlock all 4 weapons
+thanh_tuu.tt21.loi,"Lao, nỏ, rìu, ngọc: mỗi thứ một tích, đủ cả bốn mới đủ chuyện.","Spear, crossbow, axe and pearl: four tales, and the story is whole."
+thanh_tuu.tt22.ten,Người mê truyền thuyết,Lorekeeper
+thanh_tuu.tt22.mo_ta,Mở đủ 30 trang Thư Tịch,Unlock all 30 Codex pages
+thanh_tuu.tt22.loi,"Truyện Lĩnh Nam chép trên giấy, sống trong lời kể bên bếp lửa.","Lĩnh Nam's tales were set down on paper, but they live by the hearth."
+thanh_tuu.tt23.ten,Bảy ngày thử thách,Seven Days of Trials
+thanh_tuu.tt23.mo_ta,Thắng 7 thử thách ngày (không cần liền),Win 7 daily trials (need not be in a row)
+thanh_tuu.tt23.loi,"Bảy bình minh, bảy con sóng lạ; biển thử người, người cũng thử biển.","Seven dawns, seven strange tides; the sea tested him, and he tested it back."
+thanh_tuu.tt24.ten,Một lao,One Spear
+thanh_tuu.tt24.mo_ta,"Thắng chương 1 bằng Lao Đồng, không lấy kỹ năng Kim nào",Win chapter 1 with the Bronze Spear and no Metal skills
+thanh_tuu.tt24.loi,"Một cây lao đồng, một tấm lòng, không cần thêm phép lạ.","One bronze spear, one steady heart, and no need for wonders."
+thanh_tuu.tt25.ten,Không cần phúc,No Blessing Needed
+thanh_tuu.tt25.mo_ta,"Thắng 1 chương, không hồi sinh, chọn Thần khí ở cả 2 Miếu",Win a chapter without reviving; take a Relic at both Shrines
+thanh_tuu.tt25.loi,Thần Miếu muốn chữa lành; người chỉ xin món thần khí rồi đi tiếp.,"The Shrine offered healing; he asked only for a relic, and walked on."
+trang_phuc.tp_mac_dinh.ten,Áo Lông Vũ Xanh,Blue Feather Cloak
+trang_phuc.tp_mac_dinh.loi,Lông vũ xanh màu sóng Biển Đông. Người Lạc xưa khoác lông chim mà múa bên trống đồng.,Feathers blue as the East Sea's waves. The old Lạc folk danced in plumes beside the bronze drums.
+trang_phuc.tp_long_vuong.ten,Long Vương Giáp,Dragon King Armour
+trang_phuc.tp_long_vuong.loi,"Giáp vàng đồng sáng như trống mới đúc, quà của Thủy Phủ — nơi đáy biển Long Quân vẫn trở về.","Bronze-gold mail bright as a fresh-cast drum, a gift of the Water Palace, the deep-sea home he always returned to."
+trang_phuc.tp_dong_son.ten,Áo Lông Vũ Đông Sơn,Đông Sơn Feather Cloak
+trang_phuc.tp_dong_son.loi,"Đỏ son và đen tuyền, sắc màu ngày hội. Lông vũ như những người múa khắc quanh mặt trống Đông Sơn.","Cinnabar red and deep black, the colours of the feast. Plumes like the dancers carved around Đông Sơn drums."
+trang_phuc.tp_hac_long.ten,Hắc Long,Black Dragon
+trang_phuc.tp_hac_long.loi,"Đen như vực sâu, viền lửa ma trơi xanh lạnh: dạng rồng của đêm Ác Mộng, yêu tinh thấy là chùn bước.","Abyss-black, edged in cold will-o'-wisp teal: the dragon of Nightmare nights, before which demons falter."
+thu_thach.luat.dan_nhanh.ten,Sóng dữ,Raging Tide
+thu_thach.luat.dan_nhanh.mo_ta,"Đạn địch nhanh hơn 30%, không trần tốc","Enemy bullets 30% faster, no speed cap"
+thu_thach.luat.chi_riu.ten,Chỉ Rìu,Axe Alone
+thu_thach.luat.chi_riu.mo_ta,Bắt buộc dùng Rìu Xéo (chưa mở thì dùng Lao Đồng),Crescent Axe only (Bronze Spear if the Axe is locked)
+thu_thach.luat.mot_hanh.ten,Nhất hành,One Element
+thu_thach.luat.mot_hanh.mo_ta,Chỉ ra kỹ năng hành %s và trung tính,Only %s and neutral skills appear
+thu_thach.luat.tinh_anh.ten,Đêm yêu,Demon Night
+thu_thach.luat.tinh_anh.mo_ta,Tỉ lệ gặp Tinh Anh gấp đôi,Elite chance doubled
+thu_thach.luat.khong_hoi.ten,Hạn hán,Drought
+thu_thach.luat.khong_hoi.mo_ta,Kỹ năng không hồi máu (Miếu vẫn hồi),Skills don't heal (Shrines still heal)
+thu_thach.luat.rong_gian.ten,Rồng giận,Dragon's Wrath
+thu_thach.luat.rong_gian.mo_ta,Long Khí tích nhanh gấp đôi (+100%),Dragon Qi fills twice as fast (+100%)
+thu_thach.luat.bay_dong.ten,Bầy đông,The Swarm
+thu_thach.luat.bay_dong.mo_ta,"Quái đông hơn (ngân sách phòng +40%), quái −30% máu","More foes (room spawn budget +40%), foes −30% HP"
+thu_thach.luat.khoi_dau.ten,Phúc trời,Heaven's Gift
+thu_thach.luat.khoi_dau.mo_ta,Bắt đầu với 3 kỹ năng Quý ngẫu nhiên,Start with 3 random Rare skills
+thu_thach.luat.mau_mong.ten,Liều mạng,All or Nothing
+thu_thach.luat.mau_mong.mo_ta,"Máu tối đa −30%, công +30%","Max HP −30%, ATK +30%"
+thu_thach.luat.no_chet.ten,Yêu nổ,Bursting Demons
+thu_thach.luat.no_chet.mo_ta,Quái chết bắn ra 4 viên đạn chậm (60 px/s),Slain foes burst into 4 slow bullets (60 px/s)
+ruong.loi.thu2,"Mẻ lưới đầu tuần kéo lên, vỏ sò còn đẫm nước biển.","The week's first nets come up, shells still wet with brine."
+ruong.loi.thu3,"Thợ lặn trồi lên từ rạn san hô, tay nắm ngọc trai.","The divers rise from the coral reef, pearls in hand."
+ruong.loi.thu4,"Nước ròng để lại bãi sò dài, trẻ con nhặt đầy rương.","Low tide leaves a long shell bank, and the children fill the chest."
+ruong.loi.thu5,"Ông Lão Chài gói thêm chút may, dặn để dành cho lượt sau.","The Old Fisherman wraps in a little luck, to keep for your next run."
+ruong.loi.thu6,"Thuyền về đầy khoang, cả bến chia nhau vỏ sò.","The boats come home full, and the whole wharf shares out shells."
+ruong.loi.thu7,"Con trai già nhất rạn chịu hé vỏ, trả lễ người trừ yêu.","The reef's oldest oyster opens at last, a gift for the demon-slayer."
+ruong.loi.cn,"Ngày hội làng: trống đồng gióng, rương đầy lễ vật.",Village feast day: the drums sound and the chest brims with offerings.
+thu_thach.loi_mo,Mỗi bình minh Biển Đông bày ra một thử thách mới. Sóng hôm nay khác hôm qua.,Each dawn the East Sea sets a new trial. Today's tide is not yesterday's.
+thu_thach.loi_xong,"Lễ hôm nay đã nhận. Chơi lại tùy ý, mai biển lại thử.",Today's gift is claimed. Replay freely; a new trial comes tomorrow.
+thanh_tuu.loi_mo,"Việc người làm, dân làng khắc lên đồng để con cháu còn nhớ.","What you have done, the village carves in bronze so the young remember."
+cai_dat.ghi_cong.loi,"Cảm ơn người xưa đã kể và chép Lĩnh Nam chích quái, cùng những thợ Đông Sơn đã để lại trống đồng. Game này chỉ kể tiếp chuyện của các vị.","Thanks to those who told and wrote down the Lĩnh Nam chích quái, and to the Đông Sơn artisans who left us their drums. We only carry the story on."
+ui.thanh_tuu.da_xong,Đã xong %d/%d,Done %d/%d
+ui.thanh_tuu.nhan,Nhận,Claim
+ui.thanh_tuu.nhan_tt,Nhận %s,Claim %s
+ui.thanh_tuu.da_nhan,Đã nhận,Claimed
+ui.thanh_tuu.da_nhan_ngoc,%s: +%d Ngọc Trai,%s: +%d Pearls
+ui.trang_phuc.xem_tt,Xem %s,Preview %s
+ui.trang_phuc.dang_dung,Đang dùng,Wearing
+ui.trang_phuc.dung,Dùng,Wear
+ui.trang_phuc.dung_tt,Dùng %s,Wear %s
+ui.trang_phuc.chac_mua,Chắc chắn mua?,Buy it?
+ui.trang_phuc.mua,Mua · %d Ngọc,Buy · %d Pearls
+ui.trang_phuc.mua_tt,Mua %s,Buy %s
+ui.trang_phuc.can_ngoc,Cần %d Ngọc,Needs %d Pearls
+ui.trang_phuc.co_trong_atp,Có trong Ấn Thủy Phủ,In the Water Palace Seal
+ui.trang_phuc.hoac_ac_mong,hoặc thắng Ác Mộng chương %d,or win chapter %d on Nightmare
+ui.trang_phuc.da_mac,Đã khoác %s,Now wearing %s
+ui.trang_phuc.da_mua,Đã có %s — đang khoác,%s is yours — now wearing it
+ui.thu_thach.luat,Luật hôm nay,Today's rules
+ui.thu_thach.khong_hoi_sinh,Không có Hồi sinh? (ô Long Mạch Hộ Mệnh vẫn có tác dụng),No Revive? (the Dragon Vein cell still works)
+ui.thu_thach.thuong,Thưởng (một lần mỗi ngày),Rewards (once a day)
+ui.thu_thach.thuong_thang,Thắng: 300 vỏ sò + 10 Ngọc Trai,Win: 300 shells + 10 Pearls
+ui.thu_thach.thuong_phong10,Tới phòng 10: 100 vỏ sò,Reach room 10: 100 shells
+ui.thu_thach.da_nhan,Đã nhận hôm nay,Claimed today
+ui.thu_thach.vu_khi_ep,Vũ khí theo luật,Weapon set by the rules
+ui.thu_thach.vu_khi,Vũ khí,Weapon
+ui.ruong.vo_so,%d vỏ sò,%d shells
+ui.ruong.ngoc,%d Ngọc Trai,%d Pearls
+ui.ruong.doi_the,%d lượt đổi thẻ dự trữ (lượt sau),%d spare reroll (next run)
+ui.ruong.thu.thu2,Thứ Hai,Monday
+ui.ruong.thu.thu3,Thứ Ba,Tuesday
+ui.ruong.thu.thu4,Thứ Tư,Wednesday
+ui.ruong.thu.thu5,Thứ Năm,Thursday
+ui.ruong.thu.thu6,Thứ Sáu,Friday
+ui.ruong.thu.thu7,Thứ Bảy,Saturday
+ui.ruong.thu.cn,Chủ nhật,Sunday
+ui.ruong.hom_nay,Trong rương hôm nay,In today's chest
+ui.ruong.da_mo,Đã mở hôm nay — mai quay lại,Opened today — come back tomorrow
+ui.ruong.mo_qc,Mở (xem quảng cáo),Open (watch an ad)
+ui.ruong.mo,Mở,Open
+ui.ruong.da_nhan,Đã nhận: %s,Received: %s
+ui.cai_dat.nhom.am_thanh,Âm thanh,Sound
+ui.cai_dat.nhom.dieu_khien,Điều khiển,Controls
+ui.cai_dat.nhom.hien_thi,Hiển thị,Display
+ui.cai_dat.nhom.ngon_ngu,Ngôn ngữ,Language
+ui.cai_dat.nhom.mua_hang,Mua hàng,Purchases
+ui.cai_dat.nhom.quyen_rieng_tu,Quyền riêng tư,Privacy
+ui.cai_dat.nhom.du_lieu,Dữ liệu,Data
+ui.cai_dat.nhom.gioi_thieu,Giới thiệu,About
+ui.cai_dat.nhac,Nhạc,Music
+ui.cai_dat.hieu_ung,Hiệu ứng,Sound effects
+ui.cai_dat.rung,Rung,Vibration
+ui.cai_dat.ban_kinh_can,Bán kính cần,Joystick radius
+ui.cai_dat.an_can,Ẩn cần,Hide joystick
+ui.cai_dat.hoa_rong_tu_dong,Hóa Rồng tự động,Auto Dragon Form
+ui.cai_dat.hien_so,Hiện số sát thương,Show damage numbers
+ui.cai_dat.rung_man,Rung màn,Screen shake
+ui.cai_dat.giam_chuyen_dong,Giảm chuyển động,Reduce motion
+ui.cai_dat.giam_chuyen_dong_ghi_chu,"Mũi tên, nhịp sáng, rung màn đứng yên","Arrows, pulses and screen shake hold still"
+ui.cai_dat.bat,Bật,On
+ui.cai_dat.tat,Tắt,Off
+ui.cai_dat.dong_y_qc,Lựa chọn quảng cáo,Ad choices
+ui.cai_dat.luu_tren_may,Tiến trình lưu trên máy này. Gỡ game là mất.,Progress is saved on this device. Uninstalling erases it.
+ui.cai_dat.xoa_du_lieu,Xóa dữ liệu,Erase data
+ui.cai_dat.xoa_chac,Chắc chắn xóa?,Really erase?
+ui.cai_dat.xoa_chac_2,Xóa hết — không lấy lại được,Erase all — this cannot be undone
+ui.cai_dat.phien_ban,Phiên bản %s,Version %s
+ui.cai_dat.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (SIL OFL 1.1) · Làm bằng Godot Engine (MIT),Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (SIL OFL 1.1) · Made with Godot Engine (MIT)
+ui.cai_dat.chua_co_qc,Bản này chưa có quảng cáo thật — không thu thập dữ liệu,This build has no real ads — no data is collected
+ui.thu_tich.luyen_trum,Luyện trùm,Boss practice
+ui.thu_tich.khong_thuong,Không nhận thưởng,No rewards
+ui.ket_qua.luyen_xong,LUYỆN XONG,PRACTICE DONE
+ui.ket_qua.luyen_trum,Luyện trùm · %s · không nhận thưởng,Boss practice · %s · no rewards
+ui.ket_qua.thu_thach,Thử thách ngày · %s,Daily trial · %s
+ui.ket_qua.ve_thu_tich,Về Thư Tịch,Back to the Codex
+ui.ket_qua.thuong_thu_thach,"Thử thách ngày: +%d vỏ sò, +%d Ngọc","Daily trial: +%d shells, +%d Pearls"
+ui.ket_qua.ngoc_them,+%d Ngọc Trai,+%d Pearls
+ui.ket_qua.thanh_tuu_moi,Thành tựu mới: %s,New feat: %s
+ui.ket_qua.trang_phuc_moi,Trang phục mới: %s,New outfit: %s
+ui.ket_qua.ky_nang_moi,Kỹ năng mới mở: %s,New skills unlocked: %s

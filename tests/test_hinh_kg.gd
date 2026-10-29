@@ -372,10 +372,11 @@ func test_mipmap_bat(t: Object) -> bool:
 		var imp: String = FileAccess.get_file_as_string(p)
 		t.check(imp.find("mipmaps/generate=true") >= 0,
 				"%s: chưa bật mipmap (python3 tools/sinh_hinh/kg_import.py rồi --import)" % rel)
-		# HUONG §11 / review 19/10 mục 8: tờ HD nén VRAM (BPTC máy tính / ASTC điện thoại), trừ dan/
+		# HUONG §11 / review 19/10 mục 8: tờ HD nén VRAM (BPTC máy tính / ASTC điện thoại), trừ dan/. Story 007 (kg_import mục 6): Basis
+		# UASTC (mode 4) — chuyển mã ASTC 4×4 trên điện thoại, cùng bộ nhớ, tệp APK nhỏ hơn nhiều; ASTC thô (mode 2 + hq) vẫn nhận.
 		if THU_MUC_NEN.has(rel.get_slice("/", 0)):
-			t.check(imp.find("compress/mode=2") >= 0 and imp.find("compress/high_quality=true") >= 0,
-					"%s: chưa nén VRAM chất lượng cao (python3 tools/sinh_hinh/kg_import.py rồi --import)" % rel)
+			t.check(imp.find("compress/mode=4") >= 0 or (imp.find("compress/mode=2") >= 0 and imp.find("compress/high_quality=true") >= 0),
+					"%s: chưa nén VRAM chất lượng cao / Basis (python3 tools/sinh_hinh/kg_import.py rồi --import)" % rel)
 	return true
 
 
@@ -397,8 +398,8 @@ func test_nen_phong_vram(t: Object) -> bool:
 			t.check(imp.find("mipmaps/generate=false") >= 0, "nen_phong/%s/%s: tắt mipmap (kg_import.py)" % [d, f])
 			if f == "nen.png" or f == "dao_cu.png":
 				dem += 1 if f == "nen.png" else 0
-				t.check(imp.find("compress/mode=2") >= 0 or imp.find("compress/mode=0") >= 0,
-						"nen_phong/%s/%s: chỉ VRAM hoặc lossless (python3 tools/sinh_hinh/kg_import.py rồi --import)" % [d, f])
+				t.check(imp.find("compress/mode=2") >= 0 or imp.find("compress/mode=4") >= 0 or imp.find("compress/mode=0") >= 0,
+						"nen_phong/%s/%s: chỉ VRAM / Basis hoặc lossless (python3 tools/sinh_hinh/kg_import.py rồi --import)" % [d, f])
 			else:
 				t.check(imp.find("compress/mode=0") >= 0,
 						"nen_phong/%s/%s: lớp phụ phải lossless (python3 tools/sinh_hinh/kg_import.py rồi --import)" % [d, f])
@@ -427,7 +428,8 @@ func test_nen_phong_vram_giai(t: Object) -> bool:
 	for d: String in DirAccess.get_directories_at(goc):
 		for f: String in ["nen.png", "dao_cu.png"]:
 			var res := goc + d + "/" + f
-			if not FileAccess.file_exists(res + ".import") or FileAccess.get_file_as_string(res + ".import").find("compress/mode=2") < 0:
+			var imp_t := FileAccess.get_file_as_string(res + ".import") if FileAccess.file_exists(res + ".import") else ""
+			if imp_t.find("compress/mode=2") < 0 and imp_t.find("compress/mode=4") < 0:   # mode 4 = Basis (story 007)
 				continue
 			var img: Variant = giai.call("giai_ctex", res)
 			t.check(img is Image, "nen_phong/%s/%s: không giải được .ctex: %s" % [d, f, str(img)])

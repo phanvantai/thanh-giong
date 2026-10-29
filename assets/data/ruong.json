@@ -1,0 +1,12 @@
+{
+  "_ghi_chu": "Rương ngày (docs/04 §7.1, 05 §4.12; story 007): nội dung cố định theo thứ trong tuần (không ngẫu nhiên — không phải hộp may rủi), 1 lần/ngày theo ngày giờ máy. Mở bằng quảng cáo thưởng `ruong_ngay`; Ấn Thủy Phủ hoặc quảng cáo không khả dụng → mở miễn phí. `doi_the_du_tru`: lượt đổi thẻ dự trữ (hồ sơ `doi_the_du_tru`, dùng ở lượt sau — 02 §7.1). Thứ: thu2..thu7, cn. Lời: ruong.loi.<thứ> ở localization/chuoi.csv.",
+  "theo_thu": {
+    "thu2": {"vo_so": 150},
+    "thu3": {"ngoc_trai": 5},
+    "thu4": {"vo_so": 200},
+    "thu5": {"vo_so": 150, "doi_the_du_tru": 1},
+    "thu6": {"vo_so": 250},
+    "thu7": {"ngoc_trai": 10},
+    "cn": {"vo_so": 300}
+  }
+}

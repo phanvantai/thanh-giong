@@ -1,0 +1,13 @@
+{
+  "_ghi_chu": "4 trang phục — chỉ đổi bảng màu, kể cả dạng rồng (docs/04 §6, 06 §4 `bang_mau_trang_phuc.gdshader`; story 007). Không vẽ hình mới: shader assets/shaders/trang_phuc.gdshader đổi 3 nhóm màu của hình gốc (nhan_vat/long_quan.png, rong_nuoc.png) theo sắc độ — `ao` (áo lông vũ xanh / thân rồng xanh ngọc, sắc 150–235°), `nghe` (lông mũ, vây, gai: vàng nghệ, sắc 25–60°, đậm), `son` (váy, miệng rồng: đỏ son). Mỗi nhóm thay bằng màu đích, giữ độ sáng tương đối (bóng đổ, nét khắc). Mực và giấy (trắng ngà) không đổi. `cach_co`: co_san | an_thuy_phu (gói 04 §7.2 — CuaHang cấp id này) | ngoc (giá `gia_ngoc`) và/hoặc thang_ac_mong (chương `chuong`, miễn phí). Chữ: trang_phuc.<id>.ten / .loi ở localization/chuoi.csv.",
+  "mac_dinh": "tp_mac_dinh",
+  "trang_phuc": [
+    {"id": "tp_mac_dinh", "cach_co": ["co_san"], "bang_mau": null},
+    {"id": "tp_long_vuong", "cach_co": ["an_thuy_phu"],
+      "bang_mau": {"ao": "#B07A22", "nghe": "#F4E2A4", "son": "#7A4A16"}},
+    {"id": "tp_dong_son", "cach_co": ["ngoc"], "gia_ngoc": 300,
+      "bang_mau": {"ao": "#BE3A26", "nghe": "#2A231C", "son": "#2A231C"}},
+    {"id": "tp_hac_long", "cach_co": ["ngoc", "thang_ac_mong"], "gia_ngoc": 300, "chuong": 3,
+      "bang_mau": {"ao": "#262A36", "nghe": "#7FF0D8", "son": "#2F8F8A"}}
+  ]
+}

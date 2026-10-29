@@ -3,25 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwtw6uvudsahg"
-path.bptc="res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.bptc.ctex"
-path.astc="res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.astc.ctex"
+path="res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/trum/ho_tinh.png"
-dest_files=["res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.bptc.ctex", "res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.astc.ctex"]
+dest_files=["res://.godot/imported/ho_tinh.png-9af3f013355f7ef729a5c8ae901d4d6a.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/uastc_level=2
+compress/rdo_quality_loss=1.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
