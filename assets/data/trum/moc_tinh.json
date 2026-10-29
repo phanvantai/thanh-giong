@@ -1,0 +1,272 @@
+{
+  "_ghi_chu": "Trùm chương 3 — Mộc Tinh (docs/03 §5.3, §6; lược đồ 07 §5). *Tương truyền* (⚠ đối chiếu 03 §1.3): cây cổ thụ nghìn năm thành tinh, bị tiếng chiêng trống đuổi chạy về tây nam. AI: src/core/boss/moc_tinh.gd (BossBase). Máu không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6, ×1,25 sát thương; lượt đầu ×0,8). Máu 29/10 (story 006): 02 §11.1 tính lại với hệ số meta chương 3 = 1,17 × 1,16 × 1,08 ≈ ×1,47 → phòng 20 thô 117 / hiệu dụng 70 → 70 × 120 s × V_tb 0,71 ≈ 6.000 (bảng cũ ×1,67: 6.800); bot đo (luyện trùm, trung_binh giua_game): 6.000 máu hạ 37–47%, trung vị 173–196 s, DPS sau giáp chỉ 26 — đi đánh trống là không bắn (≈ 43% thời gian trận) nên V_tb thật ≈ 0,4 chứ không 0,71 → máu đặt theo đo **4.300**: hạ 31/40, trung vị 139,3 s, phá giáp trung vị 9 lần/trận (02 §11.1 ghi lại). Cách hiểu B đặt khi tài liệu chưa nói rõ: (1) trống: tâm người chơi cách tâm ô `T` ≤ `trong.ban_kinh_danh` 18 px (đang Hóa Rồng: đầu rồng = vị trí người chơi, ≤ `ban_kinh_rong` 26) → trống chưa sáng thì sáng `sang` 18 s (trống đang sáng thì đánh lại làm mới 18 s); đủ 4 trống sáng cùng lúc → phá giáp `pha_giap` 6 s (×1,5 thay ×0,5) + Choáng `choang` 2 s (pha 3: `choang_pha_3` 3 s), hủy đòn đang dở, 4 trống tắt, `nghi` 10 s (tính từ lúc phá giáp) không đánh được; (2) rễ trồi A (pha 1–2): 3 vạch nứt cùng hướng (ngang hoặc dọc theo seed) ngang hết phòng, vạch giữa qua người chơi, hai vạch kia cách `cach` 48 px; (3) mưa lá B/B2: 2/3 nhánh xoắn từ tâm thân, mỗi `nhip` một viên mỗi nhánh, quay `quay` °/s, `thoi_gian` 4 s; báo trước = tán lá rung 0,6 s (đòn 14 ≤ 15 — không vạch); (4) mọc cây con C: `so_con` 2 Mầm Gỗ (quái phụ `mam_go`; chưa có trong quai.json thì không mọc) ở gốc cây cách người chơi ≥ 48 px, vòng hiện 0,6 s của lõi là mầm nhú; tối đa `toi_da_song` 4; (5) cành quét D: dải đỏ cao `cao` 24 px ngang nửa phòng phía người chơi (nửa trái hoặc phải, lấn qua giữa 8 px) ở hàng người chơi; (6) pha 3: nhổ gốc `nho_goc` 1,5 s (bất tử chuyển pha của lõi `bat_tu_chuyen_pha` 1,5 s) rồi đuổi người chơi `duoi.toc` 28 px/s, chạm thân 30; ô sàn tâm thân vừa rời thành gai `^` `ve_re.song` 4 s (không phủ ô trống, ô kề trống (8 ô quanh) và ô người chơi đang đứng); A3 = rễ trồi theo vết chân: 3 vạch dài `dai` 48 px dọc hướng đi, tâm ở 3 chỗ người chơi vừa đứng (bây giờ, `cach_chan` 0,35 s và 0,7 s trước); (7) Ác Mộng E: vòng xanh lá bán kính 12 dưới chân người chơi 0,6 s → còn trong vòng thì Trói 0,6 s (Props.player_root, không mất máu); (8) thua: không chết mà bỏ chạy về góc dưới trái (`enemy_action \"bo_chay\"`).",
+  "_luoc_do": {
+    "mau": "máu gốc (03 §6; 29/10: công thức 70 × 120 × 0,71 ≈ 6.000, đặt theo bot đo 4.300 — 02 §11.1)",
+    "v_tb": "hệ số V trung bình (02 §11.1, 03 §5.3: (22 × 0,5 + 6 × 1,5) / 28 ≈ 0,71) — chỉ để kiểm cân bằng",
+    "nguong_pha": "tỉ lệ máu đổi pha (66% / 33%)",
+    "giap": "he_so (×0,5 khi còn giáp), pha_giap (×1,5 khi đang phá giáp) — mọi mảnh",
+    "trong": "ban_kinh_danh px, ban_kinh_rong px, sang s, pha_giap s, choang s, choang_pha_3 s, nghi s, danh s (hoạt cảnh vung dùi)",
+    "nho_goc": "giây hoạt cảnh nhổ gốc đầu pha 3 (không ra đòn)",
+    "duoi": "pha 3: toc px/s, cham (chạm thân 30 — ≤ 40 px/s, 02 §5.1), hb_di (bán kính đi lại), ket s (đứng không đi được bao lâu thì đi ngang), ne s, dung_sau_cham s (chạm thân trúng thì đứng lại ngần này rồi mới đuổi tiếp)",
+    "ve_re": "pha 3: song s (ô gai tạm)",
+    "cho_sau_rong": "giây: người chơi đang là rồng / rồng mới hết chưa đủ ngần này thì không ra đòn mới",
+    "manh": "Chain.from_parts: than (chinh 96 × 96, hb 34, chạm 12 pha 1–2) + canh_trai_1..4, canh_phai_1..4 (16 × 16, hb 7, chạm 0; AI xếp)",
+    "don": "A re_troi (so_vach, rong, cach) · A3 re_troi theo vết chân (pha 3: so_vach, rong, dai, cach_chan) · B/B2 mua_la (so_nhanh, nhip, quay, thoi_gian, toc_dan) · C moc_cay (quai, so_con, toi_da_song, cach_nguoi_choi) · D canh_quet (cao, lan_giua) · Ác Mộng E re_troi_chan (ban_kinh, troi)",
+    "chu_ky_pha": "pha 1 A → B → C · pha 2 A → D → B2 → C → D · pha 3 A3 → B (Ác Mộng A3 → B → E)"
+  },
+  "id": "moc_tinh",
+  "nhan": "tuong_truyen",
+  "mau": 4300,
+  "v_tb": 0.71,
+  "nguong_pha": [
+    0.66,
+    0.33
+  ],
+  "ten_pha": [
+    "pha.moc_tinh.1",
+    "pha.moc_tinh.2",
+    "pha.moc_tinh.3"
+  ],
+  "bat_tu_chuyen_pha": 1.5,
+  "hb_di": 22,
+  "toc": 0,
+  "bay": false,
+  "cho_sau_rong": 1.2,
+  "nghi_giua_don": 1.0,
+  "dan_toi_da": 60,
+  "mo_dau": {
+    "gam": 1.2
+  },
+  "giap": {
+    "he_so": 0.5,
+    "pha_giap": 1.5
+  },
+  "trong": {
+    "ban_kinh_danh": 18,
+    "ban_kinh_rong": 26,
+    "sang": 18.0,
+    "pha_giap": 6.0,
+    "choang": 2.0,
+    "choang_pha_3": 3.0,
+    "nghi": 10.0,
+    "danh": 0.15
+  },
+  "nho_goc": 1.5,
+  "duoi": {
+    "toc": 28,
+    "cham": 30,
+    "hb_di": 22,
+    "ket": 0.6,
+    "ne": 0.5,
+    "dung_sau_cham": 1.0
+  },
+  "ve_re": {
+    "song": 4.0
+  },
+  "manh": [
+    {
+      "id": "than",
+      "loai": "chinh",
+      "hinh": [
+        96,
+        96
+      ],
+      "hb": 34,
+      "he_so_nhan": 1.0,
+      "cham": 12
+    },
+    {
+      "id": "canh_trai_1",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_trai_2",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_trai_3",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_trai_4",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_phai_1",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_phai_2",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_phai_3",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    },
+    {
+      "id": "canh_phai_4",
+      "loai": "canh",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 0,
+      "khoang": 14
+    }
+  ],
+  "don": {
+    "A": {
+      "ten": "re_troi",
+      "bao_truoc": 0.8,
+      "st": 24,
+      "so_vach": 3,
+      "rong": 12,
+      "cach": 48
+    },
+    "A3": {
+      "ten": "re_troi",
+      "bao_truoc": 0.8,
+      "st": 24,
+      "so_vach": 3,
+      "rong": 12,
+      "dai": 48,
+      "cach_chan": 0.35
+    },
+    "B": {
+      "ten": "mua_la",
+      "bao_truoc": 0.6,
+      "st": 14,
+      "so_nhanh": 2,
+      "nhip": 0.2,
+      "quay": 60,
+      "thoi_gian": 4.0,
+      "toc_dan": 80,
+      "ban_kinh_dan": 4,
+      "loai_dan": 1
+    },
+    "B2": {
+      "ten": "mua_la",
+      "bao_truoc": 0.6,
+      "st": 14,
+      "so_nhanh": 3,
+      "nhip": 0.25,
+      "quay": 60,
+      "thoi_gian": 4.0,
+      "toc_dan": 80,
+      "ban_kinh_dan": 4,
+      "loai_dan": 1
+    },
+    "C": {
+      "ten": "moc_cay",
+      "bao_truoc": 0.6,
+      "quai": "mam_go",
+      "so_con": 2,
+      "toi_da_song": 4,
+      "cach_nguoi_choi": 48
+    },
+    "D": {
+      "ten": "canh_quet",
+      "bao_truoc": 0.7,
+      "st": 28,
+      "cao": 24,
+      "lan_giua": 8
+    }
+  },
+  "chu_ky_pha": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "A",
+      "D",
+      "B2",
+      "C",
+      "D"
+    ],
+    [
+      "A3",
+      "B"
+    ]
+  ],
+  "ac_mong_them": {
+    "chu_ky_pha": [
+      null,
+      null,
+      [
+        "A3",
+        "B",
+        "E"
+      ]
+    ],
+    "don": {
+      "E": {
+        "ten": "re_troi_chan",
+        "bao_truoc": 0.6,
+        "ban_kinh": 12,
+        "troi": 0.6
+      }
+    },
+    "gan_vao": {},
+    "bi_dong": {}
+  }
+}

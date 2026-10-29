@@ -1,0 +1,247 @@
+{
+  "_ghi_chu": "Trùm phụ chương 3 — Rết Tinh (docs/03 §5.2, §6; lược đồ 07 §5). *Sáng tạo của game*. AI: src/core/boss/ret_tinh.gd (BossBase). Máu không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6, ×1,25 sát thương; lượt đầu ×0,8). Không pha. Máu 29/10 (story 006): 02 §11.1 tính lại với hệ số meta chương 3 = 1,17 (vong1_day mới) × 1,16 (vũ khí cấp 3) × 1,08 (Trảm Tinh cấp 1) ≈ ×1,47 → phòng 10 thô 51 / hiệu dụng 31 → 31 × 60 s × V_tb 1,0 ≈ 1.900 (bảng cũ ×1,67: 2.100). Cách hiểu B đặt khi tài liệu chưa nói rõ: (1) bò ziczac A = `so_doan` (3) đoạn thẳng `doan` (130 px ≥ chiều dài thân 124 px) ở 100 px/s ≈ 3,9 s; rẽ ở cuối mỗi đoạn, góc rẽ `goc_re` (75°) xen kẽ hai phía, đoạn không đi qua gần người chơi hơn `cach_nguoi_choi` (28 px) và không đâm đá; mỗi lần rẽ 3 đốt cuối mỗi đốt bắn 2 viên vuông góc thân (hai bên); báo trước = 3 đốt cuối nháy + 6 vạch mảnh đúng đường viên `bao_truoc` 0,5 s; (2) chui đất B: vết nứt (bóng dưới đất) chạy từ đầu tới chỗ người chơi trong `bong` 1,2 s rồi đứng yên, vòng đỏ `ban_kinh` 20 `bao_truoc` 0,7 s → trồi 26, nổi `noi` 0,6 s; (3) phun độc C: 5 vạch mảnh `bao_truoc` 0,6 s (03 §5.2 ghi 0,5 s; st 16 > 15 → cùng mức 0,6 s với trùm chương để test luật đọc được không phụ thuộc chuong.json đã khai trùm phụ chương 3) rồi quạt 5 viên 60°; (4) Ác Mộng D (gắn vào A): mỗi `cach` 10 px đầu bò qua để lại một chấm độc bán kính `ban_kinh` 8, sống `song` 1,5 s; người chơi chạm chấm độc mất `st` 8 mỗi `nhip` 0,5 s.",
+  "_luoc_do": {
+    "mau": "máu gốc (03 §6; 02 §11.1 tính lại 29/10: 31 × 60 × 1,0 ≈ 1.900)",
+    "v_tb": "hệ số V trung bình (02 §11.1) — chỉ để kiểm cân bằng",
+    "nguong_pha": "rỗng = một pha",
+    "hb_di": "bán kính đầu khi bò (va tường / đá)",
+    "cho_sau_rong": "giây: người chơi đang là rồng / rồng mới hết chưa đủ ngần này thì không ra đòn mới, đòn B không chọn đích, đòn A không bắn ở lần rẽ",
+    "nghi_giua_don": "giây nghỉ giữa hai đòn",
+    "dan_toi_da": "trần đạn của trùm (03 §6: 60)",
+    "mo_dau": "gam (giây): gầm mở đầu, đứng yên",
+    "manh": "Chain.from_parts: dau (chinh 24 × 24, hb 12, ×1, chạm 14) + dot_1..11 (14 × 14, hb 7, ×0,5, chạm 8; khoang 14 rồi 11 → thân dài 124 px)",
+    "don": "A bo_ziczac (toc, doan, so_doan, goc_re, cach_nguoi_choi, so_dot_ban, toc_dan, st, bao_truoc = nháy trước mỗi lần rẽ) · B chui_dat (bong s vết nứt chạy, toc_toi_da, bao_truoc vòng, ban_kinh, st, noi) · C phun_doc (bao_truoc, so_vien, goc_quat, toc_dan, st) · Ác Mộng D vet_doc (gắn vào A: cach, ban_kinh, song, nhip, st)",
+    "chu_ky_pha": "A → B → A → C"
+  },
+  "id": "ret_tinh",
+  "nhan": "sang_tao",
+  "mau": 1900,
+  "v_tb": 1.0,
+  "nguong_pha": [],
+  "ten_pha": [],
+  "bat_tu_chuyen_pha": 1.5,
+  "hb_di": 10,
+  "toc": 100,
+  "bay": false,
+  "cho_sau_rong": 1.2,
+  "nghi_giua_don": 1.0,
+  "dan_toi_da": 60,
+  "mo_dau": {
+    "gam": 1.0
+  },
+  "manh": [
+    {
+      "id": "dau",
+      "loai": "chinh",
+      "hinh": [
+        24,
+        24
+      ],
+      "hb": 12,
+      "he_so_nhan": 1.0,
+      "cham": 14
+    },
+    {
+      "id": "dot_1",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 14
+    },
+    {
+      "id": "dot_2",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_3",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_4",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_5",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_6",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_7",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_8",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_9",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_10",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    },
+    {
+      "id": "dot_11",
+      "loai": "dot",
+      "hinh": [
+        14,
+        14
+      ],
+      "hb": 7,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 11
+    }
+  ],
+  "don": {
+    "A": {
+      "ten": "bo_ziczac",
+      "bao_truoc": 0.5,
+      "st": 14,
+      "toc": 100,
+      "doan": 130,
+      "so_doan": 3,
+      "goc_re": 75,
+      "cach_nguoi_choi": 28,
+      "so_dot_ban": 3,
+      "toc_dan": 90,
+      "ban_kinh_dan": 4,
+      "loai_dan": 1,
+      "rong_vach": 4,
+      "dai_vach_toi_da": 200
+    },
+    "B": {
+      "ten": "chui_dat",
+      "bao_truoc": 0.7,
+      "bong": 1.2,
+      "toc_toi_da": 420,
+      "st": 26,
+      "ban_kinh": 20,
+      "noi": 0.6
+    },
+    "C": {
+      "ten": "phun_doc",
+      "bao_truoc": 0.6,
+      "st": 16,
+      "so_vien": 5,
+      "goc_quat": 60,
+      "toc_dan": 100,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0,
+      "rong_vach": 6,
+      "dai_vach_toi_da": 320
+    }
+  },
+  "chu_ky_pha": [
+    [
+      "A",
+      "B",
+      "A",
+      "C"
+    ]
+  ],
+  "ac_mong_them": {
+    "chu_ky_pha": null,
+    "don": {
+      "D": {
+        "ten": "vet_doc",
+        "bao_truoc": 0,
+        "st": 8,
+        "cach": 10,
+        "ban_kinh": 8,
+        "song": 1.5,
+        "nhip": 0.5
+      }
+    },
+    "gan_vao": {
+      "D": {
+        "don_goc": "A",
+        "pha": [
+          1
+        ]
+      }
+    },
+    "bi_dong": {}
+  }
+}

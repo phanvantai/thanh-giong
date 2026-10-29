@@ -4,7 +4,8 @@ extends EnemyAI
 ## M1: Ốc Con (quái phụ của Ốc Mượn Hồn) — `rung = 0`: đuổi thẳng liên tục ở `toc` của hàng (50 px/s), tìm đường quanh đá/hồ
 ## (AIKit.chase_step kiểu lao: thấy thẳng thì lao thẳng cả qua gai / lưới — THIET_KE_MAN §3.4 dụ vào gai; bị đá/hồ/cọc che thì theo
 ## trường dòng `world.nav`), chạm 6. Không báo trước (sát thương chạm thân không cần báo, 02 §5.1).
-## Khung cho M3/M4 (Cáo Lửa, Ong, Mầm Gỗ): `rung > 0` → chu kỳ NGHI (đi chậm `toc_nghi` trong `nghi` giây) → RUNG (đứng rung `rung` giây,
+## M4: Mộc Nhân (`lao` + `ban_toa`, rung 0: đi chậm 22 px/s về người chơi, đứng yên khi `ban_toa` đặt `vars["dung"]` lúc dậm đất), Mầm Gỗ
+## (quái phụ Mộc Tinh, rung 0, 30 px/s). Khung cho M3/M4 (Cáo Lửa): `rung > 0` → chu kỳ NGHI (đi chậm `toc_nghi` trong `nghi` giây) → RUNG (đứng rung `rung` giây,
 ## hướng khóa lúc bắt đầu rung, vạch báo trước dài `toc_lao × thoi_gian_lao`) → LAO (`toc_lao` theo hướng đã khóa `thoi_gian_lao` giây, dừng
 ## khi va tường) → NGHI. Số liệu Cáo Lửa/Ong là việc của M3/M4 (chưa có hàng dữ liệu).
 ##
@@ -70,6 +71,10 @@ func setup(enemy: Enemy, world: World) -> void:
 
 func tick(enemy: Enemy, world: World) -> void:
 	if recoil.tick(enemy, world):
+		return
+	if bool(enemy.vars.get("dung", false)):
+		# Mộc Nhân (M4): kiểu `ban_toa` đi kèm đang phồng dậm đất → đứng yên (chỉ quái có `ban_toa` trong mảng `ai` mới đặt khóa này).
+		enemy.vel = Vector2.ZERO
 		return
 	match mode:
 		Mode.CHASE:

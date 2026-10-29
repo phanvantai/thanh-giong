@@ -630,3 +630,45 @@ Cấp ô: `state.profile.mat_trong {id: cấp}` (tiêu đề lượt → bản p
 | Cấp 5 | Lúc quay đầu: quái `is_targetable()` gần nhất trong `axe_hop` px chưa trúng ở lượt đi → bay tới nó (`F_AXE_HOP`, `owner` = uid), trúng / mất mục tiêu / quá 3 × 48 px thì về tay. Một lần mỗi viên |
 | Kỹ năng | Đa Tia / Bắn Chéo / Bắn Ngược: thêm rìu vào cùng loạt (mọi tia của `on_fire` thành rìu). Nảy Tường: bỏ nảy, +16 px tầm mỗi chồng. Xuyên Giáp: bỏ xuyên/giảm, ×1,15 sát thương (cờ `F_XUYEN_GIAP` giữ nguyên). Liên Xạ / mảnh đồng (`fire_extra_bullets`): đạn thẳng không xuyên, hình rìu |
 
+
+## 22. Chương 3 — Rừng Thiêng (story 006 — 03 §2.3, §5; THIET_KE_MAN §4.1, §4.4)
+
+**Quái** (nhánh AI mới chỉ bật theo khóa riêng của hàng chương 3 — quái chương 1–2 không đổi RNG, trạng thái hay băm):
+
+| Quái | AI | Khóa bật nhánh | Đọc cho view / bot |
+|---|---|---|---|
+| Nấm Độc `nam_doc` | `BurstAI` (`ai/ban_toa.gd`) | `may_doc` > 0 → `on_death` gọi `props.add_cloud(...)` (20 px, 3 s, 8 × phòng mỗi 0,5 s, chỉ hại người chơi) | Telegraph vòng soft lúc phồng (như Sứa) |
+| Rễ Quỷ `re_quy` | `AmbushAI` (`ai/don_tho.gd`) | `kieu = "chui_dat"` → `burrow = true`; HIEN (bắn 1 viên sau `ban_sau`) → MO (chui `chui` s, `anim` "windup") → AN (`targetable` false, ở dưới chân người chơi, Telegraph vòng đỏ `ban_kinh_troi` px `bao_truoc` s) → trồi (`damage_player(..., "troi_len")`) | `mode`, `burrow_spot(enemy, world)`, `enemy_action` `chui / nut_dat / troi_len` |
+| Ong Vò Vẽ `ong_vo_ve` | `FlyAI` (`ai/bay.gd`) | `kieu_bay = "vong_quanh"` → `orbit = true`: `Orbit.VONG` (vòng `ban_kinh_vong` px quanh người chơi `vong` s + `cach_lao` × thứ tự trong bầy) → `NHAY` (vạch Telegraph `rung` s) → `LAO` (`toc_lao` px/s, `thoi_gian_lao` s, `enemy_dash`) | `orbit_mode`, `orbit_rank`; hàng `ngoai_tran: true` → `Spawner.capped_count` không tính (02 §5.7) |
+| Khỉ Ném Quả `khi_nem` | `LobAI` (`ai/nem_vong.gd`, mới) | — | `mode` (`NHAY/CHO/NEM`), `targets` (tâm vòng quả), `throw_progress()` 0..1 (−1 khi không ném) — WorldView vẽ quả theo cung; đòn `qua_roi`. Hàng `can_diem_h: 3` → `Spawner.allowed_kinds` bỏ sơ đồ có < 3 điểm `h` (`Spawner.high_points(room_row)`) |
+| Mộc Nhân `moc_nhan` | `RushAI` + `BurstAI` | `vong_dam` > 0 → vòng đỏ (không soft) lúc phồng, hết thì `damage_player(..., "dam_dat")` + `so_vien` viên; `RushAI` đứng yên khi `vars.dung` | `enemy_action dam_dat {pos, radius}` |
+| Mầm Gỗ `mam_go` | `RushAI` (rung 0) | — (quái phụ Mộc Tinh, `gia` null) | — |
+
+**Lưới**: `Grid.GONG` (`G`, chiêng rừng trên giá: chặn đi, không chặn đạn; `grid.gong_cells`) và `Grid.ROOT` (không ký tự: ô `t` chương 3 đang là tường
+rễ — chặn đi + đạn). Hai loại thêm cuối enum (băm chương 1–2 không đổi).
+
+**Vật** (`vat_the.json › theo_chuong.3`, `may_doc`, `chieng`; phần băm chương 3 chỉ khi `props.c3_on`):
+
+| Thành phần | Ý nghĩa |
+|---|---|
+| `props.cloud_mode` | `vo_dau.may_doc` = 1: nấm phấn `x` vỡ → ngòi 0,6 s (vòng đỏ 24 px) → `add_cloud` thay cho nổ; `prop_exploded` kèm `may_doc: true` |
+| `props.add_cloud(world, at, r, seconds, dmg_player, dmg_enemy, owner_kind, period_s = -1)` | Thả mây độc: `clouds` += `[x, y, r, bước còn, st người chơi, st quái, uid Telegraph, nhịp]`; Telegraph vòng **soft** có `damage` (bot tránh, TelegraphView không vẽ — WorldView vẽ mây tím xanh); sự kiện `cloud_started`. Nhịp đầu sau một chu kỳ trong mây; đòn `may_doc` (vật, `meo.json › vat.may_doc`) |
+| `props.cloud_at(p, hb) -> int` | Chỉ số mây chứa điểm (−1 nếu không) |
+| `props.root_walls` | `trieu.re_tuong` = 1: ô `t` theo nhịp `trieu` (khô 5 s → `bao_truoc` 0,8 s → 3 s) nhưng lúc "dâng" thành `Grid.ROOT` (trừ ô có người chơi / quái chồng lên), hết thì về `t`; `props.root_cells`; `tide_changed` kèm `re: true, cells`; `grid.tide_wet` luôn false. Sạch phòng: rễ rút |
+| `props.nest_heal` | `so_tai_tuong.hoi_mau` (0,05): `z` tổ ong mật luôn mở — đạn ta trúng → `heal_player(5% máu tối đa)`, `clam_pearl kind "to_ong"`, mỗi tổ một lần |
+| `props.strike_gong(world, k) -> int`, `props.gong_ready(k)`, `props.gong_cd` | Chiêng `G` thứ k: người chơi (cả đầu rồng) cách tâm ô ≤ `chieng.tam` (20) px → đánh: mọi quái thường trong `ban_kinh` (48) px bị đẩy `day_lui` (24) px + Choáng `choang` (1) s (`Status.apply_stun(..., true)`); nghỉ `hoi` (12) s; sự kiện `gong_struck {cell, pos, radius, hits, cooldown}` |
+
+**Long Châu** (`vu_khi.json › long_chau`; `LoDuc.state` → `khoa` / `mo_duoc` khi thắng chương 3 Thường): `he_so_st` 0,8, `dan {loai: "long_chau", toc 160,
+ban_kinh 4, hinh 3, quay 180, tam_tim 160, cham 0,15, cham_giay 1, song_toi_da 4}`, `cap3.cham` 0,25, `cap5 {nay 2, nay_he_so 0,8, nay_ban_kinh 96}`,
+`xuyen_giap_them_st` 0,15. Stats chỉ khi cầm: `pearl_turn` (rad/s), `pearl_slow`, `pearl_slow_s`, `pearl_hops`, `pearl_hop_k`, `pearl_seek`, `pearl_hop_r`,
+`pearl_life`, `pearl_pierce_bonus`.
+
+| Thành phần | Ý nghĩa |
+|---|---|
+| `World._make_pearl(pb, i)` | Viên vừa bắn: cờ `F_HOMING` (khiên Yêu Binh không chặn; BulletView vẽ `dan/long_chau.png`), `owner` = quái đang ngắm, bỏ nảy tường; `pierce` = `pearl_hops`, `pierce_k` = `pearl_hop_k`; Xuyên Giáp ×1,15 |
+| `World._steer_pearls()` | Mỗi bước trước `player_bullets.advance`: lái về `owner` (mất / đã trúng → `_pearl_target`: quái gần nhất chưa trúng có đường bắn trong `pearl_seek` px, sau lần trúng đầu trong `pearl_hop_r` px), quay ≤ `pearl_turn` mỗi giây (×3 khi mục tiêu trong vòng quay tối thiểu v/ω — không bay vòng mãi); quá `pearl_life` s thì tan |
+| Trúng | `Status.apply_slow(pearl_slow, pearl_slow_s)`; còn `pierce` (cấp 5) → đổi hướng ngay về mục tiêu kế, không có thì tan |
+
+**View**: `WorldView._draw_c3` (lớp `Chuong3`, dưới nhân vật): đất rễ / vạch nứt / tường rễ, mây độc, chiêng (sáng = sẵn sàng, mờ + cung hồi khi nghỉ, sóng
+âm 0,4 s), vật chương 3 chưa có tờ `vat_the/c3_goc_muc.png`, `c3_nam_phan.png`, `c3_to_ong.png` (vẽ thay). `WorldView.weapon_row(id)`: hàng tờ cầm tay theo
+`khung_hinh.json › vu_khi_tay.vu_khi` (sửa lỗi cũ: mọi vũ khí vẽ như Lao Đồng).

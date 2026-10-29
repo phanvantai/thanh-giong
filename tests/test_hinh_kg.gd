@@ -28,8 +28,12 @@ const TO_D: PackedStringArray = [
 	# M3 (luồng D): quái chương 2 + bóng giả Hồ Ly, Rìu Xéo bay (chi tiết: tests/test_hinh_c2.gd)
 	"quai/c2_cao_lua.png", "quai/c2_ma_troi.png", "quai/c2_doi_dem.png", "quai/c2_ho_ly.png", "quai/c2_ho_ly_gia.png", "quai/c2_yeu_binh.png",
 	"dan/riu.png",
+	# M4 (luồng D, story 006): quái chương 3 + Mầm Gỗ, trống đồng trên giá, dùi, Long Châu bay (chi tiết: tests/test_hinh_c3.gd)
+	"quai/c3_nam_doc.png", "quai/c3_re_quy.png", "quai/c3_ong_vo_ve.png", "quai/c3_khi_nem.png", "quai/c3_moc_nhan.png", "quai/c3_mam_go.png",
+	"vat_the/trong_dong.png", "nhan_vat/dui_trong.png", "dan/long_chau.png",
 ]
-const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png", "trum/cao_ba_duoi.png", "trum/ho_tinh.png"]
+const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png", "trum/cao_ba_duoi.png", "trum/ho_tinh.png",
+	"trum/ret_tinh.png", "trum/moc_tinh.png"]
 ## Thư mục asset của luồng D: mọi PNG trong đó phải có mục khung_hinh.json (06: mọi hình sinh bằng code — mục json do mã sinh ghi).
 const THU_MUC_D: PackedStringArray = ["nhan_vat", "quai", "trum", "dan", "fx", "ho_ve", "vat_pham"]
 ## Thư mục nén VRAM (khớp tools/sinh_hinh/kg_import.py NEN_VRAM_THU_MUC; dan/ để nguyên — view cắt khung, màu lõi đạn dành riêng).

@@ -210,6 +210,102 @@
           ]
         }
       }
+    },
+    "ret_tinh": {
+      "vi": [
+        "Rết Tinh rẽ là 3 đốt cuối nháy rồi bắn ngang — đứng xa thân hoặc nhìn vạch mảnh mà né.",
+        "Chui đất xong vết nứt chạy về bạn — thấy vòng đỏ thì chạy ra, nó trồi lên đứng yên 0,6 s, đánh đầu lúc đó."
+      ],
+      "en": [
+        "When the centipede turns, its last 3 segments flash and fire sideways — keep away from the body or follow the thin lines.",
+        "After it burrows, a crack runs to you — leave the red ring; it surfaces and stays still for 0.6 s, hit the head then."
+      ],
+      "don": {
+        "bo_ziczac": {
+          "vi": [
+            "Mỗi lần rẽ, 3 đốt cuối bắn ngang hai bên theo vạch mảnh — đứng dọc theo thân, đừng đứng ngang hông đuôi."
+          ],
+          "en": [
+            "At every turn the last 3 segments fire to both sides along thin lines — stand in line with the body, not beside the tail."
+          ]
+        },
+        "chui_dat": {
+          "vi": [
+            "Vết nứt đuổi theo bạn rồi dừng thành vòng đỏ 0,7 s — chạy ra khỏi vòng ngay khi vòng hiện."
+          ],
+          "en": [
+            "The crack chases you, then stops as a red ring for 0.7 s — run out of the ring as soon as it appears."
+          ]
+        },
+        "phun_doc": {
+          "vi": [
+            "Ngẩng đầu là 5 vạch mảnh chỉ đường 5 viên độc — đứng vào khe giữa hai vạch hoặc ra ngoài quạt."
+          ],
+          "en": [
+            "When it rears its head, 5 thin lines show the 5 venom shots — stand in a gap or leave the fan."
+          ]
+        },
+        "vet_doc": {
+          "vi": [
+            "Ác Mộng: rết bò qua để lại vệt độc tím xanh 1,5 s — đừng đi theo vết nó vừa bò."
+          ],
+          "en": [
+            "Nightmare: the centipede leaves a purple-green venom trail for 1.5 s — don't walk where it just crawled."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đầu và đốt rết cắn khi chạm — đừng đứng trên đường nó đang bò, đánh từ xa."
+          ],
+          "en": [
+            "The head and segments bite on contact — stay off its crawling path and attack from range."
+          ]
+        }
+      }
+    },
+    "moc_tinh": {
+      "vi": [
+        "Đánh đủ bốn trống đồng (tới sát giá trống) để phá giáp — 6 s nhận gấp ba sát thương, đánh dồn lúc đó.",
+        "Pha 3 Mộc Tinh đuổi theo chậm và để lại vệt rễ gai — chạy vòng quanh bốn trống, đánh trống làm nó choáng 3 s."
+      ],
+      "en": [
+        "Strike all four bronze drums (walk up to each stand) to break the bark armour — for 6 s it takes triple damage, unload then.",
+        "In phase 3 the tree chases you slowly and leaves thorny roots — circle around the four drums; drumming stuns it for 3 s."
+      ],
+      "don": {
+        "re_troi": {
+          "vi": [
+            "Vạch nứt đỏ là chỗ rễ sắp trồi — bước ngang ra khỏi vạch trong 0,8 s; pha 3 rễ trồi theo vết chân bạn, cứ đi tiếp."
+          ],
+          "en": [
+            "Red cracks show where roots will burst — step off the line within 0.8 s; in phase 3 they follow your footsteps, keep moving."
+          ]
+        },
+        "mua_la": {
+          "vi": [
+            "Tán lá rung là sắp mưa lá xoắn — đi vòng theo chiều xoắn, đứng giữa hai nhánh."
+          ],
+          "en": [
+            "When the canopy shakes, a spiral of leaves follows — circle with the spiral and stay between two arms."
+          ]
+        },
+        "canh_quet": {
+          "vi": [
+            "Dải đỏ ngang là cành quét — lên hoặc xuống khỏi dải, hoặc sang nửa phòng bên kia."
+          ],
+          "en": [
+            "The red band is a branch sweep — step above or below it, or cross to the other half of the room."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Pha 3 Mộc Tinh đuổi theo, chạm thân rất đau — giữ khoảng cách, nó đi chậm hơn bạn nhiều."
+          ],
+          "en": [
+            "In phase 3 the tree chases you and its touch hurts a lot — keep your distance, it is much slower than you."
+          ]
+        }
+      }
     }
   },
   "quai": {
@@ -334,6 +430,170 @@
           ]
         }
       }
+    },
+    "moc_nhan": {
+      "vi": [
+        "Mộc Nhân đi chậm — giữ khoảng cách, thấy vòng đỏ dưới chân nó thì lùi ra ngoài."
+      ],
+      "en": [
+        "The Wood Golem is slow — keep your distance; when a red ring appears under it, step outside."
+      ],
+      "don": {
+        "dam_dat": {
+          "vi": [
+            "Vòng đỏ quanh Mộc Nhân là cú dậm đất 0,7 s — ra khỏi vòng rồi né 12 viên tỏa ra."
+          ],
+          "en": [
+            "The red ring around the Wood Golem is a 0.7 s stomp — leave it, then dodge the 12-shot burst."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Mộc Nhân chạm rất đau — đừng để nó áp sát, nó chậm hơn bạn nhiều."
+          ],
+          "en": [
+            "The Wood Golem hits hard on contact — don't let it close in, it's much slower than you."
+          ]
+        },
+        "no_toa": {
+          "vi": [
+            "Mộc Nhân dậm đất: thấy vòng đỏ lớn thì ra khỏi vòng, rồi lách 12 mảnh gỗ văng."
+          ],
+          "en": [
+            "Wood Golem stomp: leave the big red ring, then weave through the 12 wood shards."
+          ]
+        }
+      }
+    },
+    "re_quy": {
+      "vi": [
+        "Rễ Quỷ chui xuống rồi trồi dưới chân bạn — thấy vết nứt và vòng đỏ thì chạy ra."
+      ],
+      "en": [
+        "The Demon Root burrows and bursts under you — when you see the crack and red ring, run out."
+      ],
+      "don": {
+        "troi_len": {
+          "vi": [
+            "Vòng đỏ dưới chân là chỗ Rễ Quỷ trồi lên sau 0,7 s — bước ra khỏi vòng ngay."
+          ],
+          "en": [
+            "The red ring under your feet is where the Demon Root bursts up after 0.7 s — step out at once."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Rễ Quỷ đứng trên mặt 2 s sau khi trồi — đánh lúc đó, đừng đứng đè lên nó."
+          ],
+          "en": [
+            "The Demon Root stays up for 2 s after surfacing — hit it then, don't stand on top of it."
+          ]
+        },
+        "ban": {
+          "vi": [
+            "Rễ Quỷ trên mặt bắn một gai rễ — bước ngang là tránh."
+          ],
+          "en": [
+            "A Demon Root above ground fires one thorn — a sidestep dodges it."
+          ]
+        }
+      }
+    },
+    "nam_doc": {
+      "vi": [
+        "Nấm Độc chết để lại mây độc 3 s — đừng đứng gần xác nấm."
+      ],
+      "en": [
+        "A Poison Mushroom leaves a poison cloud for 3 s when it dies — don't stand next to it."
+      ],
+      "don": {
+        "may_doc": {
+          "vi": [
+            "Mây tím xanh là mây độc — đi vòng qua, đừng đứng trong đó."
+          ],
+          "en": [
+            "The purple-green haze is poison — go around it, don't stand inside."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Nấm Độc đứng yên — bắn từ xa, đừng đi sát nó."
+          ],
+          "en": [
+            "The Poison Mushroom never moves — shoot it from range, don't walk into it."
+          ]
+        },
+        "no_toa": {
+          "vi": [
+            "Nấm Độc phồng lên 0,5 s rồi phun 6 bào tử — lách vào khe giữa hai bào tử."
+          ],
+          "en": [
+            "A Toxic Mushroom swells for 0.5 s, then sprays 6 spores — slip into a gap between two."
+          ]
+        }
+      }
+    },
+    "ong_vo_ve": {
+      "vi": [
+        "Ong Vò Vẽ bay vòng quanh bạn 2 s rồi từng con nháy sáng và lao — thấy vạch thì bước ngang khỏi vạch."
+      ],
+      "en": [
+        "Hornets circle you for 2 s, then one by one they flash and dive — when you see the line, step off it."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Ong lao lần lượt cách nhau 0,3 s — đừng đứng yên giữa vòng ong, chạy ngang liên tục."
+          ],
+          "en": [
+            "Hornets dive one after another, 0.3 s apart — don't stand still inside the swarm, keep strafing."
+          ]
+        }
+      }
+    },
+    "khi_nem": {
+      "vi": [
+        "Khỉ ngồi trên mỏm cao ném quả xuống vòng đỏ dưới chân bạn — ra khỏi vòng trước khi quả rơi (0,9 s)."
+      ],
+      "en": [
+        "The monkey sits on high ground and throws fruit at the red ring under your feet — leave it before the fruit lands (0.9 s)."
+      ],
+      "don": {
+        "qua_roi": {
+          "vi": [
+            "Vòng đỏ nhỏ dưới chân là chỗ quả rơi — bước ra một nhịp là tránh được."
+          ],
+          "en": [
+            "The small red ring under you is where the fruit lands — one step out is enough."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Khỉ nhảy giữa các mỏm cao — bắn nó lúc đang ngồi ném."
+          ],
+          "en": [
+            "The monkey hops between perches — shoot it while it sits and throws."
+          ]
+        }
+      }
+    },
+    "mam_go": {
+      "vi": [
+        "Mầm Gỗ chậm nhưng chạm đau — bắn hạ trước khi nó tới sát."
+      ],
+      "en": [
+        "Wood Sprouts are slow but hit hard — shoot them down before they reach you."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Mầm Gỗ đi chậm hơn bạn nhiều — giữ khoảng cách mà bắn."
+          ],
+          "en": [
+            "Sprouts are much slower than you — keep your distance and shoot."
+          ]
+        }
+      }
     }
   },
   "goi_y_trum": {
@@ -347,6 +607,13 @@
       "mo_dau": "trum_ho_tinh",
       "pha_2": "trum_ho_tinh_pha_2",
       "pha_3": "trum_ho_tinh_pha_3"
+    },
+    "ret_tinh": {
+      "mo_dau": "trum_ret_tinh"
+    },
+    "moc_tinh": {
+      "mo_dau": "trum_moc_tinh",
+      "pha_3": "trum_moc_tinh_pha_3"
     }
   },
   "vat": {
@@ -372,6 +639,14 @@
       ],
       "en": [
         "Reeds with a dashed red frame are about to burn — leave the reed bed, stand on bare ground."
+      ]
+    },
+    "may_doc": {
+      "vi": [
+        "Nấm phấn vỡ thả mây độc 3 s — bắn nó khi quái đứng gần, còn bạn đứng xa."
+      ],
+      "en": [
+        "A broken spore puffball releases poison for 3 s — shoot it when monsters are close and you are far."
       ]
     }
   }

@@ -9,11 +9,13 @@ extends RefCounted
 
 const LOAI: PackedStringArray = ["chien_dau", "phu", "trum", "mieu", "cho", "huong_dan"]
 ## Ký tự lưới 07 §6 + vật tương tác THIET_KE_MAN §3.4 / §6 (`o x | n t z`).
-const KY_TU: String = ".#~,^PDsbhLTMCBox|ntz=k"   # `=` cửa cống, `k` bẫy kẹp: chương 2 (THIET_KE_MAN §4.1)
+const KY_TU: String = ".#~,^PDsbhLTMCBox|ntz=kG"   # `=` cửa cống, `k` bẫy kẹp: chương 2; `G` chiêng rừng: chương 3 (THIET_KE_MAN §4.1)
 ## Vật tương tác (tối đa 3 loại mỗi phòng, THIET_KE_MAN §3.1): vò, vò dầu, cọc, lưới, bãi triều, sò, nước nông, gai.
-const VAT_TUONG_TAC: String = "ox|ntz,^=k"
+const VAT_TUONG_TAC: String = "ox|ntz,^=kG"
 ## Vật riêng chương 2 (THIET_KE_MAN §4.1, §4.3): cửa cống, bẫy kẹp — chương 1 không cần mốc mở.
 const VAT_CHUONG_2: String = "=k"
+## Vật riêng chương 3 (THIET_KE_MAN §4.1, §4.4): `G` chiêng rừng — chương 1 không dùng.
+const VAT_CHUONG_3: String = "G"
 ## Bảy khuôn hình dạng phòng (THIET_KE_MAN §3.2).
 const KHUON: PackedStringArray = ["bai_mo", "vet_cheo", "pheu_coc", "song_cau", "dong_ho_cat", "vong_dao", "loi_nuoc"]
 ## Quái chương 1 theo docs/03 §2.1 (id → giá). Chép từ tài liệu (quai.json có thì đọc giá ở đó).
@@ -1525,8 +1527,8 @@ func test_moc_mo_yeu_to(t: Object) -> bool:
 		t.check(VAT_TUONG_TAC.contains(str(k)) and str(k).length() == 1, "yeu_to_tu_phong.%s là ký tự vật tương tác" % str(k))
 		t.check(int(mo[k]) >= 1 and int(mo[k]) <= 20, "yeu_to_tu_phong.%s là phòng 1–20" % str(k))
 	for i in VAT_TUONG_TAC.length():
-		if VAT_CHUONG_2.contains(VAT_TUONG_TAC[i]):
-			continue   # vật riêng chương 2 — chương 1 không dùng
+		if VAT_CHUONG_2.contains(VAT_TUONG_TAC[i]) or VAT_CHUONG_3.contains(VAT_TUONG_TAC[i]):
+			continue   # vật riêng chương 2 / 3 — chương 1 không dùng
 		t.check(mo.has(VAT_TUONG_TAC[i]), "yeu_to_tu_phong có mốc cho '%s'" % VAT_TUONG_TAC[i])
 	var cap_toi_da: Array = ch.get("cap_toi_da_theo_phong", [])
 	t.eq(cap_toi_da.size(), 20, "cap_toi_da_theo_phong 20 số")

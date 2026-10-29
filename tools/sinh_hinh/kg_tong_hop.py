@@ -6,6 +6,10 @@ sách cấm) — ghép từ asset THẬT trong assets/ (chạy sau tat_ca.py --c
   tools/out/tong_hop_quai.png (+ _33)   mọi quái chương 1–2 (mọi khung, kể bóng giả Hồ Ly) cỡ thật trên giấy ngày / giấy đêm chương 2
   tools/out/tong_hop_trum.png (+ _33)   Thuồng Luồng, Ngư Tinh (ô mảnh), Cáo Ba Đuôi + Hồ Tinh GHÉP như trong trận (thân + đuôi chuỗi
                                         xoè, mọi tư thế, bản thật / bản giả, hóa người 3 bản: chỉ bản thật có đuôi lửa) + Rìu Xéo
+  Chương 3 (story 006, M4): khối thêm ở ĐÁY mỗi tờ — quái chương 3 (mọi khung) và Rết Tinh (chuỗi uốn ghép như ChainView: chân bước, 3 đốt
+  cuối nháy, đầu ngẩng, ụ đất khi chui), Mộc Tinh (mọi tư thế + cành + giáp vỡ, rễ trồi, mảnh vỏ), 4 trạng thái trống đồng trên giá, dùi,
+  Long Châu (đạn, tay cầm, ô Lò Đúc). Nền = sàn THẬT `nen_phong/c3_*` khi đã nướng; chưa có (pha A) thì giấy lục chương 3 (06 §0.2:
+  CHUONG[3] giấy + mảng rêu nền in lệch, đúng màu kg_mau) — có ghi rõ trên tờ.
 Nền chương 2 = Ô CẮT TỪ SÀN THẬT `assets/nen_phong/c2_*/nen.png` (duyệt mỹ thuật 28/10 mục 7: trước đây là "giấy chàm × 0,82" đồng
 màu, không đúng nền thật), lát kín tờ; thêm một cột / một bảng cùng ô sàn đó sau shader Ác Mộng chương 2 (thông số chuong.json, CPU =
 kiem_mau.ac_mong_nhieu; chương 2 `ap_quai: false` nên chỉ NỀN nhuộm, quái / trùm giữ màu như trong game). Chỉ để soát mắt, không phải asset.
@@ -64,6 +68,46 @@ def nen_san_c2(w, h, am=False):
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         import kiem_mau as KM
         g, n = KM.ac_mong_theo_chuong().get(2, (KM.AC_MONG_GIAM_BAO_HOA, KM.AC_MONG_NHAN))
+        out = KM.ac_mong_nhieu(out.reshape(-1, 3), g, n).reshape(out.shape)
+    return np.dstack([out, np.full((h, w), 255, np.uint8)])
+
+
+PHONG_C3 = ("c3_01", "c3_02", "c3_03", "c3_04", "c3_05", "c3_06", "c3_07", "c3_08", "c3_09", "c3_10", "c3_11", "c3_12", "c3_phu", "c3_tru")
+
+
+def co_san_c3() -> bool:
+    return any(os.path.exists(os.path.join(A, "nen_phong", r, "nen.png")) for r in PHONG_C3)
+
+
+def nen_san_c3(w, h, am=False):
+    """Sàn chương 3: ô cắt từ nen_phong/c3_* thật nếu đã nướng; chưa thì giấy lục chương 3 (giấy CHUONG[3] + mảng rêu nền in lệch
+    từng vạt, như sàn rừng có rêu). am=True: sau shader Ác Mộng chương 3 (chuong.json; chưa khai chương 3 thì bộ mặc định)."""
+    if co_san_c3():
+        o = 512
+        ds = [_o_san(r, o) for r in PHONG_C3 if os.path.exists(os.path.join(A, "nen_phong", r, "nen.png"))]
+        out = np.zeros((h, w, 3), np.uint8)
+        i = 0
+        for y in range(0, h, o):
+            for x in range(0, w, o):
+                t = ds[i % len(ds)]
+                i += 1
+                out[y:y + o, x:x + o] = t[:min(o, h - y), :min(o, w - x)]
+    else:
+        tr = Tranh(w, h, ss=2, seed=13, giay=CHUONG[3]["giay"], toi_mep=0.0)
+        rnd = np.random.default_rng(3)
+        m = np.zeros((h, w), np.float32)
+        yy, xx = np.mgrid[0:h, 0:w]
+        for _ in range(max(6, w * h // 220000)):
+            cx, cy = rnd.uniform(0, w), rnd.uniform(0, h)
+            rx, ry = rnd.uniform(140, 420), rnd.uniform(90, 260)
+            m = np.maximum(m, (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1.0).astype(np.float32))
+        tr.nhan(m, 0, 0, CHUONG[3]["nen"], 0.55, van=0.4)
+        out = tr.rgba()[:, :, :3].copy()
+    if am:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import kiem_mau as KM
+        g, n = KM.ac_mong_theo_chuong().get(3, (KM.AC_MONG_GIAM_BAO_HOA, KM.AC_MONG_NHAN))
         out = KM.ac_mong_nhieu(out.reshape(-1, 3), g, n).reshape(out.shape)
     return np.dstack([out, np.full((h, w), 255, np.uint8)])
 
@@ -171,7 +215,43 @@ def tong_hop_quai():
             y += a.height + 46
         _chu(nen, ten_cot[col], (20, 14), 28)
         out.alpha_composite(nen, (col * (W + 40), 0))
-    return _luu(out, "tong_hop_quai.png")
+    return _luu(_ghep_doc_anh(out, khoi_quai_c3(D, out.width)), "tong_hop_quai.png")
+
+
+QUAI_C3 = ("nam_doc", "re_quy", "ong_vo_ve", "khi_nem", "moc_nhan", "mam_go")
+
+
+def _ghep_doc_anh(a, b):
+    if b is None:
+        return a
+    out = Image.new("RGBA", (max(a.width, b.width), a.height + b.height), (110, 106, 102, 255))
+    out.alpha_composite(a, (0, 0))
+    out.alpha_composite(b, (0, a.height))
+    return out
+
+
+def khoi_quai_c3(D, W_tong):
+    """Khối quái chương 3: hai cột (Thường · Ác Mộng) trên sàn chương 3, mỗi tờ đủ khung, tên + ghi khung."""
+    ds = [f"quai/c3_{i}.png" for i in QUAI_C3 if f"quai/c3_{i}.png" in D]
+    if not ds:
+        return None
+    W = (W_tong - 40) // 2
+    hang = [(r, _anh(r)) for r in ds]
+    H = sum(a.height + 46 for _, a in hang) + 80
+    out = Image.new("RGBA", (W_tong, H), (110, 106, 102, 255))
+    that = co_san_c3()
+    for col, am in enumerate((False, True)):
+        nen = Image.fromarray(nen_san_c3(W, H, am=am))
+        y = 60
+        for r, a in hang:
+            nen.alpha_composite(a, (20, y + 30))
+            hc = D[r].get("hoat_canh", {})
+            _chu(nen, r + "  " + " · ".join(f"{k} {v}" for k, v in hc.items()), (20, y), 22)
+            y += a.height + 46
+        _chu(nen, ("Quái CHƯƠNG 3 — " + ("sàn THẬT c3_*" if that else "giấy lục chương 3 (06 §0.2; sàn c3_* chưa nướng — pha B)")
+                   + (" · Ác Mộng" if am else " · Thường")), (20, 14), 28)
+        out.alpha_composite(nen, (col * (W + 40), 0))
+    return out
 
 
 def tong_hop_trum():
@@ -208,7 +288,96 @@ def tong_hop_trum():
     big = Image.new("RGBA", (W, H * 2), (110, 106, 102, 255))
     big.alpha_composite(out[0], (0, 0))
     big.alpha_composite(out[1], (0, H))
+    for am in (False, True):
+        big = _ghep_doc_anh(big, khoi_trum_c3(D, W, am))
     return _luu(big, "tong_hop_trum.png")
+
+
+def ret(D, cv, c, pha=0.0, bao=False, ha=False, nhip=0, rel="trum/ret_tinh.png"):
+    """Ghép Rết Tinh như ChainView._add_centipede: đầu + 10 đốt + đuôi theo đường sin (khoảng 14 rồi 11 logic), chân theo nhịp."""
+    e = D[rel]
+    kd = e.get("khoang_dot_goi_y", {"dau_dot": 14, "dot_dot": 11})
+    pts = [c]
+    s = 0.0
+    for i in range(1, 12):
+        s += (kd["dau_dot"] if i == 1 else kd["dot_dot"]) * 4
+        pts.append((c[0] - s, c[1] + math.sin(s / 150.0 + pha) * 80 - math.sin(pha) * 80))
+    chan = e["chan"]["manh"]
+    items = []
+    for i in range(11, -1, -1):
+        p = pts[i]
+        q = pts[i - 1] if i > 0 else (p[0] + 12, p[1] + (pts[0][1] - pts[1][1]) * 0.3)
+        if i == 0:
+            ten = e["tu_the"]["ngang"] if ha else e["tu_the"]["bo"]
+        elif i == 11:
+            ten = "duoi"
+        elif bao and i >= 8:
+            ten = e["nhay"]["manh"]
+        else:
+            ten = chan[(nhip + i) % len(chan)]
+        items.append(_manh(D, rel, ten, p, (q[0] - p[0], q[1] - p[1])))
+    for im, xy in items:
+        cv.alpha_composite(im, xy)
+
+
+def cay(D, cv, c, tu="than_dung_a", giap=False, vuon=0.0, rel="trum/moc_tinh.png"):
+    """Ghép Mộc Tinh như ChainView._add_tree: 2 cành × 4 đốt (đốt j xoay về cha) → thân phẳng → giap_vo."""
+    e = D[rel]
+    for sg in (-1, 1):
+        pts = []
+        goc = (c[0] + sg * 30 * 4, c[1] - 6 * 4)
+        for j in range(1, 5):
+            pts.append((goc[0] + sg * j * 14 * 4 * (0.9 + vuon * 0.3), goc[1] + j * 14 * 4 * (0.5 - vuon * 0.9)))
+        for j in range(4, 0, -1):
+            p = pts[j - 1]
+            par = c if j == 1 else pts[j - 2]
+            im, xy = _manh(D, rel, e["canh_manh"][str(j)], p, (par[0] - p[0], par[1] - p[1]))
+            cv.alpha_composite(im, xy)
+    im, xy = _manh(D, rel, tu, c, xoay=False)
+    cv.alpha_composite(im, xy)
+    if giap:
+        im, xy = _manh(D, rel, e["giap_vo"], c, xoay=False)
+        cv.alpha_composite(im, xy)
+
+
+def khoi_trum_c3(D, W, am=False):
+    if "trum/ret_tinh.png" not in D or "trum/moc_tinh.png" not in D:
+        return None
+    H = 2500
+    cv = Image.fromarray(nen_san_c3(W, H, am=am))
+    nhan = ("sàn THẬT c3_*" if co_san_c3() else "giấy lục chương 3, sàn c3_* chưa nướng") + (" — Ác Mộng" if am else " — Thường")
+    _chu(cv, f"[CHƯƠNG 3 · {nhan}]", (W - 760, 14), 26)
+    _chu(cv, "Trùm phụ Rết Tinh — bò (chân bước) · 3 đốt cuối NHÁY trước khi rẽ + đầu ngẩng (phun độc) · chui: ụ đất (u_dat)", (20, 14), 26)
+    ret(D, cv, (980, 260), 0.0)
+    ret(D, cv, (2160, 300), 1.6, bao=True, ha=True, nhip=1)
+    im, xy = _manh(D, "trum/ret_tinh.png", "u_dat", (300, 470), xoay=False)
+    cv.alpha_composite(im, xy)
+    _chu(cv, "Trùm Mộc Tinh — dung · rung (tán rung, lá bứt) · gam (quét / gầm) · nho_goc · chay (pha 3) · choang + GIÁP VỠ (6 s)", (20, 560), 26)
+    for i, (tu, gp, v) in enumerate((("than_dung_a", False, 0.0), ("than_rung", False, 0.0), ("than_gam", False, 0.7))):
+        cay(D, cv, (420 + i * 790, 900), tu, gp, v)
+    for i, (tu, gp, v) in enumerate((("than_nho_b", False, 0.0), ("than_chay_a", True, 0.0), ("than_choang", True, 0.0))):
+        cay(D, cv, (420 + i * 790, 1520), tu, gp, v)
+    _chu(cv, "Rễ trồi re_0 · re_1 · re_2 · mảnh vỏ · trống đồng trên giá: tat · sang (vòng in) · rung · nghi · dùi giơ / gõ", (20, 1900), 26)
+    x = 60
+    for t in ("re_0", "re_1", "re_2", "manh_vo_0", "manh_vo_1", "manh_vo_2"):
+        im, xy = _manh(D, "trum/moc_tinh.png", t, (x + 60, 2080), xoay=False)
+        cv.alpha_composite(im, xy)
+        x += 150
+    if "vat_the/trong_dong.png" in D:
+        td = _anh("vat_the/trong_dong.png")
+        cv.alpha_composite(td, (980, 1960))
+    if "nhan_vat/dui_trong.png" in D:
+        cv.alpha_composite(_anh("nhan_vat/dui_trong.png"), (1820, 1980))
+    _chu(cv, "Long Châu — đạn (4 khung xoáy) · cầm / ném (vu_khi_tay hàng 3) · ô Lò Đúc long_chau_mo / _khoa", (20, 2190), 26)
+    if "dan/long_chau.png" in D:
+        cv.alpha_composite(_anh("dan/long_chau.png"), (40, 2300))
+    if "nhan_vat/vu_khi_tay.png" in D:
+        vt = _anh("nhan_vat/vu_khi_tay.png")
+        cv.alpha_composite(vt.crop((0, vt.height - 320, vt.width, vt.height)).resize((480, 240)), (380, 2230))
+    if "ui/man/vu_khi_lon.png" in D:
+        vl = _anh("ui/man/vu_khi_lon.png")
+        cv.alpha_composite(vl.crop((1024, 512, 2048, 1024)).resize((520, 260)), (900, 2220))
+    return cv
 
 
 def sinh_xem() -> list:

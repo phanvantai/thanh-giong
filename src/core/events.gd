@@ -87,6 +87,10 @@ const CLAM_PEARL := "clam_pearl"              # cell: Vector2i, pos: Vector2, am
 #   cong: true) và PROP_BROKEN kind "bay_kep" (bẫy sập; who: "player" | loại quái, seconds: thời gian Trói).
 const REED_BURNING := "reed_burning"          # cell: Vector2i, pos: Vector2, seconds: float (3 — ô đỏ), depth: int (ô thứ mấy từ ô cháy đầu)
 const REED_BURNT := "reed_burnt"              # cell: Vector2i, pos: Vector2 — lau cháy hết, ô thành sàn
+# Chương 3 (THIET_KE_MAN §4.1, §4.4; Props): TIDE_CHANGED kèm re: true (ô `t` là rễ trồi — "dang" = rễ thành tường tạm, cells: số ô đã trồi);
+#   PROP_EXPLODED kèm may_doc: true (nấm phấn: không nổ, thả mây độc); CLAM_PEARL kind "to_ong" (amount = máu hồi).
+const CLOUD_STARTED := "cloud_started"        # pos: Vector2, radius: float, seconds: float, owner_kind: String ("" = nấm phấn `x`; "nam_doc" = Nấm Độc chết)
+const GONG_STRUCK := "gong_struck"            # cell: Vector2i, pos: Vector2, radius: float (sóng âm), hits: int (số quái choáng), cooldown: float (s)
 
 # --- M2 ---
 const MARKET_BOUGHT := "market_bought"        # id: String (món Chợ), price: int, shells: int (vỏ sò còn), relic: String (món Thần khí của Chợ Lớn)

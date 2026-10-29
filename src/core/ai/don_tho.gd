@@ -11,10 +11,18 @@ extends EnemyAI
 ## Chọn chỗ mới (luồng `world.rng.ai`, một `randi_range`): ô sàn trơn (`.`; không gai, nước, vật), thân đứng vừa, cách người chơi trong
 ## `khoang_cach` [gần, xa] px **và có đường bắn tới người chơi**, cách quái khác ≥ `cach_quai` px, khác ô hiện tại. Không có ô nào →
 ## nới dần: bỏ dải khoảng cách (giữ ≥ 48 px + đường bắn) → bỏ đường bắn → đứng yên tại chỗ.
-## Khung M4 (Rễ Quỷ, `kieu = "chui_dat"`): chưa làm.
+## M4 — `kieu = "chui_dat"`: **Rễ Quỷ** (03 §2.3, story 006). Đứng yên (`toc` 0), vòng lặp:
+##   HIEN  — đứng trên mặt `tren_mat` (2 s), bị đánh / chạm được; sau `ban_sau` (1 s) bắn **1 viên** `toc_dan` (90) px/s về người chơi
+##           (`dan` của hàng, id "ban"; Tinh Anh +1 viên quạt) → MO.
+##   MO    — **chui xuống** `chui` (1 s): `anim = "windup"` (view mờ dần), vẫn bị đánh → AN.
+##   AN    — ẩn (`targetable = false`, không chạm, `anim = "an"`), dời tới **dưới chân người chơi** (tâm người chơi lúc bắt đầu ẩn; ô không đứng
+##           vừa thì ô sàn gần nhất) + **vòng đỏ** bán kính `ban_kinh_troi` (12) px `bao_truoc` (0,7 s ≥ 0,45 s, 02 §5.1; Telegraph không soft,
+##           vẽ trên quái) → **trồi lên**: người chơi trong vòng mất `st_troi` (25 × phòng × độ khó, id "troi_len") → HIEN.
+##   Nhịp chung theo `tempo_mult` ở HIEN (Chậm/Choáng kéo dài); chui / vòng đỏ theo bước thật (khớp vạch).
 ##
 ## tham_so_ai: kieu · chu_ky s · mo_di s · bao_truoc s · ban_kinh_bao px · so_vien · goc_quat độ · toc_dan px/s · ban_kinh_dan px ·
 ##   loai_dan · khoang_cach [gần, xa] px · cach_quai px · hoi_dau [min, max] s · neo_ban, tam, khung.
+##   chui_dat: tren_mat s · ban_sau s · chui s · bao_truoc s · ban_kinh_troi px · st_troi · toc_dan · ban_kinh_dan · loai_dan · hoi_dau.
 
 enum Mode { HIEN, MO, AN }
 
@@ -34,6 +42,12 @@ const DEFAULTS := {
 	"khoang_cach": [64.0, 128.0],
 	"cach_quai": 20.0,
 	"hoi_dau": [1.0, 2.0],
+	# chui_dat (Rễ Quỷ, M4)
+	"tren_mat": 2.0,
+	"ban_sau": 1.0,
+	"chui": 1.0,
+	"ban_kinh_troi": 12.0,
+	"st_troi": 25.0,
 }
 
 var mode: int = Mode.HIEN
@@ -54,6 +68,12 @@ var bullet_kind: int = 1
 var near: float = 64.0
 var far: float = 128.0
 var enemy_gap: float = 20.0
+# chui_dat (Rễ Quỷ)
+var burrow: bool = false
+var shot_at: int = 60            # HIEN: bắn khi `timer` còn ngần này bước (tren_mat − ban_sau)
+var shot_done: bool = false
+var emerge_radius: float = 12.0
+var emerge_damage: float = 25.0
 
 
 func p(key: String) -> Variant:
@@ -61,6 +81,9 @@ func p(key: String) -> Variant:
 
 
 func setup(enemy: Enemy, world: World) -> void:
+	if str(p("kieu")) == "chui_dat":
+		_setup_burrow(enemy, world)
+		return
 	fade_steps = maxi(1, World.steps(float(p("mo_di"))))
 	warn_steps = maxi(1, World.steps(float(p("bao_truoc"))))
 	visible_steps = maxi(1, World.steps(float(p("chu_ky"))) - fade_steps - warn_steps)
@@ -82,6 +105,9 @@ func setup(enemy: Enemy, world: World) -> void:
 
 func tick(enemy: Enemy, world: World) -> void:
 	enemy.vel = Vector2.ZERO
+	if burrow:
+		_tick_burrow(enemy, world)
+		return
 	match mode:
 		Mode.HIEN:
 			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
@@ -189,4 +215,120 @@ func _crowded(enemy: Enemy, world: World, at: Vector2) -> bool:
 
 
 func hash_parts() -> Array:
+	if burrow:
+		return [mode, timer, tempo_acc, fan_side, dest, shot_done]
 	return [mode, timer, tempo_acc, fan_side, dest]
+
+
+# ---------------------------------------------------------------- chui_dat (Rễ Quỷ, M4)
+
+func _setup_burrow(enemy: Enemy, world: World) -> void:
+	burrow = true
+	var dflt := {"tren_mat": 2.0, "ban_sau": 1.0, "chui": 1.0, "bao_truoc": 0.7, "ban_kinh_troi": 12.0, "st_troi": 25.0}
+	var up := maxi(2, World.steps(float(params.get("tren_mat", dflt["tren_mat"]))))
+	visible_steps = up
+	shot_at = clampi(up - World.steps(float(params.get("ban_sau", dflt["ban_sau"]))), 1, up - 1)
+	fade_steps = maxi(1, World.steps(float(params.get("chui", dflt["chui"]))))   # view: mờ dần suốt lúc chui (_fade_alpha)
+	warn_steps = maxi(1, World.steps(float(params.get("bao_truoc", dflt["bao_truoc"]))))
+	emerge_radius = float(params.get("ban_kinh_troi", dflt["ban_kinh_troi"]))
+	var row_cham := float(enemy.row.get("cham", 0))
+	emerge_damage = float(params.get("st_troi", dflt["st_troi"])) * (enemy.contact_damage / row_cham if row_cham > 0.0 else 1.0)
+	fan = 1
+	fan_spacing = float(p("goc_quat"))
+	bullet_speed = float(params.get("toc_dan", 90.0))
+	bullet_radius = float(p("ban_kinh_dan"))
+	bullet_kind = int(params.get("loai_dan", 0))
+	mode = Mode.HIEN
+	# Hiện lần đầu: đứng trên mặt một quãng ngẫu nhiên (`hoi_dau`) rồi mới bắn / chui — nhiều Rễ Quỷ không cùng nhịp.
+	timer = mini(up, AIKit.random_steps(world.rng.ai, p("hoi_dau"), 1.0) + shot_at)
+	shot_done = false
+	fan_side = 1 if world.rng.ai.randi_range(0, 1) == 0 else -1
+	enemy.anim = "idle"
+
+
+func _tick_burrow(enemy: Enemy, world: World) -> void:
+	match mode:
+		Mode.HIEN:
+			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
+			tempo_acc = tk[1]
+			timer -= int(tk[0])
+			_face_player(enemy, world)
+			enemy.anim = "idle"
+			if not shot_done and timer <= shot_at:
+				shot_done = true
+				_burrow_shot(enemy, world)
+			if timer <= 0:
+				mode = Mode.MO
+				timer = fade_steps
+				enemy.anim = "windup"
+				world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "chui"})
+		Mode.MO:
+			enemy.anim = "windup"
+			timer -= 1
+			if timer <= 0:
+				_burrow_hide(enemy, world)
+		Mode.AN:
+			enemy.anim = "an"
+			timer -= 1
+			if timer <= 0:
+				_burrow_emerge(enemy, world)
+
+
+func _burrow_shot(enemy: Enemy, world: World) -> void:
+	enemy.anim = "attack"
+	var facing_left := world.player.pos.x < enemy.pos.x
+	var muzzle := AIKit.muzzle_point(enemy, world, params, facing_left)
+	var d := world.player.pos - muzzle
+	var dir := d.normalized() if d.length_squared() > 0.0001 else Vector2.DOWN
+	var spd := world.enemy_bullet_speed(bullet_speed, enemy.boss)
+	for dv in AIKit.fan_dirs(dir, fan + AIKit.elite_extra_fan(enemy, world), fan_spacing, fan_side):
+		world.spawn_enemy_bullet(muzzle, dv * spd, bullet_radius, enemy.bullet_damage, bullet_kind, 0, enemy.uid, "ban")
+	fan_side = -fan_side
+
+
+## Chỗ trồi: tâm người chơi nếu thân Rễ Quỷ đứng vừa (ô đi bộ được), không thì tâm ô đi bộ được gần nhất trong 2 ô; không có thì chỗ cũ.
+func burrow_spot(enemy: Enemy, world: World) -> Vector2:
+	var g := world.grid
+	var pp := world.player.pos
+	if not g.circle_blocked(pp, enemy.radius, false):
+		return pp
+	var best := enemy.pos
+	var best_d := INF
+	var pc := Grid.cell_of(pp)
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var at := Grid.cell_center(pc + Vector2i(dx, dy))
+			if g.circle_blocked(at, enemy.radius, false):
+				continue
+			var dd := at.distance_squared_to(pp)
+			if dd < best_d:
+				best_d = dd
+				best = at
+	return best
+
+
+func _burrow_hide(enemy: Enemy, world: World) -> void:
+	mode = Mode.AN
+	timer = warn_steps
+	dest = burrow_spot(enemy, world)
+	enemy.pos = dest
+	enemy.targetable = false
+	enemy.contact_enabled = false
+	enemy.anim = "an"
+	world.add_telegraph(Telegraph.ring(dest, emerge_radius, (float(warn_steps) + 0.5) * World.DT, enemy.uid, emerge_damage))
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "nut_dat", "pos": dest})
+
+
+func _burrow_emerge(enemy: Enemy, world: World) -> void:
+	mode = Mode.HIEN
+	timer = visible_steps
+	shot_done = false
+	enemy.targetable = true
+	enemy.contact_enabled = true
+	enemy.anim = "attack"
+	_face_player(enemy, world)
+	var pl := world.player
+	var hb := float(pl.stats.get("hb_bullet", 4.0))
+	if pl.state != Player.State.DEAD and AIKit.in_ring(pl.pos, hb, enemy.pos, emerge_radius):
+		world.damage_player(emerge_damage, "cham:" + enemy.kind, enemy.pos, enemy.uid, "troi_len")
+	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "troi_len", "pos": enemy.pos})

@@ -218,8 +218,8 @@ func test_riu_xeo(t: Object) -> bool:
 		for i in 8:
 			t.check(not _o(img, co, 8, i).is_invisible(), "rìu khung %d rỗng" % i)
 	var tay: Dictionary = k.get("nhan_vat/vu_khi_tay.png", {}) as Dictionary
-	t.eq(tay.get("vu_khi", []), ["lao_dong", "no_dong", "riu_xeo"], "vu_khi_tay: hàng 2 = riu_xeo (hàng 0–1 giữ nguyên)")
-	t.eq(int(tay.get("hang", 0)), 3, "vu_khi_tay 3 hàng")
+	t.eq((tay.get("vu_khi", []) as Array).slice(0, 3), ["lao_dong", "no_dong", "riu_xeo"], "vu_khi_tay: hàng 2 = riu_xeo (hàng 0–1 giữ nguyên; M4 thêm hàng cuối)")
+	t.check(int(tay.get("hang", 0)) >= 3, "vu_khi_tay ≥ 3 hàng")
 	var nho: Dictionary = k.get("ui/bieu_tuong_vu_khi.png", {}) as Dictionary
 	t.check((nho.get("thu_tu", []) as Array).has("riu_xeo"), "biểu tượng vũ khí có riu_xeo")
 	t.eq((nho.get("thu_tu", []) as Array).find("lao_dong"), 0, "biểu tượng lao_dong vẫn ô 0")

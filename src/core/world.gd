@@ -361,6 +361,23 @@ func _recompute_stats() -> void:
 		s["axe_catch"] = float(dan.get("ban_kinh_bat", 8))
 		s["axe_life"] = float(dan.get("song_toi_da", 6.0))
 		s["bullet_pierce"] = 0
+	# Long Châu (02 §6): `dan.loai = "long_chau"` → cầu nước tự tìm mục tiêu (World._steer_pearls, quay tối đa `dan.quay` °/s), trúng thì
+	# Chậm `dan.cham` (cấp 3: `cap3.cham`) trong `dan.cham_giay` s; cấp 5 nảy sang `cap5.nay` mục tiêu nữa (mỗi lần ×`cap5.nay_he_so`,
+	# trong `cap5.nay_ban_kinh` px). Chỉ có khóa `pearl_*` khi cầm Long Châu.
+	if str(dan.get("loai", "")) == "long_chau":
+		var lvp := state.weapon_level()
+		var p3: Dictionary = w.get("cap3", {}) if w.get("cap3") is Dictionary else {}
+		var p5: Dictionary = w.get("cap5", {}) if w.get("cap5") is Dictionary else {}
+		s["pearl_turn"] = deg_to_rad(float(dan.get("quay", 180)))
+		s["pearl_slow"] = float(p3.get("cham", dan.get("cham", 0.15))) if lvp >= 3 else float(dan.get("cham", 0.15))
+		s["pearl_slow_s"] = float(dan.get("cham_giay", 1.0))
+		s["pearl_hops"] = int(p5.get("nay", 0)) if lvp >= 5 else 0
+		s["pearl_hop_k"] = float(p5.get("nay_he_so", 0.8))
+		s["pearl_seek"] = float(dan.get("tam_tim", 160))
+		s["pearl_hop_r"] = float(p5.get("nay_ban_kinh", 96))
+		s["pearl_life"] = float(dan.get("song_toi_da", 4.0))
+		s["pearl_pierce_bonus"] = float(w.get("xuyen_giap_them_st", 0.15))
+		s["bullet_pierce"] = 0
 	MetaEffects.modify_stats(self, s)
 	if skill_effects != null and skill_effects.has_method("modify_stats"):
 		skill_effects.call("modify_stats", self, s)
@@ -515,6 +532,8 @@ func step(f: InputFrame) -> Array[Dictionary]:
 	_tick_telegraphs()
 	if player.stats.has("axe_range"):
 		_steer_axes()
+	elif player.stats.has("pearl_turn"):
+		_steer_pearls()
 	player_bullets.advance(DT)
 	enemy_bullets.advance(DT)
 	_collide_player_bullets()
@@ -861,6 +880,8 @@ func fire_player_volley() -> bool:
 			_apply_shot_extras(player_bullets, i, shot)
 			if s.has("axe_range"):
 				_make_axe(player_bullets, i)
+			elif s.has("pearl_turn"):
+				_make_pearl(player_bullets, i)
 	push_event(Events.ATTACK_FIRED, {"count": n, "dir": dir})
 	if n > 0:
 		push_event(Events.BULLET_SPAWNED, {"side": "player", "count": n})
@@ -984,6 +1005,68 @@ func _steer_axes() -> void:
 		i -= 1
 
 
+# ------------------------------------------------------------------ Long Châu (02 §6; 07 §8 "đạn lái")
+
+## Đổi viên vừa bắn thành ngọc Long Châu: cờ F_HOMING (khiên Yêu Binh không chặn; view vẽ tờ dan/long_chau.png), mục tiêu lái = quái
+## đang ngắm (`owner`); bỏ nảy tường / xuyên của kỹ năng; cấp 5 = `pierce` lượt nảy với ×`pearl_hop_k` mỗi lần; Xuyên Giáp đổi thành +15%.
+func _make_pearl(pb: BulletManager, i: int) -> void:
+	var fl := (pb.flags[i] | BulletManager.F_HOMING) & ~BulletManager.F_BOUNCE
+	pb.flags[i] = fl
+	pb.bounces[i] = 0
+	pb.bounce_k[i] = 1.0
+	pb.pierce[i] = int(player.stats.get("pearl_hops", 0))
+	pb.pierce_k[i] = float(player.stats.get("pearl_hop_k", 0.8))
+	pb.pierce_min[i] = 0.0
+	pb.owner[i] = player.target_uid if player.target_cell.x < 0 else 0
+	if skills.count("kim_xuyen_giap") > 0:
+		pb.damage[i] *= 1.0 + float(player.stats.get("pearl_pierce_bonus", 0.15))
+	pb.base_damage[i] = pb.damage[i]
+
+
+## Mỗi bước trước khi đạn đi: ngọc lái về mục tiêu (`owner`; mất / đã trúng → quái gần nhất chưa trúng trong `pearl_seek` px, sau lần nảy
+## đầu trong `pearl_hop_r` px), quay tối đa `pearl_turn` rad/s; không có mục tiêu thì bay thẳng; sống quá `pearl_life` s thì tan.
+func _steer_pearls() -> void:
+	var pb := player_bullets
+	var turn := float(player.stats.get("pearl_turn", PI)) * DT
+	var life := float(player.stats.get("pearl_life", 4.0))
+	var i := pb.count - 1
+	while i >= 0:
+		if (pb.flags[i] & BulletManager.F_HOMING) == 0:
+			i -= 1
+			continue
+		if pb.age[i] > life:
+			pb.remove_at(i)
+			i -= 1
+			continue
+		var t := find_enemy(pb.owner[i])
+		if t == null or not t.is_targetable() or pb.has_hit(i, t.uid):
+			t = _pearl_target(pb, i)
+			pb.owner[i] = t.uid if t != null else 0
+		if t != null:
+			var v := pb.vel[i]
+			var want := t.aim_point_from(grid, pb.pos[i]) - pb.pos[i]
+			if want.length_squared() > 0.0001 and v.length_squared() > 0.0001:
+				# Mục tiêu nằm trong vòng quay tối thiểu (v / ω ≈ 51 px) thì ngọc quay ×3 — không bay vòng quanh mục tiêu mãi.
+				var lim := turn * (3.0 if want.length() < v.length() * DT / maxf(turn, 0.0001) * 1.2 else 1.0)
+				var ang := clampf(v.angle_to(want), -lim, lim)
+				pb.vel[i] = v.rotated(ang)
+		i -= 1
+
+
+func _pearl_target(pb: BulletManager, i: int) -> Enemy:
+	var r := float(player.stats.get("pearl_hop_r", 96.0)) if pb.hit_lists[i].size() > 0 else float(player.stats.get("pearl_seek", 160.0))
+	var best: Enemy = null
+	var best_d := r
+	for e in enemies:
+		if not e.is_targetable() or pb.has_hit(i, e.uid):
+			continue
+		var d := e.aim_point().distance_to(pb.pos[i])
+		if d <= best_d and grid.line_of_sight(pb.pos[i], e.aim_point()):
+			best_d = d
+			best = e
+	return best
+
+
 ## Bắn thêm đạn ta ngoài đòn chính (Liên Xạ, mảnh Giáp Đồng...): mỗi phần tử như `volley` của on_fire, thêm `pos` (gốc,
 ## mặc định vị trí người chơi). Không gọi on_fire, không tính `shots_fired`. Trả số viên đã bắn.
 func fire_extra_bullets(shots: Array[Dictionary]) -> int:
@@ -1043,6 +1126,19 @@ func _collide_player_bullets() -> void:
 				break
 			_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i], pb.flags[i])
 			pb.add_hit(i, e.uid)
+			var pearl := (pb.flags[i] & BulletManager.F_HOMING) != 0
+			if pearl and e.alive:
+				Status.apply_slow(self, e, float(player.stats.get("pearl_slow", 0.15)), float(player.stats.get("pearl_slow_s", 1.0)))
+			if pearl and pb.pierce[i] > 0:
+				# Long Châu cấp 5 "nảy sang": đổi hướng ngay về mục tiêu kế (trong pearl_hop_r px); không có thì tan.
+				var nxt := _pearl_target(pb, i)
+				if nxt == null:
+					pb.remove_at(i)
+					break
+				pb.owner[i] = nxt.uid
+				var dv := nxt.aim_point() - pb.pos[i]
+				if dv.length_squared() > 0.0001:
+					pb.vel[i] = dv.normalized() * pb.vel[i].length()
 			if pb.pierce[i] > 0:
 				pb.pierce[i] -= 1
 				pb.damage[i] = maxf(pb.base_damage[i] * pb.pierce_min[i], pb.damage[i] * pb.pierce_k[i])

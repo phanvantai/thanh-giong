@@ -102,10 +102,12 @@ def thu_nho(a: np.ndarray, ti: float) -> np.ndarray:
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
-def giu_cach_dan(a: np.ndarray, nguong: float = 20.5) -> int:
+def giu_cach_dan(a: np.ndarray, nguong: float = 20.5, ac_mong: bool = False) -> int:
     """Luật màu dành riêng (06 §2, ΔE00 THUẦN): pixel đặc (alpha ≥ 128) nào cách lõi đạn địch DAN_A / DAN_B < nguong — thường là
     pixel pha mép giữa chàm và giấy, xám ngả lam đối sắc với hồng — được in đậm thêm về MỰC (30% mỗi lượt, ≤ 4 lượt). Sửa tại chỗ,
-    trả số pixel đã đổi. Ngưỡng 20,5 chừa 0,5 cho làm tròn. Không đụng pixel đạn địch (tờ đạn địch không gọi hàm này)."""
+    trả số pixel đã đổi. Ngưỡng 20,5 chừa 0,5 cho làm tròn. Không đụng pixel đạn địch (tờ đạn địch không gọi hàm này).
+    ac_mong=True (tờ chương 3+, story 006): kiểm cả màu SAU mọi bộ Ác Mộng của chuong.json (luật kiem_mau.py) — mép pha rêu–giấy xám lục
+    sau shader chương 2 rơi sát lõi hồng."""
     import kiem_mau as KM
     from kg_mau import DAN_A, DAN_B
     m = a[:, :, 3] >= 128
@@ -119,6 +121,9 @@ def giu_cach_dan(a: np.ndarray, nguong: float = 20.5) -> int:
         gan = np.zeros(len(px), bool)
         for loi in (DAN_A, DAN_B):
             gan |= KM.de00_nhieu(hex_rgb(loi), q) < nguong
+            if ac_mong:
+                for g, n in KM._bo_ac_mong():
+                    gan |= KM.de00_nhieu(hex_rgb(loi), KM.ac_mong_nhieu(q, g, n)) < nguong
         if not gan.any():
             break
         px[gan] = px[gan] * 0.7 + muc * 0.3

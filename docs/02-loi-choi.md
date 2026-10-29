@@ -443,8 +443,8 @@ Mốc khởi điểm cho luồng C (cân bằng) và luồng B (trùm). **DPS th
 |---|---|---|---|
 | 1 (`trong`) | ×1,00 | 35 / 21 | 80 / 48 |
 | 2 (`vong1_day`: Mũi Đồng +6%, Tay Nhanh +6%, Mắt Rồng +4,5% → 1,06 × 1,06 × 1,045; 28/10 lượt 2, lượt 1 ×1,09, gốc ×1,33) | ×1,17 | 41 / 25 — **đo 28** | 94 / 56 — **đo 41** |
-| 3 (`giua_game`: thêm vũ khí cấp 3 ×1,16, Trảm Tinh cấp 1 ×1,08) | ×1,67 | 58 / 35 | 134 / 80 |
-| Ác Mộng 3 (`day_du`: vũ khí cấp 5 ×1,32, Lưỡi Rìu ×1,10, Trảm Tinh cấp 2 ×1,16) | ×2,24 | 78 / 47 | 179 / 108 |
+| 3 (`giua_game`: thêm vũ khí cấp 3 ×1,16, Trảm Tinh cấp 1 ×1,08; 29/10 tính lại từ ×1,17: 1,17 × 1,16 × 1,08; cũ ×1,67 → 58 / 35, 134 / 80) | ×1,47 | 51 / 31 — **đo 28,5** | 117 / 70 — **đo 27 (sau giáp, xem dưới)** |
+| Ác Mộng 3 (`day_du`: vũ khí cấp 5 ×1,32, Lưỡi Rìu ×1,10, Trảm Tinh cấp 2 ×1,16; 29/10 từ ×1,17; cũ ×2,24 → 78 / 47, 179 / 108) | ×1,97 | 69 / 41 — **đo 41** | 158 / 95 — **đo 42 (sau giáp)** |
 
 Phòng 10 tính với 8 lần chọn (khoảng 4–5 kỹ năng đánh), phòng 20 với 16 lần chọn (ví dụ trên).
 
@@ -453,10 +453,19 @@ máu_trùm = DPS_hiệu_dụng(chương, phòng) × T_giữa × V_tb
 T_giữa = 60 s (trùm phụ, mục tiêu 45–75 s) · 120 s (trùm, mục tiêu 90–150 s)
 V_tb   = hệ số V trung bình theo thời gian của trận (cơ chế điểm yếu/giáp), ghi cho từng trùm ở 03 §6
 ```
-**28/10 (story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: Mặt Trống vòng 1 giảm (04 §3) nên hệ số meta chương 2 còn ×1,09. Bot `trung_binh` hồ sơ `vong1_day` trong lượt chương 2 thật đo DPS hiệu dụng 26 ở Cáo Ba Đuôi (+13% so với bảng) và 40 ở Hồ Tinh (−23%, trong ±25% của §13; Hồ Tinh thấp hơn vì đốt máu bất tử 1 s × 8, pha 2 phải tìm bản thật và Cáo Lửa rơi ra). Máu Hồ Tinh tính theo số đo: 40 × 120 × 1,15 ≈ 5.500. Hai dòng chương 3 dưới đây vẫn nhân từ ×1,33 cũ — story 006 phải tính lại (vòng 1 mới) trước khi đặt máu Rết Tinh / Mộc Tinh.
+**28/10 (story 005, `bao-cao/2026-10-28-can-bang-c2-story005.md`)**: Mặt Trống vòng 1 giảm (04 §3) nên hệ số meta chương 2 còn ×1,09. Bot `trung_binh` hồ sơ `vong1_day` trong lượt chương 2 thật đo DPS hiệu dụng 26 ở Cáo Ba Đuôi (+13% so với bảng) và 40 ở Hồ Tinh (−23%, trong ±25% của §13; Hồ Tinh thấp hơn vì đốt máu bất tử 1 s × 8, pha 2 phải tìm bản thật và Cáo Lửa rơi ra). Máu Hồ Tinh tính theo số đo: 40 × 120 × 1,15 ≈ 5.500. Hai dòng chương 3 (đã tính lại 29/10, xem dưới bảng).
 **28/10 lượt 2**: vòng 1 nâng lên khoảng ½ số gốc (04 §3) → hệ số ×1,17. Đo lại (500 lượt chương 2): DPS hiệu dụng 28,4 ở Cáo Ba Đuôi (+14% so với bảng 25) và 41,2 ở Hồ Tinh (−26% so với 56 — lệch hơn ±25% của §13 một điểm, cùng lý do trên). Không đổi máu trùm: thời gian hạ vẫn giữa khoảng (Cáo Ba Đuôi 60,0 s, Hồ Tinh 139,2 s), nên bảng giữ số theo công thức, số đo ghi bên cạnh. Story 006 tính hai dòng chương 3 từ ×1,17.
 
-Kiểm tra Ác Mộng: Mộc Tinh 6.800 × 1,6 = 10.880 máu; hồ sơ `day_du` 108 DPS hiệu dụng × V_tb 0,71 → ≈ 142 s, trong khoảng 90–150 s.
+**29/10 (story 006, chương 3)**: hai dòng chương 3 tính lại từ ×1,17 → Rết Tinh 31 × 60 × 1,0 ≈ 1.900; Mộc Tinh theo công thức 70 × 120 × 0,71 ≈ 6.000.
+Bot đo (luyện trùm, `tests/test_trum_c3.gd` › `rules_c3`, 30–40 trận mỗi cấu hình; chương 3 chưa có trong `chuong.json` lúc đo nên chưa có số lượt
+thật): Rết Tinh `trung_binh` `giua_game` hạ 30/30, trung vị 67,2 s, DPS hiệu dụng 28,5 (−8% so với 31) → giữ 1.900. Mộc Tinh: DPS hiệu dụng
+**đo sau giáp** chỉ 26 (theo công thức 70 × 0,71 = 50): V_tb 0,71 của 03 §5.3 tính 22 s × 0,5 trong mỗi chu kỳ 28 s như thể người chơi vẫn bắn
+lúc đi đánh trống, nhưng "thả tay là đánh" — đi là không bắn. Bot đánh trống ngay khi hết nghỉ: chu kỳ ≈ 18 s, ≈ 43% thời gian trận là đi tới
+trống (không bắn); bỏ trống thì DPS sau giáp ≈ 27 (×0,5 suốt) nhưng thua gần hết. Với 6.000 máu: hạ 37–47%, trung vị 173–196 s. Máu đặt theo số
+đo: **4.300** (≈ DPS đo 27 × 160 s luyện trùm; Hồ Tinh luyện trùm 167 s ↔ lượt thật 139 s) → `trung_binh` `giua_game` hạ 31/40, trung vị 139,3 s,
+phá giáp trung vị 9 lần/trận (§13: ≥ 3). Đo lại trong lượt chương 3 thật khi luồng G xong `chuong.json`.
+Kiểm tra Ác Mộng (29/10): Mộc Tinh 4.300 × 1,6 = 6.880 máu; `day_du` `trung_binh` luyện trùm hạ 16/20, trung vị 163,6 s (DPS sau giáp 42); Rết Tinh
+1.900 × 1,6 = 3.040, trung vị 75,7 s (DPS 41 = bảng). (Cũ: Mộc Tinh 6.800 × 1,6 = 10.880; `day_du` 108 × 0,71 → ≈ 142 s.)
 Bot đo thời gian thật; lệch khỏi khoảng mục tiêu thì chỉnh máu trùm theo công thức này (không chỉnh DPS người chơi).
 
 ## 12. Cảm giác đánh

@@ -20,7 +20,7 @@ extends RefCounted
 ## vo_dau_trung_quai (tổng lượt quái trúng nổ), vo_dau_no_cum (lần nổ trúng ≥ 2 quái), vo_dau_trung_ta (số lần nổ trúng người chơi).
 ## M2 (20/10) thêm: ky_nang_den_11 / ky_nang_den_20 {id: chồng} (build lúc vào phòng 11 / 20 — theo kỹ năng / Song Kỹ của tỉ lệ thắng chương),
 ## song_ky [id Song Kỹ đã lấy], cho_mua [id món đã mua ở Chợ], sat_nung {nhat, nem, trung} (Khối Sắt Nung Ngư Tinh: nhặt / ném / trúng miệng);
-## mỗi trận trùm thêm pha_cuoi (pha cao nhất đã tới), sat_nung_trung (số lần ném trúng trong trận).
+## mỗi trận trùm thêm pha_cuoi (pha cao nhất đã tới), sat_nung_trung (số lần ném trúng trong trận), pha_giap (Mộc Tinh: số lần đủ 4 trống, 29/10).
 
 ## Quái kẹt (THIET_KE_MAN §7.3): lấy mẫu vị trí mỗi STUCK_SAMPLE bước; quái coi là kẹt khi trong STUCK_WINDOW_S giây gần nhất dời
 ## < STUCK_MOVE_PX, không bị Choáng/Trói, cách người chơi xa hơn thân + 24 px, và không phải "quái bắn đang có đường bắn" (đứng bắn là cố ý).
@@ -233,7 +233,7 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 			Events.BOSS_APPEARED:
 				ctx["boss"] = {"phong": int(ctx.get("room", 0)), "kind": str(e.get("kind", "")), "phu": bool(e.get("sub_boss", false)),
 					"uid": int(e.get("uid", 0)), "start": w.step_index if w != null else 0, "dealt": 0, "trung": 0, "mat_mau": 0, "hoa_rong": 0,
-					"pha": 1, "sat_nung": 0}
+					"pha": 1, "sat_nung": 0, "pha_giap": 0}
 			Events.PHASE_CHANGED:
 				var bp: Dictionary = ctx.get("boss", {})
 				if not bp.is_empty() and int(e.get("uid", 0)) == int(bp["uid"]):
@@ -246,6 +246,12 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 					var bi: Dictionary = ctx.get("boss", {})
 					if not bi.is_empty():
 						bi["sat_nung"] = int(bi["sat_nung"]) + 1
+			Events.ENEMY_ACTION:
+				# Mộc Tinh (03 §5.3, 02 §13 "phá giáp trung vị ≥ 3 lần/trận"): đủ 4 trống → `pha_giap`.
+				if str(e.get("action", "")) == "pha_giap":
+					var bg: Dictionary = ctx.get("boss", {})
+					if not bg.is_empty() and int(e.get("uid", 0)) == int(bg["uid"]):
+						bg["pha_giap"] = int(bg["pha_giap"]) + 1
 			Events.BOSS_DEFEATED:
 				var b: Dictionary = ctx.get("boss", {})
 				if not b.is_empty() and int(e.get("uid", 0)) == int(b["uid"]):
@@ -333,7 +339,8 @@ static func _close_boss(r: Dictionary, ctx: Dictionary, w: World, won: bool) -> 
 	var secs := float((w.step_index if w != null else int(b["start"])) - int(b["start"])) * World.DT
 	(r["trum"] as Array).append({"phong": b["phong"], "kind": b["kind"], "phu": b["phu"], "giay": snappedf(secs, 0.01),
 		"dealt": int(b["dealt"]), "dps": snappedf(float(b["dealt"]) / maxf(0.01, secs), 0.01), "thang": won, "trung": b["trung"],
-		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"], "pha_cuoi": int(b.get("pha", 1)), "sat_nung_trung": int(b.get("sat_nung", 0))})
+		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"], "pha_cuoi": int(b.get("pha", 1)), "sat_nung_trung": int(b.get("sat_nung", 0)),
+		"pha_giap": int(b.get("pha_giap", 0))})
 	ctx["boss"] = {}
 
 

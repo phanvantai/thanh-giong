@@ -421,7 +421,7 @@ def _no(H: Hinh, p0, p1, ho_nam=(0.0, 0.0, 1.25)):
 
 
 def sinh_vu_khi():
-    """vu_khi_tay.png: hàng 0 = lao_dong, hàng 1 = no_dong (M2), hàng 2 = riu_xeo (M3); cột 0 cầm (dựng đứng), cột 1 ném / bắn."""
+    """vu_khi_tay.png: hàng 0 = lao_dong, hàng 1 = no_dong (M2), hàng 2 = riu_xeo (M3), hàng 3 = long_chau (M4); cột 0 cầm (dựng đứng), cột 1 ném / bắn."""
     gx, gy = NEO_CAM[0]
     ks = []
     for cot, (a, b) in enumerate([((0.0, 16.5), (0.0, -15.5)), ((-6.5, 9.0), (6.0, -10.5))]):
@@ -454,13 +454,24 @@ def sinh_vu_khi():
         k = KK.khung(VK_W, VK_H, ve, seed=15)
         assert not KK.cham_mep(k), "vu_khi_tay (rìu) chạm mép"
         ks.append(k)
+    # Long Châu (M4, kg_long_chau — cùng hình đạn bay / Lò Đúc): cầm = vuốt dựng ôm ngọc, ném = vuốt đẩy tới (ngọc đã rời móng). Hàng thêm CUỐI
+    import kg_long_chau
+    for cot in range(2):
+        def ve(tr, cot=cot):
+            T = Bien(gx, gy, KH)
+            H = Hinh(T, vien=VIEN, seed=52 + cot)
+            kg_long_chau.ve_tay(H, cot)
+            H.in_len(tr, nen_giay=True)
+        k = KK.khung(VK_W, VK_H, ve, seed=16)
+        assert not KK.cham_mep(k), "vu_khi_tay (Long Châu) chạm mép"
+        ks.append(k)
     to = KK.to(ks, 2)
     rel = "nhan_vat/vu_khi_tay.png"
     chung.luu(to, rel)
-    chung.dang_ky(rel, khung=[VK_W, VK_H], khung_px=[VK_W, VK_H], ti_le=KK.TI_LE, cot=2, hang=3, vu_khi=["lao_dong", "no_dong", "riu_xeo"],
+    chung.dang_ky(rel, khung=[VK_W, VK_H], khung_px=[VK_W, VK_H], ti_le=KK.TI_LE, cot=2, hang=4, vu_khi=["lao_dong", "no_dong", "riu_xeo", "long_chau"],
                   cot_ten=["cam", "nem"], neo_cam=NEO_CAM,
                   dung_theo_khung_long_quan={"cam": "dung, chay, trung", "nem": "nem khung 0 (gồng)", "an": "nem khung 1–2, chet"},
-                  ghi_chu=("chỉ số khung = hàng × 2 + cột (hàng = chỉ số trong vu_khi: 0 lao_dong, 1 no_dong, 2 riu_xeo); neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; "
+                  ghi_chu=("chỉ số khung = hàng × 2 + cột (hàng = chỉ số trong vu_khi: 0 lao_dong, 1 no_dong, 2 riu_xeo, 3 long_chau); neo_cam[cột] (px texture) đặt trùng neo_tay[khung] của Long Quân; "
                            "lật ngang cùng Long Quân; scale = ti_le. Cán để hở đúng chỗ nắm (bàn tay Long Quân lộ ra như đang nắm)."))
     return to
 

@@ -1,0 +1,50 @@
+{
+  "_ghi_chu": "Gốc Cây Quỷ — Rừng Thiêng (docs/03 §5.1, story 006 — 29/10). Lớp vỏ chương 3 (THIET_KE_MAN §4.1, §4.4; luật src/core/props.gd, số vat_the.json › theo_chuong.3): o gốc cây mục, x nấm phấn (vỡ → mây độc 24 px 3 s), | rễ phụ cây đa buông, n dây leo, , suối cạn, t rễ trồi theo nhịp (vạch nứt 0,8 s rồi tường rễ 3 s), z tổ ong mật (bắn rơi hồi 5% máu), ^ bụi gai, G chiêng rừng trên giá (tới gần thì đánh: sóng âm 48 px đẩy lùi + choáng 1 s, nghỉ 12 s). Kiểm: tests/test_phong.gd (luật 07 §6 + THIET_KE_MAN) và tests/test_chuong_3.gd (lối ≥ 3 ô, điểm s đứng vừa Mộc Nhân hb 9, rễ trồi không cắt phòng). Lớp trang trí (san, toi, diem_nhan) chờ bộ nướng nền chương 3..",
+  "id": "c3_tru",
+  "chuong": 3,
+  "loai": "trum",
+  "ten": "Gốc Cây Quỷ",
+  "yeu_to": [],
+  "san": "co",
+  "toi": 0.6,
+  "mot_cau": {
+    "hinh_bong": "Gốc cây quỷ nghìn năm chiếm nửa trên phòng, rễ cuộn thành vách; nửa dưới là sân đất có bốn trống đồng trên giá xếp hình vuông.",
+    "co_che": "Mộc Tinh có giáp vỏ cây: đi qua đủ bốn trống đồng để Long Quân vung dùi đánh, cả bốn trống sáng cùng lúc thì phá giáp 6 s.",
+    "diem_nhan": "Cây chiên đàn quỷ khổng lồ với mặt quỷ trên vỏ, hai mắt hốc sáng xanh."
+  },
+  "diem_nhan": [
+    {"loai": "re_cay_quy", "x": 1, "y": 2, "w": 4, "h": 2, "chinh": true},
+    {"loai": "trong_dong_gia", "x": 2, "y": 11, "w": 3, "h": 3}
+  ],
+  "luoi": [
+    "################",
+    "################",
+    "######....######",
+    "####........####",
+    "###..........###",
+    "###....B.....###",
+    "###..........###",
+    "###..........###",
+    "###..........###",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..T........T..#",
+    "#..............#",
+    "#......~~......#",
+    "#......~~......#",
+    "#......~~......#",
+    "#......~~......#",
+    "#......~~......#",
+    "#......~~......#",
+    "#..............#",
+    "#..T........T..#",
+    "##............##",
+    "###..........###",
+    "####....P...####",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {}
+}

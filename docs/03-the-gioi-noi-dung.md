@@ -274,7 +274,7 @@ rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ
 
 ### 5.2. Trùm phụ — Rết Tinh (phòng 10)
 
-*Sáng tạo của game*. **Máu 2.100** (§6). Ghép mảnh: đầu 24 × 24 + 11 đốt 14 × 14 có chân. Đầu ×1, đốt ×0,5. Chu kỳ A → B → A → C (Ác Mộng: không đổi, D gắn vào A).
+*Sáng tạo của game*. **Máu 1.900** (§6; 29/10, trước 2.100). Ghép mảnh: đầu 24 × 24 + 11 đốt 14 × 14 có chân. Đầu ×1, đốt ×0,5. Chu kỳ A → B → A → C (Ác Mộng: không đổi, D gắn vào A).
 
 | Đòn | Báo trước | Chi tiết |
 |---|---|---|
@@ -286,7 +286,7 @@ rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ
 ### 5.3. Trùm — Mộc Tinh (phòng 20)
 
 *Tương truyền* (⚠ đối chiếu, xem §1.3): cây cổ thụ nghìn năm (theo bản phổ biến là cây chiên đàn) thành tinh, bị tiếng chiêng trống đuổi chạy về tây nam.
-**Máu 6.800** (§6); chuyển pha ở 66% và 33%. Ghép mảnh: thân 96 × 96 (mặt quỷ trên vỏ, 2 khung mắt), 2 cành tay (chuỗi 4 đốt 16 × 16), rễ 16 × 16 lặp.
+**Máu 4.300** (§6; 29/10 theo bot đo, trước 6.800); chuyển pha ở 66% và 33%. Ghép mảnh: thân 96 × 96 (mặt quỷ trên vỏ, 2 khung mắt), 2 cành tay (chuỗi 4 đốt 16 × 16), rễ 16 × 16 lặp.
 **Giáp vỏ cây**: nhận ×0,5 sát thương trừ khi đang phá giáp.
 
 **Cơ chế 4 trống đồng** (mọi pha):
@@ -332,8 +332,8 @@ Máu tính theo công thức 02 §11.1: `máu = DPS_hiệu_dụng × T_giữa ×
 | Ngư Tinh | 48 (ch1, phòng 20) | 120 s | ≈ 1,3 (miệng ×3, choáng ×2, sắt nung 240) | 7.500 | 12.000 | 90–150 s | 30 |
 | Cáo Ba Đuôi | 28 (ch2, phòng 10; đo 28/10: 26) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s (đo 28/10: 64,5 s) | 45 |
 | Hồ Tinh | 40 (ch2, phòng 20; đo 28/10, bảng cũ 64) | 120 s | ≈ 1,15 (nước dâng ×1,2 ở pha 3; bản giả hồi 1%) | 5.500 | 8.800 | 90–150 s (đo 28/10: 140,3 s) | 45 |
-| Rết Tinh | 35 (ch3, phòng 10) | 60 s | 1,0 | 2.100 | 3.360 | 45–75 s | 60 |
-| Mộc Tinh | 80 (ch3, phòng 20) | 120 s | ≈ 0,71 (giáp ×0,5, phá giáp ×1,5) | 6.800 | 10.880 | 90–150 s | 60 |
+| Rết Tinh | 31 (ch3, phòng 10; 29/10 tính lại ×1,47, bảng cũ 35; đo luyện trùm 28,5) | 60 s | 1,0 | 1.900 | 3.040 | 45–75 s (đo luyện trùm 29/10: 67,2 s) | 60 |
+| Mộc Tinh | 70 (ch3, phòng 20; 29/10 tính lại ×1,47, bảng cũ 80) | 120 s | ≈ 0,71 theo công thức; **đo ≈ 0,4** (đi đánh trống là không bắn — 02 §11.1) | 4.300 (theo đo; công thức 6.000) | 6.880 | 90–150 s (đo luyện trùm 29/10: 139,3 s) | 60 |
 
 Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thời lượng; lệch thì sửa DPS ở 02 §11.1 rồi tính lại cột Máu.
 

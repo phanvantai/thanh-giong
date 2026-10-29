@@ -1,0 +1,50 @@
+# trum_moc_tinh.txt — Mộc Tinh phòng 20 chương 3 (docs/03 §5.3, src/core/boss/moc_tinh.gd): đi đánh đủ 4 trống đồng trên giá → phá giáp
+# 6 s (×1,5) + Choáng 2 s → chụp ảnh lúc phá giáp → đứng tự đánh tới pha 3 (nhổ gốc, đuổi, vệt rễ gai) → chụp ảnh. Story 006.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/trum_moc_tinh.txt --seed=5 --bat-tu --chuong=3 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/trum_moc_tinh.txt <cờ trên> --toc=4
+# Sơ đồ c3_tru (luồng G; 03 §5.1): trống `T` ở (3,12) (12,12) (3,21) (12,21) — tâm (56,200) (200,200) (56,344) (200,344). Đường đi dưới đây giả
+# theo ô P ở (8,24) — tâm (136,392); c3_tru đổi P thì sửa hướng `keo` (mỗi đoạn: hướng = chỗ đánh trống − chỗ đang đứng, đánh khi
+# tâm cách tâm ô ≤ 18 px). Cần 4 trống trong 18 s. Mục `kiem moc_tinh`: "trong:N/4 giap:co|vo pha_giap:K choang:co|khong duoi:co|khong gai:G".
+# Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Đầu trận: còn giáp, 0/4 trống ---
+cho 1.5
+kiem loai_phong          # trum
+kiem trum_pha            # 1
+kiem moc_tinh            # trong:0/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0
+
+# --- 2. Trống dưới phải (12,21): từ P (136,392) tới (200,358) ---
+giu 135 330
+keo 27 -14 0.05
+cho 0.95
+nha
+kiem moc_tinh            # trong:1/4 …
+
+# --- 3. Trống dưới trái (3,21): tới (70,344) ---
+giu 135 330
+keo -30 -2 0.05
+cho 1.85
+nha
+kiem moc_tinh            # trong:2/4 …
+
+# --- 4. Trống trên trái (3,12): tới (56,214) ---
+giu 135 330
+keo -3 -30 0.05
+cho 1.85
+nha
+kiem moc_tinh            # trong:3/4 …
+
+# --- 5. Trống trên phải (12,12): tới (186,200) → đủ 4: phá giáp + Choáng ---
+giu 135 330
+keo 30 -3 0.05
+cho 1.85
+nha
+kiem moc_tinh            # trong:0/4 giap:vo pha_giap:1 choang:co
+anh trum_moc_tinh_pha_giap.png
+
+# --- 6. Đứng tự đánh tới pha 3 → nhổ gốc 1,5 s → đuổi, vệt rễ gai ---
+cho 130.0
+kiem trum_pha            # 3
+kiem moc_tinh            # … duoi:co gai:G > 0
+anh trum_moc_tinh_pha3.png
+thoat

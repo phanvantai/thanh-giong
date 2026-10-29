@@ -45,6 +45,9 @@ const HINT_TEXTS := {
 	"trum_ho_tinh": ["ui.goi_y.trum_ho_tinh", "Lửa cáo đuổi theo nhưng quay chậm — chạy vòng, dụ nó đâm cột"],
 	"trum_ho_tinh_pha_2": ["ui.goi_y.trum_ho_tinh_pha_2", "Bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là hồi máu cho Hồ Tinh"],
 	"trum_ho_tinh_pha_3": ["ui.goi_y.trum_ho_tinh_pha_3", "Đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước: nó chậm và nhận thêm đòn"],
+	"trum_ret_tinh": ["ui.goi_y.trum_ret_tinh", "Rết rẽ là 3 đốt cuối bắn ngang — đứng dọc theo thân; thấy vòng đỏ thì chạy ra"],
+	"trum_moc_tinh": ["ui.goi_y.trum_moc_tinh", "Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!"],
+	"trum_moc_tinh_pha_3": ["ui.goi_y.trum_moc_tinh_pha_3", "Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s"],
 	"cong": ["ui.goi_y.cong", "Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn"],
 }
 ## Gợi ý theo trùm (05 §7.3; chơi thử story 005: Cáo Ba Đuôi hiện câu "trồi lên" của Thuồng Luồng): `assets/data/meo.json` › `goi_y_trum`
@@ -403,6 +406,9 @@ func _on_events(events: Array[Dictionary]) -> void:
 				# Ngư Tinh vào pha 3, lò rèn bật lửa (03 §3.3 "Gợi ý lần đầu vào pha 3", 05 §7.3): xếp sau dải tên pha.
 				if str(e.get("action", "")) == "lo_ren_bat":
 					hint_once("sat_nung", UiKit.tr_or("ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"))
+				elif str(e.get("action", "")) == "pha_giap":
+					# Mộc Tinh: đủ 4 trống đồng (03 §5.3).
+					show_banner(UiKit.tr_or("ui.thong_bao.pha_giap", "Phá giáp!"))
 				elif str(e.get("action", "")) == "dang_nuoc":
 					# Hồ Tinh vào pha 3 (03 §4.3 "Bắt đầu pha: dải chữ"): mỗi lần vào pha, sau dải tên pha.
 					show_banner(UiKit.tr_or("ui.thong_bao.dang_nuoc", "Long Quân dâng nước phá hang!"))
@@ -784,6 +790,11 @@ func _draw_boss() -> void:
 	var name := UiKit.monster_name(b.kind)
 	if f != null:
 		_boss.draw_string(f, Vector2(o.x + 8.0, o.y + 9.0), name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_NAME_PX, UiKit.MUC)
+		var drum := boss_drum_text(b, rc.world if rc != null else null)
+		if drum != "":
+			# Bộ đếm trống Mộc Tinh (03 §5.3 "Trống 2/4" trên HUD): canh phải dải tên, trước triện.
+			_boss.draw_string(f, Vector2(o.x + WorldView.ROOM_W - 16.0 - 96.0, o.y + 9.0), drum, HORIZONTAL_ALIGNMENT_RIGHT, 96, BOSS_NAME_PX,
+				UiKit.SON if boss_armour_broken(b, rc.world) else UiKit.MUC)
 	var seal := UiKit.cell(RunOverlay.SEAL_TEX, 0)
 	if seal != null:
 		var ss := Vector2(BOSS_SEAL, BOSS_SEAL)
@@ -824,6 +835,28 @@ func current_boss() -> Enemy:
 		return null
 	var b := rc.world.get_boss()
 	return b if b != null and b.alive else null
+
+
+## Chữ bộ đếm trống của trùm có cơ chế trống đồng (Mộc Tinh — AI có `drums_lit_count`): "Trống n/4"; đang phá giáp → "Phá giáp N s".
+## Trùm khác → "". Chỉ đọc World.
+static func boss_drum_text(b: Enemy, w: World) -> String:
+	if b == null or w == null:
+		return ""
+	for a in b.ai:
+		if a.has_method("drums_lit_count"):
+			if bool(a.call("armour_broken", w)):
+				return UiKit.trf("ui.hud.pha_giap", "Phá giáp %.0f s", [ceilf(float(a.call("break_left", w)))])
+			var n := (a.get("drum_cells") as Array).size()
+			return UiKit.trf("ui.hud.trong", "Trống %d/%d", [int(a.call("drums_lit_count", w)), n]) if n > 0 else ""
+	return ""
+
+
+## Trùm có giáp phá được (Mộc Tinh) đang phá giáp.
+static func boss_armour_broken(b: Enemy, w: World) -> bool:
+	for a in b.ai:
+		if a.has_method("armour_broken"):
+			return bool(a.call("armour_broken", w))
+	return false
 
 
 ## Vạch trên thanh máu trùm = ngưỡng pha thật của trùm (`phase_thresholds`, thường 66% / 33% — 05 §3). Trùm một pha (Thuồng Luồng)

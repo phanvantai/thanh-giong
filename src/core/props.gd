@@ -34,6 +34,20 @@ extends RefCounted
 ##   mất `st_nguoi_choi` / `st_quai` (6 × hệ số); quái **đang lao** (RushAI DASH — Cáo Lửa) bị kẹp `kep_lao_giay` (1,5 s). Bẫy hiện rõ, không ẩn
 ##   (§3.6); trường dòng coi bẫy như gai (quái đi bộ tránh, quái lao đi thẳng thì dính).
 ## Phòng không có vật chương 2 và chương không có `theo_chuong` thì `hash_parts` giữ đúng băm cũ (bản ghi chương 1 vẫn khớp).
+##
+## Chương 3 (THIET_KE_MAN §4.1, §4.4 — ba yếu tố chữ ký: chiêng rừng, rễ sống, độc rừng; số `theo_chuong.3`). Phần băm chương 3 chỉ thêm khi
+## `c3_on` (chương 2 giữ đúng băm cũ):
+## - `x` **nấm phấn** (`vo_dau.may_doc` = 1): vỡ → cháy âm ỉ như vò dầu (vòng đỏ `ban_kinh` 24 px, 0,6 s) rồi **không nổ** mà thả **mây độc**
+##   (`may_doc`: bán kính 24 px, 3 s; ai đứng trong mây — người chơi, quái — mất `st_nguoi_choi` / `st_quai` × hệ số mỗi `chu_ky` 0,5 s,
+##   nhịp đầu sau 0,5 s trong mây). Nấm phấn còn nguyên trong `lan_ban_kinh` bắt theo. Mây là Telegraph vòng `soft` (bot tránh; view không vẽ
+##   vòng đỏ mà vẽ mây tím xanh — WorldView). `add_cloud` dùng chung cho mây độc Nấm Độc chết (BurstAI `may_doc`, chỉ hại người chơi).
+## - `t` **rễ trồi theo nhịp** (`trieu.re_tuong` = 1): nhịp như triều (`trieu.kho` 5 s → `bao_truoc` 0,8 s vạch nứt → 3 s) nhưng lúc "dâng" mỗi
+##   ô `t` **thành tường tạm** (ô ROOT: chặn đi + đạn), hết 3 s thì về `t` (sàn). Ô đang có người chơi / quái chồng lên thì không trồi nhịp đó
+##   (không nhốt ai). Sạch phòng thì rễ rút hẳn.
+## - `z` **tổ ong mật** (`so_tai_tuong.luon_mo` = 1, `hoi_mau` = 0,05): đạn người chơi trúng thì tổ rơi, hồi 5% máu tối đa, mỗi tổ một lần.
+## - `G` **chiêng rừng trên giá** (`chieng`): chặn đi, không chặn đạn. Người chơi (cả đầu rồng khi Hóa Rồng) tới gần (tâm cách tâm ô ≤ `tam`
+##   px) → Long Quân đánh chiêng: sóng âm `ban_kinh` 48 px đẩy lùi `day_lui` px và Choáng `choang` 1 s mọi quái thường trong vòng; chiêng nghỉ
+##   `hoi` 12 s (view vẽ chiêng mờ + cung hồi). Dạy trước 4 trống đồng của Mộc Tinh (03 §5.3).
 
 enum Tide { DRY, WARN, WET }
 enum Clam { CLOSED, AJAR, OPEN }
@@ -44,6 +58,7 @@ const SRC_OIL := "vo_dau"
 const SRC_SPIKE := "gai"
 const SRC_TRAP := "bay_kep"
 const SRC_FIRE := "lau_chay"
+const SRC_CLOUD := "may_doc"
 
 var hp: PackedByteArray = PackedByteArray()        # máu còn lại của vò / vò dầu theo ô (0 = không phải vò còn nguyên)
 var fuse: PackedInt32Array = PackedInt32Array()    # vò dầu đã vỡ: số bước tới lúc nổ (0 = không cháy)
@@ -120,6 +135,28 @@ var trap_dmg_enemy: float = 6.0
 var player_root: int = 0                             # bước còn Trói của người chơi (bẫy kẹp)
 var _ch: Dictionary = {}                             # `theo_chuong.<n>` (không vào băm — hàm của dữ liệu)
 
+# Lớp vỏ chương 3 (xem đầu file). Trạng thái động chỉ vào băm khi `c3_on`.
+var c3_on: bool = false
+var root_walls: bool = false                         # `trieu.re_tuong`: ô `t` là rễ trồi (tường tạm), không phải nước
+var root_cells: Array[Vector2i] = []                 # ô `t` đang là tường rễ (ROOT)
+var cloud_mode: bool = false                         # `vo_dau.may_doc`: nấm phấn thả mây độc thay cho nổ
+var cloud_radius: float = 24.0
+var cloud_steps: int = 180
+var cloud_period: int = 30
+var cloud_dmg_player: float = 8.0
+var cloud_dmg_enemy: float = 16.0
+## Mây đang bay: mỗi mục [x, y, bán kính, bước còn lại, st người chơi, st quái, uid Telegraph, nhịp bước].
+var clouds: Array = []
+var cloud_player_t: int = -1                         # bước tới nhịp mây kế của người chơi (-1 = đang ngoài mây)
+var enemy_cloud: Dictionary = {}                     # uid quái → bước tới nhịp mây kế
+var nest_heal: float = 0.0                           # `so_tai_tuong.hoi_mau` (tỉ lệ máu tối đa) — tổ ong mật
+var gong_cd: PackedInt32Array = PackedInt32Array()   # theo `grid.gong_cells`: bước còn nghỉ (0 = sẵn sàng)
+var gong_reach: float = 20.0
+var gong_radius: float = 48.0
+var gong_stun: float = 1.0
+var gong_push: float = 24.0
+var gong_rest_steps: int = 720
+
 
 func _init() -> void:
 	var n := Grid.W * Grid.H
@@ -192,6 +229,23 @@ func setup(world: World, room_row: Dictionary) -> void:
 	trap_dmg_player = roundf(_num(r, "bay_kep/st_nguoi_choi", 6.0) * dmg_coef)
 	trap_dmg_enemy = roundf(_num(r, "bay_kep/st_quai", 6.0) * dmg_coef)
 	spike_period = maxi(1, World.steps(float(r.chapter(world.state.chapter).get("gai_chu_ky", 0.5))))
+	root_walls = _num(r, "trieu/re_tuong", 0.0) > 0.5
+	cloud_mode = _num(r, "vo_dau/may_doc", 0.0) > 0.5
+	cloud_radius = _num(r, "may_doc/ban_kinh", 24.0)
+	cloud_steps = maxi(1, World.steps(_num(r, "may_doc/giay", 3.0)))
+	cloud_period = maxi(1, World.steps(_num(r, "may_doc/chu_ky", 0.5)))
+	cloud_dmg_player = roundf(_num(r, "may_doc/st_nguoi_choi", 8.0) * dmg_coef)
+	cloud_dmg_enemy = roundf(_num(r, "may_doc/st_quai", 16.0) * dmg_coef)
+	nest_heal = _num(r, "so_tai_tuong/hoi_mau", 0.0)
+	gong_reach = _num(r, "chieng/tam", 20.0)
+	gong_radius = _num(r, "chieng/ban_kinh", 48.0)
+	gong_stun = _num(r, "chieng/choang", 1.0)
+	gong_push = _num(r, "chieng/day_lui", 24.0)
+	gong_rest_steps = maxi(1, World.steps(_num(r, "chieng/hoi", 12.0)))
+	root_cells.clear()
+	clouds.clear()
+	cloud_player_t = -1
+	enemy_cloud.clear()
 	var g := world.grid
 	clam_count = 0
 	for c in g.prop_cells:
@@ -207,6 +261,9 @@ func setup(world: World, room_row: Dictionary) -> void:
 				hp[i] = sluice_hp
 	trap_count = g.trap_cells.size()
 	ext_on = not _ch.is_empty() or trap_count > 0 or g.cells.has(Grid.SLUICE)
+	gong_cd.resize(g.gong_cells.size())
+	gong_cd.fill(0)
+	c3_on = root_walls or cloud_mode or nest_heal > 0.0 or not g.gong_cells.is_empty()
 	slow_terrain = g.cells.has(Grid.NET) or g.cells.has(Grid.SHALLOW) or g.cells.has(Grid.TIDE)
 	tide_count = g.tide_cells.size()
 	tide_on = tide_count > 0 and not tide_gate
@@ -240,6 +297,12 @@ func on_bullet(world: World, c: Vector2i, side: String) -> void:
 		Grid.CLAM:
 			if side == "player" and clam_state == Clam.OPEN and clam_used[i] == 0:
 				clam_used[i] = 1
+				if nest_heal > 0.0:
+					# Tổ ong mật (chương 3): hồi `hoi_mau` máu tối đa thay cho Long Khí.
+					var heal := maxi(1, roundi(float(world.player.hp_max) * nest_heal))
+					world.heal_player(heal)
+					world.push_event(Events.CLAM_PEARL, {"cell": c, "pos": Grid.cell_center(c), "amount": float(heal), "kind": "to_ong"})
+					return
 				world.player.add_long_khi(world, clam_long_khi)
 				world.push_event(Events.CLAM_PEARL, {"cell": c, "pos": Grid.cell_center(c), "amount": clam_long_khi,
 					"kind": "long_chim" if clam_always_open else "so"})
@@ -308,6 +371,8 @@ func telegraph_uids() -> PackedInt32Array:
 		out.append(fuse_tele[c.y * Grid.W + c.x])
 	for c in burn_order:
 		out.append(burn_tele[c.y * Grid.W + c.x])
+	for cl: Array in clouds:
+		out.append(int(cl[6]))
 	return out
 
 
@@ -334,6 +399,11 @@ func tick(world: World) -> void:
 			_tick_traps(world)
 		if not burn_order.is_empty():
 			_tick_fires(world)
+	if c3_on:
+		if not clouds.is_empty() or cloud_player_t >= 0 or not enemy_cloud.is_empty():
+			_tick_clouds(world)
+		if not gong_cd.is_empty():
+			_tick_gongs(world)
 
 
 func _tick_fuses(world: World) -> void:
@@ -361,6 +431,12 @@ func _explode(world: World, c: Vector2i) -> void:
 			keep.append(t)
 	world.telegraphs = keep
 	var at := Grid.cell_center(c)
+	if cloud_mode:
+		# Nấm phấn (chương 3): không nổ — thả mây độc hai phía; nấm phấn khác trong bán kính lan bắt theo.
+		add_cloud(world, at, cloud_radius, float(cloud_steps) * World.DT, cloud_dmg_player, cloud_dmg_enemy, "")
+		world.push_event(Events.PROP_EXPLODED, {"cell": c, "pos": at, "radius": cloud_radius, "hit_player": false, "hits": 0, "may_doc": true})
+		_spread_jars(world, at)
+		return
 	var p := world.player
 	var hb := float(p.stats.get("hb_bullet", 4.0))
 	var hit_player := false
@@ -376,7 +452,11 @@ func _explode(world: World, c: Vector2i) -> void:
 		if world.damage_enemy(e, oil_dmg_enemy, false, SRC_OIL, e.part_pos(part), part) != null:
 			hits += 1
 	world.push_event(Events.PROP_EXPLODED, {"cell": c, "pos": at, "radius": oil_radius, "hit_player": hit_player, "hits": hits})
-	# Lan: vò dầu còn nguyên trong bán kính lan bắt lửa (thứ tự đọc lưới → tất định).
+	_spread_jars(world, at)
+
+
+## Lan: vò dầu còn nguyên trong bán kính lan bắt lửa (thứ tự đọc lưới → tất định).
+func _spread_jars(world: World, at: Vector2) -> void:
 	var g := world.grid
 	for o in g.prop_cells:
 		if g.tile(o) != Grid.OIL_JAR:
@@ -395,6 +475,9 @@ func _tick_tide(world: World) -> void:
 	if s == tide_state:
 		return
 	tide_state = s
+	if root_walls:
+		_tick_roots(world, s)
+		return
 	world.grid.tide_wet = s == Tide.WET
 	var left := 0
 	match s:
@@ -456,6 +539,10 @@ func on_room_cleared(world: World) -> void:
 		tide_on = false
 		if tide_state != Tide.DRY:
 			tide_state = Tide.DRY
+			if root_walls:
+				_lower_roots(world)
+				world.push_event(Events.TIDE_CHANGED, {"state": TIDE_NAMES[Tide.DRY], "seconds": -1.0, "re": true, "cells": 0})
+				return
 			world.grid.tide_wet = false
 			world.push_event(Events.TIDE_CHANGED, {"state": TIDE_NAMES[Tide.DRY], "seconds": -1.0})
 
@@ -522,6 +609,8 @@ func hash_parts() -> Array:
 	if ext_on:
 		out.append_array([flood_t, player_root, trap_count, burn, burn_wait, burn_depth, burn_tele, burn_order, fire_player_t,
 			World.canonical(enemy_fire)])
+	if c3_on:
+		out.append_array([root_cells, clouds, cloud_player_t, World.canonical(enemy_cloud), gong_cd])
 	return out
 
 
@@ -701,3 +790,166 @@ func _tick_fire_damage(world: World) -> void:
 	for uid: Variant in enemy_fire.keys():
 		if world.find_enemy(int(uid)) == null:
 			enemy_fire.erase(uid)
+
+
+# =====================================================================================================
+# Chương 3: rễ trồi, mây độc, tổ ong mật, chiêng rừng (THIET_KE_MAN §4.1, §4.4)
+# =====================================================================================================
+
+## Rễ trồi (`trieu.re_tuong`): đổi pha nhịp → vạch nứt (WARN) / rễ thành tường (WET) / rễ rút (DRY).
+func _tick_roots(world: World, s: int) -> void:
+	var left := 0
+	match s:
+		Tide.DRY:
+			left = tide_dry
+			_lower_roots(world)
+		Tide.WARN:
+			left = tide_warn
+		Tide.WET:
+			left = tide_cycle - tide_dry - tide_warn
+			_raise_roots(world)
+	world.push_event(Events.TIDE_CHANGED, {"state": TIDE_NAMES[s], "seconds": float(left) * World.DT, "re": true, "cells": root_cells.size()})
+
+
+## Mỗi ô `t` thành tường rễ (ROOT), trừ ô đang có người chơi / quái chồng lên (không nhốt ai trong tường).
+func _raise_roots(world: World) -> void:
+	var g := world.grid
+	var p := world.player
+	var phb := float(p.stats.get("hb_wall", 5.0))
+	for c in g.tide_cells:
+		if g.tile(c) != Grid.TIDE:
+			continue
+		var busy := p.state != Player.State.DEAD and _cell_touches(c, p.pos, phb)
+		if not busy:
+			for e in world.enemies:
+				if e.alive and e.chain == null and _cell_touches(c, e.pos, e.radius):
+					busy = true
+					break
+		if busy:
+			continue
+		g.set_tile(c, Grid.ROOT)
+		root_cells.append(c)
+
+
+func _lower_roots(world: World) -> void:
+	for c in root_cells:
+		if world.grid.tile(c) == Grid.ROOT:
+			world.grid.set_tile(c, Grid.TIDE)
+	root_cells.clear()
+
+
+## Thả một đám mây độc tâm `at` bán kính `r` sống `seconds` giây: người chơi trong mây mất `dmg_player`, quái thường mất `dmg_enemy` (0 = không
+## hại quái) mỗi `may_doc.chu_ky`. `owner_kind` chỉ để báo sự kiện / view ("" = nấm phấn). Ví dụ (BurstAI Nấm Độc chết):
+## `world.props.add_cloud(world, enemy.pos, 20.0, 3.0, 8.0, 0.0, "nam_doc")`.
+func add_cloud(world: World, at: Vector2, r: float, seconds: float, dmg_player: float, dmg_enemy: float, owner_kind: String,
+		period_s: float = -1.0) -> void:
+	c3_on = true
+	var steps_left := maxi(1, World.steps(seconds))
+	var period := cloud_period if period_s <= 0.0 else maxi(1, World.steps(period_s))
+	var t := Telegraph.ring(at, r, float(steps_left) * World.DT, 0, dmg_player)
+	t.soft = true   # bot tránh; TelegraphView không vẽ vòng đỏ — WorldView vẽ mây tím xanh
+	var tg := world.add_telegraph(t)
+	clouds.append([at.x, at.y, r, steps_left, dmg_player, dmg_enemy, tg.uid, period])
+	world.push_event(Events.CLOUD_STARTED, {"pos": at, "radius": r, "seconds": float(steps_left) * World.DT, "owner_kind": owner_kind})
+
+
+## Điểm `p` (bán kính `hb`) có nằm trong một mây đang bay không — trả chỉ số mây đầu tiên, -1 nếu không.
+func cloud_at(p: Vector2, hb: float) -> int:
+	for k in clouds.size():
+		var cl: Array = clouds[k]
+		if p.distance_to(Vector2(float(cl[0]), float(cl[1]))) <= float(cl[2]) + hb:
+			return k
+	return -1
+
+
+func _tick_clouds(world: World) -> void:
+	var keep: Array = []
+	for cl: Array in clouds:
+		cl[3] = int(cl[3]) - 1
+		if int(cl[3]) > 0:
+			keep.append(cl)
+		else:
+			_drop_telegraph(world, int(cl[6]))
+	clouds = keep
+	var p := world.player
+	var k := -1
+	if p.state != Player.State.DRAGON and p.state != Player.State.DEAD:
+		k = cloud_at(p.pos, float(p.stats.get("hb_bullet", 4.0)))
+	if k < 0:
+		cloud_player_t = -1
+	else:
+		var cl: Array = clouds[k]
+		if cloud_player_t < 0:
+			cloud_player_t = int(cl[7])   # nhịp đầu sau một chu kỳ trong mây (mây không gây sát thương ngay lúc hiện)
+		cloud_player_t -= 1
+		if cloud_player_t <= 0:
+			cloud_player_t = int(cl[7])
+			if p.is_vulnerable() and float(cl[4]) > 0.0:
+				world.damage_player(float(cl[4]), SRC_CLOUD, Vector2(float(cl[0]), float(cl[1])), 0, SRC_CLOUD)
+	for e in world.enemies:
+		if not e.is_active() or e.boss or e.chain != null:
+			continue
+		var ke := -1
+		for j in clouds.size():
+			var c2: Array = clouds[j]
+			if float(c2[5]) > 0.0 and e.pos.distance_to(Vector2(float(c2[0]), float(c2[1]))) <= float(c2[2]) + e.radius:
+				ke = j
+				break
+		if ke < 0:
+			enemy_cloud.erase(e.uid)
+			continue
+		var cle: Array = clouds[ke]
+		var left := int(enemy_cloud.get(e.uid, int(cle[7]))) - 1
+		if left <= 0:
+			left = int(cle[7])
+			world.damage_enemy(e, float(cle[5]), false, SRC_CLOUD, e.pos, 0)
+		enemy_cloud[e.uid] = left
+	for uid: Variant in enemy_cloud.keys():
+		if world.find_enemy(int(uid)) == null:
+			enemy_cloud.erase(uid)
+
+
+## Chiêng rừng `G`: hồi nghỉ; người chơi (hoặc đầu rồng) tới gần chiêng sẵn sàng → đánh.
+func _tick_gongs(world: World) -> void:
+	var g := world.grid
+	var p := world.player
+	for k in g.gong_cells.size():
+		if gong_cd[k] > 0:
+			gong_cd[k] -= 1
+			continue
+		if p.state == Player.State.DEAD:
+			continue
+		var at := Grid.cell_center(g.gong_cells[k])
+		if p.pos.distance_to(at) <= gong_reach:
+			strike_gong(world, k)
+
+
+## Đánh chiêng thứ `k` của `grid.gong_cells`: sóng âm đẩy lùi + Choáng mọi quái thường trong `chieng.ban_kinh`; chiêng nghỉ `chieng.hoi`.
+## Ví dụ (test): `world.props.strike_gong(world, 0)`.
+func strike_gong(world: World, k: int) -> int:
+	var g := world.grid
+	if k < 0 or k >= g.gong_cells.size() or gong_cd[k] > 0:
+		return 0
+	gong_cd[k] = gong_rest_steps
+	var c := g.gong_cells[k]
+	var at := Grid.cell_center(c)
+	var hits := 0
+	for e in world.enemies:
+		if not e.is_targetable() or e.boss or e.chain != null:
+			continue
+		if e.pos.distance_to(at) > gong_radius + e.radius:
+			continue
+		var away := e.pos - at
+		if away.length_squared() < 0.0001:
+			away = Vector2.UP
+		e.pos = g.move_circle(e.pos, away.normalized() * gong_push, e.radius, e.flying)
+		Status.apply_stun(world, e, gong_stun, true)
+		hits += 1
+	world.push_event(Events.GONG_STRUCK, {"cell": c, "pos": at, "radius": gong_radius, "hits": hits,
+		"cooldown": float(gong_rest_steps) * World.DT})
+	return hits
+
+
+## Chiêng thứ `k` sẵn sàng đánh chưa (view vẽ chiêng sáng / mờ).
+func gong_ready(k: int) -> bool:
+	return k >= 0 and k < gong_cd.size() and gong_cd[k] == 0

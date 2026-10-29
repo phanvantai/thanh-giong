@@ -171,7 +171,7 @@ func test_mo_no_dong_khi_thang_chuong_1(t: Object) -> bool:
 	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ cấp 1")
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UPGRADE, "Nỏ nâng được")
 	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "Rìu: khóa (chưa thắng chương 2)")
-	t.eq(LoDuc.state(p, "long_chau"), LoDuc.SOON, "Long Châu: sắp có")
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.LOCKED, "Long Châu: khóa (chưa thắng chương 3 — story 006 đã có vu_khi.json)")
 	t.eq(LoDuc.summary(p), "lao_dong:1,no_dong:1", "tóm tắt")
 	return true
 

@@ -487,6 +487,8 @@ static func check_value(world: World, muc: String) -> String:
 			return _iron_summary(world)
 		"ho_tinh":
 			return _fox_summary(world)
+		"moc_tinh":
+			return _tree_summary(world)
 		"trum_gia":
 			# Số bản giả đang sống của trùm cáo chương 2 (Cáo Ba Đuôi C, Hồ Tinh D); "-" khi trùm không có cơ chế này.
 			var bg := world.get_boss()
@@ -604,6 +606,19 @@ static func _fox_summary(world: World) -> String:
 	var ai: HoTinhAI = b.ai[0]
 	return "duoi:%d nguoi:%s ban:%d that:%d,%d lua:%s nuoc:%d" % [ai.tails_left, "co" if ai.human else "khong", ai.copies(b, world).size(),
 		roundi(b.pos.x), roundi(b.pos.y), "co" if ai.tail_fire else "khong", ai.flood_cols]
+
+
+## `kiem moc_tinh` (story 006, Mộc Tinh — 03 §5.3, `src/core/boss/moc_tinh.gd`): "trong:N/4 giap:co|vo pha_giap:K choang:co|khong
+## duoi:co|khong gai:G" — N trống đang sáng, còn giáp / đang phá giáp, K lần phá giáp từ đầu trận, đang Choáng, đang đuổi (pha 3), G ô vệt rễ
+## gai. "-" khi trùm không phải Mộc Tinh. Ví dụ ngay sau khi đánh đủ 4 trống: `trong:0/4 giap:vo pha_giap:1 choang:co duoi:khong gai:0`.
+static func _tree_summary(world: World) -> String:
+	var b := world.get_boss()
+	if b == null or b.ai.is_empty() or not (b.ai[0] is MocTinhAI):
+		return "-"
+	var ai: MocTinhAI = b.ai[0]
+	return "trong:%d/%d giap:%s pha_giap:%d choang:%s duoi:%s gai:%d" % [ai.drums_lit_count(world), ai.drum_cells.size(),
+		"vo" if ai.armour_broken(world) else "co", ai.breaks, "co" if b.is_stunned() else "khong", "co" if ai.chasing else "khong",
+		ai.root_cells.size()]
 
 
 ## `kiem vo_dau`: từng vò dầu theo thứ tự đọc lưới, "cột,hàng:máu" (còn nguyên) hoặc "cột,hàng:chay" (đang cháy); "-" nếu không có.

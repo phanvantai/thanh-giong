@@ -73,10 +73,24 @@ const KEY_OIL_C2 := "vat_the/c2_den_dau.png"       # `x` đèn dầu đổ
 const KEY_CAGE_C2 := "vat_the/c2_long_chim.png"    # `z` lồng chim (luôn mở)
 const KEY_SLUICE := "vat_the/c2_cong.png"          # `=` cửa cống làng
 const KEY_TRAP := "vat_the/c2_bay_kep.png"         # `k` bẫy kẹp thú
+const KEY_CRATE_C3 := "vat_the/c3_goc_muc.png"    # `o` gốc cây mục (chưa có tờ → WorldView._draw_c3 vẽ thay)
+const KEY_OIL_C3 := "vat_the/c3_nam_phan.png"     # `x` nấm phấn
+const KEY_NEST_C3 := "vat_the/c3_to_ong.png"      # `z` tổ ong mật
+const KEY_GONG_C3 := "vat_the/c3_chieng.png"      # `G` chiêng rừng trên giá (chưa dùng tờ — vẽ thay)
+## Màu vẽ thay chương 3 (không dùng lõi đạn hồng / chanh, không son ngoài báo trước — 06 §2).
+const C3_WOOD := Color("#6B4A2E")
+const C3_WOOD_DARK := Color("#3E2A1A")
+const C3_BRONZE := Color("#B8893A")
+const C3_CLOUD := Color("#7B5FA6")     # mây độc tím
+const C3_CLOUD_TEAL := Color("#4E9A8C") # vệt xanh trong mây (tím xanh — 03 §2.3 "màu tím xanh rõ")
+const C3_SPORE := Color("#E2C25A")     # mũ nấm phấn
+const C3_HONEY := Color("#D9A13A")
 const TRAP_SCALE := 1.3                             # bẫy kẹp vẽ to hơn ô (21 px) — đọc được là bẫy, không phải đồ nhặt
 const KEY_REED_ASH := "vat_the/c2_tro_lau.png"     # ô lau cháy (than hồng) → tro
 const REED_FIRE_SCALE := 0.45                      # ngọn lửa trên ô lau cháy (lua.png × 0,45 ≈ 1 ô)
 const KEY_DIVE := "fx/bong_lan.png"
+const KEY_DRUM := "vat_the/trong_dong.png"    # `T` trống đồng trên giá (chương 3, Mộc Tinh) — khung theo MocTinhAI (tat/sang/rung/nghi)
+const KEY_STICK := "nhan_vat/dui_trong.png"   # dùi đánh trống (vung 0,15 s — MocTinhAI.swing_steps)
 const DIVE_RX := 18.0                     # bóng lặn Thuồng Luồng: mảng mực bầu dục 36 × 22 px (vòng trồi bán kính 20 — 03 §3.2 "bóng đen")
 const DIVE_RY := 11.0
 const DIVE_INK := 0.68                    # mực 60–70% (chơi thử lượt 1 T3); lúc vòng đỏ hiện đậm lên 0,8
@@ -149,6 +163,7 @@ var _player_bullets: Node2D
 var _entities: Node2D
 var _player: Sprite2D
 var _weapon: Sprite2D
+var _stick: Sprite2D                       # dùi trống (chương 3): thay vũ khí cầm tay suốt lúc vung
 var _door: Sprite2D
 var _enemy_sprites: Array[Sprite2D] = []
 var _chains: ChainView
@@ -158,6 +173,9 @@ var _forge_over: ForgeView                 # khối đang mang / bay / tan + v�
 var _front: Sprite2D
 var _bottom_wall: Node2D                  # vách mực dưới hàng đá đáy (màn cao hơn 480 logic — Pixel 3: 84 px, 19,5:9: ~130 px)
 var _overlay: Node2D
+var _c3_layer: Node2D            # chương 3: mây độc, rễ trồi, chiêng rừng, vật vẽ thay (THIET_KE_MAN §4.1, §4.4) — _draw_c3
+var _c3_props: Dictionary = {}
+var _c3_room: bool = false   # ô → "vo" | "vo_dau" | "so": vật chương 3 chưa có tờ vat_the/c3_*.png → vẽ hình thay
 var fx_over: FxView
 var _enemy_bullets: Node2D
 ## Đạn địch là "bản in riêng" in SAU tờ giấy (review M1 F mục 5): lớp giấy nhân tới ~18% ở góc màn làm tối lõi/vành đạn; nên đạn địch
@@ -387,6 +405,8 @@ func _build_layers() -> void:
 	_room_art.add_child(_tide_foam)
 	_floor = _layer("Floor")
 	_floor.draw.connect(_draw_floor)
+	_c3_layer = _layer("Chuong3")
+	_c3_layer.draw.connect(_draw_c3)
 	fx_under = FxView.new()
 	fx_under.name = "FxUnder"
 	add_child(fx_under)
@@ -425,6 +445,13 @@ func _build_layers() -> void:
 	_weapon.vframes = int(winfo.get("hang", 1))
 	_weapon.visible = false
 	_player.add_child(_weapon)
+	_stick = Sprite2D.new()
+	_stick.name = "DuiTrong"
+	_stick.texture = _load_tex(KEY_STICK)
+	_stick.centered = false
+	_stick.hframes = int((frames.get(KEY_STICK, {}) as Dictionary).get("cot", 2))
+	_stick.visible = false
+	_player.add_child(_stick)
 	_door = Sprite2D.new()
 	_door.name = "Door"
 	_door.centered = false
@@ -649,6 +676,7 @@ func _process(delta: float) -> void:
 	_pickups.queue_redraw()
 	_overlay.queue_redraw()
 	_floor.queue_redraw()
+	_c3_layer.queue_redraw()
 	_popup_draw.queue_redraw()
 
 
@@ -759,6 +787,7 @@ func _build_room(w: World) -> void:
 	_art = {}
 	_art_dir = ""
 	_map_id = w.room.map_id if w.room != null else ""
+	_c3_room = w.state != null and w.state.chapter == 3
 	_base_rows = w.room.room_row.get("luoi", []) if w.room != null else []
 	if not _pending and _map_id != "":
 		var dir := ROOM_ART % _map_id
@@ -825,18 +854,28 @@ func _build_room(w: World) -> void:
 	# Vật tương tác theo lưới (chương 2: lớp vỏ c2_* — THIET_KE_MAN §4.1)
 	var g := w.grid
 	var c2 := w.state != null and w.state.chapter == 2
+	var c3 := w.state != null and w.state.chapter == 3
+	_c3_props.clear()
 	for y in Grid.H:
 		for x in Grid.W:
 			var c := Vector2i(x, y)
 			match g.tile(c):
 				Grid.CRATE:
-					_add_prop(c, KEY_CRATE_C2 if c2 else KEY_CRATE, "vo")
+					_add_prop(c, KEY_CRATE_C3 if c3 else (KEY_CRATE_C2 if c2 else KEY_CRATE), "vo")
+					if c3 and not _props.has(c):
+						_c3_props[c] = "vo"
 				Grid.OIL_JAR:
-					_add_prop(c, KEY_OIL_C2 if c2 else KEY_OIL, "vo_dau")
+					_add_prop(c, KEY_OIL_C3 if c3 else (KEY_OIL_C2 if c2 else KEY_OIL), "vo_dau")
+					if c3 and not _props.has(c):
+						_c3_props[c] = "vo_dau"
 				Grid.CLAM:
-					_add_prop(c, KEY_CAGE_C2 if c2 else KEY_CLAM, "so")
+					_add_prop(c, KEY_NEST_C3 if c3 else (KEY_CAGE_C2 if c2 else KEY_CLAM), "so")
+					if c3 and not _props.has(c):
+						_c3_props[c] = "so"
 				Grid.SLUICE:
 					_add_prop(c, KEY_SLUICE, "cong")
+				Grid.DRUM:
+					_add_prop(c, KEY_DRUM, "trong")
 				Grid.TRAP:
 					_add_prop(c, KEY_TRAP, "bay_kep")
 					if _props.has(c):
@@ -1266,6 +1305,8 @@ func _update_props(w: World, delta: float) -> void:
 					frame = _anim_frame(anims, "hp%d" % clampi(hp3, 1, 3), 3 - clampi(hp3, 1, 3))
 			"bay_kep":
 				frame = _anim_frame(anims, "mo", 0) if g.tile(c) == Grid.TRAP else _anim_frame(anims, "sap", 1)
+			"trong":
+				frame = _anim_frame(anims, drum_state(drum_ai(w), w, c), 0)
 			"so":
 				var st := pr.clam_state if pr != null else Props.Clam.CLOSED
 				var used := pr != null and i < pr.clam_used.size() and pr.clam_used[i] != 0
@@ -1463,10 +1504,21 @@ func _update_player(w: World, lag: float) -> void:
 	_player.modulate = Color(1, 1, 1, BLINK_ALPHA if blink and int(_t * 15.0) % 2 == 1 else 1.0)
 	# Trúng đòn: chớp "in bản trắng" 60 ms trước khi nhấp nháy bất tử — đòn trúng "đập" vào mắt người chơi (02 §12).
 	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else null
+	_weapon_row = weapon_row(w.state.weapon_id if w.state != null else "lao_dong")
 	_update_weapon(pinfo, weapon_col)
+	_update_stick(w, pinfo)
 
 
-## Lao cầm tay (khung_hinh.json › vu_khi_tay): `neo_cam[cột]` trùng `neo_tay[khung]` của Long Quân, lật cùng nhân vật. Toạ độ con
+## Hàng của vũ khí `id` trong tờ cầm tay (khung_hinh.json › vu_khi_tay › `vu_khi`: 0 lao_dong, 1 no_dong, 2 riu_xeo, 3 long_chau); không có
+## trong danh sách → 0 (Lao Đồng). Khung vẽ = hàng × cot + cột (cầm / ném). Ví dụ: `weapon_row("long_chau")` → 3.
+func weapon_row(id: String) -> int:
+	var list: Array = (frames.get(KEY_WEAPON, {}) as Dictionary).get("vu_khi", [])
+	return maxi(0, list.find(id))
+
+
+var _weapon_row: int = 0
+
+## Vũ khí cầm tay (khung_hinh.json › vu_khi_tay, hàng theo vũ khí đang cầm — `_weapon_row`): `neo_cam[cột]` trùng `neo_tay[khung]` của Long Quân, lật cùng nhân vật. Toạ độ con
 ## của _player = px texture (ăn scale của cha).
 func _update_weapon(pinfo: Dictionary, col: int) -> void:
 	if _weapon.texture == null or col < 0:
@@ -1491,9 +1543,70 @@ func _update_weapon(pinfo: Dictionary, col: int) -> void:
 		hx = float(pk.x) - 1.0 - hx
 		gx = float(wk.x) - 1.0 - gx
 	_weapon.flip_h = _player.flip_h
-	_weapon.frame = col
+	_weapon.frame = clampi(_weapon_row * _weapon.hframes + col, 0, _weapon.hframes * _weapon.vframes - 1)
 	_weapon.position = _player.offset + Vector2(hx - gx, float(hand[1]) - float(grip[1]))
 	_weapon.visible = true
+
+
+## AI giữ 4 trống đồng (MocTinhAI: có `drum_until`) của trùm còn sống; null nếu không có.
+static func drum_ai(w: World) -> Object:
+	if w == null:
+		return null
+	for e in w.enemies:
+		if e.alive:
+			for a in e.ai:
+				if a != null and a.get("drum_until") != null and a.get("drum_cells") != null:
+					return a
+	return null
+
+
+## Khung trống đồng ô c (vat_the/trong_dong.png `hoat_canh`): không có trùm → tat; đang nghỉ / phá giáp (drums_ready false) → nghi;
+## đang sáng → sang (vừa vung dùi vào đúng trống này → rung); còn lại tat.
+static func drum_state(ai: Object, w: World, c: Vector2i) -> String:
+	if ai == null:
+		return "tat"
+	var cells: Array = ai.get("drum_cells")
+	var i := cells.find(c)
+	if ai.has_method("drums_ready") and not bool(ai.call("drums_ready", w)):
+		return "nghi"
+	if i >= 0 and ai.has_method("drum_lit") and bool(ai.call("drum_lit", i, w)):
+		if int(ai.get("swing_drum") if ai.get("swing_drum") != null else -1) == i and int(ai.get("swing_steps") if ai.get("swing_steps") != null else 0) > 0:
+			return "rung"
+		return "sang"
+	return "tat"
+
+
+## Dùi trống (chương 3): MocTinhAI.swing_steps > 0 → giấu vũ khí cầm tay, vẽ dùi ở cùng neo tay — nửa đầu 'giơ', nửa sau 'gõ'.
+func _update_stick(w: World, pinfo: Dictionary) -> void:
+	if _stick == null or _stick.texture == null:
+		return
+	var ai := drum_ai(w)
+	var left := int(ai.get("swing_steps")) if ai != null and ai.get("swing_steps") != null else 0
+	if left <= 0 or w.player.state == Player.State.DRAGON or w.player.state == Player.State.DEAD:
+		_stick.visible = false
+		return
+	var hands: Array = pinfo.get("neo_tay", [])
+	if _player.frame >= hands.size():
+		_stick.visible = false
+		return
+	var hand: Array = hands[_player.frame]
+	var sinfo: Dictionary = frames.get(KEY_STICK, {})
+	var grips: Array = sinfo.get("neo_cam", [[80, 80], [80, 80]])
+	var total := maxi(1, World.steps(0.15))
+	var col := 0 if left > total / 2 else 1
+	var grip: Array = grips[mini(col, grips.size() - 1)]
+	var pk := UiKit.khung_px(pinfo, Vector2i(192, 192))
+	var sk := UiKit.khung_px(sinfo, Vector2i(160, 160))
+	var hx := float(hand[0])
+	var gx := float(grip[0])
+	if _player.flip_h:
+		hx = float(pk.x) - 1.0 - hx
+		gx = float(sk.x) - 1.0 - gx
+	_stick.flip_h = _player.flip_h
+	_stick.frame = col
+	_stick.position = _player.offset + Vector2(hx - gx, float(hand[1]) - float(grip[1]))
+	_stick.visible = true
+	_weapon.visible = false
 
 
 func _info_for(kind: String) -> Dictionary:
@@ -1577,7 +1690,9 @@ func _update_enemies(w: World, lag: float) -> void:
 		s.hframes = int(info["cols"])
 		var anims: Dictionary = info["anims"]
 		var frame := 0
-		if (e.anim == "windup" or e.anim == "attack") and anims.has("ra_don"):
+		if e.anim == "windup" and anims.has("chui") and _is_ambush(e):
+			frame = int((anims["chui"] as Array)[0])   # Rễ Quỷ chui xuống (03 §2.3): ụ đất + chóp rễ, mờ dần theo _fade_alpha
+		elif (e.anim == "windup" or e.anim == "attack") and anims.has("ra_don"):
 			frame = int((anims["ra_don"] as Array)[0])
 		elif anims.has("di"):
 			var l: Array = anims["di"]
@@ -1950,6 +2065,9 @@ func _draw_legacy() -> void:
 						| (4 if _is_wall(g, x, y + 1) else 0) | (8 if _is_wall(g, x - 1, y) else 0)
 					_tile(_legacy, wall0 + m, px, py)
 				Grid.DEEP, Grid.SHALLOW, Grid.TIDE:
+					if t == Grid.TIDE and _c3_room:
+						_tile(_legacy, fl, px, py)   # chương 3: `t` là đất rễ (rễ trồi — _draw_c3), không phải nước
+						continue
 					if t != Grid.DEEP:
 						_tile(_legacy, fl, px, py)
 					_tile(_legacy, int(water[_water_frame % water.size()]), px, py, Color(1, 1, 1, 0.55 if t != Grid.DEEP else 1.0))
@@ -2195,9 +2313,13 @@ func _draw_shadows() -> void:
 		var fi := int(_t * float(lm.get("fps_goi_y", 8))) % maxi(1, int(lm.get("cot", 4)))
 		_shadows.draw_texture_rect_region(_lk_tex, Rect2(_player_base - kp * lk / 2.0, kp * lk), Rect2(fi * kp.x, 0, kp.x, kp.y),
 			Color(1, 1, 1, 0.8))
+	_draw_tree_roots(w)
 	for e in w.enemies:
 		if e.alive and e.chain != null and e.chain.size() > 0 and not e.chain.any_enabled():
-			_draw_dive_shadow(e)
+			if burrows_in_soil(e.kind):
+				_draw_burrow(e)
+			else:
+				_draw_dive_shadow(e)
 	for i in _drawn_enemies.size():
 		var s := _enemy_sprites[i]
 		if not s.visible:
@@ -2223,6 +2345,107 @@ func _draw_wisp_glow(c: Vector2, a: float) -> void:
 	_shadows.draw_circle(c, 10.5 * pul, Color(WISP_GLOW, 0.14 * a))
 	_shadows.draw_circle(c, 7.5 * pul, Color(WISP_GLOW, 0.22 * a))
 	_shadows.draw_arc(c, 14.0 * pul, 0.0, TAU, 24, Color(UiKit.MUC, 0.45 * a), 1.0)
+
+
+## Trùm chui ĐẤT (tờ trum/<kind>.png có `lan` = "dat" — Rết Tinh, 03 §5.2 B): không bóng nước.
+func burrows_in_soil(kind: String) -> bool:
+	return str((frames.get("trum/%s.png" % kind.trim_suffix("_gia"), {}) as Dictionary).get("lan", "")) == "dat"
+
+
+## Rễ Mộc Tinh (03 §5.3; lõi `src/core/boss/moc_tinh.gd`, chỉ ĐỌC): (1) rễ vừa trồi của đòn A / A3 dọc các vạch đã báo (`burst_lines`, từ
+## bước `burst_step`, hiện `BURST_S` 0,6 s: vọt lên 0,12 s rồi lụi dần); (2) vệt rễ gai pha 3 (`root_cells` = ô `^` tạm, `root_until`): mọc lên
+## 0,2 s, đứng, rút xuống 0,3 s cuối. Mảnh `re_0..2` của tờ `trum/moc_tinh.png` (gốc mảnh = chân rễ, neo dưới đất); thiếu tờ thì vẽ gai mực.
+## Lớp Shadows (dưới Long Quân và quái). Báo trước của đòn A là vạch đỏ của lớp báo trước (0,8 s); vệt gai hiện ngay khi thành gai.
+func _draw_tree_roots(w: World) -> void:
+	var b := w.get_boss()
+	if b == null or b.ai.is_empty() or b.ai[0].get("root_cells") == null:
+		return
+	var ai: Object = b.ai[0]
+	var rel := "trum/%s.png" % b.kind
+	var tex := _load_tex(rel)
+	var meta: Dictionary = frames.get(rel, {})
+	var manh: Dictionary = meta.get("manh", {})
+	var k := UiKit.ti_le(meta) if meta.has("ti_le") else 0.25
+	var cells: Array = ai.get("root_cells")
+	var until: PackedInt32Array = ai.get("root_until")
+	var life := World.steps(4.0)
+	var ve: Variant = b.row.get("ve_re") if b.row != null else null
+	if ve is Dictionary:
+		life = World.steps(float((ve as Dictionary).get("song", 4.0)))
+	for i in cells.size():
+		var c: Vector2i = cells[i]
+		var left := float(until[i] - w.step_index) * World.DT if i < until.size() else 1.0
+		var age := float(life) * World.DT - left
+		var g := clampf(age / 0.2, 0.0, 1.0) * clampf(left / 0.3, 0.0, 1.0)
+		var base := Grid.cell_center(c) + Vector2(0, 6)
+		_draw_root_piece(tex, manh, k, (c.x * 7 + c.y * 3) % 3, base, g, (c.x + c.y) % 2 == 0)
+	var bl: Variant = ai.get("burst_lines")
+	if bl is Array and not (bl as Array).is_empty():
+		var since := float(w.step_index - int(ai.get("burst_step"))) * World.DT
+		var dur := float(ai.get("BURST_S")) if ai.get("BURST_S") != null else 0.6
+		if since >= 0.0 and since < dur:
+			var g2 := clampf(since / 0.12, 0.0, 1.0) * clampf((dur - since) / 0.25, 0.0, 1.0)
+			for ln: Variant in bl:
+				var a: Array = ln
+				var p0: Vector2 = a[0]
+				var dv: Vector2 = a[1]
+				var n := maxi(1, int(float(a[2]) / 14.0))
+				for j in n + 1:
+					var at: Vector2 = p0 + dv * (float(a[2]) * float(j) / float(n)) + Vector2(0, 5)
+					_draw_root_piece(tex, manh, k * 0.8, (j * 5 + int(p0.x + p0.y)) % 3, at, g2, j % 2 == 0)
+
+
+func _draw_root_piece(tex: Texture2D, manh: Dictionary, k: float, idx: int, base: Vector2, grow: float, flip: bool) -> void:
+	if grow <= 0.01:
+		return
+	var m: Dictionary = manh.get("re_%d" % idx, {})
+	if tex == null or m.is_empty():
+		var h := 10.0 * grow
+		var pts := PackedVector2Array([base + Vector2(-4, 0), base + Vector2(0, -h), base + Vector2(4, 0)])
+		_shadows.draw_colored_polygon(pts, UiKit.MUC)
+		_shadows.draw_polyline(PackedVector2Array([base + Vector2(-1, -1), base + Vector2(0, -h * 0.8)]), UiKit.GIAY_TOI, 1.0)
+		return
+	var kk: Array = m.get("khung", [64, 64])
+	var tm: Array = m.get("tam", [32, 32])
+	_shadows.draw_set_transform(base, 0.0, Vector2(k * (-1.0 if flip else 1.0), k * grow))
+	_shadows.draw_texture_rect_region(tex, Rect2(-Vector2(float(tm[0]), float(tm[1])), Vector2(float(kk[0]), float(kk[1]))),
+		Rect2(float(m.get("x", 0)), float(m.get("y", 0)), float(kk[0]), float(kk[1])))
+	_shadows.draw_set_transform(Vector2.ZERO)
+
+
+## Rết Tinh đang chui: vết nứt mực răng cưa (lõi giấy) từ `crack_from` tới chỗ ụ đất + ụ đất nứt `u_dat` của tờ ở enemy.pos — lớp Shadows,
+## DƯỚI Long Quân (vết nứt chạy tới chân người chơi; vòng đỏ trồi lên ở lớp báo trước). Không quầng.
+func _draw_burrow(e: Enemy) -> void:
+	var c := e.pos - e.vel * _lag
+	var from := c
+	for a in e.ai:
+		if a != null and a.get("crack_from") is Vector2:
+			from = a.get("crack_from")
+	var d := c - from
+	var n := clampi(int(d.length() / 6.0), 1, 64)
+	if d.length() > 4.0:
+		var side := Vector2(-d.y, d.x).normalized()
+		var pts := PackedVector2Array()
+		for i in n + 1:
+			var t := float(i) / float(n)
+			var j := 0.0 if i == 0 or i == n else (2.2 if i % 2 == 0 else -2.2) * (0.6 + 0.4 * sin(float(i) * 1.7))
+			pts.append(from + d * t + side * j)
+		_shadows.draw_polyline(pts, Color(UiKit.MUC, 0.85), 2.4)
+		_shadows.draw_polyline(pts, Color(UiKit.GIAY_TOI, 0.6), 0.7)
+	var rel := "trum/%s.png" % e.kind.trim_suffix("_gia")
+	var tex := _load_tex(rel)
+	var m: Dictionary = ((frames.get(rel, {}) as Dictionary).get("manh", {}) as Dictionary).get("u_dat", {})
+	if tex == null or m.is_empty():
+		_shadows.draw_circle(c, 9.0, Color(UiKit.MUC, 0.8))
+		return
+	var kk: Array = m.get("khung", [64, 64])
+	var tm: Array = m.get("tam", [32, 32])
+	var k := UiKit.ti_le(frames.get(rel, {}))
+	var wob := 1.0 + 0.04 * sin(_t * 18.0)
+	_shadows.draw_set_transform(c, 0.0, Vector2(k * wob, k / wob))
+	_shadows.draw_texture_rect_region(tex, Rect2(-Vector2(float(tm[0]), float(tm[1])), Vector2(float(kk[0]), float(kk[1]))),
+		Rect2(float(m.get("x", 0)), float(m.get("y", 0)), float(kk[0]), float(kk[1])))
+	_shadows.draw_set_transform(Vector2.ZERO)
 
 
 ## Bóng trùm đang lặn (đòn B Thuồng Luồng, 03 §3.2 "bóng đen"): mảng mực bầu dục 68% mép sần, 4 nét dao chừa giấy (gạch khắc), viền
@@ -2343,6 +2566,7 @@ func _draw_overlay() -> void:
 			_overlay.draw_arc(c, e.radius, 0.0, TAU, 16, UiKit.MUC, 1.0)
 		_draw_shield(e, c)
 		_draw_status_marks(e, c)
+		_draw_lob_fruit(e)
 	# Thanh máu nhỏ trên đầu Long Quân 16 × 2 khi máu < 100% (05 §3): khung mực, ruột son.
 	var pl := w.player
 	if pl.state != Player.State.DEAD and pl.state != Player.State.DRAGON and pl.hp < pl.hp_max and pl.hp_max > 0 and not _pending:
@@ -3120,3 +3344,149 @@ static func popup_scale(k: float) -> float:
 	if k < POPUP_FADE_FROM:
 		return 1.0
 	return lerpf(1.0, POPUP_MIN_SCALE, clampf((k - POPUP_FADE_FROM) / (1.0 - POPUP_FADE_FROM), 0.0, 1.0))
+
+
+# ------------------------------------------------------------------ chương 3 (story 006 — THIET_KE_MAN §4.1, §4.4)
+
+## Lớp sàn chương 3 (dưới nhân vật): ô `t` đất rễ (vân rễ mờ; vạch nứt nhấp lúc báo trước 0,8 s; tường rễ lúc trồi), mây độc tím xanh
+## (Props.clouds — Telegraph soft nên TelegraphView không vẽ), chiêng rừng `G` (giá gỗ + chiêng đồng; mờ + cung hồi khi đang nghỉ, sóng âm
+## 0,4 s sau khi đánh), vật chương 3 chưa có tờ (gốc cây mục / nấm phấn / tổ ong mật — `_c3_props`). Không cấp phát lớn mỗi khung.
+func _draw_c3() -> void:
+	if rc == null or rc.world == null or _pending:
+		return
+	var w := rc.world
+	var g := w.grid
+	var pr := w.props
+	if g == null or pr == null:
+		return
+	if _c3_room or pr.root_walls:
+		_draw_c3_roots(g, pr)
+	for c: Vector2i in _c3_props:
+		_draw_c3_prop(c, str(_c3_props[c]), g, pr)
+	for k in g.gong_cells.size():
+		_draw_gong(g.gong_cells[k], pr, k)
+	for cl: Array in pr.clouds:
+		_draw_cloud(Vector2(float(cl[0]), float(cl[1])), float(cl[2]), int(cl[3]))
+
+
+func _draw_c3_roots(g: Grid, pr: Props) -> void:
+	var warn := pr.root_walls and pr.tide_state == Props.Tide.WARN
+	var pulse := 0.55 + 0.45 * absf(sin(_t * TAU * 3.0))
+	for c in g.tide_cells:
+		var o := Vector2(c.x * T, c.y * T)
+		if g.tile(c) == Grid.ROOT:
+			# Tường rễ tạm: khối gỗ nâu viền mực + ba rễ cuộn sáng.
+			_c3_layer.draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(T - 1, T - 1)), C3_WOOD)
+			_c3_layer.draw_rect(Rect2(o + Vector2(0.5, 0.5), Vector2(T - 1, T - 1)), UiKit.MUC, false, 1.5)
+			for j in 3:
+				var x := o.x + 3.0 + 5.0 * float(j)
+				_c3_layer.draw_line(Vector2(x, o.y + T - 2), Vector2(x + 2.0, o.y + 2), C3_WOOD_DARK, 2.0)
+			continue
+		# Đất rễ: vân rễ mờ (biết chỗ nào rễ sẽ trồi); báo trước: vạch nứt mực + lõi giấy trắng nhấp 3 Hz.
+		var a := 0.35
+		var col := Color(C3_WOOD_DARK, a)
+		var p0 := o + Vector2(2, 9)
+		var p1 := o + Vector2(7, 6)
+		var p2 := o + Vector2(10, 11)
+		var p3 := o + Vector2(14, 7)
+		if warn:
+			_c3_layer.draw_polyline(PackedVector2Array([p0, p1, p2, p3]), Color(UiKit.MUC, 0.9), 2.4)
+			_c3_layer.draw_polyline(PackedVector2Array([p0, p1, p2, p3]), Color(UiKit.TRANG, pulse), 1.0)
+		else:
+			_c3_layer.draw_polyline(PackedVector2Array([p0, p1, p2, p3]), col, 1.2)
+
+
+func _draw_c3_prop(c: Vector2i, kind: String, g: Grid, pr: Props) -> void:
+	var at := Grid.cell_center(c)
+	var i := c.y * Grid.W + c.x
+	match kind:
+		"vo":
+			if g.tile(c) != Grid.CRATE:
+				_c3_layer.draw_circle(at + Vector2(0, 3), 4.0, Color(C3_WOOD_DARK, 0.5))   # mùn gỗ
+				return
+			var hp := int(pr.hp[i]) if i < pr.hp.size() else 3
+			_c3_layer.draw_circle(at + Vector2(1, 3), 7.0, Color(UiKit.MUC, 0.35))
+			_c3_layer.draw_circle(at, 6.5, C3_WOOD)
+			_c3_layer.draw_arc(at, 6.5, 0.0, TAU, 18, UiKit.MUC, 2.0)
+			_c3_layer.draw_arc(at, 3.5, 0.0, TAU, 12, C3_WOOD_DARK, 1.0)
+			if hp < pr.crate_hp:
+				_c3_layer.draw_line(at + Vector2(-2, -6), at + Vector2(1, 0), UiKit.MUC, 1.4)
+			if hp <= 1:
+				_c3_layer.draw_line(at + Vector2(1, 0), at + Vector2(4, 5), UiKit.MUC, 1.4)
+		"vo_dau":
+			var lit := i < pr.fuse.size() and pr.fuse[i] > 0
+			if g.tile(c) != Grid.OIL_JAR and not lit:
+				return
+			var cap := C3_SPORE if not lit or int(_t * 10.0) % 2 == 0 else UiKit.TRANG
+			_c3_layer.draw_rect(Rect2(at + Vector2(-1.5, -1), Vector2(3, 7)), UiKit.GIAY)
+			_c3_layer.draw_circle(at + Vector2(0, -2), 6.0, cap)
+			_c3_layer.draw_arc(at + Vector2(0, -2), 6.0, PI, TAU, 10, UiKit.MUC, 1.6)
+			_c3_layer.draw_line(at + Vector2(-6, -2), at + Vector2(6, -2), UiKit.MUC, 1.4)
+			for d: Vector2 in [Vector2(-3, -4), Vector2(2, -5), Vector2(0, -3)]:
+				_c3_layer.draw_circle(at + d, 0.9, UiKit.TRANG)
+		"so":
+			var used := i < pr.clam_used.size() and pr.clam_used[i] != 0
+			if used:
+				_c3_layer.draw_circle(at + Vector2(0, 4), 3.0, Color(C3_HONEY, 0.4))   # tổ đã rơi: vệt mật
+				return
+			var hexv := PackedVector2Array()
+			for j in 7:
+				hexv.append(at + Vector2.RIGHT.rotated(TAU * float(j) / 6.0 + PI / 6.0) * 6.0)
+			_c3_layer.draw_colored_polygon(hexv.slice(0, 6), C3_HONEY)
+			_c3_layer.draw_polyline(hexv, UiKit.MUC, 1.6)
+			_c3_layer.draw_line(at + Vector2(-3, 0), at + Vector2(3, 0), C3_WOOD_DARK, 1.0)
+			# Lấp lánh 2,4 s một lần: "bắn được" (như cửa cống chương 2).
+			var k := fmod(_t + float(c.x) * 0.37, 2.4) / 0.4
+			if k < 1.0:
+				_c3_layer.draw_circle(at + Vector2(-2, -2), 1.5 * sin(k * PI), UiKit.TRANG)
+
+
+func _draw_gong(c: Vector2i, pr: Props, k: int) -> void:
+	var at := Grid.cell_center(c)
+	var ready := pr.gong_ready(k)
+	var a := 1.0 if ready else 0.5
+	# Giá gỗ: hai cột + xà.
+	_c3_layer.draw_line(at + Vector2(-7, 7), at + Vector2(-7, -8), Color(C3_WOOD_DARK, 1.0), 2.0)
+	_c3_layer.draw_line(at + Vector2(7, 7), at + Vector2(7, -8), Color(C3_WOOD_DARK, 1.0), 2.0)
+	_c3_layer.draw_line(at + Vector2(-8, -8), at + Vector2(8, -8), Color(C3_WOOD_DARK, 1.0), 2.0)
+	_c3_layer.draw_circle(at + Vector2(0, 0.5), 5.5, Color(C3_BRONZE, a))
+	_c3_layer.draw_arc(at + Vector2(0, 0.5), 5.5, 0.0, TAU, 16, UiKit.MUC, 1.6)
+	_c3_layer.draw_circle(at + Vector2(0, 0.5), 1.8, Color(UiKit.NHU_SANG if ready else C3_WOOD_DARK, a))
+	if k >= pr.gong_cd.size():
+		return
+	var cd := pr.gong_cd[k]
+	if cd > 0:
+		var frac := 1.0 - float(cd) / float(maxi(1, pr.gong_rest_steps))
+		_c3_layer.draw_arc(at + Vector2(0, 0.5), 7.5, -PI / 2.0, -PI / 2.0 + TAU * frac, 20, Color(UiKit.TRANG, 0.8), 1.2)
+		var since := float(pr.gong_rest_steps - cd) * World.DT
+		if since < 0.4:
+			var rr := lerpf(8.0, pr.gong_radius, since / 0.4)
+			_c3_layer.draw_arc(at, rr, 0.0, TAU, 32, Color(UiKit.TRANG, 1.0 - since / 0.4), 2.0)
+	elif ready and int(_t * 2.0) % 2 == 0:
+		_c3_layer.draw_arc(at, 9.0, 0.0, TAU, 16, Color(UiKit.NHU_SANG, 0.6), 1.0)   # sẵn sàng: nhấp nhũ "tới gần để đánh"
+
+
+func _draw_cloud(at: Vector2, r: float, steps_left: int) -> void:
+	var fade := clampf(float(steps_left) * World.DT / 0.5, 0.0, 1.0)
+	_c3_layer.draw_circle(at, r, Color(C3_CLOUD, 0.32 * fade))
+	for j in 5:
+		var ang := TAU * float(j) / 5.0 + _t * 0.6
+		var off := Vector2.RIGHT.rotated(ang) * r * 0.5
+		_c3_layer.draw_circle(at + off, r * 0.42, Color(C3_CLOUD_TEAL if j % 2 == 0 else C3_CLOUD, 0.28 * fade))
+	_c3_layer.draw_arc(at, r, 0.0, TAU, 28, Color(C3_CLOUD, 0.85 * fade), 1.5)
+
+
+## Quả Khỉ Ném Quả đang bay (LobAI NEM): vòng cung từ tay Khỉ tới tâm vòng đỏ, quả nâu xanh viền mực (không màu đạn) — trên mọi lớp (Overlay).
+func _draw_lob_fruit(e: Enemy) -> void:
+	for a in e.ai:
+		if a is LobAI:
+			var la := a as LobAI
+			var k := la.throw_progress()
+			if k < 0.0 or la.targets.is_empty():
+				return
+			for tgt: Vector2 in la.targets:
+				var p := e.pos.lerp(tgt, k) + Vector2(0, -36.0 * sin(k * PI))
+				_overlay.draw_circle(p + Vector2(0, 1), 3.4, UiKit.MUC)
+				_overlay.draw_circle(p, 2.6, Color("#7E8A2E"))
+				_overlay.draw_circle(p + Vector2(-0.8, -0.8), 0.9, UiKit.TRANG)
+			return

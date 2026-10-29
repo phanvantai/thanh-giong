@@ -37,11 +37,32 @@ static func allowed_kinds(rules: RulesData, chapter_row: Dictionary, room_row: D
 			continue
 		if room > 0 and int(from_room.get(id, 1)) > room:
 			continue
+		# Khỉ Ném Quả (03 §2.3, 07 §6): chỉ ở sơ đồ có ≥ `can_diem_h` điểm cao `h` (khóa hàng; quái khác không có khóa → không lọc).
+		var need_h := int((rules.enemies[id] as Dictionary).get("can_diem_h", 0))
+		if need_h > 0 and high_points(room_row) < need_h:
+			continue
 		out.append(id)
 	if out.is_empty() and room > 0 and not (room_row.get("quai_cho_phep", []) as Array).is_empty():
 		# Sơ đồ chỉ cho quái chưa tới lượt giới thiệu → dùng bể chương (đã lọc theo phòng) thay vì phòng trống.
 		return allowed_kinds(rules, chapter_row, {}, room)
 	return out
+
+
+## Số điểm cao `h` trong lưới của hàng sơ đồ (`luoi`).
+static func high_points(room_row: Dictionary) -> int:
+	var n := 0
+	for r: Variant in room_row.get("luoi", []):
+		n += str(r).count("h")
+	return n
+
+
+## Số quái tính vào trần quái sống (02 §5.7: "tối đa 12, không kể Ong và quái phụ"): quái thường còn sống trừ hàng có `ngoai_tran: true`.
+static func capped_count(world: World) -> int:
+	var n := 0
+	for e in world.enemies:
+		if e.alive and not e.minion and not bool(e.row.get("ngoai_tran", false)):
+			n += 1
+	return n
 
 
 ## Rút danh sách đơn vị hiện cho một đợt (tất định theo `rng`). `prior` = số mỗi loại đã rút ở các đợt trước của **cùng phòng**
@@ -273,7 +294,7 @@ static func spawn_wave(world: World, units: PackedStringArray, room_row: Diction
 	var cap := int(world.rules.b("toi_da_quai_song", 12.0))
 	var added := 0
 	for kind in units:
-		if world.alive_enemy_count(false) >= cap:
+		if capped_count(world) >= cap:
 			break
 		var row: Dictionary = world.rules.enemies[kind]
 		var preferred := ""

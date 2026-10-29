@@ -32,6 +32,14 @@ SON_NHAT = "#E3A08A"    # nét phụ hiếm (không dùng diện rộng)
 # Đạn lửa cáo vẫn là lõi chanh DAN_B (06 §2), không bao giờ màu này.
 LUA_CAO = "#D8642E"
 
+# ---------------------------------------------------------------- màu nhấn chương 3 (06 §2 nhóm "Chương 3 Rừng Thiêng", story 006)
+# Gỗ (thân Rễ Quỷ, Mộc Nhân, Mộc Tinh, giá trống) và rêu (mũ rêu, lá Mầm Gỗ, tán Mộc Tinh) — mảng in phẳng, không quầng. Rêu lấy tối hơn
+# "lá" #7FA645 của bảng 32 màu (lá cách lõi B chỉ 22,7): REU cách lõi B 42,3 / lõi A 67,0 ΔE00; GO 59,8 / 40,3; GO_SANG 44,4 / 38,8 —
+# sau Ác Mộng đều ≥ 68 tới lõi B. Đạn lá / bào tử vẫn là lõi chanh DAN_B của tờ đạn, không bao giờ các màu này.
+GO = "#6B4A2E"          # gỗ (06 §2 "gỗ")
+GO_SANG = "#9A7448"     # gỗ lõi / vỏ sáng (gỗ in một lượt mỏng)
+REU = "#4A7038"         # rêu in (giữa "rêu" #3E6B35 và "lá" — tối hơn lá để xa lõi chanh)
+
 # ---------------------------------------------------------------- nhũ vàng (06 §0.2)
 # In kim nhũ kiểu tranh Tết: bản nhũ có lấp lánh nhẹ, KHÔNG quầng. Chỉ cho Hóa Rồng, nổ kỹ năng bậc Thần, Song Kỹ, miệng lò trùm,
 # vành thẻ Thần; ≤ 5% diện tích màn ở mọi khung hình (luồng hiển thị giữ trần này; hình của D tự giới hạn diện tích nhũ).
@@ -68,6 +76,7 @@ BANG: list[tuple[str, str, str]] = [
     ("luc", LUC, "giao_dien"), ("bac", BAC, "giao_dien"), ("tho", THO, "giao_dien"),
     ("giay_c2", CHUONG[2]["giay"], "chuong"), ("nen_c2", CHUONG[2]["nen"], "chuong"),
     ("giay_c3", CHUONG[3]["giay"], "chuong"), ("nen_c3", CHUONG[3]["nen"], "chuong"),
+    ("go", GO, "nhan"), ("go_sang", GO_SANG, "nhan"), ("reu", REU, "nhan"),
 ]
 DAN_RIENG = {"dan_a_loi": DAN_A, "dan_b_loi": DAN_B, "dan_vien": DAN_VIEN}
 

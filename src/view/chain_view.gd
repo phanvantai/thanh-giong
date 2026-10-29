@@ -30,6 +30,7 @@ var _normal: Node2D
 ## phân biệt bản thật (03 §4.3; 07 §9.5 "≥ 2 pixel màu lửa cáo ở 50%, cả Thường và Ác Mộng" — ảnh Pixel 3 28/10: nhuộm đêm kéo lửa về
 ## nâu xám, 0 px). Vẽ trước lớp Normal nên vẫn nằm sau thân.
 var _fire: Node2D
+var _world: World                      # thế giới của khung đang gom (trùm chương 3 hỏi AI theo world: giáp, trống)
 var _flash: Node2D
 var _items: Array[Dictionary] = []     # [{tex, src, center, size, rot, flash} | {circle} | {halo}] khung đang vẽ
 var _trail_t: Dictionary = {}          # uid (0 = rồng) → giây tới lần thả vệt kế
@@ -113,6 +114,7 @@ static func dragon_piece(chuoi: Array, i: int, n: int, roaring: bool) -> String:
 ## Cập nhật mỗi khung: gom mảnh cần vẽ của rồng + mọi trùm có chuỗi.
 func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -> void:
 	_t += delta
+	_world = w
 	dragon_roar_left = maxf(0.0, dragon_roar_left - delta)
 	_items.clear()
 	for e in w.enemies:
@@ -336,8 +338,15 @@ func _add_boss(e: Enemy, lag: float, delta: float, flashing: bool) -> void:
 	var ch := e.chain
 	var sh := _sheet("trum/%s.png" % e.kind.trim_suffix("_gia"))
 	var shift := -e.vel * lag
-	if str((sh.get("meta", {}) as Dictionary).get("kieu_than", "")) == "cao":
+	var kieu_than := str((sh.get("meta", {}) as Dictionary).get("kieu_than", ""))
+	if kieu_than == "cao":
 		_add_fox(e, sh, shift, flashing)
+		return
+	if kieu_than == "ret":
+		_add_centipede(e, sh, shift, delta, flashing)
+		return
+	if kieu_than == "cay":
+		_add_tree(e, sh, shift, flashing)
 		return
 	var hidden := not ch.any_enabled()
 	if bool(_was_hidden.get(e.uid, false)) != hidden:
@@ -538,6 +547,7 @@ static func _phase_piece(sh: Dictionary, piece: String, sfx: String) -> String:
 func shatter(uid: int) -> int:
 	var parts: Array = _last_boss.get(uid, [])
 	_last_boss.erase(uid)
+	var dat := bool(_land_boss.get(uid, false))   # trùm cạn (Rết Tinh, Mộc Tinh): mảnh vỡ rơi xuống đất, không vòng sóng nước
 	if parts.is_empty():
 		return 0
 	var mid := Vector2.ZERO
@@ -555,7 +565,7 @@ func shatter(uid: int) -> int:
 		piece["flash"] = false
 		piece.erase("boss")
 		_wreck.append({"it": piece, "vel": away.normalized() * sp + Vector2(0, -24.0), "spin": 3.0 * sin(float(n) * 2.7), "t": 0.0,
-			"sunk": false, "k0": float(piece.get("k", 1.0)), "ky0": float(piece.get("ky", piece.get("k", 1.0))),
+			"sunk": false, "dat": dat, "k0": float(piece.get("k", 1.0)), "ky0": float(piece.get("ky", piece.get("k", 1.0))),
 			"r0": float(piece.get("r", 0.0))})
 		n += 1
 	return n
@@ -583,7 +593,7 @@ func _update_wreck(delta: float) -> void:
 			it["rot"] = float(it.get("rot", 0.0)) + float(wr["spin"]) * delta
 		elif not bool(wr["sunk"]):
 			wr["sunk"] = true
-			if fx_under != null:
+			if fx_under != null and not bool(wr.get("dat", false)):
 				fx_under.play("song", it["center"], "", 0.0, 0.7, 0.85)
 		# chìm: thu về 55%, sẫm về mực, mờ hết ở SHATTER_S
 		var sink := clampf((t - SHATTER_FLY_S) / (SHATTER_S - SHATTER_FLY_S), 0.0, 1.0)
@@ -740,3 +750,172 @@ func _draw_items(flash_layer: bool) -> void:
 		layer.draw_set_transform(it["center"], float(it["rot"]), Vector2(k, float(it.get("ky", k))))
 		layer.draw_texture_rect_region(it["tex"], Rect2(-(it.get("off", sz / 2.0) as Vector2), sz), it["src"], it.get("mod", Color.WHITE))
 	layer.draw_set_transform(Vector2.ZERO)
+
+
+# -----------------------------------------------------------------------------------------------------------------------------
+# Trùm chương 3 (luồng D, story 006) — tờ `kieu_than` của trum/<kind>.png (khung_hinh.json):
+#   "ret" Rết Tinh: chuỗi đầu + đốt như Thuồng Luồng (mảnh xoay theo vector tới mảnh trước) nhưng CHÂN BƯỚC theo quãng bò (`chan.manh`
+#         đổi mỗi `chan.buoc_px`), 3 đốt cuối NHÁY (`nhay.manh` xen thường ở `nhay.hz`) khi AI có chỉ số trong `flash_parts`, đầu ngẩng
+#         (`tu_the.ngang`) khi AI `head_up` / anim windup. Chui (`submerged` hoặc mọi đốt tắt): KHÔNG bóng nước / sóng (`lan` = "dat") —
+#         WorldView vẽ ụ đất + vết nứt ở lớp Shadows (dưới Long Quân); trồi / chui: bụi đất.
+#   "cay" Mộc Tinh: THÂN phẳng (không xoay, không lật) theo AI `hinh` → `tu_the`; Choáng → choang; `armour_broken(world)` → chồng
+#         `giap_vo`, lúc vừa vỡ văng `manh_vo`; cành `canh_<bên>_<j>` xoay theo vector tới cha (j = 1 → thân).
+# Chỉ là hình — hitbox / AI của luồng B (src/core/boss/ret_tinh.gd, moc_tinh.gd).
+
+var _land_boss: Dictionary = {}        # uid → true: trùm cạn (mảnh vỡ không gợn sóng)
+var _walk_px: Dictionary = {}          # uid → quãng bò tích luỹ (px logic) — nhịp chân Rết Tinh
+var _was_broken: Dictionary = {}       # uid → bool (giáp Mộc Tinh vỡ ở khung trước)
+
+
+## AI trùm có thuộc tính `name` (khác null) đầu tiên của e; null nếu không có.
+static func boss_ai_with(e: Enemy, name: String) -> Object:
+	for a in e.ai:
+		if a != null and a.get(name) != null:
+			return a
+	return null
+
+
+## Mảnh đầu Rết Tinh: ngẩng (`tu_the.ngang`) khi AI `head_up`, hình "ngang" hoặc anim windup/attack; còn lại `tu_the.bo`.
+static func centipede_head(e: Enemy, tt: Dictionary) -> String:
+	var up := e.anim == "windup" or e.anim == "attack"
+	var a := boss_ai_with(e, "head_up")
+	if a != null and bool(a.get("head_up")):
+		up = true
+	var h := boss_ai_with(e, "hinh")
+	if h != null and str(h.get("hinh")) == "ngang":
+		up = true
+	return str(tt.get("ngang", "dau_ha")) if up else str(tt.get("bo", "dau_ngam"))
+
+
+## Mảnh đốt i (không phải đầu / đuôi): nháy (`flash_parts` có i, nửa chu kỳ `hz`) → nhay.manh; còn lại chân theo quãng bò.
+static func centipede_segment(meta: Dictionary, i: int, walk: float, t: float, flashing_parts: PackedInt32Array) -> String:
+	var nh: Dictionary = meta.get("nhay", {}) if meta.get("nhay") is Dictionary else {}
+	if flashing_parts.has(i) and not nh.is_empty() and int(t * float(nh.get("hz", 8)) * 2.0) % 2 == 0:
+		return str(nh.get("manh", "dot_bao"))
+	var cm: Dictionary = meta.get("chan", {}) if meta.get("chan") is Dictionary else {}
+	var arr: Array = cm.get("manh", ["dot"])
+	if arr.is_empty():
+		return "dot"
+	var buoc := maxf(0.5, float(cm.get("buoc_px", 6.0)))
+	return str(arr[(int(walk / buoc) + i) % arr.size()])
+
+
+func _add_centipede(e: Enemy, sh: Dictionary, shift: Vector2, delta: float, flashing: bool) -> void:
+	var ch := e.chain
+	var meta: Dictionary = sh.get("meta", {})
+	_land_boss[e.uid] = true
+	var sub := boss_ai_with(e, "submerged")
+	var hidden := not ch.any_enabled() or (sub != null and bool(sub.get("submerged")))
+	if bool(_was_hidden.get(e.uid, false)) != hidden:
+		_was_hidden[e.uid] = hidden
+		if fx_under != null:   # chui / trồi: bụi đất (gỗ + mực), không sóng nước
+			fx_under.burst(e.pos, [UiKit.MUC, Color("#6B4A2E")], 12, 1.2, 0.5)
+	if hidden:
+		return   # ụ đất + vết nứt: WorldView._draw_burrow (lớp Shadows, dưới Long Quân)
+	_walk_px[e.uid] = float(_walk_px.get(e.uid, 0.0)) + e.vel.length() * delta
+	var walk := float(_walk_px[e.uid])
+	var tt: Dictionary = meta.get("tu_the", {}) if meta.get("tu_the") is Dictionary else {}
+	var fl := PackedInt32Array()
+	var fa := boss_ai_with(e, "flash_parts")
+	if fa != null and fa.get("flash_parts") is PackedInt32Array:
+		fl = fa.get("flash_parts")
+	var n := ch.size()
+	var head_dir := e.facing if e.vel.length_squared() < 1.0 else e.vel
+	for i in range(n - 1, -1, -1):
+		if ch.enabled[i] == 0:
+			continue
+		var at := ch.pos[i] + shift
+		var d := _part_dir(ch, i, head_dir)
+		var piece := ""
+		if i == ch.main_index:
+			piece = centipede_head(e, tt)
+		elif i == n - 1:
+			piece = "duoi"
+		else:
+			piece = centipede_segment(meta, i, walk, _t, fl)
+		_add_piece(sh, piece, at, d, flashing, ch.radius[i], UiKit.SON if i == ch.main_index else UiKit.MUC)
+		_items[_items.size() - 1]["boss"] = true
+
+
+## Tư thế thân Mộc Tinh: Choáng → choang; AI `hinh` (dung | rung_tan | quet | nho_goc | chay | choang | bo_chay); không có → dung.
+static func tree_pose(e: Enemy) -> String:
+	if e.is_stunned() or e.anim == "stun":
+		return "choang"
+	var h := boss_ai_with(e, "hinh")
+	if h != null and str(h.get("hinh")) != "":
+		return str(h.get("hinh"))
+	return "dung"
+
+
+## Mảnh thân Mộc Tinh theo tư thế: chuỗi = một khung; mảng = chạy ở `fps` kể cả khi đứng yên (mắt chớp, nhổ gốc). Thiếu tư thế → dung.
+static func tree_body_piece(tt: Dictionary, pose: String, t: float, fps: float) -> String:
+	var v: Variant = tt.get(pose, tt.get("dung", ""))
+	if v is Array and not (v as Array).is_empty():
+		var arr: Array = v
+		return str(arr[int(t * fps) % arr.size()])
+	return str(v)
+
+
+## Đốt cành i: (j, chỉ số cha) theo id `canh_<bên>_<j>` (j = 1 → cha là thân); id lạ → (1, thân).
+static func tree_branch_link(ch: Chain, i: int) -> Vector2i:
+	var id := ch.part_id[i] if i < ch.part_id.size() else ""
+	var parts := id.split("_")
+	if parts.size() >= 3 and parts[0] == "canh" and parts[parts.size() - 1].is_valid_int():
+		var j := int(parts[parts.size() - 1])
+		if j <= 1:
+			return Vector2i(1, ch.main_index)
+		var want := "_".join(parts.slice(0, parts.size() - 1)) + "_%d" % (j - 1)
+		var at := ch.part_id.find(want)
+		return Vector2i(j, at if at >= 0 else ch.main_index)
+	return Vector2i(1, ch.main_index)
+
+
+func _add_tree(e: Enemy, sh: Dictionary, shift: Vector2, flashing: bool) -> void:
+	var ch := e.chain
+	var meta: Dictionary = sh.get("meta", {})
+	var manh: Dictionary = sh.get("manh", {})
+	var k := float(sh.get("k", 0.25))
+	_land_boss[e.uid] = true
+	var main := ch.main_index
+	var body_at := ch.pos[main] + shift
+	var cm: Dictionary = meta.get("canh_manh", {}) if meta.get("canh_manh") is Dictionary else {}
+	for i in range(ch.size() - 1, -1, -1):
+		if i == main or ch.enabled[i] == 0:
+			continue
+		var link := tree_branch_link(ch, i)
+		var par := clampi(link.y, 0, ch.size() - 1)
+		_add_piece(sh, str(cm.get(str(link.x), "canh_%d" % link.x)), ch.pos[i] + shift, ch.pos[par] - ch.pos[i], flashing, ch.radius[i],
+			Color("#6B4A2E"))
+		_items[_items.size() - 1]["boss"] = true
+	var tt: Dictionary = meta.get("tu_the", {}) if meta.get("tu_the") is Dictionary else {}
+	var bp := tree_body_piece(tt, tree_pose(e), _t + float(e.uid) * 0.37, float(meta.get("fps_than", 4)))
+	if not manh.has(bp):
+		_items.append({"circle": true, "center": body_at, "r": ch.radius[main], "col": Color("#6B4A2E"), "flash": flashing, "boss": true})
+		return
+	_add_flat(sh, manh[bp], body_at, false, k, flashing)
+	var ga := boss_ai_with(e, "drum_until")
+	var broken := ga != null and _world != null and ga.has_method("armour_broken") and bool(ga.call("armour_broken", _world))
+	if broken and manh.has(str(meta.get("giap_vo", "giap_vo"))):
+		_add_flat(sh, manh[str(meta.get("giap_vo", "giap_vo"))], body_at, false, k, flashing)
+	if broken and not bool(_was_broken.get(e.uid, false)):
+		_bark_burst(sh, meta, body_at, k)
+	_was_broken[e.uid] = broken
+
+
+## Giáp vừa vỡ: 6 mảnh vỏ (`manh_vo`) văng khỏi thân rồi rơi mờ (dùng chung đường mảnh vỡ của trùm gục, không gợn sóng).
+func _bark_burst(sh: Dictionary, meta: Dictionary, at: Vector2, k: float) -> void:
+	var names: Array = meta.get("manh_vo", [])
+	var manh: Dictionary = sh.get("manh", {})
+	for j in 6:
+		if names.is_empty():
+			return
+		var m: Dictionary = manh.get(str(names[j % names.size()]), {})
+		if m.is_empty():
+			continue
+		var kk: Array = m.get("khung", [16, 16])
+		var sz := Vector2(float(kk[0]), float(kk[1]))
+		var dir := Vector2.RIGHT.rotated(float(j) * TAU / 6.0 + 0.4)
+		var it := {"tex": sh["tex"], "src": Rect2(float(m.get("x", 0)), float(m.get("y", 0)), sz.x, sz.y), "center": at + dir * 16.0,
+			"size": sz, "k": k, "ky": k, "rot": float(j), "flash": false}
+		_wreck.append({"it": it, "vel": dir * 70.0 + Vector2(0, -40.0), "spin": 4.0 * sin(float(j) * 2.1), "t": 0.0, "sunk": false,
+			"dat": true, "k0": k, "ky0": k, "r0": 0.0})

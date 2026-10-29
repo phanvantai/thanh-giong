@@ -1,0 +1,52 @@
+{
+  "_ghi_chu": "Suối Rừng — Rừng Thiêng (docs/03 §5.1, story 006 — 29/10). Lớp vỏ chương 3 (THIET_KE_MAN §4.1, §4.4; luật src/core/props.gd, số vat_the.json › theo_chuong.3): o gốc cây mục, x nấm phấn (vỡ → mây độc 24 px 3 s), | rễ phụ cây đa buông, n dây leo, , suối cạn, t rễ trồi theo nhịp (vạch nứt 0,8 s rồi tường rễ 3 s), z tổ ong mật (bắn rơi hồi 5% máu), ^ bụi gai, G chiêng rừng trên giá (tới gần thì đánh: sóng âm 48 px đẩy lùi + choáng 1 s, nghỉ 12 s). Kiểm: tests/test_phong.gd (luật 07 §6 + THIET_KE_MAN) và tests/test_chuong_3.gd (lối ≥ 3 ô, điểm s đứng vừa Mộc Nhân hb 9, rễ trồi không cắt phòng). Lớp trang trí (san, toi, diem_nhan) chờ bộ nướng nền chương 3..",
+  "id": "c3_03",
+  "chuong": 3,
+  "loai": "chien_dau",
+  "ten": "Suối Rừng",
+  "cap": 2,
+  "khuon": "song_cau",
+  "yeu_to": [",", "G", "o"],
+  "san": "co",
+  "toi": 0.8,
+  "mot_cau": {
+    "hinh_bong": "Một con suối sâu chảy chéo cắt phòng làm đôi, hai bờ có bãi cạn và vài tảng đá kê.",
+    "co_che": "Lội bãi cạn để đánh nhanh, đạn bay qua suối; chiêng rừng bờ trên: tới gần thì Long Quân đánh, sóng âm đẩy lùi và choáng quái quanh chiêng.",
+    "diem_nhan": "Chiếc chiêng đồng treo trên giá gỗ bên bờ suối, dây mây buộc quai."
+  },
+  "diem_nhan": [
+    {"loai": "gia_chieng", "x": 6, "y": 2, "w": 3, "h": 2},
+    {"loai": "tang_da_rung", "x": 4, "y": 4, "w": 3, "h": 3, "chinh": true}
+  ],
+  "luoi": [
+    "######DDD#######",
+    "#..............#",
+    "#..s.......s...#",
+    "#......G.......#",
+    "#...###........#",
+    "#...###...###..#",
+    "#.s.###...###..#",
+    "#.........###..#",
+    "#~~..........s.#",
+    "#~~~,......b...#",
+    "#~~~,,,........#",
+    "#..~,,,~~......#",
+    "#....,,~~~,....#",
+    "#.s....~~~,,,..#",
+    "#........~,,,~~#",
+    "#..b.......,,~~#",
+    "#............~~#",
+    "#.......###....#",
+    "#..o....###..s.#",
+    "#..............#",
+    "#...###........#",
+    "#...###....s...#",
+    "#..............#",
+    "##............##",
+    "##......P.....##",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {}
+}

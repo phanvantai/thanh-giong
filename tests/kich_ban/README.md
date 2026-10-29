@@ -541,6 +541,27 @@ bảng (máu 12.800 → pha 2 muộn hơn; cần mốc `cho` riêng).
 đổi chỗ khi đứng yên 0,6 s / Hồ Tinh rời nước khi nước dâng) làm pha 2 tới muộn hơn — `cho` dòng 17: 40,25 → 41,9 (hóa người ở 42,4 s,
 cùng chỗ bản thật `40,312`). Thêm bước 5 (pha 3, nước dâng) ≈ 126 s mô phỏng.
 
+## trum_moc_tinh.txt — `--seed=5 --bat-tu --chuong=3 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu` (story 006, 29/10/2026)
+
+Mộc Tinh (03 §5.3, `src/core/boss/moc_tinh.gd`): từ ô P (8,24) đi qua 4 trống đồng trên giá theo 3 cạnh hình vuông (≈ 6,5 s; dưới phải →
+dưới trái → trên trái → trên phải) → mỗi trống sáng (`kiem moc_tinh` mới: `trong:N/4 giap:co|vo pha_giap:K choang:co|khong duoi:co|khong
+gai:G`) → đủ 4 → phá giáp 6 s + Choáng 2 s, 4 trống tắt → ảnh `trum_moc_tinh_pha_giap.png` (view: trống sáng / tắt, thân nứt giáp + choáng)
+→ đứng tự đánh 130 s (đứng sát trống trên phải nên mỗi lần hết nghỉ trống đó sáng lại) tới pha 3 → nhổ gốc, đuổi theo, vệt rễ gai →
+ảnh `trum_moc_tinh_pha3.png` (≈ 140 s mô phỏng). Đạt headless `--toc=1` và `--toc=4`, cùng số (29/10, B). Đổi máu / chu kỳ / sơ đồ `c3_tru`
+thì chạy lại; chỗ đứng sau mỗi đoạn (thêm `kiem vi_tri`): (197,360) (69,350) (57,217) (187,202) — đánh khi tâm cách tâm ô ≤ 18 px.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | loai_phong | `trum` |
+| 13 | trum_pha | `1` |
+| 14 | moc_tinh | `trong:0/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0` |
+| 21 | moc_tinh | `trong:1/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0` |
+| 28 | moc_tinh | `trong:2/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0` |
+| 35 | moc_tinh | `trong:3/4 giap:co pha_giap:0 choang:khong duoi:khong gai:0` |
+| 42 | moc_tinh | `trong:0/4 giap:vo pha_giap:1 choang:co duoi:khong gai:0` → ảnh `trum_moc_tinh_pha_giap.png` |
+| 47 | trum_pha | `3` |
+| 48 | moc_tinh | `trong:1/4 giap:co pha_giap:1 choang:khong duoi:co gai:3` → ảnh `trum_moc_tinh_pha3.png` |
+
 ## cong_lang.txt — `--seed=10 --chuong=2 --phong=4 --bat-tu` (story 005, cơ chế chương 2, 28/10/2026)
 
 Cống làng (THIET_KE_MAN §4.1, §4.3; `src/core/props.gd`): seed 10 phòng 4 chương 2 rút `c2_03` Ruộng Bỏ Hoang (29/10: `--phong=N` chương 2 rút trước sơ đồ các phòng 2..N−1, `World._preroll_maps` — seed 7 cũ nay ra `c2_11`; seed 10 cho đúng mọi giá trị bảng dưới) (cửa cống `=` (3,11), ruộng khô `t`

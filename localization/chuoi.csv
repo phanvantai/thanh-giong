@@ -405,3 +405,37 @@ ui.goi_y.trum_ho_tinh_pha_2,Bản thật có lửa cáo sau lưng — áp sát n
 ui.goi_y.trum_ho_tinh_pha_3,Đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước: nó chậm và nhận thêm đòn,Standing in water you strike faster — lure the fox into it: it slows and takes extra damage
 ui.goi_y.cong,Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn,Shoot the sluice gate to flood the field — you strike faster standing in it
 nguon.yeu_quai,Yêu quái,Demon
+quai.ret_tinh.ten,Rết Tinh,Centipede Demon
+quai.moc_tinh.ten,Mộc Tinh,Tree Demon
+pha.moc_tinh.2,Cành quỷ vươn!,The demon branches reach out!
+pha.moc_tinh.3,Mộc Tinh bỏ chạy!,The Tree Demon uproots and runs!
+don.bo_ziczac,bò ziczac,zigzag crawl
+don.chui_dat,chui đất,burrow strike
+don.phun_doc,phun độc,venom spray
+don.vet_doc,vệt độc,venom trail
+don.re_troi,rễ trồi,bursting roots
+don.mua_la,mưa lá,leaf storm
+don.canh_quet,cành quét,branch sweep
+don.re_troi_chan,rễ trói chân,binding roots
+ui.goi_y.trum_ret_tinh,Rết rẽ là 3 đốt cuối bắn ngang — đứng dọc theo thân; thấy vòng đỏ thì chạy ra,When the centipede turns its last 3 segments fire sideways — stand in line with it; leave red rings
+ui.goi_y.trum_moc_tinh,Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!,Strike all four bronze drums to break the Tree Demon's armour!
+ui.goi_y.trum_moc_tinh_pha_3,Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s,The Tree Demon gives chase — circle the drums; all four stun it for 3 s
+ui.hud.trong,Trống %d/%d,Drums %d/%d
+ui.hud.pha_giap,Phá giáp %.0f s,Armour broken %.0f s
+ui.thong_bao.pha_giap,Phá giáp!,Armour broken!
+don.moc_cay,mọc cây con,sapling sprout
+don.dam_dat,dậm đất,ground stomp
+don.troi_len,trồi lên,burst up
+don.may_doc,mây độc,poison cloud
+quai.nam_doc.ten,Nấm Độc,Toxic Mushroom
+quai.re_quy.ten,Rễ Quỷ,Demon Root
+quai.ong_vo_ve.ten,Ong Vò Vẽ,Hornet Swarm
+quai.khi_nem.ten,Khỉ Ném Quả,Fruit-Throwing Monkey
+quai.moc_nhan.ten,Mộc Nhân,Wood Golem
+quai.mam_go.ten,Mầm Gỗ,Wood Sprout
+don.qua_roi,quả rơi,falling fruit
+don.nam_doc.no_toa,phun bào tử,spore burst
+don.moc_nhan.no_toa,mảnh gỗ văng,wood shards
+don.re_quy.ban,bắn gai rễ,root thorn
+don.ong_vo_ve.cham,chích,sting
+don.moc_nhan.cham,chạm thân,body slam
