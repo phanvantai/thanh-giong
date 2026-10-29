@@ -748,7 +748,7 @@ Thắng chương 3 tới lời kết (03 §1.3, 05 §2, §4.13): hồ sơ mẫu 
 đánh 4 trống (đường của `trum_moc_tinh.txt`) → phá giáp → đứng tự đánh tới khi hạ Mộc Tinh → Kết quả → `nut Về Làng` → t6 → t7 → t8 → lời kết
 gặp Âu Cơ (`man_hinh` = `ket`; lời của luồng R ở khóa `ket` truyen.json, cảm ơn + ghi công) → `nut Về Làng` → Làng → Chọn chương: chương 3
 **mở** → VÀO lần đầu → t5 (tranh mở chương) → lượt (cờ `--phong=20` áp cho mọi lượt mới của lần chạy). ≈ 150 s mô phỏng.
-**`hinh=khong`** ở t5–t8 / `ket`: họa sĩ chưa vẽ (thẻ chữ); có hình thì đổi thành `hinh=co` (riêng `ket`: `hinh` null → `khong`).
+**`hinh=co`** ở t5–t8 (hình `assets/tranh/t5…t8`, story 006, 29/10); riêng `ket`: `hinh` null → `khong` (thẻ chữ).
 Đạt headless `--toc=1` và `--toc=4`, cùng số. Ảnh: `ket_t8.png`, `ket_loi_ket.png`, `ket_chon_chuong_3.png`, `ket_t5.png`.
 
 | Dòng | Mục | Mong đợi |
@@ -759,10 +759,10 @@ gặp Âu Cơ (`man_hinh` = `ket`; lời của luồng R ở khóa `ket` truyen.
 | 32 | trum_pha | `3` |
 | 35 | man_hinh | `ket_qua` (THẮNG) |
 | 39 | man_hinh | `tranh` |
-| 40 | tranh | `t6_chieng_trong:1/4,nhan=sang_tao,hinh=khong` |
+| 40 | tranh | `t6_chieng_trong:1/4,nhan=sang_tao,hinh=co` |
 | 41 | nhac | `nh_ket` |
-| 43 | tranh | `t7_day_dan:2/4,nhan=tuong_truyen,hinh=khong` |
-| 45 | tranh | `t8_au_co:3/4,nhan=tuong_truyen,hinh=khong` |
+| 43 | tranh | `t7_day_dan:2/4,nhan=tuong_truyen,hinh=co` |
+| 45 | tranh | `t8_au_co:3/4,nhan=tuong_truyen,hinh=co` |
 | 49 | man_hinh | `ket` |
 | 50 | tranh | `ket:4/4,nhan=tuong_truyen,hinh=khong` |
 | 51 | nhac | `nh_ket` |
@@ -770,7 +770,7 @@ gặp Âu Cơ (`man_hinh` = `ket`; lời của luồng R ở khóa `ket` truyen.
 | 56 | tranh_da_xem | `t1_len_bo,t2_ba_khuc,t3_hang_cao,t4_dam_xac_cao,t6_chieng_trong,t7_day_dan,t8_au_co,ket` |
 | 62 | lua_chon | `the=3:mo,do_kho=thuong,vu_khi=lao_dong` (chương 3 mở, không còn "Sắp có") |
 | 66 | man_hinh | `tranh` |
-| 67 | tranh | `t5_cay_quy:1/1,nhan=tuong_truyen,hinh=khong` |
+| 67 | tranh | `t5_cay_quy:1/1,nhan=tuong_truyen,hinh=co` |
 | 71 | man_hinh | `phong` |
 | 72 | phong | `20` |
 | 73 | tranh_da_xem | `t1_len_bo,t2_ba_khuc,t3_hang_cao,t4_dam_xac_cao,t6_chieng_trong,t7_day_dan,t8_au_co,ket,t5_cay_quy` |

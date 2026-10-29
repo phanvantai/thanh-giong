@@ -42,10 +42,12 @@ import chung  # noqa: E402
 import kg_khung as KK  # noqa: E402
 import kgd_canh as C  # noqa: E402
 import kgd_dao_cu as D  # noqa: E402
+import kgd_dao_cu_c3 as D3  # noqa: E402
 import kgd_man as M  # noqa: E402
 from kg_hinh import Hinh  # noqa: E402
-from kg_khac import Bien, Tranh, khoi_tron, muot, nhieu_muot, run, tron, xoan  # noqa: E402
-from kg_mau import CHAM, CHAM_NHAT, CHAM_SANG, GIAY, GIAY_TOI, LUC, MUC, NGHE, NGHE_NHAT, SON, SON_NHAT, TRANG  # noqa: E402
+from kg_khac import Bien, Tranh, cung, khoi_tron, muot, net_poly, nhieu_muot, run, sao_poly, tron, xoan  # noqa: E402
+from kg_mau import (CHAM, CHAM_NHAT, CHAM_SANG, GIAY, GIAY_TOI, GO_SANG, LUC, MUC, NGHE, NGHE_NHAT, REU, SON, SON_NHAT,  # noqa: E402
+                    TRANG)
 
 TW, TH = 1024, 768          # tranh 256 × 192 logic ×4
 VO = 512                    # ô tờ van_hoa (128 logic)
@@ -627,6 +629,720 @@ def t4_dam_xac_cao() -> np.ndarray:
     return tr.rgba()
 
 
+# ---------------------------------------------------------------- t5–t8 (chương 3 + lời kết, story 006, M4)
+# Mộc Tinh ghép từ CHÍNH tờ trum/moc_tinh.png (than_gam, than_chay_a, re_*), Long Quân từ nhan_vat/long_quan.png (+ dùi nhan_vat/dui_trong.png),
+# trống đồng vẽ bằng CHÍNH hàm kg_trum_c3.trong_dong (cùng hình vat_the/trong_dong.png, in to hơn cho nét sắc). Riêng t8: Long Quân "hóa
+# làm chàng trai tuấn tú" (03 §1.3, doi-chieu-lncq §9.2 dòng 13) nên vẽ dáng người lớn (không phải hình chibi người chơi), giữ đúng bộ màu
+# và mũ lông nghệ của Long Quân; Âu Cơ áo lông chim trắng, mũ lông, tóc dài, kín đáo, dáng đứng thẳng (03 §1.4, 06 §4 — không dục hóa).
+# Mặt người lớn để giấy trơn + hai nét mắt khép (06 §5: không vẽ chi tiết mặt). Không mái cong Hoa-Nhật, không chữ Hán, không áo Hán.
+
+def _manh_moc_tinh():
+    k = _khung().get("trum/moc_tinh.png")
+    p = os.path.join(chung.DIR_ASSETS, "trum/moc_tinh.png")
+    if not k or not os.path.exists(p):
+        return None
+    sh = Image.open(p).convert("RGBA")
+
+    def manh(ten):
+        e = k["manh"][ten]
+        w, h = e["khung"]
+        return sh.crop((e["x"], e["y"], e["x"] + w, e["y"] + h)), e["tam"]
+    return manh
+
+
+def _troi(tr, y_chan, seed, cham=0.5, mau=CHAM):
+    """Dải trời in một bản (chàm loãng) ở mép trên, mép dưới lượn (như t4)."""
+    h, w = tr.h, tr.w
+    yy = np.arange(h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    nn = nhieu_muot(h, w, 50, seed) - 0.5
+    C.in_vung(tr, (yy < y_chan + nn * 40).astype(np.float32), mau, cham, van=0.05)
+
+
+def _may(tr, pts):
+    for (cx, cy, s) in pts:
+        tr.muc(lambda v, cx=cx, cy=cy, s=s: v.net(xoan(cx, cy, 26 * s, 1.6, 40), 4.0 * s, 1.0), (cx - 60, cy - 60, cx + 60, cy + 60), a=0.6)
+        tr.muc(lambda v, cx=cx, cy=cy, s=s: v.duong([(cx + 10, cy + 22 * s), (cx + 140 * s, cy + 18 * s)], 3.0),
+               (cx - 10, cy - 10, cx + 160, cy + 40), a=0.5)
+
+
+def _tan(tr, cx, cy, rx, ry, seed, mau=REU, a=1.0, vien=True, chu_v=True):
+    """Tán lá khắc: cụm khối tròn méo in màu, viền mực sần, gạch bóng phía phải dưới, dấu lá chữ V đục giấy (như tán Mộc Tinh)."""
+    rnd = random.Random(seed)
+    bb = (cx - rx * 1.6, cy - ry * 1.6, cx + rx * 1.6, cy + ry * 1.6)
+    cum = [(cx + rnd.uniform(-rx, rx) * 0.75, cy + rnd.uniform(-ry, ry) * 0.6, rx * rnd.uniform(0.38, 0.55), ry * rnd.uniform(0.45, 0.6))
+           for _ in range(7)]
+    cum.append((cx, cy, rx * 0.7, ry * 0.7))
+    for j, (x, y, r1, r2) in enumerate(sorted(cum, key=lambda c: c[1])):
+        P = khoi_tron(x, y, r1, r2, n=11, meo=0.22, seed=seed * 7 + j)
+        m, x0, y0 = tr.mat_na(lambda v, P=P: v.poly(P), bb)
+        tr.phu(m, x0, y0, mau, a, mep=0.3)
+        if vien:
+            tr.muc(lambda v, P=P: v.duong(P + [P[0]], 3.0), bb, a=0.9 * a)
+        tr.gach(lambda v, P=P, x=x, y=y, r1=r1, r2=r2: v.poly([p for p in P if p[0] + p[1] > x + y] or P), bb,
+                goc=-0.785, khoang=8, day=1.8, a=0.45 * a, seed=j)
+        if chu_v:
+            for _ in range(3):
+                px, py = x + rnd.uniform(-r1, r1) * 0.6, y + rnd.uniform(-r2, r2) * 0.5
+                tr.sang(lambda v, px=px, py=py: v.net([(px - 7, py - 5), (px, py + 2), (px + 7, py - 5)], 2.0, 1.2),
+                        (px - 12, py - 10, px + 12, py + 8), mau=GIAY, a=0.75 * a)
+
+
+def _rung_xa(tr, y_chan, seed, y_tan=300, toi=0.75, n=12, mau_tan=REU):
+    """Bìa rừng xa: lòng rừng tối (chàm + mực nhân) từ dưới tán tới đường chân y_chan, thân cây gỗ sáng viền mực đứng lệch nhau, dải tán
+    khắc liền (khối tròn méo rêu, viền mực, dấu lá) dọc y_tan. toi = độ tối lòng rừng."""
+    rnd = random.Random(seed)
+    h, w = tr.h, tr.w
+    yy = np.arange(h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    nn = nhieu_muot(h, w, 30, seed) - 0.5
+    m = ((yy > y_tan + nn * 40) & (yy < y_chan + 6)).astype(np.float32)
+    C.in_vung(tr, m, CHAM, 0.9 * toi, van=0.1)
+    C.in_vung(tr, m, MUC, 0.45 * toi, van=0.1)
+    for i in range(n):
+        x = (i + rnd.uniform(0.1, 0.9)) * w / n
+        r = rnd.uniform(9, 17)
+        x1 = x + rnd.uniform(-10, 10)
+        P = [(x - r - 3, y_chan + 4), (x - r * 0.7, y_tan + 20), (x1 - r * 0.6, y_tan - 20), (x1 + r * 0.6, y_tan - 20), (x + r * 0.7, y_tan + 20),
+             (x + r + 3, y_chan + 4)]
+        bb = (x - 40, y_tan - 30, x + 40, y_chan + 8)
+        tr.mau(lambda v, P=P: v.poly(P), bb, GO_SANG if i % 3 else GIAY_TOI, a=0.9 * (0.55 + 0.45 * toi), lech=(0, 0), van=0.3)
+        tr.muc(lambda v, P=P: v.duong(P, 3.0), bb, a=0.85)
+        tr.gach(lambda v, P=P, x=x: v.poly([p for p in P if p[0] >= x] or P), bb, goc=-0.785, khoang=6, day=1.4, a=0.5, seed=i)
+    for i in range(int(w / 70) + 2):
+        x = i * 70 + rnd.uniform(-20, 20)
+        _tan(tr, x, y_tan + rnd.uniform(-30, 10), rnd.uniform(70, 96), rnd.uniform(40, 56), seed * 3 + i, mau=mau_tan, a=1.0, vien=True,
+             chu_v=(i % 2 == 0))
+
+
+def _hac(tr, x, y, k, lat=False, goc=0.0, canh=0):
+    """Hạc trắng bay (Bạch Hạc — hạc làm tổ trên cây chiên đàn): thân giấy trắng, cổ vươn, mỏ dài mực, đỉnh đầu son, cánh trắng mút lông
+    mực, chân mực duỗi sau. canh 0 = cánh giương, 1 = cánh đập xuống. Đầu về +x."""
+    H = Hinh(Bien(x, y, k, lat=lat, goc=goc), 0.8)
+    s = 1 if canh == 0 else -1
+    # cánh xa (vẽ trước)
+    cx = [(-2, -1), (3, -1.5), (-1, -10 * s), (-6, -13 * s), (-10, -12 * s), (-7, -5 * s)]
+    H.phan(muot(cx, 2, kin=True), GIAY_TOI, vien=0.7)
+    for j in range(4):
+        H.net([(-4 - j * 1.5, -8 * s - j * 0.9 * s), (-7 - j * 1.6, -12.5 * s - j * 0.3 * s)], 0.9, 0.3)
+    # thân + đuôi
+    H.phan(muot([(-11, 0.5), (-6, -2.4), (2, -2.6), (7, -1.2), (8, 0.6), (2, 2.4), (-6, 2.4)], 3, kin=True), TRANG, vien=0.8)
+    H.net([(-11, 0.4), (-16, 0.2)], 0.9, 0.3)                    # đuôi ngắn
+    for d in (-0.6, 0.6):                                       # chân duỗi sau
+        H.net([(-8, 1.2), (-21, 1.6 + d)], 0.45, 0.35)
+    # cổ dài vươn trước, đầu, mỏ
+    H.net([(6.5, -0.6), (12, -1.6), (17, -1.2)], 1.5, 1.1, muot_n=3)
+    H.net([(9.5, -1.4), (14, -1.6)], 0.7, 0.5)                  # cổ mực (hạc đầu đỏ cổ đen)
+    H.phan(tron(18, -1.3, 1.6, 1.3, n=10), TRANG, vien=0.6)
+    H.phan(tron(18.2, -2.4, 0.8, 0.5, n=8), SON, vien=0.0)
+    H.net([(19.4, -1.2), (25.5, -0.2)], 0.6, 0.2)
+    # cánh gần
+    cg = [(-3, 0), (3, -0.5), (0, -11 * s), (-5, -15 * s), (-10, -14.5 * s), (-6, -6 * s)]
+    H.phan(muot(cg, 2, kin=True), TRANG, vien=0.8)
+    for j in range(5):
+        H.net([(-3.5 - j * 1.4, -9 * s - j * 1.0 * s), (-6 - j * 1.5, -14.6 * s - j * 0.1 * s)], 1.0, 0.3)
+    H.khac([(1, -1.2 * s), (-3, -8 * s)], 0.3, het=True)
+    H.in_len(tr, nen_giay=True, lech=(0, 0), lo=0.3)
+
+
+def _la_roi(tr, pts, seed, n=34, k=4.0, mau=(REU, LUC, NGHE, GO_SANG)):
+    """Lá rụng rắc dọc đường `pts` (khắc: lá bầu dục viền mực, gân đục; xoay ngẫu nhiên; thưa dần ở đầu cuối)."""
+    from kgd_dao_cu_c3 import _la
+    rnd = random.Random(seed)
+    tai, tong = _duong(pts, 6)
+    for i in range(n):
+        t = (i + rnd.random()) / n
+        x, y, _ = tai(tong * t)
+        x += rnd.uniform(-60, 60) * (0.4 + t)
+        y += rnd.uniform(-70, 40) * (0.4 + t)
+        H = Hinh(Bien(x, y, k * rnd.uniform(1.0, 1.5)), 0.0, seed + i)
+        _la(H, 0, 0, rnd.uniform(0, 6.28), dai=rnd.uniform(5.5, 8), rong=rnd.uniform(2.6, 3.4), mau=rnd.choice(mau), vien=0.5)
+        H.in_len(tr, nen_giay=True, lech=(0, 0), lo=0.25)
+
+
+def _co(tr, y0, seed, x0=0, x1=TW, n=70, a=0.95, cao=(30, 70)):
+    """Hàng cỏ mực tiền cảnh: lá cỏ thuôn cong."""
+    rnd = random.Random(seed)
+
+    def f(v):
+        for _ in range(n):
+            x = rnd.uniform(x0, x1)
+            L = rnd.uniform(*cao)
+            g = -math.pi / 2 + rnd.uniform(-0.6, 0.6)
+            q = (x + math.cos(g) * L, y0 + math.sin(g) * L)
+            m = ((x + q[0]) / 2 + rnd.uniform(-8, 8), (y0 + q[1]) / 2)
+            v.net(muot([(x, y0 + 4), m, q], 4), 5.0, 0.5)
+    tr.muc(f, (x0 - 80, y0 - cao[1] - 10, x1 + 80, y0 + 8), a=a)
+
+
+def _dat(tr, y, seed, mau=GIAY_TOI, a=0.9, cham=0.0):
+    h, w = tr.h, tr.w
+    yy = np.arange(h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    nn = nhieu_muot(h, w, 50, seed) - 0.5
+    m = (yy >= y + nn * 24).astype(np.float32)
+    C.in_vung(tr, m, mau, a, van=0.1)
+    if cham:
+        C.in_vung(tr, m, CHAM, cham, van=0.1)
+    return m
+
+
+# ---------------------------------------------------------------- t5 Cây quỷ
+
+def t5_cay_quy() -> np.ndarray:
+    """Cây quỷ (03 §1.3, lời khóa M4): đất Phong Châu chạng vạng; cây chiên đàn cao vút đã mục hóa yêu — chính Mộc Tinh người chơi gặp
+    (than_gam, mắt son, nanh), cành khô trơ chĩa khỏi tán, tổ hạc bỏ hoang; đàn hạc trắng hoảng bay khỏi cây (tên đất Bạch Hạc). Đường mòn
+    vào rừng có ngọn lao gãy, nón rơi (yêu hay giết người — gợi, không tả). Long Quân quay lưng bước vào rừng trừ yêu."""
+    tr = Tranh(TW, TH, ss=2, seed=1501, giay=GIAY, toi_mep=0.2)
+    _troi(tr, 230, 1502, cham=0.6)
+    D.mat_trong(tr, 150, 236, 58, sang=0.15, quang=False)          # mặt trời trống lặn sau rừng
+    _may(tr, ((330, 120, 0.9), (80, 70, 0.7)))
+    _rung_xa(tr, 470, 1503, y_tan=280, toi=0.85, n=13)
+    _dat(tr, 462, 1504, cham=0.22)
+    # đường mòn sáng từ góc trái dưới vào gốc cây
+    duong = muot([(60, 768), (170, 700), (300, 640), (430, 600), (560, 580), (600, 600), (470, 640), (330, 700), (250, 768)], 4, kin=True)
+    m, x0, y0 = tr.mat_na(lambda v: v.poly(duong), (40, 560, 620, 768))
+    tr.phu(m, x0, y0, GIAY, 0.85, mep=0.3)
+    tr.muc(lambda v: [v.duong([(x, 650 + (x * 37 % 90)), (x + 18, 652 + (x * 37 % 90))], 2.0) for x in range(150, 560, 40)],
+           (120, 600, 600, 760), a=0.3)
+    # bóng cây đổ dài trên đất (gạch mực)
+    tr.gach(lambda v: v.poly(muot([(380, 560), (1024, 560), (1024, 768), (620, 768), (420, 640)], 3, kin=True)), (370, 540, 1024, 768),
+            goc=-0.785, khoang=9, day=1.8, a=0.4, seed=8)
+    # MỘC TINH — cây chiên đàn hóa yêu (gầm), to như cả khu rừng
+    cx, cy, ti = 650, 448, 1.22
+    manh = _manh_moc_tinh()
+    if manh is not None:
+        lop = Tranh(TW, TH, ss=2, seed=1505, giay=None, toi_mep=0.0)
+        im, tm = manh("than_gam")
+        _dan(lop, im, cx, cy, 0.0, ti, tm)
+        _ghep(tr, lop)
+    # CÀNH KHÔ trơ chĩa khỏi tán (đè lên mép tán) + tổ hạc bỏ hoang
+    canh = [([(cx - 150, cy - 250), (cx - 230, cy - 320), (cx - 262, cy - 372)], 15), ([(cx - 228, cy - 318), (cx - 300, cy - 330)], 7),
+            ([(cx + 150, cy - 260), (cx + 230, cy - 330), (cx + 250, cy - 384)], 15), ([(cx + 228, cy - 328), (cx + 300, cy - 352)], 7),
+            ([(cx + 10, cy - 300), (cx + 30, cy - 390), (cx + 14, cy - 424)], 12)]
+    for (c, wd) in canh:
+        P = muot(c, 4)
+        tr.muc(lambda v, P=P, wd=wd: v.net(P, wd, 2), (cx - 360, 0, cx + 380, cy), a=1.0)
+        tr.sang(lambda v, P=P, wd=wd: v.net([(x + 2, y) for x, y in P[:-2]], wd * 0.2, 0.6), (cx - 360, 0, cx + 380, cy), mau=GO_SANG, a=0.9)
+    for (nx, ny) in ((cx - 256, cy - 366), (cx + 246, cy - 376)):
+        P = run(tron(nx, ny, 34, 13, 14), 2.0, 6, int(nx))
+        tr.mau(lambda v, P=P: v.poly(P), (nx - 44, ny - 24, nx + 44, ny + 24), GO_SANG, a=1.0, lech=(0, 0))
+        tr.muc(lambda v, nx=nx, ny=ny: [v.duong([(nx - 32 + i * 9, ny - 8 + (i % 2) * 6), (nx - 18 + i * 9, ny + 10 - (i % 3) * 4)], 2.2)
+                                        for i in range(7)], (nx - 44, ny - 24, nx + 44, ny + 24), a=0.9)
+    # đàn hạc trắng hoảng bay khỏi cây về trái trên
+    for (x, y, k, g, c) in ((400, 196, 4.4, -0.25, 0), (285, 140, 3.6, -0.2, 1), (500, 92, 3.2, -0.35, 1), (170, 96, 2.8, -0.15, 0),
+                            (720, 40, 2.6, -0.3, 0)):
+        _hac(tr, x, y, k, lat=True, goc=g, canh=c)
+    # dấu yêu hại người trên đường: ngọn lao gãy đôi (gợi, không tả)
+    for (a_, b_) in (((300, 690), (372, 664)), ((392, 664), (436, 646))):
+        tr.mau(lambda v, a_=a_, b_=b_: v.net([a_, b_], 6.0, 5.0), (280, 630, 450, 700), GO_SANG, a=1.0, lech=(0, 0))
+        tr.muc(lambda v, a_=a_, b_=b_: v.net([a_, b_], 2.0, 2.0), (280, 630, 450, 700), a=0.9)
+    tr.muc(lambda v: v.poly([(436, 646), (466, 630), (452, 652)]), (430, 624, 472, 658), a=1.0)
+    _la_roi(tr, [(260, 720), (420, 660), (520, 620)], 1507, n=8)
+    # Long Quân quay lưng bước vào rừng (trái dưới, trên đường mòn)
+    lq = Tranh(TW, TH, ss=2, seed=1506, giay=None, toi_mep=0.0)
+    long_quan(lq, 176, 750, 1.05, i=12)
+    _ghep(tr, lq)
+    # khung tiền cảnh: bụi trúc trái, dương xỉ
+    D3.bui_truc(tr, 30, 768, k=5.4, seed=3, cao=1.5)
+    D3.duong_xi(tr, 960, 772, k=5.0, seed=9, a=0.95, co=1.3)
+    D3.duong_xi(tr, 580, 776, k=4.0, seed=10, a=0.85)
+    return tr.rgba()
+
+
+# ---------------------------------------------------------------- t6 Chiêng trống (sang_tao)
+
+def _trong(tr, x, y, k, kieu="sang", vong=True, seed=0):
+    """Trống đồng trên giá (kg_trum_c3.trong_dong — cùng hình vat_the/trong_dong.png) ở chân (x, y), cỡ k; vong = tiếng trống: ba cung in
+    (nghệ lõi, mực viền) toả lên hai bên mặt trống như sóng âm khắc (không quầng)."""
+    import kg_trum_c3 as T3
+    H = Hinh(Bien(x, y, k), 0.9, seed=70 + seed)
+    T3.trong_dong(H, kieu)
+    H.in_len(tr, nen_giay=True)
+    if not vong:
+        return
+    my = y - 19 * k
+    for s_ in (-1, 1):
+        for j in range(3):
+            r = (13 + j * 4.2) * k
+            g0 = math.radians(-90 + s_ * 25)
+            arc = [(x + math.cos(g0 + s_ * t) * r, my + math.sin(g0 + s_ * t) * r * 0.85) for t in np.linspace(0.05, 0.75, 16)]
+            bb = (x - r - 20, my - r - 20, x + r + 20, my + 20)
+            wd = (2.3 - j * 0.45) * k
+            tr.mau(lambda v, arc=arc, wd=wd: v.net(arc, 0, wfn=lambda t: wd * math.sin(math.pi * t) ** 0.6), bb, NGHE, a=1.0, lech=(0, 0),
+                   van=0.1)
+            tr.muc(lambda v, arc=arc, wd=wd: v.net(arc, 0, wfn=lambda t: wd * 0.32 * math.sin(math.pi * t) ** 0.6), bb, a=0.9)
+
+
+def t6_chieng_trong() -> np.ndarray:
+    """Chiêng trống (03 §1.3, sang_tao — cảnh trận của game): khoảng rừng trống, bốn trống đồng trên giá cùng rền (sóng tiếng khắc toả lên);
+    Long Quân giơ dùi đánh trống gần nhất; Mộc Tinh khiếp, tự nhổ gốc, chạy bằng rễ về phải ra khỏi tranh, vệt lá rụng dài sau lưng, hố
+    gốc trống hoác + rễ đứt ở chỗ nó đứng. Trời rạng: mặt trời trống đồng lên sau rừng (rừng lại yên)."""
+    tr = Tranh(TW, TH, ss=2, seed=1601, giay=GIAY, toi_mep=0.12)
+    _troi(tr, 110, 1602, cham=0.35)
+    D.mat_trong(tr, 430, 230, 74, sang=0.4, quang=False)
+    _may(tr, ((620, 100, 0.9), (180, 130, 0.8)))
+    _rung_xa(tr, 430, 1603, y_tan=290, toi=0.55, n=11)
+    _dat(tr, 420, 1604)
+    tr.muc(lambda v: [v.duong([(x, 470 + (x * 53 % 260)), (x + 20, 472 + (x * 53 % 260))], 2.0) for x in range(20, 1000, 34)],
+           (0, 440, 1024, 768), a=0.25)
+    # HỐ GỐC chỗ Mộc Tinh vừa đứng (giữa khoảng rừng): miệng hố mực, rễ đứt chĩa, đất vỡ
+    hx, hy = 520, 560
+    P = run(tron(hx, hy, 120, 34, 22), 3.0, 8, 61)
+    tr.muc(lambda v: v.poly(P), (hx - 140, hy - 50, hx + 140, hy + 50), a=1.0)
+    for (x, y, r) in ((hx - 150, hy - 6, 20), (hx + 150, hy + 4, 16), (hx - 60, hy - 40, 12), (hx + 80, hy - 38, 14)):
+        Q = run(tron(x, y, r, r * 0.6, 7), 2.0, 5, int(x))
+        tr.mau(lambda v, Q=Q: v.poly(Q), (x - r - 6, y - r - 6, x + r + 6, y + r + 6), GO_SANG, a=1.0, lech=(0, 0))
+        tr.muc(lambda v, Q=Q: v.duong(Q + [Q[0]], 2.6), (x - r - 6, y - r - 6, x + r + 6, y + r + 6), a=1.0)
+    for j in range(6):
+        a = math.radians(200 + j * 28)
+        x0_, y0_ = hx + math.cos(a) * 90, hy + math.sin(a) * 22
+        x1_, y1_ = hx + math.cos(a) * 128, hy + math.sin(a) * 30 - 30
+        tr.mau(lambda v, x0_=x0_, y0_=y0_, x1_=x1_, y1_=y1_: v.net(muot([(x0_, y0_), ((x0_ + x1_) / 2, (y0_ + y1_) / 2 - 10), (x1_, y1_)], 3),
+                                                                  8, 2), (hx - 200, hy - 120, hx + 200, hy + 60), GO_SANG, a=1.0, lech=(0, 0))
+        tr.muc(lambda v, x0_=x0_, y0_=y0_, x1_=x1_, y1_=y1_: v.duong(muot([(x0_, y0_), ((x0_ + x1_) / 2, (y0_ + y1_) / 2 - 10), (x1_, y1_)], 3),
+                                                                     2.2), (hx - 200, hy - 120, hx + 200, hy + 60), a=1.0)
+    # VỆT CHẠY: hai rãnh rễ cào đất + lá rụng từ hố về phải trên (ra khỏi tranh)
+    duong = [(hx + 60, hy - 20), (680, 500), (780, 450), (880, 400)]
+    for d in (-16, 16):
+        tr.muc(lambda v, d=d: v.net(muot([(x, y + d) for x, y in duong], 6), 4.0, 1.4), (hx, 360, 1024, hy + 40), a=0.6)
+    _la_roi(tr, [(hx + 20, hy - 70), (660, 470), (760, 380), (840, 300)], 1605, n=44)
+    manh = _manh_moc_tinh()
+    mx, my_, mt = 840, 340, 0.68
+    if manh is not None:
+        for j in range(4):                                         # nét tốc độ sau lưng
+            y = my_ - 60 + j * 46
+            tr.muc(lambda v, y=y, j=j: v.net([(mx - 190 - j * 10, y), (mx - 300 - j * 26, y + 26)], 5.0, 0.8), (mx - 360, y - 20, mx - 150, y + 40),
+                   a=0.75)
+        lop = Tranh(TW, TH, ss=2, seed=1606, giay=None, toi_mep=0.0)
+        im, tm = manh("than_chay_a")
+        _dan(lop, im, mx, my_, -14.0, mt, tm)
+        _ghep(tr, lop)
+        # giọt mồ hôi khiếp (giấy trắng viền mực) bắn quanh đầu
+        for (x, y) in ((mx - 120, my_ - 20), (mx - 140, my_ + 30), (mx + 150, my_ - 40), (mx - 100, my_ - 80)):
+            P = muot([(x, y - 16), (x + 7, y), (x, y + 6), (x - 7, y)], 2, kin=True)
+            tr.sang(lambda v, P=P: v.poly(P), (x - 12, y - 20, x + 12, y + 10), mau=TRANG)
+            tr.muc(lambda v, P=P: v.duong(P + [P[0]], 2.0), (x - 12, y - 20, x + 12, y + 10), a=0.9)
+    # BỐN TRỐNG ĐỒNG rền (sau → trước)
+    _trong(tr, 200, 488, 5.0, "sang", seed=1)
+    _trong(tr, 700, 530, 5.2, "sang", seed=2)
+    _trong(tr, 860, 760, 7.6, "sang", seed=3)
+    # Long Quân giơ dùi (khung ném đầu: tay giơ cao) sau trống trước trái
+    lq = Tranh(TW, TH, ss=2, seed=1607, giay=None, toi_mep=0.0)
+    ti = 1.05
+    lx, ly, i_lq = 196, 712, 6
+    long_quan(lq, lx, ly, ti, i=i_lq)
+    try:
+        dui, ed = _khung_to("nhan_vat/dui_trong.png", 0)
+        e_lq = _khung()["nhan_vat/long_quan.png"]
+        nx, ny = e_lq["neo_tay"][i_lq]
+        ch = e_lq["chan"]
+        _dan(lq, dui, lx + (nx - ch[0]) * ti, ly + (ny - ch[1]) * ti, -150.0, ti * 1.3, tuple(ed["neo_cam"][0]))
+    except (KeyError, OSError, IndexError):
+        pass
+    _ghep(tr, lq)
+    _trong(tr, 360, 778, 7.8, "sang", seed=4)
+    D3.duong_xi(tr, 30, 776, k=5.0, seed=21, a=0.85, co=1.1)
+    D3.duong_xi(tr, 620, 776, k=4.4, seed=22, a=0.8)
+    D3.canh_la(tr, -10, 10, k=3.6, goc=0.45, dai=70, seed=23, cong=0.3)
+    return tr.rgba()
+
+
+# ---------------------------------------------------------------- t7 Dạy dân
+
+def _nguoi_lam(tr, x, y, k, tu_the, lat=False):
+    """Người làm ruộng / hái dâu — bóng mực đội mũ lông chim thấp (người trên trống đồng), (x, y) = chân. tu_the: cay (cúi cấy mạ),
+    cuoc (giơ cuốc), hai (hái dâu, gùi sau lưng), goi (hai tay khum miệng gọi), nhin (đứng nhìn, tay chỉ)."""
+    H = Hinh(Bien(x, y, k, lat=lat), 0.0)
+    if tu_the == "cay":
+        H.net([(-1.5, -11), (-4.5, -5), (-4.2, 0)], 1.6, 1.2)              # chân sau
+        H.net([(-0.5, -11), (1.5, -5), (2.6, 0)], 1.6, 1.2)                # chân trước
+        H.net([(-1.8, -11.5), (2.4, -14.6), (5.6, -15.4)], 3.4, 2.6, muot_n=3)   # lưng cúi
+        H.khoi(tron(-1.2, -10.6, 2.6, 2.2))                                # hông (váy ngắn)
+        H.khoi(tron(8.2, -14.4, 2.2, 2.0))                                 # đầu cúi
+        for j in range(5):                                                  # mũ lông chim toả lên sau
+            a = math.radians(-150 + j * 16)
+            H.net([(8.0, -16.0), (8.0 + math.cos(a) * 9, -16.0 + math.sin(a) * 9)], 0.8, 0.2)
+        H.net([(5.0, -14.6), (6.6, -9.0), (7.6, -3.6)], 1.0, 0.8)          # tay cắm mạ xuống nước
+        H.net([(4.0, -14.0), (2.6, -9.6), (4.6, -8.0)], 1.0, 0.8)          # tay ôm bó mạ
+        for d in (-1.2, 0, 1.2):
+            H.net([(7.6 + d * 0.3, -3.4), (7.6 + d, -7.0)], 0.5, 0.2)
+        H.khac([(-0.4, -12.6), (4.2, -15.0)], 0.3, het=True)
+    elif tu_the == "cuoc":
+        H.khoi(muot([(-2.6, -2), (-3, -10), (-1.6, -15), (2, -15), (3, -10), (2.6, -2)], 3, kin=True))
+        H.khoi(tron(0.3, -17.5, 2.3))
+        for j in range(5):
+            a = math.radians(-150 + j * 18)
+            H.net([(0.5, -19.5), (0.5 + math.cos(a) * 9, -19.5 + math.sin(a) * 9)], 0.8, 0.2)
+        H.net([(-2, -2), (-3.5, 0)], 1.2)
+        H.net([(2, -2), (3.5, 0)], 1.2)
+        H.net([(1.5, -13), (6, -18), (10, -24)], 0.9, 0.7)          # cán cuốc giơ cao
+        H.khoi([(9, -25.5), (14, -24), (13.5, -21), (10.5, -22.5)])
+        H.khac([(-1.6, -9), (1.6, -9)], 0.3, het=True)
+    elif tu_the == "hai":
+        H.khoi(muot([(-2.6, -2), (-3, -10), (-1.6, -15), (2, -15), (3, -10), (2.6, -2)], 3, kin=True))
+        H.khoi(tron(0.3, -17.5, 2.3))
+        for j in range(5):
+            a = math.radians(-150 + j * 18)
+            H.net([(0.5, -19.5), (0.5 + math.cos(a) * 9, -19.5 + math.sin(a) * 9)], 0.8, 0.2)
+        H.phan([(-7.5, -14), (-3, -14), (-3.4, -5), (-7, -5)], GO_SANG, vien=0.6)     # gùi
+        for yy in (-12, -9.5, -7):
+            H.net([(-7.3, yy), (-3.2, yy)], 0.3)
+        H.net([(-2, -2), (-3.5, 0)], 1.2)
+        H.net([(2, -2), (3.5, 0)], 1.2)
+        H.net([(2, -13), (6, -15), (8, -18)], 0.9, 0.7)
+        H.khac([(-1.6, -9), (1.6, -9)], 0.3, het=True)
+    elif tu_the == "goi":
+        H.khoi(muot([(-2.6, -2), (-3, -10), (-1.6, -15), (2, -15), (3, -10), (2.6, -2)], 3, kin=True))
+        H.khoi(tron(0.6, -17.5, 2.3))
+        for j in range(5):
+            a = math.radians(-150 + j * 18)
+            H.net([(0.5, -19.5), (0.5 + math.cos(a) * 9, -19.5 + math.sin(a) * 9)], 0.8, 0.2)
+        H.net([(-2, -2), (-3.5, 0)], 1.2)
+        H.net([(2, -2), (3.5, 0)], 1.2)
+        for d in (-1.0, 1.0):                                      # hai tay khum quanh miệng
+            H.net([(1.5, -13.5 + d), (3.6, -16.5 + d * 0.6), (3.4, -17.6 + d * 1.2)], 0.9, 0.7)
+        H.khac([(-1.6, -9), (1.6, -9)], 0.3, het=True)
+    else:
+        H.khoi(muot([(-2.6, -2), (-3, -10), (-1.6, -15), (2, -15), (3, -10), (2.6, -2)], 3, kin=True))
+        H.khoi(tron(0.3, -17.5, 2.3))
+        for j in range(5):
+            a = math.radians(-150 + j * 18)
+            H.net([(0.5, -19.5), (0.5 + math.cos(a) * 9, -19.5 + math.sin(a) * 9)], 0.8, 0.2)
+        H.net([(-2, -2), (-3.5, 0)], 1.2)
+        H.net([(2, -2), (3.5, 0)], 1.2)
+        H.net([(2, -13), (7, -12), (10, -13)], 0.9, 0.7)
+        H.khac([(-1.6, -9), (1.6, -9)], 0.3, het=True)
+    H.in_len(tr, nen_giay=False, lech=(0, 0), lo=0.3)
+
+
+def _bui_dau(tr, x, y, k, seed):
+    """Bụi dâu tằm: gốc mực + chùm lá tim rêu/lục viền mực, quả dâu chín mực + son."""
+    rnd = random.Random(seed)
+    H = Hinh(Bien(x, y, k), 0.6, seed)
+    for s in (-1, 0, 1):
+        H.net([(s * 1.2, 0), (s * 4.5, -9), (s * 5.5, -14)], 0.9, 0.5)
+    for _ in range(14):
+        a = rnd.uniform(-math.pi, 0)
+        r = rnd.uniform(3, 8)
+        lx, ly = math.cos(a) * r * 1.1, -10 + math.sin(a) * r * 0.8
+        g = rnd.uniform(0, 6.28)
+        c, s_ = math.cos(g), math.sin(g)
+        tim = [(0, 2.6), (2.6, 0.2), (2.2, -1.8), (0.8, -2.2), (0, -1.0), (-0.8, -2.2), (-2.2, -1.8), (-2.6, 0.2)]
+        H.phan(muot([(lx + px * c - py * s_, ly + px * s_ + py * c) for px, py in tim], 2, kin=True), rnd.choice((REU, LUC)), vien=0.45)
+    for _ in range(6):
+        bx, by = rnd.uniform(-6, 6), rnd.uniform(-14, -5)
+        H.phan(tron(bx, by, 0.9, 1.3, n=8), rnd.choice((MUC, SON)), vien=0.3)
+    H.in_len(tr, nen_giay=True, lech=(0, 0), lo=0.3)
+
+
+def t7_day_dan() -> np.ndarray:
+    """Dạy dân (03 §1.3, lời khóa M4): ngày yên; ruộng nước mới cấy (mạ lục trong ô chàm nhạt), dân đội mũ lông chim cấy, cuốc, hái dâu;
+    nương dâu tằm; làng nhà sàn Đông Sơn trên gò. Long Quân đứng trên ngọn sóng ở bến sông (phải), giơ tay dạy rồi trở về thủy phủ (xoáy
+    nước rồng dưới chân); trên bờ một người khum tay gọi "Bố ơi!" (vòng tiếng in)."""
+    tr = Tranh(TW, TH, ss=2, seed=1701, giay=GIAY, toi_mep=0.12)
+    D.mat_trong(tr, 150, 130, 66, sang=0.4, quang=False)
+    _may(tr, ((380, 90, 1.0), (600, 140, 0.8)))
+    for (x, y, k, g) in ((520, 200, 3.4, -0.1), (600, 170, 2.8, -0.15), (680, 210, 2.6, -0.05)):
+        H = Hinh(Bien(x, y, k, goc=g), 0.0)
+        M._chim_bay(H)
+        H.in_len(tr, nen_giay=False, lech=(0, 0), lo=0.3)
+    tr.muc(lambda v: v.poly([(0, 330), (120, 270), (230, 300), (330, 250), (450, 296), (560, 270), (700, 316), (820, 286), (1024, 320),
+                             (1024, 350), (0, 350)]), (0, 240, 1024, 354), a=0.35)
+    # gò làng (trái) + nhà sàn
+    _nui(tr, [(0, 420), (60, 360), (180, 330), (330, 350), (430, 400), (460, 430), (0, 440)], 1702, mau=GIAY_TOI, gach=True)
+    M.nha_san(tr, 140, 372, k=2.2, rong=1.0, kieu="mat_trong", bong=False, seed=71)
+    M.nha_san(tr, 300, 376, k=1.9, rong=0.8, kieu="mat_trong", bong=False, seed=72)
+    D.cot_chim(tr, 400, 410, k=2.0, bong=False)
+    _dat(tr, 352, 1703, mau=GIAY_TOI, a=0.85)
+    # RUỘNG NƯỚC: các ô chàm nhạt bờ mực, hàng mạ lục
+    h, w = tr.h, tr.w
+    o = [[(20, 470), (330, 450), (360, 540), (20, 580)], [(350, 450), (640, 440), (650, 530), (370, 540)],
+         [(20, 600), (370, 560), (400, 690), (20, 730)], [(390, 560), (660, 550), (680, 680), (420, 690)]]
+    for j, P in enumerate(o):
+        Q = run(P, 1.4, 10, 70 + j)
+        m, x0, y0 = tr.mat_na(lambda v, Q=Q: v.poly(Q), (0, 420, 700, 760))
+        tr.phu(m, x0, y0, CHAM_NHAT, 0.85, mep=0.3)
+        tr.muc(lambda v, Q=Q: v.duong(Q + [Q[0]], 5.0), (0, 420, 700, 760), a=1.0)
+        ys = [p[1] for p in P]
+        xs = [p[0] for p in P]
+        hang = 4 if j < 2 else 5
+        for r in range(hang):
+            yy = min(ys) + 20 + r * (max(ys) - min(ys) - 30) / hang
+            for xx in range(int(min(xs)) + 24, int(max(xs)) - 20, 26):
+                if not (j in (1, 3) and xx > max(xs) - 140 and r < 2):   # ô đang cấy dở
+                    tr.mau(lambda v, xx=xx, yy=yy: (v.net([(xx, yy), (xx - 5, yy - 14)], 2.6, 0.6), v.net([(xx, yy), (xx + 5, yy - 13)], 2.6, 0.6),
+                                                    v.net([(xx, yy), (xx, yy - 16)], 2.6, 0.6)), (xx - 10, yy - 20, xx + 10, yy + 4), LUC,
+                           a=1.0, lech=(0, 0), van=0.1)
+    # người cấy, cuốc
+    _nguoi_lam(tr, 560, 500, 4.0, "cay", lat=True)
+    _nguoi_lam(tr, 590, 650, 5.0, "cay", lat=True)
+    _nguoi_lam(tr, 230, 690, 5.2, "cay")
+    _nguoi_lam(tr, 120, 560, 4.4, "cuoc")
+    # NƯƠNG DÂU (giữa phải) + người hái
+    for j, (x, y, k) in enumerate(((700, 450, 3.6), (790, 440, 3.4), (870, 420, 3.0), (720, 520, 4.4), (840, 505, 4.0))):
+        _bui_dau(tr, x, y, k, 80 + j)
+    _nguoi_lam(tr, 780, 520, 4.4, "hai")
+    # SÔNG (phải dưới) + Long Quân trên sóng trở về thủy phủ
+    yy = np.arange(h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    xx = np.arange(w, dtype=np.float32)[None, :] * np.ones((h, 1), np.float32)
+    nn = nhieu_muot(h, w, 40, 1704) - 0.5
+    m_s = ((xx + (yy - 400) * 0.5 > 940 + nn * 40) & (yy > 370)).astype(np.float32)
+    duc = C.hoa_van_song(tr, 1705, 80.0, 30.0, vong_day=True)
+    C.in_vung(tr, m_s * (1 - duc * 0.8), CHAM, 0.95, van=0.3)
+    tr.muc(lambda v: v.poly(muot([(820, 768), (840, 710), (890, 680), (950, 674), (1000, 700), (985, 726), (955, 718), (945, 744),
+                                  (990, 768)], 4, kin=True)), (800, 650, 1020, 768), a=1.0)
+    tr.sang(lambda v: v.net(xoan(950, 712, 22, 1.6, 36, goc=0.4), 3.2, 1.0), (910, 670, 1000, 750), mau=TRANG, a=1.0)
+    for i in range(5):
+        tr.sang(lambda v, i=i: v.net([(840 + i * 20, 732 + i * 4), (864 + i * 20, 712 + i * 3), (880 + i * 22, 722 + i * 4)], 2.4, 0.6),
+                (820, 680, 1000, 760), mau=GIAY, a=0.9)
+    lq = Tranh(TW, TH, ss=2, seed=1706, giay=None, toi_mep=0.0)
+    long_quan(lq, 912, 694, 0.82, i=6, lat=True)
+    _ghep(tr, lq)
+    # người gọi "Bố ơi!" trên bờ sông, vòng tiếng in hướng ra sông
+    gx, gy = 712, 690
+    _nguoi_lam(tr, gx, gy, 5.0, "goi")
+    for j in range(3):
+        r = 26 + j * 18
+        arc = [(gx + 18 + math.cos(a) * r, gy - 80 + math.sin(a) * r) for a in np.linspace(-0.7, 0.7, 14)]
+        tr.muc(lambda v, arc=arc: v.net(arc, 0, wfn=lambda t: 3.6 * math.sin(math.pi * t) ** 0.6), (gx, gy - 150, gx + 120, gy), a=0.9)
+    _co(tr, 768, 1708, x0=0, x1=760, n=70, cao=(30, 64))
+    return tr.rgba()
+
+
+# ---------------------------------------------------------------- t8 Gặp Âu Cơ
+
+def _au_co(tr, x, y, k, lat=False):
+    """Âu Cơ (03 §1.4): dáng người lớn đứng thẳng, áo lông chim trắng dài kín tới mắt cá (tầng lông chĩa xuống), đai nghệ răng cưa, mũ
+    lông chim trắng cao, tóc mực dài sau lưng, mặt giấy trơn (hai nét mắt khép), tay trước cầm một bông hoa son dâng ra — trang nghiêm,
+    không dục hóa. (x, y) = chân; mặt nhìn +x."""
+    H = Hinh(Bien(x, y, k, lat=lat), 0.8)
+
+    def long_vu(x0, y0, x1, y1, w, mau=TRANG):
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy) or 1
+        nx, ny = -dy / L * w, dx / L * w
+        H.phan([(x0, y0), (x0 + dx * 0.35 + nx, y0 + dy * 0.35 + ny), (x1, y1), (x0 + dx * 0.35 - nx, y0 + dy * 0.35 - ny)], mau, vien=0.45)
+        H.net([(x0, y0), (x0 + dx * 0.85, y0 + dy * 0.85)], 0.25, 0.1)
+    # mũ lông (sau đầu)
+    for j in range(7):
+        a = math.radians(-128 + j * 12)
+        L = 15 - abs(j - 3) * 1.2
+        long_vu(-0.5, -52, -0.5 + math.cos(a) * L, -52 + math.sin(a) * L, 1.3, TRANG if j % 2 else GIAY)
+    # tóc dài sau lưng
+    H.khoi(muot([(1.5, -54), (-3.5, -54), (-5.8, -48), (-6.6, -36), (-7.4, -26), (-5.4, -24), (-3.4, -32), (-1.6, -44)], 3, kin=True))
+    # tay sau
+    H.phan(net_poly([(-2.0, -40), (-4.6, -32), (-4.0, -25)], 2.4, 1.8), TRANG, vien=0.6)
+    # thân áo dài: hẹp vai, loe gấu, kín tới mắt cá
+    ao = muot([(-3.6, -42), (3.4, -42), (4.4, -34), (5.4, -18), (7.6, -2), (5.2, 0.6), (-5.6, 0.6), (-8.6, -1.4), (-6.0, -18), (-4.8, -34)],
+              3, kin=True)
+    H.phan(ao, TRANG)
+    H.gach(ao, khoang=1.1, day=0.34, tu=0.7)
+    for t, yy in enumerate((-32, -24, -16, -8)):
+        wv = 4.0 + t * 1.4
+        n = 4 + t
+        for i in range(n):
+            xx = -wv + 2 * wv * (i + 0.5) / n
+            long_vu(xx + 0.3, yy, xx - 0.3 - t * 0.2, yy + 5.4, 0.8, TRANG if (i + t) % 2 else GIAY)
+    # đai nghệ răng cưa + vạt son
+    H.phan([(-4.6, -31), (4.6, -31), (4.8, -28.6), (-4.8, -28.6)], NGHE, vien=0.5)
+    for i in range(6):
+        xx = -4.2 + i * 1.6
+        H.khac([(xx, -28.8), (xx + 0.8, -30.6), (xx + 1.6, -28.8)], 0.25, het=True)
+    # vai lông
+    H.phan(muot([(-4.4, -43), (4.0, -43), (5.2, -39), (0, -37.6), (-5.4, -39)], 2, kin=True), GIAY, vien=0.6)
+    for xx in (-3, -1, 1, 3):
+        H.net([(xx, -42.4), (xx - 0.3, -39)], 0.28, 0.1)
+    # chân (mắt cá) dưới gấu
+    for xx in (-1.6, 2.0):
+        H.khoi([(xx - 0.8, 0.4), (xx + 1.0, 0.4), (xx + 1.6, 2.0), (xx - 1.0, 2.0)])
+    # cổ + đầu (mặt giấy trơn nhìn nghiêng phải), tóc mái ôm mặt
+    H.phan([(-0.8, -46), (1.6, -46), (1.4, -42.6), (-1.0, -42.6)], GIAY, vien=0.5)
+    H.phan(tron(0.8, -49.6, 3.0, 3.6, n=18, goc=0.15), GIAY, vien=0.8)
+    H.khoi(muot([(-2.4, -50), (-1.8, -53), (1.0, -53.8), (3.6, -52.4), (3.8, -51), (1.0, -51.8), (-1.0, -50.6), (-1.6, -46.6)], 2, kin=True))
+    H.net(cung(2.4, -49.6, 0.7, math.radians(20), math.radians(160), 6), 0.35)       # mắt khép
+    H.phan(tron(2.9, -47.4, 0.45, 0.28, n=8), SON, vien=0.0)
+    H.phan([(-3.0, -53.6), (3.4, -53.6), (3.6, -52.2), (-3.2, -52.2)], NGHE, vien=0.45)  # vòng trán nghệ
+    # tay trước dâng hoa
+    vai, khuyu, tay = (2.6, -40), (6.6, -33), (10.6, -36)
+    H.phan(net_poly([vai, khuyu, tay], 2.4, 1.6), TRANG, vien=0.6)
+    for j in range(4):
+        t = 0.2 + j * 0.2
+        px, py = vai[0] + (khuyu[0] - vai[0]) * t, vai[1] + (khuyu[1] - vai[1]) * t
+        long_vu(px, py + 1, px - 0.6, py + 5.4, 0.7)
+    H.phan(tron(tay[0] + 0.4, tay[1], 0.9, n=8), GIAY, vien=0.5)
+    H.net([(tay[0] + 0.6, tay[1]), (tay[0] + 1.8, tay[1] - 4.5)], 0.35)
+    for i in range(6):
+        a = i / 6 * math.tau
+        H.phan(tron(tay[0] + 1.8 + math.cos(a) * 1.5, tay[1] - 5.6 + math.sin(a) * 1.5, 1.1, 0.8, n=8, goc=a), SON, vien=0.35)
+    H.phan(tron(tay[0] + 1.8, tay[1] - 5.6, 0.7, n=8), NGHE, vien=0.3)
+    H.in_len(tr, nen_giay=True, lech=(1.2, 0.8), lo=0.3)
+
+
+def _long_quan_trai(tr, x, y, k, lat=False):
+    """Long Quân hóa chàng trai tuấn tú (03 §1.3 t8; 03 §1.4 bộ màu): dáng người lớn bước múa, mũ lông mực mút nghệ + vòng trán nghệ như
+    hình người chơi, tóc búi, thân giấy xăm xoắn mực, áo choàng chàm bay sau, khố son tam giác, vòng đồng nghệ; trống đồng nhỏ đeo hông,
+    tay giơ dùi đánh. Mặt giấy trơn hai nét mắt. (x, y) = chân sau; mặt nhìn +x."""
+    H = Hinh(Bien(x, y, k, lat=lat), 0.8)
+    # áo choàng chàm bay sau lưng
+    ac = muot([(-1.6, -43), (2.6, -43), (0.4, -30), (-4.0, -16), (-9.0, -8), (-13, -12), (-10.6, -20), (-12.6, -26), (-8.4, -34), (-6, -40)],
+              3, kin=True)
+    H.phan(ac, CHAM)
+    H.gach(ac, khoang=1.0, day=0.36, tu=0.4)
+    for i in range(4):
+        H.khac([(-3 - i * 2, -38 + i * 3), (-7 - i * 1.6, -22 + i * 3)], 0.3, het=True)
+    # mũ lông mực mút nghệ (như mũ người chơi)
+    for j in range(7):
+        a = math.radians(-138 + j * 16)
+        L = 14 - abs(j - 3) * 1.0
+        x0_, y0_ = 0.6, -52
+        x1_, y1_ = x0_ + math.cos(a) * L, y0_ + math.sin(a) * L
+        H.net([(x0_, y0_), (x1_, y1_)], 1.6, 0.8)
+        H.phan([(x1_ + math.cos(a) * 3.4, y1_ + math.sin(a) * 3.4), (x1_ - math.sin(a) * 1.3, y1_ + math.cos(a) * 1.3),
+                (x1_ + math.sin(a) * 1.3, y1_ - math.cos(a) * 1.3)], NGHE, vien=0.4)
+    # chân: sau thẳng, trước co nhấc (bước múa)
+    H.phan(net_poly([(-1.2, -20), (-1.8, -10), (-1.4, 0)], 3.4, 2.4), GIAY, vien=0.7)
+    H.phan(net_poly([(2.0, -20), (6.2, -12), (4.6, -4.6)], 3.4, 2.4), GIAY, vien=0.7)
+    H.khoi([(-3, -0.6), (0.6, -0.6), (1.2, 1.0), (-3, 1.0)])
+    H.khoi([(3.2, -5.2), (6.6, -4.4), (6.6, -3.0), (3.0, -3.6)])
+    for (px, py) in ((-1.6, -6), (5.0, -8.6)):
+        H.phan(tron(px, py, 1.4, 0.7, n=8), NGHE, vien=0.4)
+    # thân trần xăm
+    than = muot([(-4.6, -42.4), (4.8, -42.4), (4.8, -33), (3.8, -24), (-3.4, -24), (-4.4, -33)], 3, kin=True)
+    H.phan(than, GIAY)
+    H.khac(xoan(-0.6, -35.5, 2.0, 1.4, 16), 0.32)
+    H.khac(xoan(1.6, -29.0, 1.6, 1.3, 14, goc=1.0), 0.32)
+    H.phan([(-4.2, -41), (4.2, -41), (3.8, -39), (-3.8, -39)], NGHE, vien=0.45)       # vòng cổ đồng
+    # khố son tam giác răng cưa
+    kho = [(-3.4, -25), (3.8, -25), (4.2, -19), (2.6, -14.6), (0.4, -17), (-1.6, -14.6), (-3.6, -19)]
+    H.phan(kho, SON)
+    H.phan([(-3.6, -25.6), (4.0, -25.6), (4.0, -23.6), (-3.6, -23.6)], NGHE, vien=0.45)
+    for i in range(4):
+        xx = -2.8 + i * 1.7
+        H.khac_poly([(xx, -22.6), (xx + 1.4, -22.6), (xx + 0.7, -20.4)], het=True)
+    # trống đồng nhỏ đeo hông (trước), dây đeo chéo
+    H.net([(-3.2, -41), (4.6, -24)], 0.4)
+    tx, ty = 6.4, -22.0
+    H.phan([(tx - 3.6, ty - 1), (tx + 3.6, ty - 1), (tx + 3.0, ty + 3.6), (tx - 3.0, ty + 3.6)], NGHE, vien=0.6)
+    H.gach([(tx - 3.6, ty - 1), (tx + 3.6, ty - 1), (tx + 3.0, ty + 3.6), (tx - 3.0, ty + 3.6)], khoang=0.7, day=0.3, tu=0.5)
+    H.phan(tron(tx, ty - 1, 3.8, 1.5, n=18), NGHE, vien=0.6)
+    H.khac(tron(tx, ty - 1, 1.6, 0.6, n=12) + [tron(tx, ty - 1, 1.6, 0.6, n=12)[0]], 0.2, het=True)
+    # tay sau đỡ trống, tay trước giơ dùi
+    H.phan(net_poly([(-3.6, -40), (-1.6, -31), (3.4, -24.4)], 2.6, 1.9), GIAY, vien=0.6)
+    vai, khuyu, tay = (3.6, -40), (8.4, -42.6), (9.8, -48)
+    H.phan(net_poly([vai, khuyu, tay], 2.6, 1.9), GIAY, vien=0.6)
+    for (px, py) in ((-1.4, -33), (8.0, -42.6)):
+        H.phan(tron(px, py, 1.2, 0.8, n=8), NGHE, vien=0.4)
+    H.phan(net_poly([(tay[0], tay[1]), (tay[0] + 3.2, tay[1] - 6)], 0.9, 0.7), GO_SANG, vien=0.5)
+    H.phan(tron(tay[0] + 3.6, tay[1] - 6.8, 1.6, 1.3, n=10), SON, vien=0.5)
+    # cổ + đầu (tóc búi, mặt giấy nhìn phải)
+    H.phan([(-0.8, -45.6), (1.6, -45.6), (1.4, -42), (-1.0, -42)], GIAY, vien=0.5)
+    H.phan(tron(0.8, -49.4, 3.0, 3.5, n=18, goc=0.15), GIAY, vien=0.8)
+    H.khoi(muot([(-2.4, -48), (-2.2, -52.4), (0.8, -53.6), (3.6, -52.4), (3.8, -51), (0.6, -51.4), (-1.2, -49.6)], 2, kin=True))
+    H.khoi(tron(-2.2, -53.2, 1.6, 1.3, n=10))
+    H.phan([(-3.0, -53.6), (3.6, -53.6), (3.8, -52.0), (-3.2, -52.0)], NGHE, vien=0.45)
+    H.phan(tron(1.0, -51.0, 0.35, n=6), SON, vien=0.0)                                  # chấm son giữa trán (như hình người chơi)
+    H.net([(1.6, -49.6), (3.2, -49.8)], 0.4)                                             # mắt (nét ngang)
+    H.in_len(tr, nen_giay=True, lech=(1.2, 0.8), lo=0.3)
+
+
+def _hoa(tr, x, y, k, kieu, seed, cao=1.0):
+    """Hoa thơm cỏ lạ (khắc): cuống mực + 2–3 lá lục viền mực + bông. kieu: sao (hoa sao tám cánh son, nhụy nghệ — sao trống đồng),
+    sen (búp sen son), chuong (chùm chuông nghệ rủ), tuyet (cúc trắng nhiều cánh)."""
+    rnd = random.Random(seed)
+    H = Hinh(Bien(x, y, k), 0.6, seed)
+    hc = -16 * cao
+    cong = rnd.uniform(-2.5, 2.5)
+    H.net([(0, 0), (cong, hc * 0.5), (cong * 0.6, hc)], 0.7, 0.45, muot_n=3)
+    for j in range(rnd.randint(2, 3)):
+        yy = hc * rnd.uniform(0.15, 0.6)
+        s = 1 if j % 2 else -1
+        la = [(cong * 0.4, yy), (s * 3, yy - 2.4), (s * 6.5, yy - 1.5), (s * 3.4, yy + 0.4)]
+        H.phan(muot(la, 2, kin=True), LUC if j % 2 else REU, vien=0.45)
+        H.khac([(cong * 0.4 + s * 0.6, yy - 0.5), (s * 5.2, yy - 1.5)], 0.2, het=True)
+    bx, by = cong * 0.6, hc
+    if kieu == "sao":
+        H.phan(sao_poly(bx, by, 8, 4.6, 1.8), SON, vien=0.5)
+        H.phan(tron(bx, by, 1.4, n=10), NGHE, vien=0.4)
+        H.khac(tron(bx, by, 0.5, n=6), 0.2, het=True)
+    elif kieu == "sen":
+        H.phan(muot([(bx, by - 5.6), (bx + 2.6, by - 1.6), (bx + 1.8, by + 1.6), (bx - 1.8, by + 1.6), (bx - 2.6, by - 1.6)], 3, kin=True),
+               SON, vien=0.5)
+        H.khac([(bx, by - 4.4), (bx, by + 1.0)], 0.3, het=True)
+        H.phan([(bx - 3.6, by + 0.6), (bx - 1.6, by + 1.8), (bx - 2.0, by - 1.6)], SON_NHAT, vien=0.4)
+        H.phan([(bx + 3.6, by + 0.6), (bx + 1.6, by + 1.8), (bx + 2.0, by - 1.6)], SON_NHAT, vien=0.4)
+    elif kieu == "chuong":
+        for j in range(4):
+            px, py = bx + (j - 1.5) * 2.2, by + 1.2 + abs(j - 1.5) * 0.8
+            H.net([(bx, by), (px, py)], 0.3)
+            H.phan([(px - 1.0, py), (px + 1.0, py), (px + 1.4, py + 2.6), (px - 1.4, py + 2.6)], NGHE, vien=0.4)
+    else:
+        for i in range(12):
+            a = i / 12 * math.tau
+            H.phan(tron(bx + math.cos(a) * 2.4, by + math.sin(a) * 2.4, 1.6, 0.6, n=8, goc=a), TRANG, vien=0.35)
+        H.phan(tron(bx, by, 1.2, n=8), NGHE, vien=0.4)
+    H.in_len(tr, nen_giay=True, lech=(0.8, 0.5), lo=0.3)
+
+
+def t8_au_co() -> np.ndarray:
+    """Gặp Âu Cơ (03 §1.3, lời khóa M4; doi-chieu-lncq §9.2 dòng 12–15): núi cao phương Bắc (trái) — Âu Cơ vừa xuống tới đồng hoa phương
+    Nam, tay dâng bông hoa; Long Quân hóa chàng trai tuấn tú (phải) bước múa, đánh trống đồng đeo hông, đoàn người đội lông chim theo sau
+    thổi khèn, đánh trống (行歌鼓吹); sông nước quê thủy phủ của chàng ở dải xa bên phải. Tiền cảnh đồng hoa thơm cỏ lạ; mặt trời trống đồng
+    giữa trời, đôi chim Lạc bay qua. Trang nghiêm, ấm, không gợi dục."""
+    tr = Tranh(TW, TH, ss=2, seed=1801, giay=GIAY, toi_mep=0.12)
+    D.mat_trong(tr, 512, 150, 84, sang=0.45, quang=False)
+    _may(tr, ((250, 110, 1.0), (720, 80, 0.9), (840, 170, 0.7)))
+    for (x, y, k, g, lat) in ((330, 56, 2.8, 0.1, False), (690, 46, 2.8, -0.1, True)):
+        H = Hinh(Bien(x, y, k, lat=lat, goc=g), 0.0)
+        M._chim_bay(H)
+        H.in_len(tr, nen_giay=False, lech=(0, 0), lo=0.3)
+    # núi phương Bắc (trái, cao) + núi xa
+    tr.muc(lambda v: v.poly([(300, 380), (420, 330), (540, 350), (660, 316), (800, 350), (1024, 330), (1024, 400), (300, 400)]),
+           (290, 300, 1024, 404), a=0.32)
+    _nui(tr, [(0, 520), (0, 120), (60, 90), (110, 140), (170, 70), (240, 150), (300, 200), (350, 260), (420, 330), (480, 400), (540, 470),
+              (300, 520)], 1802, mau=GIAY_TOI)
+    for i in range(7):
+        x = 60 + i * 50
+        y = 160 + (i % 3) * 30
+        tr.sang(lambda v, x=x, y=y: v.net([(x, y), (x - 20, y + 110 + (i * 13 % 50))], 2.2, 0.5), (x - 50, y - 10, x + 20, y + 200),
+                mau=GIAY, a=0.6)
+    # đồng phương Nam
+    _dat(tr, 430, 1803, mau=GIAY_TOI, a=0.55)
+    # sông nước quê thủy phủ (dải phải, sau đoàn người)
+    h, w = tr.h, tr.w
+    yy = np.arange(h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
+    xx = np.arange(w, dtype=np.float32)[None, :] * np.ones((h, 1), np.float32)
+    nn = nhieu_muot(h, w, 40, 1804) - 0.5
+    m_s = ((yy > 398) & (yy < 476 + nn * 36 - (xx - 1024) * 0.06) & (xx > 790 + nn * 50)).astype(np.float32)
+    duc = C.hoa_van_song(tr, 1805, 80.0, 30.0, vong_day=True)
+    C.in_vung(tr, m_s * (1 - duc * 0.8), CHAM, 0.95, van=0.3)
+    # đoàn người theo Long Quân: thổi khèn, đánh trống (bóng mực, trên bờ sông)
+    for j, (x, y, k) in enumerate(((880, 590, 4.8), (950, 560, 4.4), (1000, 530, 4.0), (840, 520, 3.6))):
+        _nguoi_dan(tr, x, y - 13 * k, k, (0, 0, 1, 0)[j], lat=True)
+    # vòng tiếng trống + nốt khèn (in) giữa hai người
+    for j in range(3):
+        r = 40 + j * 22
+        arc = [(640 + math.cos(a) * r, 470 + math.sin(a) * r) for a in np.linspace(math.pi * 0.75, math.pi * 1.25, 14)]
+        tr.mau(lambda v, arc=arc: v.net(arc, 0, wfn=lambda t: 4.0 * math.sin(math.pi * t) ** 0.6), (500, 380, 700, 560), NGHE, a=0.95,
+               lech=(0, 0), van=0.1)
+        tr.muc(lambda v, arc=arc: v.net(arc, 0, wfn=lambda t: 1.6 * math.sin(math.pi * t) ** 0.6), (500, 380, 700, 560), a=0.8)
+    # hai nhân vật
+    _au_co(tr, 330, 600, 7.6)
+    _long_quan_trai(tr, 700, 610, 7.6, lat=True)
+    # đồng hoa tiền cảnh
+    rnd = random.Random(1806)
+    kieu = ("sao", "sen", "chuong", "tuyet")
+    for j in range(26):
+        x = rnd.uniform(10, 1010)
+        y = rnd.uniform(650, 770)
+        if 420 < x < 600 and y < 700:
+            continue
+        _hoa(tr, x, y, rnd.uniform(3.4, 5.0), kieu[j % 4], 1810 + j, cao=rnd.uniform(0.8, 1.3))
+    _co(tr, 768, 1807, n=90, cao=(24, 60), a=0.9)
+    for j in range(10):
+        x = rnd.uniform(20, 1000)
+        y = rnd.uniform(700, 770)
+        _hoa(tr, x, y, rnd.uniform(4.6, 6.0), kieu[(j + 1) % 4], 1840 + j, cao=rnd.uniform(0.6, 0.9))
+    return tr.rgba()
+
+
 # ---------------------------------------------------------------- 6 ô Thư Tịch: truyền thuyết và văn hóa
 
 def _o_nen(tr, seed, mau=GIAY):
@@ -765,13 +1481,18 @@ def _giu(a: np.ndarray) -> np.ndarray:
 
 
 TRANH = (("tranh/t1_len_bo.png", "t1_len_bo", "t1"), ("tranh/t2_ba_khuc.png", "t2_ba_khuc", "t2"),
-         ("tranh/t3_hang_cao.png", "t3_hang_cao", "t3"), ("tranh/t4_dam_xac_cao.png", "t4_dam_xac_cao", "t4"))
+         ("tranh/t3_hang_cao.png", "t3_hang_cao", "t3"), ("tranh/t4_dam_xac_cao.png", "t4_dam_xac_cao", "t4"),
+         ("tranh/t5_cay_quy.png", "t5_cay_quy", "t5"), ("tranh/t6_chieng_trong.png", "t6_chieng_trong", "t6"),
+         ("tranh/t7_day_dan.png", "t7_day_dan", "t7"), ("tranh/t8_au_co.png", "t8_au_co", "t8"))
 _NGUON_GHEP = {"t1": "Ngư Tinh / Long Quân / sắt nung", "t2": "Ngư Tinh / Long Quân / sắt nung",
-               "t3": "Hồ Tinh (thân, đuôi, người áo trắng, lửa cáo) / Long Quân", "t4": "Hồ Tinh / Long Quân"}
+               "t3": "Hồ Tinh (thân, đuôi, người áo trắng, lửa cáo) / Long Quân", "t4": "Hồ Tinh / Long Quân",
+               "t5": "Mộc Tinh (than_gam) / Long Quân", "t6": "Mộc Tinh (than_chay_a) / Long Quân / dùi / trống đồng (kg_trum_c3)",
+               "t7": "Long Quân", "t8": "Đoàn người lông chim / chim Lạc (Âu Cơ và Long Quân hóa chàng trai vẽ riêng, dáng người lớn)"}
+_DOT = {"t1": "D2, M2", "t2": "D2, M2", "t3": "story 005, M3", "t4": "story 005, M3"}
 
 
 def sinh(chi: set[str] | None = None) -> list:
-    """chi = tập mã tranh ('t1'…'t4', 'van_hoa') cần sinh; None = tất cả."""
+    """chi = tập mã tranh ('t1'…'t8', 'van_hoa') cần sinh; None = tất cả."""
     out = []
     for rel, fn_ten, ten in TRANH:
         if chi is not None and ten not in chi:
@@ -781,7 +1502,7 @@ def sinh(chi: set[str] | None = None) -> list:
         chung.luu(a, rel)
         chung.dang_ky(rel, ti_le=0.25, khung=[TW, TH], khung_px=[TW, TH], cot=1, hang=1, loi="khac_go_hd",
                       ghi_chu=f"tranh truyện {ten} (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD "
-                              f"({'D2, M2' if ten in ('t1', 't2') else 'story 005, M3'}); đặt trong lòng "
+                              f"({_DOT.get(ten, 'story 006, M4')}); đặt trong lòng "
                               f"ui/man/thu_tich.png › khung_tranh (lề 32 px). {_NGUON_GHEP[ten]} ghép từ tờ của luồng D.")
         M._luu_xem(a, f"kgd_tranh_{ten}")
         out.append((rel, a, 0.5))

@@ -1,5 +1,5 @@
 # ket_thuc.txt — thắng chương 3 → tranh kết chương t6 → t7 → t8 → lời kết gặp Âu Cơ (nhạc nh_ket) → Làng → Chọn chương: chương 3 mở,
-# VÀO lần đầu → tranh t5 (chưa có hình: thẻ chữ) → lượt chương 3 (docs/03 §1.3, 05 §2, §4.13; story 006 AC2/AC3). Hồ sơ mẫu chuong_3.json (đã
+# VÀO lần đầu → tranh t5 (có hình) → lượt chương 3 (docs/03 §1.3, 05 §2, §4.13; story 006 AC2/AC3). Hồ sơ mẫu chuong_3.json (đã
 # thắng chương 1–2, đã xem t1–t4). Đường đánh 4 trống đồng Mộc Tinh chép từ trum_moc_tinh.txt (cùng seed, cùng chỉ số).
 # Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/ket_thuc.txt --seed=5 --bat-tu --chuong=3 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu --ho-so=res://tests/ho_so/chuong_3.json [--toc=4]
 # Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/ket_thuc.txt <cờ trên> --toc=4
