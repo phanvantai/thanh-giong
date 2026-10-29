@@ -44,6 +44,7 @@
 
 - 27/10: chưa có dữ liệu hay code cho chương 3 (`chuong.json` chỉ có chương 1).
 - Nguồn truyền thuyết và nhãn ⚠: `docs/03 §1.3, §7`, `docs/nghien-cuu/doi-chieu-lncq.md`. Không tìm được nguồn thì đổi nhãn sang `sang_tao`, không chặn mốc.
+- 29/10 chơi thử trọn game A (`bao-cao/2026-10-29-choi-thu-tron-game-a.md`): 7/7/7 nhưng **1 LỖI CHẶN** — ô Mặt Trống vòng 2 `mt_khoi_dau` (Hành Trang) không có giao diện: `World._begin_start_bonus()` chờ quyết định `RunDecision.START_BONUS`, `src/ui/run_overlay.gd::_on_decision` không có nhánh này, `card_pick.gd` cứng `RunDecision.CARD` → lượt kẹt ở phòng 1 (trống, không đi được), "Lưu và về Làng" mất lượt. Bot / kịch bản (`chon`) tự trả lời nên không bắt được. Sửa: nhánh START_BONUS mở card_pick (tham số kind, tiêu đề "Hành Trang — mang theo một phép", ẩn Đổi thẻ), test không bot với hồ sơ `mt_khoi_dau: 1`, kịch bản `hanh_trang.txt` chạm nút thật. Nhỏ: bước Hóa Rồng phòng 0 bị bỏ nếu tự đánh giết Ốc Con trước; mẹo chết Sứa Lửa (nổ tỏa) chung chung; độc không có dấu; phun độc Rết Tinh dày; cửa phải đẩy tiếp; thẻ chương đã thắng ghi "Chưa đi lần nào"; lời kết chỉ chữ trên nền đen; APK debug 266 MB, tải 7–15 s; lượt 8–9,5 phút (< 12–15).
 
 ---
 
