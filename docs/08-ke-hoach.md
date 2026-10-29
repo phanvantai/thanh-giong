@@ -110,3 +110,10 @@ Mọi câu hỏi thiết kế đã chốt (09). Còn lại chỉ những việc 
 | 6 | Nơi đặt trang chính sách quyền riêng tư (ví dụ GitHub Pages) và email hỗ trợ | Agent soạn nội dung, chủ dự án đăng | M5 |
 | 7 | Keystore phát hành Android (tạo, giữ, sao lưu) | Agent hướng dẫn lệnh, chủ dự án giữ file | M5 |
 | 8 | Lịch chơi thử của chủ dự án (cuối M1, M2, M4, M5) | Agent báo khi đến cổng | M1 |
+
+**Trả lời của chủ dự án (30/10/2026):**
+1. Mã ứng dụng: `studio.boolery.laclongquan` (Android package + iOS bundle id), nhà phát triển hiển thị như các app khác của chủ dự án.
+2. Apple Developer: có, team `K6GZTHQ9Z5` — làm iOS + TestFlight song song Android.
+3. Kiếm tiền 1.0: **phát hành với Stub** (không quảng cáo, Cửa hàng "sắp có"); AdMob + IAP thật ở 1.0.1.
+6. Trang chính sách quyền riêng tư: trang giới thiệu riêng theo mẫu các app khác của chủ dự án (thư mục landing `index` / `privacy` / `support`, GitHub Pages, tên miền con `*.taiphanvan.dev`, email hỗ trợ `taipv.swe@gmail.com`).
+4, 5, 7: chưa cần cho 1.0 Stub (IAP, NĐ 147); keystore: agent soạn lệnh, chủ dự án giữ file.
