@@ -488,12 +488,12 @@ vũ khí, nút `Khắc`, `Nâng` (chữ trên nút là "Nâng · 600"), `Mở`, 
 | 24 | tien | `vo_so=850,ngoc_trai=0` (Khắc trừ 150) |
 | 25 | mat_trong | `mt_mau:1` |
 | 26 | o_chon | `mt_mau:cap=1/3,gia=300,trang_thai=du_tien` |
-| 30 | o_chon | `mt_long_mach:cap=0/1,gia=6000,trang_thai=khoa` (vòng 4 chưa mở; nút Khắc tắt) |
+| 30 | o_chon | `mt_long_mach:cap=0/1,gia=8000,trang_thai=khoa` (vòng 4 chưa mở; nút Khắc tắt; 29/10 story 006 AC5: giá 6000 → 8000, 04 §3) |
 | 36 | man_hinh | `lang` |
 | 38 | man_hinh | `lo_duc` |
 | 39 | vk_chon | `lao_dong:cap=1/5,gia=600,trang_thai=nang_duoc` |
 | 43 | tien | `vo_so=250,ngoc_trai=0` (Nâng trừ 600) |
-| 44 | vk_chon | `lao_dong:cap=2/5,gia=1200,trang_thai=thieu_so` |
+| 44 | vk_chon | `lao_dong:cap=2/5,gia=1600,trang_thai=thieu_so` (29/10 story 006 AC5: giá cấp 3 1200 → 1600, 04 §4) |
 | 48 | vk_chon | `no_dong:cap=0/5,gia=-,trang_thai=mo_duoc` |
 | 50 | vu_khi_ho_so | `lao_dong:2,no_dong:1` |
 | 51 | tien | `vo_so=250,ngoc_trai=0` (mở vũ khí không tốn sò — 04 §4 "không bán") |

@@ -111,6 +111,26 @@ static func any_affordable(profile: Dictionary, rules: RulesData = null) -> bool
 	return false
 
 
+## Giá rẻ nhất để khắc một ô từ hồ sơ trống (cấp 1 của ô vòng 1 rẻ nhất) — mức sàn vỏ sò của lượt đầu đời (04 §2.1 "đủ khắc ô đầu tiên").
+static func first_carve_cost(rules: RulesData = null) -> int:
+	var best := -1
+	var empty := {"mat_trong": {}}
+	for id in ring_ids(1, rules):
+		var c := next_cost(empty, id, rules)
+		if c >= 0 and (best < 0 or c < best):
+			best = c
+	return maxi(0, best)
+
+
+## Vỏ sò mang về hồ sơ ở màn Kết quả (04 §2.1): số nhặt trong lượt; riêng lượt đầu đời (`so_luot_truoc` = 0) tối thiểu `first_carve_cost`
+## (150) — người mới thua sớm vẫn khắc được ô đầu tiên. 29/10 (story 006 AC5): trước đây chưa có sàn — 6/60 lượt đầu `trung_binh` mang về < 150.
+static func shells_home(shells: int, so_luot_truoc: int, rules: RulesData = null) -> int:
+	var n := maxi(0, shells)
+	if so_luot_truoc <= 0:
+		n = maxi(n, first_carve_cost(rules))
+	return n
+
+
 ## Đủ 28 ô (mặt trời 14 cánh sáng).
 static func complete(profile: Dictionary, rules: RulesData = null) -> bool:
 	for id in ids(rules):

@@ -27,17 +27,24 @@ làm vật trao đổi ở nhiều vùng châu Á thời cổ; khảo cổ tìm 
 | Tinh Anh | +5 |
 | Sạch một phòng chiến đấu (1–19) | +10 |
 | Trùm phụ / trùm chương | 25 / 60 |
-| Thưởng cuối lượt "Đường xa" | 8 × số phòng đã qua |
-| Thắng chương | +200 |
 
-Tất cả nhân **hệ số chương** (1: ×1,0 · 2: ×1,4 · 3: ×1,8), **Ác Mộng ×1,5**, rồi các % nhặt thêm (Mặt Trống, Ngọc Biển Đông) — **áp ngay lúc nhặt**
-(số trên HUD đã nhân); "Đường xa" và "Thắng chương" nhân cùng các hệ số đó ở màn kết quả. Giá Chợ phiên cũng nhân hệ số chương × Ác Mộng (02 §1.3),
-nên sức mua ở Chợ như nhau mọi chương. Vỏ sò tiêu ở Chợ phiên bị trừ trước khi tính thưởng. **Lượt đầu tiên đời người chơi mang về tối thiểu 150**
-(đủ khắc ô đầu tiên).
+Tất cả nhân **hệ số chương** (1: ×1,0 · 2: ×1,4 · 3: ×1,8), **Ác Mộng ×1,25** (29/10, trước ×1,5 — xem dưới), rồi các % nhặt thêm (Mặt Trống,
+Ngọc Biển Đông) — **áp ngay lúc nhặt** (số trên HUD đã nhân). Giá Chợ phiên cũng nhân hệ số chương × Ác Mộng (02 §1.3), nên sức mua ở Chợ như nhau
+mọi chương. Vỏ sò mang về = vỏ sò nhặt trong lượt còn lại sau Chợ phiên. **Lượt đầu tiên đời người chơi mang về tối thiểu 150** (đủ khắc ô đầu tiên;
+`MatTrong.shells_home`, sàn = giá ô vòng 1 rẻ nhất).
+
+**29/10 (story 006 AC5, `bao-cao/2026-10-29-kinh-te-story006.md`)**:
+- **Bỏ** hai dòng "Thưởng cuối lượt Đường xa (8 × số phòng)" và "Thắng chương +200": chưa từng có trong game (màn Kết quả chỉ cộng vỏ sò nhặt), và chỉ
+  với vỏ sò nhặt, thu nhập đã khớp ước tính dưới đây (bot: thắng chương 1 ≈ 600–720) nhưng thu mỗi giờ đã gấp ≈ 2× giả định §9. Thêm hai dòng đó là
+  thêm ≈ 30–40% thu nhập.
+- **Ác Mộng ×1,5 → ×1,25**: chương 3 × Ác Mộng = ×2,7 làm lượt *thua sớm* Ác Mộng chương 3 (≈ 3,6 phút, phòng 8–9) thu ≈ 9.300 vỏ sò/giờ — gấp 1,9×
+  chương 3 Thường, 2,3× chương 1: chết nhanh ở chế độ khó nhất là cách cày tốt nhất. ×1,25 còn ≈ 7.700/giờ, vẫn hơn Thường.
+- **Sàn 150 của lượt đầu đời có trong code từ 29/10** (trước đó chỉ ghi ở đây): 6/60 lượt đầu bot `trung_binh` và 1/40 lượt đầu bot `de` mang về < 150
+  (thấp nhất 61).
 **"+50% vỏ sò" bằng quảng cáo** (`thuong_them`): cộng thêm 50% tổng vỏ sò mang về của lượt (không cộng ngọc), **1 lần mỗi lượt cho mọi người** (kể cả người có
 Ấn Thủy Phủ). Không nhân đôi: quảng cáo này là tiện lợi, không thành thứ "ai cũng phải bấm" (mốc tiến độ §9 tính cho người **không** xem quảng cáo).
 
-Ước tính: chết ở phòng 12 chương 1 ≈ 230; thắng chương 1 ≈ 670; thắng chương 3 ≈ 1.200; thắng Ác Mộng chương 3 ≈ 1.800.
+Ước tính: chết ở phòng 12 chương 1 ≈ 230; thắng chương 1 ≈ 670; thắng chương 3 ≈ 1.200; thắng Ác Mộng chương 3 ≈ 2.000–2.700 (29/10: đo ở ×1,5 là 2.450–3.200, nhân 1,25 / 1,5).
 
 ### 2.2. Ngọc Trai miễn phí
 
@@ -60,11 +67,12 @@ Màn hình là mặt trống Đông Sơn: **4 vòng hoa văn đồng tâm**, m�
 | Vòng | Hoa văn | Số ô × cấp | Giá mỗi cấp | Mở khi |
 |---|---|---|---|---|
 | 1 | Vòng tròn tiếp tuyến | 8 × 3 | 150 / 300 / 500 | Có sẵn |
-| 2 | Chim Lạc bay | 8 × 2 | 800 / 1.400 | Tổng cấp vòng 1 ≥ 12 |
-| 3 | Người đội lông chim | 8 × 1 | 2.500 | Tổng cấp vòng 2 ≥ 10 |
-| 4 | Tia mặt trời | 4 × 1 | 6.000 | Tổng cấp vòng 3 ≥ 6 |
+| 2 | Chim Lạc bay | 8 × 2 | 1.100 / 1.900 | Tổng cấp vòng 1 ≥ 12 |
+| 3 | Người đội lông chim | 8 × 1 | 3.400 | Tổng cấp vòng 2 ≥ 10 |
+| 4 | Tia mặt trời | 4 × 1 | 8.000 | Tổng cấp vòng 3 ≥ 6 |
 
-Tổng: 7.600 + 17.600 + 20.000 + 24.000 = **69.200 vỏ sò**. Không có nút "đặt lại"; mọi ô đều có ích nên không cần.
+Tổng: 7.600 + 24.000 + 27.200 + 32.000 = **90.800 vỏ sò** (29/10 story 006 AC5: vòng 2–4 từ 800 / 1.400, 2.500, 6.000 — tổng cũ 69.200; vòng 1 giữ
+nguyên, xem §9). Không có nút "đặt lại"; mọi ô đều có ích nên không cần.
 
 | id | Vòng | Tên | Mỗi cấp |
 |---|---|---|---|
@@ -114,7 +122,9 @@ Mở khóa bằng cách chơi (02 §6); **không bán**. Cấp 1 khi mở; nâng
 
 | Lên cấp | 2 | 3 | 4 | 5 | Tổng |
 |---|---|---|---|---|---|
-| Giá | 600 | 1.200 | 2.200 | 3.500 | 7.500 / vũ khí (30.000 cả 4) |
+| Giá | 600 | 1.600 | 3.000 | 4.700 | 9.900 / vũ khí (39.600 cả 4) |
+
+29/10 (story 006 AC5, §9): cấp 3–5 từ 1.200 / 2.200 / 3.500 (7.500 / vũ khí). Cấp 2 giữ 600 (Lò Đúc hiện ở Làng từ 600 vỏ sò).
 
 ## 5. Sưu tập
 
@@ -279,14 +289,34 @@ Thêm trường thì tăng `save_version` và viết hàm chuyển đổi; test 
 |---|---|---|
 | Thắng chương 1 lần đầu | 30–60 phút (lượt 3–5) | ≈ 1.000 |
 | Thắng chương 2 | 2,5–4 giờ | ≈ 7.000 |
-| Thắng chương 3 (phá đảo Thường) | 6–8 giờ | ≈ 16.000 + 1 vũ khí cấp 3 |
-| Xong Ác Mộng cả 3 chương | 18–24 giờ | ≈ 70.000 |
-| Đủ Mặt Trống + 4 vũ khí cấp 5 | 25–30 giờ | 99.200 |
+| Thắng chương 3 (phá đảo Thường) | 6–8 giờ | ≈ 22.000 + 1 vũ khí cấp 3 (29/10, giá mới; trước ≈ 16.000) |
+| Xong Ác Mộng cả 3 chương | 18–24 giờ | ≈ 85.000 (29/10; trước ≈ 70.000) |
+| Đủ Mặt Trống + 4 vũ khí cấp 5 | 25–30 giờ | 130.400 (29/10: 90.800 + 39.600; trước 99.200) |
 
 Đây là **bảng giờ chơi chuẩn** mà 01 §5, 02 §13, 05 §7.1 tham chiếu. Mốc tính cho người **không xem quảng cáo, không mua**; người xem "+50% vỏ sò"
 mọi lượt phải tới mỗi mốc nhanh hơn không quá 35% (02 §13). Lượt đầu tiên: 8–12 phút, chết trung vị phòng 11–14.
 Bot kiểm các mốc này (mô phỏng chuỗi lượt, 07 §9.3); lệch quá 30% thì chỉnh giá hoặc thu nhập, không chỉnh độ khó quái.
-**29/10 (story 006 AC5, `bao-cao/2026-10-29-can-bang-c3-story006.md`)**: đã có công cụ chuỗi lượt (`tools/mo_phong.gd --chuoi-luot`, luật giữa lượt
-`src/bot/chuoi_luot.gd`, test `tests/test_chuoi_luot.gd`; bot `trung_binh`, tiêu tham lam, giờ chơi = tổng thời gian mô phỏng trong lượt — không
-tính Làng / menu / tranh). **Chưa có số đo mốc**: lần chạy kiểm ngắn bị hoãn vì máy dùng chung đang tải cao; chuỗi 400 lượt dời sang lượt chạy
-ngoài giờ. Chưa chỉnh giá / thu nhập.
+**29/10 (story 006 AC5)**: công cụ chuỗi lượt `tools/mo_phong.gd --chuoi-luot` (luật giữa lượt `src/bot/chuoi_luot.gd`, test
+`tests/test_chuoi_luot.gd`; bot `trung_binh`, tiêu tham lam, giờ chơi = tổng thời gian mô phỏng trong lượt — không tính Làng / menu / tranh / lúc
+chọn thẻ). **Đo và chỉnh 29/10 tối (`bao-cao/2026-10-29-kinh-te-story006.md`)**, trung vị 6 seed chuỗi 400 lượt:
+
+| Mốc | Trước (3 seed, giá cũ, cả chuỗi `trung_binh`) | Sau (6 seed) | Lệch sau |
+|---|---|---|---|
+| Thắng chương 1 | 0,16 giờ (lượt 1 cả 3 seed) | 0,48 giờ (lượt 4–9) | −4% |
+| Thắng chương 2 | 0,72 giờ | 0,87 giờ (lượt 5–17) | **−65%** (chưa đạt) |
+| Thắng chương 3 | 3,60 giờ | 4,72 giờ | −21% |
+| Xong Ác Mộng cả 3 chương | 10,38 giờ | 15,14 giờ | −16% |
+| Đủ | 12,66 giờ | 19,26 giờ (277–318 lượt) | −23% |
+
+Ba thay đổi: (1) Ác Mộng vỏ sò ×1,5 → ×1,25 (§2.1); (2) giá Mặt Trống vòng 2–4 (§3) và Lò Đúc cấp 3–5 (§4) lên ≈ 1,35×, vòng 1 giữ; (3) chuỗi lượt
+mô phỏng **người mới**: 3 lượt đầu đời chơi bằng bot `de` (`--nguoi-moi`, 07 §9.3) — `trung_binh` thắng lượt đầu đời 58% (35/60), trái với
+"lượt đầu chết trung vị phòng 11–14" ở trên; `de` thắng 10% (4/40), chết trung vị phòng 14. Không đổi thu nhập chương 1–3 Thường, không đổi
+độ khó quái. Cố ý để các mốc sau ở nửa dưới khoảng (−15…−25%): giờ ở đây là giờ mô phỏng của bot, người thật còn mất thời gian đọc thẻ, Chợ, Làng.
+
+**Thắng chương 2 chưa đạt, và kinh tế không sửa được**: bot thắng chương 2 sau 1–13 lượt chương 2 (lượt 5–17 đời, vỏ sò đã tiêu 2.400–6.100). Số lượt này
+khớp giả định của bảng (2,5–4 giờ ≈ 10–16 lượt nếu lượt dài 12–15 phút như 02 §13), nhưng lượt thật ngắn: lượt chương 2 trung bình ≈ 5 phút
+(phòng sạch trung vị 20 s so với 25–45 s ở 02 §13). Mốc này do kỹ năng + nhịp lượt quyết định, không do giá: giá chỉ đổi được số lượt thắng chương 2 qua sức mạnh meta (lúc đó mới
+2.400–6.100 vỏ sò); muốn gấp đôi số lượt đó bằng kinh tế thì phải cắt thu nhập mạnh ở mọi chương, và các mốc sau (đã ở −16…−23%) sẽ vượt khoảng. Hướng sửa thuộc nhịp phòng (02 §13 "phòng chiến đấu 25–45 s"), không thuộc kinh tế.
+**Quảng cáo (29/10, 6 seed)**: "+50% vỏ sò" mọi lượt (`--quang-cao=moi_luot --hoi-sinh=no`) tới các mốc nhanh hơn 28% / 14% / 12% / 31% / 33% — đạt ≤ 35%
+(trần lý thuyết của mốc thuần kinh tế là 1 − 1/1,5 = 33%). Thêm hồi sinh bằng quảng cáo mỗi lượt thì thắng chương 3 nhanh hơn 45% (do hồi sinh, không do
+vỏ sò; hồi sinh cũng mua được bằng 30 ngọc).

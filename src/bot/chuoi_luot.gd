@@ -4,27 +4,42 @@ extends RefCounted
 ## (tests/test_chuoi_luot.gd). `tools/mo_phong.gd --chuoi-luot=N` gọi các hàm này giữa các lượt bot:
 ##   1. `pick_mode(ho_so)` chọn chương / độ khó như người chơi: chương Thường cao nhất đã mở mà chưa thắng; thắng đủ 3 chương Thường thì
 ##      Ác Mộng thấp nhất chưa thắng; xong cả 3 Ác Mộng thì Ác Mộng chương 3 (đánh tiếp kiếm vỏ sò).
-##   2. `apply_run(ho_so, r, ads)` cộng vỏ sò mang về (`r.vo_so_cuoi` — đúng như màn Kết quả: chỉ vỏ sò nhặt trong lượt), "+50% vỏ sò"
+##   2. `apply_run(ho_so, r, ads)` cộng vỏ sò mang về (`MatTrong.shells_home(r.vo_so_cuoi, so_luot)` — đúng như màn Kết quả: vỏ sò nhặt trong
+##      lượt, lượt đầu đời tối thiểu 150), "+50% vỏ sò"
 ##      (04 §2.1 `thuong_them`, `RunOverlay.bonus_shells`) khi `ads` = "moi_luot", ghi thắng chương (mở chương sau / Nỏ, Rìu, Long Châu
 ##      ở Lò Đúc), trùm hạ lần đầu → mở kỹ năng có `mo_khoa` = id trùm (ky_nang.json).
 ##   3. `spend(ho_so, policy)` — "tham_lam": lặp mua thứ RẺ NHẤT đang mua được (hòa giá: ô Mặt Trống vòng thấp trước, rồi theo thứ tự
 ##      mat_trong.json; rồi vũ khí theo Unlocks.WEAPONS, vũ khí đang dùng trước) tới khi hết tiền; "khong": không tiêu.
 ##   4. `milestones(ho_so)` → mốc 04 §9 vừa đạt (id trong MOC).
+##   5. `level_for(i, muc, nguoi_moi)` — mức bot của lượt thứ i (0 = lượt đầu đời): `nguoi_moi` lượt đầu là bot `de` ("Người mới", 07 §9.3),
+##      sau đó `muc`. 29/10 (story 006 AC5, bao-cao/2026-10-29-kinh-te-story006.md): `trung_binh` thắng lượt đầu đời (quái ×0,8) ≈ 75%,
+##      trái 04 §9 "lượt đầu tiên chết trung vị phòng 11–14, thắng chương 1 lần đầu ở lượt 3–5" — người chơi mới chưa phải người chơi trung bình.
 ## Ví dụ:
 ##   var p := ChuoiLuot.new_profile()
 ##   var m := ChuoiLuot.pick_mode(p)            # {"chuong": 1, "do_kho": "thuong"}
 ##   ChuoiLuot.apply_run(p, {"vo_so_cuoi": 230, "ket_qua": "thua", "trum": [], "chuong": 1, "do_kho": "thuong"}, "khong")
 ##   ChuoiLuot.spend(p, "tham_lam")             # ["mt_mau"] (150 sò)
 
-## Mốc 04 §9 theo thứ tự: id → [giờ thấp, giờ cao, vỏ sò đã tiêu ước].
+## Mốc 04 §9 theo thứ tự: id → [giờ thấp, giờ cao, vỏ sò đã tiêu ước]. 29/10 (AC5): cột vỏ sò theo giá mới 04 §3–4 (trước 16.000 / 70.000 / 99.200).
 const MOC := {
 	"thang_c1": [0.5, 1.0, 1000],
 	"thang_c2": [2.5, 4.0, 7000],
-	"thang_c3": [6.0, 8.0, 16000],
-	"ac_mong_3": [18.0, 24.0, 70000],
-	"day_du": [25.0, 30.0, 99200],
+	"thang_c3": [6.0, 8.0, 22000],
+	"ac_mong_3": [18.0, 24.0, 85000],
+	"day_du": [25.0, 30.0, 130400],
 }
 const MOC_IDS: PackedStringArray = ["thang_c1", "thang_c2", "thang_c3", "ac_mong_3", "day_du"]
+
+
+## Số lượt đầu đời chơi bằng bot `de` khi `--chuoi-luot` không ghi `--nguoi-moi` (04 §9: ba lượt đầu là giai đoạn làm quen — cũng là ba lượt
+## không hiện quảng cáo, 04 §7.1).
+const NGUOI_MOI_MAC_DINH := 3
+const MUC_NGUOI_MOI := "de"
+
+
+## Mức bot của lượt thứ `i` (0 = lượt đầu đời) trong chuỗi: `nguoi_moi` lượt đầu là `de`, còn lại `level`.
+static func level_for(i: int, level: String, nguoi_moi: int) -> String:
+	return MUC_NGUOI_MOI if i < nguoi_moi else level
 
 
 ## Hồ sơ trống như lần đầu mở game (Profile.defaults) + bộ đếm của chuỗi (`da_tieu` = tổng vỏ sò đã tiêu).
@@ -60,7 +75,8 @@ static func run_profile(p: Dictionary) -> Dictionary:
 ## Cộng kết quả một lượt vào hồ sơ. `r` = kết quả BotSim.run (dùng `vo_so_cuoi`, `ket_qua`, `trum[].kind/thang`, `chuong`, `do_kho`).
 ## Trả số vỏ sò cộng vào (đã gồm phần quảng cáo).
 static func apply_run(p: Dictionary, r: Dictionary, ads: String, rules: RulesData = null) -> int:
-	var shells := maxi(0, int(r.get("vo_so_cuoi", 0)))
+	var rd := rules if rules != null else RulesData.get_default()
+	var shells := MatTrong.shells_home(int(r.get("vo_so_cuoi", 0)), int(p.get("so_luot", 0)), rd)   # lượt đầu đời: sàn 150 (04 §2.1)
 	var gain := shells
 	if ads == "moi_luot":
 		gain += floori(float(shells) * 0.5)
@@ -71,7 +87,6 @@ static func apply_run(p: Dictionary, r: Dictionary, ads: String, rules: RulesDat
 		var key := "ac_mong_thang" if str(r.get("do_kho", "thuong")) == "ac_mong" else "chuong_thang"
 		if not _won(p, key, ch):
 			(p[key] as Array).append(ch)
-	var rd := rules if rules != null else RulesData.get_default()
 	for b: Variant in r.get("trum", []):
 		if not (b is Dictionary) or not bool((b as Dictionary).get("thang", false)):
 			continue

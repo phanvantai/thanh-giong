@@ -41,7 +41,7 @@ func test_du_lieu_28_o_dung_bang_04(t: Object) -> bool:
 			for i in MatTrong.max_level(id):
 				total += MatTrong.next_cost(p, id)
 				(p["mat_trong"] as Dictionary)[id] = i + 1
-	t.eq(total, 69200, "tổng 69.200 vỏ sò")
+	t.eq(total, 90800, "tổng 90.800 vỏ sò (29/10 story 006 AC5: vòng 2–4 đắt hơn; trước 69.200)")
 	t.eq(MatTrong.next_cost(_profile(), "mt_mau"), 150, "Thân Rồng cấp 1: 150")
 	t.eq(MatTrong.next_cost(_profile({"mat_trong": {"mt_mau": 2}}), "mt_mau"), 500, "cấp 3: 500")
 	t.eq(MatTrong.next_cost(_profile({"mat_trong": {"mt_mau": 3}}), "mt_mau"), -1, "đủ cấp: -1")
@@ -102,7 +102,8 @@ func test_vong_trong_mo_theo_tong_cap_vong_truoc(t: Object) -> bool:
 	t.check(MatTrong.carve(p, "mt_cong"), "khắc thêm 1 cấp vòng 1 (= 12)")
 	t.check(MatTrong.ring_open(p, 2), "vòng 2 mở")
 	t.check(MatTrong.carve(p, "mt_doi_the"), "khắc Gieo Quẻ")
-	t.eq(int(p["vo_so"]), 100000 - 500 - 800, "trừ 500 + 800")
+	var gieo_que := int((RulesData.get_default().drum["mt_doi_the"]["gia"] as Array)[0])   # 29/10 AC5: 800 → 1.100 (đọc data, không chép số)
+	t.eq(int(p["vo_so"]), 100000 - 500 - gieo_que, "trừ 500 + %d" % gieo_que)
 	t.check(not MatTrong.ring_open(p, 3), "vòng 3 còn khóa (vòng 2 mới 1 cấp)")
 	t.check(not MatTrong.ring_open(p, 4), "vòng 4 khóa")
 	return true
@@ -140,15 +141,15 @@ func test_nang_lao_dong_tru_vo_so(t: Object) -> bool:
 	t.eq(LoDuc.state(p, "lao_dong"), LoDuc.NO_SHELLS, "599: thiếu sò")
 	t.check(not LoDuc.upgrade(p, "lao_dong"), "không nâng")
 	t.eq(LoDuc.level(p, "lao_dong"), 1, "vẫn cấp 1")
-	p["vo_so"] = 7500
+	p["vo_so"] = 9900
 	var paid := []
 	while LoDuc.state(p, "lao_dong") == LoDuc.CAN_UPGRADE:
 		var before := int(p["vo_so"])
 		t.check(LoDuc.upgrade(p, "lao_dong"), "nâng")
 		paid.append(before - int(p["vo_so"]))
-	t.eq(paid, [600, 1200, 2200, 3500], "giá cấp 2..5")
+	t.eq(paid, [600, 1600, 3000, 4700], "giá cấp 2..5 (29/10 AC5; trước 600 / 1.200 / 2.200 / 3.500)")
 	t.eq(LoDuc.level(p, "lao_dong"), 5, "cấp 5")
-	t.eq(int(p["vo_so"]), 0, "tiêu hết 7.500")
+	t.eq(int(p["vo_so"]), 0, "tiêu hết 9.900")
 	t.eq(LoDuc.state(p, "lao_dong"), LoDuc.MAXED, "tối đa")
 	t.eq(LoDuc.summary(p), "lao_dong:5", "tóm tắt")
 	return true
@@ -291,7 +292,7 @@ func test_man_mat_trong_khac_o(t: Object) -> bool:
 	Profile.unload()
 	t.eq(MatTrong.summary(Profile.data()), "mt_mau:1", "đã lưu đĩa")
 	_button(d, DrumTree.cell_name("mt_long_mach")).pressed.emit()
-	t.eq(d.selected_text(), "mt_long_mach:cap=0/1,gia=6000,trang_thai=khoa", "vòng 4 khóa")
+	t.eq(d.selected_text(), "mt_long_mach:cap=0/1,gia=8000,trang_thai=khoa", "vòng 4 khóa")
 	t.check(_button(d, UiKit.tr_or("ui.mat_trong.khac", "Khắc")) == null, "vòng khóa: nút Khắc tắt")
 	t.check((d.find_child("VongKhoa_2", true, false) as CanvasItem).visible, "phủ vòng 2 khóa")
 	t.check(not (d.find_child("VongKhoa_1", true, false) as CanvasItem).visible, "vòng 1 không phủ")
@@ -312,7 +313,7 @@ func test_man_lo_duc_nang_va_mo(t: Object) -> bool:
 	t.eq(f.selected_text(), "lao_dong:cap=1/5,gia=600,trang_thai=nang_duoc", "Lao chọn sẵn")
 	_button(f, UiKit.tr_or("ui.lo_duc.nang", "Nâng")).pressed.emit()
 	t.eq(int(Profile.data()["vo_so"]), 100, "Nâng: 700 − 600")
-	t.eq(f.selected_text(), "lao_dong:cap=2/5,gia=1200,trang_thai=thieu_so", "Lao cấp 2")
+	t.eq(f.selected_text(), "lao_dong:cap=2/5,gia=1600,trang_thai=thieu_so", "Lao cấp 2")
 	_button(f, UiKit.tr_or("ui.lo_duc.nang", "Nâng")).pressed.emit()
 	t.eq(int(Profile.data()["vo_so"]), 100, "thiếu sò: không trừ")
 	_button(f, ChapterSelect.weapon_name("no_dong")).pressed.emit()
@@ -343,4 +344,15 @@ func test_lang_mo_man_mat_trong_lo_duc(t: Object) -> bool:
 	t.eq(v.toast_text(), "", "không dải sắp có")
 	_free(t, v)
 	_restore(old)
+	return true
+
+
+## 29/10 (story 006 AC5, 04 §2.1 "lượt đầu tiên mang về tối thiểu 150 — đủ khắc ô đầu tiên").
+func test_san_vo_so_luot_dau_doi(t: Object) -> bool:
+	var rd := RulesData.get_default()
+	t.eq(MatTrong.first_carve_cost(rd), 150, "ô rẻ nhất từ hồ sơ trống: 150 (04 §3 vòng 1 cấp 1)")
+	t.eq(MatTrong.shells_home(63, 0, rd), 150, "lượt đầu đời 63 → 150")
+	t.eq(MatTrong.shells_home(584, 0, rd), 584, "lượt đầu đời nhiều hơn sàn: giữ số nhặt")
+	t.eq(MatTrong.shells_home(63, 1, rd), 63, "từ lượt 2: không sàn")
+	t.eq(MatTrong.shells_home(-5, 3, rd), 0, "không âm")
 	return true

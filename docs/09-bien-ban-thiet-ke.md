@@ -42,7 +42,7 @@ Ghép **kỷ luật phạm vi và kiến trúc kiếm tiền của ĐX2** và **
 | 12 | Nhân vật | Một (Lạc Long Quân); Âu Cơ ở tranh lời kết, chơi được ở 1.1 | Hai PB | Tiết kiệm bộ hình và một lần cân bằng |
 | 13 | Vũ khí | 4: Lao Đồng, Nỏ Đồng, Rìu Xéo, **Long Châu**; 5 cấp; mở bằng thắng chương | PB1, PB2 | Long Châu hợp nòi rồng, tự tìm mục tiêu giúp người mới; trống đồng để dành cho cơ chế Mộc Tinh, Thần khí, Mặt Trống |
 | 14 | Độ khó | Thường, Ác Mộng mở theo từng chương, Thử thách ngày offline (10 luật biến đổi) | ĐX1, PB1, PB2 | Nội dung chơi lại rẻ nhất |
-| 15 | Meta | **Mặt Trống Đồng 28 ô / 4 vòng** (8 × 3, 8 × 2, 8 × 1, 4 × 1), tổng 69.200 vỏ sò | ĐX3, PB1 | Mỗi ô có tác dụng nhớ được, ít điểm cân bằng hơn 40 nút của PB2 |
+| 15 | Meta | **Mặt Trống Đồng 28 ô / 4 vòng** (8 × 3, 8 × 2, 8 × 1, 4 × 1), tổng 69.200 vỏ sò (29/10 story 006 AC5: 90.800, 04 §3) | ĐX3, PB1 | Mỗi ô có tác dụng nhớ được, ít điểm cân bằng hơn 40 nút của PB2 |
 | 16 | Tiền | Hai: Vỏ Sò, Ngọc Trai | Hai PB | Bỏ "Đồng/Mảnh Đồng" |
 | 17 | Quảng cáo | Chỉ thưởng tự chọn: hồi sinh, **+50% vỏ sò** (thay nhân đôi, §7), lượt đổi thẻ trả phí, rương ngày (nội dung cố định theo thứ); trần 8/ngày; nội dung quảng cáo PG | ĐX2, PB1 | Xem §4 về trần |
 | 18 | IAP | **"Ấn Thủy Phủ"** (đổi tên từ "Hội Lạc Hồng", §7) mua một lần 79.000đ / US$2.99 (bỏ xem quảng cáo, trang phục, 300 ngọc, không cộng chỉ số) + 2 gói ngọc | ĐX2, PB1, PB2 | Một gói dễ mua; giá theo bậc 79.000đ cho thị trường Việt |

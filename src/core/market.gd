@@ -23,7 +23,7 @@ const DEFAULT_PRICES := {"ky_nang_quy": 60.0, "hoi_mau": 40.0, "doi_the": 30.0}
 static func price_mult(world: World) -> float:
 	var ch := float(world.rules.chapter(world.state.chapter).get("he_so_so", 1.0))
 	var dk: Dictionary = (world.rules.budget.get("do_kho", {}) as Dictionary).get(world.state.difficulty, {})
-	var diff := float(dk.get("vo_so", 1.5 if world.state.difficulty == "ac_mong" else 1.0))
+	var diff := float(dk.get("vo_so", 1.25 if world.state.difficulty == "ac_mong" else 1.0))
 	return ch * diff * (1.0 - MetaEffects.market_discount(world.rules, world.state))
 
 

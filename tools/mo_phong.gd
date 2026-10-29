@@ -33,7 +33,7 @@ extends SceneTree
 ##   --du-lieu-thu=<file.json>  thử số ngân sách / người chơi / vật thể KHÁC trong bộ nhớ, không ghi file: đối tượng {"ngan_sach": {...},
 ##                      "nguoi_choi": {...}, "vat_the": {...}} — mỗi khóa trộn sâu (đè từng lá) vào data tương ứng; so A/B như --ky-nang-thu.
 ##                      28/10 thêm bảng theo id: "quai": {"doi_dem": {...}}, "trum": {"ho_tinh": {...}}, "chuong": {"2": {...}},
-##                      "mat_trong": {"mt_mau": {"tham_so": {...}}} (mảng thay nguyên, không trộn từng phần tử)
+##                      "mat_trong": {"mt_mau": {"tham_so": {...}}} (mảng thay nguyên, không trộn từng phần tử); 29/10: "vu_khi": {"lao_dong": {...}}
 ##   --ra=<file.json>   ghi báo cáo JSON (cấu hình + từng lượt + tổng hợp) — đầu vào cho tools/tong_hop_mo_phong.py
 ##   --ghi=<thư mục>    ghi bản phát lại từng lượt (định dạng 07 §7, tao_boi.cong_cu = "BotInput")
 ##   --kiem-phat-lai    phát lại từng lượt bằng RunRecorder.replay, so băm (kiểm tất định; tốn thêm ≈ thời gian mô phỏng)
@@ -58,7 +58,10 @@ extends SceneTree
 ##   --chuoi-luot=N     N lượt nối nhau từ hồ sơ trống (dừng sớm khi đủ Mặt Trống + 4 vũ khí cấp 5); chọn chương Thường cao nhất chưa thắng,
 ##                      rồi Ác Mộng thấp nhất chưa thắng; lượt đầu có `luot_dau_tien`. Bỏ qua --lan / --ho-so / --chuong / --do-kho.
 ##   --tieu-tien=tham_lam|khong   sau mỗi lượt mua thứ rẻ nhất mua được (ô Mặt Trống vòng thấp trước, rồi vũ khí đang dùng, rồi vũ khí khác)
-##   --quang-cao=khong|moi_luot   moi_luot: "+50% vỏ sò" mọi lượt + hồi sinh bằng quảng cáo (1/lượt). Chưa mô phỏng rương ngày / ngọc.
+##   --quang-cao=khong|moi_luot   moi_luot: "+50% vỏ sò" mọi lượt + hồi sinh bằng quảng cáo (1/lượt; ghi --hoi-sinh=no thì chỉ "+50%").
+##                      Chưa mô phỏng rương ngày / ngọc.
+##   --nguoi-moi=N      29/10: N lượt đầu đời chơi bằng bot `de` ("Người mới", 07 §9.3), sau đó --bot (mặc định N = ChuoiLuot.NGUOI_MOI_MAC_DINH = 3;
+##                      0 = cả chuỗi một mức bot như trước 29/10). Lý do: bao-cao/2026-10-29-kinh-te-story006.md §2.
 ##   In: giờ chơi mô phỏng tới từng mốc 04 §9, lệch so với khoảng giờ mục tiêu (≤ 30%) và vỏ sò đã tiêu; --ra ghi JSON (moc, luot, ho_so_cuoi).
 
 
@@ -324,15 +327,17 @@ func _run_chain(args: Dictionary, level: String, seed0: int, per_run_min: float,
 	var n := maxi(1, str(args["chuoi-luot"]).to_int())
 	var policy := str(args.get("tieu-tien", "tham_lam"))
 	var ads := str(args.get("quang-cao", "khong"))
-	if ads == "moi_luot":
-		revive = "ad"
+	if ads == "moi_luot" and not args.has("hoi-sinh"):
+		revive = "ad"   # 29/10: --hoi-sinh=no tách riêng phần "+50% vỏ sò" (04 §9 / 02 §13 chỉ nói quảng cáo này) khỏi hồi sinh bằng quảng cáo
 	var quiet := args.has("im")
+	var novice := maxi(0, str(args.get("nguoi-moi", str(ChuoiLuot.NGUOI_MOI_MAC_DINH))).to_int())
 	var p := ChuoiLuot.new_profile()
 	var reached := {}
 	var play_s := 0.0
 	var code := 0
 	var rows: Array = []
-	print("Chuỗi lượt: %d lượt, bot %s, tiêu %s, quảng cáo %s, seed từ %d" % [n, level, policy, ads, seed0])
+	print("Chuỗi lượt: %d lượt, bot %s (%d lượt đầu: %s), tiêu %s, quảng cáo %s, seed từ %d" % [n, level, novice, ChuoiLuot.MUC_NGUOI_MOI,
+		policy, ads, seed0])
 	for i in n:
 		var mode := ChuoiLuot.pick_mode(p)
 		var o := base_opts.duplicate(true)
@@ -346,7 +351,8 @@ func _run_chain(args: Dictionary, level: String, seed0: int, per_run_min: float,
 			var rs: Dictionary = header.get("cai_dat_luat", {})
 			rs["luot_dau_tien"] = true
 			header["cai_dat_luat"] = rs
-		var r := BotSim.run(header, level, World.steps(per_run_min * 60.0), revive, false, BotSim.DEFAULT_ROOM_CAP_S, rules)
+		var r := BotSim.run(header, ChuoiLuot.level_for(i, level, novice), World.steps(per_run_min * 60.0), revive, false,
+			BotSim.DEFAULT_ROOM_CAP_S, rules)
 		if not (r["loi"] as Array).is_empty():
 			code = 1
 			printerr("lượt %d (seed %d): %s" % [i + 1, seed0 + i, "; ".join(PackedStringArray(r["loi"]))])
@@ -385,7 +391,7 @@ func _run_chain(args: Dictionary, level: String, seed0: int, per_run_min: float,
 		print("  %-10s lượt %3d · %6.2f giờ (mục tiêu %.1f–%.1f, lệch %+.0f%%) · đã tiêu %d (ước %d)" % [m, reached[m]["luot"], h,
 			t[0], t[1], dev * 100.0, reached[m]["da_tieu"], t[2]])
 	if args.has("ra"):
-		var out := {"cau_hinh": {"bot": level, "chuoi_luot": n, "tieu_tien": policy, "quang_cao": ads, "seed_dau": seed0,
+		var out := {"cau_hinh": {"bot": level, "nguoi_moi": novice, "chuoi_luot": n, "tieu_tien": policy, "quang_cao": ads, "seed_dau": seed0,
 			"hoi_sinh": revive, "phut_moi_luot": per_run_min}, "moc": miles, "gio_choi": snappedf(play_s / 3600.0, 0.01),
 			"ho_so_cuoi": {"mat_trong": p["mat_trong"], "vu_khi": p["vu_khi"], "ky_nang_mo": p["ky_nang_mo"], "vo_so": p["vo_so"],
 				"da_tieu": p["da_tieu"], "chuong_thang": p["chuong_thang"], "ac_mong_thang": p["ac_mong_thang"]}, "luot": rows}
@@ -437,11 +443,12 @@ func _load_trial_data(rules: RulesData, path: String) -> String:
 	var targets := {"ngan_sach": rules.budget, "nguoi_choi": rules.player, "vat_the": rules.props}
 	# 28/10 (story 005): thêm bảng theo id — quai {id: {...}} (hàng quai.json), trum {id: {...}} (assets/data/trum/<id>.json),
 	# chuong {"2": {...}} (hàng chuong.json), mat_trong {id: {...}} (hàng mat_trong.json, vd. {"mt_mau": {"tham_so": {"mau": [10, 15, 20]}}}).
-	var tables := {"quai": rules.enemies, "chuong": rules.chapters, "mat_trong": rules.drum}
+	# 29/10 (story 006 AC5): thêm vu_khi {id: {...}} (hàng vu_khi.json, vd. {"lao_dong": {"gia_nang": [800, 1600, 2900, 4600]}}) — thử giá Lò Đúc.
+	var tables := {"quai": rules.enemies, "chuong": rules.chapters, "mat_trong": rules.drum, "vu_khi": rules.weapons}
 	var keys: PackedStringArray = []
 	for k: String in (v as Dictionary).keys():
 		if not ((v as Dictionary)[k] is Dictionary) or not (targets.has(k) or tables.has(k) or k == "trum"):
-			return "--du-lieu-thu: khóa lạ hoặc không phải đối tượng '%s' (có: ngan_sach, nguoi_choi, vat_the, quai, trum, chuong, mat_trong)" % k
+			return "--du-lieu-thu: khóa lạ hoặc không phải đối tượng '%s' (có: ngan_sach, nguoi_choi, vat_the, quai, trum, chuong, mat_trong, vu_khi)" % k
 		if targets.has(k):
 			_deep_merge(targets[k], (v as Dictionary)[k])
 		else:

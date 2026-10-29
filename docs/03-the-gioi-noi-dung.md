@@ -340,8 +340,8 @@ Máu tính theo công thức 02 §11.1: `máu = DPS_hiệu_dụng × T_giữa ×
 | Ngư Tinh | 48 (ch1, phòng 20) | 120 s | ≈ 1,3 (miệng ×3, choáng ×2, sắt nung 240) | 7.500 | 12.000 | 90–150 s | 30 |
 | Cáo Ba Đuôi | 28 (ch2, phòng 10; đo 28/10: 26) | 60 s | 1,0 | 1.700 | 2.720 | 45–75 s (đo 28/10: 64,5 s) | 45 |
 | Hồ Tinh | 40 (ch2, phòng 20; đo 28/10, bảng cũ 64) | 120 s | ≈ 1,15 (nước dâng ×1,2 ở pha 3; bản giả hồi 1%) | 5.500 | 8.800 | 90–150 s (đo 28/10: 140,3 s) | 45 |
-| Rết Tinh | 31 (ch3, phòng 10; 29/10 tính lại ×1,47, bảng cũ 35; đo luyện trùm 28,5) | 60 s | 1,0 | 1.900 | 3.040 | 45–75 s (đo luyện trùm 29/10: 67,2 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 56,9 s, hạ 87%) | 60 |
-| Mộc Tinh | 70 (ch3, phòng 20; 29/10 tính lại ×1,47, bảng cũ 80) | 120 s | ≈ 0,71 theo công thức; **đo ≈ 0,4** (đi đánh trống là không bắn — 02 §11.1) | 4.300 (theo đo; công thức 6.000) | 6.880 | 90–150 s (đo luyện trùm 29/10: 139,3 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 110,6 s, hạ 84%, phá giáp trung vị 6,5) | 60 |
+| Rết Tinh | 31 (ch3, phòng 10; 29/10 tính lại ×1,47, bảng cũ 35; đo luyện trùm 28,5) | 60 s | 1,0 | 1.900 | 3.040 | 45–75 s (đo luyện trùm 29/10: 67,2 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 56,9 s, hạ 87%; `hoan_hao` luyện trùm 20 seed 29/10 tối: Thường 66,5 s, Ác Mộng 76,0 s, 0 chết) | 60 |
+| Mộc Tinh | 70 (ch3, phòng 20; 29/10 tính lại ×1,47, bảng cũ 80) | 120 s | ≈ 0,71 theo công thức; **đo ≈ 0,4** (đi đánh trống là không bắn — 02 §11.1) | 4.300 (theo đo; công thức 6.000) | 6.880 | 90–150 s (đo luyện trùm 29/10: 139,3 s; lượt chương 3 thật 29/10 lượt 2, 200 lượt `giua_game`: 110,6 s, hạ 84%, phá giáp trung vị 6,5; `hoan_hao` luyện trùm 20 seed 29/10 tối: Thường 123,6 s, Ác Mộng 136,1 s, 0 chết) | 60 |
 
 Máu trùm **không** nhân theo chỉ số phòng (02 §8). Bot đo lại thời lượng; lệch thì sửa DPS ở 02 §11.1 rồi tính lại cột Máu.
 

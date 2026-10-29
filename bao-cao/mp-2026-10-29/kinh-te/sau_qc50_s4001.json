@@ -1,0 +1,2318 @@
+{
+  "cau_hinh": {
+    "bot": "trung_binh",
+    "chuoi_luot": 400,
+    "hoi_sinh": "no",
+    "nguoi_moi": 3,
+    "phut_moi_luot": 20.0,
+    "quang_cao": "moi_luot",
+    "seed_dau": 4001,
+    "tieu_tien": "tham_lam"
+  },
+  "gio_choi": 13.04,
+  "ho_so_cuoi": {
+    "ac_mong_thang": [
+      1,
+      2,
+      3
+    ],
+    "chuong_thang": [
+      1,
+      2,
+      3
+    ],
+    "da_tieu": 130400,
+    "ky_nang_mo": [
+      "thuy_nuoc_xoay",
+      "hoa_sat_nung",
+      "hoa_lua_lan",
+      "moc_re_troi",
+      "tho_rung_dat",
+      "tr_tram_yeu"
+    ],
+    "mat_trong": {
+      "mt_bon_the": 1,
+      "mt_chi_mang": 3,
+      "mt_cho_re": 2,
+      "mt_cho_them": 1,
+      "mt_cong": 3,
+      "mt_cong_lon": 1,
+      "mt_doi_the": 2,
+      "mt_giap": 3,
+      "mt_hoi_phong": 3,
+      "mt_hoi_trum_phu": 1,
+      "mt_khoi_dau": 2,
+      "mt_long_huyet": 1,
+      "mt_long_khi_dau": 2,
+      "mt_long_mach": 1,
+      "mt_mau": 3,
+      "mt_mau_lon": 1,
+      "mt_ne_sat": 2,
+      "mt_ngu_hanh": 1,
+      "mt_nhat_so": 3,
+      "mt_phuc_mieu": 2,
+      "mt_rong_lau": 1,
+      "mt_rua_che": 2,
+      "mt_sat_trum": 2,
+      "mt_the_than": 1,
+      "mt_tinh_anh_so": 1,
+      "mt_toc_chay": 3,
+      "mt_toc_danh": 3,
+      "mt_trong_ho_menh": 1
+    },
+    "vo_so": 1240,
+    "vu_khi": {
+      "lao_dong": 5,
+      "long_chau": 5,
+      "no_dong": 5,
+      "riu_xeo": 5
+    }
+  },
+  "luot": [
+    {
+      "chuong": 1,
+      "da_tieu": 150,
+      "do_kho": "thuong",
+      "giay": 106.733333333333,
+      "ket_qua": "thua",
+      "luot": 1,
+      "mua": [
+        "mt_mau"
+      ],
+      "phong": 7,
+      "vo_so": 225
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 300,
+      "do_kho": "thuong",
+      "giay": 181.683333333333,
+      "ket_qua": "thua",
+      "luot": 2,
+      "mua": [
+        "mt_cong"
+      ],
+      "phong": 9,
+      "vo_so": 219
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 600,
+      "do_kho": "thuong",
+      "giay": 200.25,
+      "ket_qua": "thua",
+      "luot": 3,
+      "mua": [
+        "mt_toc_danh",
+        "mt_toc_chay"
+      ],
+      "phong": 9,
+      "vo_so": 214
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 1500,
+      "do_kho": "thuong",
+      "giay": 659.683333333333,
+      "ket_qua": "thang",
+      "luot": 4,
+      "mua": [
+        "mt_giap",
+        "mt_hoi_phong",
+        "mt_nhat_so",
+        "mt_chi_mang",
+        "mt_mau"
+      ],
+      "phong": 20,
+      "vo_so": 856
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 1800,
+      "do_kho": "thuong",
+      "giay": 330.3,
+      "ket_qua": "thua",
+      "luot": 5,
+      "mua": [
+        "mt_cong"
+      ],
+      "phong": 14,
+      "vo_so": 363
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 1800,
+      "do_kho": "thuong",
+      "giay": 106.516666666667,
+      "ket_qua": "thua",
+      "luot": 6,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 121
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 3000,
+      "do_kho": "thuong",
+      "giay": 585.35,
+      "ket_qua": "thua",
+      "luot": 7,
+      "mua": [
+        "mt_toc_danh",
+        "mt_toc_chay",
+        "mt_giap",
+        "mt_hoi_phong"
+      ],
+      "phong": 20,
+      "vo_so": 1039
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 3000,
+      "do_kho": "thuong",
+      "giay": 137.283333333333,
+      "ket_qua": "thua",
+      "luot": 8,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 228
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 3600,
+      "do_kho": "thuong",
+      "giay": 420.45,
+      "ket_qua": "thua",
+      "luot": 9,
+      "mua": [
+        "mt_nhat_so",
+        "mt_chi_mang"
+      ],
+      "phong": 17,
+      "vo_so": 654
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 4600,
+      "do_kho": "thuong",
+      "giay": 568.983333333333,
+      "ket_qua": "thua",
+      "luot": 10,
+      "mua": [
+        "mt_mau",
+        "mt_cong"
+      ],
+      "phong": 20,
+      "vo_so": 1078
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 6100,
+      "do_kho": "thuong",
+      "giay": 556.05,
+      "ket_qua": "thang",
+      "luot": 11,
+      "mua": [
+        "mt_toc_danh",
+        "mt_toc_chay",
+        "mt_giap"
+      ],
+      "phong": 20,
+      "vo_so": 1264
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 6100,
+      "do_kho": "thuong",
+      "giay": 151.633333333333,
+      "ket_qua": "thua",
+      "luot": 12,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 316
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 6600,
+      "do_kho": "thuong",
+      "giay": 99.0333333333333,
+      "ket_qua": "thua",
+      "luot": 13,
+      "mua": [
+        "mt_hoi_phong"
+      ],
+      "phong": 7,
+      "vo_so": 226
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 7100,
+      "do_kho": "thuong",
+      "giay": 266.15,
+      "ket_qua": "thua",
+      "luot": 14,
+      "mua": [
+        "mt_nhat_so"
+      ],
+      "phong": 10,
+      "vo_so": 444
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 7600,
+      "do_kho": "thuong",
+      "giay": 147.366666666667,
+      "ket_qua": "thua",
+      "luot": 15,
+      "mua": [
+        "mt_chi_mang"
+      ],
+      "phong": 9,
+      "vo_so": 391
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 7600,
+      "do_kho": "thuong",
+      "giay": 194.9,
+      "ket_qua": "thua",
+      "luot": 16,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 454
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 8200,
+      "do_kho": "thuong",
+      "giay": 60.9,
+      "ket_qua": "thua",
+      "luot": 17,
+      "mua": [
+        "vk:lao_dong"
+      ],
+      "phong": 4,
+      "vo_so": 126
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 8200,
+      "do_kho": "thuong",
+      "giay": 107.516666666667,
+      "ket_qua": "thua",
+      "luot": 18,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 228
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 8200,
+      "do_kho": "thuong",
+      "giay": 147.266666666667,
+      "ket_qua": "thua",
+      "luot": 19,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 304
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 8800,
+      "do_kho": "thuong",
+      "giay": 101.383333333333,
+      "ket_qua": "thua",
+      "luot": 20,
+      "mua": [
+        "vk:no_dong"
+      ],
+      "phong": 7,
+      "vo_so": 250
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 8800,
+      "do_kho": "thuong",
+      "giay": 148.116666666667,
+      "ket_qua": "thua",
+      "luot": 21,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 276
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 9400,
+      "do_kho": "thuong",
+      "giay": 119.083333333333,
+      "ket_qua": "thua",
+      "luot": 22,
+      "mua": [
+        "vk:riu_xeo"
+      ],
+      "phong": 8,
+      "vo_so": 318
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 9400,
+      "do_kho": "thuong",
+      "giay": 90.6666666666667,
+      "ket_qua": "thua",
+      "luot": 23,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 168
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 9400,
+      "do_kho": "thuong",
+      "giay": 251.45,
+      "ket_qua": "thua",
+      "luot": 24,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 511
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 10500,
+      "do_kho": "thuong",
+      "giay": 137.166666666667,
+      "ket_qua": "thua",
+      "luot": 25,
+      "mua": [
+        "mt_doi_the"
+      ],
+      "phong": 9,
+      "vo_so": 409
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 10500,
+      "do_kho": "thuong",
+      "giay": 185.7,
+      "ket_qua": "thua",
+      "luot": 26,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 574
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 10500,
+      "do_kho": "thuong",
+      "giay": 120.116666666667,
+      "ket_qua": "thua",
+      "luot": 27,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 241
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 11600,
+      "do_kho": "thuong",
+      "giay": 126.35,
+      "ket_qua": "thua",
+      "luot": 28,
+      "mua": [
+        "mt_khoi_dau"
+      ],
+      "phong": 8,
+      "vo_so": 304
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 11600,
+      "do_kho": "thuong",
+      "giay": 84.3666666666667,
+      "ket_qua": "thua",
+      "luot": 29,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 171
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 11600,
+      "do_kho": "thuong",
+      "giay": 206.5,
+      "ket_qua": "thua",
+      "luot": 30,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 444
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 11600,
+      "do_kho": "thuong",
+      "giay": 143.533333333333,
+      "ket_qua": "thua",
+      "luot": 31,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 279
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 12700,
+      "do_kho": "thuong",
+      "giay": 265.916666666667,
+      "ket_qua": "thua",
+      "luot": 32,
+      "mua": [
+        "mt_long_khi_dau"
+      ],
+      "phong": 14,
+      "vo_so": 463
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 12700,
+      "do_kho": "thuong",
+      "giay": 80.2833333333333,
+      "ket_qua": "thua",
+      "luot": 33,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 174
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 12700,
+      "do_kho": "thuong",
+      "giay": 210.0,
+      "ket_qua": "thua",
+      "luot": 34,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 202
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 13800,
+      "do_kho": "thuong",
+      "giay": 202.35,
+      "ket_qua": "thua",
+      "luot": 35,
+      "mua": [
+        "mt_phuc_mieu"
+      ],
+      "phong": 10,
+      "vo_so": 471
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 13800,
+      "do_kho": "thuong",
+      "giay": 246.116666666667,
+      "ket_qua": "thua",
+      "luot": 36,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 378
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 13800,
+      "do_kho": "thuong",
+      "giay": 89.5833333333333,
+      "ket_qua": "thua",
+      "luot": 37,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 168
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 14900,
+      "do_kho": "thuong",
+      "giay": 164.8,
+      "ket_qua": "thua",
+      "luot": 38,
+      "mua": [
+        "mt_cho_re"
+      ],
+      "phong": 10,
+      "vo_so": 457
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 16000,
+      "do_kho": "thuong",
+      "giay": 593.083333333333,
+      "ket_qua": "thua",
+      "luot": 39,
+      "mua": [
+        "mt_sat_trum"
+      ],
+      "phong": 20,
+      "vo_so": 1360
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 16000,
+      "do_kho": "thuong",
+      "giay": 97.1666666666667,
+      "ket_qua": "thua",
+      "luot": 40,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 238
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 17100,
+      "do_kho": "thuong",
+      "giay": 290.816666666667,
+      "ket_qua": "thua",
+      "luot": 41,
+      "mua": [
+        "mt_rua_che"
+      ],
+      "phong": 14,
+      "vo_so": 646
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 17100,
+      "do_kho": "thuong",
+      "giay": 318.766666666667,
+      "ket_qua": "thua",
+      "luot": 42,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 468
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 18800,
+      "do_kho": "thuong",
+      "giay": 489.9,
+      "ket_qua": "thang",
+      "luot": 43,
+      "mua": [
+        "vk:long_chau",
+        "mt_ne_sat"
+      ],
+      "phong": 20,
+      "vo_so": 1516
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 18800,
+      "do_kho": "ac_mong",
+      "giay": 264.8,
+      "ket_qua": "thua",
+      "luot": 44,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 454
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 18800,
+      "do_kho": "ac_mong",
+      "giay": 168.583333333333,
+      "ket_qua": "thua",
+      "luot": 45,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 258
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 20400,
+      "do_kho": "ac_mong",
+      "giay": 391.783333333333,
+      "ket_qua": "thua",
+      "luot": 46,
+      "mua": [
+        "vk:lao_dong"
+      ],
+      "phong": 17,
+      "vo_so": 976
+    },
+    {
+      "chuong": 1,
+      "da_tieu": 22000,
+      "do_kho": "ac_mong",
+      "giay": 714.566666666667,
+      "ket_qua": "thang",
+      "luot": 47,
+      "mua": [
+        "vk:no_dong"
+      ],
+      "phong": 20,
+      "vo_so": 1530
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 22000,
+      "do_kho": "ac_mong",
+      "giay": 168.866666666667,
+      "ket_qua": "thua",
+      "luot": 48,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 373
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 22000,
+      "do_kho": "ac_mong",
+      "giay": 355.066666666667,
+      "ket_qua": "thua",
+      "luot": 49,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 469
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 23600,
+      "do_kho": "ac_mong",
+      "giay": 228.433333333333,
+      "ket_qua": "thua",
+      "luot": 50,
+      "mua": [
+        "vk:riu_xeo"
+      ],
+      "phong": 9,
+      "vo_so": 489
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 23600,
+      "do_kho": "ac_mong",
+      "giay": 336.633333333333,
+      "ket_qua": "thua",
+      "luot": 51,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 661
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 23600,
+      "do_kho": "ac_mong",
+      "giay": 364.083333333333,
+      "ket_qua": "thua",
+      "luot": 52,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 367
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 25200,
+      "do_kho": "ac_mong",
+      "giay": 224.033333333333,
+      "ket_qua": "thua",
+      "luot": 53,
+      "mua": [
+        "vk:long_chau"
+      ],
+      "phong": 9,
+      "vo_so": 454
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 25200,
+      "do_kho": "ac_mong",
+      "giay": 378.666666666667,
+      "ket_qua": "thua",
+      "luot": 54,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 634
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 25200,
+      "do_kho": "ac_mong",
+      "giay": 227.683333333333,
+      "ket_qua": "thua",
+      "luot": 55,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 546
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 25200,
+      "do_kho": "ac_mong",
+      "giay": 396.05,
+      "ket_qua": "thua",
+      "luot": 56,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 585
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 27100,
+      "do_kho": "ac_mong",
+      "giay": 386.05,
+      "ket_qua": "thua",
+      "luot": 57,
+      "mua": [
+        "mt_doi_the"
+      ],
+      "phong": 14,
+      "vo_so": 783
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 27100,
+      "do_kho": "ac_mong",
+      "giay": 293.866666666667,
+      "ket_qua": "thua",
+      "luot": 58,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 582
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 27100,
+      "do_kho": "ac_mong",
+      "giay": 198.983333333333,
+      "ket_qua": "thua",
+      "luot": 59,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 477
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 29000,
+      "do_kho": "ac_mong",
+      "giay": 188.3,
+      "ket_qua": "thua",
+      "luot": 60,
+      "mua": [
+        "mt_khoi_dau"
+      ],
+      "phong": 8,
+      "vo_so": 358
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 29000,
+      "do_kho": "ac_mong",
+      "giay": 208.383333333333,
+      "ket_qua": "thua",
+      "luot": 61,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 501
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 29000,
+      "do_kho": "ac_mong",
+      "giay": 187.066666666667,
+      "ket_qua": "thua",
+      "luot": 62,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 664
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 29000,
+      "do_kho": "ac_mong",
+      "giay": 188.033333333333,
+      "ket_qua": "thua",
+      "luot": 63,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 451
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 30900,
+      "do_kho": "ac_mong",
+      "giay": 164.816666666667,
+      "ket_qua": "thua",
+      "luot": 64,
+      "mua": [
+        "mt_long_khi_dau"
+      ],
+      "phong": 8,
+      "vo_so": 364
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 30900,
+      "do_kho": "ac_mong",
+      "giay": 113.966666666667,
+      "ket_qua": "thua",
+      "luot": 65,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 169
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 30900,
+      "do_kho": "ac_mong",
+      "giay": 191.333333333333,
+      "ket_qua": "thua",
+      "luot": 66,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 553
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 30900,
+      "do_kho": "ac_mong",
+      "giay": 191.166666666667,
+      "ket_qua": "thua",
+      "luot": 67,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 504
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 32800,
+      "do_kho": "ac_mong",
+      "giay": 234.233333333333,
+      "ket_qua": "thua",
+      "luot": 68,
+      "mua": [
+        "mt_phuc_mieu"
+      ],
+      "phong": 10,
+      "vo_so": 516
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 32800,
+      "do_kho": "ac_mong",
+      "giay": 537.8,
+      "ket_qua": "thua",
+      "luot": 69,
+      "mua": [],
+      "phong": 17,
+      "vo_so": 1074
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 32800,
+      "do_kho": "ac_mong",
+      "giay": 123.616666666667,
+      "ket_qua": "thua",
+      "luot": 70,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 291
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 32800,
+      "do_kho": "ac_mong",
+      "giay": 155.8,
+      "ket_qua": "thua",
+      "luot": 71,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 376
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 34700,
+      "do_kho": "ac_mong",
+      "giay": 378.433333333333,
+      "ket_qua": "thua",
+      "luot": 72,
+      "mua": [
+        "mt_cho_re"
+      ],
+      "phong": 13,
+      "vo_so": 609
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 34700,
+      "do_kho": "ac_mong",
+      "giay": 183.983333333333,
+      "ket_qua": "thua",
+      "luot": 73,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 318
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 34700,
+      "do_kho": "ac_mong",
+      "giay": 176.883333333333,
+      "ket_qua": "thua",
+      "luot": 74,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 460
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 373.383333333333,
+      "ket_qua": "thua",
+      "luot": 75,
+      "mua": [
+        "mt_sat_trum"
+      ],
+      "phong": 14,
+      "vo_so": 678
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 132.166666666667,
+      "ket_qua": "thua",
+      "luot": 76,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 291
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 117.9,
+      "ket_qua": "thua",
+      "luot": 77,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 189
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 140.133333333333,
+      "ket_qua": "thua",
+      "luot": 78,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 283
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 141.933333333333,
+      "ket_qua": "thua",
+      "luot": 79,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 312
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 36600,
+      "do_kho": "ac_mong",
+      "giay": 169.133333333333,
+      "ket_qua": "thua",
+      "luot": 80,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 355
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 38500,
+      "do_kho": "ac_mong",
+      "giay": 190.816666666667,
+      "ket_qua": "thua",
+      "luot": 81,
+      "mua": [
+        "mt_rua_che"
+      ],
+      "phong": 9,
+      "vo_so": 436
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 38500,
+      "do_kho": "ac_mong",
+      "giay": 155.466666666667,
+      "ket_qua": "thua",
+      "luot": 82,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 327
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 38500,
+      "do_kho": "ac_mong",
+      "giay": 461.75,
+      "ket_qua": "thua",
+      "luot": 83,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 688
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 38500,
+      "do_kho": "ac_mong",
+      "giay": 246.966666666667,
+      "ket_qua": "thua",
+      "luot": 84,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 661
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 40400,
+      "do_kho": "ac_mong",
+      "giay": 320.183333333333,
+      "ket_qua": "thua",
+      "luot": 85,
+      "mua": [
+        "mt_ne_sat"
+      ],
+      "phong": 12,
+      "vo_so": 367
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 40400,
+      "do_kho": "ac_mong",
+      "giay": 428.85,
+      "ket_qua": "thua",
+      "luot": 86,
+      "mua": [],
+      "phong": 17,
+      "vo_so": 946
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 40400,
+      "do_kho": "ac_mong",
+      "giay": 153.066666666667,
+      "ket_qua": "thua",
+      "luot": 87,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 283
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 43400,
+      "do_kho": "ac_mong",
+      "giay": 728.0,
+      "ket_qua": "thua",
+      "luot": 88,
+      "mua": [
+        "vk:lao_dong"
+      ],
+      "phong": 20,
+      "vo_so": 2128
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 43400,
+      "do_kho": "ac_mong",
+      "giay": 493.533333333333,
+      "ket_qua": "thua",
+      "luot": 89,
+      "mua": [],
+      "phong": 20,
+      "vo_so": 1606
+    },
+    {
+      "chuong": 2,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 602.25,
+      "ket_qua": "thang",
+      "luot": 90,
+      "mua": [
+        "vk:no_dong"
+      ],
+      "phong": 20,
+      "vo_so": 1749
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 95.5833333333333,
+      "ket_qua": "thua",
+      "luot": 91,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 214
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 148.35,
+      "ket_qua": "thua",
+      "luot": 92,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 412
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 105.1,
+      "ket_qua": "thua",
+      "luot": 93,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 210
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 105.183333333333,
+      "ket_qua": "thua",
+      "luot": 94,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 222
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 140.7,
+      "ket_qua": "thua",
+      "luot": 95,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 450
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 30.3333333333333,
+      "ket_qua": "thua",
+      "luot": 96,
+      "mua": [],
+      "phong": 2,
+      "vo_so": 46
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 46400,
+      "do_kho": "ac_mong",
+      "giay": 155.05,
+      "ket_qua": "thua",
+      "luot": 97,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 456
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 253.35,
+      "ket_qua": "thua",
+      "luot": 98,
+      "mua": [
+        "vk:riu_xeo"
+      ],
+      "phong": 10,
+      "vo_so": 616
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 145.85,
+      "ket_qua": "thua",
+      "luot": 99,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 298
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 145.966666666667,
+      "ket_qua": "thua",
+      "luot": 100,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 397
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 244.35,
+      "ket_qua": "thua",
+      "luot": 101,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 633
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 53.8833333333333,
+      "ket_qua": "thua",
+      "luot": 102,
+      "mua": [],
+      "phong": 3,
+      "vo_so": 126
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 106.266666666667,
+      "ket_qua": "thua",
+      "luot": 103,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 301
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 49400,
+      "do_kho": "ac_mong",
+      "giay": 210.75,
+      "ket_qua": "thua",
+      "luot": 104,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 496
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 408.766666666667,
+      "ket_qua": "thua",
+      "luot": 105,
+      "mua": [
+        "vk:long_chau"
+      ],
+      "phong": 14,
+      "vo_so": 870
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 217.616666666667,
+      "ket_qua": "thua",
+      "luot": 106,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 696
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 129.283333333333,
+      "ket_qua": "thua",
+      "luot": 107,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 322
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 167.766666666667,
+      "ket_qua": "thua",
+      "luot": 108,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 501
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 252.716666666667,
+      "ket_qua": "thua",
+      "luot": 109,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 645
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 52400,
+      "do_kho": "ac_mong",
+      "giay": 173.666666666667,
+      "ket_qua": "thua",
+      "luot": 110,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 444
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 55800,
+      "do_kho": "ac_mong",
+      "giay": 532.75,
+      "ket_qua": "thua",
+      "luot": 111,
+      "mua": [
+        "mt_the_than"
+      ],
+      "phong": 19,
+      "vo_so": 1666
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 55800,
+      "do_kho": "ac_mong",
+      "giay": 211.3,
+      "ket_qua": "thua",
+      "luot": 112,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 648
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 55800,
+      "do_kho": "ac_mong",
+      "giay": 239.65,
+      "ket_qua": "thua",
+      "luot": 113,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 681
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 229.466666666667,
+      "ket_qua": "thua",
+      "luot": 114,
+      "mua": [
+        "mt_bon_the"
+      ],
+      "phong": 10,
+      "vo_so": 621
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 141.533333333333,
+      "ket_qua": "thua",
+      "luot": 115,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 390
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 178.716666666667,
+      "ket_qua": "thua",
+      "luot": 116,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 390
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 289.55,
+      "ket_qua": "thua",
+      "luot": 117,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 429
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 260.983333333333,
+      "ket_qua": "thua",
+      "luot": 118,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 499
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 172.1,
+      "ket_qua": "thua",
+      "luot": 119,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 429
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 123.3,
+      "ket_qua": "thua",
+      "luot": 120,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 241
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 84.3,
+      "ket_qua": "thua",
+      "luot": 121,
+      "mua": [],
+      "phong": 4,
+      "vo_so": 178
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 59200,
+      "do_kho": "ac_mong",
+      "giay": 318.833333333333,
+      "ket_qua": "thua",
+      "luot": 122,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 594
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 293.633333333333,
+      "ket_qua": "thua",
+      "luot": 123,
+      "mua": [
+        "mt_rong_lau"
+      ],
+      "phong": 10,
+      "vo_so": 669
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 162.85,
+      "ket_qua": "thua",
+      "luot": 124,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 349
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 306.25,
+      "ket_qua": "thua",
+      "luot": 125,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 738
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 153.816666666667,
+      "ket_qua": "thua",
+      "luot": 126,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 400
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 170.616666666667,
+      "ket_qua": "thua",
+      "luot": 127,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 385
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 62600,
+      "do_kho": "ac_mong",
+      "giay": 160.066666666667,
+      "ket_qua": "thua",
+      "luot": 128,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 441
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 265.666666666667,
+      "ket_qua": "thua",
+      "luot": 129,
+      "mua": [
+        "mt_mau_lon"
+      ],
+      "phong": 10,
+      "vo_so": 633
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 183.633333333333,
+      "ket_qua": "thua",
+      "luot": 130,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 489
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 155.666666666667,
+      "ket_qua": "thua",
+      "luot": 131,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 532
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 141.433333333333,
+      "ket_qua": "thua",
+      "luot": 132,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 438
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 327.4,
+      "ket_qua": "thua",
+      "luot": 133,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 498
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 420.516666666667,
+      "ket_qua": "thua",
+      "luot": 134,
+      "mua": [],
+      "phong": 12,
+      "vo_so": 507
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 66000,
+      "do_kho": "ac_mong",
+      "giay": 206.95,
+      "ket_qua": "thua",
+      "luot": 135,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 588
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 117.433333333333,
+      "ket_qua": "thua",
+      "luot": 136,
+      "mua": [
+        "mt_cong_lon"
+      ],
+      "phong": 7,
+      "vo_so": 306
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 332.366666666667,
+      "ket_qua": "thua",
+      "luot": 137,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 672
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 171.466666666667,
+      "ket_qua": "thua",
+      "luot": 138,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 457
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 340.966666666667,
+      "ket_qua": "thua",
+      "luot": 139,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 831
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 134.15,
+      "ket_qua": "thua",
+      "luot": 140,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 322
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 148.016666666667,
+      "ket_qua": "thua",
+      "luot": 141,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 388
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 19.95,
+      "ket_qua": "thua",
+      "luot": 142,
+      "mua": [],
+      "phong": 1,
+      "vo_so": 0
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 69400,
+      "do_kho": "ac_mong",
+      "giay": 384.25,
+      "ket_qua": "thua",
+      "luot": 143,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 583
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 353.683333333333,
+      "ket_qua": "thua",
+      "luot": 144,
+      "mua": [
+        "mt_hoi_trum_phu"
+      ],
+      "phong": 13,
+      "vo_so": 714
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 192.333333333333,
+      "ket_qua": "thua",
+      "luot": 145,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 648
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 92.4666666666667,
+      "ket_qua": "thua",
+      "luot": 146,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 234
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 116.533333333333,
+      "ket_qua": "thua",
+      "luot": 147,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 349
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 119.716666666667,
+      "ket_qua": "thua",
+      "luot": 148,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 262
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 320.183333333333,
+      "ket_qua": "thua",
+      "luot": 149,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 670
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 72800,
+      "do_kho": "ac_mong",
+      "giay": 99.6666666666667,
+      "ket_qua": "thua",
+      "luot": 150,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 258
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 76200,
+      "do_kho": "ac_mong",
+      "giay": 315.066666666667,
+      "ket_qua": "thua",
+      "luot": 151,
+      "mua": [
+        "mt_tinh_anh_so"
+      ],
+      "phong": 14,
+      "vo_so": 889
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 76200,
+      "do_kho": "ac_mong",
+      "giay": 134.183333333333,
+      "ket_qua": "thua",
+      "luot": 152,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 465
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 76200,
+      "do_kho": "ac_mong",
+      "giay": 299.35,
+      "ket_qua": "thua",
+      "luot": 153,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 1219
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 257.466666666667,
+      "ket_qua": "thua",
+      "luot": 154,
+      "mua": [
+        "mt_cho_them"
+      ],
+      "phong": 14,
+      "vo_so": 1164
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 140.35,
+      "ket_qua": "thua",
+      "luot": 155,
+      "mua": [],
+      "phong": 7,
+      "vo_so": 409
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 244.116666666667,
+      "ket_qua": "thua",
+      "luot": 156,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 907
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 333.75,
+      "ket_qua": "thua",
+      "luot": 157,
+      "mua": [],
+      "phong": 14,
+      "vo_so": 969
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 182.683333333333,
+      "ket_qua": "thua",
+      "luot": 158,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 561
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 159.35,
+      "ket_qua": "thua",
+      "luot": 159,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 556
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 79600,
+      "do_kho": "ac_mong",
+      "giay": 190.783333333333,
+      "ket_qua": "thua",
+      "luot": 160,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 768
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 148.85,
+      "ket_qua": "thua",
+      "luot": 161,
+      "mua": [
+        "vk:lao_dong"
+      ],
+      "phong": 9,
+      "vo_so": 724
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 100.1,
+      "ket_qua": "thua",
+      "luot": 162,
+      "mua": [],
+      "phong": 4,
+      "vo_so": 306
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 254.633333333333,
+      "ket_qua": "thua",
+      "luot": 163,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 1006
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 161.5,
+      "ket_qua": "thua",
+      "luot": 164,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 621
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 79.8666666666667,
+      "ket_qua": "thua",
+      "luot": 165,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 253
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 204.666666666667,
+      "ket_qua": "thua",
+      "luot": 166,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 915
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 21.2,
+      "ket_qua": "thua",
+      "luot": 167,
+      "mua": [],
+      "phong": 1,
+      "vo_so": 0
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 84300,
+      "do_kho": "ac_mong",
+      "giay": 186.233333333333,
+      "ket_qua": "thua",
+      "luot": 168,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 1072
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 89000,
+      "do_kho": "ac_mong",
+      "giay": 797.033333333333,
+      "ket_qua": "thang",
+      "luot": 169,
+      "mua": [
+        "vk:no_dong"
+      ],
+      "phong": 20,
+      "vo_so": 3508
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 89000,
+      "do_kho": "ac_mong",
+      "giay": 293.083333333333,
+      "ket_qua": "thua",
+      "luot": 170,
+      "mua": [],
+      "phong": 13,
+      "vo_so": 892
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 89000,
+      "do_kho": "ac_mong",
+      "giay": 96.7666666666667,
+      "ket_qua": "thua",
+      "luot": 171,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 253
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 93700,
+      "do_kho": "ac_mong",
+      "giay": 656.216666666667,
+      "ket_qua": "thang",
+      "luot": 172,
+      "mua": [
+        "vk:riu_xeo"
+      ],
+      "phong": 20,
+      "vo_so": 3166
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 93700,
+      "do_kho": "ac_mong",
+      "giay": 119.95,
+      "ket_qua": "thua",
+      "luot": 173,
+      "mua": [],
+      "phong": 6,
+      "vo_so": 258
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 93700,
+      "do_kho": "ac_mong",
+      "giay": 215.933333333333,
+      "ket_qua": "thua",
+      "luot": 174,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 919
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 93700,
+      "do_kho": "ac_mong",
+      "giay": 171.466666666667,
+      "ket_qua": "thua",
+      "luot": 175,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 612
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 98400,
+      "do_kho": "ac_mong",
+      "giay": 329.1,
+      "ket_qua": "thua",
+      "luot": 176,
+      "mua": [
+        "vk:long_chau"
+      ],
+      "phong": 16,
+      "vo_so": 1440
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 98400,
+      "do_kho": "ac_mong",
+      "giay": 458.316666666667,
+      "ket_qua": "thua",
+      "luot": 177,
+      "mua": [],
+      "phong": 17,
+      "vo_so": 1876
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 98400,
+      "do_kho": "ac_mong",
+      "giay": 181.45,
+      "ket_qua": "thua",
+      "luot": 178,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 775
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 98400,
+      "do_kho": "ac_mong",
+      "giay": 536.55,
+      "ket_qua": "thang",
+      "luot": 179,
+      "mua": [],
+      "phong": 20,
+      "vo_so": 3126
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 106400,
+      "do_kho": "ac_mong",
+      "giay": 433.216666666667,
+      "ket_qua": "thua",
+      "luot": 180,
+      "mua": [
+        "mt_long_mach"
+      ],
+      "phong": 18,
+      "vo_so": 2286
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 106400,
+      "do_kho": "ac_mong",
+      "giay": 191.666666666667,
+      "ket_qua": "thua",
+      "luot": 181,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 900
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 106400,
+      "do_kho": "ac_mong",
+      "giay": 604.866666666667,
+      "ket_qua": "thang",
+      "luot": 182,
+      "mua": [],
+      "phong": 20,
+      "vo_so": 3493
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 106400,
+      "do_kho": "ac_mong",
+      "giay": 241.65,
+      "ket_qua": "thua",
+      "luot": 183,
+      "mua": [],
+      "phong": 10,
+      "vo_so": 1114
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 114400,
+      "do_kho": "ac_mong",
+      "giay": 590.766666666667,
+      "ket_qua": "thua",
+      "luot": 184,
+      "mua": [
+        "mt_ngu_hanh"
+      ],
+      "phong": 19,
+      "vo_so": 3040
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 114400,
+      "do_kho": "ac_mong",
+      "giay": 579.716666666667,
+      "ket_qua": "thang",
+      "luot": 185,
+      "mua": [],
+      "phong": 20,
+      "vo_so": 3633
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 122400,
+      "do_kho": "ac_mong",
+      "giay": 597.916666666667,
+      "ket_qua": "thang",
+      "luot": 186,
+      "mua": [
+        "mt_trong_ho_menh"
+      ],
+      "phong": 20,
+      "vo_so": 3793
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 122400,
+      "do_kho": "ac_mong",
+      "giay": 164.233333333333,
+      "ket_qua": "thua",
+      "luot": 187,
+      "mua": [],
+      "phong": 9,
+      "vo_so": 624
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 122400,
+      "do_kho": "ac_mong",
+      "giay": 127.716666666667,
+      "ket_qua": "thua",
+      "luot": 188,
+      "mua": [],
+      "phong": 8,
+      "vo_so": 508
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 122400,
+      "do_kho": "ac_mong",
+      "giay": 589.4,
+      "ket_qua": "thang",
+      "luot": 189,
+      "mua": [],
+      "phong": 20,
+      "vo_so": 3492
+    },
+    {
+      "chuong": 3,
+      "da_tieu": 130400,
+      "do_kho": "ac_mong",
+      "giay": 617.783333333333,
+      "ket_qua": "thang",
+      "luot": 190,
+      "mua": [
+        "mt_long_huyet"
+      ],
+      "phong": 20,
+      "vo_so": 3265
+    }
+  ],
+  "moc": {
+    "ac_mong_3": {
+      "da_tieu": 89000,
+      "gio": 10.87,
+      "lech": -0.396,
+      "luot": 169
+    },
+    "day_du": {
+      "da_tieu": 130400,
+      "gio": 13.04,
+      "lech": -0.478,
+      "luot": 190
+    },
+    "thang_c1": {
+      "da_tieu": 1500,
+      "gio": 0.32,
+      "lech": -0.36,
+      "luot": 4
+    },
+    "thang_c2": {
+      "da_tieu": 6100,
+      "gio": 1.07,
+      "lech": -0.572,
+      "luot": 11
+    },
+    "thang_c3": {
+      "da_tieu": 18800,
+      "gio": 2.72,
+      "lech": -0.547,
+      "luot": 43
+    }
+  }
+}

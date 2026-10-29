@@ -786,18 +786,21 @@ func test_shell_drop_and_pickup(t: Object) -> bool:
 
 func test_shell_multipliers(t: Object) -> bool:
 	var w := sandbox(1, {"do_kho": "ac_mong"})
-	t.near(w.shell_mult(), 1.5, 0.0001, "Ác Mộng ×1,5")
+	# 29/10 (story 006 AC5, 04 §2.1): Ác Mộng ×1,5 → ×1,25 — đọc data, không chép số.
+	var am := float(((w.rules.budget["do_kho"] as Dictionary)["ac_mong"] as Dictionary)["vo_so"])
+	t.near(am, 1.25, 0.0001, "ngan_sach.json: Ác Mộng vỏ sò ×1,25 (04 §2.1)")
+	t.near(w.shell_mult(), am, 0.0001, "Ác Mộng × hệ số data")
 	w.player.stats["shell_pct"] = 0.2
-	t.near(w.shell_mult(), 1.8, 0.0001, "% nhặt thêm nhân sau (Ngọc Biển Đông +20%)")
+	t.near(w.shell_mult(), am * 1.2, 0.0001, "% nhặt thêm nhân sau (Ngọc Biển Đông +20%)")
 	w.player.stats["shell_pct"] = 0.0
 	for i in 3:
 		w.drop_shells(w.player.pos, 1)
 	for i in 2:
 		w.step(idle())
-	t.eq(w.state.shells, 4, "3 × 1 × 1,5 = 4,5 → HUD 4")
-	t.eq(w.state.shells_milli, 4500, "giữ phần lẻ (×1000)")
+	t.eq(w.state.shells, 3, "3 × 1 × 1,25 = 3,75 → HUD 3")
+	t.eq(w.state.shells_milli, 3750, "giữ phần lẻ (×1000)")
 	var snap := w.state.to_dict()
-	t.eq(RunState.from_dict(snap).shells_milli, 4500, "phần lẻ qua lưu/tải")
+	t.eq(RunState.from_dict(snap).shells_milli, 3750, "phần lẻ qua lưu/tải")
 	return true
 
 

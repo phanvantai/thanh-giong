@@ -318,6 +318,8 @@ lượt thật (không `tao_boi`) chỉ chép băm mới khi phát lại vẫn k
   ```
   `--tieu-tien=tham_lam`: luôn mua thứ rẻ nhất đang mua được theo thứ tự ưu tiên cố định (ô Mặt Trống vòng thấp trước, rồi vũ khí đang dùng).
   `--quang-cao=khong|moi_luot`: không bao giờ / luôn nhận "+50% vỏ sò" và rương ngày bằng quảng cáo. Giờ chơi = tổng thời gian mô phỏng của các lượt.
+  `--nguoi-moi=N` (29/10, mặc định 3): N lượt đầu đời chơi bằng bot `de` (người mới) rồi mới tới `--bot` — `trung_binh` thắng lượt đầu đời (quái ×0,8)
+  ≈ 58%, `de` ≈ 10% và chết trung vị phòng 14 (đúng 04 §9 "lượt đầu chết trung vị phòng 11–14"). `--nguoi-moi=0` = cả chuỗi một mức như trước.
 - **Bot thắng không có nghĩa người thắng**: hệ số hiệu chỉnh lấy từ lượt chơi thử của chủ dự án (ghi trong `bao-cao/`).
 
 ### 9.4. Kịch bản chạm giả lập (có hình, macOS)

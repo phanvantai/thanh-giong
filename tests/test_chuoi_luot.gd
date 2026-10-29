@@ -85,3 +85,25 @@ func test_moc(t: Object) -> bool:
 	p["ac_mong_thang"] = [3, 1, 2]
 	t.eq(ChuoiLuot.milestones(p), PackedStringArray(["thang_c1", "thang_c2", "thang_c3", "ac_mong_3"]), "xong Ác Mộng")
 	return true
+
+
+## 29/10 (AC5): `nguoi_moi` lượt đầu đời là bot `de` ("Người mới", 07 §9.3), sau đó mức đã chọn; 0 = cả chuỗi một mức.
+func test_nguoi_moi_lam_quen_bang_bot_de(t: Object) -> bool:
+	t.eq(ChuoiLuot.level_for(0, "trung_binh", 3), "de", "lượt đầu đời: người mới")
+	t.eq(ChuoiLuot.level_for(2, "trung_binh", 3), "de", "lượt 3: còn làm quen")
+	t.eq(ChuoiLuot.level_for(3, "trung_binh", 3), "trung_binh", "lượt 4: mức chuẩn")
+	t.eq(ChuoiLuot.level_for(0, "trung_binh", 0), "trung_binh", "0 lượt làm quen: như trước 29/10")
+	t.check(BotProfiles.has_level(ChuoiLuot.MUC_NGUOI_MOI), "mức người mới có trong bot_profiles")
+	return true
+
+
+## 29/10 (AC5, 04 §2.1): lượt đầu đời mang về tối thiểu giá ô Mặt Trống đầu tiên; từ lượt 2 là đúng số nhặt.
+func test_luot_dau_doi_san_vo_so(t: Object) -> bool:
+	var rd := RulesData.get_default()
+	var san := MatTrong.first_carve_cost(rd)
+	var p := ChuoiLuot.new_profile()
+	t.eq(ChuoiLuot.apply_run(p, _kq(63, "thua", 1), "khong", rd), san, "lượt đầu thua sớm (63 sò) → mang về %d" % san)
+	t.eq(ChuoiLuot.apply_run(p, _kq(63, "thua", 1), "khong", rd), 63, "lượt 2: không có sàn")
+	t.check(ChuoiLuot.spend(ChuoiLuot.new_profile().merged({"vo_so": san}, true), "tham_lam", "lao_dong", rd).size() == 1,
+		"sàn đủ khắc đúng một ô")
+	return true

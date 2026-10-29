@@ -28,7 +28,7 @@ var hp: int = 0                        # 0 = chưa đặt (lấy máu tối đa)
 var hp_max: int = 0
 var long_khi: float = 0.0
 var shells: int = 0                    # vỏ sò nhặt trong lượt (HUD) = floor(shells_milli / 1000)
-var shells_milli: int = 0              # vỏ sò × 1000 (giữ phần lẻ của hệ số chương 1,4 / 1,8, Ác Mộng 1,5 — số nguyên để lưu chính xác)
+var shells_milli: int = 0              # vỏ sò × 1000 (giữ phần lẻ của hệ số chương 1,4 / 1,8, Ác Mộng 1,25 — số nguyên để lưu chính xác)
 var rerolls_free: int = 1             # lượt đổi miễn phí còn (1 gốc + Gieo Quẻ + mua ở Chợ)
 var rerolls_reserve: int = 0          # lượt dự trữ từ rương thứ Năm (`ho_so.doi_the_du_tru`) — dùng sau lượt miễn phí, chỉ trừ khi thật dùng
 var rerolls_reserve_used: int = 0     # số lượt dự trữ đã dùng trong lượt (hồ sơ trừ đi khi hết lượt, 04 §7.1)

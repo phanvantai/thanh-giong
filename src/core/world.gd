@@ -1405,11 +1405,11 @@ func drop_shells(at: Vector2, base: int) -> void:
 	push_event(Events.PICKUP_SPAWNED, {"id": id, "kind": Pickups.VO_SO, "pos": p, "amount": base})
 
 
-## Hệ số vỏ sò lúc nhặt: hệ số chương (`chuong.he_so_so`) × độ khó (`do_kho.<độ khó>.vo_so`, Ác Mộng ×1,5) × (1 + stats.shell_pct).
+## Hệ số vỏ sò lúc nhặt: hệ số chương (`chuong.he_so_so`) × độ khó (`do_kho.<độ khó>.vo_so`, Ác Mộng ×1,25 — 29/10, trước ×1,5) × (1 + stats.shell_pct).
 func shell_mult() -> float:
 	var ch := float(rules.chapter(state.chapter).get("he_so_so", 1.0))
 	var dk: Dictionary = (rules.budget.get("do_kho", {}) as Dictionary).get(state.difficulty, {})
-	var diff := float(dk.get("vo_so", 1.5 if state.difficulty == "ac_mong" else 1.0))
+	var diff := float(dk.get("vo_so", 1.25 if state.difficulty == "ac_mong" else 1.0))
 	return ch * diff * (1.0 + float(player.stats.get("shell_pct", 0.0)))
 
 

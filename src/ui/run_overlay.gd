@@ -70,6 +70,7 @@ var _pending_finish: Array = []     # [result, record] của run_finished đến
 var _new_pages: PackedStringArray = PackedStringArray()   # trang Thư Tịch mở trong lượt này (thẻ nhỏ ở Kết quả, 05 §4.8)
 var _bonus_button: Button           # Kết quả: "+50% vỏ sò (quảng cáo)" (04 §7.1 `thuong_them`, 1/lượt)
 var _bonus_done: bool = false
+var _home_shells: int = 0   # vỏ sò mang về của lượt vừa xong (MatTrong.shells_home: lượt đầu đời có sàn 150, 04 §2.1)
 var _clock: float = 0.0             # giây thật của lớp phủ (đồng hồ của TapGuard)
 var _panel_ready_at: float = -INF   # bảng trong GUARDED_PANELS: mốc nhận chạm tay; −INF = bảng không lọc
 var _tap := TapGuard.new()
@@ -454,12 +455,14 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	var room := w.state.room_index
 	if _slice_done:
 		room = mini(room, slice_end_room)
+	# 04 §2.1: lượt đầu đời mang về tối thiểu giá ô Mặt Trống đầu tiên (MatTrong.shells_home) — tính trước record_run_end (tăng so_luot).
+	_home_shells = MatTrong.shells_home(w.state.shells, int(Profile.data().get("so_luot", 0))) if rc.save_enabled else w.state.shells
 	if rc.save_enabled:
 		Profile.record_run_end(w.state.chapter, room, w.state.difficulty)
 		if result == "thang" and not _slice_done:
 			Profile.record_chapter_win(w.state.chapter, w.state.difficulty)
 		# Vỏ sò nhặt trong lượt về hồ sơ (04 §2.1 — phần thưởng đường xa / thắng: M2, Kết quả đầy đủ).
-		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + w.state.shells
+		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + _home_shells
 		Profile.save()
 	var title := tr({"thang": "ui.ket_qua.thang", "thua": "ui.ket_qua.thua", "bo": "ui.ket_qua.bo"}.get(result, "ui.ket_qua.thua") as String)
 	var title_col := UiKit.MUC
@@ -495,7 +498,7 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	var gc := CenterContainer.new()
 	gc.add_child(grid)
 	box.add_child(gc)
-	_count_target = w.state.shells
+	_count_target = _home_shells
 	_count_t = 0.0 if is_inside_tree() else 1.0
 	_count_label = _center(UiKit.label(UiKit.trf("ui.ket_qua.vo_so", "Vỏ sò: %d", [_count_target if _count_t >= 1.0 else 0]), 12, UiKit.MUC, true))
 	box.add_child(_count_label)
@@ -512,7 +515,7 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		box.add_child(_new_pages_row())
 	_bonus_button = null
 	_bonus_done = false
-	if rc.save_enabled and w.state.shells > 0 and _ads_ready("thuong_them"):
+	if rc.save_enabled and _home_shells > 0 and _ads_ready("thuong_them"):
 		_bonus_button = _add_button(box, UiKit.tr_or("ui.ket_qua.thuong_them", "+50% vỏ sò (quảng cáo)"), _on_bonus)
 		_bonus_button.name = "NutThuongThem"
 	_add_button(box, UiKit.tr_or("ui.ket_qua.ve_lang", "Về Làng"), func() -> void: village_requested.emit())
@@ -581,7 +584,7 @@ func _on_bonus_rewarded(placement: String, ok: bool) -> void:
 		if _bonus_button != null and is_instance_valid(_bonus_button):
 			_bonus_button.disabled = false
 		return
-	var shells := rc.world.state.shells
+	var shells := _home_shells
 	var extra := bonus_shells(shells)
 	Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + extra
 	Profile.save()

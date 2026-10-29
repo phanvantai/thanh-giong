@@ -27,7 +27,7 @@ kiem o_chon              # mt_mau:cap=1/3,gia=300,trang_thai=du_tien
 cho 0.5
 anh mat_trong_sau.png
 nut Long Mạch Hộ Mệnh
-kiem o_chon              # mt_long_mach:cap=0/1,gia=6000,trang_thai=khoa
+kiem o_chon              # mt_long_mach:cap=0/1,gia=8000,trang_thai=khoa
 cho 0.5
 anh mat_trong_vong_khoa.png
 nut Quay lại
@@ -41,7 +41,7 @@ cho 0.5
 anh lo_duc_truoc.png
 nut Nâng
 kiem tien                # vo_so=250,ngoc_trai=0
-kiem vk_chon             # lao_dong:cap=2/5,gia=1200,trang_thai=thieu_so
+kiem vk_chon             # lao_dong:cap=2/5,gia=1600,trang_thai=thieu_so
 cho 0.5
 anh lo_duc_nang.png
 nut Nỏ Đồng

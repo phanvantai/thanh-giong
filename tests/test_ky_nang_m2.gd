@@ -69,7 +69,7 @@ func test_so_chot_02_m2(t: Object) -> bool:
 	var no: Dictionary = rules.weapons.get("no_dong", {})
 	for k: String in CHOT_02_NO_DONG:
 		K._khop(t, K._lay(no, k), CHOT_02_NO_DONG[k], "no_dong.%s (02 §6)" % k)
-	K._khop(t, no.get("gia_nang"), [600, 1200, 2200, 3500], "Nỏ: giá nâng như Lao (04 §4)")
+	K._khop(t, no.get("gia_nang"), (rules.weapons.get("lao_dong", {}) as Dictionary).get("gia_nang"), "Nỏ: giá nâng như Lao (04 §4)")
 	return true
 
 

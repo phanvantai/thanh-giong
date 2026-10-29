@@ -56,7 +56,7 @@ VIEN_TINH_ANH = kg_mau.SON    # tinh_anh.gdshader: viền son
 KHE_TINH_ANH = kg_mau.TRANG   # tinh_anh.gdshader: khe trắng điệp giữa hình và viền son
 
 # Thư mục KHÔNG bao giờ vẽ trên sàn đấu dưới đạn (vẫn bị luật 3 quét). Đạn địch nằm trong dan/ nhưng loại theo tên file.
-KHONG_QUET_LOI = ("ui", "ui_hd", "tranh", "store", "thu_tich", "am", "phong")
+KHONG_QUET_LOI = ("ui", "ui_hd", "tranh", "store", "thu_tich", "am", "phong", "bieu_tuong_app")   # bieu_tuong_app: icon launcher, ngoài game (29/10)
 # File lẻ trong thư mục sàn đấu nhưng chỉ hiện trên giao diện (vẫn bị luật 3 quét). Đường dẫn tương đối assets.
 KHONG_QUET_LOI_FILE: tuple[str, ...] = ()
 DAN_DICH = ("dan_dich_a.png", "dan_dich_b.png", "la_cay.png", "bao_tu.png", "lua_cao.png")

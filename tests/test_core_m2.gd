@@ -349,9 +349,9 @@ func test_cho_thieu_tien_cua_va_gia_he_so(t: Object) -> bool:
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "leave")), "rời")
 	w.step(idle())
 	t.eq(w.state.room_index, 12, "đang ở cửa → sang phòng (Chợ đã ghé)")
-	# Ác Mộng × Bạn Chài cấp 2: 60 × 1,5 × 0,7 = 63.
+	# Ác Mộng × Bạn Chài cấp 2: 60 × 1,25 × 0,7 = 52,5 → 53 (29/10 story 006 AC5: Ác Mộng vỏ sò ×1,5 → ×1,25; giá Chợ nhân cùng hệ số).
 	var w2 := world_at(11, {"mt_cho_re": 2}, {"do_kho": "ac_mong"})
-	t.eq(Market.price(w2, "ky_nang_quy"), 63, "giá = gốc × Ác Mộng 1,5 × (1 − 30%)")
+	t.eq(Market.price(w2, "ky_nang_quy"), 53, "giá = gốc × Ác Mộng 1,25 × (1 − 30%)")
 	# Chợ Lớn: món thứ 4 Thần khí 120.
 	var w3 := world_at(11, {"mt_cho_them": 1})
 	w3.state.shells_milli = 500 * 1000

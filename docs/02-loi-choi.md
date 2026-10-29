@@ -339,7 +339,7 @@ phòng chết trung vị về 11–14 (M2 (1)); số đo ở `bao-cao/2026-10-20
 |---|---|---|
 | **Thường** | Chương 1 có sẵn; chương n+1 mở khi thắng chương n (Thường) | Như tài liệu |
 | **Lượt đầu tiên** | Chỉ lượt đầu đời | Quái −20% máu và sát thương |
-| **Ác Mộng** (từng chương) | Thắng chương đó ở Thường | Quái +60% máu, +25% sát thương; đạn +20% tốc (trần 130 / trùm 160); tỉ lệ Tinh Anh như bảng §8; mỗi trùm phụ/trùm thêm 1 đòn (03); bảng màu đêm (shader); vỏ sò ×1,5; lần đầu thắng mỗi chương: **100 Ngọc Trai**; chương 3 thêm trang phục **Hắc Long** (04 §2.2, §6) |
+| **Ác Mộng** (từng chương) | Thắng chương đó ở Thường | Quái +60% máu, +25% sát thương; đạn +20% tốc (trần 130 / trùm 160); tỉ lệ Tinh Anh như bảng §8; mỗi trùm phụ/trùm thêm 1 đòn (03); bảng màu đêm (shader); vỏ sò ×1,25 (29/10, trước ×1,5 — 04 §2.1); lần đầu thắng mỗi chương: **100 Ngọc Trai**; chương 3 thêm trang phục **Hắc Long** (04 §2.2, §6) |
 | **Thử thách ngày** | Sau khi xong 2 lượt | Seed = `YYYYMMDD` theo giờ máy; chương = `1 + seed % 3`, nếu chưa mở thì lấy chương cao nhất đã mở; 2 luật biến đổi rút theo seed (bảng dưới); vũ khí theo luật hoặc tự chọn; **không có bảng Hồi sinh?** (không quảng cáo, không ngọc; ô Mặt Trống "Long Mạch Hộ Mệnh" vẫn có tác dụng vì chơi ra được). Thưởng lần thắng đầu trong ngày: 300 vỏ sò + 10 Ngọc Trai; tới phòng 10: 100 vỏ sò. Chơi lại được, không thưởng thêm |
 | **Luyện trùm** | Thư Tịch, trang của trùm/trùm phụ đã gặp ít nhất một lần | Vào thẳng phòng trùm với build ngẫu nhiên theo seed: số kỹ năng như khi tới phòng đó (8 cho trùm phụ, 16 cho trùm), rút theo `trong_so_bot`, máu đầy, Long Khí 50, Mặt Trống và vũ khí đang có. **Không** thưởng vỏ sò/ngọc, không tính thành tựu, không tính "lần đầu hạ trùm", không mở kỹ năng. Thắng/thua về lại Thư Tịch |
 
@@ -496,14 +496,14 @@ Hiện số sát thương bật/tắt trong Cài đặt.
 |---|---|
 | Bot `trung_binh`, Mặt Trống trống, Lao cấp 1, chương 1 Thường (không tính giảm lượt đầu) | Thắng 25–35%; phòng chết trung vị 11–14 |
 | Bot `trung_binh`, Mặt Trống vòng 1 đủ 3 cấp mọi ô (≈ 7.600 vỏ sò, ≈ 2,5–4 giờ chơi, 04 §9), chương 1 / chương 2 | **75–90%** / 25–35% (28/10 lượt 2: chương 1 từ 55–70%, xem dưới bảng) |
-| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 16.000 vỏ sò, ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% (29/10: đo 28,5%, 200 lượt, phòng chết trung vị 13, sau khi giảm máu quái chương 3 — 03 §2.3) |
-| Bot `trung_binh`, Mặt Trống đầy, vũ khí cấp 5, Ác Mộng chương 3, **không quảng cáo, không ngọc** | 30–45% (chứng minh phá được Ác Mộng không trả tiền) |
-| Bot `hoan_hao` (biết trước đạn, phản xạ 0) mọi trùm Thường **và Ác Mộng**, 20 seed | Không chết lần nào (mọi đòn đều né được) |
+| Bot `trung_binh`, Mặt Trống vòng 1 đầy + vòng 2 một nửa (≈ 22.400 vỏ sò theo giá 29/10 — trước ≈ 16.000; ≈ 6–8 giờ chơi), vũ khí cấp 3, chương 3 | 25–35% (29/10: đo 28,5%, 200 lượt, phòng chết trung vị 13, sau khi giảm máu quái chương 3 — 03 §2.3) |
+| Bot `trung_binh`, Mặt Trống đầy, vũ khí cấp 5, Ác Mộng chương 3, **không quảng cáo, không ngọc** | 30–45% (chứng minh phá được Ác Mộng không trả tiền) (29/10 tối: đo **46,0%**, 500 lượt `day_du` — 300 lượt 44,7% + 200 lượt sau khi đổi Ác Mộng vỏ sò ×1,25 48,0%; phòng chết trung vị 13–15; sát trần, trong sai số ±2,2 điểm — chưa chỉnh) |
+| Bot `hoan_hao` (biết trước đạn, phản xạ 0) mọi trùm Thường **và Ác Mộng**, 20 seed | Không chết lần nào (mọi đòn đều né được) (29/10 tối, chương 3: Rết Tinh / Mộc Tinh × Thường / Ác Mộng, 20 seed mỗi cặp — **0 chết**, 80/80 hạ; trúng 4 lần chạm Rết Tinh Thường, 1 lần Mưa Lá Mộc Tinh Thường, Ác Mộng 0) |
 | Thời gian | Phòng chiến đấu trung vị 25–45 s; trùm phụ 45–75 s; trùm 90–150 s; cả lượt 12–15 phút |
 | DPS | DPS hiệu dụng đo được của bot ở phòng 10 và 20 lệch ≤ 25% so với bảng §11.1; lệch hơn thì sửa bảng rồi tính lại máu trùm |
 | Cơ chế trùm | Mộc Tinh: bot `trung_binh` phá giáp trung vị ≥ 3 lần/trận và ≥ 2 lần ở ≥ 70% trận. Ngư Tinh: bot ném trúng sắt nung ≥ 1 lần ở ≥ 60% trận tới pha 3 |
 | Kỹ năng | Không kỹ năng nào làm tỉ lệ thắng (khi có trong build) lệch quá ±15 điểm % so với trung bình. `trong_so_bot` của mọi kỹ năng nằm trong [0,5 ; 2] × trung bình (để bot không "che" kỹ năng yếu bằng cách không chọn) |
-| Quảng cáo | Mô phỏng chuỗi lượt (07 §9.3): hồ sơ `khong_quang_cao` và `moi_luot` (xem "+50% vỏ sò" mọi lượt) tới mỗi mốc 04 §9 lệch giờ chơi ≤ 35% |
+| Quảng cáo | Mô phỏng chuỗi lượt (07 §9.3): hồ sơ `khong_quang_cao` và `moi_luot` (xem "+50% vỏ sò" mọi lượt) tới mỗi mốc 04 §9 lệch giờ chơi ≤ 35% (29/10 tối, 6 seed: 12–33%, đạt; cộng cả hồi sinh bằng quảng cáo thì thắng chương 3 lệch 45% — 04 §9) |
 | Sát thương nhận | Quái chương 1: 8–15 mỗi đòn; chương 3: 15–30 |
 
 **Vì sao chương 1 với `vong1_day` là 75–90% (28/10 lượt 2, `bao-cao/2026-10-28-can-bang-c2-story005.md` §8).** `vong1_day` là người chơi ở mốc
