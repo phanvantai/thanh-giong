@@ -3,17 +3,13 @@
 ## 1. Ý tưởng một câu
 
 Chơi bằng một ngón cái: **chạy để né, đứng yên là Lạc Long Quân tự phóng lao**, đánh qua 20 phòng mỗi chương, ghép kỹ năng Ngũ hành tương sinh,
-rồi hạ ba yêu tinh trong truyền thuyết bằng đúng cách Long Quân đã làm — ném khối sắt nung vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh,
-đánh chiêng trống đuổi Mộc Tinh.
+rồi hạ ba yêu tinh trong truyền thuyết bằng cách lấy từ tích — ném khối sắt nung vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh (hai việc
+Long Quân làm trong *Lĩnh Nam chích quái*), đánh trống đồng đuổi Mộc Tinh (trong tích, chiêng trống là trò của pháp sư thời Đinh; cảnh Long Quân
+dùng trống là sáng tạo của game, doi-chieu-lncq.md §9).
 
-Lời giới thiệu trên store (tiếng Việt):
-> Con trai Long Nữ lên bờ Lĩnh Nam, trừ ba yêu tinh hại dân. Một ngón cái: chạy để né, đứng yên là tung đòn. Ghép Ngũ hành, khắc Mặt Trống Đồng,
-> nghe lại sự tích Hồ Tây và những truyền thuyết ven biển qua từng trận trùm.
-
-Tiếng Anh:
-> Son of a dragon princess of the sea, Lạc Long Quân comes ashore to drive out three ancient demons of Vietnamese legend. Move to dodge, stop to strike.
-
-Chỉ thêm địa danh (ví dụ Bạch Long Vĩ) khi luồng R xác nhận (03 §7). Mô tả store nằm trong danh sách **khóa lời ở M4** (08 §3), cùng lượt đối chiếu với tranh truyện.
+Mô tả store (ngắn ≤ 80 ký tự và dài, vi + en) **đã khóa lời ở M4** (29/10/2026, luồng R): bản gốc ở `production/release/mo-ta-store.md`
+(`tools/kiem_du_lieu.gd --release` quét tệp này), căn cứ ở doi-chieu-lncq.md §9.5. Bản nháp cũ ở đây đã bỏ: câu en "a dragon princess **of the sea**"
+sai (mẹ Long Quân là con gái Long Vương hồ Động Đình, không phải biển).
 
 **Không** dùng chữ "Archero" hay tên game khác ở bất kỳ đâu trong metadata, mô tả, từ khóa (vi phạm chính sách metadata của Google Play và
 Guideline 4.1 của App Store).
@@ -48,7 +44,7 @@ Mọi quyết định khi phân vân đều so với bốn trụ cột này, the
 | Ngũ hành tương sinh | Kỹ năng gắn 5 hành; có đủ hai hành tương sinh (Kim→Thủy→Mộc→Hỏa→Thổ→Kim) thì mở Song Kỹ. Biểu tượng hành hiện sẵn trên thẻ chọn |
 | Trùm theo tích | Lò rèn và khối sắt nung (Ngư Tinh); 9 đuôi là 9 đốt máu và nước dâng (Hồ Tinh); 4 trống đồng trên giá phá giáp (Mộc Tinh) |
 | Mặt Trống Đồng | Cây nâng cấp vẽ thành mặt trống Đông Sơn: sao 14 cánh, 4 vòng hoa văn (vòng tròn tiếp tuyến, chim Lạc, người đội lông chim, tia mặt trời; 04 §3). Ảnh store số 2 |
-| Sự tích địa danh | Kết chương 1–2: Ngư Tinh bị chém ba khúc (địa danh ven biển, ⚠ đối chiếu); Đầm Xác Cáo thành Hồ Tây. Chương 3: Mộc Tinh khiếp tiếng chiêng trống bỏ chạy về tây nam (03 §1.3) |
+| Sự tích địa danh | Kết chương 1–2: Ngư Tinh bị chém ba khúc (địa danh ven biển, ⚠ đối chiếu); Đầm Xác Cáo thành Hồ Tây. Chương 3: Mộc Tinh khiếp tiếng trống đồng bỏ chạy khỏi rừng (sáng tạo của game; tích gốc ở trang Thư Tịch Mộc Tinh, 03 §1.3) |
 | Âm thanh | Đàn bầu trượt cao độ (tổng hợp bằng code) là chữ ký âm thanh; trống đồng, cồng chiêng, sáo trúc |
 
 ## 5. Phạm vi 1.0 (chốt cứng)

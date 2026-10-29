@@ -14,8 +14,8 @@ func _profile(extra: Dictionary = {}) -> Dictionary:
 
 # --- Dữ liệu -----------------------------------------------------------------------------------------------
 
-## 04 §5.1: 30 trang, 5 nhóm 15/3/3/4/5, trang mở đầu không đánh số; chương 1–2 đã ký (có chữ, nhãn khác chua_doi_chieu);
-## chương 3 chưa có chữ nhưng có gợi ý.
+## 04 §5.1: 30 trang, 5 nhóm 15/3/3/4/5, trang mở đầu không đánh số; chương 1–3 đã ký (có chữ, nhãn khác chua_doi_chieu;
+## chương 3 ký ở M4, doi-chieu-lncq.md §9); mọi trang có gợi ý.
 func test_du_lieu_30_trang_5_nhom(t: Object) -> bool:
 	t.eq(ThuTich.pages().size(), 30, "30 trang")
 	var want := {"quai": 15, "trum_phu": 3, "trum": 3, "vu_khi": 4, "van_hoa": 5}
@@ -30,7 +30,7 @@ func test_du_lieu_30_trang_5_nhom(t: Object) -> bool:
 		var id := str(pd["id"])
 		t.check(str(pd.get("nhan", "")) in ThuTich.LABELS, "%s: nhãn hợp lệ" % id)
 		t.check(not ThuTich.text(pd.get("goi_y")).is_empty(), "%s: có gợi ý cách mở" % id)
-		if int(pd.get("chuong", 0)) in [1, 2]:
+		if int(pd.get("chuong", 0)) in [1, 2, 3]:
 			t.check(str(pd["nhan"]) != "chua_doi_chieu", "%s: chương %d đã ký" % [id, int(pd["chuong"])])
 			t.check(not ThuTich.text(pd.get("chu"), "vi").is_empty(), "%s: chương %d có chữ vi" % [id, int(pd["chuong"])])
 	return true
@@ -184,7 +184,7 @@ func test_man_thu_tich(t: Object) -> bool:
 	t.check(hint != null and hint.text == "Gặp quái này lần đầu (chương 2)", "gợi ý cách mở")
 	c.close_page()
 	_button(c, "quai_nam_doc").pressed.emit()
-	t.eq(c.selected_text(), "quai_nam_doc:khoa,nhan=chua_doi_chieu", "trang chương 3 chưa ký")
+	t.eq(c.selected_text(), "quai_nam_doc:khoa,nhan=sang_tao", "trang chưa mở (chương 3 đã ký, M4)")
 	var grp := c.find_child("TenNhom", true, false) as Label
 	t.check(grp != null and grp.text == "Quái thường", "tên nhóm")
 	_button(c, "Đóng").pressed.emit()

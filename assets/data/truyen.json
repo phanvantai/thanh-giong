@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "8 tranh truyện (docs/03 §1.3, 05 §4.13, 07 §5). Chủ file: luồng R (lời, nhãn, nguồn). Luồng F đọc để hiện tranh và có thể thêm khóa hiển thị, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization/chuoi.csv thì chép đúng theo khoa.ten / khoa.loi. Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md. t1–t2 đã ký ở M2 (20/10/2026); t3–t4 ký ở M3 (28/10/2026, doi-chieu-lncq.md §8). t5–t8 giữ bản nháp 03 §1.3, nhãn chua_doi_chieu, en = null; luồng R ký trước khi khóa lời ở M4 (ghi chú sơ bộ ở doi-chieu-lncq.md §6: t5–t7 lệch nguồn). Build release lỗi nếu còn mục chua_doi_chieu (07 §9.1, kiem_du_lieu.gd --release).",
+  "_ghi_chu": "8 tranh truyện (docs/03 §1.3, 05 §4.13, 07 §5). Chủ file: luồng R (lời, nhãn, nguồn). Luồng F đọc để hiện tranh và có thể thêm khóa hiển thị, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization/chuoi.csv thì chép đúng theo khoa.ten / khoa.loi. Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md. t1–t2 đã ký ở M2 (20/10/2026); t3–t4 ký ở M3 (28/10/2026, doi-chieu-lncq.md §8). t5–t8 và lời kết (khóa ket) ký ở M4 (29/10/2026, doi-chieu-lncq.md §9); t6 mang nhãn sang_tao vì cảnh Long Quân dùng trống đuổi Mộc Tinh không có trong nguồn. Lời kết chương 3 = t6 → t7 → t8 → thẻ ket (03 §1.3). Build release lỗi nếu còn mục chua_doi_chieu (07 §9.1, kiem_du_lieu.gd --release).",
   "_luoc_do": {
     "tranh[].id": "id tranh (03 §1.3), cũng là tên tệp hình assets/<hinh>",
     "tranh[].thu_tu": "1–8, thứ tự kể",
@@ -12,6 +12,7 @@
     "tranh[].mo_trang": "id trang thu_tich.json mở khi xem tranh này (04 §5.1), null nếu không có",
     "tranh[].nguon": "mã nguồn trong khóa nguon bên dưới",
     "tranh[].doi_chieu": "mục trong docs/nghien-cuu/doi-chieu-lncq.md",
+    "ket": "lời kết (thẻ cuối, src/ui/story_viewer.gd::_build_ending): cùng lược đồ một tranh {id, ten, loi, nhan, khoa, mo_trang, nguon, doi_chieu}, hinh = null; hiện sau t8 ở lần thắng chương 3 đầu (TranhTruyen.chain), xem lại trong Thư Tịch; lời ≤ 4 dòng như tranh; câu Còn tiếp móc sang bản 1.1 (01 §6)",
     "nguon": "mã → {ten, nguoi_dich?, url?, trang?, truy_cap}"
   },
   "tranh": [
@@ -84,63 +85,91 @@
       "thu_tu": 5,
       "luc_hien": "truoc_chuong_3",
       "hinh": "tranh/t5_cay_quy.png",
-      "ten": {"vi": "Cây quỷ", "en": null},
-      "loi": {"vi": "Trong rừng núi phía tây có cây chiên đàn cổ thụ nghìn năm hóa thành Mộc Tinh, hay hại người qua rừng. Rễ nó lan khắp nơi, cây con theo hầu.", "en": null},
-      "nhan": "chua_doi_chieu",
+      "ten": {"vi": "Cây quỷ", "en": "The Demon Tree"},
+      "loi": {
+        "vi": "Thuở xưa, đất Phong Châu có cây chiên đàn cao vút, hạc về làm tổ nên gọi là Bạch Hạc. Mấy nghìn năm sau cây mục, hóa yêu, hay giết người. Long Quân vào rừng trừ yêu.",
+        "en": "Long ago, cranes nested in a great chiên đàn tree in Phong Châu, hence the name Bạch Hạc. Ages later it rotted into a man-killing demon. Long Quân went to end it."
+      },
+      "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t5.ten", "loi": "truyen.t5.loi"},
       "mo_trang": null,
-      "nguon": ["n1_moc_tinh"],
-      "doi_chieu": "§6 (sơ bộ, chưa ký — lệch nguồn: nguồn ghi đất Phong Châu, người khuất phục là Kinh Dương Vương)"
+      "nguon": ["n1_moc_tinh", "n2_ngu_tinh", "n3_moc_tinh", "n6_con_rong_chau_tien"],
+      "doi_chieu": "§9 bảng 9.2 dòng 1–4, 9"
     },
     {
       "id": "t6_chieng_trong",
       "thu_tu": 6,
       "luc_hien": "thang_chuong_3",
       "hinh": "tranh/t6_chieng_trong.png",
-      "ten": {"vi": "Chiêng trống", "en": null},
-      "loi": {"vi": "Long Quân cho quân đánh chiêng trống vang rừng. Mộc Tinh khiếp tiếng chiêng trống, bỏ chạy về phương tây nam.", "en": null},
-      "nhan": "chua_doi_chieu",
+      "ten": {"vi": "Chiêng trống", "en": "Gongs and Drums"},
+      "loi": {
+        "vi": "Bốn trống đồng cùng rền vang. Mộc Tinh khiếp tiếng trống, tự nhổ gốc, bỏ chạy khỏi Rừng Thiêng, lá rụng theo vệt chạy. Rừng lại yên.",
+        "en": "The four bronze drums boomed as one. Terrified, the Tree Demon tore up its roots and fled the Sacred Forest, shedding leaves. The forest was quiet again."
+      },
+      "nhan": "sang_tao",
       "khoa": {"ten": "truyen.t6.ten", "loi": "truyen.t6.loi"},
       "mo_trang": null,
-      "nguon": ["n1_moc_tinh"],
-      "doi_chieu": "§6 (sơ bộ, chưa ký — lệch nguồn: chiêng trống là của pháp sư thời Đinh Tiên Hoàng (N1 文俞祥 Văn Du Tường; N2 ghi Du Văn Tường; N3 愈文牟), không phải quân Long Quân)"
+      "nguon": ["n1_moc_tinh", "n2_ngu_tinh", "n3_moc_tinh"],
+      "doi_chieu": "§9 bảng 9.2 dòng 5–8"
     },
     {
       "id": "t7_day_dan",
       "thu_tu": 7,
       "luc_hien": "sau_t6",
       "hinh": "tranh/t7_day_dan.png",
-      "ten": {"vi": "Dạy dân", "en": null},
-      "loi": {"vi": "Yêu đã trừ, Long Quân dạy dân trồng lúa, ăn ở có lễ nghĩa, rồi về thủy phủ. Ngài dặn: hễ có việc thì gọi, ta sẽ về.", "en": null},
-      "nhan": "chua_doi_chieu",
+      "ten": {"vi": "Dạy dân", "en": "Teaching the People"},
+      "loi": {
+        "vi": "Yêu đã trừ, Long Quân dạy dân cày cấy, trồng dâu, cách ăn ở, rồi về thủy phủ. Hễ dân có việc, gọi to: “Bố ơi!”, là Ngài hiện về ngay.",
+        "en": "With the demons gone, Long Quân taught the people to farm, grow mulberry and live well, then returned to the Water Palace. When they cried “Father!”, he came at once."
+      },
+      "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t7.ten", "loi": "truyen.t7.loi"},
       "mo_trang": null,
-      "nguon": ["n1_hong_bang"],
-      "doi_chieu": "§6 (sơ bộ, chưa ký — câu 'Ngài dặn' ghép hai chỗ của nguồn)"
+      "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
+      "doi_chieu": "§9 bảng 9.2 dòng 9–11"
     },
     {
       "id": "t8_au_co",
       "thu_tu": 8,
       "luc_hien": "sau_t7",
       "hinh": "tranh/t8_au_co.png",
-      "ten": {"vi": "Gặp Âu Cơ", "en": null},
-      "loi": {"vi": "Một ngày, Long Quân gặp nàng Âu Cơ giữa núi rừng. Từ cuộc gặp ấy, giống Rồng – Tiên bắt đầu. Còn tiếp: Bọc trăm trứng.", "en": null},
-      "nhan": "chua_doi_chieu",
+      "ten": {"vi": "Gặp Âu Cơ", "en": "Meeting Âu Cơ"},
+      "loi": {
+        "vi": "Nàng Âu Cơ từ phương Bắc tới phương Nam, nơi nhiều hoa thơm cỏ lạ. Long Quân hóa làm chàng trai tuấn tú, ca hát, đánh trống đến đón. Hai người nên vợ chồng.",
+        "en": "Âu Cơ came from the North to the South, a land of rare flowers. As a handsome youth, Long Quân came singing and drumming to greet her. They were wed."
+      },
+      "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t8.ten", "loi": "truyen.t8.loi"},
       "mo_trang": null,
-      "nguon": ["n1_hong_bang"],
-      "doi_chieu": "chưa đối chiếu"
+      "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
+      "doi_chieu": "§9 bảng 9.2 dòng 12–15"
     }
   ],
+  "ket": {
+    "id": "ket",
+    "hinh": null,
+    "ten": {"vi": "Lời kết", "en": "Epilogue"},
+    "loi": {
+      "vi": "Từ cuộc gặp ấy mà có bọc trăm trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Còn tiếp: Bọc trăm trứng.",
+      "en": "From that meeting came a hundred eggs and a hundred sons, so the Vietnamese call themselves children of the Dragon and the Fairy. To be continued: The Hundred Eggs."
+    },
+    "nhan": "tuong_truyen",
+    "khoa": {"ten": "truyen.ket.ten", "loi": "truyen.ket.loi"},
+    "mo_trang": null,
+    "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
+    "doi_chieu": "§9 bảng 9.2 dòng 16–17"
+  },
   "nguon": {
     "n1_hong_bang": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳", "phien_ban": "133455", "truy_cap": "2026-10-20"},
     "n1_ngu_tinh": {"ten": "嶺南摭怪 卷之一・魚精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/魚精傳", "phien_ban": "133458", "truy_cap": "2026-10-20"},
     "n1_ho_tinh": {"ten": "嶺南摭怪 卷之一・狐精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/狐精傳", "phien_ban": "133459", "truy_cap": "2026-10-20"},
-    "n1_moc_tinh": {"ten": "嶺南摭怪 卷之一・木精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳", "phien_ban": "133457", "truy_cap": "2026-10-20"},
+    "n1_moc_tinh": {"ten": "嶺南摭怪 卷之一・木精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳", "phien_ban": "133457", "truy_cap": "2026-10-29"},
     "n1_loi_tua": {"ten": "嶺南摭怪列傳序 (Vũ Quỳnh, 1492), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/嶺南摭怪列傳序", "phien_ban": "345271", "truy_cap": "2026-10-20"},
     "n2_hong_bang": {"ten": "Lĩnh Nam Chích Quái – Truyện họ Hồng Bàng", "nguoi_dich": "Nguyễn Hữu Vinh (theo Việt Nam Hán văn tiểu thuyết tùng san, Trần Khánh Hạo chủ biên, Học Sinh Thư Cục, Đài Bắc, 1992)", "url": "https://dotchuoinon.com/2010/02/26/linh-nam-chich-quai-truyện-họ-hồng-bang/", "truy_cap": "2026-10-20"},
     "n2_ngu_tinh": {"ten": "Lĩnh Nam Chích Quái – Cá tinh, Chồn tinh và Cây tinh", "nguoi_dich": "Nguyễn Hữu Vinh", "url": "https://dotchuoinon.com/2010/03/05/linh-nam-chich-quai-ca-tinh-chồn-tinh-va-cay-tinh/", "truy_cap": "2026-10-20"},
     "n3_ngu_tinh": {"ten": "Plucked-up Tales, Book Three: 1. The Tale of the Fish Demon (LNCQ Narrative 2), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "544–546", "truy_cap": "2026-10-20"},
-    "n3_ho_tinh": {"ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "546–548", "truy_cap": "2026-10-28"}
+    "n3_ho_tinh": {"ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "546–548", "truy_cap": "2026-10-28"},
+    "n3_moc_tinh": {"ten": "Plucked-up Tales, Book Three: 3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "549–551", "truy_cap": "2026-10-29"},
+    "n6_con_rong_chau_tien": {"ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến; chép lại ở trang dưới (R chưa đối chiếu bản in)", "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html", "truy_cap": "2026-10-29"}
   }
 }

@@ -1,7 +1,7 @@
 # thu_tich.txt — Thư Tịch (story 004 tiêu chí "Thư Tịch có khung và trang chương 1"; docs/05 §4.11, 04 §5.1, 03 §1.2).
 # Hồ sơ mẫu tests/ho_so/thu_tich.json: sau lượt 1, đã mở Tôm Binh (đã xem), Cua Đá, Cá Kiếm, Ốc tiền, Thuồng Luồng (chưa xem).
 # Làng (chấm đỏ ở biển Thư Tịch; vào Làng mở thêm trang Lao Đồng — có sẵn) → Thư Tịch: 6/30 → trang Tôm Binh (Sáng tạo của game) →
-# Đóng → trang Thuồng Luồng (bỏ chấm mới) → trang "?" Cáo Lửa (chương 2: tên nhóm + gợi ý, nhãn chua_doi_chieu) → Đóng →
+# Đóng → trang Thuồng Luồng (bỏ chấm mới) → trang "?" Cáo Lửa (chương 2: tên nhóm + gợi ý, nhãn sang_tao từ M3) → Đóng →
 # trang mở đầu → Quay lại → Làng.
 # Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/thu_tich.txt --seed=5 --lang --ho-so=res://tests/ho_so/thu_tich.json [--toc=4]
 # Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/thu_tich.txt --seed=5 --lang --ho-so=res://tests/ho_so/thu_tich.json --toc=4

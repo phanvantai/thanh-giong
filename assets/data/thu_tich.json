@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). M3 (28/10/2026): R ký mọi trang chương 2 (doi-chieu-lncq.md §8). Trang chương 3 chưa có chữ (chu = null, nhan = chua_doi_chieu) cho tới M4; ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1).",
+  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). M3 (28/10/2026): R ký mọi trang chương 2 (doi-chieu-lncq.md §8). M4 (29/10/2026): R ký mọi trang chương 3 (doi-chieu-lncq.md §9); không còn trang chua_doi_chieu. Ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1).",
   "_luoc_do": {
     "nhom[]": "{id, ten {vi, en}} — 5 nhóm, thứ tự hiện trên lưới (04 §5.1)",
     "mo_dau": "trang mở đầu 'Về những truyền thuyết này': luôn mở, không tính vào 30 trang, không thưởng ngọc; nhan = null (trang nói về chính các nhãn)",
@@ -338,10 +338,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Nấm Độc",
-        "en": null
+        "en": "Toxic Mushroom"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Nấm Độc mọc thành bãi trong Rừng Thiêng, do game dựng nên. Nó đứng yên, cứ ba giây lại phồng lên nửa giây rồi phun sáu bào tử tỏa ra mọi phía. Hạ nó thì còn lại một đám mây độc tím xanh trong ba giây; đừng đứng trong mây, chờ mây tan rồi hãy đi qua.",
+        "en": "Toxic Mushrooms grow in patches across the Sacred Forest; they were made for this game. Rooted in place, one swells for half a second every three seconds, then sprays six spores in all directions. When it dies it leaves a purple-green poison cloud for three seconds; stay out of it and wait for it to clear."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "nam_doc"
@@ -351,7 +354,9 @@
         "en": "Meet this monster for the first time (chapter 3)"
       },
       "hinh": "quai/c3_nam_doc.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.3"
+      ]
     },
     {
       "id": "quai_re_quy",
@@ -359,10 +364,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Rễ Quỷ",
-        "en": null
+        "en": "Demon Root"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Rễ Quỷ là rễ cây thành yêu, theo hầu Mộc Tinh, do game dựng nên. Nó chui xuống đất, một vết nứt và vòng đỏ hiện dưới chân Long Quân, rồi nó trồi lên đâm từ dưới. Thấy vòng đỏ thì bước ra ngay; nó đứng trên mặt đất hai giây và bắn một gai rễ, đó là lúc để đánh.",
+        "en": "Demon Roots are roots turned demon in the Tree Demon's service; they were made for this game. One burrows, a crack and a red ring appear under Long Quân, then it bursts up from below. Step out of the ring at once; it stays above ground for two seconds and fires one root thorn, which is your moment to strike."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "re_quy"
@@ -372,7 +380,9 @@
         "en": "Meet this monster for the first time (chapter 3)"
       },
       "hinh": "quai/c3_re_quy.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.3"
+      ]
     },
     {
       "id": "quai_ong_vo_ve",
@@ -380,10 +390,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Ong Vò Vẽ",
-        "en": null
+        "en": "Hornet Swarm"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Ong Vò Vẽ bay thành bầy năm con, do game dựng nên. Cả bầy lượn vòng quanh Long Quân hai giây, rồi từng con nháy lên và lao thẳng tới, con nọ cách con kia chưa tới nửa giây. Mỗi con ít máu: đứng yên bắn cho bầy thưa bớt, thấy con nào nháy thì bước sang ngang.",
+        "en": "Hornets come in swarms of five; they were made for this game. The swarm circles Long Quân for two seconds, then one by one they flash and dive straight at him, a fraction of a second apart. Each hornet is frail: stand and shoot to thin the swarm, and sidestep any that flash."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "ong_vo_ve"
@@ -393,7 +406,9 @@
         "en": "Meet this monster for the first time (chapter 3)"
       },
       "hinh": "quai/c3_ong_vo_ve.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.3"
+      ]
     },
     {
       "id": "quai_khi_nem",
@@ -401,10 +416,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Khỉ Ném Quả",
-        "en": null
+        "en": "Fruit-Throwing Monkey"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Khỉ Ném Quả nhảy giữa các chỗ cao trong rừng, do game dựng nên. Cứ hơn hai giây nó lại ném một quả: vòng đỏ hiện ở chỗ Long Quân đứng gần một giây rồi quả mới rơi xuống. Chỉ cần ra khỏi vòng là tránh được; nó chỉ có ở những phòng có nhiều chỗ cao.",
+        "en": "Fruit-Throwing Monkeys leap between high spots in the forest; they were made for this game. Every few seconds one hurls a fruit: a red ring marks where Long Quân stands for almost a second before the fruit lands. Just step out of the ring; they only appear in rooms with plenty of high ground."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "khi_nem"
@@ -414,7 +432,9 @@
         "en": "Meet this monster for the first time (chapter 3)"
       },
       "hinh": "quai/c3_khi_nem.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.3"
+      ]
     },
     {
       "id": "quai_moc_nhan",
@@ -422,10 +442,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Mộc Nhân",
-        "en": null
+        "en": "Wood Golem"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Mộc Nhân là người gỗ to lớn trong Rừng Thiêng, do game dựng nên. Nó đi chậm về phía Long Quân, cứ bốn giây lại dậm đất: vòng đỏ lớn hiện chưa tới một giây rồi cả vòng chịu đòn, mười hai mảnh gỗ văng ra bốn phía. Nó chậm mà dai, nên giữ khoảng cách, ra khỏi vòng đỏ và lách qua khe giữa các mảnh gỗ.",
+        "en": "Wood Golems are hulking wooden figures of the Sacred Forest; they were made for this game. One plods toward Long Quân and stamps every four seconds: a large red ring shows for under a second, then everything inside is struck and twelve wood shards fly out. Slow but tough: keep your distance, leave the ring and slip between the shards."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "gap_quai",
         "id": "moc_nhan"
@@ -435,7 +458,9 @@
         "en": "Meet this monster for the first time (chapter 3)"
       },
       "hinh": "quai/c3_moc_nhan.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §2.3"
+      ]
     },
     {
       "id": "trum_phu_thuong_luong",
@@ -496,10 +521,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Rết Tinh",
-        "en": null
+        "en": "Centipede Demon"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Truyện Ngư Tinh tả con yêu biển có nhiều chân như rết; còn Rết Tinh, con rết khổng lồ ở Hang Rết phòng 10, do game dựng nên. Nó bò ziczac quanh phòng, mỗi lần rẽ thì ba đốt cuối nháy lên rồi bắn đạn ra hai bên; nó còn chui đất trồi lên dưới vòng đỏ và ngẩng đầu phun quạt năm viên độc. Đánh vào đầu đau gấp đôi đánh vào đốt; khi nó rẽ, hãy đứng dọc theo thân.",
+        "en": "The tale of the Fish Demon tells of a sea monster with many legs like a centipede; the Centipede Demon, the giant centipede of the Centipede Cave in room 10, was made for this game. It zigzags around the room, and at each turn its last three segments flash and fire to both sides; it also burrows up under a red ring and rears to spit a fan of five poison shots. Head hits deal double what segment hits do; when it turns, stand in line with its body."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "ha_trum_phu",
         "id": "ret_tinh"
@@ -509,7 +537,12 @@
         "en": "Defeat the chapter 3 sub-boss for the first time"
       },
       "hinh": "trum/ret_tinh.png",
-      "nguon": []
+      "nguon": [
+        "docs/03 §5.2",
+        "n1_ngu_tinh",
+        "n2_ngu_tinh",
+        "n3_ngu_tinh"
+      ]
     },
     {
       "id": "trum_ngu_tinh",
@@ -573,10 +606,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Mộc Tinh",
-        "en": null
+        "en": "Tree Demon"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Thuở xưa, đất Phong Châu có cây chiên đàn cao vút, hạc về làm tổ nên nơi ấy gọi là Bạch Hạc; cây sống mấy nghìn năm, mục ruỗng rồi hóa yêu, hay giết người. Kinh Dương Vương, cha Long Quân, dùng phép thắng nó mà không trừ hẳn được: nó vẫn nay đây mai đó, dân phải lập đền, mỗi cuối năm dâng người sống để tế, gọi nó là thần Xương Cuồng. Mãi tới thời Đinh Tiên Hoàng, pháp sư Văn Du Tường mới bày trò đi dây, đánh chiêng trống, ca múa ồn ào, dụ nó ra xem rồi diệt được nó.",
+        "en": "Long ago in Phong Châu stood a towering chiên đàn (sandalwood) tree where cranes nested, so the place was called Bạch Hạc (White Crane); after thousands of years it rotted and became a demon that killed people. Kinh Dương Vương, Long Quân's father, beat it with magic but could not end it: it kept roaming, and the people built it a shrine and offered it a living person each year's end, calling it the spirit Xương Cuồng. Only under Đinh Tiên Hoàng did the magician Văn Du Tường lure it out with rope-walking, gongs and drums and noisy song and dance, and slay it."
+      },
+      "nhan": "tuong_truyen",
       "mo_khi": {
         "loai": "ha_trum",
         "id": "moc_tinh"
@@ -587,7 +623,11 @@
       },
       "hinh": "trum/moc_tinh.png",
       "nguon": [
-        "n1_moc_tinh"
+        "n1_moc_tinh",
+        "n2_ngu_tinh",
+        "n3_moc_tinh",
+        "n1_hong_bang",
+        "n2_hong_bang"
       ]
     },
     {
@@ -675,10 +715,13 @@
       "chuong": 3,
       "ten": {
         "vi": "Long Châu",
-        "en": null
+        "en": "Dragon Pearl"
       },
-      "chu": null,
-      "nhan": "chua_doi_chieu",
+      "chu": {
+        "vi": "Truyện Hồng Bàng kể Long Quân nói với Âu Cơ: “Ta là nòi rồng, đứng đầu thủy tộc”. Long Châu, viên ngọc nước của nòi rồng, do game dựng nên, không có trong tích hay trong đồ đồng Đông Sơn. Nó bay ra như quả cầu nước, tự tìm quái, làm quái chậm lại và lách qua được khiên của Yêu Binh Khiên.",
+        "en": "In the tale of the Hồng Bàng clan, Long Quân tells Âu Cơ: “I am of the dragon breed, lord of all water creatures”. The Dragon Pearl, a water jewel of the dragon line, was made for this game; it is not in the legend or among Đông Sơn bronzes. It flies out as a water orb, seeks its target, slows enemies and slips past the Demon Shieldbearers' shields."
+      },
+      "nhan": "sang_tao",
       "mo_khi": {
         "loai": "mo_vu_khi",
         "id": "long_chau"
@@ -688,7 +731,11 @@
         "en": "Clear chapter 3"
       },
       "hinh": "ui/vu_khi_to.png#3",
-      "nguon": []
+      "nguon": [
+        "docs/02 §6",
+        "n1_hong_bang",
+        "n2_hong_bang"
+      ]
     },
     {
       "id": "van_hoa_lac_long_quan",
@@ -851,7 +898,7 @@
       "ten": "嶺南摭怪 卷之一・木精傳, chữ Hán",
       "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳",
       "phien_ban": "133457",
-      "truy_cap": "2026-10-20"
+      "truy_cap": "2026-10-29"
     },
     "n1_loi_tua": {
       "ten": "嶺南摭怪列傳序 (Vũ Quỳnh, 1492), chữ Hán",
@@ -942,6 +989,13 @@
       "url": "https://vi.wikipedia.org/wiki/Ma_trơi",
       "phien_ban": "73441964",
       "truy_cap": "2026-10-28"
+    },
+    "n3_moc_tinh": {
+      "ten": "Plucked-up Tales, Book Three: 3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳), Rising Asia Journal 6(2), 2026",
+      "nguoi_dich": "Eric Henry",
+      "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
+      "trang": "549–551",
+      "truy_cap": "2026-10-29"
     }
   }
 }

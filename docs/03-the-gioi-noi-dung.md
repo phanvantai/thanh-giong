@@ -25,7 +25,7 @@ Nhãn hiển thị đọc theo **từng mục** trong dữ liệu (`truyen.json`
 
 ### 1.3. Tám tranh truyện
 
-Lời dưới đây là bản nháp. Agent đối chiếu (08 §2, luồng R) so với LNCQ — đặc biệt các chỗ có dấu ⚠ — rồi mới khóa chữ và dịch tiếng Anh.
+**Cả 8 tranh và lời kết đã ký** (t1–t2 M2, t3–t4 M3, t5–t8 + lời kết M4 ngày 29/10/2026). Lời khóa, bản en, nhãn và nguồn nằm trong `assets/data/truyen.json` (bản gốc); bảng dưới chép lại lời vi để rà, kèm chỗ đã sửa so với nháp (doi-chieu-lncq.md §4, §8, §9).
 **Lịch**: t1–t2 đối chiếu xong **trước M2** (M2 hiện t1–t2 cho chủ dự án); t3–t8, 30 trang Thư Tịch và mô tả store xong **trước khi khóa lời ở M4**.
 
 **Nguồn, theo thứ tự ưu tiên**: (1) bản dịch in (Đinh Gia Khánh – Nguyễn Ngọc San, NXB Văn học) nếu chủ dự án cung cấp được bản chụp;
@@ -33,24 +33,28 @@ Lời dưới đây là bản nháp. Agent đối chiếu (08 §2, luồng R) so
 (3) bản kể phổ biến trong sách giáo khoa / từ điển văn học (ghi nguồn). **Không tìm được nguồn cho một chi tiết** thì đổi nhãn sang `sang_tao`,
 viết lại lời theo hướng "dựa theo bản kể phổ biến" hoặc bỏ chi tiết đó — **không chặn M4**.
 
-Mọi tranh mang nhãn `chua_doi_chieu` trong dữ liệu cho tới khi luồng R ký; cột "Nhãn dự kiến" là nhãn sau khi đối chiếu đúng.
+Cột "Nhãn" là nhãn đã ký trong dữ liệu.
 
-| id | Lúc hiện | Tên | Lời (vi) | Nhãn dự kiến |
+| id | Lúc hiện | Tên | Lời (vi) | Nhãn |
 |---|---|---|---|---|
-| `t1_len_bo` | Trước chương 1 (lần đầu) | Lên bờ | Tương truyền, Lạc Long Quân tên Sùng Lãm, con Kinh Dương Vương và Long Nữ, quen sống dưới nước. Ngoài Biển Đông có Ngư Tinh mình dài, nuốt thuyền ăn người. Long Quân lên bờ trừ yêu. | tuong_truyen |
-| `t2_ba_khuc` | Thắng chương 1 | Ba khúc | Long Quân nung đỏ khối sắt ném vào miệng Ngư Tinh, chém nó làm ba khúc. ⚠ Khúc đầu hóa núi Cẩu Đầu, thân trôi ra Mạn Cấu, da phủ lên đảo nay gọi Bạch Long Vĩ. | tuong_truyen (câu ⚠: theo kết quả đối chiếu; không xác nhận thì bỏ câu địa danh hoặc thay bằng địa danh đúng nguồn) |
+| `t1_len_bo` | Trước chương 1 (lần đầu) | Lên bờ | **Đã ký M2 (20/10/2026)**: Lạc Long Quân quen ở thủy phủ. Biển Đông có Ngư Tinh dài hơn năm mươi trượng, chân như rết, hại thuyền, ăn người. Long Quân thương dân, đi trừ yêu. *(Sửa so với nháp: "hại thuyền, ăn người" thay "nuốt thuyền"; cha mẹ Long Quân chuyển sang trang Thư Tịch `van_hoa_lac_long_quan` cho vừa 4 dòng — doi-chieu-lncq.md §3 dòng 1–5, §4.)* | tuong_truyen |
+| `t2_ba_khuc` | Thắng chương 1 | Ba khúc | **Đã ký M2 (20/10/2026)**: Long Quân ném sắt nung đỏ vào miệng Ngư Tinh, chặt đuôi, phủ da lên núi, nay gọi Bạch Long Vĩ. Đầu hóa chó, bị chém, thành núi Cẩu Đầu; thân trôi tới Mạn Cầu. *(Sửa so với nháp: không chém một lần thành ba khúc mà chặt đuôi rồi chém đầu; da phủ lên **núi**, không phải đảo; **Mạn Cầu**, không phải Mạn Cấu — doi-chieu-lncq.md §3 dòng 6–10.)* | tuong_truyen |
 | `t3_hang_cao` | Trước chương 2 | Hang cáo | **Đã ký M3 (28/10/2026)**, lời khóa trong `truyen.json`: Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay. *(Sửa so với nháp: nguồn không có "dân kêu cứu"; nó dụ trai gái về hang chứ không "bắt người đem đi"; "thành" là thành Thăng Long đời Lý, đất ấy xưa gọi Long Biên — doi-chieu-lncq.md §8.)* | tuong_truyen |
 | `t4_dam_xac_cao` | Thắng chương 2 | Đầm Xác Cáo | **Đã ký M3 (28/10/2026)**: Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu. *(Sửa so với nháp: Long Quân **sai quân thủy phủ** dâng nước; bỏ "giữa Hà Nội" vì Hồ Tây ở phía tây bắc Hà Nội; thêm đền trấn yêu có trong cả ba bản — doi-chieu-lncq.md §8.)* | tuong_truyen |
-| `t5_cay_quy` | Trước chương 3 | Cây quỷ | ⚠ Trong rừng núi phía tây có cây chiên đàn cổ thụ nghìn năm hóa thành Mộc Tinh, hay hại người qua rừng. Rễ nó lan khắp nơi, cây con theo hầu. | tuong_truyen nếu nguồn xác nhận loại cây và nơi ở; không thì `sang_tao` |
-| `t6_chieng_trong` | Thắng chương 3 | Chiêng trống | ⚠ Long Quân cho quân đánh chiêng trống vang rừng. Mộc Tinh khiếp tiếng chiêng trống, bỏ chạy về phương tây nam. | tuong_truyen nếu nguồn xác nhận ai đuổi và bằng cách gì; không thì `sang_tao` |
-| `t7_day_dan` | Sau t6 | Dạy dân | Yêu đã trừ, Long Quân dạy dân trồng lúa, ăn ở có lễ nghĩa, rồi về thủy phủ. Ngài dặn: hễ có việc thì gọi, ta sẽ về. | tuong_truyen |
-| `t8_au_co` | Sau t7 | Gặp Âu Cơ | Một ngày, Long Quân gặp nàng Âu Cơ giữa núi rừng. Từ cuộc gặp ấy, giống Rồng – Tiên bắt đầu. *Còn tiếp: Bọc trăm trứng.* | tuong_truyen |
+| `t5_cay_quy` | Trước chương 3 | Cây quỷ | **Đã ký M4 (29/10/2026)**: Thuở xưa, đất Phong Châu có cây chiên đàn cao vút, hạc về làm tổ nên gọi là Bạch Hạc. Mấy nghìn năm sau cây mục, hóa yêu, hay giết người. Long Quân vào rừng trừ yêu. *(Sửa so với nháp: nguồn ghi **đất Phong Châu, chỗ gọi Bạch Hạc**, không phải "rừng núi phía tây"; bỏ "rễ lan khắp nơi, cây con theo hầu" (không có nguồn; Rễ Quỷ, Mầm Gỗ là `sang_tao`). Câu cuối theo bản kể phổ biến (Long Quân diệt Mộc Tinh) — doi-chieu-lncq.md §9.2 dòng 1–4, 9.)* | tuong_truyen |
+| `t6_chieng_trong` | Thắng chương 3 | Chiêng trống | **Đã ký M4 (29/10/2026)**: Bốn trống đồng cùng rền vang. Mộc Tinh khiếp tiếng trống, tự nhổ gốc, bỏ chạy khỏi Rừng Thiêng, lá rụng theo vệt chạy. Rừng lại yên. *(Đổi nhãn sang `sang_tao`: trong LNCQ, chiêng trống ca múa là trò của **pháp sư Văn Du Tường thời Đinh Tiên Hoàng** để dụ rồi giết Mộc Tinh, không phải quân Long Quân; "chạy về tây nam" không có nguồn (câu 西南 nói về biên giới) nên bỏ — doi-chieu-lncq.md §9.2 dòng 5–8.)* | sang_tao |
+| `t7_day_dan` | Sau t6 | Dạy dân | **Đã ký M4 (29/10/2026)**: Yêu đã trừ, Long Quân dạy dân cày cấy, trồng dâu, cách ăn ở, rồi về thủy phủ. Hễ dân có việc, gọi to: “Bố ơi!”, là Ngài hiện về ngay. *(Sửa so với nháp: bỏ "Ngài dặn" (ghép hai chỗ của nguồn); dân tự gọi "Bố ơi" như LNCQ 逋乎何在 và bản phổ biến "khi có việc cần, thần mới hiện lên" — doi-chieu-lncq.md §9.2 dòng 9–11.)* | tuong_truyen |
+| `t8_au_co` | Sau t7 | Gặp Âu Cơ | **Đã ký M4 (29/10/2026)**: Nàng Âu Cơ từ phương Bắc tới phương Nam, nơi nhiều hoa thơm cỏ lạ. Long Quân hóa làm chàng trai tuấn tú, ca hát, đánh trống đến đón. Hai người nên vợ chồng. *(Sửa so với nháp: bỏ "giữa núi rừng" (không có nguồn); "Còn tiếp" chuyển sang thẻ lời kết `ket` — doi-chieu-lncq.md §9.2 dòng 12–15.)* | tuong_truyen |
 
-Chương 3 **không** kết bằng sự tích địa danh: Mộc Tinh bị đuổi đi chứ không chết. Theo bản phổ biến (⚠ đối chiếu), nó chạy về tây nam thành yêu
-Xương Cuồng; chi tiết này chỉ đưa vào trang Thư Tịch "Mộc Tinh" như móc truyện, sau khi luồng R xác nhận. **Không** dùng câu "dân dựng đền thờ"
-(theo bản phổ biến, đền là nơi thờ chính con yêu bằng tế người, đặt câu đó vào kết thắng là đảo ngược tích).
+Chương 3 **không** kết bằng sự tích địa danh: trong game Mộc Tinh bị đuổi đi chứ không chết (`sang_tao`). Đã đối chiếu (doi-chieu-lncq.md §9):
+trong LNCQ ("Truyện Mộc Tinh") **Long Quân không xuất hiện**; Kinh Dương Vương dùng phép thắng nó nhưng không trừ hẳn, dân lập đền tế nó bằng người
+sống mỗi cuối năm và gọi là thần Xương Cuồng; tới thời Đinh Tiên Hoàng, pháp sư Văn Du Tường dùng trò đi dây, chiêng trống, ca múa dụ nó ra rồi giết.
+Việc **Long Quân** diệt Mộc Tinh là của bản kể phổ biến "Con Rồng cháu Tiên" (sách Ngữ văn 6). Tích Xương Cuồng chỉ nằm ở trang Thư Tịch
+`trum_moc_tinh` (móc truyện, viết nhẹ cho 12+). **Không** dùng câu "dân dựng đền thờ" ở lời kết (đền ấy là nơi thờ chính con yêu bằng tế người).
 
-Lời kết (t7, t8) hiện sau t6 ở lần thắng chương 3 đầu tiên; xem lại được trong Thư Tịch.
+Lời kết chương 3 = t6 → t7 → t8 → thẻ **`ket`** (khóa `ket` ở gốc `truyen.json`, cùng lược đồ một tranh, không hình: "Từ cuộc gặp ấy mà có bọc trăm
+trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Còn tiếp: Bọc trăm trứng.", `tuong_truyen`). Hiện ở lần thắng
+chương 3 đầu tiên (`TranhTruyen.chain`); xem lại được trong Thư Tịch.
 
 ### 1.4. Nhân vật
 
@@ -153,7 +157,7 @@ Chỉ đầu nhận ×1; các đốt nhận ×0,5. Chu kỳ đòn: A → B → A
 
 ### 3.3. Trùm — Ngư Tinh (phòng 20)
 
-*Tương truyền*: cá thành tinh ở Biển Đông, mình dài, nuốt thuyền; Long Quân nung khối sắt ném vào miệng rồi chém làm ba khúc.
+*Tương truyền* (đã ký M2): cá thành tinh ở Biển Đông, mình như rắn, dài hơn năm mươi trượng, nhiều chân như rết, hại thuyền ăn người; Long Quân ném khối sắt nung đỏ vào miệng, chặt đuôi, chém đầu (doi-chieu-lncq.md §3).
 **Máu 7.500** (§6); chuyển pha ở 66% (4.950) và 33% (2.475). Ghép mảnh: đầu 48 × 40 (miệng 3 khung: đóng, hé, há), 10 đốt thân 24 × 24 có chân rết
 (2 khung), đuôi 32 × 24. **Miệng** là điểm yếu ×3 khi đang há.
 
@@ -250,7 +254,9 @@ một đuôi rụng (bất tử 1 s, rung) và rơi thành 1 **Cáo Lửa** (t�
 
 ## 5. Chương 3 — Rừng Thiêng
 
-**Bối cảnh**: rừng già vùng núi phía tây (không gắn địa danh cụ thể cho tới khi luồng R xác nhận; ⚠ bản nháp cũ ghi "Phong Châu" chưa có nguồn),
+**Bối cảnh**: rừng già (Rừng Thiêng). Đã đối chiếu M4: LNCQ đặt cây Mộc Tinh ở **đất Phong Châu, chỗ gọi Bạch Hạc** (峰州之地 … 白鶴), nên t5 và trang
+Mộc Tinh dùng địa danh này; tên chương vẫn là "Rừng Thiêng". Ghi chú cũ "Phong Châu chưa có nguồn / có sau thời Long Quân" là sai: Phong Châu là tên
+người chép truyện dùng (như "thành Thăng Long" ở truyện Hồ Tinh), doi-chieu-lncq.md §9.2 dòng 3. Cảnh:
 rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ, vàng nấm, đom đóm.
 
 ### 5.1. Sơ đồ phòng
@@ -285,7 +291,7 @@ rễ khổng lồ, bãi nấm, suối, ruộng bậc thang; xanh rêu, nâu gỗ
 
 ### 5.3. Trùm — Mộc Tinh (phòng 20)
 
-*Tương truyền* (⚠ đối chiếu, xem §1.3): cây cổ thụ nghìn năm (theo bản phổ biến là cây chiên đàn) thành tinh, bị tiếng chiêng trống đuổi chạy về tây nam.
+*Tương truyền* (đã ký M4, §1.3): cây chiên đàn ở Phong Châu sống mấy nghìn năm, mục rồi thành tinh (LNCQ). *Sáng tạo của game*: Long Quân dùng bốn trống đồng đuổi nó chạy khỏi rừng — trong LNCQ chiêng trống là trò của pháp sư thời Đinh, và nó bị giết chứ không chạy.
 **Máu 4.300** (§6; 29/10 theo bot đo, trước 6.800); chuyển pha ở 66% và 33%. Ghép mảnh: thân 96 × 96 (mặt quỷ trên vỏ, 2 khung mắt), 2 cành tay (chuỗi 4 đốt 16 × 16), rễ 16 × 16 lặp.
 **Giáp vỏ cây**: nhận ×0,5 sát thương trừ khi đang phá giáp.
 
@@ -352,27 +358,27 @@ Lược đồ `assets/data/trum/<id>.json` có `manh[].cham` cho từng mảnh (
 
 ## 7. Nguồn và chỗ sáng tạo
 
-Cột "Nhãn" là nhãn dự kiến sau đối chiếu; trong dữ liệu, **mọi dòng có ⚠ mang `chua_doi_chieu`** cho tới khi luồng R ký (§1.2).
+Cột "Nhãn" là nhãn đã ký (M2 chương 1, M3 chương 2, M4 chương 3 và lời kết); trong dữ liệu không còn mục `chua_doi_chieu` (§1.2).
 
 | Chi tiết | Nhãn | Nguồn / lý do |
 |---|---|---|
 | Lạc Long Quân (Sùng Lãm), con Kinh Dương Vương và Long Nữ, quen ở dưới nước | tuong_truyen | LNCQ, "Truyện Hồng Bàng" |
-| Long Quân diệt Ngư Tinh, Hồ Tinh, Mộc Tinh | tuong_truyen | Bản kể phổ biến "Con Rồng cháu Tiên"; LNCQ có các truyện riêng ⚠ |
-| Khối sắt nung ném vào miệng Ngư Tinh, chém ba khúc | tuong_truyen | LNCQ ⚠ (đối chiếu nguyên văn) |
-| Ba khúc thành địa danh (Cẩu Đầu, Mạn Cấu, Bạch Long Vĩ) | tuong_truyen | LNCQ ⚠ — **phải đối chiếu**, nếu bản chuẩn khác thì sửa lời t2 theo bản chuẩn |
-| Ngư Tinh có chân như rết | sang_tao (tạm) | Có đề xuất ghi là tích; chưa chắc → để `sang_tao` cho tới khi đối chiếu |
+| Long Quân diệt Ngư Tinh, Hồ Tinh, Mộc Tinh | tuong_truyen (**đã ký M4**) | Ngư Tinh, Hồ Tinh: LNCQ (truyện riêng). Mộc Tinh: **chỉ** bản kể phổ biến "Con Rồng cháu Tiên" (Ngữ văn 6: "Thần giúp nhân dân diệt trừ Ngư tinh, Hồ tinh, Mộc tinh"); LNCQ không có Long Quân trong truyện Mộc Tinh (doi-chieu-lncq.md §9) |
+| Khối sắt nung ném vào miệng Ngư Tinh, chém ba khúc | tuong_truyen (**đã ký M2**) | LNCQ. Chính xác: chặt đuôi, rồi chém đầu; thân trôi đi (doi-chieu-lncq.md §3 dòng 6–7) |
+| Ba khúc thành địa danh (Cẩu Đầu, Mạn Cầu, Bạch Long Vĩ) | tuong_truyen (**đã ký M2**) | LNCQ. **Mạn Cầu** (không phải Mạn Cấu); da phủ lên **núi**, không phải đảo (doi-chieu-lncq.md §3 dòng 8–10) |
+| Ngư Tinh có chân như rết | tuong_truyen (**đã ký M2**) | LNCQ 多足，似蜈蚣形 (doi-chieu-lncq.md §3 dòng 11) |
 | Cáo chín đuôi, hang đá tây Long Biên, hóa người bắt dân | tuong_truyen (**đã ký M3**) | LNCQ, "Truyện Hồ Tinh" (N1/N2/N3, doi-chieu-lncq.md §8). Chính xác: hang dưới núi đá nhỏ phía tây **thành Thăng Long** (đất xưa gọi Long Biên); hóa **người áo trắng**, cùng ca hát, **dụ trai gái** về hang |
 | Dâng nước phá hang, Đầm Xác Cáo → Hồ Tây | tuong_truyen (**đã ký M3**) | LNCQ, "Truyện Hồ Tinh". Chính xác: Long Quân **sai quân thủy phủ** dâng nước; có lập đền trấn yêu (tên đền khác nhau giữa các bản); Hồ Tây ở **tây bắc** Hà Nội, không phải "giữa Hà Nội" |
-| Mộc Tinh là cây (chiên đàn?) cổ thụ nghìn năm thành tinh | chua_doi_chieu | LNCQ, "Truyện Mộc Tinh" ⚠ — đối chiếu: **loại cây**, **nơi ở** (bản nháp cũ ghi "Phong Châu" — kinh đô Văn Lang, có sau thời Long Quân — chưa có nguồn; tạm dùng "rừng núi phía tây") |
-| Chiêng trống đuổi Mộc Tinh chạy về tây nam | chua_doi_chieu | ⚠ đối chiếu: **ai đuổi** (quân của Long Quân hay dân), **bằng cách gì**; không xác nhận thì giữ cơ chế trống, lời t6 nhãn `sang_tao` |
-| Kết cục: Mộc Tinh thành yêu Xương Cuồng, tiếp tục hại người, được thờ bằng tế người | chua_doi_chieu | ⚠ đối chiếu; nếu đúng thì chỉ đưa vào trang Thư Tịch "Mộc Tinh" (móc truyện), **không** đưa "dân dựng đền thờ" vào lời kết |
-| Long Quân dạy dân trồng trọt, dặn "có việc thì gọi" | tuong_truyen | LNCQ, "Truyện Hồng Bàng" |
+| Mộc Tinh là cây chiên đàn mấy nghìn năm thành tinh | tuong_truyen (**đã ký M4**) | LNCQ "Truyện Mộc Tinh" (N1/N2/N3): cây **chiên đàn** (旃檀) ở **đất Phong Châu**, chỗ gọi **Bạch Hạc** (hạc làm tổ). Ghi chú cũ "Phong Châu chưa có nguồn" là sai |
+| Chiêng trống đuổi Mộc Tinh chạy về tây nam | sang_tao (**đã ký M4**) | LNCQ: Kinh Dương Vương thắng nó một phần bằng phép; về sau **pháp sư Văn Du Tường** (N1 文俞祥; N2 ghi Du Văn Tường, N3 Dũ Văn Mâu 愈文牟) thời Đinh Tiên Hoàng dùng trò đi dây, **chiêng trống, ca múa ồn ào** dụ nó ra rồi **giết** nó. Không có quân Long Quân, không có "chạy về tây nam". Cơ chế trống và lời t6 là `sang_tao` dựa trên chiêng trống trong tích |
+| Kết cục: Mộc Tinh thành yêu Xương Cuồng, tiếp tục hại người, được thờ bằng tế người | tuong_truyen (**đã ký M4**, chỉ ở trang Thư Tịch `trum_moc_tinh`) | LNCQ: dân lập đền, mỗi năm (30 tháng chạp) tế người sống, gọi nó là thần Xương Cuồng (猖狂神) — trước khi bị pháp sư giết, không phải sau khi "chạy". Không vào lời kết |
+| Long Quân dạy dân trồng trọt; dân có việc thì gọi "Bố ơi" là Ngài tới | tuong_truyen (**đã ký M4**) | LNCQ "Truyện Hồng Bàng" (教民耕稼農桑; 民有事則揚聲呼龍君曰「逋乎何在」…龍君即來) và bản phổ biến. Không có lời "dặn" (câu 有事相聞 là lời nói với Âu Cơ khi chia con) |
 | 9 đốt máu = 9 đuôi; nước dâng làm hẹp sàn | sang_tao | Diễn cơ chế từ tích |
-| 4 trống đồng phá giáp; lò rèn | sang_tao | Diễn cơ chế từ tích |
-| Thuồng Luồng, Cáo Ba Đuôi, Rết Tinh; 15 quái thường | sang_tao | Linh vật/sinh vật dân gian, dựng cho lối chơi. Chương 2 (đã ký M3): truyện Hồ Tinh chỉ có **một** con cáo chín đuôi, không có cáo ba đuôi, cáo con hay lính yêu; ma trơi là lời kể dân gian chung, không thuộc truyện |
+| 4 trống đồng phá giáp; lò rèn | sang_tao | Diễn cơ chế từ tích (trống: từ chiêng trống của pháp sư trong truyện Mộc Tinh) |
+| Thuồng Luồng, Cáo Ba Đuôi, Rết Tinh; 15 quái thường | sang_tao | Linh vật/sinh vật dân gian, dựng cho lối chơi. Chương 2 (đã ký M3): truyện Hồ Tinh chỉ có **một** con cáo chín đuôi, không có cáo ba đuôi, cáo con hay lính yêu; ma trơi là lời kể dân gian chung, không thuộc truyện. Chương 3 (đã ký M4): truyện Mộc Tinh không có rết, nấm, ong, khỉ, người gỗ hay rễ yêu; trang Rết Tinh chỉ nối với chân rết của Ngư Tinh |
 | Miếu, Ông Lão Chài, Thần khí | sang_tao | |
 | Vũ khí đồ đồng (lao, nỏ, rìu lưỡi xéo), trống đồng, chim Lạc | khao_co | Văn hóa Đông Sơn (niên đại muộn hơn thời truyền thuyết; Thư Tịch ghi rõ là cảm hứng) |
-| Ốc tiền (vỏ ốc dùng làm vật trao đổi) | khao_co (⚠ đối chiếu) | Dùng ở nhiều vùng châu Á thời cổ; trang Thư Tịch chỉ viết điều có nguồn khảo cổ (04 §2) |
+| Ốc tiền (vỏ ốc dùng làm vật trao đổi) | khao_co (**đã ký M2**) | Dùng ở nhiều vùng châu Á thời cổ; trang Thư Tịch chỉ viết điều có nguồn khảo cổ (04 §2; doi-chieu-lncq.md §3 dòng 15) |
 
 Việc của agent đối chiếu (luồng R, 08 §2): lập `docs/nghien-cuu/doi-chieu-lncq.md` trích nguyên văn (nguồn theo thứ tự ưu tiên ở §1.3: bản in có số trang,
 hoặc bản điện tử có URL + người dịch) cho mỗi dòng ⚠, đề xuất lời sửa cho t1–t8, 30 trang Thư Tịch và mô tả store (01 §1). Dòng nào không tìm được

@@ -4,7 +4,7 @@ Theo docs/08 §3 và 03 §1.3, §7. Lượt này (M2, 20/10/2026) **ký t1–t2 
 ốc tiền). Chương 2–3 chỉ có **ghi chú sơ bộ** ở §6, chưa ký. Lời đã khóa nằm trong `assets/data/truyen.json` và `assets/data/thu_tich.json`.
 Hai file đó là bản gốc của lời. Bảng ở §4 và §5 chép lại để dễ rà.
 
-Trạng thái: **đã ký phần chương 1 (luồng R, M2)** và **chương 2 (luồng R, M3, 28/10/2026, xem §8)**. **Chưa có agent thứ hai rà lại** như 08 §3 yêu cầu. Lượt này không có công cụ gọi agent,
+Trạng thái: **đã ký phần chương 1 (luồng R, M2)**, **chương 2 (luồng R, M3, 28/10/2026, xem §8)** và **chương 3 + lời kết + mô tả store (luồng R, M4, 29/10/2026, xem §9)**. **Chưa có agent thứ hai rà lại** như 08 §3 yêu cầu. Lượt này không có công cụ gọi agent,
 nên trưởng nhóm cần giao một lượt rà chéo (xem §7).
 
 ## 1. Nguồn
@@ -156,7 +156,7 @@ Ghi lại vì đã có nguyên văn N1. **Không** sửa data chương 2–3 ở
 ## 7. Việc còn lại và đề nghị
 
 1. **Rà chéo (08 §3):** cần một agent thứ hai đọc lại §2–§5 so với N1/N2/N3 rồi ký vào dưới đây. Lượt này chưa làm được.
-2. **Docs 03 (trưởng nhóm sửa, R không sửa):**
+2. **Docs 03 (trưởng nhóm sửa, R không sửa):** *(29/10: R đã sửa hết các mục dưới, xem §9.6.)*
    - 03 §1.3, dòng t1, t2: thay bằng lời ở §4.
    - 03 §3.3, câu *Tương truyền*: sửa thành "…mình như rắn, dài hơn năm mươi trượng, nhiều chân như rết, hại thuyền ăn người; Long Quân ném khối sắt
      nung đỏ vào miệng, chặt đuôi, chém đầu".
@@ -293,3 +293,166 @@ Tên en Hồ Tinh theo 05 §9 là **Nine-Tailed Fox** (không dùng "Fox Demon" 
 - Ghi thêm: N3 (Henry) dịch 或為人為鬼 là "a person … a monkey", tức bản Henry theo dị bản khác N1; lời game theo N1 ("người, quỷ") là đúng.
 
 28/10 (phiên chính, sau review chéo): bỏ câu "rìu Thiệu Dương chừng 82% đồng, cứng mà không giòn" khỏi trang `vu_khi_riu_xeo` — số liệu chỉ có ở một câu Wikipedia không trích dẫn (UNSUPPORTED). Thay bằng mô tả hình dạng lưỡi (đã có nguồn). Nếu tìm được công bố khảo cổ gốc thì đưa lại.
+
+## 9. Chương 3 — Mộc Tinh, lời kết và mô tả store (M4, 29/10/2026, luồng R ký)
+
+Ký t5–t8, lời kết (`ket` ở gốc `truyen.json`), 8 trang Thư Tịch chương 3 và mô tả store. Ngày truy cập mọi nguồn mới: **29/10/2026**.
+Sau lượt này `assets/data` **không còn mục `chua_doi_chieu`** (`tools/kiem_du_lieu.gd --release`: ĐẠT, 0 lỗi). Rà chéo: §9.8.
+
+### 9.1. Nguồn
+
+| Mã | Nguồn | Hạng (03 §1.3) | Ghi chú |
+|---|---|---|---|
+| **N1** `n1_moc_tinh` | 嶺南摭怪 卷之一・木精傳, Wikisource tiếng Trung, bản sửa 133457 <https://zh.wikisource.org/wiki/嶺南摭怪/木精傳> | Văn bản gốc | Lấy bằng `action=raw` ngày 29/10 (bản sửa 133457 vẫn là bản mới nhất). Trang liên kết `vi:Lĩnh Nam chích quái/Truyện Mộc tinh` |
+| **N1** `n1_hong_bang` | 嶺南摭怪 卷之一・鴻龐氏傳, bản sửa 133455 (như §1) | Văn bản gốc | Đoạn Long Quân gặp Âu Cơ, bọc trăm trứng (lấy lại `action=raw` 29/10) |
+| **N2** `n2_ngu_tinh` | Nguyễn Hữu Vinh dịch, "Truyện Cây tinh (mộc tinh)", cùng bài "Cá tinh, Chồn tinh và Cây tinh" (§1) | (2) | Đọc lại 29/10. Bản dịch ghi tên pháp sư **Du Văn Tường**, "khoảng 40 tuổi" (N1 không có chi tiết này), và cảnh "pháp sư đọc mật chú rồi lấy kiếm ra chém" (N1 chỉ ghi 殺之) |
+| **N2** `n2_hong_bang` | Nguyễn Hữu Vinh dịch, "Truyện họ Hồng Bàng" (§1) | (2) | Đọc lại 29/10. N2 dịch 愛女 là **"ái thiếp"** (theo dị bản 一作妾 của N1) |
+| **N3** `n3_moc_tinh` | Eric Henry dịch, "3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳)", *Rising Asia Journal* 6(2), 2026, **tr. 549–551** <https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf> | (2), có số trang | R tự mở PDF và đọc tr. 549–551 (pdftotext). Henry ghi vùng "Phụng Châu", pháp sư **Dũ Văn Mâu 愈文牟**, "more than forty years of age"; chiêng trống: "children advance shouting noisily who would strike gongs and drums, and then surge forward singing and dancing"; "the Magician, intoning a spell, withdrew his sword and beheaded the Tree Demon" (tr. 551). PDF này không có truyện Hồng Bàng |
+| N6 `n6_con_rong_chau_tien` | Văn bản truyền thuyết "Con Rồng cháu Tiên" trong SGK Ngữ văn 6, tập một (NXB Giáo dục), chép lại ở <https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html> | (3), bản kể phổ biến | R **chưa thấy bản in**; đối chiếu chéo với tóm tắt cùng văn bản ở vietjack.com/ngu-van-6/con-rong-chau-tien.jsp (khớp). Trích: "Thần giúp nhân dân diệt trừ Ngư tinh, Hồ tinh, Mộc tinh là những loài yêu quái bấy lâu làm hại dân lành. Thần dạy dân cách trồng trọt, chăn nuôi và cách ăn ở. Xong việc, thần thường về thủy cung với mẹ, khi có việc cần, thần mới hiện lên. Bấy giờ, ở vùng núi cao phương Bắc, có nàng Âu Cơ thuộc dòng họ Thần Nông, xinh đẹp tuyệt trần, nghe tiếng vùng đất Lạc có nhiều hoa thơm cỏ lạ, bèn tìm đến thăm. Âu Cơ và Lạc Long Quân gặp nhau, đem lòng yêu thương, rồi trở thành vợ chồng" |
+| N4 | Wikipedia tiếng Việt "Lạc Long Quân" (bản sửa 75632352), "Con Rồng cháu Tiên" (75612638) | (3), tham khảo | Bài "Lạc Long Quân" **không có** mục diệt Mộc Tinh (chỉ Ngư Tinh, Hồ Tinh). Bài "Con Rồng cháu Tiên": "sau khi diệt xong Ngư Tinh, Hồ Tinh và Mộc Tinh" (không dẫn nguồn). Không dùng làm `nguon` |
+
+**Nguyên văn 木精傳 (N1, phần dùng):**
+
+> 峰州之地，上古有一大樹，名旃檀，高千餘仞，枝葉蔽芾，不知其幾千里，有鶴來棲（一作鶴巢其上），因名其地曰白鶴。其樹經幾千年，歲久枯朽，化為妖精，
+> 變幻勇猛，能殺生人物。涇陽王以術勝之，妖崇〔祟〕稍屈，然在此在彼，變化不測，常食人。民乃立祠，每歲終十二月三十日，薦以生人，民居始安，呼為猖狂神。
+> 西南界近獼猴國，雄王（一作國王）命婆露（一作夜）蠻（今演州府是也）歲取山源頭獠子以薦，無能易者。
+> 及秦始皇令任囂為龍川令，因革其弊，無以生人禱，猖狂怒殺囂。是後事之尤謹。至丁天〔先〕皇時，有法師文俞祥（一作年），本北地人，…年八十餘，遊到我南國。
+> 先皇以師禮事之，教以之術娛猖狂神，殺之。其技曰尚騎、尚竿、尚險、尚韃、尚碎、尚鈎。…或鉦鼓歌舞，噪亂喧嘩，殺宰生物以領盡走死。無怪作妖，免歲薦之例，民多全活。
+
+**N2 (trích):** "Thời thượng cổ ở đất Phong Châu có một cây lớn gọi là cây chiên đàn, cao hơn ngàn trượng […] Có chim hạc bay đến làm tổ, nên đất chỗ đó
+gọi là đất Bạch Hạc. Cây trải qua không biết bao nhiêu năm, khô héo rồi biến thành yêu tinh, rất dũng mãnh, có thể giết người hại vật. Kinh Dương Vương
+dùng thuật thần đánh thắng cây tinh này. Cây tinh này hơi chịu khuất phục nhưng vẫn nay đây mai đó, biến hóa khôn lường, thường ăn thịt người. Dân phải
+lập đền thờ. Hàng năm tới ngày 30 tháng chạp, theo lệ phải mang người sống tới nộp […] Dân thường gọi cây tinh này là thần Xương Cuồng. […] Khi thì cho
+bọn ca hát gõ trống khua chiêng, ca múa rầm rĩ. Lại giết súc vật mà tế. Thần Xương Cuồng tới xem, pháp sư đọc mật chú rồi lấy kiếm ra chém. Thần Xương
+Cuồng cùng bộ hạ đều chết hết. Lệ làm lễ nạp dâng người sống hàng năm bèn bỏ, dân lại sống yên lành như xưa."
+
+**Nguyên văn 鴻龐氏傳 (N1, đoạn gặp Âu Cơ và bọc trăm trứng):**
+
+> 帝來乃留其愛女（一作妾）嫗姬與眾侍婢居行在，周行天下，遍覽形勝。見奇花異卉，珍禽異獸 … 帝來乃愛慕之，樂而忘返。南方之民，苦北方煩擾 … 乃相率呼龍君曰：
+> 「逋乎何在？使北之侵擾方民！」龍君倏然而來。見嫗姬容貌奇異，龍君悅之，乃化作好兒郎，豐姿秀麗，左右前後侍從者眾，行歌鼓吹，達於宮中，嫗姬悅從龍君，
+> 藏於龍岱岩。… 龍君與嫗姬居期年而生一胞 … 胞中開出百卵，一卵生一男 … 龍君曰：「我是龍種，水族之長；你是仙種，地上之人。…」
+
+**N2 (trích):** "Long Quân đột nhiên trở về, thấy Âu Cơ sống một mình, có dung mạo đẹp đẽ lạ thường, trong lòng vui mừng, bèn hóa thành một trang thiếu
+niên khôi ngô tuấn tú, tả hữu kẻ hầu người hạ đông đúc, vừa đi vừa ca hát đánh trống trước hành cung Âu Cơ ở. Âu Cơ thấy vậy, sinh lòng ưa thích."
+"Long Quân nói: «Ta là nòi rồng, đứng đầu thủy tộc, nàng là giống tiên, sống ở trên đất…»"
+
+### 9.2. Kết luận từng chi tiết
+
+| # | Chi tiết (nháp 03 §1.3, §5, §7) | Căn cứ | Nhãn | Kết luận |
+|---|---|---|---|---|
+| 1 | Mộc Tinh là **cây chiên đàn** | N1 名旃檀; N2 "cây chiên đàn"; N3 "Chiên Dàn 旃檀" | `tuong_truyen` | **Đúng.** Bản en t5 giữ "chiên đàn"; trang Thư Tịch en thêm "(sandalwood)" vì 旃檀 là gỗ đàn hương |
+| 2 | "cổ thụ **nghìn năm**" | N1 其樹經幾千年; N2 "không biết bao nhiêu năm"; N3 "untold thousands of years" | `tuong_truyen` | **Sửa thành "mấy nghìn năm"** (幾千年). Lời cũng thêm có nguồn: cây mục (枯朽) rồi mới hóa yêu, "giết người" (能殺生人物) |
+| 3 | Nơi ở: "rừng núi phía tây"; 03 §5, §7 ghi "Phong Châu chưa có nguồn, kinh đô Văn Lang có sau thời Long Quân" | N1 峰州之地 … 因名其地曰白鶴; N2 "đất Phong Châu … đất Bạch Hạc"; N3 "Phụng Châu region … Bạch Hạc" | `tuong_truyen` | **Sửa: đất Phong Châu, chỗ gọi Bạch Hạc** (hạc làm tổ nên đặt tên). Ghi chú "chưa có nguồn" ở 03 sai (§6 đã nói). "Phong Châu" là tên người chép truyện dùng cho vùng đất, như "thành Thăng Long" ở truyện Hồ Tinh; truyện Hồng Bàng cũng cho Âu Cơ và năm mươi con về ở Phong Châu (今白鶴縣). Không phải lỗi niên đại của game. "Rừng núi phía tây" không có nguồn, bỏ |
+| 4 | "hay hại người qua rừng. Rễ nó lan khắp nơi, cây con theo hầu" | N1/N2/N3 không có rễ lan hay cây con | — | **Bỏ.** Rễ Quỷ, Mầm Gỗ là quái `sang_tao` |
+| 5 | "**Long Quân** cho quân đánh chiêng trống vang rừng" (t6) | N1 truyện Mộc Tinh **không nhắc Long Quân**. 涇陽王以術勝之 (Kinh Dương Vương dùng phép thắng nó); chiêng trống: 鉦鼓歌舞，噪亂喧嘩 trong các trò của pháp sư 文俞祥 thời 丁先皇; N2, N3 như vậy | `sang_tao` | **Đổi nhãn t6 sang `sang_tao`** (03 §1.3 cho phép). Lời t6 tả cảnh trận của game (bốn trống đồng rền, Mộc Tinh nhổ gốc bỏ chạy), không nói "theo tích". Cơ chế 4 trống có gốc ở chiêng trống của tích (§7 03), ghi ở trang Mộc Tinh |
+| 6 | "bỏ chạy về **phương tây nam**" | N1 西南界近獼猴國 là câu về **biên giới** (phía tây nam giáp nước Mi Hầu, nơi người ta bắt người đem tế), không phải hướng chạy | — | **Bỏ khỏi lời.** Trong game Mộc Tinh vẫn chạy qua góc dưới trái (cơ chế, `sang_tao`, không cần sửa code). Lời t6: "bỏ chạy khỏi Rừng Thiêng" |
+| 7 | Kết cục: bị đuổi đi, không chết; "thành yêu Xương Cuồng" sau khi chạy | N1: thần Xương Cuồng là **chính** cây yêu sau khi Kinh Dương Vương thắng một phần (民乃立祠 … 呼為猖狂神), tới thời Đinh mới bị giết (殺之); N2 "lấy kiếm ra chém … đều chết hết"; N3 "beheaded the Tree Demon" | `tuong_truyen` (trang Thư Tịch) | **Sửa trình tự:** không phải "chạy rồi thành Xương Cuồng". Trang `trum_moc_tinh` kể đúng: Kinh Dương Vương thắng mà không trừ hẳn → dân lập đền, tế người sống mỗi cuối năm, gọi là thần Xương Cuồng → pháp sư thời Đinh diệt. Cảnh "đuổi đi" của game không mâu thuẫn với tích chính (nó vẫn sống tới thời Đinh), và gần với việc Kinh Dương Vương chỉ thắng một phần. Tế người viết một mệnh đề, không tả cảnh (12+, 06 §4); câu Nhâm Ngao bị giết và chuyện bắt người ở Bà Lộ **không** đưa vào (chi tiết bạo lực, và dùng 蠻 / 獠, từ miệt thị) |
+| 8 | Tên pháp sư | N1 法師文俞祥（一作年）; N2 "Du Văn Tường"; N3 "Dũ Văn Mâu 愈文牟" (tr. 549, 550 — R đã tự mở) | `tuong_truyen` | **Giữ "Văn Du Tường"** theo N1 (§6). "Du Văn Tường" thêm vào danh sách cấm của test. Trang Mộc Tinh không nêu tuổi (N2, N3 "hơn 40" lệch với N1 年八十餘) |
+| 9 | Long Quân diệt / trừ Mộc Tinh (t5 "Long Quân vào rừng trừ yêu", t7 "Yêu đã trừ", 03 §7 dòng 2) | N6 "Thần giúp nhân dân diệt trừ Ngư tinh, Hồ tinh, Mộc tinh"; LNCQ không có | `tuong_truyen` (bản kể phổ biến) | **Đúng theo hạng (3)** — 03 §1.2 cho `tuong_truyen` với bản kể phổ biến "Con Rồng cháu Tiên" đã đối chiếu. Lời viết "trừ" (không nói "giết") cho khớp cảnh đuổi đi |
+| 10 | "dạy dân **trồng lúa, ăn ở có lễ nghĩa**" (t7) | N1 教民耕稼農桑，始有君臣尊卑之等，父子夫婦之倫; N6 "dạy dân cách trồng trọt, chăn nuôi và cách ăn ở" | `tuong_truyen` | **Sửa nhẹ:** "cày cấy, trồng dâu, cách ăn ở" (耕稼農桑 + N6). "Lúa" không có trong hai câu này; "lễ nghĩa" gói gọn phép vua tôi, cha con, vợ chồng đã có ở trang `van_hoa_lac_long_quan` |
+| 11 | "rồi về thủy phủ. **Ngài dặn**: hễ có việc thì gọi, ta sẽ về" | N1 或時歸水府 … 民有事則揚聲呼龍君曰「逋乎何在…」龍君即來; N6 "về thủy cung với mẹ, khi có việc cần, thần mới hiện lên"; 「有事相聞」 là lời nói với Âu Cơ khi chia con | `tuong_truyen` | **Sửa (như §6):** bỏ lời "dặn"; dân tự gọi "Bố ơi!" là Ngài hiện về. Bản en "Father!" (05 §9 không có thuật ngữ riêng; khớp trang Lạc Long Quân) |
+| 12 | "Long Quân gặp nàng Âu Cơ **giữa núi rừng**" (t8) | N1: Âu Cơ ở lại hành tại (居行在) khi Đế Lai đi chơi phương Nam; N6: Âu Cơ "ở vùng núi cao phương Bắc … tìm đến thăm" | — | **Bỏ "giữa núi rừng"** (không bản nào đặt cuộc gặp ở núi rừng). Hai bản chung ý: **Âu Cơ từ phương Bắc tới phương Nam, nơi nhiều hoa thơm cỏ lạ** (N1 見奇花異卉; N6 "nhiều hoa thơm cỏ lạ") |
+| 13 | Long Quân hóa chàng trai, ca hát đánh trống đón Âu Cơ (thêm, có nguồn) | N1 乃化作好兒郎 … 行歌鼓吹，達於宮中，嫗姬悅從龍君; N2 "hóa thành một trang thiếu niên khôi ngô tuấn tú … vừa đi vừa ca hát đánh trống" | `tuong_truyen` | **Thêm vào t8** (nối với trống của chương). Không gợi dục hóa (03 §1.4): lời chỉ nói "đến đón", "nên vợ chồng" |
+| 14 | Âu Cơ là ai | N1 愛女 (con gái yêu của Đế Lai), dị bản 一作妾; N2 "ái thiếp"; N6 "thuộc dòng họ Thần Nông" | — | **Không nêu quan hệ với Đế Lai** trong lời (các bản lệch nhau). Lời chỉ ghi nàng từ phương Bắc tới |
+| 15 | "Hai người nên vợ chồng" | N1 龍君與嫗姬居期年而生一胞; N2 "Long Quân lấy Âu Cơ"; N6 "trở thành vợ chồng" | `tuong_truyen` | **Đúng** |
+| 16 | Bọc trăm trứng, trăm con (lời kết `ket`) | N1 生一胞 … 胞中開出百卵，一卵生一男; N2 "bọc vỡ ra một trăm quả trứng, mỗi trứng nở ra một con trai"; N6 "một cái bọc trăm trứng nở ra một trăm con trai" | `tuong_truyen` | **Đúng.** Bản en "a hundred eggs and a hundred sons" |
+| 17 | "người Việt vẫn tự gọi mình là con Rồng cháu Tiên" (`ket`) | N6, câu cuối truyện: người Việt khi nhắc đến nguồn gốc thường xưng là con Rồng cháu Tiên; N1 Long Quân 龍種, Âu Cơ 仙種 | `tuong_truyen` | **Đúng** theo bản phổ biến. "Còn tiếp: Bọc trăm trứng" là móc sang bản 1.1 (01 §6) — lời của game, chủ dự án quyết có giữ hay không (§9.7) |
+| 18 | Long Châu (vũ khí) | N1 我是龍種，水族之長 (Long Quân là nòi rồng, đứng đầu thủy tộc); không có viên ngọc nào trong tích; không phải hiện vật Đông Sơn | `sang_tao` | **`sang_tao`, không phải `khao_co`.** Trang nói rõ "do game dựng nên, không có trong tích hay trong đồ đồng Đông Sơn". Hình rồng chầu ngọc trong mỹ thuật Việt có từ các thời sau; R chưa có nguồn đáng tin nên không đưa vào |
+| 19 | Rết Tinh (trùm phụ) | Truyện Mộc Tinh không có rết. N1 魚精傳 多足，似蜈蚣形 (Ngư Tinh nhiều chân như rết) | `sang_tao` | **`sang_tao`.** Trang mở bằng câu có nguồn về chân rết của Ngư Tinh rồi nói rõ Rết Tinh do game dựng |
+| 20 | Nấm Độc, Rễ Quỷ, Ong Vò Vẽ, Khỉ Ném Quả, Mộc Nhân | Không có trong N1/N2/N3 | `sang_tao` | **`sang_tao`.** Mỗi trang ghi "do game dựng nên", hành vi lấy đúng 03 §2.3 và `quai.json`. Không nối Khỉ với nước 獼猴 (Mi Hầu) của nguồn — đó là tên một vùng/người, nối với con khỉ quái là xúc phạm |
+| 21 | Từ chỉ người trong nguồn: 蠻 (Man), 獠 (Lạo), N2 "mọi", N3 "barbarians", "Laotian person" | — | — | **Không dùng** trong lời game (06 §4, như §8.2 dòng 3). Thêm "người mọi", "dân mọi", "savage", "barbarian" vào danh sách cấm của `tests/test_truyen.gd` |
+| 22 | Trống đồng phá giáp | Trống đồng Đông Sơn là `khao_co` (trang `van_hoa_trong_dong`, §5); trong tích là "chiêng trống" (鉦鼓) chung chung, không phải trống đồng | `sang_tao` (cơ chế) | **Giữ cơ chế**, nhãn `sang_tao` (03 §7). t6 nói "trống đồng" vì là cảnh của game |
+
+### 9.3. Lời đã khóa: t5–t8 và lời kết
+
+Đo bằng font thật (BeVietnamPro-Regular 12 px, rộng 256 px; cùng cách đo với `tests/test_truyen.gd`): mọi lời vi và en vừa **4 dòng**. en/vi ≤ 1,25.
+
+| id | Tên vi / en | Lời (vi) | Chữ | Lời (en) | Nhãn |
+|---|---|---|---|---|---|
+| `t5_cay_quy` | Cây quỷ / The Demon Tree | Thuở xưa, đất Phong Châu có cây chiên đàn cao vút, hạc về làm tổ nên gọi là Bạch Hạc. Mấy nghìn năm sau cây mục, hóa yêu, hay giết người. Long Quân vào rừng trừ yêu. | 37 | Long ago, cranes nested in a great chiên đàn tree in Phong Châu, hence the name Bạch Hạc. Ages later it rotted into a man-killing demon. Long Quân went to end it. | `tuong_truyen` |
+| `t6_chieng_trong` | Chiêng trống / Gongs and Drums | Bốn trống đồng cùng rền vang. Mộc Tinh khiếp tiếng trống, tự nhổ gốc, bỏ chạy khỏi Rừng Thiêng, lá rụng theo vệt chạy. Rừng lại yên. | 27 | The four bronze drums boomed as one. Terrified, the Tree Demon tore up its roots and fled the Sacred Forest, shedding leaves. The forest was quiet again. | `sang_tao` |
+| `t7_day_dan` | Dạy dân / Teaching the People | Yêu đã trừ, Long Quân dạy dân cày cấy, trồng dâu, cách ăn ở, rồi về thủy phủ. Hễ dân có việc, gọi to: “Bố ơi!”, là Ngài hiện về ngay. | 31 | With the demons gone, Long Quân taught the people to farm, grow mulberry and live well, then returned to the Water Palace. When they cried “Father!”, he came at once. | `tuong_truyen` |
+| `t8_au_co` | Gặp Âu Cơ / Meeting Âu Cơ | Nàng Âu Cơ từ phương Bắc tới phương Nam, nơi nhiều hoa thơm cỏ lạ. Long Quân hóa làm chàng trai tuấn tú, ca hát, đánh trống đến đón. Hai người nên vợ chồng. | 34 | Âu Cơ came from the North to the South, a land of rare flowers. As a handsome youth, Long Quân came singing and drumming to greet her. They were wed. | `tuong_truyen` |
+| `ket` (lời kết) | Lời kết / Epilogue | Từ cuộc gặp ấy mà có bọc trăm trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Còn tiếp: Bọc trăm trứng. | 31 | From that meeting came a hundred eggs and a hundred sons, so the Vietnamese call themselves children of the Dragon and the Fairy. To be continued: The Hundred Eggs. | `tuong_truyen` |
+
+- **t5** câu cuối "Long Quân vào rừng trừ yêu" là câu chuyển của game, có căn cứ ở N6 (dòng 9). Bản en "Long Quân went to end it." lược "vào rừng" để vừa 4 dòng.
+- **t6** là tranh duy nhất mang `sang_tao`; tên tranh "Chiêng trống" giữ vì là motif của tích (dòng 5).
+- **Lời kết ở đâu:** khóa **`ket`** ở gốc `assets/data/truyen.json`, cùng lược đồ một tranh (id, ten, loi, nhan, khoa `truyen.ket.ten/.loi`,
+  mo_trang, nguon, doi_chieu), `hinh` = null. `src/meta/tranh_truyen.gd::ending()` đọc khóa này; `TranhTruyen.chain(…, "thang_chuong_3")` cho
+  `t6 → t7 → t8 → ket`; `src/ui/story_viewer.gd::_build_ending` hiện tên, nhãn, lời rồi lời cảm ơn và ghi công (`ui.ket.*`, chuoi.csv).
+- Thuật ngữ en theo 05 §9 và `chuoi.csv`: Tree Demon, Water Palace, Sacred Forest (`ui.hud.chuong_3`).
+
+### 9.4. Trang Thư Tịch chương 3
+
+Lời đủ vi + en ở `assets/data/thu_tich.json`. Mỗi trang 3 câu; 247–470 ký tự vi, en/vi ≤ 1,25. Tên en lấy đúng `chuoi.csv` (`quai.<id>.ten`, `vk.long_chau.ten`).
+
+| id | Tên vi / en | Nhãn | Căn cứ (`nguon`) |
+|---|---|---|---|
+| `quai_nam_doc` | Nấm Độc / Toxic Mushroom | `sang_tao` | docs/03 §2.3 (phồng 0,5 s mỗi 3 s, 6 bào tử, mây độc 3 s); dòng 20 |
+| `quai_re_quy` | Rễ Quỷ / Demon Root | `sang_tao` | docs/03 §2.3 (chui 1 s, vết nứt + vòng đỏ, trồi lên, đứng 2 s bắn 1 viên); dòng 20 |
+| `quai_ong_vo_ve` | Ong Vò Vẽ / Hornet Swarm | `sang_tao` | docs/03 §2.3 (bầy 5, vòng 2 s, cách 0,3 s, nháy 0,45 s); dòng 20 |
+| `quai_khi_nem` | Khỉ Ném Quả / Fruit-Throwing Monkey | `sang_tao` | docs/03 §2.3 (mỗi 2,5 s, vòng đỏ 0,9 s, chỉ ở sơ đồ ≥ 3 điểm `h`); dòng 20 |
+| `quai_moc_nhan` | Mộc Nhân / Wood Golem | `sang_tao` | docs/03 §2.3 (dậm mỗi 4 s, vòng 0,7 s, 12 viên); dòng 20 |
+| `trum_phu_ret_tinh` | Rết Tinh / Centipede Demon | `sang_tao` | docs/03 §5.2 (A/B/C, đầu ×1, đốt ×0,5, phòng `c3_phu` Hang Rết); `n1_ngu_tinh`, `n2_ngu_tinh`, `n3_ngu_tinh` (chân rết); dòng 19 |
+| `trum_moc_tinh` | Mộc Tinh / Tree Demon | `tuong_truyen` | `n1_moc_tinh`, `n2_ngu_tinh`, `n3_moc_tinh`; `n1_hong_bang`, `n2_hong_bang` (Kinh Dương Vương là cha Long Quân); dòng 1–3, 7, 8 |
+| `vu_khi_long_chau` | Long Châu / Dragon Pearl | `sang_tao` | docs/02 §6 (cầu nước tự tìm, làm chậm); docs/03 §2.2 (qua khiên Yêu Binh); `n1_hong_bang`, `n2_hong_bang` (nòi rồng, đứng đầu thủy tộc); dòng 18 |
+
+Không có trang văn hóa chương 3 trong 30 trang (5 trang `van_hoa` đều thuộc chương 1–2). `trum_moc_tinh` dài nhất bộ (470 / 565 ký tự): Codex cần cuộn (§7 mục 2c).
+
+### 9.5. Mô tả store (khóa lời M4)
+
+Bản gốc: **`production/release/mo-ta-store.md`** (mới; `tools/kiem_du_lieu.gd` tìm tệp này trước tiên). Ngắn: vi 75, en 74 ký tự.
+
+| Câu | Căn cứ | Ghi chú |
+|---|---|---|
+| "con Kinh Dương Vương và Long Nữ" / "son of Kinh Dương Vương and a Dragon King's daughter" | N1 鴻龐氏傳 娶洞庭君龍王女，生崇纜 (§3 dòng 1) | Bản en cũ ở 01 §1 "a dragon princess **of the sea**" **sai**: Long Nữ là con Long Vương **hồ** Động Đình. Đã sửa |
+| "nòi rồng quen ở thủy phủ" | N1 我是龍種; 或時歸水府 (§3 dòng 2) | |
+| "trừ ba yêu tinh hại dân: Ngư Tinh ở Biển Đông, Hồ Tinh chín đuôi ở đất Long Biên và Mộc Tinh trong Rừng Thiêng" | N6 (ba yêu); N1 魚精傳 東海; 狐精傳 九尾, 龍編 | Mộc Tinh chỉ có ở bản phổ biến (dòng 9) — câu viết chung "ba yêu tinh", không nói "theo Lĩnh Nam chích quái" |
+| "ném sắt nung đỏ vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh" | §3 dòng 6; §8.2 dòng 6 | Viết như việc người chơi làm trong trận |
+| "Ở Rừng Thiêng, đánh đủ bốn trống đồng để phá giáp Mộc Tinh" | — (cơ chế) | `sang_tao`; tách thành câu riêng sau "Trùm theo tích" (rà chéo 29/10), **không** nói "như Long Quân đã làm" |
+| "Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến 'Con Rồng cháu Tiên'. Truyền thuyết không phải là lịch sử" | N1, N6; trang `mo_dau` | |
+| Không có tên game khác, không có tên biển sai, không có chữ nhắm trẻ em | 01 §1, 05 §9, 08 §4 | `kiem_du_lieu.gd --release` quét tệp: ĐẠT |
+
+Các câu lối chơi (một ngón cái, 3 × 20 phòng, Ngũ hành → Song Kỹ, Hóa Rồng, Mặt Trống, 4 vũ khí, 8 tranh, 30 trang, Ác Mộng, "không thể lực,
+không quảng cáo bắt buộc, không bán chỉ số") lấy từ 01 §1–§5, 02 §6, 04 §5.1, §7.1, 05 §7.2 ngày 29/10.
+
+### 9.6. Sửa tài liệu thiết kế (R sửa ở lượt này)
+
+- **03 §1.3**: đầu mục ghi cả 8 tranh và lời kết đã ký; cột "Nhãn dự kiến" → "Nhãn"; dòng **t1, t2** thay bằng lời đã khóa ở M2 (việc còn treo từ §7 mục 2,
+  §8.5); dòng t5–t8 thay bằng lời đã khóa (dòng 1–15); đoạn sau bảng viết lại theo dòng 5–9 và thêm thẻ `ket`.
+- **03 §3.3** câu *Tương truyền* Ngư Tinh: theo §7 mục 2 (việc treo từ M2).
+- **03 §5** Bối cảnh: bỏ ghi chú "Phong Châu chưa có nguồn", ghi địa danh có nguồn (dòng 3).
+- **03 §5.3** câu *Tương truyền*: tách phần tích (cây chiên đàn ở Phong Châu) khỏi phần `sang_tao` (trống đuổi đi).
+- **03 §7**: dòng "Long Quân diệt ba yêu" (dòng 9), sắt nung, ba khúc / Mạn Cầu, chân rết, ốc tiền (việc treo từ M2), ba dòng Mộc Tinh
+  (dòng 1–8), dòng dạy dân (dòng 10–11), dòng 4 trống, dòng quái `sang_tao` chương 3; bỏ mọi dấu ⚠ trong bảng.
+- **01 §1**: câu "bằng đúng cách Long Quân đã làm … đánh chiêng trống đuổi Mộc Tinh" sửa cho đúng nguồn; bản nháp lời store thay bằng chỗ trỏ tới
+  `production/release/mo-ta-store.md`; **01 §4** dòng "Sự tích địa danh" sửa câu chương 3.
+- **Tests**: `tests/test_truyen.gd` — cả 8 tranh trong danh sách đã ký, t6 phải là `sang_tao`, kiểm lời kết `ket` (đã ký, vi + en, ≤ 4 dòng, nguồn),
+  thêm chuỗi cấm chương 3 (dòng 8, 11, 12, 21 và "dựng đền thờ"); trang Thư Tịch chương 3 phải đã ký. `tests/test_thu_tich.gd`: chương 1–3 đã ký;
+  ô "?" Nấm Độc nay mang `sang_tao`. Chú thích `tests/kich_ban/thu_tich.txt` dòng 4 sửa theo.
+- **Chưa sửa (không phải tệp của R):** `_ghi_chu` của `assets/data/trum/moc_tinh.json` vẫn ghi "*Tương truyền* (⚠ đối chiếu): … bị tiếng chiêng trống đuổi
+  chạy về tây nam" — luồng F nên sửa theo 03 §5.3; nhãn `nhan` của tệp đó (`tuong_truyen`, cho chính con yêu) không cần đổi. docs/09 (biên bản) giữ nguyên
+  vì là lịch sử quyết định.
+
+### 9.7. Còn để chủ dự án / trưởng nhóm
+
+1. **"Còn tiếp: Bọc trăm trứng"** ở lời kết là lời hứa bản 1.1 (01 §6). Nếu chưa chắc làm 1.1 thì đổi thành câu không hứa, ví dụ "Chuyện trăm trứng xin kể vào dịp khác".
+2. **Mộc Tinh trong LNCQ không do Long Quân trừ.** Lối chơi chương 3 dựa vào bản kể phổ biến (N6), đúng luật 03 §1.2, nhưng trụ cột 3 (01 §2: "người chơi
+   *làm* điều Long Quân đã làm") chỉ đúng cho chương 1–2. Trang Thư Tịch Mộc Tinh kể đúng tích để người tò mò biết.
+3. **Tế người** chỉ có một mệnh đề ở trang `trum_moc_tinh` (theo 03 §1.3). Nếu phân loại tuổi cần nhẹ hơn: "dân phải lập đền cúng tế nó mỗi cuối năm".
+4. **N6 là bản chép lại trên web** của văn bản SGK; nếu có bản chụp SGK Ngữ văn 6 (NXB Giáo dục) thì thêm số trang. Không đổi kết luận.
+5. **"Không quảng cáo bắt buộc"** trong mô tả store phải còn đúng ở bản phát hành (story 008).
+6. Các việc cũ còn mở: "Crescent Axe" → "Slant Axe" (§8.6 mục 2); bản in Đinh Gia Khánh – Nguyễn Ngọc San (§7 mục 3); nguồn khảo cổ thay Wikipedia (§7 mục 4).
+
+### 9.8. Rà chéo 29/10
+
+**Rà chéo 29/10 (agent rà độc lập, 08 §3, chỉ đọc): ĐẠT có sửa.** Agent tự tải nguyên văn 木精傳, 鴻龐氏傳, 魚精傳 (`action=raw`), hai bài N2, N3 tr. 549–551
+(pdftotext) và N6, lập kết luận riêng trước khi đọc §9; kết luận khớp §9.2 dòng 1–22. Không có câu tích sai nguồn, không có từ miệt thị, giọng hợp 12+,
+không dục hóa Âu Cơ. Đã sửa theo rà chéo:
+
+- **Mô tả store (vừa):** vế trống đồng nằm dưới "Trùm theo tích / Bosses from the legends" nên đọc như tích → tách thành câu riêng "Ở Rừng Thiêng, đánh đủ
+  bốn trống đồng…" / "In the Sacred Forest, strike all four bronze drums…".
+- **`trum_moc_tinh`:** câu "Kinh Dương Vương, cha Long Quân" cần nguồn Hồng Bàng → thêm `n1_hong_bang`, `n2_hong_bang` vào `nguon`.
+- **`vu_khi_long_chau`:** "Yêu Binh" → "Yêu Binh Khiên" / "Demon Shieldbearers" cho khớp `chuoi.csv`.
+- **t5 en:** "Long Quân set out." → "Long Quân went to end it." (giữ nhân quả trừ yêu).
+- **Không sửa:** t5 vi (165 ký tự), t7 en (166), `ket` en (164) quá mức mềm ~160 ký tự, nhưng đo bằng font thật vẫn 4 dòng và test đạt.
