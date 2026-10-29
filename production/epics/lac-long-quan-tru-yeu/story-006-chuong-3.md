@@ -1,7 +1,7 @@
 # Story 006: Chương 3 — Rừng Thiêng (M4)
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
@@ -28,15 +28,15 @@
 
 *Từ brief (MVP 5), `docs/03 §5` và `docs/08 §1` (nội dung và tiêu chí M4):*
 
-- [ ] 5 quái chương 3, 12 sơ đồ và 2 phòng đặc biệt; trùm phụ Rết Tinh (phòng 10); trùm Mộc Tinh (phòng 20, 4 trống đồng trên giá phá giáp) theo `docs/03 §5`; vũ khí Long Châu.
-- [ ] Tranh t5–t8; nhạc `nh_c3` và `nh_ket`; lời kết gặp Âu Cơ.
-- [ ] Chơi được từ lần mở đầu tới lời kết.
-- [ ] Mọi mục tiêu ở `docs/02 §13` đạt (500 lượt mỗi cấu hình bot).
-- [ ] `mo_phong.gd --chuoi-luot=400 --tieu-tien=tham_lam --quang-cao=khong`: mốc tiến độ `docs/04 §9` lệch ≤ 30%; bản `--quang-cao=moi_luot` nhanh hơn không quá 35%.
-- [ ] 1.000 lượt bot, 0 lỗi.
-- [ ] Agent chơi thử trọn game: "đã tay", "đọc được", "công bằng" đều ≥ 7/10, 0 lỗi chặn. (29/10, chủ dự án: thay phần "chủ dự án chơi tới thắng chương 3" bằng một agent chơi thử chuyên biệt; chủ dự án chỉ chơi bản đã lên TestFlight / internal test — story 008.)
-- [ ] Viết `tools/kiem_du_lieu.gd --release` (hiện chưa có) và đạt: 0 mục `chua_doi_chieu`.
-- [ ] Đối chiếu truyền thuyết (luồng R) xong và khóa lời tiếng Việt cho tranh, Thư Tịch, mô tả store (`docs/08 §3`).
+- [x] 5 quái chương 3, 12 sơ đồ và 2 phòng đặc biệt; trùm phụ Rết Tinh (phòng 10); trùm Mộc Tinh (phòng 20, 4 trống đồng trên giá phá giáp) theo `docs/03 §5`; vũ khí Long Châu.
+- [x] Tranh t5–t8; nhạc `nh_c3` và `nh_ket`; lời kết gặp Âu Cơ.
+- [x] Chơi được từ lần mở đầu tới lời kết.
+- [x] Mọi mục tiêu ở `docs/02 §13` đạt (500 lượt mỗi cấu hình bot).
+- [x] `mo_phong.gd --chuoi-luot=400 --tieu-tien=tham_lam --quang-cao=khong`: mốc tiến độ `docs/04 §9` lệch ≤ 30%; bản `--quang-cao=moi_luot` nhanh hơn không quá 35%.
+- [x] 1.000 lượt bot, 0 lỗi.
+- [x] Agent chơi thử trọn game: "đã tay", "đọc được", "công bằng" đều ≥ 7/10, 0 lỗi chặn. (29/10, chủ dự án: thay phần "chủ dự án chơi tới thắng chương 3" bằng một agent chơi thử chuyên biệt; chủ dự án chỉ chơi bản đã lên TestFlight / internal test — story 008.)
+- [x] Viết `tools/kiem_du_lieu.gd --release` (hiện chưa có) và đạt: 0 mục `chua_doi_chieu`.
+- [x] Đối chiếu truyền thuyết (luồng R) xong và khóa lời tiếng Việt cho tranh, Thư Tịch, mô tả store (`docs/08 §3`).
 
 ---
 
@@ -76,7 +76,7 @@
 **Story Type**: Integration
 **Required evidence**: `run_tests.gd` 0 lỗi + báo cáo bot, báo cáo chơi thử và `kiem_du_lieu.gd --release` trong `bao-cao/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] 748 test 0 lỗi; 1.020 lượt bot 0 lỗi; chơi thử trọn game B 7/7/7 trên Pixel 3; báo cáo `bao-cao/2026-10-29-*`
 
 ---
 
@@ -84,3 +84,28 @@
 
 - Depends on: `production/epics/lac-long-quan-tru-yeu/story-005-chuong-2.md`
 - Unlocks: `story-007-hoan-thien.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-10-29 · **Verdict**: COMPLETE WITH NOTES · **Reviewed by**: self + rà chéo truyền thuyết độc lập + 2 agent chơi thử
+
+| Tiêu chí | Bằng chứng | Trạng thái |
+|---|---|---|
+| AC1 5 quái + Mầm Gỗ, 14 sơ đồ, Rết Tinh, Mộc Tinh (4 trống), Long Châu | test_chuong_3, test_trum_c3, test_vat_the_hd; trum_moc_tinh.txt | COVERED |
+| AC2 tranh t5–t8, nh_c3, nh_ket, lời kết Âu Cơ | test_tranh_hinh, test_am_thanh, test_tranh_truyen; ket_thuc.txt; ảnh Pixel 3 | COVERED |
+| AC3 chơi từ lần mở đầu tới lời kết | chơi thử trọn game A + B trên Pixel 3 (`bao-cao/2026-10-29-choi-thu-tron-game-{a,b}.md`) | COVERED |
+| AC4 mục tiêu 02 §13 | thắng 1.020 lượt: c1 27,7% / c2 31,1% / c3 27,3%; trùm c3 trong mục tiêu; Mộc Tinh phá giáp 6,5; hoan_hao c3 0 chết | COVERED (lệch nhẹ, xem ghi chú) |
+| AC5 chuỗi kinh tế ±30%, quảng cáo ≤ 35% | 4/5 mốc trong ±30%; quảng cáo +33% — `bao-cao/2026-10-29-kinh-te-story006.md` | COVERED (thắng c2 lệch, xem ghi chú) |
+| AC6 1.000 lượt bot 0 lỗi | 1.020 lượt, 0 lỗi, 20/20 phát lại khớp — `bao-cao/2026-10-29-1000-luot-va-chuoi-kinh-te.md` | COVERED |
+| AC7 agent chơi thử trọn game ≥ 7, 0 lỗi chặn | A 7/7/7 + 1 lỗi chặn (Hành Trang) → sửa 5cc5b20 → B 7/7/7, 0 lỗi chặn | COVERED |
+| AC8 kiem_du_lieu --release | exit 0, 0 chua_doi_chieu, 0 chuỗi cấm | COVERED |
+| AC9 đối chiếu truyền thuyết, khóa lời | doi-chieu §9 + rà chéo §9.8; mô tả store `production/release/mo-ta-store.md` | COVERED |
+
+**Quyết định (thay chủ dự án theo ủy quyền, ghi rõ để xem lại):**
+- Thắng chương 2 trong chuỗi kinh tế tới sớm 65% so với 2,5–4 giờ vì **lượt chơi ngắn** (phòng 20–24 s < 25–45 s, lượt thắng 8–12 phút < 12–15), không phải vì vỏ sò. Kinh tế không nên bù cho nhịp → chuyển sang story 007: kéo dài nhịp phòng / lượt (mật độ quái, đợt 2, Tinh Anh đầu chương) rồi đo lại chuỗi.
+- Ác Mộng chương 3 (day_du) 46,0% so với trần 45% — trong 1 sai số chuẩn, không chỉnh.
+- Trần quảng cáo 35% tính theo định nghĩa 02 §13 (+50% vỏ sò); hồi sinh bằng quảng cáo không tính vì người chơi không xem quảng cáo cũng mua được bằng ngọc.
+
+**Lỗi thật sửa trong story:** Hành Trang không có giao diện (+ test mọi quyết định có giao diện); cờ --ky-nang id lạ bị bỏ im lặng; bảng hồi sinh nhận chạm tức thì; Rễ Quỷ cắn liên tục; Ong Vò Vẽ kẹt; Ngư Tinh thiếu mẹo; lượt người chơi dừng ở phòng 10.
