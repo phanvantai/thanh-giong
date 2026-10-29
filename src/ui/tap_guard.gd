@@ -60,13 +60,25 @@ func feed(ev: InputEvent, clock: float) -> void:
 		_up_t = clock
 
 
-## Lần nhấc ngón gần nhất có phải chạm đúng nghĩa không (ngón đặt sau `ready_at`, ngắn, gần như không xê dịch).
-func is_tap(ready_at: float, clock: float) -> bool:
+## Lần nhấc ngón gần nhất có phải chạm đúng nghĩa không (ngón đặt sau `ready_at`, ngắn (≤ `max_s`), gần như không xê dịch).
+func is_tap(ready_at: float, clock: float, max_s: float = MAX_S) -> bool:
+	return reject_reason(ready_at, clock, max_s) == ""
+
+
+## Vì sao lần nhấc gần nhất KHÔNG là chạm đúng nghĩa ("" = là chạm): "chua_cham" | "khong_cung_khung" | "dat_som" | "giu_lau" | "keo".
+## Bản debug in ra để soi chạm bị bỏ trên máy thật (duyệt RC 30/10 N4).
+func reject_reason(ready_at: float, clock: float, max_s: float = MAX_S) -> String:
 	if _up_t == -INF or _down_t == -INF:
-		return false
+		return "chua_cham"
 	if clock - _up_t > 0.05:          # `pressed` phải đến ngay sau lần nhấc (cùng khung)
-		return false
-	return _down_t >= ready_at and _up_t - _down_t <= MAX_S and _moved <= MAX_MOVE
+		return "khong_cung_khung"
+	if _down_t < ready_at:
+		return "dat_som"
+	if _up_t - _down_t > max_s:
+		return "giu_lau"
+	if _moved > MAX_MOVE:
+		return "keo"
+	return ""
 
 
 ## Vừa có một lần nhấc ngón thật (cùng khung với `pressed`)? Không có → nút được bấm bằng mã (kịch bản / test), không qua lọc.

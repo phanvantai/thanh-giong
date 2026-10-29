@@ -56,13 +56,13 @@ nut Lên đường
 nut VÀO
 cho_hoi_sinh
 kiem man_hinh            # hoi_sinh
-nut Thôi
+nut Thôi                 # chạm 1: "Chạm lần nữa để bỏ hồi sinh" (duyệt RC 30/10 N1 — Thôi ở đáy màn, hai chạm)
+nut Thôi                 # chạm 2 → bỏ hồi sinh
 kiem man_hinh            # ket_qua
 kiem tien                # vo_so=100,ngoc_trai=0
 cho 1
 anh ket_qua_thua.png
 nut Về Làng
-
 # --- 5. Cửa hàng Stub ---
 kiem man_hinh            # lang
 nut Cửa hàng

@@ -72,6 +72,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _leave_left >= 0:
+		_leave_left -= 1
+		if _leave_left < 0:
+			advance(true)
 
 
 func _input(ev: InputEvent) -> void:
@@ -90,11 +94,45 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Tranh truyện nhận chạm giữ lâu hơn thẻ kỹ năng (≤ TAP_HOLD_S thay 0,3 s): ở đây không có cú né nào cần lọc — chỉ cần bỏ cú chạm của màn
+## trước (`_ready_at`) và cú kéo. Duyệt RC 30/10 N4: cú chạm "Chạm để tiếp" đầu tiên ở t1 (~2 s sau khi hiện) bị bỏ — khung đầu của lượt
+## mở app nặng (nạp tranh, nhạc) nên lúc đặt / nhấc ngón cách nhau > 0,3 s theo đồng hồ khung dù ngón chạm nhanh.
+const TAP_HOLD_S := 1.0
+
+
 func _on_next_pressed() -> void:
-	if not _tap.is_tap(_ready_at, _clock):
+	var why := _tap.reject_reason(_ready_at, _clock, TAP_HOLD_S)
+	if why != "":
+		if OS.is_debug_build():
+			print("TRANH: bỏ chạm (%s) lúc %.2f s, mốc %.2f s" % [why, _clock, _ready_at])
 		return
 	UiKit.ui_sound(self, "sfx_ui_cham")
+	if _index + 1 >= ids.size() and not _done and _clock >= _ready_at:
+		_leave_visibly()
+		return
 	advance()
+
+
+## Chạm (ngón thật) ở thẻ cuối: báo đã nhận NGAY (thẻ mờ, "Chạm để tiếp" đổi "…") rồi mới `finished` sau LEAVE_FRAMES khung — màn sau (vd.
+## t1 → phòng 0) có thể nạp vài giây ở luồng chính; trước đây thẻ đứng nguyên, người chơi tưởng chạm bị bỏ (duyệt RC 30/10 N4: "cú chạm đầu
+## ở t1 bị bỏ" — log Pixel 3: chạm ĐÃ nhận lúc 2,2 s, phòng 0 hiện 3 s sau). Kịch bản / phím (`advance(true)`) đi thẳng như cũ.
+const LEAVE_FRAMES := 2
+var _leave_left: int = -1
+
+
+func _leave_visibly() -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.modulate = Color(1, 1, 1, 0.45)
+		var hint := _card.find_child("GoiYCham", true, false) as Label
+		if hint != null:
+			hint.text = "…"
+	_skip.visible = false
+	_leave_left = LEAVE_FRAMES
+
+
+## Đang rời thẻ cuối (đã nhận chạm, chờ vẽ phản hồi) — test.
+func is_leaving() -> bool:
+	return _leave_left >= 0
 
 
 ## Sang thẻ sau (thẻ cuối → `finished(false)`). `force`: kịch bản / phím — bỏ qua lọc chạm và mốc chống chạm nhầm.
@@ -290,6 +328,7 @@ func _footer(vp: Vector2) -> Control:
 	foot.position = Vector2(8, vp.y - 22.0)
 	foot.size = Vector2(vp.x - 16.0, 16)
 	var hint := UiKit.label(UiKit.tr_or("ui.tranh.cham_de_tiep", "Chạm để tiếp"), 8, UiKit.CHU_LAN)
+	hint.name = "GoiYCham"
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(hint)
 	if ids.size() > 1:

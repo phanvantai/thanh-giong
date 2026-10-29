@@ -218,7 +218,9 @@ func test_lop_truoc_trum_guc_rong_rung(t: Object) -> bool:
 	j._shake_left = 0.0
 	j.react({"type": Events.ENEMY_HIT, "boss": true, "source": "hoa_rong"})
 	t.check(j._shake_left <= 0.0, "trong 0,25 s không rung lại")
-	# mẩu giấy Chạm đúp: lần đầu đầy
+	# mẩu giấy Chạm đúp: lần đầu đầy trong lượt (dải gợi ý Hóa Rồng của HUD đã hiện ở lượt trước — duyệt RC N7: không hiện chồng)
+	var hud := rc.get_node("HUD") as Hud
+	hud.mark_hint_seen("hoa_rong")
 	wv._on_events([{"type": Events.LONG_KHI_FULL}])
 	t.check(wv.lk_tip_text() != "", "Long Khí đầy lần đầu → mẩu giấy 'Chạm đúp để Hóa Rồng'")
 	wv._process(WorldView.LK_TIP_S + 0.1)
@@ -227,3 +229,34 @@ func test_lop_truoc_trum_guc_rong_rung(t: Object) -> bool:
 	t.eq(wv.lk_tip_text(), "", "lần đầy sau không hiện lại")
 	_free_run(t, rc)
 	return true
+
+
+## Duyệt RC 30/10 N7: Long Khí đầy lần đầu có HAI lời nhắc cùng lúc (mẩu giấy "Double-tap: Dragon Form" + dải "Dragon Qi full — double-tap
+## for Dragon Form"). Dải HUD chưa hiện lần nào → chỉ dải, không mẩu giấy — ở cả hai thứ tự nhận sự kiện (HUD trước / WorldView trước).
+func test_hoa_rong_chi_mot_loi_nhac(t: Object) -> bool:
+	for hud_first: bool in [true, false]:
+		var rc := _make_run(t)
+		if rc == null:
+			t.check(false, "dựng được run.tscn")
+			return true
+		rc.start_new(_header(5))
+		var wv := rc.get_node("WorldView") as WorldView
+		var hud := rc.get_node("HUD") as Hud
+		t.check(not hud.hint_seen("hoa_rong"), "lượt mới: chưa hiện dải Hóa Rồng")
+		var ev: Array[Dictionary] = [{"type": Events.LONG_KHI_FULL}]
+		if hud_first:
+			hud._on_events(ev)
+			wv._on_events(ev)
+		else:
+			wv._on_events(ev)
+			hud._on_events(ev)
+		hud._process(DT)
+		var tag := "HUD trước" if hud_first else "WorldView trước"
+		var queued := str(hud.get("_banner_hint")) == "hoa_rong"
+		for b: Dictionary in hud.get("_banners"):
+			queued = queued or str(b.get("hint", "")) == "hoa_rong"
+		t.check(hud.hint_seen("hoa_rong") and queued, "%s: dải Hóa Rồng đang hiện / trong hàng" % tag)
+		t.eq(wv.lk_tip_text(), "", "%s: không hiện thêm mẩu giấy" % tag)
+		_free_run(t, rc)
+	return true
+

@@ -138,9 +138,11 @@ static func set_money(chip: PanelContainer, profile: Dictionary) -> void:
 		fit_title(root, chip)
 
 
-## Khung giấy dó (UiKit.Frame) với lề trong.
+## Khung giấy dó (UiKit.Frame) với lề trong. `MOUSE_FILTER_PASS`: PanelContainer mặc định STOP nuốt cú kéo dọc trước khi tới ScrollContainer
+## (Cài đặt: kéo nội dung lên không cuộn 6/6 lần trên Pixel 3 — duyệt RC 30/10 S1; nhóm Cài đặt cao, gần như mọi điểm chạm rơi vào khung).
 static func card(variant: int, margin: Vector4 = Vector4(10, 8, 10, 8)) -> PanelContainer:
 	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var sb := UiKit.frame_style(variant).duplicate() as StyleBox
 	sb.content_margin_left = margin.x
 	sb.content_margin_top = margin.y
@@ -201,6 +203,19 @@ static func tick_toast(l: Label, delta: float) -> void:
 
 static func toast_text(l: Label) -> String:
 	return l.text if l != null and l.visible else ""
+
+
+## Cho cú kéo dọc bắt đầu trên khung / nút / thanh tiến độ trong danh sách cuộn tới được ScrollContainer (duyệt RC 30/10 S1): PanelContainer,
+## nút, Control / ColorRect trần mặc định `MOUSE_FILTER_STOP` nuốt sự kiện → kéo từ đó không cuộn. Với PASS, ScrollContainer nhận cú kéo; quá vùng chết thì nút KHÔNG nhận
+## chạm (Godot huỷ nhấn khi danh sách bắt đầu cuộn), chạm nhanh vẫn bấm như cũ. Gọi sau mỗi lần dựng / dựng lại nội dung cuộn.
+## Ví dụ: `_build(); ManChung.drag_through(sc)`.
+static func drag_through(root: Node) -> void:
+	if root == null:
+		return
+	for n: Node in root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP and not c is ScrollBar:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## Cuộn dọc từ dưới dải trên tới đáy màn (trừ `bottom` px).

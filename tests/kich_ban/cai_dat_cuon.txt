@@ -1,0 +1,34 @@
+# cai_dat_cuon.txt — duyệt RC 30/10 S1: màn Cài đặt kéo NỘI DUNG lên phải cuộn (Pixel 3 6/6 lần không cuộn: khung nhóm PanelContainer +
+# nút mặc định STOP nuốt cú kéo trước ScrollContainer — ManChung.drag_through). Kéo bắt đầu ở ba cột (chữ, nút −, công tắc) → tới đáy:
+# thấy Xóa dữ liệu + Chính sách quyền riêng tư; kéo không bấm nhầm nút nào (kiem cai_dat không đổi). Rồi English: dựng lại, cuộn lại tới đáy.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/cai_dat_cuon.txt --seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/cai_dat_cuon.txt --seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json --toc=4
+# Mong đợi: tests/kich_ban/README.md.
+
+cho 0.5
+nut Cài đặt
+kiem man_hinh            # cai_dat
+cho 0.3
+kiem cuon                # dau,…
+vuot 230 400 230 160 0.4 # bắt đầu trên cột công tắc
+vuot 135 400 135 160 0.4 # cột nút − / chữ
+vuot 40 400 40 160 0.4   # cột chữ
+vuot 135 400 135 160 0.4
+vuot 135 400 135 160 0.4
+kiem cuon                # cuoi,day=NutChinhSach
+kiem cai_dat             # nhac=0.7,…,giam_chuyen_dong=false (kéo không bấm nhầm)
+cho 0.3
+anh cai_dat_cuoi_vi.png
+nut English
+kiem man_hinh            # cai_dat
+cho 0.3
+kiem cuon                # dau,…
+vuot 135 400 135 160 0.4
+vuot 135 400 135 160 0.4
+vuot 135 400 135 160 0.4
+vuot 135 400 135 160 0.4
+vuot 135 400 135 160 0.4
+kiem cuon                # cuoi,day=NutChinhSach
+cho 0.3
+anh cai_dat_cuoi_en.png
+thoat

@@ -155,7 +155,8 @@ func _build_houses() -> void:
 		b.pressed.connect(_on_feature.bind(id))
 		_bg.add_child(b)
 		_house_buttons[id] = b
-		_add_sign(id, _v2(m.get("bien_px", [0, 0])) * K)
+		var sign := _add_sign(id, _v2(m.get("bien_px", [0, 0])) * K)
+		_add_sign_button(id, sign, hl)
 		if id == Unlocks.village_pointer(profile):
 			var arrow := _MuiTen.new()
 			arrow.name = "MuiTen_" + id
@@ -163,8 +164,32 @@ func _build_houses() -> void:
 			_bg.add_child(arrow)
 
 
+## Biển tên cũng là vùng chạm của nhà (duyệt RC 30/10 N11 — còn từ lượt B: chạm nhãn "Mặt Trống" không mở): nút phẳng trùm biển, cao
+## tối thiểu 36 px (05 §1), cùng việc + cùng sáng nhà khi đè. Không tooltip (kịch bản `nut <tên nhà>` vẫn bấm nút nhà).
+func _add_sign_button(id: String, sign: Control, hl: TextureRect) -> void:
+	if sign == null:
+		return
+	var r := Rect2(sign.position, sign.size)
+	if r.size.y < 36.0:
+		r = r.grow_individual(0, (36.0 - r.size.y) / 2.0, 0, (36.0 - r.size.y) / 2.0)
+	var b := Button.new()
+	b.name = "BienNut_" + id
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.position = r.position.round()
+	b.size = r.size.round()
+	if hl != null:
+		b.button_down.connect(func() -> void: hl.visible = true)
+		b.button_up.connect(func() -> void: hl.visible = false)
+	b.pressed.connect(_on_feature.bind(id))
+	_bg.add_child(b)
+	_bg.move_child(b, sign.get_index())   # dưới biển (biển IGNORE — chữ vẫn vẽ trên, chạm rơi xuống nút)
+
+
 ## Biển tên treo dây (`ui/man/lang_bien.png`, 9-slice ngang), chữ đậm 10 px màu mực, căn giữa tại `center`. Thuyền thêm dòng phụ chương · độ khó.
-func _add_sign(id: String, center: Vector2) -> void:
+func _add_sign(id: String, center: Vector2) -> Control:
 	var p := PanelContainer.new()
 	p.name = "Bien_" + id
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -203,6 +228,7 @@ func _add_sign(id: String, center: Vector2) -> void:
 			dot.name = "ChamDo_thu_tich"
 			dot.position = p.position + Vector2(p.size.x - 7.0, -3.0)   # trên _bg (PanelContainer tự xếp con của nó)
 			_bg.add_child(dot)
+	return p
 
 
 func _build_long_quan() -> void:

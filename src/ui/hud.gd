@@ -640,6 +640,22 @@ func hint_seen(id: String) -> bool:
 	return _hints_shown.has(id)
 
 
+## Lời nhắc Hóa Rồng của HUD (dải "Long Khí đầy — chạm nhanh hai lần…" hoặc dải hướng dẫn phòng 0) đang / sắp hiện cho lần Long Khí đầy
+## này? WorldView hỏi để KHÔNG hiện thêm mẩu giấy "Chạm đúp: Hóa Rồng" cùng lúc (duyệt RC 30/10 N7: hai lời nhắc chồng nhau). Đúng ở cả
+## hai thứ tự xử lý sự kiện: trước khi HUD nhận LONG_KHI_FULL (chưa hiện lần nào) lẫn sau (dải đang hiện / còn trong hàng).
+func dragon_prompt_shown() -> bool:
+	if _in_tutorial():
+		return true
+	if not _hints_shown.has("hoa_rong"):
+		return true
+	if _banner.visible and _banner_hint == "hoa_rong":
+		return true
+	for b: Dictionary in _banners:
+		if str(b.get("hint", "")) == "hoa_rong":
+			return true
+	return false
+
+
 func _load_hint_memory() -> void:
 	if rc == null or not rc.save_enabled:
 		return

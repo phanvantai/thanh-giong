@@ -423,7 +423,8 @@ cả khi bỏ `mo_lai` — lỗi thoát đã biết, không do `mo_lai`); chờ 
 
 Chạm đúp Hóa Rồng đúng lúc chết không bấm hộ nút Thôi: đứng yên ở phòng Thuồng Luồng tới chết → bảng Hồi sinh? → **ngay lúc bảng mở**
 `cham_dup @Thôi` (hai cú gõ vào giữa nút Thôi, ≈ 0,05 s ở `--toc=4`, 0,18 s ở `--toc=1` — trong 0,45 s chống chạm nhầm `RunOverlay.PANEL_TAP_GUARD`)
-→ vẫn bảng Hồi sinh?, quyền hồi sinh chưa dùng → `cho 2` (≥ 0,45 s thật) → `cham @Thôi` → Kết quả. Lúc World chờ Hồi sinh, `cham` / `cham_dup`
+→ vẫn bảng Hồi sinh?, quyền hồi sinh chưa dùng → `cho 2` (≥ 0,45 s thật) → `cham @Thôi` (chạm 1: hỏi lại) → `cho 2` → `cham @Thôi` → Kết quả
+(**30/10, duyệt RC N1 — có chủ ý:** Thôi rời giữa bảng xuống đáy màn và cần hai chạm; dòng 25–27 thêm chạm 1 + chờ). Lúc World chờ Hồi sinh, `cham` / `cham_dup`
 của kịch bản đi vào **giao diện** (ScriptInput `gui_touch` → main.gd đẩy chuột trái thật qua Viewport → `_input` của lớp phủ (TapGuard) →
 nút) — `@<chữ nút>` chạm vào giữa nút đó (bố cục bảng khác nhau giữa Mac headless 480 × 480 và điện thoại). Trước khi sửa: dòng 19 =
 `ket_qua` (cú gõ đầu bấm Thôi), dòng 25 báo `LỖI … cham @nút chỉ dùng được lúc bảng Hồi sinh? đang mở`. Chạy một mình (`--moi`).
@@ -437,8 +438,9 @@ nút) — `@<chữ nút>` chạm vào giữa nút đó (bố cục bảng khác 
 | 19 | man_hinh | `hoi_sinh` (chạm đúp lúc bảng mở **không** bấm Thôi) |
 | 20 | hoi_sinh | `tra_phi:chua long_mach:chua` |
 | 21 | trang_thai | `dead` |
-| 26 | man_hinh | `ket_qua` (chạm đúng nghĩa sau 0,45 s thì bấm được) |
-| 27 | trang_thai | `dead` |
+| 26 | man_hinh | `hoi_sinh` (30/10 duyệt RC N1: Thôi ở đáy màn, chạm 1 chỉ đổi chữ "Chạm lần nữa để bỏ hồi sinh"; trước: dòng 26 = `ket_qua`) |
+| 29 | man_hinh | `ket_qua` (chạm 2 riêng — cách chạm 1 ≥ 0,3 s — thì bỏ hồi sinh) |
+| 30 | trang_thai | `dead` |
 
 ## lang_luot.txt — `--seed=5 --bat-tu --moi --lang` (story 004 phần 1, 28/10/2026)
 
@@ -707,8 +709,8 @@ ngày máy (hồ sơ mẫu nạp lại mỗi lần chạy nên luôn bắt đầ
 | 48 | quang_cao | `hom_nay:2` |
 | 54 | man_hinh | `lang` |
 | 58 | man_hinh | `hoi_sinh` |
-| 60 | man_hinh | `ket_qua` (THUA) |
-| 61 | tien | `vo_so=100,ngoc_trai=0` |
+| 61 | man_hinh | `ket_qua` (THUA; 30/10 duyệt RC N1: `nut Thôi` hai lần — dòng 59, 60 — vì Thôi cần hai chạm; trước: dòng 60) |
+| 62 | tien | `vo_so=100,ngoc_trai=0` (trước: dòng 61) |
 | 67 | man_hinh | `lang` |
 | 69 | man_hinh | `cua_hang` |
 | 70 | quyen_mua | `-` |
@@ -944,6 +946,25 @@ Làng › Thử thách (30/12/2026: chương 2, Phúc trời + Chỉ Rìu) → V
 | 25 | man_hinh | `ket_qua` |
 | 29 | man_hinh | `lang` |
 | 30 | thu_thach | `ngay=20261230,chuong=2,luat=khoi_dau+chi_riu,thang=chua` |
+
+## cai_dat_cuon.txt — `--seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json` (duyệt RC 30/10 S1)
+
+Cài đặt: kéo NỘI DUNG lên phải cuộn (Pixel 3: 6/6 lần không cuộn — khung nhóm PanelContainer + nút mặc định `MOUSE_FILTER_STOP` nuốt cú
+kéo trước ScrollContainer; sửa `ManChung.drag_through`). Lệnh mới **`vuot X1 Y1 X2 Y2 [GIAY]`** (màn ngoài lượt): kéo chuột trái thật qua
+Viewport trong GIAY giây thật (không nhân `--toc`), nhả, chờ danh sách cuộn đứng yên (quán tính, ≤ 4 s). **`kiem cuon`** = `dau|giua|cuoi`
++ `,day=<tên nút thấp nhất nằm trọn trong khung cuộn>`. Kéo bắt đầu ở ba cột (công tắc x 230, nút − x 135, chữ x 40) — kéo từ nút không bấm
+nút (dòng 19 không đổi). Headless (khung hình không giới hạn) một cú kéo đã tới đáy nhờ quán tính; trên Pixel 3 cần 2–3 cú. Trước khi sửa:
+dòng 18 và 31 = `dau,day=CongTac_rung_man`. Đạt headless `--toc=1` và `--toc=4`, cùng số. Ảnh: `cai_dat_cuoi_vi.png`, `cai_dat_cuoi_en.png`.
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | man_hinh | `cai_dat` |
+| 12 | cuon | `dau,day=CongTac_rung_man` (Pixel 3 270 × 540: nút thấp nhất có thể khác) |
+| 18 | cuon | `cuoi,day=NutChinhSach` (Ngôn ngữ, Xóa dữ liệu, Chính sách quyền riêng tư tới được bằng ngón) |
+| 19 | cai_dat | `nhac=0.7,hieu_ung=0.9,rung=true,ban_kinh_can=28,an_can=false,hoa_rong_tu_dong=false,hien_so=true,rung_man=1.0,ngon_ngu=vi,giam_chuyen_dong=false` |
+| 23 | man_hinh | `cai_dat` (English: màn dựng lại, về đầu) |
+| 25 | cuon | `dau,day=CongTac_rung_man` |
+| 31 | cuon | `cuoi,day=NutChinhSach` |
 
 ## Ghi chú viết kịch bản
 

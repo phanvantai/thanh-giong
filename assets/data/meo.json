@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng.",
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng. Duyệt RC 30/10 N8: quai.<id> cho 6 quái thường chương 1 (Tôm Binh, Cua Đá — don.kep \"kẹp càng\", Cá Kiếm, Ốc Mượn Hồn, Ốc Con; Sứa Lửa thêm don.cham) — mọi đòn có thể hạ người chơi có mẹo riêng (tests/test_bi_ha.gd).",
   "vach_do": {
     "vi": [
       "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!",
@@ -426,6 +426,14 @@
           "en": [
             "A Fire Jelly glows for 0.6 s, then bursts 8 slow shots in a ring — keep away; when it swells, slip into the gap between two shots."
           ]
+        },
+        "cham": {
+          "vi": [
+            "Sứa Lửa trôi lờ đờ, chạm vào cũng mất máu — đứng xa mà đánh, thấy nó phình sáng thì lách vào khe giữa hai viên."
+          ],
+          "en": [
+            "Touching a Fire Jelly hurts — it drifts slowly, so fight it from afar; when it swells, slip into a gap between its shots."
+          ]
         }
       }
     },
@@ -711,6 +719,128 @@
           ],
           "en": [
             "Sprouts are much slower than you — keep your distance and shoot."
+          ]
+        }
+      }
+    },
+    "tom_binh": {
+      "vi": [
+        "Tôm Binh ngắm nửa giây rồi bắn một viên thẳng — đứng sau đá, hoặc bước ngang ngay khi nó bắn."
+      ],
+      "en": [
+        "A Shrimp Soldier aims for half a second, then fires one straight shot — stand behind rocks, or sidestep as it fires."
+      ],
+      "don": {
+        "ban": {
+          "vi": [
+            "Tôm Binh ngắm nửa giây rồi bắn một viên thẳng về chỗ em đứng — bước ngang một chút là trượt, hoặc nấp sau đá."
+          ],
+          "en": [
+            "A Shrimp Soldier aims for half a second, then fires straight at where you stand — one step sideways dodges it, or hide behind a rock."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Tôm Binh chạm vào cũng mất máu — nó giữ khoảng cách để bắn, đừng lao vào sát nó."
+          ],
+          "en": [
+            "Touching a Shrimp Soldier hurts — it keeps its distance to shoot, so don't run into it."
+          ]
+        }
+      }
+    },
+    "cua_da": {
+      "vi": [
+        "Cua Đá giơ càng là sắp kẹp — lùi ra khỏi vòng đỏ quanh nó; lúc càng giơ, mai mở, đánh đau hơn."
+      ],
+      "en": [
+        "When a Stone Crab raises its claws it is about to pinch — step out of the red ring; while the claws are up its shell is open."
+      ],
+      "don": {
+        "kep": {
+          "vi": [
+            "Càng cua giơ lên là sắp kẹp — lùi ra khỏi vòng đỏ quanh Cua Đá (chừng nửa giây), rồi quay lại đánh lúc mai còn mở."
+          ],
+          "en": [
+            "Raised claws mean a pinch is coming — back out of the red ring around the Stone Crab (about half a second), then hit it while its shell is open."
+          ]
+        },
+        "ban": {
+          "vi": [
+            "Cua Đá giơ càng rồi bắn hai viên ra hai bên trái phải — đứng trên hoặc dưới nó là không trúng."
+          ],
+          "en": [
+            "A Stone Crab raises its claws and fires two shots out to the left and right — stand above or below it to stay clear."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Thân Cua Đá không gây đau, chỉ cú kẹp — thấy càng giơ và vòng đỏ thì lùi ra."
+          ],
+          "en": [
+            "A Stone Crab's body doesn't hurt — only its pinch does. When the claws rise and the red ring shows, back off."
+          ]
+        }
+      }
+    },
+    "ca_kiem": {
+      "vi": [
+        "Cá Kiếm vạch một đường đỏ rồi húc thẳng theo đường đó — thấy vạch là chạy ngang ra khỏi vạch."
+      ],
+      "en": [
+        "A Swordfish draws a red line, then charges straight along it — when you see the line, run sideways off it."
+      ],
+      "don": {
+        "huc": {
+          "vi": [
+            "Cá Kiếm vạch đường đỏ 0,6 s rồi húc theo đúng đường đó — chạy ngang khỏi vạch, đừng chạy dọc theo vạch."
+          ],
+          "en": [
+            "A Swordfish shows a red line for 0.6 s, then charges along it — run sideways off the line, not along it."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Chạm Cá Kiếm cũng mất máu — sau cú húc nó choáng một chút, đó là lúc đánh, đừng đứng sát mũi nó."
+          ],
+          "en": [
+            "Touching a Swordfish hurts — it is dazed for a moment after a charge; hit it then, but don't stand at its nose."
+          ]
+        }
+      }
+    },
+    "oc_muon_hon": {
+      "vi": [
+        "Ốc Mượn Hồn bò chậm nhưng chết thì vỡ ra hai Ốc Con — hạ nó ở xa rồi lùi lại trước khi Ốc Con lao tới."
+      ],
+      "en": [
+        "A Hermit Snail crawls slowly, but breaks into two Snaillings when it dies — kill it from afar and back off before they rush you."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Ốc Mượn Hồn chạm vào là mất máu — nó bò chậm, cứ lùi giữ khoảng cách mà đánh; chết thì còn hai Ốc Con."
+          ],
+          "en": [
+            "Touching a Hermit Snail hurts — it is slow, so keep backing away while you attack; it leaves two Snaillings when it dies."
+          ]
+        }
+      }
+    },
+    "oc_con": {
+      "vi": [
+        "Ốc Con nhỏ mà nhanh, lao thẳng vào người — vừa lùi vừa đánh, hoặc dụ nó qua ô gai."
+      ],
+      "en": [
+        "Snaillings are small but fast and rush straight at you — back away while attacking, or lure them over spikes."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Ốc Con lao thẳng vào người, chạm là mất máu — lùi về một phía mà đánh, đừng để bị kẹp giữa nhiều con."
+          ],
+          "en": [
+            "Snaillings rush straight in and hurt on contact — back away in one direction while you attack; don't get boxed in."
           ]
         }
       }

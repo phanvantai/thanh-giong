@@ -185,6 +185,51 @@ func test_meo_chuong_2_theo_tung_don(t: Object) -> bool:
 
 
 ## Chơi thử B 29/10 lỗi 4: Ngư Tinh (trùm cuối chương 1) không có mẹo riêng — chết vì "há miệng" chỉ có mẹo chung. MỌI trùm trong
+## Duyệt RC 30/10 N8: chết vì Cua Đá "kẹp càng" chỉ có mẹo chung ("Giữ khoảng cách…"). Mọi quái thường chương 1 (quai.json chuong 1): có mẹo
+## chung vi + en ở meo.json › quai.<id> và mẹo riêng vi + en cho TỪNG đòn có thể hạ người chơi (death_causes: chạm thân "cham" + mọi id đòn
+## trong mã AI của con đó, kể cả `contact_attack` như kep_cang); tip_for chọn đúng mẹo riêng đó ở cả hai ngôn ngữ.
+func test_moi_don_quai_chuong_1_co_meo_rieng(t: Object) -> bool:
+	var meo := _json(TIPS)
+	var quai: Dictionary = _json("res://assets/data/quai.json")
+	var c1 := {}
+	for q: Dictionary in quai.get("quai", []):
+		if int(q.get("chuong", 0)) == 1:
+			c1[str(q["id"])] = q.get("tham_so_ai", {})
+	# Đòn của AI dùng chung chỉ bật khi con đó có tham số bật (mặc định trong mã = tắt): đâm giáo (khien.gd, Yêu Binh `cung_khien`),
+	# bóng giả nổ (ban_thang.gd, Hồ Ly `bong_chu_ky` > 0), dậm đất (ban_toa.gd, Mộc Nhân `st_vong` > 0).
+	var gate := {"dam_giao": "cung_khien", "bong_no": "bong_chu_ky", "dam_dat": "st_vong"}
+	t.check(c1.has("cua_da"), "chương 1 có Cua Đá")
+	var old := TranslationServer.get_locale()
+	var seen := 0
+	for pair: Array in death_causes():
+		var kind := str(pair[0])
+		if not c1.has(kind):
+			continue
+		var atk := str(pair[1])
+		var ts: Dictionary = c1[kind]
+		if gate.has(atk) and float(ts.get(str(gate[atk]), 0.0)) <= 0.0:
+			continue
+		seen += 1
+		var qk: Dictionary = (meo.get("quai", {}) as Dictionary).get(kind, {})
+		t.check(not (qk.get("vi", []) as Array).is_empty() and not (qk.get("en", []) as Array).is_empty(), "meo.json › quai.%s (vi + en)" % kind)
+		var row: Dictionary = (qk.get("don", {}) as Dictionary).get(atk, {})
+		t.check(not (row.get("vi", []) as Array).is_empty() and not (row.get("en", []) as Array).is_empty(),
+			"mẹo quai.%s.don.%s (vi + en)" % [kind, atk])
+		if row.is_empty():
+			continue
+		for lang: String in ["vi", "en"]:
+			TranslationServer.set_locale(lang)
+			var hit := {"source": "cham:" + kind if atk == "cham" else "dan", "owner_kind": kind, "attack": "" if atk == "cham" else atk}
+			var tip := RunOverlay.tip_for(hit, 0)
+			t.check((row.get(lang, []) as Array).has(tip), "%s/%s/%s → mẹo riêng (%s)" % [lang, kind, atk, tip])
+	t.check(seen >= c1.size(), "đã soát mọi quái chương 1 (%d cặp)" % seen)
+	TranslationServer.set_locale("vi")
+	var crab := RunOverlay.tip_for({"source": "cham:cua_da", "owner_kind": "cua_da", "attack": "kep_cang"}, 0)
+	t.check(crab.find("càng") >= 0, "Cua Đá kẹp càng: mẹo nói về càng (%s)" % crab)
+	TranslationServer.set_locale(old)
+	return true
+
+
 ## `assets/data/trum/*.json` (rút từ thư mục, không liệt kê tay): mỗi đòn `don.*.ten` + `ac_mong_them.don.*.ten` + chạm thân "cham" có mẹo
 ## riêng vi + en ở meo.json › trum.<id>.don.<đòn> và tip_for chọn đúng mẹo đó; mỗi trùm có gợi ý HUD lúc hiện (goi_y_trum.<id>.mo_dau).
 func test_moi_don_cua_moi_trum_co_meo_rieng(t: Object) -> bool:

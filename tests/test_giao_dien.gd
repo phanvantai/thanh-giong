@@ -386,7 +386,9 @@ func test_mo_lai_cho_hoi_sinh(t: Object) -> bool:
 	t.check(thoi != null, "bảng Hồi sinh có nút Thôi")
 	if thoi != null:
 		thoi.pressed.emit()
-	t.check(rc.world.is_over() and rc.world.result == "thua", "Thôi → thua")
+		t.check(rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE, "Thôi chạm 1: chỉ hỏi lại, chưa bỏ")
+		thoi.pressed.emit()
+	t.check(rc.world.is_over() and rc.world.result == "thua", "Thôi (hai chạm) → thua")
 	t.eq(ov.screen_name(), "ket_qua", "Thôi → màn Kết quả")
 	_free_run(t, rc)
 	# (b) đã dùng quyền hồi sinh trả phí → World.restore kết thúc lượt ngay; Kết quả trên nền nước dâng
@@ -450,10 +452,22 @@ func test_hoi_sinh_chong_cham_nham(t: Object) -> bool:
 	ov.tap_guard().simulate(Vector2(135, 330), c, ov.clock())
 	thoi.pressed.emit()
 	t.eq(ov.screen_name(), "hoi_sinh", "ngón đặt trước mốc, giữ lâu: không bấm")
-	# (c) chạm đúng nghĩa sau mốc → nhận: Thôi → Kết quả (bảng Kết quả cũng lọc)
-	ov.tap_guard().simulate(Vector2(135, 330), ov.clock() - 0.05, ov.clock())
+	# (c) chạm đúng nghĩa sau mốc → chạm 1 chỉ hỏi lại; cú thứ hai của chạm đúp (cách 0,1 s) không tính; chạm riêng sau đó → Kết quả
+	var tp := thoi.get_global_rect().get_center()
+	ov.tap_guard().simulate(tp, ov.clock() - 0.05, ov.clock())
 	thoi.pressed.emit()
-	t.check(rc.world.is_over() and rc.world.result == "thua", "chạm đúng nghĩa sau mốc: Thôi → thua")
+	t.eq(ov.screen_name(), "hoi_sinh", "chạm 1 vào Thôi: vẫn bảng Hồi sinh?")
+	t.eq(ov.decline_text(), _tr("ui.hoi_sinh.thoi_chac"), "chạm 1: nút đổi chữ hỏi lại")
+	for i in 6:
+		_frame(rc)
+	ov.tap_guard().simulate(tp, ov.clock() - 0.05, ov.clock())
+	thoi.pressed.emit()
+	t.eq(ov.screen_name(), "hoi_sinh", "cú thứ hai của chạm đúp (0,1 s): không bỏ hồi sinh")
+	for i in 30:
+		_frame(rc)
+	ov.tap_guard().simulate(tp, ov.clock() - 0.05, ov.clock())
+	thoi.pressed.emit()
+	t.check(rc.world.is_over() and rc.world.result == "thua", "chạm 2 riêng (sau 0,6 s): Thôi → thua")
 	t.eq(ov.screen_name(), "ket_qua", "→ Kết quả")
 	t.check(ov.panel_time_until_ready() > 0.4, "Kết quả do trận mở cũng chống chạm nhầm")
 	var went := [false]
@@ -468,6 +482,75 @@ func test_hoi_sinh_chong_cham_nham(t: Object) -> bool:
 			_frame(rc)
 		ve.pressed.emit()   # bấm bằng mã (kịch bản `nut Về Làng`, không có lần nhấc ngón nào cùng khung) → nhận
 		t.check(went[0], "bấm bằng mã: về Làng")
+	_free_run(t, rc)
+	return true
+
+
+## Duyệt RC 30/10 N1: nút Thôi không nằm ở vùng giữa màn (nơi người chơi chạm đúp Hóa Rồng) — ở đáy màn, dưới tờ bảng, cách nút hồi sinh
+## ≥ 60 px; quảng cáo / ngọc vẫn là nút lớn trong bảng. Hỏi lại quá DECLINE_WINDOW s thì về lại "Thôi" (phải hai chạm mới).
+func test_hoi_sinh_thoi_o_day_man(t: Object) -> bool:
+	var rc := _make_run(t)
+	if rc == null:
+		t.check(false, "dựng được run.tscn")
+		return true
+	rc.start_new(_header(11))
+	var snap := rc.world.room_snapshot.duplicate(true)
+	snap["cho_hoi_sinh"] = true
+	_free_run(t, rc)
+	rc = _make_run(t)
+	var ov := rc.get_node("Overlay") as RunOverlay
+	rc.resume(snap)
+	_frame(rc)
+	_frame(rc)
+	var thoi := _button(ov, _tr("ui.hoi_sinh.thoi"))
+	var gem := _button(ov, _tr("ui.hoi_sinh.ngoc"))
+	t.check(thoi != null and gem != null, "có nút Thôi + nút 30 Ngọc")
+	if thoi == null or gem == null:
+		_free_run(t, rc)
+		return true
+	ov.call("_center_panel")   # (call_deferred lúc dựng — run_tests không chạy khung)
+	var vp := UiKit.view_size(thoi)
+	var tr_ := Rect2(thoi.position, thoi.size)   # con trực tiếp của lớp tối toàn màn
+	var panel := ov.get("_panel") as Control
+	var pr := Rect2(panel.position, panel.size)
+	t.check(thoi.get_parent() != panel and not panel.is_ancestor_of(thoi), "Thôi nằm ngoài tờ bảng")
+	t.check(tr_.position.y >= vp.y * 0.75, "Thôi ở 1/4 đáy màn (y %.0f / %.0f)" % [tr_.position.y, vp.y])
+	t.check(tr_.position.y - pr.end.y >= 60.0, "Thôi cách tờ bảng (nút hồi sinh) ≥ 60 px (%.0f)" % (tr_.position.y - pr.end.y))
+	t.check(tr_.end.y <= vp.y, "Thôi trong màn")
+	t.check(panel.is_ancestor_of(gem) and gem.custom_minimum_size.x >= thoi.custom_minimum_size.x, "nút hồi sinh trong bảng, không nhỏ hơn Thôi")
+	thoi.pressed.emit()
+	t.eq(ov.decline_text(), _tr("ui.hoi_sinh.thoi_chac"), "chạm 1: hỏi lại")
+	for i in roundi((RunOverlay.DECLINE_WINDOW + 0.2) / DT):
+		_frame(rc)
+	t.eq(ov.decline_text(), _tr("ui.hoi_sinh.thoi"), "quá %.0f s: về lại Thôi" % RunOverlay.DECLINE_WINDOW)
+	thoi.pressed.emit()
+	t.eq(ov.screen_name(), "hoi_sinh", "sau khi về lại: một chạm vẫn chưa bỏ")
+	thoi.pressed.emit()
+	t.eq(ov.screen_name(), "ket_qua", "hai chạm → Kết quả")
+	_free_run(t, rc)
+	return true
+
+
+## Duyệt RC 30/10 N9: khung 112 ms ở lần chọn thẻ đầu của lượt (nạp tờ thẻ + biểu tượng đồng bộ). Lượt bắt đầu (RunOverlay dựng CardPick)
+## là đã xin nạp nền mọi tờ thẻ; mở màn chọn thẻ thì tờ đã nằm trong bộ đệm UiKit (dựng thẻ không nạp đĩa lần nào).
+func test_chon_the_nap_truoc_to_the(t: Object) -> bool:
+	UiKit.clear_cache()
+	var rc := _make_run(t)
+	if rc == null:
+		t.check(false, "dựng được run.tscn")
+		return true
+	var ov := rc.get_node("Overlay") as RunOverlay
+	var cp := ov.card_pick
+	var asked := 0
+	for p: String in CardPick.PRELOAD:
+		if cp.preload_pending().has(p) or UiKit._cache.has(p):
+			asked += 1
+	t.eq(asked, CardPick.PRELOAD.size(), "lượt bắt đầu: mọi tờ thẻ đã xin nạp nền / đã trong bộ đệm")
+	rc.start_new(_header(5))
+	t.check(_run_to_cards(rc), "tới màn chọn thẻ")
+	t.eq(cp.preload_pending().size(), 0, "mở màn chọn thẻ: không còn lượt nạp treo")
+	for p: String in CardPick.PRELOAD:
+		t.check(UiKit._cache.has(p) and UiKit._cache[p] != null, "trong bộ đệm UiKit: %s" % p.get_file())
 	_free_run(t, rc)
 	return true
 

@@ -273,10 +273,20 @@ func _refresh() -> void:
 	_cap3.modulate.a = 1.0 if lv >= 3 else 0.55
 	_cap5.modulate.a = 1.0 if lv >= 5 else 0.55
 	_action.disabled = false
+	_action.modulate = Color.WHITE
+	_action.add_theme_font_size_override("font_size", 14)
 	match st:
-		LoDuc.CAN_UPGRADE, LoDuc.NO_SHELLS:
+		LoDuc.CAN_UPGRADE:
 			_action.text = UiKit.trf("ui.lo_duc.nang_gia", "Nâng · %d", [LoDuc.next_cost(profile, id)])
 			_action.tooltip_text = UiKit.tr_or("ui.lo_duc.nang", "Nâng")
+		LoDuc.NO_SHELLS:
+			# Duyệt RC 30/10 N12: "Nâng · 600" khi chỉ có 550 trông như bấm được. Nay mờ như nút tắt + nói rõ thiếu bao nhiêu (như Trang phục
+			# "Cần 300 Ngọc"). Vẫn nhận chạm để rung ngang (05 §6) — không trừ gì.
+			var cost := LoDuc.next_cost(profile, id)
+			_action.text = UiKit.trf("ui.lo_duc.thieu_vo_so", "Cần %d vỏ sò · thiếu %d", [cost, maxi(0, cost - int(profile.get("vo_so", 0)))])
+			_action.tooltip_text = UiKit.tr_or("ui.lo_duc.nang", "Nâng")
+			_action.add_theme_font_size_override("font_size", 11)
+			_action.modulate = Color(1, 1, 1, 0.55)
 		LoDuc.CAN_UNLOCK:
 			_action.text = UiKit.tr_or("ui.lo_duc.mo", "Mở")
 			_action.tooltip_text = _action.text

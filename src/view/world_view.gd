@@ -3008,7 +3008,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 			Events.LONG_KHI_FULL:
 				if not _lk_tip_done:
 					_lk_tip_done = true
-					_lk_tip_left = LK_TIP_S
+					# Một lời nhắc thôi (duyệt RC 30/10 N7): HUD đang hiện dải Hóa Rồng / dải hướng dẫn phòng 0 thì không hiện mẩu giấy.
+					var hud := rc.get_node_or_null("HUD") if rc != null else null
+					if not (hud != null and hud.has_method("dragon_prompt_shown") and bool(hud.call("dragon_prompt_shown"))):
+						_lk_tip_left = LK_TIP_S
 			Events.BOSS_DEFEATED:
 				_bd = {"pos": at, "t0": _t, "stamped": false, "center": boss_stamp_center(at)}
 				_chains.shatter(int(e.get("uid", 0)))

@@ -113,13 +113,17 @@ func _press_visible_ui(rc: RunController) -> String:
 		return "market_pick" if ov.market_pick.choose_value(Market.LEAVE) else ""
 	if ov._panel_kind != "" and ov._panel != null and is_instance_valid(ov._panel) and ov._panel.visible:
 		var last: Button = null
-		for n in ov._panel.find_children("*", "Button", true, false):
+		# Cả lớp tối của bảng (cha của tờ bảng): nút Thôi của Hồi sinh? nằm ở đáy màn, ngoài tờ (duyệt RC 30/10 N1).
+		for n in ov._panel.get_parent().find_children("*", "Button", true, false):
 			var b := n as Button
 			if b != null and b.visible and not b.disabled:
 				last = b
 		if last != null:
+			var kind := ov._panel_kind
 			last.pressed.emit()
-			return "panel:" + ov._panel_kind
+			if is_instance_valid(last) and ov._panel_kind == kind and str(last.name) == "NutThoi":
+				last.pressed.emit()   # Thôi cần hai chạm
+			return "panel:" + kind
 	return ""
 
 

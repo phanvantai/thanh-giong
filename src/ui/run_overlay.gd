@@ -97,6 +97,7 @@ func _ready() -> void:
 	card_pick.name = "CardPick"
 	card_pick.rc = rc
 	_root.add_child(card_pick)
+	card_pick.start_preload()   # tờ thẻ nạp nền từ lúc lượt bắt đầu (duyệt RC 30/10 N9: khung 112 ms ở lần chọn thẻ đầu)
 	shrine_pick = ShrinePick.new()
 	shrine_pick.name = "ShrinePick"
 	shrine_pick.rc = rc
@@ -133,6 +134,7 @@ func screen_name() -> String:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_tick_decline()
 	# Quyết định đến từ nguồn khác (kịch bản, bot, phím) thì đóng bảng Hồi sinh.
 	if _panel_kind == "hoi_sinh" and rc != null and rc.world != null and not (rc.world.is_awaiting() and rc.world.awaiting_kind == RunDecision.REVIVE):
 		_close_panel()
@@ -428,7 +430,62 @@ func _show_revive(options: Variant) -> void:
 			why.name = "ThieuNgoc"
 			why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(why)
-	_add_button(box, tr("ui.hoi_sinh.thoi"), func() -> void: _revive("no"))
+	_add_decline()
+
+
+## Duyệt RC 30/10 N1: "Thôi" từng nằm giữa bảng — đúng chỗ người chơi chạm đúp Hóa Rồng; cú chạm 2,7 s sau khi bảng mở bỏ mất quyền hồi
+## sinh. Nay "Thôi" là nút phụ ở ĐÁY màn (cách đáy DECLINE_BOTTOM px, ngoài tờ bảng — quảng cáo / ngọc vẫn là hai nút lớn giữa màn) và cần
+## HAI chạm: chạm 1 đổi chữ thành "Chạm lần nữa để bỏ hồi sinh", chạm 2 (cách chạm 1 ≥ DECLINE_GAP s nếu là ngón thật — cú thứ hai của
+## một chạm đúp không tính; trong DECLINE_WINDOW s, quá thì về lại "Thôi") mới bỏ. Tooltip luôn "Thôi" (kịch bản `nut Thôi` hai lần).
+const DECLINE_GAP := 0.3
+const DECLINE_WINDOW := 4.0
+const DECLINE_BOTTOM := 24.0
+var _decline: Button = null
+var _decline_armed_at: float = -INF
+
+
+func _add_decline() -> void:
+	var dim := _root.get_node_or_null("Dim") as Control
+	if dim == null:
+		return
+	var b := UiKit.button(tr("ui.hoi_sinh.thoi"), Vector2(176, 36))
+	b.name = "NutThoi"
+	b.tooltip_text = tr("ui.hoi_sinh.thoi")
+	b.add_theme_font_size_override("font_size", 10)
+	b.modulate = Color(1, 1, 1, 0.82)
+	_decline = b
+	_decline_armed_at = -INF
+	b.pressed.connect(_on_decline)
+	dim.add_child(b)
+	_center_panel.call_deferred()
+
+
+func _on_decline() -> void:
+	if _decline == null or not panel_tap_ok():
+		return
+	var real := _tap.just_released(_clock)
+	if _decline_armed_at == -INF or _clock - _decline_armed_at > DECLINE_WINDOW:
+		_decline_armed_at = _clock
+		_decline.text = UiKit.tr_or("ui.hoi_sinh.thoi_chac", "Chạm lần nữa để bỏ hồi sinh")
+		_decline.modulate = Color(1, 1, 1, 1)
+		UiKit.ui_sound(self)
+		return
+	if real and _clock - _decline_armed_at < DECLINE_GAP:
+		return
+	UiKit.ui_sound(self)
+	_revive("no")
+
+
+## Chữ nút Thôi đang hiện ("" khi không có bảng Hồi sinh?) — test, kịch bản `kiem`.
+func decline_text() -> String:
+	return _decline.text if _decline != null and is_instance_valid(_decline) else ""
+
+
+func _tick_decline() -> void:
+	if _decline != null and is_instance_valid(_decline) and _decline_armed_at != -INF and _clock - _decline_armed_at > DECLINE_WINDOW:
+		_decline_armed_at = -INF
+		_decline.text = tr("ui.hoi_sinh.thoi")
+		_decline.modulate = Color(1, 1, 1, 0.82)
 
 
 ## Hồi sinh bằng quảng cáo (04 §7.1 `hoi_sinh`): xin qua RunController (07 §7: "ad" chỉ ghi khi quảng cáo trả ok). Đóng bảng trong lúc
@@ -902,6 +959,9 @@ func _center_panel() -> void:
 	var vp := UiKit.view_size(_root)
 	_panel.reset_size()
 	_panel.position = ((vp - _panel.size) / 2.0).round()
+	if _decline != null and is_instance_valid(_decline):
+		_decline.reset_size()
+		_decline.position = Vector2(roundf((vp.x - _decline.size.x) / 2.0), roundf(vp.y - DECLINE_BOTTOM - _decline.size.y))
 	if _panel_deco != null and is_instance_valid(_panel_deco):
 		_panel_deco.position = _panel.position
 		_panel_deco.size = _panel.size
@@ -960,3 +1020,5 @@ func _close_panel() -> void:
 	_panel = null
 	_panel_deco = null
 	_panel_seal = -1
+	_decline = null
+	_decline_armed_at = -INF

@@ -113,12 +113,59 @@ func test_viewer_cham_loc_va_bo_qua(t: Object) -> bool:
 	v.call("_on_next_pressed")
 	t.eq(v.current_id(), "t7_day_dan", "chạm ngắn sau mốc: sang t7")
 	t.eq(seen, ["t6_chieng_trong"], "rời t6: báo đã xem")
+	# Duyệt RC 30/10 N4: chạm đầu ở t1 bị bỏ — khung nặng lúc mở app kéo lần đặt / nhấc ngón cách nhau > 0,3 s theo đồng hồ khung.
+	v.call("_process", 1.0)
+	c = v.clock()
+	v.tap_guard().simulate(Vector2(135, 300), c - 0.6, c)
+	v.call("_on_next_pressed")
+	t.eq(v.current_id(), "t8_au_co", "chạm giữ 0,6 s (khung chậm) sau mốc: vẫn sang")
+	v.call("_process", 2.0)
+	c = v.clock()
+	v.tap_guard().simulate(Vector2(135, 300), c - 1.4, c)
+	v.call("_on_next_pressed")
+	t.eq(v.current_id(), "t8_au_co", "giữ 1,4 s: không sang (giữ ngón, không phải chạm)")
 	t.check(v.press(v.next_button()), "nut Tiếp (kịch bản): nhận")
-	t.eq(v.current_id(), "t8_au_co", "t8")
+	t.eq(v.current_id(), "ket", "lời kết")
 	v.press(v.skip_button())
-	t.eq(seen, ["t6_chieng_trong", "t7_day_dan", "t8_au_co", "ket"], "Bỏ qua: t8 + lời kết tính đã xem")
+	t.eq(seen, ["t6_chieng_trong", "t7_day_dan", "t8_au_co", "ket"], "Bỏ qua: lời kết tính đã xem")
 	t.eq(ended, [true], "finished(skipped)")
 	_free(v)
+	return true
+
+
+## Duyệt RC 30/10 N4 (Pixel 3: chạm qua t1 ĐÃ được nhận nhưng thẻ đứng nguyên ~3 s trong lúc nạp phòng 0 → người chơi tưởng bị bỏ, chạm lại):
+## chạm ngón thật ở thẻ cuối → ngay khung đó thẻ mờ + "Chạm để tiếp" thành "…", Bỏ qua ẩn; `finished` sau LEAVE_FRAMES khung (đã kịp vẽ).
+func test_viewer_cham_the_cuoi_bao_nhan_ngay(t: Object) -> bool:
+	TranhTruyen.clear_cache()
+	var ended: Array = []
+	var v := StoryViewer.new()
+	v.ids = PackedStringArray(["t6_chieng_trong"])
+	v.finished.connect(func(skipped: bool) -> void: ended.append(skipped))
+	_add(t, v)
+	v.call("_process", 1.0)
+	var c := v.clock()
+	v.tap_guard().simulate(Vector2(135, 300), c - 0.1, c)
+	v.call("_on_next_pressed")
+	t.check(v.is_leaving(), "chạm thẻ cuối: đang rời (đã nhận)")
+	t.eq(ended, [], "chưa finished ngay khung chạm (để kịp vẽ phản hồi)")
+	var card := v.get("_card") as Control
+	t.check(card != null and card.modulate.a < 0.6, "thẻ mờ ngay")
+	var hint := v.find_child("GoiYCham", true, false) as Label
+	t.check(hint != null and hint.text == "…", "'Chạm để tiếp' đổi thành '…'")
+	t.check(not v.skip_button().visible, "ẩn Bỏ qua")
+	for i in StoryViewer.LEAVE_FRAMES + 1:
+		v.call("_process", 1.0 / 60.0)
+	t.eq(ended, [false], "vài khung sau: finished(false)")
+	_free(v)
+	# Kịch bản / phím: đi thẳng, không chờ khung.
+	ended.clear()
+	var v2 := StoryViewer.new()
+	v2.ids = PackedStringArray(["t6_chieng_trong"])
+	v2.finished.connect(func(skipped: bool) -> void: ended.append(skipped))
+	_add(t, v2)
+	v2.press(v2.next_button())
+	t.eq(ended, [false], "nut Tiếp (kịch bản): finished ngay")
+	_free(v2)
 	return true
 
 

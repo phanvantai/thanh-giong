@@ -667,10 +667,88 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 				_script_errors.append("LỖI kịch bản dòng %d: chon khi không có màn chọn thẻ / Miếu" % line)
 		"thoat":
 			_finish_script()
+		"vuot":
+			script_input.hold()
+			await _gui_swipe(a, line)
+			if script_input != null:
+				script_input.release()
 		"mo_lai":
 			# Đang ở giữa `run.advance()` của lượt cũ: giữ kịch bản, dựng lại ở khung sau (call_deferred) rồi đi tiếp.
 			script_input.hold()
 			_reopen_app.call_deferred(line)
+
+
+## Lệnh kịch bản `vuot X1 Y1 X2 Y2 [GIAY]` (ScriptInput): kéo chuột trái thật qua Viewport (px logic — như chuột giả Godot phát từ ngón trên
+## điện thoại) trong GIAY giây thật, nhả, rồi chờ danh sách cuộn của màn đứng yên (quán tính ScrollContainer; tối đa 4 s).
+func _gui_swipe(a: PackedStringArray, line: int) -> void:
+	if a.size() < 4:
+		_script_error("LỖI kịch bản dòng %d: vuot cần X1 Y1 X2 Y2 [GIAY]" % line)
+		return
+	var p0 := Vector2(a[0].to_float(), a[1].to_float())
+	var p1 := Vector2(a[2].to_float(), a[3].to_float())
+	var secs := a[4].to_float() if a.size() > 4 else 0.4
+	var n := maxi(4, roundi(secs * 60.0))
+	var prev := p0
+	_on_script_gui_touch(true, p0, "")
+	for k in range(1, n + 1):
+		await get_tree().create_timer(secs / float(n), true, false, true).timeout
+		var p := p0.lerp(p1, float(k) / float(n))
+		var mm := InputEventMouseMotion.new()
+		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+		mm.position = p
+		mm.global_position = p
+		mm.relative = p - prev
+		get_viewport().push_input(mm, true)
+		prev = p
+	_on_script_gui_touch(false, p1, "")
+	var sc := _active_scroll()
+	if sc == null:
+		return
+	var last := -1
+	var still_since := Time.get_ticks_msec()
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 4000:
+		await get_tree().process_frame
+		if not is_instance_valid(sc):
+			return
+		if sc.scroll_vertical != last:
+			last = sc.scroll_vertical
+			still_since = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - still_since >= 300:
+			return
+
+
+## Danh sách cuộn của màn meta đang mở (Cài đặt, Thành tựu, Trang phục, Thử thách ngày, Thư Tịch) — null nếu không có.
+func _active_scroll() -> ScrollContainer:
+	for n: Control in [settings, achievements, wardrobe, daily, codex]:
+		if n != null and is_instance_valid(n) and n.is_visible_in_tree():
+			var found := n.find_children("*", "ScrollContainer", true, false)
+			for f: Node in found:
+				if (f as Control).is_visible_in_tree():
+					return f as ScrollContainer
+	return null
+
+
+## `kiem cuon`: "dau" | "giua" | "cuoi" + ",day=<tên nút thấp nhất nằm trọn trong khung cuộn>" (Cài đặt cuộn tới đáy: day=NutChinhSach).
+func scroll_text() -> String:
+	var sc := _active_scroll()
+	if sc == null:
+		return "-"
+	var bar := sc.get_v_scroll_bar()
+	var room := maxf(0.0, bar.max_value - bar.page)
+	var pos := "dau" if sc.scroll_vertical <= 0 else ("cuoi" if float(sc.scroll_vertical) >= room - 1.0 else "giua")
+	var view := sc.get_global_rect()
+	var low := ""
+	var low_y := -INF
+	for n: Node in sc.find_children("*", "Button", true, false):
+		var b := n as Button
+		if b == null or not b.is_visible_in_tree():
+			continue
+		var r := b.get_global_rect()
+		if view.encloses(r) and r.position.y > low_y:
+			low_y = r.position.y
+			low = str(b.name)
+	return "%s,day=%s" % [pos, low if low != "" else "-"]
 
 
 ## Lệnh kịch bản `mo_lai`: giả lập tắt app (bị giết — không ghi gì thêm) rồi mở lại. Bỏ lượt đang chạy, bỏ hồ sơ trong bộ nhớ (đọc lại từ
@@ -755,6 +833,8 @@ func check_value(muc: String) -> String:
 		"mat_trong":
 			# Ô đã khắc trong hồ sơ: "mt_mau:1,mt_cong:2"; "-" khi chưa khắc ô nào (đọc được ở mọi màn).
 			return lop("MatTrong").summary(Profile.data())
+		"cuon":
+			return scroll_text()
 		"o_chon":
 			return drum_tree.selected_text() if drum_tree != null else "-"
 		"vu_khi_ho_so":
@@ -1376,6 +1456,10 @@ func _show_story(opts: Dictionary) -> void:
 		go_to(next, next_choice), CONNECT_ONE_SHOT)
 	story_viewer = v
 	add_child(v)
+	if next == "luot":
+		# Tranh trước lượt (t1 lần mở app đầu, tranh mở chương): nạp run.tscn ở luồng nền trong lúc người chơi đọc — trước đây chỉ Làng
+		# nạp trước, nên chạm qua t1 phải chờ ~3 s nạp đồng bộ (duyệt RC 30/10 N4).
+		_preload_run.call_deferred()
 	if args.has("kich-ban") and script_input == null:
 		_attach_script(str(args["kich-ban"]))
 

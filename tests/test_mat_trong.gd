@@ -314,6 +314,18 @@ func test_man_lo_duc_nang_va_mo(t: Object) -> bool:
 	_button(f, UiKit.tr_or("ui.lo_duc.nang", "Nâng")).pressed.emit()
 	t.eq(int(Profile.data()["vo_so"]), 100, "Nâng: 700 − 600")
 	t.eq(f.selected_text(), "lao_dong:cap=2/5,gia=1600,trang_thai=thieu_so", "Lao cấp 2")
+	# Duyệt RC 30/10 N12: thiếu sò → nút trông như tắt (mờ) + nói rõ cần / thiếu bao nhiêu, chữ vừa nút ở cả hai ngôn ngữ.
+	var nb := f.find_child("NutNang", true, false) as Button
+	t.check(nb.modulate.a < 0.8, "thiếu sò: nút mờ như tắt (a = %.2f)" % nb.modulate.a)
+	t.eq(nb.text, UiKit.trf("ui.lo_duc.thieu_vo_so", "", [1600, 1500]), "thiếu sò: 'Cần 1600 vỏ sò · thiếu 1500'")
+	var old_loc := TranslationServer.get_locale()
+	for lang: String in ["vi", "en"]:
+		TranslationServer.set_locale(lang)
+		f.call("_refresh")
+		var fw := UiKit.bold().get_string_size(nb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, nb.get_theme_font_size("font_size")).x
+		t.check(fw <= nb.size.x - 12.0, "%s: chữ thiếu sò vừa nút (%.0f / %.0f px): %s" % [lang, fw, nb.size.x, nb.text])
+	TranslationServer.set_locale(old_loc)
+	f.call("_refresh")
 	_button(f, UiKit.tr_or("ui.lo_duc.nang", "Nâng")).pressed.emit()
 	t.eq(int(Profile.data()["vo_so"]), 100, "thiếu sò: không trừ")
 	_button(f, ChapterSelect.weapon_name("no_dong")).pressed.emit()

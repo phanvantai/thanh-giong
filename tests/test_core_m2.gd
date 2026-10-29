@@ -761,6 +761,35 @@ func test_phong_0_hoa_rong_khong_bo_qua_khi_tu_danh(t: Object) -> bool:
 	return true
 
 
+## Duyệt RC 30/10 N2: lúc chờ người chơi chạm đúp ở bước Hóa Rồng, Ốc Con rút máu 100 → 1 trong ~3 s. Vào bước: máu đầy; đứng yên 6 s
+## giữa 4 Ốc Con không mất máu; xong bước (ra_cua) thì quái lại gây sát thương bình thường.
+func test_phong_0_buoc_hoa_rong_khong_mat_mau(t: Object) -> bool:
+	var w := World.new()
+	w.start(header(5, {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": true, "huong_dan": true}}))
+	w.take_events()
+	var tu: Tutorial = w.room.tutorial
+	w.player.hp = 40
+	tu.step = 2
+	tu._advance(w)
+	t.eq(tu.step_name(), "hoa_rong", "vào bước Hóa Rồng")
+	t.eq(w.player.hp, w.player.hp_max, "vào bước: máu hồi đầy")
+	var hits := 0
+	for i in 360:
+		for e in w.step(idle()):
+			if str(e["type"]) == Events.PLAYER_HIT:
+				hits += 1
+	t.eq(tu.step_name(), "hoa_rong", "vẫn chờ chạm đúp")
+	t.eq(w.player.hp, w.player.hp_max, "đứng 6 s giữa Ốc Con: không mất máu")
+	t.eq(hits, 0, "không sự kiện player_hit")
+	t.check(not w.damage_player(50.0, "dan", w.player.pos), "đòn bất kỳ trong bước: bị bỏ")
+	tu.step = 3
+	tu._advance(w)
+	t.eq(tu.step_name(), "ra_cua", "sang bước ra cửa")
+	w.player.invuln_steps = 0
+	t.check(w.damage_player(5.0, "dan", w.player.pos), "ngoài bước Hóa Rồng: lại trúng đòn")
+	return true
+
+
 ## Câu "Đứng sau đá để chặn đạn" (05 §7.1) chỉ hiện khi đạn địch chạm ĐÁ / vật trong phòng — không phải tường bao (review chéo M2).
 func test_phong_0_cau_sau_da(t: Object) -> bool:
 	t.check(not Tutorial.is_rock_block({"cell": Vector2i(0, 9), "tile": Grid.WALL}), "tường bao trái: không")

@@ -20,7 +20,7 @@ const VI_CHARS := "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
 const PROPER_NAMES: PackedStringArray = ["Tiếng Việt", "Lạc Long Quân", "Lĩnh Nam chích quái", "Đầm Xác Cáo", "Long Quân", "Long Biên", "Hồ Tây",
 	"Đông Sơn", "Lĩnh Nam", "Âu Cơ", "Lạc"]
 ## Khóa mà vi == en là đúng ý: mẫu chữ kiểm phông (05 §8), địa danh giữ nguyên.
-const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2"]
+const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
 ## Chữ nháp / chỗ trống bị cấm trong mọi cột (không phân biệt hoa thường).
 const PLACEHOLDER_WORDS: PackedStringArray = ["TODO", "TBD", "FIXME", "XXX", "???", "lorem", "[en]", "[vi]", "(dịch)", "chưa dịch",
 	"untranslated"]

@@ -1628,6 +1628,8 @@ func damage_player(raw: float, source: String, at: Vector2, owner_uid: int = 0, 
 		if int(state.debug.get("chet_o_phong", -1)) != state.room_index or state.revive_paid_used or state.revive_free_used:
 			return false
 		raw = float(player.hp) * 10.0 + 1000.0
+	if room != null and room.is_tutorial_room() and room.tutorial != null and room.tutorial.protects_player():
+		return false   # phòng 0 bước Hóa Rồng: đang chờ người chơi chạm đúp, quái không gây sát thương (duyệt RC 30/10 N2)
 	var hit := Damage.Hit.new()
 	hit.raw = raw
 	hit.source = source

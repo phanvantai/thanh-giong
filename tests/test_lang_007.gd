@@ -282,6 +282,111 @@ func test_man_cai_dat_doi_va_luu(t: Object) -> bool:
 	return true
 
 
+## Duyệt RC 30/10 S1: Cài đặt kéo nội dung lên không cuộn trên Pixel 3. PanelContainer (khung nhóm) và nút mặc định STOP nuốt cú kéo
+## trước khi tới ScrollContainer → mọi khung / nút trong danh sách cuộn của các màn meta phải PASS (nút vẫn nhận chạm nhanh).
+## Kiểm kéo thật qua Viewport: kịch bản chạm `cai_dat_cuon.txt` (`vuot`, `kiem cuon`).
+func test_cuon_meta_khung_va_nut_khong_nuot_keo(t: Object) -> bool:
+	var old := _with_profile({"so_luot": 3, "thanh_tuu": {}, "huong_dan_xong": true})
+	var makers: Array = [
+		["cai_dat", func() -> Control: return Settings.new()],
+		["thanh_tuu", func() -> Control: return Achievements.new()],
+		["trang_phuc", func() -> Control: return Wardrobe.new()],
+		["thu_thach", func() -> Control: return DailyChallenge.new()],
+	]
+	for mk: Array in makers:
+		var scr: Control = (mk[1] as Callable).call()
+		_add(t, scr)
+		var sc := scr.find_child("Cuon", true, false) as ScrollContainer
+		t.check(sc != null, "%s: có danh sách cuộn" % mk[0])
+		if sc != null:
+			var stop := PackedStringArray()
+			for n: Node in sc.find_children("*", "Control", true, false):
+				var c := n as Control
+				if c.mouse_filter == Control.MOUSE_FILTER_STOP and not c is ScrollBar:
+					stop.append("%s(%s)" % [c.name, c.get_class()])
+			t.eq(", ".join(stop), "", "%s: không control con nào STOP (nuốt kéo dọc)" % mk[0])
+		if mk[0] == "thanh_tuu":
+			# Nhận xong màn dựng lại hàng (call_deferred) — hàng mới cũng phải PASS.
+			var nb := _button(scr, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt01")]))
+			t.check(nb != null, "thanh_tuu: có nút Nhận tt01")
+			if nb != null:
+				nb.pressed.emit()
+				scr.call("_refresh")
+				var left := 0
+				for n: Node in sc.find_children("*", "Control", true, false):
+					if (n as Control).mouse_filter == Control.MOUSE_FILTER_STOP and not n is ScrollBar and not n.is_queued_for_deletion():
+						left += 1
+				t.eq(left, 0, "thanh_tuu: sau Nhận, hàng dựng lại vẫn không STOP")
+		_free(t, scr)
+	_restore(old)
+	return true
+
+
+## Duyệt RC 30/10 N11: chạm biển tên nhà ("Mặt Trống", "Lò Đúc"…) không mở — chỉ hình nhà là vùng chạm. Mỗi nhà đã mở: một nút trùm
+## trọn biển (cao ≥ 36 px), bấm thì mở đúng màn của nhà đó.
+func test_lang_bien_ten_nha_bam_duoc(t: Object) -> bool:
+	var old := _with_profile({"so_luot": 5, "vu_khi": {"lao_dong": 1, "no_dong": 1}, "huong_dan_xong": true})
+	var v := Village.new()
+	_add(t, v)
+	var asked: Array = []
+	v.screen_requested.connect(func(id: String) -> void: asked.append(id))
+	v.chapter_select_requested.connect(func() -> void: asked.append("chon_chuong"))
+	var n := 0
+	for id: String in Unlocks.HOUSES:
+		var sign := v.find_child("Bien_" + id, true, false) as Control
+		if sign == null:
+			continue
+		n += 1
+		var b := v.find_child("BienNut_" + id, true, false) as Button
+		t.check(b != null, "%s: có nút trên biển tên" % id)
+		if b == null:
+			continue
+		var br := Rect2(b.position, b.size)
+		t.check(br.encloses(Rect2(sign.position, sign.size).grow(-0.5)), "%s: nút trùm trọn biển (%s / %s)" % [id, br, Rect2(sign.position, sign.size)])
+		t.check(b.size.y >= 36.0, "%s: nút biển cao ≥ 36 px" % id)
+		t.eq(b.get_parent(), sign.get_parent(), "%s: cùng lớp với biển" % id)
+		t.check(b.get_index() < sign.get_index(), "%s: nút nằm dưới biển (biển bỏ qua chạm → chạm rơi xuống nút)" % id)
+		asked.clear()
+		b.pressed.emit()
+		t.eq(asked, [id], "%s: chạm biển mở đúng màn" % id)
+	t.check(n >= 3, "Làng có ≥ 3 biển nhà (%d)" % n)
+	_free(t, v)
+	_restore(old)
+	return true
+
+
+## Duyệt RC 30/10 N13: Nhận xong, danh sách Thành tựu đổi chỗ ngay dưới ngón (ô đã nhận tụt xuống) → cú chạm thứ hai rơi vào ô khác.
+## Thứ tự giữ nguyên tới khi mở lại màn; mở lại thì ô chờ nhận lên đầu như cũ.
+func test_thanh_tuu_nhan_khong_doi_cho(t: Object) -> bool:
+	var old := _with_profile({"so_luot": 3, "huong_dan_xong": true, "chuong_thang": [1]})
+	var a := Achievements.new()
+	_add(t, a)
+	var rows := func(n: Node) -> PackedStringArray:
+		var out := PackedStringArray()
+		for c: Node in n.find_child("DanhSach", true, false).get_children():
+			if not c.is_queued_for_deletion():
+				out.append(str(c.name))
+		return out
+	var before: PackedStringArray = rows.call(a)
+	t.check(before.size() >= 2 and before[0] == "TT_tt01" and before[1] == "TT_tt02", "mở màn: hai ô chờ nhận ở đầu (%s)" % ", ".join(before.slice(0, 3)))
+	var nb := _button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt01")]))
+	t.check(nb != null, "có nút Nhận tt01")
+	if nb != null:
+		nb.pressed.emit()
+		a.call("_refresh")
+		var after: PackedStringArray = rows.call(a)
+		t.eq(after, before, "Nhận xong: thứ tự hàng không đổi")
+		t.check(_button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt02")])) != null, "ô thứ hai vẫn còn nút Nhận ở chỗ cũ")
+	_free(t, a)
+	var b := Achievements.new()
+	_add(t, b)
+	var reopened: PackedStringArray = rows.call(b)
+	t.eq(reopened[0], "TT_tt02", "mở lại màn: ô còn chờ nhận lên đầu")
+	_free(t, b)
+	_restore(old)
+	return true
+
+
 ## Giảm chuyển động: mũi tên chỉ đường ở Làng đứng yên (không vẽ lại theo thời gian).
 func test_giam_chuyen_dong_mui_ten_lang(t: Object) -> bool:
 	var old := _with_profile({"so_luot": 1})

@@ -65,6 +65,52 @@ var _tap := TapGuard.new()
 
 func _ready() -> void:
 	_ensure_built()
+	start_preload()
+
+
+## Duyệt RC 30/10 N9 (Pixel 3, bản release): lần chọn thẻ đầu của lượt có một khung 112 ms (`tex` 48,7 → 54,7 MB — nạp tờ thẻ, biểu
+## tượng kỹ năng / hành đồng bộ lúc dựng thẻ). Nay nạp ở luồng nền ngay khi lượt bắt đầu (CardPick dựng cùng RunOverlay) — trận phòng 1
+## kéo dài vài giây, đủ xong trước màn chọn thẻ; `_collect_preload` lấy kết quả không chờ và đưa vào bộ đệm UiKit (`UiKit.cell` /
+## `skill_icon` không nạp lại). Thoát sớm thì `drain_preload` lấy nốt (không để LoadToken rò lúc tắt).
+const PRELOAD: PackedStringArray = [CARD_SHEET, TITLE_TEX, RAYS_TEX, SEAL_TEX, WHEEL_TEX, BUTTON_TEX, UiKit.SKILL_ICONS,
+	UiKit.ELEMENT_ICONS, UiKit.HEAL_ICON]
+var _preload_req: PackedStringArray = PackedStringArray()
+
+
+func start_preload() -> void:
+	for p: String in PRELOAD:
+		if UiKit._cache.has(p) or _preload_req.has(p) or not ResourceLoader.exists(p):
+			continue
+		if ResourceLoader.has_cached(p):
+			UiKit._res(p)
+			continue
+		if ResourceLoader.load_threaded_request(p, "Texture2D") == OK:
+			_preload_req.append(p)
+
+
+## Tờ nạp nền đang chờ (test / đo).
+func preload_pending() -> PackedStringArray:
+	return _preload_req
+
+
+func _collect_preload(wait: bool = false) -> void:
+	for i in range(_preload_req.size() - 1, -1, -1):
+		var p := _preload_req[i]
+		var st := ResourceLoader.load_threaded_get_status(p)
+		if wait or st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			var res: Resource = ResourceLoader.load_threaded_get(p)
+			if res != null and not UiKit._cache.has(p):
+				UiKit._cache[p] = res
+			_preload_req.remove_at(i)
+
+
+func drain_preload() -> void:
+	_collect_preload(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		drain_preload()
 
 
 ## Dựng khung màn (một lần). Gọi từ _ready hoặc open() (khi màn được dựng ngoài cây cảnh, vd. test headless).
@@ -185,6 +231,8 @@ static func owned_elements(world: World) -> PackedStringArray:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if not _preload_req.is_empty():
+		_collect_preload()
 	if not visible or _title == null:
 		return
 	var row := SHINE_ROW if int(_clock * SHINE_HZ * 2.0) % 2 == 1 else int(TIER_ROW["than"])
@@ -202,6 +250,7 @@ func _process(delta: float) -> void:
 
 ## Mở màn với bộ thẻ `options` cho quyết định `p_kind` (RunDecision.CARD / RunDecision.START_BONUS).
 func open(options: PackedStringArray, p_kind: String = RunDecision.CARD) -> void:
+	drain_preload()   # nạp nền chưa xong (phòng rất ngắn): chờ nốt ở đây thay vì nạp đồng bộ lần hai
 	_ensure_built()
 	kind = p_kind
 	_options = options
@@ -548,22 +597,21 @@ static func make_card(id: String, world: World, extra: Dictionary = {}) -> Butto
 	place_centered(lt, Rect2(foot_r.position, Vector2(0, foot_r.size.y)), true)
 	b.add_child(lt)
 	var foot := PackedStringArray()
-	var twin_col := false
+	var twin_name := ""
 	if world != null and rules != null and rules.skills.has(id):
 		var twin := Skills.completes_twin(rules, world.skills.stacks, id)
 		if twin != "":
-			foot.append(UiKit.trf("ui.chon_the.song_ky", "» đủ cặp %s", [UiKit.skill_name(twin)]))
-			twin_col = true
+			twin_name = UiKit.skill_name(twin)
+			foot.append(UiKit.trf("ui.chon_the.song_ky", "» đủ cặp %s", [twin_name]))
 		var have := world.skills.count(id)
 		var max_s := int((rules.skills[id] as Dictionary).get("chong_toi_da", 1))
-		if have > 0 and not twin_col:
+		if have > 0 and twin_name == "":
 			foot.append(UiKit.trf("ui.chon_the.lan", "Lần %d/%d", [have + 1, max_s]))
 	if not foot.is_empty():
+		var twin_col := twin_name != ""
 		var f := UiKit.label(" · ".join(foot), 6, Color(str(mau.get("song_ky" if twin_col else "lan", "#BE3A26" if twin_col else "#6D5F45"))), true)
 		f.name = "Chan"
-		var fm := label_size(f)
-		f.size = fm
-		f.position = Vector2(foot_r.end.x + 2.0 - fm.x, foot_r.position.y + (foot_r.size.y - fm.y) / 2.0)
+		fit_footer(f, lt, foot_r, twin_name)
 		b.add_child(f)
 	# Story 007 vòng 2 (07 §10 draw call ≤ 60; bảng Miếu đo 86): lớp vẽ theo TEXTURE bằng z_index tương đối — mọi thẻ đang hiện vẽ bóng cùng
 	# lúc, rồi nền thẻ, biểu tượng, ký hiệu hành, chữ theo phông → bảng 2–3 thẻ ~7 lô thay ~8 lô MỖI thẻ (mỗi lần đổi texture / phông là một
@@ -572,6 +620,37 @@ static func make_card(id: String, world: World, extra: Dictionary = {}) -> Butto
 		if c is CanvasItem:
 			(c as CanvasItem).z_index = int(CARD_Z.get(str(c.name), CARD_Z["Ten"]))
 	return b
+
+
+## Chữ phải chân thẻ (`f`: "» đủ cặp <Song Kỹ>" / "Lần 2/3") căn phải trong `foot_r`, KHÔNG lấn chữ hành bên trái (`lt`) — duyệt RC 30/10 S2:
+## "Earth" + "» completes Đông Sơn Bronze Armour" đè nhau ("Eaxthcompletes…"). Không vừa thì lần lượt: bỏ tiền tố ("» Đông Sơn Bronze
+## Armour"), hạ cỡ 6 → 5, cuối cùng cắt "…" trong bề rộng còn lại (chữ hành giữ nguyên). Khoảng hở tối thiểu FOOT_GAP px.
+const FOOT_GAP := 4.0
+
+
+static func fit_footer(f: Label, lt: Label, foot_r: Rect2, twin_name: String = "") -> void:
+	var right := foot_r.end.x + 2.0
+	var avail := right - (lt.position.x + label_size(lt).x + FOOT_GAP)
+	var tries: Array = [[f.text, 6]]
+	if twin_name != "":
+		var short := UiKit.trf("ui.chon_the.song_ky_ngan", "» %s", [twin_name])
+		tries.append([short, 6])
+		tries.append([short, 5])
+	else:
+		tries.append([f.text, 5])
+	var fm := Vector2.ZERO
+	for tr: Array in tries:
+		f.text = str(tr[0])
+		f.add_theme_font_size_override("font_size", int(tr[1]))
+		fm = label_size(f)
+		if fm.x <= avail:
+			break
+	if fm.x > avail:
+		f.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		f.clip_text = true
+		fm.x = maxf(8.0, floorf(avail))
+	f.size = fm
+	f.position = Vector2(right - fm.x, foot_r.position.y + (foot_r.size.y - fm.y) / 2.0)
 
 
 ## z_index tương đối của lớp con trong thẻ (make_card) — gom lô theo texture / phông qua các thẻ.

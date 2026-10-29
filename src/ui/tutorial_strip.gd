@@ -240,10 +240,42 @@ func _draw_door_arrow(r: Rect2, a: float) -> void:
 		draw_polyline(pts, Color(UiKit.NGHE, a), 3.0)
 
 
-## Đầu ngón tay: hình giọt (đốt tay giấy viền mực) — `s` < 1 là đang nhấc / nhấn.
+## Bàn tay chỉ (biểu tượng chạm, 05 §7.1): ngón trỏ duỗi lên tới `tip` (có móng, hai ngấn đốt), ba ngón gập thành nắm bên phải, ngón cái
+## bên trái, cổ tay áo son. Vẽ hai lượt: mọi hình nở 1,5 px bằng mực (viền chung một bóng) rồi tô giấy — đọc ra bàn tay, không phải khối
+## trắng trơn (duyệt RC 30/10 N3: "trông như bia mộ trống"). `s` < 1 là đang nhấn (bàn tay co lại). Bóng mờ lệch phải dưới tách khỏi nền cát.
 func _draw_finger(tip: Vector2, a: float, s: float) -> void:
-	var body := PackedVector2Array([tip + Vector2(-6, 2) * s, tip + Vector2(-5, 18) * s, tip + Vector2(5, 18) * s, tip + Vector2(6, 2) * s])
-	draw_colored_polygon(body, Color(UiKit.GIAY, a))
-	draw_polyline(body, Color(UiKit.MUC, a), 1.5)
-	draw_circle(tip, 6.0 * s, Color(UiKit.GIAY, a))
-	draw_arc(tip, 6.0 * s, PI, TAU, 16, Color(UiKit.MUC, a), 1.5)
+	var k := 0.85 * s
+	_hand_pass(tip + Vector2(2, 2), k, 1.5, Color(0, 0, 0, 0.25 * a))   # bóng
+	_hand_pass(tip, k, 1.5, Color(UiKit.MUC, a))                       # viền mực
+	_hand_pass(tip, k, 0.0, Color(UiKit.GIAY, a))                      # thân giấy
+	# cổ tay áo son + nét viền
+	var cuff := Rect2(tip + Vector2(-6, 36) * k, Vector2(22, 6) * k)
+	draw_rect(cuff.grow(1.5), Color(UiKit.MUC, a))
+	draw_rect(cuff, Color(UiKit.SON, a))
+	# móng + ngấn đốt ngón trỏ, khe giữa các ngón gập
+	draw_rect(Rect2(tip + Vector2(-2.2, 1.6) * k, Vector2(4.4, 4.2) * k), Color(UiKit.GIAY_TOI, 0.8 * a))
+	for y: float in [11.0, 16.0]:
+		draw_line(tip + Vector2(-2.5, y) * k, tip + Vector2(2.5, y) * k, Color(UiKit.MUC, 0.7 * a), 1.0)
+	for y: float in [22.5, 27.5]:
+		draw_line(tip + Vector2(6, y) * k, tip + Vector2(13, y) * k, Color(UiKit.MUC, 0.8 * a), 1.0)
+
+
+## Một lượt hình bàn tay (tọa độ theo đầu ngón `tip`, hệ số `k`), mỗi hình nở `grow` px.
+func _hand_pass(tip: Vector2, k: float, grow: float, col: Color) -> void:
+	# ngón trỏ: đầu tròn + thân
+	draw_circle(tip + Vector2(0, 4) * k, 4.0 * k + grow, col)
+	draw_rect(Rect2(tip + Vector2(-4, 4) * k, Vector2(8, 16) * k).grow(grow), col)
+	# lòng bàn tay
+	draw_rect(Rect2(tip + Vector2(-5, 17) * k, Vector2(19, 20) * k).grow(grow), col)
+	# ba ngón gập (đốt tròn bên phải)
+	for c: Vector2 in [Vector2(10, 20), Vector2(12, 25), Vector2(12, 30)]:
+		draw_circle(tip + c * k, 4.0 * k + grow, col)
+	# ngón cái chéo bên trái
+	var th := PackedVector2Array([tip + Vector2(-5, 20) * k, tip + Vector2(-11, 25) * k, tip + Vector2(-10, 29) * k,
+		tip + Vector2(-4, 30) * k])
+	if grow > 0.0:
+		var c0 := tip + Vector2(-7.5, 26) * k
+		for i in th.size():
+			th[i] = th[i] + (th[i] - c0).normalized() * grow
+	draw_colored_polygon(th, col)
+	draw_circle(tip + Vector2(-10, 27) * k, 2.2 * k + grow, col)

@@ -4,7 +4,8 @@ extends Control
 ## Trên: quay lại, tiêu đề, chip Ngọc Trai; dòng lời ("Việc người làm, dân làng khắc lên đồng…") + "Đã xong n/25". Danh sách cuộn 25 thẻ giấy:
 ## biểu tượng nhóm (BieuTuongNhom), tên, điều kiện, thanh tiến độ "hiện có/cần" (thành tựu trong một lượt: 0/1), thưởng ngọc, nút **Nhận**
 ## khi xong (05 §4.11) → ngọc vào hồ sơ, lưu, tiếng nhận thưởng; đã nhận: dấu triện "Đã nhận" và dòng lời của thành tựu. Thứ tự: chờ nhận
-## trước, rồi theo id. Mở màn: ThanhTuu.sync (xong theo hồ sơ — Mặt Trống / vũ khí / Thư Tịch đạt ngoài lượt).
+## trước, rồi theo id — chốt lúc mở màn: Nhận xong hàng đổi trạng thái tại chỗ, không tụt xuống dưới ngón (duyệt RC 30/10 N13); mở lại màn
+## mới xếp lại. Mở màn: ThanhTuu.sync (xong theo hồ sơ — Mặt Trống / vũ khí / Thư Tịch đạt ngoài lượt).
 ## Nút Nhận có tooltip = "Nhận <tên>" (kịch bản `nut Nhận Lên bờ`).
 ##
 ## Ví dụ (main.gd):
@@ -20,6 +21,7 @@ var _chip: PanelContainer
 var _count: Label
 var _list: VBoxContainer
 var _toast: Label
+var _ids: PackedStringArray = PackedStringArray()   # thứ tự hàng chốt lúc mở màn (duyệt RC 30/10 N13: Nhận xong không đổi chỗ dưới ngón)
 
 
 func _ready() -> void:
@@ -74,8 +76,11 @@ func _refresh() -> void:
 		_list.remove_child(c)
 		c.queue_free()
 	var w := _list.get_parent_control().custom_minimum_size.x
-	for id in _order():
+	if _ids.is_empty():
+		_ids = _order()
+	for id in _ids:
 		_list.add_child(_row(id, w))
+	ManChung.drag_through(_list)
 
 
 func _row(id: String, w: float) -> Control:

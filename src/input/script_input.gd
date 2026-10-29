@@ -15,7 +15,9 @@ extends InputSource
 ## (World chờ Hồi sinh) thì báo lỗi ngay — kịch bản phải tự `cho_hoi_sinh` + `chon_hoi_sinh` nếu muốn đi qua cái chết.
 ## `mo_lai` (M2): giả lập **tắt app rồi mở lại** — main.gd bỏ lượt đang chạy (không ghi thêm gì, như bị giết), đọc lại hồ sơ + lượt lưu từ
 ## đĩa và tiếp tục bằng `RunController.resume` như người chơi mở app (kịch bản `luu_giua_luot`, `chet_tat_app`; docs/07 §9.4, §9.6).
-## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, `mo_lai`, và `chon` khi `handle_decisions = false`) phát tín hiệu
+## `vuot X1 Y1 X2 Y2 [GIAY]` (màn ngoài lượt, duyệt RC 30/10 S1): kéo ngón thật qua Viewport từ (X1, Y1) tới (X2, Y2) trong GIAY giây
+## thật (mặc định 0,4; không nhân `--toc`) rồi chờ danh sách cuộn đứng yên — main.gd `_gui_swipe`; đọc lại bằng `kiem cuon`.
+## Lệnh cần giao diện (`anh`, `nut`, `kiem`, `thoat`, `mo_lai`, `vuot`, và `chon` khi `handle_decisions = false`) phát tín hiệu
 ## `host_command` cho main.gd (luồng F). Không ai nghe (headless): `kiem` tự in giá trị lõi, `thoat` kết thúc, `anh`/`nut` ghi cảnh báo.
 ##
 ## API cho giao diện (main.gd): `hold()` / `release()` — giữ kịch bản (chụp ảnh bất đồng bộ, chờ chống chạm nhầm); `idle_advance(n)`
@@ -35,7 +37,7 @@ const FINGER_ID := 0
 const TAP_STEPS := 3            # chạm nhanh: nhấc sau 3 bước (50 ms)
 const DOUBLE_GAP_STEPS := 5     # cách giữa hai cú của cham_dup (83 ms < 250 ms)
 const WAIT_TIMEOUT_S := 120.0
-const HOST_COMMANDS: PackedStringArray = ["anh", "nut", "kiem", "thoat", "mo_lai"]
+const HOST_COMMANDS: PackedStringArray = ["anh", "nut", "kiem", "thoat", "mo_lai", "vuot"]
 
 var touch: TouchInput                  # bộ lọc vùng chạm + cần (joystick = touch.joystick)
 var joystick: JoystickLogic

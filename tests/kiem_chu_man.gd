@@ -5,6 +5,7 @@ extends SceneTree
 ##   - nằm gọn trong vùng cắt gần nhất (clip_contents) và trong nút chứa nó (chữ vẽ tay trong nút, thẻ kỹ năng);
 ##   - nhãn có cắt chữ (clip_text / overrun) mà chữ dài hơn ô → "chữ bị cắt";
 ##   - cùng các lỗi chữ của tests/test_ngon_ngu.gd::text_problems (khóa thô, chữ Việt trong bản en).
+##   - chân thẻ kỹ năng (mỗi Song Kỹ × mọi thẻ hành kia, "Lần 2/3"): chữ hành và chữ phải không đè nhau (duyệt RC 30/10 S2).
 ## Nút bấm < 36 × 36 px logic (05 §1) in riêng thành dòng NHỎ (không tính lỗi — một số là nút biểu tượng có vùng chạm rộng hơn hình).
 ## Khung: 270 × 480 (gốc) và 270 × 584 (iPhone 1170 × 2532 qua phóng lẻ: s = 1170/270 = 4,33 → 270 × 584; docs/05 §10 ghi 292 × 633 theo
 ## phóng nguyên ×4 cũ — bề ngang logic luôn 270 vì main.gd::_apply_pixel_scale lấy s = min(rộng/270, cao/480)).
@@ -66,6 +67,23 @@ func _init() -> void:
 				_check(card, "%d/%s/the/%s" % [h, lang, id], lang, data_texts, view)
 				host.remove_child(card)
 				card.free()
+			# Chân thẻ có chữ phải (duyệt RC 30/10 S2: "Earth" đè "» completes Đông Sơn Bronze Armour"): mỗi Song Kỹ, người chơi có một kỹ
+			# năng hành A → mọi thẻ hành B hiện "» đủ cặp <Song Kỹ>"; và "Lần 2/3" khi đã có chính thẻ đó.
+			var w := World.new()
+			var st := RunState.new()
+			st.seed_value = 5
+			w.start(st.to_header())
+			for spec: Array in footer_cases(w.rules):
+				w.skills.stacks = (spec[1] as Dictionary).duplicate()
+				var fcard := CardPick.make_card(str(spec[0]), w)
+				fcard.position = Vector2(roundf((view.x - CardPick.CARD_SIZE.x) / 2.0), 120)
+				host.add_child(fcard)
+				await _settle()
+				var ftag := "%d/%s/chan_the/%s+%s" % [h, lang, spec[0], ",".join(PackedStringArray((spec[1] as Dictionary).keys()))]
+				_check(fcard, ftag, lang, data_texts, view)
+				_check_footer(fcard, ftag)
+				host.remove_child(fcard)
+				fcard.free()
 			root.remove_child(host)
 			host.free()
 	T.restore(old)
@@ -75,6 +93,50 @@ func _init() -> void:
 		print("LỖI ", e)
 	print("KIEM_CHU: %d lỗi, %d nút nhỏ" % [errors.size(), small.size()])
 	quit(1 if not errors.is_empty() else 0)
+
+
+## Ca chân thẻ: [id thẻ, kỹ năng đã có]. Mỗi Song Kỹ (cap [A, B]): có kỹ năng đầu tiên hành A → mọi thẻ hành B (và ngược lại);
+## thêm "Lần 2/3": có sẵn 1 chồng của thẻ chồng được (một thẻ mỗi hành).
+static func footer_cases(rules: RulesData) -> Array:
+	var by_el := {}
+	for id: String in rules.skills:
+		var el := str((rules.skills[id] as Dictionary).get("hanh", ""))
+		if not by_el.has(el):
+			by_el[el] = []
+		(by_el[el] as Array).append(id)   # Array (tham chiếu) — PackedStringArray trong Dictionary là bản sao
+	var out: Array = []
+	for tid: String in rules.twins:
+		var cap: Array = (rules.twins[tid] as Dictionary).get("cap", [])
+		if cap.size() < 2:
+			continue
+		for pair: Array in [[str(cap[0]), str(cap[1])], [str(cap[1]), str(cap[0])]]:
+			var have: Array = by_el.get(pair[0], [])
+			if have.is_empty():
+				continue
+			for id: String in by_el.get(pair[1], []):
+				out.append([id, {have[0]: 1}])
+	for el: String in by_el:
+		for id: String in by_el[el]:
+			if int((rules.skills[id] as Dictionary).get("chong_toi_da", 1)) > 1:
+				out.append([id, {id: 1}])
+				break
+	return out
+
+
+## Chữ hành (trái) và chữ phải chân thẻ không chồng nhau: hở ≥ 2 px theo vùng chữ thật.
+func _check_footer(card: Control, tag: String) -> void:
+	var lt := card.get_node_or_null("HanhTen") as Label
+	var f := card.get_node_or_null("Chan") as Label
+	if f == null:
+		errors.append("%s: thiếu chữ phải chân thẻ (ca kiểm cần » đủ cặp / Lần)" % tag)
+		return
+	if lt == null:
+		return
+	var a := ink_rect(lt, lt.get_global_rect())
+	var b := ink_rect(f, f.get_global_rect())
+	if b.position.x < a.end.x + 2.0:
+		errors.append("%s: chân thẻ chữ đè nhau ('%s' x %.0f–%.0f, '%s' x %.0f–%.0f)" % [tag, lt.text, a.position.x, a.end.x, f.text,
+			b.position.x, b.end.x])
 
 
 func _settle() -> void:

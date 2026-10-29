@@ -389,7 +389,7 @@ Báo cáo vào `bao-cao/YYYY-MM-DD-choi-thu-<mốc>.md`. **Đạt** khi ba mục
 | Khung hình | 60 fps ổn định trên máy cỡ Pixel 3 / iPhone 11 trong cảnh xấu nhất (60 đạn + 12 quái + 300 hạt + trùm) |
 | Bước mô phỏng | ≤ 0,5 ms trên Mac M1, ≤ 2 ms trên Pixel 3 |
 | Draw call | ≤ 60 trong trận |
-| Bộ nhớ | ≤ 250 MB |
+| Bộ nhớ | ≤ 400 MB PSS cho bản 1.0 (~~≤ 250 MB~~), đo cuối phòng 10 bản release trên Pixel 3 |
 | Dung lượng app | ≤ 150 MB cho bản 1.0 (~~≤ 80 MB~~); nhạc OGG ≤ 12 MB |
 | Khởi động | ≤ 3 s tới Làng |
 
@@ -398,6 +398,14 @@ thay ~~80 MB~~. Lý do: Google Play giới hạn **200 MB** cho phần tải g�
 phòng nướng sẵn 1216 × 2496 (×4 HD) là phần lớn dung lượng, và các cách xuống 80 MB đều đổi thứ khác (nền ×3 mềm thấy rõ, hoặc tách gói).
 Play Asset Delivery theo chương (chương 2–3 là gói tải sau) **hoãn sang phiên bản sau** — cần Gradle build + AAB. Đo và cách làm:
 `bao-cao/2026-10-29-hieu-nang-story007.md` (vòng 2: nền ASTC 8×8 + vá khối, `addons/llq_astc8`, `tools/sinh_hinh/kgd_astc8.py`).
+
+**Bộ nhớ — quyết định 30/10 (chủ dự án giao main session, sau duyệt ứng viên 1.0):** ngân sách bản 1.0 là **≤ 400 MB PSS** (tổng PSS của
+tiến trình game, bản release, cuối phòng 10 trên Pixel 3), thay ~~250 MB~~. Đo: **374–376 MB** (story 007 vòng 2: 374 MB; duyệt RC 30/10:
+376 MB) — đạt, chừa ~25 MB. Lý do bỏ 250 MB: ~170 MB trong số đó là bộ nhớ driver Adreno (GL / EGL mtrack) + bộ đệm màn 1080 × 2160 mà
+game không giảm được khi không có root / công cụ GPU; texture của game chỉ ~20–55 MB trên Graphics ~220 MB, gỡ tờ chương / tờ trùm lợi ít
+mà dễ khựng khi nạp lại; cách duy nhất bớt đáng kể (vẽ thẳng lên màn, −26 MB) vẽ lộn ngược trên Godot 4.7.2 GL Compatibility Android.
+Không lỗi / không bị hệ thống giết trong 36 phút chơi trộn trên Pixel 3 (4 GB). Phân tích R1: `bao-cao/2026-10-29-hieu-nang-story007.md`
+§V2.1, §V2.5; duyệt RC: `bao-cao/2026-10-30-duyet-ung-vien-1-0.md` S3. Bản sau: thử lại vẽ thẳng lên màn khi engine sửa, tách tờ theo chương.
 
 `tools/do_hieu_nang.gd` dựng cảnh xấu nhất, in thời gian khung/bước trung bình và p99. Đo trên Mac mỗi mốc; đo trên điện thoại thật ở **M5** (Pixel 3 khi rảnh,
 hoặc chủ dự án chạy APK), cùng mốc với 08 §1 M5 (4).

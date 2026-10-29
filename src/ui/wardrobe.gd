@@ -123,6 +123,7 @@ func _refresh() -> void:
 	var cw := floorf((_grid.get_parent_control().custom_minimum_size.x - 6.0) / 2.0)
 	for id in TrangPhuc.ids():
 		_grid.add_child(_card(id, cw))
+	ManChung.drag_through(_grid.get_parent())
 
 
 func _card(id: String, w: float) -> Control:

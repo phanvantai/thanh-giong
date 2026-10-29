@@ -13,6 +13,7 @@ ui.hoi_sinh.tieu_de,Hồi sinh?,Revive?
 ui.hoi_sinh.qc,Xem quảng cáo · hồi 50%,Watch ad · 50% HP
 ui.hoi_sinh.ngoc,30 Ngọc,30 Pearls
 ui.hoi_sinh.thoi,Thôi,No thanks
+ui.hoi_sinh.thoi_chac,Chạm lần nữa để bỏ hồi sinh,Tap again to give up
 ui.ket_qua.thang,THẮNG,VICTORY
 ui.ket_qua.thua,THUA,DEFEAT
 ui.ket_qua.bo,BỎ LƯỢT,ABANDONED
@@ -142,6 +143,7 @@ ui.hud.chuong_1,Biển Đông,East Sea
 ui.hud.chuong_2,Long Biên,Long Biên
 ui.hud.chuong_3,Rừng Thiêng,Sacred Forest
 ui.chon_the.song_ky,» đủ cặp %s,» completes %s
+ui.chon_the.song_ky_ngan,» %s,» %s
 ui.mieu.tieu_de,Miếu,Shrine
 ui.mieu.chu,Dâng hương — chọn một,Burn incense — choose one
 ui.mieu.lai_gan,Lại gần để dâng hương,Step closer to burn incense
@@ -268,6 +270,7 @@ ui.mat_trong.toi_da,Đã khắc đủ,Fully carved
 ui.mat_trong.vong_khoa,Vòng %d mở khi vòng %d đủ %d cấp (đang %d),Ring %d opens when ring %d has %d levels (now %d)
 ui.lo_duc.nang,Nâng,Upgrade
 ui.lo_duc.nang_gia,Nâng · %d,Upgrade · %d
+ui.lo_duc.thieu_vo_so,Cần %d vỏ sò · thiếu %d,Costs %d · %d short
 ui.lo_duc.mo,Mở,Unlock
 ui.lo_duc.toi_da,Cấp tối đa,Max level
 ui.lo_duc.chua_mo,Chưa mở,Locked

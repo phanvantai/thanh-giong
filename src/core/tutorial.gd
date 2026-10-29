@@ -10,7 +10,8 @@ extends RefCounted
 ##                 + `pause` 0,3 s (RunController đứng hình thật, mô phỏng không đổi). Cá Kiếm **không chết** (`hp_floor` 1) tới khi người chơi
 ##                 né thành công 1 cú húc (húc xong mà không trúng); trúng thì cá húc lại, tối đa `ne_toi_da` (3) lần trúng rồi cho qua. Hạ cá → bước kế.
 ##   `hoa_rong`  — Long Khí đầy, 4 Ốc Con. "Chạm nhanh hai lần để Hóa Rồng". Ốc Con giữ 1 máu (`hp_floor`) tới khi rồng hiện (story 007:
-##                 tự đánh không được bỏ bước). Hóa Rồng xong (hoặc rồng hạ hết) → quái còn lại tan, cửa mở.
+##                 tự đánh không được bỏ bước). Hóa Rồng xong (hoặc rồng hạ hết) → quái còn lại tan, cửa mở. Duyệt RC 30/10 N2 (máu 100 → 1
+##                 trong ~3 s lúc chờ chạm đúp): vào bước này máu hồi đầy và quái KHÔNG gây sát thương suốt bước (`protects_player`).
 ##   `ra_cua`    — "Vào Biển Đông"; chạm cửa → phòng 1 (World._exit_room: Long Khí về 0 (+ Rồng Thức), máu đầy, kỹ năng mang theo).
 ## Người chơi không chết ở phòng 0 (máu dừng ở 1). Mọi bước phát `tutorial_hint {step, hint, pause}` (khóa dịch `hint`; `pause` > 0 = RunController
 ## đứng hình thật `pause` giây). Số liệu: `room_row.huong_dan {...}` (sơ đồ c0_huong_dan, luồng G) — thiếu thì số 05 §7.1 (`DEFAULTS`).
@@ -90,6 +91,7 @@ func _advance(world: World) -> void:
 				e.hp_floor = 1.0
 		"hoa_rong":
 			var p := world.player
+			p.hp = p.hp_max
 			p.long_khi = float(p.stats.get("lk_max", 100.0))
 			world.push_event(Events.LONG_KHI_FULL)
 			_spawn(world, "oc_con", cfg(world, "oc_con"))
@@ -103,6 +105,11 @@ func _advance(world: World) -> void:
 					world.vanish_enemy(e)
 			world.room.open_door_after_tutorial(world)
 			_hint(world, "ra_cua")
+
+
+## World.damage_player: true = quái không gây sát thương lúc này (bước `hoa_rong` — người chơi đang học chạm đúp, không bị dồn tới 1 máu).
+func protects_player() -> bool:
+	return step_name() == "hoa_rong"
 
 
 ## `bullet_blocked` là đạn chạm đá / vật TRONG phòng (05 §7.1 "lần đầu một viên đạn chạm ĐÁ"): ô chặn không nằm trên viền lưới (tường bao,

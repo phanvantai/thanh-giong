@@ -107,6 +107,7 @@ func _ready() -> void:
 		UiKit.ui_sound(self)
 		start_requested.emit(weapon))
 	box.add_child(_go)
+	ManChung.drag_through(sc)
 	_toast = ManChung.toast(self)
 	_sync_weapons()
 

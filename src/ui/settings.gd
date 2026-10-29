@@ -54,6 +54,7 @@ func _ready() -> void:
 	_col.custom_minimum_size = Vector2(_w, 0)
 	sc.add_child(_col)
 	_build()
+	ManChung.drag_through(sc)
 	_toast = ManChung.toast(self)
 	if store != null and store.has_signal("restored"):
 		store.connect("restored", _on_restored)
