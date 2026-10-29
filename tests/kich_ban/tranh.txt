@@ -1,0 +1,45 @@
+# tranh.txt — tranh truyện t1 lần mở app đầu tiên (docs/05 §7.1 bước 1, §4.13; 03 §1.3; story 006 AC3): hồ sơ trống (--moi), đường người
+# chơi (--menu) → tranh t1 "Lên bờ" (hình, nhãn Tương truyền, Bỏ qua) → Bỏ qua ghi tranh_da_xem + mở trang Thư Tịch văn hóa Lạc Long Quân
+# → phòng 0 → Bỏ lượt → Làng → Thư Tịch › hàng Tranh truyện › Lên bờ (xem lại, không ghi gì) → Tiếp → Thư Tịch → mo_lai: Làng, không t1.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/tranh.txt --seed=5 --moi --menu [--toc=4]
+# Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/tranh.txt --seed=5 --moi --menu --toc=4
+# Chạy một mình (dùng chung user://kiem_thu/ với các kịch bản --moi khác). Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Khởi động → t1 ---
+kiem man_hinh            # tranh
+kiem tranh               # t1_len_bo:1/1,nhan=tuong_truyen,hinh=co
+kiem tranh_da_xem        # - (ghi khi rời thẻ)
+kiem nhac                # nh_ket (06 §7.2: nhạc tranh truyện)
+cho 0.6
+anh tranh_t1_bo_qua.png
+nut Bỏ qua
+
+# --- 2. Phòng 0, t1 đã ghi ---
+kiem man_hinh            # phong
+kiem phong               # 0
+kiem tranh_da_xem        # t1_len_bo
+kiem thu_tich            # 2/30,moi:2 (văn hóa Lạc Long Quân + Lao Đồng có sẵn)
+nut ≡
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+kiem man_hinh            # ket_qua
+nut Về Làng
+kiem man_hinh            # lang (bỏ lượt: không tranh)
+
+# --- 3. Thư Tịch › Tranh truyện › xem lại t1 ---
+nut Thư Tịch
+kiem man_hinh            # thu_tich
+nut Lên bờ
+kiem man_hinh            # tranh
+kiem tranh               # t1_len_bo:1/1,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh tranh_t1_xem_lai.png
+nut Tiếp
+kiem man_hinh            # thu_tich
+kiem tranh_da_xem        # t1_len_bo
+
+# --- 4. Mở lại app: Làng, không hiện lại t1 ---
+mo_lai
+kiem man_hinh            # lang
+kiem tranh_da_xem        # t1_len_bo
+thoat

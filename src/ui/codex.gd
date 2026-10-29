@@ -8,11 +8,14 @@ extends Control
 ## nhãn nguồn `nhan_<loai>` theo từng trang (bản dev: chữ đỏ "Bản nháp" cho `chua_doi_chieu`), chữ 2–4 câu; trang chưa mở: "?", tên nhóm,
 ## gợi ý cách mở (`goi_y`). Xem trang thì bỏ chấm mới (`thu_tich_moi`) và lưu hồ sơ. Luật mở ở ThuTich (src/meta/thu_tich.gd).
 ## Luyện trùm (05 §4.11, 02 §9) thuộc story 007 — chưa có nút.
+## Story 006: hàng "Tranh truyện" dưới trang mở đầu — xem lại tranh đã xem (03 §1.3 "xem lại trong Thư Tịch") + lời kết; chạm ô →
+## `story_requested(id)` (main.gd mở StoryViewer ở chế độ xem lại, xong quay về Thư Tịch). Ô chưa xem: "?" (tắt).
 ##
 ## Ví dụ (main.gd):
 ##   var c := Codex.new(); c.safe_top = _safe_top; c.back_requested.connect(...); add_child(c)
 
 signal back_requested
+signal story_requested(id: String)
 
 const NEN := "res://assets/ui/man/man_nen.png"
 const SHEET := "res://assets/ui/man/thu_tich.png"
@@ -120,6 +123,7 @@ func _build_book(vp: Vector2) -> void:
 	col.add_theme_constant_override("separation", 6)
 	_scroll.add_child(col)
 	col.add_child(_intro_row())
+	col.add_child(_story_row())
 	for g: Variant in ThuTich.groups():
 		col.add_child(_group_row(str((g as Dictionary).get("id", ""))))
 
@@ -151,6 +155,73 @@ func _intro_row() -> Button:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(l)
 	b.pressed.connect(open_page.bind(id))
+	return b
+
+
+## Hàng Tranh truyện: 8 ô tranh theo thứ tự kể + ô lời kết (khi đã xem). Ô đã xem: hình thu nhỏ (chưa có hình: tên tranh), tooltip =
+## tên tranh (kịch bản `nut <tên tranh>`); chưa xem: "?" tắt.
+func _story_row() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "TranhTruyen"
+	box.add_theme_constant_override("separation", 2)
+	var profile := Profile.data()
+	var pics := TranhTruyen.pictures()
+	var n_seen := 0
+	for p: Dictionary in pics:
+		if TranhTruyen.is_seen(profile, str(p.get("id", ""))):
+			n_seen += 1
+	var head := UiKit.label("%s · %d/%d" % [UiKit.tr_or("ui.thu_tich.tranh_truyen", "Tranh truyện"), n_seen, pics.size()], 8,
+		UiKit.CHU_CHAN, true)
+	head.name = "TieuDeTranh"
+	box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 3)
+	grid.add_theme_constant_override("v_separation", 3)
+	box.add_child(grid)
+	var entries: Array = pics.duplicate()
+	if TranhTruyen.is_seen(profile, TranhTruyen.ENDING_ID):
+		entries.append(TranhTruyen.entry(TranhTruyen.ENDING_ID))
+	for e: Dictionary in entries:
+		grid.add_child(_story_cell(e, TranhTruyen.is_seen(profile, str(e.get("id", "")))))
+	return box
+
+
+func _story_cell(e: Dictionary, seen: bool) -> Button:
+	var id := str(e.get("id", ""))
+	var sz := Vector2(40, 30)
+	var b := Button.new()
+	b.name = "Tranh_" + id
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(sz.x, 36)
+	b.disabled = not seen
+	var nm := ThuTich.text(e.get("ten"))
+	if id == TranhTruyen.ENDING_ID and nm == "":
+		nm = UiKit.tr_or("ui.ket.tieu_de", "Lời kết")
+	b.tooltip_text = nm if seen else id
+	var bg := ColorRect.new()
+	bg.color = UiKit.GIAY_TOI if seen else Color(UiKit.CHU_CHAN, 0.85)
+	bg.position = Vector2(0, 3)
+	bg.size = sz
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(bg)
+	var path := TranhTruyen.image_path(e)
+	if seen and path != "":
+		var r := UiKit.icon_rect(load(path) as Texture2D, sz - Vector2(2, 2))
+		r.position = Vector2(1, 4)
+		b.add_child(r)
+	else:
+		var l := UiKit.label(nm if seen else "?", 8 if seen else 12, UiKit.CHU_LAN if seen else UiKit.GIAY_TOI, true)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.position = Vector2(0, 3)
+		l.size = sz
+		b.add_child(l)
+	b.pressed.connect(func() -> void:
+		UiKit.ui_sound(self)
+		story_requested.emit(id))
 	return b
 
 

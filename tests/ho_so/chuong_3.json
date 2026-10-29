@@ -1,0 +1,65 @@
+{
+  "_ghi_chu": "Hồ sơ mẫu `chuong_3` (story 006, kịch bản ket_thuc.txt): đã thắng chương 1–2 ở Thường, đã xem t1–t4, chưa khắc Mặt Trống, chỉ Lao Đồng cấp 1 (chỉ số lượt như hồ sơ trống → đường đánh trống của trum_moc_tinh.txt dùng lại được).",
+  "ac_mong_thang": [],
+  "cai_dat": {
+    "an_can": false,
+    "ban_kinh_can": 28,
+    "hien_so": true,
+    "hieu_ung": 0.9,
+    "hoa_rong_tu_dong": false,
+    "ngon_ngu": "vi",
+    "nhac": 0.7,
+    "rung": true,
+    "rung_man": 1.0
+  },
+  "chuong_thang": [
+    1,
+    2
+  ],
+  "dem": {
+    "hoa_rong": 0,
+    "khong_xuoc_lien": 0,
+    "quai_ha": 0,
+    "thu_thach_thang": 0
+  },
+  "doi_the_du_tru": 0,
+  "goi_y_da_hien": [],
+  "huong_dan_xong": true,
+  "ky_luc_phong": {
+    "1": 20,
+    "2": 20,
+    "3": 0
+  },
+  "ky_nang_mo": [],
+  "mat_trong": {},
+  "ngoc_trai": 0,
+  "quang_cao_hom_nay": {
+    "ngay": "",
+    "so": 0
+  },
+  "quyen_mua": [],
+  "ruong_ngay": "",
+  "save_version": 1,
+  "so_luot": 6,
+  "thanh_tuu": {},
+  "thu_thach": {
+    "ngay_phong10": "",
+    "ngay_thuong": ""
+  },
+  "thu_tich": [],
+  "thu_tich_moi": [],
+  "trang_phuc_co": [],
+  "trang_phuc_dung": "",
+  "tranh_da_xem": [
+    "t1_len_bo",
+    "t2_ba_khuc",
+    "t3_hang_cao",
+    "t4_dam_xac_cao"
+  ],
+  "trum_da_gap": [],
+  "trum_da_ha": [],
+  "vo_so": 0,
+  "vu_khi": {
+    "lao_dong": 1
+  }
+}

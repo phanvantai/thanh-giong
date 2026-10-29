@@ -1,5 +1,5 @@
 # huong_dan.txt — lần mở app đầu tiên: phòng 0 "Bãi Biển" → phòng 1 (docs/05 §7.1, 07 §9.4; story 004 tiêu chí 6). Hồ sơ trống (--moi),
-# đường người chơi (--menu: chưa chơi lượt nào, không lượt dở → vào thẳng lượt, không menu). Kiểm đủ các bước 2, 3, 3b, 4, 5 của 05 §7.1:
+# đường người chơi (--menu: chưa chơi lượt nào → tranh t1 → Bỏ qua → vào thẳng lượt, không menu). Kiểm đủ các bước 2, 3, 3b, 4, 5 của 05 §7.1:
 # đi 64 px → 3 Tôm Binh + "Thả tay ra" → thẻ cố định Đa Tia · Tốc Đánh · Máu Cây → Cá Kiếm: cú húc đầu TRÚNG thì CHƯA sang bước 4 (vạch đỏ)
 # → né cú sau → bước 4 Long Khí đầy + 4 Ốc Con + "Chạm nhanh hai lần" → Hóa Rồng → "Vào Biển Đông", cửa mở → phòng 1 (kỹ năng mang sang,
 # máu đầy, Long Khí 0, mẹo phòng 1 không lặp) → Tạm dừng › Gợi ý → mở lại app: không có phòng 0 → Bỏ lượt → Làng → mở lại: vẫn Làng.
@@ -7,6 +7,11 @@
 # Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/huong_dan.txt --seed=5 --moi --menu --toc=4
 # Chạy một mình (dùng chung user://kiem_thu/ với các kịch bản --moi khác). Giá trị mong đợi: tests/kich_ban/README.md.
 # Sơ đồ c0_huong_dan: P (8, 24) = (136, 392); đá ## cột 7–8 hàng 12–13 (x 112–144, y 192–224); cửa D hàng 0 cột 6–8 (x 96–144).
+
+# --- 0. Khởi động → tranh t1 có Bỏ qua (05 §7.1 bước 1; story 006) → phòng 0 ---
+kiem man_hinh            # tranh
+kiem tranh               # t1_len_bo:1/1,nhan=tuong_truyen,hinh=co
+nut Bỏ qua
 
 # --- 1. Mở app lần đầu: vào thẳng phòng 0, bước "di" ---
 kiem man_hinh            # phong

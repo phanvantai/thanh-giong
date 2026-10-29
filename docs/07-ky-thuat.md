@@ -275,6 +275,10 @@ Bộ test tối thiểu: công thức sát thương (02 §11, ví dụ tính tay
 **tất định** (§9.2), khóa dịch đủ cả vi và en, màu đạn dành riêng (gọi `tools/kiem_mau.py` qua `OS.execute` nếu có Python, không có thì bỏ qua có cảnh báo),
 chặn chuỗi cấm trong `chuoi.csv` và mô tả store (`South China Sea`, `Archero`), nhãn nguồn: `kiem_du_lieu.gd --release` lỗi nếu còn mục `chua_doi_chieu`
 trong `truyen.json`/`thu_tich.json` (chạy trong bước build release, không chạy ở bản dev).
+Công cụ (story 006, 29/10): `GODOT --headless --path . -s res://tools/kiem_du_lieu.gd -- --release` — nhãn nguồn của mọi tệp dữ liệu mang `nhan`
+(truyen.json gồm lời kết `ket`, thu_tich.json, `trum/*.json`; nhãn ngoài 4 giá trị là lỗi), chuỗi cấm trong `chuoi.csv`, mô tả store
+(`production/release/mo-ta-store.md` hoặc `--mo-ta-store=<tệp>`) và chữ dữ liệu. Mã thoát 0 ĐẠT · 1 LỖI · 2 KHÔNG ĐÁNH GIÁ (thiếu đầu vào —
+không bao giờ in ĐẠT cho phần không chạy được). Không `--release`: `chua_doi_chieu` chỉ cảnh báo. Chi tiết: `docs/TESTING.md` §7.
 
 ### 9.2. Tất định và phát lại
 `tests/phat_lai/*.json` (định dạng §7: tiêu đề lượt + `input` + `decisions` + băm trạng thái cuối). Test: chạy lại → băm phải khớp. Có ít nhất một bản ghi

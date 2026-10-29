@@ -1,0 +1,8 @@
+{
+  "_ghi_chu": "mẫu ĐẠT — ghi chú có Archero và chua_doi_chieu nhưng khóa _ bị bỏ qua",
+  "tranh": [
+    {"id": "t1_mau", "nhan": "tuong_truyen", "loi": {"vi": "Long Quân lên bờ.", "en": "Long Quân comes ashore."}},
+    {"id": "t2_mau", "nhan": "sang_tao", "loi": {"vi": "Chiêng trống.", "en": null}}
+  ],
+  "ket": {"id": "ket", "nhan": "tuong_truyen", "loi": {"vi": "Còn tiếp.", "en": "To be continued."}}
+}

@@ -439,3 +439,10 @@ don.moc_nhan.no_toa,mảnh gỗ văng,wood shards
 don.re_quy.ban,bắn gai rễ,root thorn
 don.ong_vo_ve.cham,chích,sting
 don.moc_nhan.cham,chạm thân,body slam
+ui.tranh.tiep,Tiếp,Next
+ui.tranh.bo_qua,Bỏ qua,Skip
+ui.tranh.cham_de_tiep,Chạm để tiếp,Tap to continue
+ui.thu_tich.tranh_truyen,Tranh truyện,Story pictures
+ui.ket.tieu_de,Lời kết,Epilogue
+ui.ket.cam_on,Cảm ơn bạn đã cùng Long Quân trừ yêu.,Thank you for driving out the demons with Long Quân.
+ui.ket.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (OFL) · Làm bằng Godot Engine,Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (OFL) · Made with Godot Engine

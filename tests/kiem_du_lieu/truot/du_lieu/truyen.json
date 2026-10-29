@@ -1,0 +1,8 @@
+{
+  "tranh": [
+    {"id": "t1_mau", "nhan": "tuong_truyen", "loi": {"vi": "Long Quân lên bờ.", "en": "Like Archero, but legend."}},
+    {"id": "t5_mau", "nhan": "chua_doi_chieu", "loi": {"vi": "Cây quỷ.", "en": null}},
+    {"id": "t6_mau", "nhan": "tuong-truyen", "loi": {"vi": "Chiêng trống.", "en": null}}
+  ],
+  "ket": {"id": "ket", "nhan": "chua_doi_chieu", "loi": {"vi": "Còn tiếp.", "en": null}}
+}

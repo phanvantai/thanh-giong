@@ -6,7 +6,10 @@ extends Control
 ## Tạm dừng › "Lưu và về Làng"; Làng › thẻ "Tiếp tục" / "Bỏ lượt" khi có lượt dở. Story 004 phần 2: Làng › Mặt Trống
 ## (`scenes/drum_tree.tscn`, src/ui/drum_tree.gd) và Lò Đúc (`scenes/forge.tscn`, src/ui/forge.gd); khắc / nâng ghi hồ sơ, lượt sau đọc qua
 ## `Profile.run_profile()`. Story 004 phần 4: Thư Tịch (`scenes/codex.tscn`, src/ui/codex.gd) và Cửa hàng Stub (`scenes/shop.tscn`,
-## src/ui/shop.gd; Monetization Stub 07 §11). Khởi động / Cài đặt...: phần sau.
+## src/ui/shop.gd; Monetization Stub 07 §11). Story 006: Tranh truyện (src/ui/story_viewer.gd, luật TranhTruyen src/meta/tranh_truyen.gd;
+## 05 §2, §4.13, §7.1): lần mở đầu → t1 (Bỏ qua) → phòng 0; Chọn chương › VÀO lần đầu vào chương → tranh mở chương; Kết quả › Về Làng
+## sau lần thắng chương đầu (Thường) → tranh kết chương; thắng chương 3 → t6 → t7 → t8 → lời kết gặp Âu Cơ (nhạc kết) → Làng; xem lại ở
+## Thư Tịch. Lượt người chơi thật đi đủ 20 phòng (lát cắt M1 "hết sau phòng 10" chỉ còn ở lần chạy kiểm thử). Cài đặt...: phần sau.
 ##
 ## Cờ (sau "--"):
 ##   --seed=N             seed lượt (mặc định ngẫu nhiên)
@@ -30,7 +33,8 @@ extends Control
 ##   --vo-so=N            vỏ sò trong lượt lúc bắt đầu (go_loi.vo_so; kịch bản mieu_cho mua ở Chợ phòng 11 mà không phải đánh 10 phòng)
 ##   --the-tu-dong[=mức]  kèm --phong=N: vào phòng N sau N−2 lần chọn thẻ tự động (bộ chọn thẻ của bot mức `mức`, mặc định mức của
 ##                        --tu-dong rồi trung_binh; tất định theo seed — BotBrain.auto_picks); kết quả ghi vào go_loi.ky_nang
-##   --het-sau=N          hết lát cắt sau phòng N (mặc định 10 ở M1 — docs/08 §1; 0 = chơi tiếp tới 20)
+##   --het-sau=N          hết lát cắt sau phòng N (0 = chơi tiếp tới 20). Mặc định: lần chạy kiểm thử (TEST_FLAGS) 10 như M1 — giữ
+##                        kịch bản / bản phát lại cũ; đường người chơi (không cờ kiểm thử, kể cả `--menu` trần) 0 — đủ 20 phòng (story 006 AC3)
 ##   --dem-an-toan=N      giả lập đệm vùng an toàn trên N px logic (tai thỏ / đảo động, như mockup 24) khi chạy trên Mac
 ##   --giay=0             tắt lượt nhân giấy toàn màn (so ảnh / chế độ tiết kiệm pin)
 ##   --canh=<tên>         cảnh trưng bày cảm giác đánh / giao diện (tinh_anh, rong, trum, vo_so, can_chet, the, mieu, tam_dung, ket_qua)
@@ -48,7 +52,7 @@ const DRUM_SCENE := "res://scenes/drum_tree.tscn"
 const FORGE_SCENE := "res://scenes/forge.tscn"
 const CODEX_SCENE := "res://scenes/codex.tscn"
 const SHOP_SCENE := "res://scenes/shop.tscn"
-const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc", "thu_tich", "cua_hang"]
+const MENU_SCREENS: PackedStringArray = ["lang", "chon_chuong", "mat_trong", "lo_duc", "thu_tich", "cua_hang", "tranh"]
 const FADE_S := 0.2                 # chuyển màn: mờ đen 0,2 s (05 §2) — chỉ là hình, không giữ kịch bản
 const BASE_SIZE := Vector2i(270, 480)
 const TEST_FLAGS: PackedStringArray = ["seed", "kich-ban", "anh", "tu-dong", "do-hieu-nang", "bat-tu", "kiem-chu", "ho-so",
@@ -78,6 +82,8 @@ var drum_tree: DrumTree
 var forge: Forge
 var codex: Codex
 var shop: Shop
+var story_viewer: StoryViewer
+var _ending_music: bool = false     # nhạc kết (nh_ket) đã bật trong chuỗi tranh này
 var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
 var _fade: ColorRect
@@ -265,7 +271,7 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 		_tutorial_next = false
 	# Hết lát cắt M1 trong LÕI (A, chơi thử lượt 3 C2): hạ Thuồng Luồng ở phòng 10 là hết lượt `het_lat_cat` — không dựng phòng 11, không
 	# hồi máu trùm phụ / mời thẻ. 0 = chơi tiếp tới 20 (không ghi khóa → tiêu đề như cũ).
-	var slice_end := int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
+	var slice_end := _slice_end()
 	if slice_end > 0:
 		st.rule_settings["het_sau"] = slice_end
 	# --do-hieu-nang: cảnh đo phải sống suốt (chết → World chờ hồi sinh, đạn đứng im → số đo lạc quan).
@@ -329,8 +335,8 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	hud.joystick_view.hidden_by_setting = bool(Profile.setting("an_can", false))
 	hud.pause_pressed.connect(overlay.open_pause)
 	overlay.restart_requested.connect(func() -> void: _start_run(false))
-	overlay.village_requested.connect(func() -> void: go_to("lang"))
-	overlay.slice_end_room = int(str(args.get("het-sau", str(RunOverlay.SLICE_END_DEFAULT))))
+	overlay.village_requested.connect(_on_results_village)
+	overlay.slice_end_room = _slice_end()
 	hud.room_total = overlay.slice_end_room   # chơi thử N4: bản M1 hết ở phòng 10 → "Phòng x/10", không "x/20"
 	run.speed = maxf(0.1, float(str(args.get("toc", "1"))))
 	if _is_test_run():
@@ -405,6 +411,17 @@ func _clear_run_scene() -> void:
 	if showcase != null:
 		showcase.queue_free()
 		showcase = null
+
+
+## Phòng hết lát cắt (`--het-sau`): có cờ thì theo cờ; lần chạy kiểm thử 10 (M1, giữ kịch bản / bản phát lại cũ); người chơi 0 = đủ 20 phòng.
+func _slice_end() -> int:
+	return slice_end_for(args, _is_test_run())
+
+
+static func slice_end_for(a: Dictionary, test_run: bool) -> int:
+	if a.has("het-sau"):
+		return int(str(a["het-sau"]))
+	return RunOverlay.SLICE_END_DEFAULT if test_run else 0
 
 
 func _make_bot(level: String) -> InputSource:
@@ -493,6 +510,8 @@ func _on_host_command(cmd: String, a: PackedStringArray, line: int) -> void:
 			var b := find_button(text)
 			if b == null:
 				_script_error("LỖI kịch bản dòng %d: không thấy nút '%s'" % [line, text])
+			elif story_viewer != null and story_viewer.press(b):
+				pass
 			elif overlay != null and (overlay.card_pick.card_index(b) >= 0 or overlay.shrine_pick.card_index(b) >= 0):
 				await _press_card(b, text, line)
 			elif overlay != null and overlay.market_pick.button_index(b) >= 0:
@@ -552,6 +571,8 @@ func _reopen_app(line: int) -> void:
 func check_value(muc: String) -> String:
 	match muc:
 		"man_hinh":
+			if _screen == "tranh" and story_viewer != null:
+				return story_viewer.screen_name()   # "tranh" | "ket" (lời kết)
 			if _screen != "phong":
 				return _screen
 			return overlay.screen_name() if overlay != null else "phong"
@@ -585,6 +606,17 @@ func check_value(muc: String) -> String:
 		"trang_tt":
 			# Trang đang mở ở Thư Tịch: "quai_tom_binh:mo,nhan=sang_tao" | "quai_cao_lua:khoa,nhan=chua_doi_chieu"; "-" ở lưới / ngoài Thư Tịch.
 			return codex.selected_text() if codex != null else "-"
+		"tranh":
+			# Thẻ tranh đang hiện: "t1_len_bo:1/1,nhan=tuong_truyen,hinh=co"; "-" ngoài màn Tranh truyện.
+			return story_viewer.state_text() if story_viewer != null else "-"
+		"tranh_da_xem":
+			# Tranh đã xem trong hồ sơ (03 §1.3; "ket" = lời kết): "t1_len_bo,t2_ba_khuc" | "-" (đọc được ở mọi màn).
+			return TranhTruyen.summary(Profile.data())
+		"nhac":
+			# Bản nhạc đang phát (AmThanh.current_music): "nh_ket" | "nh_lang" | "-".
+			var am := _audio()
+			var cur := str(am.call("current_music")) if am != null and am.has_method("current_music") else ""
+			return cur if cur != "" else "-"
 		"quyen_mua":
 			# Quyền không tiêu hao trong hồ sơ (bộ đệm store, 04 §8): "llq_an_thuy_phu" | "-".
 			return CuaHang.summary(Profile.data())
@@ -824,6 +856,7 @@ func _quit(code: int) -> void:
 
 func _release_static() -> void:
 	UiKit.clear_cache()
+	TranhTruyen.clear_cache()
 	Profile.unload()
 	RulesData.reset_default()
 	EnemyAI.clear_cache()
@@ -854,6 +887,9 @@ func _on_back() -> void:
 		"lang":
 			if village != null:
 				village.toggle_quit_dialog()
+		"tranh":
+			if story_viewer != null:
+				story_viewer.skip()   # Back = Bỏ qua
 		_:
 			_toggle_pause()
 
@@ -885,6 +921,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _boot_player() -> void:
 	if Unlocks.boot_target(Profile.data(), SaveIO.has_run()) == "luot":
 		_tutorial_next = Unlocks.tutorial_on_boot(Profile.data(), SaveIO.has_run())
+		# 05 §7.1 bước 1: Khởi động → tranh t1 (có Bỏ qua) → phòng 0. Đã xem (mở lại app giữa chừng) thì vào thẳng.
+		var first := TranhTruyen.chain(Profile.data(), "khoi_dong")
+		if not first.is_empty():
+			_show_story({"ids": first, "sau": "luot"})
+			return
 		_start_run(false)
 	else:
 		_show_village()
@@ -921,6 +962,8 @@ func _do_go(target: String, choice: Dictionary) -> void:
 			_start_run(true)
 		"bo_luot":
 			_abandon_saved_run()
+		"tranh":
+			_show_story(choice)
 	_fade_in()
 	if script_input != null:
 		script_input.hold()
@@ -972,7 +1015,12 @@ func _show_chapter_select() -> void:
 		go_to("lang"))
 	chapter_select.start_requested.connect(func(c: Dictionary) -> void:
 		_choice = c.duplicate()
-		go_to("luot", c))
+		# Tranh mở chương, lần đầu (05 §2: Chọn chương → (Tranh mở chương) → Lượt): t3 trước chương 2, t5 trước chương 3.
+		var pics := TranhTruyen.chain(Profile.data(), "truoc_chuong_%d" % int(c.get("chuong", 1)))
+		if not pics.is_empty():
+			go_to("tranh", {"ids": pics, "sau": "luot", "sau_choice": c.duplicate()})
+		else:
+			go_to("luot", c))
 	add_child(chapter_select)
 
 
@@ -1010,6 +1058,8 @@ func _show_codex() -> void:
 	codex = (load(CODEX_SCENE) as PackedScene).instantiate() as Codex
 	codex.safe_top = _safe_top
 	codex.back_requested.connect(func() -> void: go_to("lang"))
+	codex.story_requested.connect(func(id: String) -> void:
+		go_to("tranh", {"ids": PackedStringArray([id]), "sau": "thu_tich", "xem_lai": true}))
 	add_child(codex)
 
 
@@ -1026,7 +1076,7 @@ func _show_shop() -> void:
 
 
 func _clear_menus() -> void:
-	for n: Control in [village, chapter_select, drum_tree, forge, codex, shop]:
+	for n: Control in [village, chapter_select, drum_tree, forge, codex, shop, story_viewer]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()
@@ -1036,6 +1086,67 @@ func _clear_menus() -> void:
 	forge = null
 	codex = null
 	shop = null
+	story_viewer = null
+
+
+## Kết quả › "Về Làng" (05 §2: Kết quả → (Tranh kết chương) → Làng): lần thắng chương n ở Thường của lượt có lưu → tranh kết chương
+## chưa xem (`thang_chuong_<n>`; chương 3: t6 → t7 → t8 → lời kết) rồi Làng. Còn lại → Làng.
+func _on_results_village() -> void:
+	var pics := PackedStringArray()
+	if run != null and run.world != null and run.save_enabled and overlay != null and not overlay.is_slice_done() \
+			and run.world.result == "thang" and run.world.state.difficulty == "thuong":
+		pics = TranhTruyen.chain(Profile.data(), "thang_chuong_%d" % run.world.state.chapter)
+	if pics.is_empty():
+		go_to("lang")
+	else:
+		go_to("tranh", {"ids": pics, "sau": "lang"})
+
+
+## Màn Tranh truyện (05 §4.13). `opts`: ids (thứ tự hiện), sau (màn kế: "luot" | "lang" | "thu_tich"), sau_choice (lựa chọn chương
+## cho "luot"), xem_lai (từ Thư Tịch: không ghi hồ sơ, nút cuối của lời kết là "Đóng").
+func _show_story(opts: Dictionary) -> void:
+	_clear_run_scene()
+	_clear_menus()
+	_screen = "tranh"
+	_menu_acc = 0.0
+	_ending_music = false
+	var replay := bool(opts.get("xem_lai", false))
+	var v := StoryViewer.new()
+	v.ids = PackedStringArray(opts.get("ids", PackedStringArray()))
+	v.safe_top = _safe_top
+	v.replay = replay
+	if not replay:
+		v.seen.connect(func(id: String) -> void:
+			if TranhTruyen.mark_seen(Profile.data(), id):
+				Profile.save())
+	v.card_shown.connect(_on_story_card)
+	var next := str(opts.get("sau", "lang"))
+	var next_choice: Dictionary = opts.get("sau_choice", {})
+	v.finished.connect(func(_skipped: bool) -> void:
+		if next == "thu_tich" and _ending_music:
+			var am := _audio()
+			if am != null and am.has_method("play_village_music"):
+				am.call("play_village_music")
+		go_to(next, next_choice), CONNECT_ONE_SHOT)
+	story_viewer = v
+	add_child(v)
+	if args.has("kich-ban") and script_input == null:
+		_attach_script(str(args["kich-ban"]))
+
+
+## Nhạc tranh truyện (06 §7.2: `nh_ket` "Rồng Tiên" cho Tranh truyện và lời kết): bật một lần khi thẻ đầu hiện — AmThanh.play_ending_music
+## (luồng E; lặp, không làm gì nếu đang phát). Hết chuỗi: Làng tự bật nhạc Làng, lượt tự chọn nhạc phòng, Thư Tịch → main bật nhạc Làng.
+func _on_story_card(_id: String) -> void:
+	if _ending_music:
+		return
+	var am := _audio()
+	if am == null:
+		return
+	_ending_music = true
+	if am.has_method("play_ending_music"):
+		am.call("play_ending_music")
+	elif am.has_method("play_music"):
+		am.call("play_music", "nh_ket")
 
 
 ## Mờ đen 0,2 s khi đổi màn (05 §2): lớp đen trên cùng, alpha 1 → 0, không nhận chạm.

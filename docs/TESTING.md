@@ -93,7 +93,9 @@ Giá trị mong đợi của từng file: `tests/kich_ban/README.md`. Hiện có
 | `mat_trong.txt` | `--seed=5 --bat-tu --lang --ho-so=res://tests/ho_so/lang_mat_trong.json` | (story 004 phần 2) Mặt Trống: chọn Thân Rồng → Khắc trừ 150 vỏ sò (1000 → 850), ô vòng 4 khóa; Lò Đúc: Nâng Lao Đồng trừ 600 (→ 250), Mở Nỏ Đồng miễn phí (đã thắng chương 1); Mặt Trống: thiếu sò thì Khắc không trừ; lượt sau máu 110/110 + Lao Đồng cấp 2. Chạy một mình |
 | `cua_hang_stub.txt` | `--seed=5 --lang --phong=10 --vo-so=40 --ho-so=res://tests/ho_so/cua_hang.json` | (story 004 phần 4) Monetization Stub: chết ở phòng 10 → Hồi sinh? → "Xem quảng cáo · hồi 50%" (hộp [Quảng cáo giả lập] 1 s) → 50/100, đếm 1 quảng cáo; Bỏ lượt → Kết quả → "+50% vỏ sò (quảng cáo)" (40 → 60); lượt 2 chết → Thôi → Kết quả THUA; Cửa hàng: dải BẢN THỬ, mua 120 Ngọc (Đồng ý → 120), Ấn Thủy Phủ Hủy (không đổi) rồi Đồng ý (quyền + 300 → 420), Khôi phục giao dịch. Chạy một mình |
 | `thu_tich.txt` | `--seed=5 --lang --ho-so=res://tests/ho_so/thu_tich.json` | (story 004 phần 4) Thư Tịch: Làng (chấm đỏ) → 6/30 → trang Tôm Binh (Sáng tạo của game) → trang Thuồng Luồng (bỏ chấm mới) → ô "?" Cáo Lửa (gợi ý, nhãn `chua_doi_chieu`) → trang mở đầu → Quay lại |
-| `huong_dan.txt` | `--seed=5 --moi --menu` | (story 004) Lần mở app đầu tiên: phòng 0 "Bãi Biển" (05 §7.1) — dải "Kéo ở đâu cũng được" → đi 64 px → 3 Tôm Binh + "Thả tay ra" → thẻ cố định (Đa Tia) → Cá Kiếm: cú húc đầu trúng thì **vẫn bước vạch đỏ** (3b), né cú sau → bước 4 Long Khí đầy + 4 Ốc Con + "Chạm nhanh hai lần" → Hóa Rồng → "Vào Biển Đông" → cửa → phòng 1 (kỹ năng mang sang, máu đầy, Long Khí 0, không lặp mẹo phòng 1) → Tạm dừng › Gợi ý → `mo_lai`: phòng 1, không phòng 0 → Bỏ lượt → Làng → `mo_lai`: Làng. Chạy một mình (`--moi`) |
+| `huong_dan.txt` | `--seed=5 --moi --menu` | (story 004; story 006: trước phòng 0 là tranh t1 → `nut Bỏ qua`) Lần mở app đầu tiên: phòng 0 "Bãi Biển" (05 §7.1) — dải "Kéo ở đâu cũng được" → đi 64 px → 3 Tôm Binh + "Thả tay ra" → thẻ cố định (Đa Tia) → Cá Kiếm: cú húc đầu trúng thì **vẫn bước vạch đỏ** (3b), né cú sau → bước 4 Long Khí đầy + 4 Ốc Con + "Chạm nhanh hai lần" → Hóa Rồng → "Vào Biển Đông" → cửa → phòng 1 (kỹ năng mang sang, máu đầy, Long Khí 0, không lặp mẹo phòng 1) → Tạm dừng › Gợi ý → `mo_lai`: phòng 1, không phòng 0 → Bỏ lượt → Làng → `mo_lai`: Làng. Chạy một mình (`--moi`) |
+| `tranh.txt` | `--seed=5 --moi --menu` | (story 006) Tranh truyện lần mở đầu (05 §7.1 bước 1, §4.13): t1 "Lên bờ" có hình + nhãn Tương truyền + Bỏ qua, nhạc `nh_ket`; Bỏ qua → `tranh_da_xem` = t1, mở trang văn hóa Lạc Long Quân → phòng 0 → Bỏ lượt → Làng → Thư Tịch › Tranh truyện › Lên bờ (xem lại) → Tiếp → Thư Tịch → `mo_lai`: Làng, không hiện lại t1. Chạy một mình (`--moi`) |
+| `ket_thuc.txt` | `--seed=5 --bat-tu --chuong=3 --phong=20 --het-sau=0 --ky-nang=<như trum_moc_tinh> --ho-so=res://tests/ho_so/chuong_3.json` | (story 006 AC2/AC3) Đánh 4 trống → hạ Mộc Tinh → Kết quả → Về Làng → t6 → t7 → t8 → lời kết gặp Âu Cơ (`man_hinh` = `ket`, nhạc `nh_ket`) → Về Làng (`tranh_da_xem` thêm t6–t8 + `ket`) → Chọn chương: chương 3 `mo` → VÀO → t5 (thẻ chữ khi chưa có hình) → lượt (≈ 150 s mô phỏng) |
 
 Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh lạ, `nut` không thấy nút, `chon` khi không có thẻ, hết giờ chờ 120 s).
 `nut <chữ>` khớp chữ nút **hoặc** tooltip (`nut ≡` = tạm dừng; `nut <tên thẻ>`). `kiem man_hinh` ∈ `phong, chon_the, mieu, cho, hanh_trang, hoi_sinh, tam_dung, ket_qua, kiem_chu`, story 004 `lang, chon_chuong`
@@ -103,7 +105,9 @@ Thêm: xong kịch bản tự thoát, mã 1 nếu có lỗi kịch bản (lệnh
 `kiem vu_khi_ho_so` = `lao_dong:2,no_dong:1`, `kiem vk_chon` = `<id>:cap=n/5,gia=…,trang_thai=<nang_duoc|thieu_so|toi_da|mo_duoc|khoa|sap_co>`;
 trong lượt `kiem vu_khi` = `<vũ khí>:<cấp>`; story 004 phòng 0: `kiem huong_dan` = bước `di|ban|vach_do|hoa_rong|ra_cua|-`,
 `kiem huong_dan_ca` = `trung:N,qua:co|chua`, `kiem dai_huong_dan` = khóa dải hướng dẫn đang hiện (`+` dòng phụ) hoặc `-`, `kiem dai_thong_bao`,
-`kiem goi_y` = gợi ý đã hiện / đã dạy, `man_hinh` thêm `goi_y` (Tạm dừng › Gợi ý); lệnh chờ `cho_vach`, `cho_huong_dan <bước>`);
+`kiem goi_y` = gợi ý đã hiện / đã dạy, `man_hinh` thêm `goi_y` (Tạm dừng › Gợi ý); lệnh chờ `cho_vach`, `cho_huong_dan <bước>`; story 006: `man_hinh` thêm `tranh` (Tranh truyện) và `ket` (lời kết),
+`kiem tranh` = `<id>:<i>/<n>,nhan=<nhãn>,hinh=co|khong` của thẻ đang hiện (`-` ngoài màn), `kiem tranh_da_xem` = tranh đã xem trong hồ sơ (`-`),
+`kiem nhac` = bản nhạc đang phát; ở màn Tranh truyện `nut Tiếp` / `nut Bỏ qua` / `nut Về Làng` (thẻ lời kết) bỏ lọc chạm như `chon`);
 `kiem trang_thai` ∈ `standing, moving, windup, attacking, dragon, dead`. Chụp: `-- --seed=5 --cho=3 --anh=/đường/dẫn.png` (kèm `.json` vị trí đạn);
 máy tự chơi `-- --tu-dong[=mức] --toc=4`; hiệu năng có vẽ `-- --do-hieu-nang [--khung=900]` (tiêu chí M0b (5)); ảnh chữ `-- --kiem-chu --cho=1 --anh=...`
 (tiêu chí M0b (6)).
@@ -205,3 +209,20 @@ viên ngoài ảnh, luật chưa chạy được) / TRƯỢT kèm từng viên t
 2 có KHÔNG ĐÁNH GIÁ mà không TRƯỢT. `--do-kho=ac_mong` chỉ ghi nhãn: shader Ác Mộng không áp lên đạn (06 §2) nên lõi giữ nguyên.
 `--ho-tinh` (đuôi lửa cáo Hồ Tinh pha 2, 07 §9.5; làm 28/10 story 005): đọc khóa `trum` của json (`src/main.gd::_boss_sidecar`) — thiếu `trum` / không phải `ho_tinh` / `nguoi` = false → KHÔNG ĐÁNH GIÁ; `lua_duoi` = false → TRƯỢT; còn lại đếm pixel cách lửa cáo `#D8642E` (kg_mau.LUA_CAO) < 10 ΔE00 ở ảnh 50% trong hộp mảnh `lua_lung_*` quanh mỗi neo `lua` ([−28, +28] × [−31, +11] px logic) — ≥ 2 → ĐẠT. Ghi chú thêm số pixel lửa cáo quanh từng bản giả (mong 0). Kết quả ảnh = tệ nhất của luật đạn và luật Hồ Tinh; ảnh không có đạn thì luật Hồ Tinh quyết định. Bằng chứng Pixel 3: `production/qa/evidence/story-005/doc-duoc/`.
 Ảnh dùng làm dẫn chứng (M2 (4): 10 ảnh trận trùm) phải chụp lúc **đang đánh**: ảnh sau màn Hồi sinh? / Kết quả có lớp tối phủ lên đạn → TRƯỢT đúng luật.
+
+## 7. Kiểm dữ liệu phát hành — `tools/kiem_du_lieu.gd --release` (docs/07 §9.1; story 006 AC8)
+
+```bash
+GODOT --headless --path . -s res://tools/kiem_du_lieu.gd -- --release        # bước build release (bắt buộc trước khi nộp store)
+GODOT --headless --path . -s res://tools/kiem_du_lieu.gd                     # bản dev: chua_doi_chieu chỉ CẢNH BÁO
+# cờ: --mo-ta-store=<tệp> (mặc định production/release/mo-ta-store.md, rồi docs/store/mo-ta-store.md), --du-lieu=<thư mục>, --chuoi=<csv>
+```
+Kiểm (1) **nhãn nguồn** (03 §1.2) của mọi tệp dữ liệu mang nhãn: `truyen.json` (8 tranh + lời kết `ket`), `thu_tich.json` (bắt buộc) và mọi
+`.json` dưới `assets/data/` có trường `nhan` là nhãn nguồn (`trum/*.json`; `chuong.json` dùng `nhan` cho hệ số / màu → bỏ) — nhãn phải thuộc
+`tuong_truyen | khao_co | sang_tao | chua_doi_chieu`, `--release` còn `chua_doi_chieu` là LỖI từng mục (in đường dẫn, vd.
+`assets/data/truyen.json › tranh[4] (t5_cay_quy) › nhan = chua_doi_chieu`); (2) **chuỗi cấm** (01 §1, 08 §4: `South China Sea`, `Archero`,
+không phân biệt hoa thường) trong `localization/chuoi.csv`, mô tả store và chữ của tệp dữ liệu mang nhãn (bỏ khóa ghi chú `_...`).
+Mỗi phần in `ĐẠT` / `LỖI` / `KHÔNG ĐÁNH GIÁ` / `CẢNH BÁO`; dòng cuối `KẾT QUẢ: …`. **Thiếu đầu vào** (thư mục / tệp bắt buộc, chuoi.csv, mô tả store)
+→ `KHÔNG ĐÁNH GIÁ` cho phần đó, không bao giờ in ĐẠT cho phần chưa chạy được. Mã thoát: 0 mọi phần ĐẠT · 1 có LỖI · 2 có KHÔNG ĐÁNH GIÁ mà
+không LỖI. Tự kiểm: `tests/test_kiem_du_lieu.gd` trên mẫu `tests/kiem_du_lieu/{dat,truot,thieu}/` (README ở đó).
+Kết quả 29/10 (story 006): lần đầu mã 2 (mô tả store chưa có tệp → KHÔNG ĐÁNH GIÁ); sau khi luồng R viết `production/release/mo-ta-store.md`: **mã 0, ĐẠT** — 0 `chua_doi_chieu` (t1–t8 + `ket`, 30 trang Thư Tịch, 6 trang trùm), 0 chuỗi cấm trong chuoi.csv và mô tả store.
