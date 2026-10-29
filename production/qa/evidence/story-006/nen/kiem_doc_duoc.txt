@@ -1,0 +1,17 @@
+ĐẠT (PASS)  mt_th/mt_3_trong.png  [do_kho=thuong]  15 viên kiểm, 0 ngoài ảnh
+KHÔNG ĐÁNH GIÁ (NOT ASSESSED)  mt_th/mt_giap_lai.png  [do_kho=thuong]  — json không có viên đạn nào (`dan` rỗng) — chụp lúc không có đạn thì không kiểm được
+ĐẠT (PASS)  mt_th/mt_pha_giap_1s.png  [do_kho=thuong]  7 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  mt_th/mt_pha_giap.png  [do_kho=thuong]  12 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  mt_th/mt_pha3.png  [do_kho=thuong]  12 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  mt_am2/mt_3_trong.png  [do_kho=thuong]  13 viên kiểm, 0 ngoài ảnh
+KHÔNG ĐÁNH GIÁ (NOT ASSESSED)  mt_am2/mt_giap_lai.png  [do_kho=thuong]  — json không có viên đạn nào (`dan` rỗng) — chụp lúc không có đạn thì không kiểm được
+ĐẠT (PASS)  mt_am2/mt_pha_giap_1s.png  [do_kho=thuong]  7 viên kiểm, 0 ngoài ảnh
+TRƯỢT (FAIL)  mt_am2/mt_pha_giap.png  [do_kho=thuong]  11 viên kiểm, 0 ngoài ảnh  — 1/11 viên không còn pixel lõi ở 50%
+    viên #8 loại B (chanh) tại (602, 293) px ảnh, r 16.0 → (301.0, 146.5) ở 50%, 250 px trong vùng; màu gần lõi nhất: #D8D1B2 (ΔE00 24.7), #D5CEAF (ΔE00 24.8), #D9D1B2 (ΔE00 24.8)
+ĐẠT (PASS)  mt_am2/mt_pha3.png  [do_kho=thuong]  10 viên kiểm, 0 ngoài ảnh
+KHÔNG ĐÁNH GIÁ (NOT ASSESSED)  rt/rt_th_8.png  [do_kho=thuong]  — json không có viên đạn nào (`dan` rỗng) — chụp lúc không có đạn thì không kiểm được
+ĐẠT (PASS)  rt/rt_am_5.png  [do_kho=thuong]  4 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  rt/rt_am_14.png  [do_kho=thuong]  6 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  rt3/rt_03.png  [do_kho=thuong]  4 viên kiểm, 0 ngoài ảnh
+ĐẠT (PASS)  rt3/rt_13.png  [do_kho=thuong]  7 viên kiểm, 0 ngoài ảnh
+Tổng: 15 ảnh — 11 ĐẠT, 3 KHÔNG ĐÁNH GIÁ, 1 TRƯỢT → TRƯỢT (FAIL); lõi A #FF3C8E, B #B8FF2E, ΔE00 < 10, thu nhỏ 50% lọc hộp

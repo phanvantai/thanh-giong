@@ -73,10 +73,12 @@ const KEY_OIL_C2 := "vat_the/c2_den_dau.png"       # `x` đèn dầu đổ
 const KEY_CAGE_C2 := "vat_the/c2_long_chim.png"    # `z` lồng chim (luôn mở)
 const KEY_SLUICE := "vat_the/c2_cong.png"          # `=` cửa cống làng
 const KEY_TRAP := "vat_the/c2_bay_kep.png"         # `k` bẫy kẹp thú
-const KEY_CRATE_C3 := "vat_the/c3_goc_muc.png"    # `o` gốc cây mục (chưa có tờ → WorldView._draw_c3 vẽ thay)
+const KEY_CRATE_C3 := "vat_the/c3_goc_muc.png"    # `o` gốc cây mục (thiếu tờ → WorldView._draw_c3 vẽ thay)
 const KEY_OIL_C3 := "vat_the/c3_nam_phan.png"     # `x` nấm phấn
 const KEY_NEST_C3 := "vat_the/c3_to_ong.png"      # `z` tổ ong mật
-const KEY_GONG_C3 := "vat_the/c3_chieng.png"      # `G` chiêng rừng trên giá (chưa dùng tờ — vẽ thay)
+const KEY_GONG_C3 := "vat_the/c3_chieng.png"      # `G` chiêng rừng trên giá (san_sang / nghi / danh; thiếu tờ → _draw_gong vẽ thay)
+const KEY_ROOT_C3 := "vat_the/c3_re_troi.png"     # `t` rễ trồi (nut / troi / tuong; thiếu tờ → _draw_c3_roots vẽ thay)
+const ROOT_RISE_S := 0.12                         # khung "troi" (rễ nhú) trước khi thành tường rễ đầy
 ## Màu vẽ thay chương 3 (không dùng lõi đạn hồng / chanh, không son ngoài báo trước — 06 §2).
 const C3_WOOD := Color("#6B4A2E")
 const C3_WOOD_DARK := Color("#3E2A1A")
@@ -225,6 +227,7 @@ var _rise_ver: int = -1
 var _rise_grid: Grid = null
 var _net_mask: Dictionary = {}            # ô → mặt nạ láng giềng (lúc dựng phòng)
 var _prop_hit_t: Dictionary = {}          # ô → _t lúc trúng (rung)
+var _root_up_t: Dictionary = {}           # ô `t` → _t lúc thấy thành ROOT (khung "troi" ROOT_RISE_S đầu)
 var _fires: Array[Sprite2D] = []
 var _pieces: Array[Sprite2D] = []         # mảnh đạo cụ xếp theo y (trùng pixel với nền)
 var _piece_rects: Array[Rect2] = []       # ô (px phòng) của từng mảnh
@@ -770,6 +773,7 @@ func _clear_room_nodes() -> void:
 	_rise_ver = -1
 	_rise_grid = null
 	_prop_hit_t.clear()
+	_root_up_t.clear()
 	_fires.clear()
 	_pieces.clear()
 	_piece_rects.clear()
@@ -872,6 +876,11 @@ func _build_room(w: World) -> void:
 					_add_prop(c, KEY_NEST_C3 if c3 else (KEY_CAGE_C2 if c2 else KEY_CLAM), "so")
 					if c3 and not _props.has(c):
 						_c3_props[c] = "so"
+				Grid.GONG:
+					_add_prop(c, KEY_GONG_C3, "chieng")     # chương 3: chiêng trên giá xếp theo y (cung hồi + sóng âm: _draw_gong)
+				Grid.TIDE:
+					if c3:
+						_add_prop(c, KEY_ROOT_C3, "re")      # chương 3: ô `t` đất rễ — sprite chỉ hiện lúc báo trước / thành tường
 				Grid.SLUICE:
 					_add_prop(c, KEY_SLUICE, "cong")
 				Grid.DRUM:
@@ -888,6 +897,8 @@ func _build_room(w: World) -> void:
 					if not _art.is_empty() and _map_id.begins_with("c2_"):
 						_mud_cells.append(c)
 						continue
+					if not _art.is_empty() and _map_id.begins_with("c3_"):
+						continue   # chương 3: ô `n` là dây leo đã nướng vào nen_phong (kgd_phong._day_leo_c3) — không tấm lưới chài
 					_net_cells.append(c)
 	for c in _mud_cells:
 		var em := 0
@@ -1307,6 +1318,19 @@ func _update_props(w: World, delta: float) -> void:
 				frame = _anim_frame(anims, "mo", 0) if g.tile(c) == Grid.TRAP else _anim_frame(anims, "sap", 1)
 			"trong":
 				frame = _anim_frame(anims, drum_state(drum_ai(w), w, c), 0)
+			"chieng":
+				frame = _anim_frame(anims, gong_state(pr, g.gong_cells.find(c)), 0)
+			"re":
+				var st_re := root_state(pr, g, c)
+				sp.visible = st_re != ""
+				if st_re == "tuong" and not _root_up_t.has(c):
+					_root_up_t[c] = _t
+				elif st_re != "tuong":
+					_root_up_t.erase(c)
+				if st_re == "tuong" and _t - float(_root_up_t.get(c, _t)) < ROOT_RISE_S:
+					st_re = "troi"
+				var fr_re: Array = anims.get(st_re, [0]) if st_re != "" else [0]
+				frame = int(fr_re[int(_t * 6.0) % fr_re.size()]) if not fr_re.is_empty() else 0
 			"so":
 				var st := pr.clam_state if pr != null else Props.Clam.CLOSED
 				var used := pr != null and i < pr.clam_used.size() and pr.clam_used[i] != 0
@@ -2314,6 +2338,7 @@ func _draw_shadows() -> void:
 		_shadows.draw_texture_rect_region(_lk_tex, Rect2(_player_base - kp * lk / 2.0, kp * lk), Rect2(fi * kp.x, 0, kp.x, kp.y),
 			Color(1, 1, 1, 0.8))
 	_draw_tree_roots(w)
+	_draw_poison_trail(w)
 	for e in w.enemies:
 		if e.alive and e.chain != null and e.chain.size() > 0 and not e.chain.any_enabled():
 			if burrows_in_soil(e.kind):
@@ -2567,6 +2592,7 @@ func _draw_overlay() -> void:
 		_draw_shield(e, c)
 		_draw_status_marks(e, c)
 		_draw_lob_fruit(e)
+	_draw_bark_break(w)
 	# Thanh máu nhỏ trên đầu Long Quân 16 × 2 khi máu < 100% (05 §3): khung mực, ruột son.
 	var pl := w.player
 	if pl.state != Player.State.DEAD and pl.state != Player.State.DRAGON and pl.hp < pl.hp_max and pl.hp_max > 0 and not _pending:
@@ -3359,7 +3385,7 @@ func _draw_c3() -> void:
 	var pr := w.props
 	if g == null or pr == null:
 		return
-	if _c3_room or pr.root_walls:
+	if (_c3_room or pr.root_walls) and not _has_root_art():
 		_draw_c3_roots(g, pr)
 	for c: Vector2i in _c3_props:
 		_draw_c3_prop(c, str(_c3_props[c]), g, pr)
@@ -3367,6 +3393,27 @@ func _draw_c3() -> void:
 		_draw_gong(g.gong_cells[k], pr, k)
 	for cl: Array in pr.clouds:
 		_draw_cloud(Vector2(float(cl[0]), float(cl[1])), float(cl[2]), int(cl[3]))
+
+
+## Khung chiêng rừng k (chỉ số trong grid.gong_cells): 0,4 s đầu sau khi đánh → "danh"; còn nghỉ → "nghi"; sẵn sàng → "san_sang".
+static func gong_state(pr: Props, k: int) -> String:
+	if pr == null or k < 0 or k >= pr.gong_cd.size():
+		return "san_sang"
+	var cd := pr.gong_cd[k]
+	if cd <= 0:
+		return "san_sang"
+	if float(pr.gong_rest_steps - cd) * World.DT < 0.4:
+		return "danh"
+	return "nghi"
+
+
+## Khung rễ trồi của ô `t` c: "tuong" khi ô là ROOT (tường rễ), "nut" khi rễ sắp trồi (tide WARN của root_walls), "" = ẩn (đất rễ nướng).
+static func root_state(pr: Props, g: Grid, c: Vector2i) -> String:
+	if g.tile(c) == Grid.ROOT:
+		return "tuong"
+	if pr != null and pr.root_walls and pr.tide_state == Props.Tide.WARN:
+		return "nut"
+	return ""
 
 
 func _draw_c3_roots(g: Grid, pr: Props) -> void:
@@ -3441,10 +3488,20 @@ func _draw_c3_prop(c: Vector2i, kind: String, g: Grid, pr: Props) -> void:
 				_c3_layer.draw_circle(at + Vector2(-2, -2), 1.5 * sin(k * PI), UiKit.TRANG)
 
 
+func _has_root_art() -> bool:
+	for c: Vector2i in _props:
+		if str((_props[c] as Dictionary)["kind"]) == "re":
+			return true
+	return false
+
+
 func _draw_gong(c: Vector2i, pr: Props, k: int) -> void:
 	var at := Grid.cell_center(c)
 	var ready := pr.gong_ready(k)
 	var a := 1.0 if ready else 0.5
+	if _props.has(c):
+		_draw_gong_rings(at + Vector2(0, -3.5), pr, k, ready, 12.5)   # chiêng + giá: sprite c3_chieng.png xếp theo y (cung hồi ngoài mặt chiêng)
+		return
 	# Giá gỗ: hai cột + xà.
 	_c3_layer.draw_line(at + Vector2(-7, 7), at + Vector2(-7, -8), Color(C3_WOOD_DARK, 1.0), 2.0)
 	_c3_layer.draw_line(at + Vector2(7, 7), at + Vector2(7, -8), Color(C3_WOOD_DARK, 1.0), 2.0)
@@ -3452,18 +3509,23 @@ func _draw_gong(c: Vector2i, pr: Props, k: int) -> void:
 	_c3_layer.draw_circle(at + Vector2(0, 0.5), 5.5, Color(C3_BRONZE, a))
 	_c3_layer.draw_arc(at + Vector2(0, 0.5), 5.5, 0.0, TAU, 16, UiKit.MUC, 1.6)
 	_c3_layer.draw_circle(at + Vector2(0, 0.5), 1.8, Color(UiKit.NHU_SANG if ready else C3_WOOD_DARK, a))
+	_draw_gong_rings(at, pr, k, ready)
+
+
+## Cung hồi quanh chiêng đang nghỉ, vòng sóng âm 0,4 s sau khi đánh, nhấp nhũ "tới gần để đánh" khi sẵn sàng (vẽ trên sprite / hình thay).
+func _draw_gong_rings(at: Vector2, pr: Props, k: int, ready: bool, r_cung: float = 7.5) -> void:
 	if k >= pr.gong_cd.size():
 		return
 	var cd := pr.gong_cd[k]
 	if cd > 0:
 		var frac := 1.0 - float(cd) / float(maxi(1, pr.gong_rest_steps))
-		_c3_layer.draw_arc(at + Vector2(0, 0.5), 7.5, -PI / 2.0, -PI / 2.0 + TAU * frac, 20, Color(UiKit.TRANG, 0.8), 1.2)
+		_c3_layer.draw_arc(at + Vector2(0, 0.5), r_cung, -PI / 2.0, -PI / 2.0 + TAU * frac, 20, Color(UiKit.TRANG, 0.8), 1.2)
 		var since := float(pr.gong_rest_steps - cd) * World.DT
 		if since < 0.4:
 			var rr := lerpf(8.0, pr.gong_radius, since / 0.4)
 			_c3_layer.draw_arc(at, rr, 0.0, TAU, 32, Color(UiKit.TRANG, 1.0 - since / 0.4), 2.0)
 	elif ready and int(_t * 2.0) % 2 == 0:
-		_c3_layer.draw_arc(at, 9.0, 0.0, TAU, 16, Color(UiKit.NHU_SANG, 0.6), 1.0)   # sẵn sàng: nhấp nhũ "tới gần để đánh"
+		_c3_layer.draw_arc(at, r_cung + 1.5, 0.0, TAU, 16, Color(UiKit.NHU_SANG, 0.6), 1.0)   # sẵn sàng: nhấp nhũ "tới gần để đánh"
 
 
 func _draw_cloud(at: Vector2, r: float, steps_left: int) -> void:
@@ -3490,3 +3552,129 @@ func _draw_lob_fruit(e: Enemy) -> void:
 				_overlay.draw_circle(p, 2.6, Color("#7E8A2E"))
 				_overlay.draw_circle(p + Vector2(-0.8, -0.8), 0.9, UiKit.TRANG)
 			return
+
+
+# ------------------------------------------------------------------ trùm chương 3: vệt độc Rết Tinh, phá giáp Mộc Tinh (story 006)
+
+const POISON_COL := Color("#7B5FA6")      # = C3_CLOUD: tím của mây độc (03 §5.2 "màu tím xanh như mây độc") — vùng hại, không phải đạn
+const BARK_CLOSE_S := 0.6                 # hoạt cảnh vỏ khép lại (giap_lai)
+var _bark_was_broken: Dictionary = {}     # uid → bool
+var _bark_close_t: Dictionary = {}        # uid → _t lúc giáp liền lại
+
+
+## Rết Tinh Ác Mộng D (gắn vào A): mỗi chấm `poison_pts` (sống `poison_life_steps`) là một VŨNG ĐỘC trên sàn (lớp Shadows, dưới Long
+## Quân): mảng tím in phẳng bán kính `D.ban_kinh` + đốm xanh ngọc + bọt giấy nổi, viền mực đứt — đọc là "vùng đất độc" (to, bẹt, mờ dần),
+## không bao giờ giống đạn (đạn: đĩa nhỏ lõi hồng / chanh + vòng sáng). Vũng mới 0,12 s đầu nở ra, 0,4 s cuối nhạt dần.
+## Vũng độc đang sống: mảng [vị trí, bán kính, k (0..1 nở / nhạt), chỉ số] cho _draw_poison_trail (tách ra để test được không cần vẽ).
+static func poison_blobs(w: World) -> Array:
+	var out: Array = []
+	for e in w.enemies:
+		if not e.alive or e.chain == null:
+			continue
+		var a: Object = ChainView.boss_ai_with(e, "poison_pts")
+		if a == null:
+			continue
+		var pts: PackedVector2Array = a.get("poison_pts")
+		var born: PackedInt32Array = a.get("poison_born")
+		var life := maxi(1, int(a.get("poison_life_steps")))
+		var r := 8.0
+		if a.has_method("num"):
+			r = float(a.call("num", "D", "ban_kinh", 8.0))
+		for i in pts.size():
+			var age := float(w.step_index - (born[i] if i < born.size() else w.step_index)) * World.DT
+			var left := float(life) * World.DT - age
+			var k := clampf(age / 0.12, 0.3, 1.0) * clampf(left / 0.4, 0.0, 1.0)
+			if k > 0.0:
+				# vẽ rộng hơn bán kính chạm 3,5 px: vệt sống 1,5 s ≈ đúng chiều dài thân bò 100 px/s nên nằm DƯỚI thân — mép tím phải
+				# thò ra hai bên thân để thấy được (vùng chạm thật = r + hitbox người chơi 4, nên vẽ r + 3,5 vẫn trung thực)
+				out.append([pts[i], (r + 3.5) * (0.75 + 0.25 * k), k, i])
+	return out
+
+
+func _draw_poison_trail(w: World) -> void:
+	var blobs := poison_blobs(w)
+	for pass_i in 2:
+		for bl: Array in blobs:
+			var c: Vector2 = bl[0]
+			var rr := float(bl[1])
+			var k := float(bl[2])
+			var i := int(bl[3])
+			if pass_i == 0:
+				_shadows.draw_circle(c, rr + 1.4, Color(UiKit.MUC, 0.75 * k))
+				_shadows.draw_circle(c, rr, Color(POISON_COL, 0.92 * k))
+			else:
+				var h := (i * 37) % 7
+				_shadows.draw_circle(c + Vector2(float(h) - 3.0, float((h * 3) % 5) - 2.0), rr * 0.32, Color(C3_CLOUD_TEAL, 0.75 * k))
+				var bub := fmod(_t * 1.6 + float(i) * 0.37, 1.0)
+				_shadows.draw_arc(c + Vector2(float((h * 5) % 7) - 3.0, -1.5), 0.8 + bub * 1.6, 0.0, TAU, 8, Color(UiKit.GIAY, (1.0 - bub) * k), 0.8)
+				var a0 := float(h) * 0.9
+				_shadows.draw_arc(c, rr * 0.7, a0, a0 + 2.6, 8, Color(UiKit.GIAY, 0.5 * k), 1.0)   # gợn bọt đứt — vũng lỏng, không phải đĩa đạn
+
+
+## Mộc Tinh phá giáp (`armour_broken(world)`, `break_left(world)`; events pha_giap / giap_lai): (1) VẾT NỨT VỎ — 5 khe nứt toả từ giữa thân,
+## viền mực, lõi nhũ sáng nhấp 3 Hz (như vỏ nứt lộ lõi gỗ sáng — bản in, không quầng); (2) vòng ĐẾM GIỜ phá giáp quanh thân (cung nhũ
+## = break_left / pha_giap); (3) Choáng: 3 sao nhũ viền mực xoay trên tán; (4) giáp LIỀN LẠI: 8 mảnh vỏ gỗ bay vào khép quanh thân 0,6 s.
+## Trên lớp Overlay (trên thân trùm). Chỉ hình — luật ở src/core/boss/moc_tinh.gd.
+func _draw_bark_break(w: World) -> void:
+	var b := w.get_boss()
+	if b == null or not b.alive or b.chain == null or b.chain.size() == 0:
+		return
+	var a: Object = ChainView.boss_ai_with(b, "drum_until")
+	if a == null or not a.has_method("armour_broken"):
+		return
+	var body := b.chain.pos[b.chain.main_index] - b.vel * _lag
+	var mid := body + Vector2(0, -14)
+	var broken := bool(a.call("armour_broken", w))
+	var was := bool(_bark_was_broken.get(b.uid, false))
+	if was and not broken:
+		_bark_close_t[b.uid] = _t
+	_bark_was_broken[b.uid] = broken
+	if broken:
+		var pulse := 0.55 + 0.45 * absf(sin(_t * TAU * 1.5))
+		for j in 5:
+			var g := -PI / 2.0 + (float(j) - 2.0) * 0.62 + 0.15 * sin(float(j) * 2.3)
+			var pts := PackedVector2Array([mid])
+			var p := mid
+			for s in 4:
+				var gg := g + (0.35 if s % 2 == 0 else -0.35)
+				p += Vector2.RIGHT.rotated(gg) * (6.0 + float(s) * 1.5)
+				pts.append(p)
+			_overlay.draw_polyline(pts, UiKit.MUC, 3.2)
+			_overlay.draw_polyline(pts, Color(UiKit.NHU_SANG, pulse), 1.4)
+		var tong := 6.0
+		var prm: Variant = a.get("params")
+		if prm is Dictionary and (prm as Dictionary).get("trong") is Dictionary:
+			tong = maxf(0.1, float(((prm as Dictionary)["trong"] as Dictionary).get("pha_giap", 6.0)))
+		var bl := float(a.call("break_left", w))
+		var frac := clampf(bl / tong, 0.0, 1.0)
+		_overlay.draw_arc(mid, 40.0, 0.0, TAU, 48, Color(UiKit.MUC, 0.55), 3.4)
+		_overlay.draw_arc(mid, 40.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 48, UiKit.NHU_SANG, 2.0)
+	if b.is_stunned():
+		var top := body + Vector2(0, -44)   # quanh trán mặt quỷ — dưới dải chữ "Phá giáp!" của HUD
+		for j in 3:
+			var ang := _t * 2.4 + float(j) * TAU / 3.0
+			var c := top + Vector2(cos(ang) * 16.0, sin(ang) * 5.0)
+			var star := PackedVector2Array()
+			for q in 10:
+				var rq := 4.2 if q % 2 == 0 else 1.8
+				star.append(c + Vector2.RIGHT.rotated(-PI / 2.0 + float(q) * TAU / 10.0 + _t) * rq)
+			_overlay.draw_colored_polygon(star, UiKit.NHU_SANG)
+			star.append(star[0])
+			_overlay.draw_polyline(star, UiKit.MUC, 1.0)
+	if _bark_close_t.has(b.uid):
+		var k := (_t - float(_bark_close_t[b.uid])) / BARK_CLOSE_S
+		if k >= 1.0 or broken:
+			_bark_close_t.erase(b.uid)
+		else:
+			var ease := 1.0 - pow(1.0 - k, 3.0)
+			for j in 8:
+				var g2 := float(j) * TAU / 8.0 + 0.2
+				var rr := lerpf(46.0, 20.0, ease)
+				var c2 := mid + Vector2(cos(g2) * rr, sin(g2) * rr * 0.9)
+				var t2 := Vector2.RIGHT.rotated(g2 + PI / 2.0)
+				var n2 := Vector2.RIGHT.rotated(g2)
+				var plate := PackedVector2Array([c2 - t2 * 5.0 - n2 * 2.0, c2 + t2 * 5.0 - n2 * 2.0, c2 + t2 * 4.0 + n2 * 2.5, c2 - t2 * 4.0 + n2 * 2.5])
+				_overlay.draw_colored_polygon(plate, Color(C3_WOOD, 1.0 - k * 0.5))
+				plate.append(plate[0])
+				_overlay.draw_polyline(plate, Color(UiKit.MUC, 1.0 - k * 0.5), 1.2)
+			_overlay.draw_arc(mid, lerpf(46.0, 22.0, ease), 0.0, TAU, 40, Color(C3_WOOD_DARK, 0.8 * (1.0 - k)), 2.4)

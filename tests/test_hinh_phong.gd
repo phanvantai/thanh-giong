@@ -66,12 +66,16 @@ func test_moi_so_do_co_nen(t: Object) -> bool:
 		for khoa: String in ["dao_cu", "truoc", "trieu", "trieu_bot"]:
 			if str(m.get(khoa, "")) != "":
 				t.check(load(DIR_NEN + id + "/" + str(m[khoa])) != null, "%s: không nạp được %s" % [id, khoa])
-		# có ô `t` thì phải có lớp bãi triều ngập + bọt báo trước
+		# có ô `t` thì phải có lớp bãi triều ngập + bọt báo trước — trừ chương 3: `t` là ĐẤT RỄ (rễ trồi thành tường tạm, sprite
+		# vat_the/c3_re_troi.png của F), nướng vào sàn, không có lớp ngập
 		var co_t := false
 		for r: Variant in d["luoi"] as Array:
 			if str(r).contains("t"):
 				co_t = true
-		t.eq(str(m.get("trieu", "")) != "", co_t, "%s: lớp bãi triều khớp ô t" % id)
+		if int(d.get("chuong", 1)) == 3:
+			t.eq(str(m.get("trieu", "")), "", "%s: chương 3 — ô t là đất rễ, không lớp bãi triều" % id)
+		else:
+			t.eq(str(m.get("trieu", "")) != "", co_t, "%s: lớp bãi triều khớp ô t" % id)
 		# mọi ảnh trong thư mục phòng phải được phong.json dùng (lớp cũ còn sót bị đóng gói + bị kiem_mau quét)
 		var dung := {}
 		for khoa: String in ["nen", "dao_cu", "truoc", "trieu", "trieu_bot"]:
@@ -251,6 +255,12 @@ func test_vat_the_hd(t: Object) -> bool:
 		"vat_the/c2_long_chim.png": ["khep", "he", "mo", "mo_het_ngoc"],
 		"vat_the/c2_cong.png": ["hp3", "hp2", "hp1", "vo"],
 		"vat_the/c2_bay_kep.png": ["mo", "sap"],
+		# vỏ chương 3 (THIET_KE_MAN §4.1; kgd_vat_the_c3.py) — gốc cây mục, nấm phấn, tổ ong mật, chiêng rừng, rễ trồi
+		"vat_the/c3_goc_muc.png": ["hp3", "hp2", "hp1", "vo"],
+		"vat_the/c3_nam_phan.png": ["hp2", "hp1", "chay", "no"],
+		"vat_the/c3_to_ong.png": ["khep", "he", "mo", "mo_het_ngoc"],
+		"vat_the/c3_chieng.png": ["san_sang", "nghi", "danh"],
+		"vat_the/c3_re_troi.png": ["nut", "troi", "tuong"],
 	}
 	for rel: String in can:
 		t.check(kh.has(rel), "thiếu %s" % rel)
@@ -280,6 +290,21 @@ func test_vat_the_hd(t: Object) -> bool:
 	if not lu.is_empty():
 		t.eq(int(lu["cot"]) * int(lu["hang"]), 32, "lưới: 16 mặt nạ × 2 trạng thái")
 		t.eq(Vector2i(int((lu["khung_px"] as Array)[0]), int((lu["khung_px"] as Array)[1])), Vector2i(64, 64), "lưới: ô 64 px = 1 ô lưới")
+	return true
+
+
+## Bước nhập sau khi nướng (kgd_phong.py bat_mipmap) chỉ sửa `.import` của sơ đồ vừa nướng — lỗi 29/10: `kgd_phong.py c3_01` đổi kiểu nén
+## nền MỌI phòng chương 1/2. Tự kiểm bằng python (`--kiem-pham-vi-nhap`: thay kg_import.nen_lossy bằng bản ghi, nướng-nhập "c1_01", mọi
+## lớp truyền vào phải thuộc nen_phong/c1_01/). Thiếu python3 → bỏ qua có cảnh báo (như kiem_mau).
+func test_buoc_nhap_chi_cham_phong_vua_nuong(t: Object) -> bool:
+	var out: Array = []
+	var code: int = OS.execute("python3", PackedStringArray([ProjectSettings.globalize_path("res://tools/sinh_hinh/kgd_phong.py"),
+			"--kiem-pham-vi-nhap"]), out, true)
+	var txt := "\n".join(out)
+	if code != 0 and not txt.contains("kiem_pham_vi_nhap"):
+		push_warning("bỏ qua kiểm phạm vi nhập: không chạy được python3 tools/sinh_hinh/kgd_phong.py")
+		return true
+	t.eq(code, 0, "kgd_phong.py --kiem-pham-vi-nhap: %s" % txt.strip_edges())
 	return true
 
 
@@ -329,4 +354,26 @@ func test_phong_so_msdf(t: Object) -> bool:
 			t.check(ls.font == f, "%s: font = so_vien.ttf" % ten)
 			t.check(ls.outline_size >= 3, "%s: có viền" % ten)
 			t.check(ls.outline_color.get_luminance() < 0.15, "%s: viền màu mực" % ten)
+	return true
+
+
+## Rết Tinh Ác Mộng D (story 006): vệt độc của lõi (`poison_pts`) thành vũng vẽ được ở WorldView (lớp Shadows) — bò A trong Ác Mộng
+## phải ra ≥ 1 vũng có k > 0; Thường thì 0.
+func test_vet_doc_ret_tinh_thanh_vung(t: Object) -> bool:
+	for am: bool in [true, false]:
+		var st := RunState.new()
+		st.seed_value = 5
+		st.chapter = 3
+		st.difficulty = "ac_mong" if am else "thuong"
+		st.debug = {"phong_dau": 10, "bat_tu": true}
+		var w := World.new()
+		w.start(st.to_header(), RulesData.load_dir(RulesData.DATA_DIR))
+		var nhieu := 0
+		for i in World.steps(12.0):
+			w.step(InputFrame.new())
+			nhieu = maxi(nhieu, WorldView.poison_blobs(w).size())
+		if am:
+			t.check(nhieu >= 4, "Ác Mộng: Rết Tinh bò để lại vũng độc (%d)" % nhieu)
+		else:
+			t.eq(nhieu, 0, "Thường: không vũng độc")
 	return true

@@ -45,9 +45,11 @@ import kg_khung as KK  # noqa: E402
 import kgd_canh as C  # noqa: E402
 import kgd_dao_cu as D  # noqa: E402
 import kgd_dao_cu_c2 as D2  # noqa: E402
+import kgd_dao_cu_c3 as D3  # noqa: E402
 import kgd_vram as KV  # noqa: E402
-from kg_khac import Tranh, khoi_tron, muot, nhieu_muot, run  # noqa: E402
-from kg_mau import CHAM, CHAM_NHAT, GIAY, GIAY_TOI, MUC, NGHE, NGHE_NHAT, SON, SON_NHAT, TRANG  # noqa: E402
+from kg_hinh import Hinh  # noqa: E402
+from kg_khac import Bien, Tranh, khoi_tron, muot, nhieu_muot, run, tron  # noqa: E402
+from kg_mau import CHAM, CHAM_NHAT, GIAY, GIAY_TOI, GO, GO_SANG, MUC, NGHE, NGHE_NHAT, REU, SON, SON_NHAT, TRANG  # noqa: E402
 
 DIR_GAME = os.path.dirname(os.path.dirname(DIR))
 DIR_PHONG = os.path.join(DIR_GAME, "assets", "data", "phong")
@@ -72,7 +74,10 @@ DN_KHOI = {"mo_neo", "san_ho_vong", "ghenh_ha_bam", "da_hinh_ran", "cot_da", "co
            "than_thuyen", "mui_thuyen_gay", "lo_ren", "de_ren", "ghenh", "dong_xi", "kien_hang",
            # chương 2 (story-005): khối có hình riêng (kgd_dao_cu_c2) — tên chỉ có trong sơ đồ c2_*, sơ đồ chương 1 không đổi
            "cong_lang_tre", "bui_tre_gia", "goc_da", "lo_gach", "mom_da", "nhu_da_lon", "vach_eo", "tuong_dinh", "mai_ngoi_vo",
-           "o_rom", "lua_cao_cot"}
+           "o_rom", "lua_cao_cot",
+           # chương 3 (story-006): khối có hình riêng (kgd_dao_cu_c3) — tên chỉ có trong sơ đồ c3_*
+           "goc_set_danh", "bui_duong_xi", "re_cai", "tang_da_rung", "gom_nam", "than_cay_do", "goc_cay_to", "bui_cay_ram", "choi_canh",
+           "bo_ruong_c3", "vong_cay_co", "tang_da_am", "re_xoan", "tang_da", "re_cay_quy"}
 DN_THUYEN = {"than_thuyen", "mui_thuyen_gay"}
 DN_PHANG = {"cau_tau", "cau_da", "bong_ngu_tinh", "xoay_nuoc", "vung_sao_bien", "song_lon", "sap_cho", "tia_sang", "vet_rang",
             "ao_trang", "ruong_trang", "dam_trang", "suong_dam", "cau_tre", "cau_day_dut", "vuc_sau", "dam_lau", "bu_nhin", "mang_da",
@@ -81,6 +86,17 @@ DN_PHANG = {"cau_tau", "cau_da", "bong_ngu_tinh", "xoay_nuoc", "vung_sao_bien", 
 # gạch đổ, tường đình); phòng không ghi → mặc định (hang: thạch nhũ / ghềnh; ngoài trời: ghềnh / cột đá — không bao giờ thân thuyền).
 KHOI_C2 = {"c2_01": "rao_bo", "c2_02": "bui_tre", "c2_03": "bo_ruong", "c2_08": "tuong_gach", "c2_11": "tuong_dinh"}
 CHU_DE_SAN_C2 = ("vet_cao", "la_tre", "rom", "soi", "gach_vun")
+# Chương 3 (Rừng Thiêng, THIET_KE_MAN §4.4): cụm `#` không có điểm nhấn phủ → hình theo phòng (trúc 1 ô ở Rừng Trúc, bờ ruộng ở Ruộng Bậc
+# Thang, tảng đá ở Hang Rết / Thác Nhỏ); còn lại gốc cây cổ khoét trong. Chủ đề lớp trang trí sàn dày: lá rụng, cành khô, rêu, sỏi, hạt.
+KHOI_C3 = {"c3_07": "bo_ruong_c3", "c3_08": "bui_truc", "c3_phu": "tang_da", "c3_11": "tang_da", "c3_tru": "re_cay_quy",
+           "c3_02": "re_cai", "c3_12": "re_xoan"}
+# phòng chương 3 có vách mép NHÔ vào phòng là vật riêng (bờ ruộng bậc thang, rễ cái uốn, hành lang rễ ziczac) → tách khỏi vách thành khối
+TACH_VACH_C3 = {"c3_02", "c3_07", "c3_12"}
+CHU_DE_SAN_C3 = ("la_rung", "canh_kho", "reu", "soi_c3", "hat_rung")
+# Chương 3 "giấy lục" (06 §0.2): sau khi nhân sắc giấy chương, tông KHÔNG MÀU (giấy, mực, đá, đất) ánh xạ theo độ sáng Y sang thang
+# rêu – lục giấy (mực giữ đậm, giấy thành lục ngà nhạt); màu in có sắc (gỗ, rêu, son, nghệ, chàm nước) giữ nguyên.
+LUC_C3_Y = (0.00, 0.10, 0.20, 0.30, 0.40, 0.50, 0.62, 0.75, 0.88, 1.00)
+LUC_C3_MAU = ("#10160F", "#1B2719", "#283A25", "#3A5033", "#4D6544", "#627A57", "#7E9472", "#9DAE8E", "#C0CAA9", "#E3E7CB")
 # khung cửa trống đồng (px logic phòng, quanh giữa 3 ô D): phần đặc của vat_the/cua_trong.png (kgd_vat_the.ve_cua: trụ ±29,
 # đà ±31 ở y −22..−15, mặt trống + vòng sáng tới y +23,7) + lề 1–2 px. Không mảnh xếp theo y nào có alpha trong vùng này.
 CUA_NUA_W, CUA_Y0, CUA_Y1 = 32, -23, 24
@@ -157,8 +173,8 @@ class Luoi:
             return self.luoi[y][x]
         hang = self.san == "hang"
         if y < 0:
-            if hang or self.chuong == 2:
-                return "#"      # chương 2: lề trên là bờ đất / vách (không có biển)
+            if hang or self.chuong in (2, 3):
+                return "#"      # chương 2 / 3: lề trên là bờ đất / vách / rừng (không có biển)
             return "~"
         if y >= GH:
             # lề dưới: giữa là bãi cát phông cảnh ('_'), hai bên lặp vách
@@ -325,10 +341,14 @@ class Nuong:
         # giữa vũng: vẽ như đứng trong nước), bo tròn mạnh theo bậc thang ô rồi mới đẩy mép theo nhiễu
         m_nong = C.huu_co(self._mat_na_nong(), self.seed + 502, 30.0, 12.0, 4.0)
         m_trieu = C.huu_co(L.mat_na_o(lambda c: c == "t"), self.seed + 503, 18.0, 12.0, 4.0)
+        if L.chuong == 3:
+            m_trieu = np.zeros_like(m_trieu)       # chương 3: `t` là ĐẤT RỄ (rễ trồi — sprite vat_the/c3_re_troi.png), không phải bãi triều
         m_san = np.clip(1 - m_sau, 0, 1)
         self.m_sau, self.m_nong, self.m_trieu = m_sau, m_nong, m_trieu
         # 1. sàn
-        if san in ("cat",):
+        if L.chuong == 3:
+            self._san_c3(m_san)
+        elif san in ("cat",):
             C.in_cat(self.tr, m_san, self.seed + 2)
         elif san == "hang":
             C.in_vung(self.tr, m_san, GIAY_TOI, 0.9, van=0.5)
@@ -378,6 +398,8 @@ class Nuong:
             cx, cy = self.P(x + 0.5, y + 0.55)
             if san == "tro":
                 D.than_hong(self.tr, cx, cy, K, self.seed + x * 31 + y)
+            elif L.chuong == 3:
+                D3.bui_gai(self.tr, cx, cy + 0.3 * O, K, self.seed + x * 31 + y)      # chương 3: bụi gai móc (THIET_KE_MAN §4.1)
             elif L.chuong == 2:
                 # chương 2: `^` = cỏ lau gai (ngoài trời) / măng đá nhọn (hang) — THIET_KE_MAN §4.1
                 (D2.mang_da if san == "hang" else D2.bui_lau)(self.tr, cx, cy + 0.3 * O, K, self.seed + x * 31 + y)
@@ -395,7 +417,7 @@ class Nuong:
         # 6. bọt bờ (sau nước + cầu); nước nông đã có mép bọt mảnh riêng (in_nuoc_nong)
         if m_sau.max() > 0 and self._la_vuc():
             pass
-        elif m_sau.max() > 0 and L.chuong == 2:
+        elif m_sau.max() > 0 and L.chuong in (2, 3):
             # bờ ao / ruộng / đầm đêm: dải bùn ướt hẹp + bọt mảnh (không phải sóng biển vỗ)
             C.in_bot_bo(self.tr, m_sau, self.seed + 6, day=12.0, ink=0.8)
         elif m_sau.max() > 0:
@@ -407,6 +429,8 @@ class Nuong:
         self._khoi_trong()
         if L.chuong == 2:
             self._sau_vach_c2()
+        if L.chuong == 3:
+            self._sau_vach_c3()
         self._mieu()
         self._dang_day()
         # 8. cọc đáy, đạo cụ cao khác
@@ -498,7 +522,7 @@ class Nuong:
         for i in range(n):
             j = rnd.randrange(len(xs))
             x, y = float(xs[j]), float(ys[j])
-            if rnd.random() < 0.55 and self.L.chuong != 2:      # chương 2: ao / đầm đêm — chỉ đá ngầm, không san hô
+            if rnd.random() < 0.55 and self.L.chuong not in (2, 3):      # chương 2: ao / đầm đêm — chỉ đá ngầm, không san hô
                 D.san_ho(self.tr, x, y, 3.2, self.seed + i, vien=0.6)
             else:
                 P = khoi_tron(x, y, rnd.uniform(18, 34), rnd.uniform(10, 18), 9, 0.35, self.seed + i)
@@ -508,6 +532,9 @@ class Nuong:
         """Sao biển, vỏ ốc, rong, dấu chân: không viền, in mờ, dồn ra mép (sàn giữa giữ thưa)."""
         if self.L.chuong == 2:
             self._trang_tri_san_c2()
+            return
+        if self.L.chuong == 3:
+            self._trang_tri_san_c3()
             return
         if self.L.san not in ("cat", "san_mieu", "mieu"):
             return
@@ -605,7 +632,7 @@ class Nuong:
         # sơ đồ ghi `chu_de_san` thì theo sơ đồ (G); không thì theo số thứ tự phòng (c1_01..c1_09 lần lượt khác nhau), cuối cùng theo seed
         so = "".join(ch for ch in self.id.rsplit("_", 1)[-1] if ch.isdigit())
         chu_de = str(L.d.get("chu_de_san", ""))
-        ds_chu_de = CHU_DE_SAN_C2 if L.chuong == 2 else self.CHU_DE_SAN
+        ds_chu_de = CHU_DE_SAN_C2 if L.chuong == 2 else (CHU_DE_SAN_C3 if L.chuong == 3 else self.CHU_DE_SAN)
         if chu_de not in ds_chu_de:
             chu_de = ds_chu_de[(int(so) if so else self.seed) % len(ds_chu_de)]
         self.chu_de_san = chu_de
@@ -638,6 +665,8 @@ class Nuong:
             g = rnd.uniform(0, 6.28)
             if kind in CHU_DE_SAN_C2:
                 self._net_san_c2(v, rnd, kind, cx, cy, g)
+            elif kind in CHU_DE_SAN_C3:
+                self._net_san_c3(v, rnd, kind, cx, cy, g)
             elif kind == "vet_cua":      # vết cua bò: hai hàng chấm cặp đôi lượn
                 L_ = rnd.uniform(40, 70)
                 for j in range(7):
@@ -689,6 +718,9 @@ class Nuong:
         if m.max() <= 0:
             return
         m = C.mem(m, 12.0, self.n_lo, 0.4)
+        if self.L.chuong == 3:
+            self._le_duoi_c3(m)
+            return
         C.in_cat(self.tr, m, self.seed + 51, 0.8)
         if self.L.chuong == 2:
             self._le_duoi_c2(m)
@@ -773,8 +805,10 @@ class Nuong:
                         bong_dx=20, bong_dy=14)
         if L.chuong == 2:
             self._diem_nhan_c2()
+        if L.chuong == 3:
+            self._diem_nhan_c3()
         if L.loai == "trum":
-            (self._bai_trum_c2 if L.chuong == 2 else self._bai_trum)()
+            {2: self._bai_trum_c2, 3: self._bai_trum_c3}.get(L.chuong, self._bai_trum)()
 
     def _bai_trum(self):
         """Phòng trùm (c1_tru): bãi rộng không vật chặn (luật trận trùm) — trang trí BẸP kể chuyện Ngư Tinh: xương cá khổng lồ vùi cát
@@ -1097,6 +1131,9 @@ class Nuong:
         """Đạo cụ bẹp rải theo seed lên ô sàn trống (gỗ trôi, cuộn thừng, cụm vỏ sò, rong, cọc gãy): 6–9 món, cách nhau ≥ 4 ô,
         không trong 2 ô quanh P/cửa, không đè điểm nhấn. Trang trí thuần: mảng giấy + nét hở, không viền khép, không bóng."""
         L = self.L
+        if L.chuong == 3 and L.loai in ("chien_dau", "phu"):
+            self._dao_cu_rai_c3()
+            return
         if L.loai not in ("chien_dau", "phu") or L.san not in ("cat",):
             return
         if L.chuong == 2:
@@ -1212,6 +1249,8 @@ class Nuong:
                     for x in range(dn["x"], dn["x"] + dn.get("w", 1)):
                         if (x, y) in set(ben) and 1 <= x <= GW - 2 and 1 <= y <= GH - 2:
                             rieng.add((x, y))
+        if L.chuong == 3 and L.id in TACH_VACH_C3:
+            rieng |= {(x, y) for (x, y) in ben if 1 <= x <= GW - 2 and 1 <= y <= GH - 2 and L.luoi[y][x] == "#"}
         ben = [c for c in ben if c not in rieng]
         self.o_rieng = rieng
         self.o_vach_bien = set(ben) | set(tren) | set(duoi)
@@ -1231,6 +1270,8 @@ class Nuong:
         if tren:
             if L.chuong == 2:
                 self._le_tren_c2()
+            elif L.chuong == 3:
+                self._le_tren_c3()
             F = mask(tren, 8.0, 0.25)
             r = C.khoi_3_4(self.tr, F, 36, self.seed + 91, "da", bong=True, bong_dx=20, bong_dy=14)
             self.gan_hang(r["S"], [c for c in tren if c[1] >= 0], 36)
@@ -1264,7 +1305,7 @@ class Nuong:
                 if 0 <= x < GW and 0 <= y < GH:
                     lo = sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
                              if 0 <= x + dx < GW and 0 <= y + dy < GH and L.luoi[y + dy][x + dx] not in "#D")
-                    if lo >= 2:
+                    if lo >= 2 or (L.chuong == 3 and lo >= 1 and y >= GH - 3):   # chương 3: góc vách dưới (hàng 23–24) lùi ít — đủ ≥ 50% ô
                         a, b = self.P(x, y)
                         cam[max(0, int(b) - 6 - 44):int(b + O) + 6, max(0, int(a) - 6):int(a + O) + 6] = 0.6   # + phần khối dựng lên 44 px
             r = C.vach_3_4(self.tr, F0, 44, self.seed + 94, cho_bong=nen_san, hang=hang, rang_cua=gan,
@@ -1407,6 +1448,16 @@ class Nuong:
             k = len(s & vung)
             if k >= max(1, len(s) // 2) and (best is None or k > best[0]):
                 best = (k, d)
+        if self.L.chuong == 3:
+            # chương 3: điểm nhấn nằm phần lớn trên cụm (≥ nửa hộp điểm nhấn là ô của cụm) cũng quyết định hình — cụm to hơn hộp (thân
+            # cây đổ 4 × 3 trên khối 8 × 4 ở c3_05) vẫn theo điểm nhấn
+            for d in self.L.diem_nhan:
+                vung = {(x, y) for x in range(d["x"], d["x"] + d.get("w", 1)) for y in range(d["y"], d["y"] + d.get("h", 1))}
+                k = len(s & vung)
+                if k * 2 >= len(vung) and (best is None or k > best[0]):
+                    best = (k, d)
+            if best is not None:
+                return best[1]["loai"], best[1]
         if best is not None:
             loai = best[1]["loai"]
             loai = {"lo_gach": "lo_ren", "nhu_da_lon": "thach_nhu", "bui_tre_gia": "bui_tre", "cong_lang_tre": "cong_lang",
@@ -1418,6 +1469,8 @@ class Nuong:
             if loai not in DN_KHOI:
                 loai = "ghenh"
             return loai, best[1]
+        if self.L.chuong == 3:
+            return KHOI_C3.get(self.L.id, "goc_cay"), None
         rnd = random.Random(self.seed + min(cells)[0] * 13 + min(cells)[1])
         n = len(cells)
         for d in self._dn("cau_tau"):
@@ -1451,6 +1504,8 @@ class Nuong:
             m[int(b):int(b + O), int(a):int(a + O)] = 1
         seed = self.seed + cells[0][0] * 17 + cells[0][1] * 3
         if self.L.chuong == 2 and self._mot_khoi_c2(loai, d, cells, m, seed):
+            return
+        if self.L.chuong == 3 and self._mot_khoi_c3(loai, d, cells, m, seed):
             return
         if loai == "than_thuyen":
             self._thuyen(cells, m, seed)
@@ -1568,7 +1623,7 @@ class Nuong:
             cx, cy = self.P((min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2 - 0.35)
             self.ve_lop(lambda t: D.mo_neo(t, cx, cy - 10 * K, K * 2.3, 0.35), cells=cells, nang=cao + 120, bong=True)
             self._xich_neo(cx, cy, seed)
-        elif loai == "ghenh_ha_bam" or (len(cells) >= 4 and random.Random(seed).random() < 0.35 and self.L.chuong != 2):
+        elif loai == "ghenh_ha_bam" or (len(cells) >= 4 and random.Random(seed).random() < 0.35 and self.L.chuong not in (2, 3)):
             # rong rủ mép đá gần nước, hà bám
             self._ha_bam(r["T"], seed)
 
@@ -1637,7 +1692,7 @@ class Nuong:
                 duc = C.hoa_van_song(self.tr, seed + 1, 70.0, 30.0, y_bat_dau=float(y0) - 6)
                 C.in_vung(self.tr, duc * band * C.co_lai(mt, 6), GIAY, 0.9, kieu="phu")
                 C.in_vung(self.tr, (np.abs(np.arange(H) - (y0 - 8))[:, None] < 2).astype(np.float32) * C.co_lai(mt, 4), GIAY, 0.9, kieu="phu")
-        if self.L.chuong != 2:      # hà bám / rong: chỉ đá biển chương 1
+        if self.L.chuong not in (2, 3):      # hà bám / rong: chỉ đá biển chương 1
             self._ha_bam(r["T"], seed)
         return r
 
@@ -1942,6 +1997,15 @@ class Nuong:
         coc = self._cac_o("|")
         if not coc:
             return
+        if self.L.chuong == 3:
+            # chương 3: rễ phụ cây đa buông (THIET_KE_MAN §4.1), cành ngang nối ô kề trái/phải
+            s_ = set(coc)
+            for (x, y) in coc:
+                cx, cy = self.P(x + 0.5, y + 0.9)
+                tr_, ph_ = (x - 1, y) in s_, (x + 1, y) in s_
+                self.ve_lop(lambda t, cx=cx, cy=cy, s=x * 7 + y, a=tr_, b=ph_: D3.re_phu(t, cx, cy, K, self.seed + s, a, b), hang=y,
+                            bong=False)
+            return
         if self.L.chuong == 2:
             # chương 2: hàng rào tre đan thưa (THIET_KE_MAN §4.1), nẹp ngang nối ô rào kề trái/phải — không lưới đáy
             s_ = set(coc)
@@ -1968,7 +2032,7 @@ class Nuong:
         mọi cụm lưới `n` có BỘ CỌC-DÂY-PHAO như lưới đáy: cọc tre ở mép trên/dưới cụm (mỗi 2 ô + hai góc), dây giềng võng nối đầu cọc,
         lưới buông dưới dây, phao nghệ. Chỉ là hình (xếp theo y với nhân vật); ô lưới vẫn là sprite sàn của F (vat_the/luoi.png)."""
         o = self._cac_o("n")
-        if not o or self.L.chuong == 2:      # chương 2: `n` là bùn đầm (in vào sàn ở _san_c2), không cọc lưới
+        if not o or self.L.chuong in (2, 3):      # chương 2: `n` là bùn đầm; chương 3: dây leo (in vào sàn ở _san_c3) (in vào sàn ở _san_c2), không cọc lưới
             return
         arr = np.zeros((GH, GW), bool)
         for (x, y) in o:
@@ -2021,7 +2085,7 @@ class Nuong:
         """Đạo cụ trên vách/lề (không chặn gì thêm): lưới phơi, bếp lửa, cột chim Lạc, thuyền xa trên biển lề trên."""
         L = self.L
         rnd = random.Random(self.seed + 101)
-        if L.san == "hang":
+        if L.san == "hang" or L.chuong == 3:
             return
         # bếp lửa trên cao nguyên vách (chỉ hình + quầng sáng) — một bên
         T = getattr(self, "T_vach", None)
@@ -2080,6 +2144,9 @@ class Nuong:
         C.in_vung(self.tr, goc * (self.vung_choi(2) < 0.5), MUC, 0.55, mep=0.3)
         if L.chuong == 2:
             self._anh_sang_c2()
+            return
+        if L.chuong == 3:
+            self._anh_sang_c3()
             return
         if L.toi < 0.999:
             # ánh sáng in thành BẬC SẮC (0 / 0,55 / 1 — như hai lượt ván), không dải mờ quanh đèn/cửa (review GĐMT C2)
@@ -2185,7 +2252,7 @@ class Nuong:
                 dat.append(("doc", ben, yd, 1))
         for (kieu, ben, y, d) in dat:
             yp = OY + y * O
-            la_fn = D2.canh_tre if self.L.chuong == 2 else D.la_dua     # chương 2: cành tre thay lá dừa
+            la_fn = {2: D2.canh_tre, 3: D3.canh_la}.get(self.L.chuong, D.la_dua)     # chương 2: cành tre, chương 3: cành lá rừng
             if kieu == "doc":
                 # sống lá dọc vách: gốc dưới lề ngoài màn, vươn lên theo vách, cong nhẹ vào phòng
                 x = OX - 9 * K if ben < 0 else OX + GW * O + 9 * K
@@ -2417,7 +2484,7 @@ class Nuong:
     def _den_sang(self, x, y, r=230, a=0.9, mau=NGHE, quang=0.32):
         """Vũng sáng đèn lồng / lửa (THIET_KE_MAN §4.3 "nền tối 0,6–0,7 với vũng sáng đèn lồng và trăng"): vùng `sang` cho _anh_sang +
         quầng nhân nhẹ (chỉ lớp nền — đạn, báo trước, quái, HUD không bao giờ bị làm tối/nhuộm)."""
-        if self.L.chuong == 2:
+        if self.L.chuong in (2, 3):
             # Duyệt mỹ thuật 28/10 mục 3–5: chương 2 không nướng đĩa sáng phẳng viền cứng (trông như vòng chọn) — ghi lại để _vong_in_c2
             # in 2–3 vòng đồng tâm đứt + chấm hạt ngà thưa dần, bán kính ~60%.
             self.den_c2.append((float(x), float(y), float(r) * 0.6, mau if quang > 0 else GIAY))
@@ -2725,6 +2792,597 @@ class Nuong:
             return True
         return False
 
+
+    # ------------------------------------------------------------ chương 3: Rừng Thiêng (story-006)
+    # docs/03 §5, docs/06 §2 ("Chương 3 Rừng Thiêng"), THIET_KE_MAN §4.1 / §4.4. Mọi hàm dưới đây CHỈ chạy khi sơ đồ có chuong = 3. Rút kinh
+    # nghiệm duyệt mỹ thuật chương 2 (bao-cao/2026-10-28-duyet-mi-thuat-c2.md): sàn KHÔNG là đá lát chương 1 đổi màu (đất rừng, rêu chấm in,
+    # lá rụng, rễ nổi); nguồn sáng là vệt nắng / vòng in chấm hạt, không đĩa phẳng; đạo cụ cao khoét trong; không kiến trúc Trung Hoa / Nhật
+    # (chòi canh mái thuyền Đông Sơn); không gạch chéo toàn sàn.
+
+    def _san_c3(self, m_san):
+        """Sàn rừng: đất giấy (tương phản thấp — 60% sàn sáng vừa để đạn nổi, THIET_KE_MAN §3.5) + mảng rêu CHẤM IN theo nhiễu + đất
+        nâu sát vách; `bun` đầm lá mục (tối hơn), `da` bờ đá thác (phiến lớn nhạt, rêu khe), `dat` đất hang khô. Ô luật in vào sàn:
+        `n` dây leo (lưới dây cuộn + lá), `t` đất rễ (rễ nổi gỗ — chỗ rễ sẽ trồi), `h` gờ đá thấp (điểm cao của Khỉ)."""
+        L = self.L
+        san = L.san
+        C.in_vung(self.tr, m_san, GIAY_TOI, 0.32, van=0.55)
+        if san == "bun":
+            C.in_vung(self.tr, m_san, GIAY_TOI, 0.45, van=0.6)
+            C.in_vung(self.tr, m_san, MUC, 0.08, van=0.6)
+        elif san == "da":
+            C.in_san_da(self.tr, m_san, self.seed + 3, 190.0, nhat=True)
+        elif san == "dat":
+            C.in_vung(self.tr, m_san, GIAY_TOI, 0.4, van=0.65)
+            C.in_vung(self.tr, C.cham_in(self.tr, m_san, self.seed + 4, 16.0, 1.0, 2.0), MUC, 0.22, lo=0.3)
+        # mảng rêu chấm in (nhiễu thấp tần) — không phủ quá ~20% sàn
+        n = nhieu_muot(H, W, 70, self.seed + 5)
+        reu = np.clip((n - 0.6) * 8, 0, 1) * m_san
+        if reu.max() > 0:
+            C.in_vung(self.tr, C.cham_in(self.tr, reu, self.seed + 6, 12.0, 1.3, 3.2), REU, 0.5, lo=0.25)
+        # đất nâu sát vách (chân rừng)
+        vach = L.mat_na_o(lambda c: c in "#D")
+        d = ndimage.distance_transform_edt(vach < 0.5)
+        sat = np.clip(1.0 - d / (0.9 * O), 0, 1) * (self.n_lo > 0.35) * m_san
+        C.in_vung(self.tr, sat, GO, 0.16, van=0.5)
+        self._day_leo_c3()
+        self._dat_re_c3()
+        for (x, y) in self._cac_o("h"):
+            cx, cy = self.P(x + 0.5, y + 0.75)
+            D.da_nho(self.tr, cx, cy, 0.42 * O, 0.26 * O, self.seed + x * 7 + y, cao=5)
+
+    def _day_leo_c3(self):
+        """Ô `n` dây leo (làm chậm): nền đất tối hơn + lưới dây cuộn mực + lá rêu — đọc được là "vướng" như bùn đầm chương 2."""
+        mb = self.L.mat_na_o(lambda c: c == "n")
+        if mb.max() <= 0:
+            return
+        mb = C.huu_co(mb, self.seed + 504, 26.0, 12.0, 4.0)
+        C.in_vung(self.tr, mb, GO, 0.22, van=0.6)
+        rnd = random.Random(self.seed + 505)
+        ys, xs = np.nonzero(mb > 0.5)
+
+        def day(v):
+            for _ in range(int(len(xs) / 1800) + 2):
+                i = rnd.randrange(len(xs))
+                x, y = float(xs[i]), float(ys[i])
+                pts = []
+                a = rnd.uniform(0, 6.28)
+                for j in range(14):
+                    pts.append((x, y))
+                    a += rnd.uniform(-0.7, 0.7)
+                    x += math.cos(a) * 9
+                    y += math.sin(a) * 9
+                v.net(pts, 0, wfn=lambda t: 3.2 * math.sin(math.pi * t) ** 0.3 + 0.6, muot_n=2)
+        C.in_vung(self.tr, C.ve_ca_to(self.tr, day, 2) * mb, MUC, 0.7, mep=0.3)
+
+        def la(v):
+            for _ in range(int(len(xs) / 2600) + 2):
+                i = rnd.randrange(len(xs))
+                D3.la_rung_net(v, float(xs[i]), float(ys[i]), rnd.uniform(0, 6.28), 1.0)
+        m = C.ve_ca_to(self.tr, la, 2) * mb
+        C.in_vung(self.tr, m, REU, 0.85, mep=0.3)
+        C.in_vung(self.tr, np.clip(C.no_ra(m, 3) - m, 0, 1), MUC, 0.6)
+        self.ghi_chu.append("dây leo (ô n)")
+
+    def _dat_re_c3(self):
+        """Ô `t` ĐẤT RỄ (rễ trồi theo nhịp — THIET_KE_MAN §4.1): đất nâu + 1–2 rễ nổi gỗ viền mực bò qua mỗi ô + vạch nứt mảnh — người chơi
+        biết trước chỗ rễ sẽ thành tường (vạch nứt nhấp và tường rễ do F vẽ bằng vat_the/c3_re_troi.png)."""
+        o = self._cac_o("t")
+        if not o:
+            return
+        mt = C.huu_co(self.L.mat_na_o(lambda c: c == "t"), self.seed + 503, 18.0, 12.0, 4.0)
+        C.in_vung(self.tr, mt, GO, 0.26, van=0.55)
+        rnd = random.Random(self.seed + 506)
+
+        so = set(o)
+        chay = []                       # dãy ô `t` liền nhau theo hàng (rễ chạy suốt dãy), ô lẻ → dãy dọc
+        da = set()
+        for (x, y) in sorted(o, key=lambda c: (c[1], c[0])):
+            if (x, y) in da:
+                continue
+            xs_ = [x]
+            while (xs_[-1] + 1, y) in so:
+                xs_.append(xs_[-1] + 1)
+            if len(xs_) == 1 and (x, y + 1) in so:
+                ys_ = [y]
+                while (x, ys_[-1] + 1) in so:
+                    ys_.append(ys_[-1] + 1)
+                da |= {(x, yy) for yy in ys_}
+                chay.append(((x + 0.5, y + 0.05), (x + 0.5, ys_[-1] + 0.95)))
+            else:
+                da |= {(xx, y) for xx in xs_}
+                chay.append(((x + 0.05, y + 0.5), (xs_[-1] + 0.95, y + 0.5)))
+
+        def re(v):
+            for j, ((ax, ay), (bx, by)) in enumerate(chay):
+                for lech in (-0.18, 0.2):
+                    x0, y0 = self.P(ax + (lech if ax == bx else 0), ay + (lech if ay == by else 0))
+                    x1, y1 = self.P(bx + (lech if ax == bx else 0), by + (lech if ay == by else 0))
+                    nn = 12
+                    dx, dy = x1 - x0, y1 - y0
+                    L_ = math.hypot(dx, dy) or 1.0
+                    nx, ny = -dy / L_, dx / L_
+                    pts = [(x0 + dx * t + nx * math.sin(t * 7.0 + j + lech * 9) * 5, y0 + dy * t + ny * math.sin(t * 7.0 + j + lech * 9) * 5)
+                           for t in [i / nn for i in range(nn + 1)]]
+                    v.net(pts, 0, wfn=lambda t: 14.0 * min(1.0, t * 5 + 0.25) * min(1.0, (1 - t) * 5 + 0.25))
+        m = C.ve_ca_to(self.tr, re, 2)
+        C.in_vung(self.tr, m, GO_SANG, 0.85, mep=0.3)
+        C.in_vung(self.tr, np.clip(C.no_ra(m, 3) - m, 0, 1), MUC, 0.85)
+
+        def nut(v):
+            for (x, y) in o:
+                cx, cy = self.P(x + 0.5, y + 0.5)
+                v.net([(cx - 22, cy + rnd.uniform(-8, 8)), (cx - 4, cy + rnd.uniform(-6, 6)), (cx + 8, cy + rnd.uniform(-8, 8)), (cx + 22, cy)], 0,
+                      wfn=lambda t: 2.4 * math.sin(math.pi * t) ** 0.5)
+        C.in_vung(self.tr, C.ve_ca_to(self.tr, nut, 2) * (1 - m), MUC, 0.55)
+        self.ghi_chu.append(f"đất rễ (ô t): {len(o)} ô")
+
+    def _net_san_c3(self, v, rnd, kind, cx, cy, g):
+        """Một mô-típ trang trí sàn dày chương 3 (nét mực nhạt, không viền khép): lá rụng, cành khô, cụm rêu chấm, sỏi, hạt rừng."""
+        if kind == "la_rung":
+            for _ in range(rnd.randint(1, 2)):
+                D3.la_rung_net(v, cx + rnd.uniform(-10, 10), cy + rnd.uniform(-6, 6), g + rnd.uniform(-1, 1), rnd.uniform(0.8, 1.1))
+        elif kind == "canh_kho":
+            L_ = rnd.uniform(20, 32)
+            dx, dy = math.cos(g) * L_ / 2, math.sin(g) * L_ / 2
+            v.net([(cx - dx, cy - dy), (cx + dx, cy + dy)], 2.6, 1.2)
+            v.net([(cx + dx * 0.1, cy + dy * 0.1), (cx + dx * 0.1 + math.cos(g + 0.7) * 10, cy + dy * 0.1 + math.sin(g + 0.7) * 10)], 1.6, 0.6)
+        elif kind == "reu":
+            D3.reu_cham(v, cx, cy, 10, rnd)
+        elif kind == "soi_c3":
+            for _ in range(rnd.randint(2, 4)):
+                v.elip(cx + rnd.uniform(-12, 12), cy + rnd.uniform(-6, 6), rnd.uniform(2.5, 4.5), rnd.uniform(1.8, 3.0))
+        else:   # hat_rung: quả rừng có cuống
+            for _ in range(rnd.randint(2, 3)):
+                x, y = cx + rnd.uniform(-10, 10), cy + rnd.uniform(-6, 6)
+                v.tron(x, y, rnd.uniform(2.6, 3.6))
+                v.net([(x, y - 3), (x + rnd.uniform(-3, 3), y - 8)], 1.2, 0.6)
+
+    def _trang_tri_san_c3(self):
+        """Trang trí sàn THƯA chương 3: dương xỉ sát vách, nấm rừng nhỏ, lá rụng, dấu chân người vào phòng; đom đóm và phấn hoa ở lề
+        (_anh_sang_c3). Không viền, in mờ."""
+        L = self.L
+        rnd = random.Random(self.seed + 41)
+        o_san = [(x, y) for y in range(1, GH - 1) for x in range(1, GW - 1) if L.luoi[y][x] in ".sbh"]
+        self._o_san = o_san
+        if not o_san:
+            return
+        chon: list[tuple[int, int]] = []
+        ung = o_san[:]
+        rnd.shuffle(ung)
+        for c in ung:
+            if all(abs(c[0] - d[0]) + abs(c[1] - d[1]) >= 4 for d in chon):
+                chon.append(c)
+            if len(chon) >= 14:
+                break
+        ds = ("la_rung", "soi_c3", "reu")
+
+        def f(v):
+            for i, (x, y) in enumerate(chon):
+                cx, cy = self.P(x + rnd.uniform(0.2, 0.8), y + rnd.uniform(0.2, 0.8))
+                self._net_san_c3(v, rnd, ds[i % 3], cx, cy, rnd.uniform(0, 6.28))
+        m = C.ve_ca_to(self.tr, f, 2) * (1 - self.m_sau)
+        C.in_vung(self.tr, m, MUC, 0.26, mep=0.2, lo=0.3)
+        xa_p = [c for c in o_san if all(abs(c[0] - p[0]) + abs(c[1] - p[1]) > 3 for p in self._cac_o("P"))]
+        sat_vach = [c for c in xa_p if any(L.o(c[0] + dx, c[1]) == "#" for dx in (-1, 1))]
+        rnd.shuffle(sat_vach)
+        for i, (x, y) in enumerate(sat_vach[:6]):
+            cx, cy = self.P(x + (0.25 if L.o(x - 1, y) == "#" else 0.75), y + 0.85)
+            D3.duong_xi(self.tr, cx, cy, K, self.seed + 44 + i, a=0.42, co=0.85)
+        rnd.shuffle(xa_p)
+        for i, (x, y) in enumerate(xa_p[:2]):
+            cx, cy = self.P(x + 0.5, y + 0.7)
+            D3.nam_nho(self.tr, cx, cy, K, self.seed + 46 + i, n=rnd.randint(2, 3), a=0.55)
+        P = self._cac_o("P")
+        if P:
+            px, py = P[0]
+            D.dau_chan(self.tr, [self.P(px + 0.5 + math.sin(i * 1.3) * 0.12, py + 1.6 - i * 0.75) for i in range(5)], K)
+
+    def _dao_cu_rai_c3(self):
+        """Đạo cụ bẹp rải sàn chương 3: cành khô, đá rêu nhỏ, nấm, dương xỉ. Cùng luật chọn chỗ (không quanh P / cửa / điểm nhấn)."""
+        L = self.L
+        rnd = random.Random(self.seed + 621)
+        cam = set(getattr(self, "_o_dn_san", set()))
+        for d in L.diem_nhan:
+            for yy in range(d["y"] - 1, d["y"] + d.get("h", 1) + 1):
+                for xx in range(d["x"] - 1, d["x"] + d.get("w", 1) + 1):
+                    cam.add((xx, yy))
+        for (px, py) in self._cac_o("P") + self._cac_o("D"):
+            for yy in range(py - 2, py + 3):
+                for xx in range(px - 2, px + 3):
+                    cam.add((xx, yy))
+        ung = [(x, y) for y in range(1, GH - 1) for x in range(1, GW - 1) if L.luoi[y][x] == "." and (x, y) not in cam]
+        rnd.shuffle(ung)
+        chon = []
+        for c in ung:
+            if all(abs(c[0] - d[0]) + abs(c[1] - d[1]) >= 4 for d in chon):
+                chon.append(c)
+            if len(chon) >= 8:
+                break
+        for i, (x, y) in enumerate(chon):
+            cx, cy = self.P(x + rnd.uniform(0.3, 0.7), y + rnd.uniform(0.35, 0.7))
+            k = (i + rnd.randint(0, 3)) % 4
+            sd = self.seed + 630 + i
+            if k == 0:
+                D3.khuc_go(self.tr, cx, cy, K, rnd.uniform(-0.7, 0.7), rnd.uniform(0.9, 1.3), sd)
+            elif k == 1:
+                D.da_nho(self.tr, cx, cy, rnd.uniform(18, 26), rnd.uniform(11, 15), sd, cao=6)
+                self.tr.mau(lambda v, cx=cx, cy=cy, sd=sd: D3.reu_cham(v, cx, cy - 8, 12, random.Random(sd)),
+                            (cx - 30, cy - 30, cx + 30, cy + 10), REU, a=0.7, lech=(0, 0), van=0.2)
+            elif k == 2:
+                D3.nam_nho(self.tr, cx, cy, K, sd, n=rnd.randint(2, 4), a=0.6)
+            else:
+                D3.duong_xi(self.tr, cx, cy + 10, K, sd, a=0.38, co=0.7)
+
+    def _le_tren_c3(self):
+        """Lề trên chương 3 (phông cảnh sau bờ cửa, không luật): tán rừng mực đặc, thân cây chiên đàn khổng lồ (03 §5, THIET_KE_MAN §4.4
+        "bóng cây chiên đàn khổng lồ phía sau phòng"), chùm lá đục, rễ phụ buông. Chỉ ở trên mặt kè, vẽ TRƯỚC kè + cửa."""
+        rnd = random.Random(self.seed + 81)
+        yy = np.arange(H, dtype=np.float32)[:, None] * np.ones((1, W), np.float32)
+        G = np.clip((OY - 44 + (self.n_lo - 0.5) * 30 - yy) / 6.0, 0, 1)
+        C.in_vung(self.tr, G, MUC, 0.88, van=0.5)
+        cua = self.cua_vung()
+        xc = OX + ((cua[0] + cua[2] / 2) * K if cua is not None else W / 2)
+        # thân chiên đàn: lệch khỏi cửa
+        bx = OX + (rnd.uniform(2.5, 4.5) if xc > W / 2 else rnd.uniform(11.5, 13.5)) * O
+        lop = Tranh(W, H, ss=2, seed=self.seed % 83 + 1, giay=None, toi_mep=0.0)
+        D3.cay_chien_dan(lop, bx, OY - 40, K, self.seed + 82, cao=60.0, rong=22.0)
+        m = lop.a * G
+        C.in_vung(self.tr, m * (C.van_gach(H, W, 12.0, 3.0, goc=1.57, seed=self.seed % 5) > 0.5), GIAY_TOI, 0.35, kieu="phu")
+
+        def la(v):
+            for _ in range(90):
+                x, y = rnd.uniform(0, W), rnd.uniform(0, OY - 40)
+                D3.la_rung_net(v, x, y, rnd.uniform(0, 6.28), rnd.uniform(1.4, 2.0))
+        lm = C.ve_ca_to(self.tr, la, 2) * G
+        C.in_vung(self.tr, lm, REU, 0.55, mep=0.3)
+        C.in_vung(self.tr, np.clip(C.no_ra(lm, 3) - lm, 0, 1) * G, MUC, 0.6)
+
+    def _le_duoi_c3(self, m):
+        """Lề dưới chương 3 (phông cảnh, không luật): lối mòn đất rừng tiếp phòng, dương xỉ, khúc gỗ, đá rêu, nấm."""
+        rnd = random.Random(self.seed + 52)
+        C.in_vung(self.tr, m, GIAY_TOI, 0.4, van=0.6)
+        C.in_vung(self.tr, m * (self.n_lo > 0.5), GO, 0.14, van=0.5)
+        for i in range(3):
+            x = OX + rnd.uniform(1, 15) * O
+            y = OY + (GH + rnd.uniform(0.6, 4.5)) * O
+            D.da_nho(self.tr, x, y, rnd.uniform(22, 40), rnd.uniform(14, 22), self.seed + 60 + i, cao=12)
+        D3.khuc_go(self.tr, OX + rnd.uniform(2, 14) * O, OY + (GH + rnd.uniform(2.5, 4.0)) * O, K * 1.3, rnd.uniform(-0.3, 0.3), 1.6, self.seed + 54)
+        for i in range(4):
+            D3.duong_xi(self.tr, OX + rnd.uniform(0.5, 15.5) * O, OY + (GH + rnd.uniform(1.0, 4.5)) * O, K, self.seed + 56 + i, a=0.5)
+        D3.nam_nho(self.tr, OX + rnd.uniform(2, 14) * O, OY + (GH + rnd.uniform(1.0, 3.0)) * O, K, self.seed + 59, n=3, a=0.6)
+
+    def _diem_nhan_c3(self):
+        """Điểm nhấn BẸP chương 3: vòng nấm tiên (c3_04), lá mục nổi đầm (c3_09), thân cây mục đổ trong vũng có nấm (c3_09), thác nhỏ
+        (c3_11), ao trúc (c3_08), nền đá khắc vòng tròn tiếp tuyến Đông Sơn dưới giá chiêng (c3_03, c3_10)."""
+        L = self.L
+        for d in self._dn("vong_nam"):
+            cx, cy = self.P(d["x"] + d.get("w", 1) / 2, d["y"] + d.get("h", 1) / 2)
+            rx, ry = d.get("w", 1) * O * 0.42, d.get("h", 1) * O * 0.42
+            rnd = random.Random(self.seed + 1010)
+            for i in range(10):
+                a = i / 10 * 6.2832 + rnd.uniform(-0.15, 0.15)
+                x, y = cx + math.cos(a) * rx, cy + math.sin(a) * ry
+                ox, oy = int((x - OX) // O), int((y - OY) // O)
+                if 0 <= ox < GW and 0 <= oy < GH and L.luoi[oy][ox] in ".sbh":
+                    D3.nam_nho(self.tr, x, y, K, self.seed + 1011 + i, n=2, a=0.7)
+        for d in self._dn("la_muc") + self._dn("ao_truc"):
+            rnd = random.Random(self.seed + 1020 + d["x"])
+            x0, y0 = self.P(d["x"], d["y"])
+            x1, y1 = self.P(d["x"] + d.get("w", 1), d["y"] + d.get("h", 1))
+
+            def f(v, x0=x0, y0=y0, x1=x1, y1=y1, rnd=rnd):
+                for _ in range(10):
+                    D3.la_rung_net(v, rnd.uniform(x0, x1), rnd.uniform(y0, y1), rnd.uniform(0, 6.28), rnd.uniform(1.0, 1.4))
+            m = C.ve_ca_to(self.tr, f, 2) * self.m_sau
+            C.in_vung(self.tr, m, GO_SANG, 0.7, mep=0.3)
+            C.in_vung(self.tr, np.clip(C.no_ra(m, 3) - m, 0, 1), MUC, 0.5)
+        for d in self._dn("cay_muc_dam"):
+            x0, y0 = self.P(d["x"] + 0.2, d["y"] + d.get("h", 1) * 0.55)
+            x1, _ = self.P(d["x"] + d.get("w", 1) - 0.2, d["y"])
+            T_ = Bien((x0 + x1) / 2, y0, K, False, -0.12)
+            Hh = Hinh(T_, 0.8, self.seed + 1030)
+            L_ = (x1 - x0) / K / 2
+            P_ = muot([(-L_, -3.5), (L_ - 3, -4.2), (L_, -1), (L_ - 3, 3.8), (-L_, 3.2)], 3, kin=True)
+            Hh.phan(P_, GO, vien=0.8)
+            for j in range(5):
+                xx = -L_ + 4 + j * (2 * L_ - 8) / 4
+                Hh.khac([(xx - 3, -2.5), (xx + 3, 2.2)], 0.35, het=True)
+                Hh.phan(muot([(xx, -3.6), (xx + 2.4, -6.0), (xx + 4.2, -3.8)], 2, kin=True), NGHE_NHAT, vien=0.4)
+            Hh.phan(tron(-L_ + 0.5, 0, 1.6, 3.4, n=12), GO_SANG, vien=0.6)
+            Hh.in_len(self.tr)
+            self.ghi_chu.append("thân cây mục đổ trong vũng (bẹp, không chặn thêm)")
+        for d in self._dn("thac_nuoc"):
+            x0, y0 = self.P(d["x"] + 0.3, d["y"] - 0.4)
+            x1, y1 = self.P(d["x"] + d.get("w", 1) - 0.3, d["y"] + d.get("h", 1) - 0.6)
+            D3.thac(self.tr, x0, y0, x1, y1, K, self.seed + 1040)
+        for d in self._dn("gia_chieng"):
+            g = [c for c in self._cac_o("G") if d["x"] <= c[0] < d["x"] + d.get("w", 1) and d["y"] <= c[1] < d["y"] + d.get("h", 1)]
+            if not g:
+                continue
+            cx, cy = self.P(g[0][0] + 0.5, g[0][1] + 0.6)
+            self._nen_chieng(cx, cy)
+
+    def _nen_chieng(self, cx, cy):
+        """Nền đá khắc quanh giá chiêng (bẹp): vòng tròn tiếp tuyến chấm tâm Đông Sơn in nhạt + vành chấm — chỗ đứng đánh chiêng."""
+        from kg_khac import vong_tiep_tuyen
+        R = 1.25 * O
+
+        def f(v):
+            vong_tiep_tuyen(v, cx, cy, R, 12, 9.0, 3.0)
+            v.vong(cx, cy, R + 16, 3.0)
+            v.vong(cx, cy, R - 16, 2.4)
+        m = C.ve_ca_to(self.tr, f, 2) * (self.vung_choi(0) > 0.5)
+        C.in_vung(self.tr, m, MUC, 0.4, mep=0.2, lo=0.3)
+
+    def _bai_trum_c3(self):
+        """Phòng trùm chương 3 (Gốc Cây Quỷ): rễ quỷ bò từ gốc Mộc Tinh (giữa nửa trên) toả ra sàn — in BẸP tương phản thấp, lá khô,
+        vết dùi trống cũ. Không vẽ trống (ô `T` là vật thể của F) và không đè ô kề trống."""
+        L = self.L
+        rnd = random.Random(self.seed + 801)
+        B = self._cac_o("B")
+        bx, by = self.P(B[0][0] + 0.5, B[0][1] + 0.5) if B else self.P(8, 5)
+        cam = np.zeros((H, W), np.float32)
+        for (x, y) in self._cac_o("T"):
+            a, b = self.P(x - 1, y - 1)
+            cam[int(b):int(b + 3 * O), int(a):int(a + 3 * O)] = 1
+
+        def re(v):
+            for i in range(9):
+                g = math.pi * 0.1 + i / 8 * math.pi * 0.8 + rnd.uniform(-0.12, 0.12)
+                x, y = bx, by + 20
+                pts = [(x, y)]
+                L_ = rnd.uniform(5, 9) * O
+                for j in range(1, 10):
+                    g += rnd.uniform(-0.25, 0.25)
+                    x += math.cos(g) * L_ / 9
+                    y += math.sin(g) * L_ / 9
+                    pts.append((x, y))
+                v.net(pts, 0, wfn=lambda t: 16.0 * (1 - t) ** 1.2 + 2.0, muot_n=2)
+        m = C.ve_ca_to(self.tr, re, 2) * (1 - cam) * (1 - self.m_sau)
+        C.in_vung(self.tr, m, GO, 0.45, mep=0.3)
+        C.in_vung(self.tr, np.clip(C.no_ra(m, 3) - m, 0, 1) * (1 - cam), MUC, 0.45)
+        san = [(x, y) for y in range(GH) for x in range(GW) if L.o(x, y) == "." and 3 <= y <= 22]
+
+        def la(v):
+            for _ in range(22):
+                x, y = rnd.choice(san)
+                D3.la_rung_net(v, *self.P(x + rnd.uniform(0.1, 0.9), y + rnd.uniform(0.1, 0.9)), rnd.uniform(0, 6.28), 1.0)
+        C.in_vung(self.tr, C.ve_ca_to(self.tr, la, 2) * (1 - cam), MUC, 0.28, mep=0.2)
+        self.ghi_chu.append("bãi trùm chương 3: rễ quỷ toả từ gốc, lá khô")
+
+    def _sau_vach_c3(self):
+        """Sau khi vẽ vách: rừng rậm in trên khối mực vách — thân cây đục (cặp nét giấy dọc), chùm lá rêu, rêu chấm trên mặt vách;
+        Hang Rết (c3_phu `vach_hang_ret`): lỗ hang rết viền giấy + rễ buông từ trần. Chỉ trong vùng vách (không lấn vùng chơi)."""
+        L = self.L
+        vc = self.vung_choi(2)
+        vach = L.mat_na_o(lambda c: c in "#D") * (vc < 0.5) * (self.hang > -99)
+        if vach.max() <= 0:
+            return
+        rnd = random.Random(self.seed + 990)
+        dv = ndimage.distance_transform_edt(vach > 0.5)
+        if L.san != "dat":
+            def than(v):
+                for x in range(int(rnd.uniform(10, 40)), W, int(rnd.uniform(70, 110))):
+                    xx = x + rnd.uniform(-10, 10)
+                    w_ = rnd.uniform(18, 30)
+                    for s in (-1, 1):
+                        v.net([(xx + s * w_ / 2, H), (xx + s * w_ / 2 + rnd.uniform(-4, 4), 0)], 3.2, 2.2)
+            m = C.ve_ca_to(self.tr, than, 2) * (dv > 18)
+            C.in_vung(self.tr, m, GIAY_TOI, 0.45, kieu="phu", mep=0.3)
+
+        def la(v):
+            ys, xs = np.nonzero(dv > 10)
+            for _ in range(min(260, len(xs) // 1500)):
+                i = rnd.randrange(len(xs))
+                D3.la_rung_net(v, float(xs[i]), float(ys[i]), rnd.uniform(0, 6.28), rnd.uniform(1.2, 1.7))
+        lm = C.ve_ca_to(self.tr, la, 2) * vach
+        C.in_vung(self.tr, lm, REU, 0.6, mep=0.3)
+        C.in_vung(self.tr, np.clip(C.no_ra(lm, 3) - lm, 0, 1) * vach, MUC, 0.5)
+        for d in self._dn("vach_hang_ret"):
+            x0, y0 = self.P(d["x"], d["y"])
+            x1, y1 = self.P(d["x"] + d.get("w", 1), d["y"] + d.get("h", 1))
+            rh = random.Random(self.seed + 995)
+
+            def lo(v):
+                for _ in range(9):
+                    v.elip(rh.uniform(x0 + 10, x1 - 10), rh.uniform(y0 + 10, y1 - 10), rh.uniform(7, 12), rh.uniform(4, 7))
+            mm = C.ve_ca_to(self.tr, lo, 2) * vach
+            C.in_vung(self.tr, np.clip(C.no_ra(mm, 4) - mm, 0, 1), GIAY_TOI, 0.85, kieu="phu")
+            C.in_vung(self.tr, mm, MUC, 1.0)
+        if L.loai == "phu":
+            # rễ cây buông từ trần hang xuống mép vách (03 §5.1 Hang Rết)
+            def re(v):
+                for x in range(int(OX + 20), int(OX + GW * O - 20), 46):
+                    if rnd.random() < 0.45:
+                        L_ = rnd.uniform(30, 90)
+                        v.net([(x, OY - 30), (x + rnd.uniform(-6, 6), OY - 30 + L_)], 0, wfn=lambda t: 5.0 * (1 - t) + 1.0)
+            C.in_vung(self.tr, C.ve_ca_to(self.tr, re, 2) * vach, GO_SANG, 0.8, mep=0.3)
+
+    def _khoi_go_c3(self, cells, m, seed, cao=8, dau_vong=False, nhua=False):
+        """Khối GỖ chương 3 (rễ cái, rễ xoắn, thân cây đổ, rễ quỷ): đế đất thấp phủ đúng ô va chạm (đọc được là chặn) + 1–2 RỄ ỐNG lớn
+        (kgd_dao_cu_c3.re_ong) chạy theo trục dài của cụm, xếp theo y; `dau_vong`: đầu khúc có vòng tuổi (cây đổ); `nhua`: giọt nhựa son
+        (rễ quỷ phòng trùm)."""
+        F = self._chan_huu_co(cells, m, seed)
+        r = C.khoi_3_4(self.tr, F, cao, seed, "da", mat_mau=GO, bong_dx=20, bong_dy=14)
+        self.gan_hang(r["S"], cells, cao)
+        C.in_vung(self.tr, C.cham_in(self.tr, C.co_lai(r["T"], 4), seed + 3, 10.0, 1.2, 2.6), REU, 0.5)
+        xs = [c[0] for c in cells]
+        ys = [c[1] for c in cells]
+        ngang = (max(xs) - min(xs)) >= (max(ys) - min(ys))
+        rnd = random.Random(seed + 5)
+        truc = {}
+        for (x, y) in cells:
+            truc.setdefault(x if ngang else y, []).append(y if ngang else x)
+        ks = sorted(truc)
+        pts = []
+        for kk in ks:
+            v = sum(truc[kk]) / len(truc[kk]) + 0.5
+            px, py = (self.P(kk + 0.5, v) if ngang else self.P(v, kk + 0.5))
+            pts.append((px, py - cao * 1.0 - 4 * K))
+        if len(pts) == 1:
+            pts = [(pts[0][0] - 0.4 * O, pts[0][1]), (pts[0][0] + 0.4 * O, pts[0][1])] if ngang else [(pts[0][0], pts[0][1] - 0.4 * O),
+                                                                                                        (pts[0][0], pts[0][1] + 0.4 * O)]
+        # kéo dài hai đầu ra mép cụm + lượn
+        (x0, y0), (x1, y1) = pts[0], pts[-1]
+        if ngang:
+            pts = [(x0 - 0.45 * O, y0 + rnd.uniform(-6, 6))] + pts + [(x1 + 0.45 * O, y1 + rnd.uniform(-6, 6))]
+        else:
+            pts = [(x0, y0 - 0.45 * O)] + pts + [(x1, y1 + 0.45 * O)]
+        day = max(1, (max(ys) - min(ys) + 1) if ngang else (max(xs) - min(xs) + 1))
+        rong = min(40.0, 0.62 * 16 * day) if dau_vong else min(13.0, 7.0 + 3.0 * day)
+        self.ve_lop(lambda t: D3.re_ong(t, pts, rong, K, seed, nhua=nhua), cells=cells, nang=int(40 * K), bong=False)
+        if day >= 2 and not dau_vong:
+            p2 = [(x + (0 if ngang else 0.35 * O), y + (0.35 * O if ngang else 0) + math.sin(i * 1.3) * 8) for i, (x, y) in enumerate(pts)][1:-1]
+            if len(p2) >= 2:
+                self.ve_lop(lambda t: D3.re_ong(t, p2, rong * 0.55, K, seed + 1, nhua=nhua), cells=cells, nang=int(30 * K), bong=False)
+        if dau_vong:
+            cx, cy = pts[0] if rnd.random() < 0.5 else pts[-1]
+
+            def vong(t):
+                T_ = Bien(cx, cy, K)
+                Hh = Hinh(T_, 0.9, seed)
+                Hh.phan(tron(0, 0, rong * 0.42, rong * 0.5, n=18), GIAY_TOI, vien=1.0)
+                for f in (0.75, 0.5, 0.25):
+                    E = tron(0, 0, rong * 0.42 * f, rong * 0.5 * f, n=16)
+                    Hh.net(E + [E[0]], 0.3)
+                Hh.in_len(t)
+            self.ve_lop(vong, cells=cells, nang=int(40 * K), bong=False)
+        return r
+
+    def _mot_khoi_c3(self, loai, d, cells, m, seed) -> bool:
+        """Khối `#` chương 3 có hình riêng (kgd_dao_cu_c3). Đế khối 3/4 luôn phủ kín đúng ô va chạm; đạo cụ cao (thân cây, trúc, chòi) dựng
+        trên đế KHOÉT TRONG, xếp theo y. Trả False → luồng chung (ghềnh đá)."""
+        xs = [c[0] for c in cells]
+        ys = [c[1] for c in cells]
+        wu = (max(xs) - min(xs) + 1) * 16
+        cx, cy = self.P((min(xs) + max(xs) + 1) / 2, max(ys) + 0.85)
+
+        def de(cao, mat=GIAY_TOI, F=None):
+            r = C.khoi_3_4(self.tr, F if F is not None else self._chan_huu_co(cells, m, seed), cao, seed, "da", mat_mau=mat,
+                           bong_dx=20, bong_dy=14)
+            self.gan_hang(r["S"], cells, cao)
+            return r
+        if loai in ("goc_cay", "goc_set_danh", "goc_cay_to", "vong_cay_co", "gom_nam"):
+            r = de(8, mat=GO)
+            C.in_vung(self.tr, C.cham_in(self.tr, C.co_lai(r["T"], 4), seed + 3, 10.0, 1.2, 2.6), REU, 0.6)
+            # cụm rộng / cao (≥ 3 ô theo một chiều): thêm gốc phụ để hình phủ cả cụm
+            goc = [(cx, cy, wu)]
+            if (max(ys) - min(ys)) >= 2 and len(cells) > 4:
+                cx2, cy2 = self.P((min(xs) + max(xs) + 1) / 2, min(ys) + 0.85)
+                goc.insert(0, (cx2, cy2, wu * 0.8))
+            for j, (gx, gy, gw) in enumerate(goc):
+                self.ve_lop(lambda t, gx=gx, gy=gy, gw=gw, j=j: D3.goc_cay(t, gx, gy - 6 * K, gw, K, seed + j, set_danh=(loai == "goc_set_danh" and j == len(goc) - 1),
+                                                                    cao=1.15 if loai in ("goc_cay_to", "vong_cay_co") else 1.0,
+                                                                    nam=loai in ("gom_nam", "goc_cay_to")),
+                            cells=cells, nang=int(52 * K), bong=False)
+            if loai == "goc_set_danh":
+                # rễ ôm hòn đá (03 §5.1 c3_01)
+                D.da_nho(self.tr, cx - wu * K * 0.3, cy + 2 * K, 26, 16, seed + 7, cao=8)
+            return True
+        if loai == "bui_cay_ram":
+            r = de(8, mat=GO)
+            rnd = random.Random(seed)
+            ds = sorted(cells, key=lambda c: c[1])
+            for (x, y) in ds[::2]:
+                bx, by = self.P(x + 0.5 + rnd.uniform(-0.2, 0.2), y + 0.8)
+
+                def bui(t, bx=bx, by=by, s=x * 7 + y):
+                    T_ = Bien(bx, by - 8 * K, K)
+                    Hh = Hinh(T_, 0.8, seed + s)
+                    r2 = random.Random(seed + s)
+                    P_ = khoi_tron(0, -4, 10, 7.5, 10, 0.3, seed + s)
+                    Hh.phan(P_, REU, vien=0.9)
+                    for _ in range(7):
+                        D3._la(Hh, r2.uniform(-8, 8), r2.uniform(-10, 1), r2.uniform(-3.1, 0), dai=5.5, rong=2.4, mau=REU, vien=0.4)
+                    Hh.gach(P_, khoang=1.1, day=0.4, tu=0.6)
+                    Hh.in_len(t)
+                self.ve_lop(bui, cells=cells, nang=int(30 * K), bong=False)
+            return True
+        if loai in ("re_cai", "re_xoan", "than_cay_do", "re_cay_quy"):
+            self._khoi_go_c3(cells, m, seed, cao=8, dau_vong=(loai == "than_cay_do"), nhua=(loai == "re_cay_quy"))
+            return True
+        if loai in ("tang_da_rung",):
+            r = self._cot_da(cells, m, seed, lon=True)          # cột đá khắc sóng Đông Sơn (THIET_KE_MAN §4.4 điểm nhấn)
+            C.in_vung(self.tr, C.cham_in(self.tr, C.co_lai(r["T"], 6) * (self.n_lo > 0.45), seed + 3, 9.0, 1.3, 3.0), REU, 0.8)
+            return True
+        if loai in ("tang_da", "tang_da_am", "bui_duong_xi"):
+            F = self._chan_huu_co(cells, m, seed)
+            cao = 30 if len(cells) > 2 else 24
+            r = C.khoi_3_4(self.tr, F, cao, seed, "da", bong_dx=22, bong_dy=15)
+            self.gan_hang(r["S"], cells, cao)
+            C.in_vung(self.tr, C.cham_in(self.tr, C.co_lai(r["T"], 6) * (self.n_lo > 0.4), seed + 3, 9.0, 1.3, 3.0), REU, 0.8)
+            if loai == "bui_duong_xi":
+                for j in range(3):
+                    fx, fy = self.P(min(xs) + (j + 0.5) * (max(xs) - min(xs) + 1) / 3, max(ys) + 0.4)
+                    self.ve_lop(lambda t, fx=fx, fy=fy, j=j: D3.duong_xi(t, fx, fy - cao, K, seed + j, a=0.9, co=1.1), cells=cells,
+                                nang=int(40 * K), bong=False)
+            return True
+        if loai == "bui_truc":
+            for (x, y) in cells:
+                c1 = [(x, y)]
+                m1 = np.zeros((H, W), np.float32)
+                a_, b_ = self.P(x, y)
+                m1[int(b_):int(b_ + O), int(a_):int(a_ + O)] = 1
+                r = C.khoi_3_4(self.tr, self._chan_huu_co(c1, m1, seed + x), 6, seed + x * 3 + y, "da", mat_mau=GO, bong_dx=16, bong_dy=11)
+                self.gan_hang(r["S"], c1, 6)
+                tx, ty = self.P(x + 0.5, y + 0.85)
+                self.ve_lop(lambda t, tx=tx, ty=ty, s=x * 31 + y: D3.bui_truc(t, tx, ty - 6 * K, K, self.seed + s), cells=c1,
+                            nang=int(44 * K), bong=False)
+            return True
+        if loai in ("bo_ruong", "bo_ruong_c3"):
+            r = de(10, mat=GIAY_TOI)
+            C.co_muc(self.tr, C.co_lai(r["T"], 6), seed + 3, mat_do=3.0, a=0.55)
+            C.in_vung(self.tr, C.cham_in(self.tr, C.co_lai(r["T"], 4) * (self.n_lo > 0.45), seed + 4, 10.0, 1.2, 2.6), REU, 0.7)
+            return True
+        if loai == "choi_canh":
+            de(8, mat=GIAY_TOI)
+            self.ve_lop(lambda t: D3.choi_canh(t, cx, cy - 8 * K, wu, K, seed), cells=cells, nang=int(46 * K), bong=False)
+            return True
+        return False
+
+    def _anh_sang_c3(self):
+        """Ánh sáng chương 3 (THIET_KE_MAN §4.4 "tán rừng 0,8 với tia nắng xuyên lá"): tán rừng = nhân nhẹ (≥ 0,5, chỉ lớp nền); bóng
+        gạch hẹp quanh chân vách và khối (dao cắt, không dải mờ); 2–3 VỆT NẮNG chéo in bằng chấm hạt giấy (halftone) thưa dần về mép —
+        không đĩa sáng, không gradient. Đom đóm / phấn hoa chỉ ở vùng vách & lề (không bao giờ trông như đạn trong vùng chơi)."""
+        L = self.L
+        C.lam_toi(self.tr, 1.0 - (1.0 - L.toi) * 0.35, None)
+        khoi = np.clip(L.mat_na_o(lambda c: c in "#D") + (self.phu > 0.4), 0, 1) * (1 - self.m_sau)
+        if khoi.max() > 0:
+            d = ndimage.distance_transform_edt(khoi < 0.5)
+            dai = np.clip(1.0 - d / 34.0, 0, 1) * (khoi < 0.5) * self.vung_choi(0)
+            dai = dai * (self.n_lo > 0.25 + 0.2 * (d / 34.0))
+            gach = C.van_gach(H, W, 10.0, 2.0, seed=self.seed % 13 + 29)
+            C.in_vung(self.tr, gach * dai, MUC, 0.45, mep=0.3, lo=0.3)
+        rnd = random.Random(self.seed + 1700)
+        vc = self.vung_choi(0)
+        n_vet = 2 if L.loai != "trum" else 3
+        for i in range(n_vet):
+            x0 = OX + rnd.uniform(2, 14) * O
+            g = rnd.uniform(0.35, 0.6) * (1 if rnd.random() < 0.5 else -1)
+            rong = rnd.uniform(0.9, 1.4) * O
+
+            def cham(v, x0=x0, g=g, rong=rong):
+                b = 16.0
+                for yy in np.arange(OY, OY + GH * O, b * 0.8):
+                    xc = x0 + (yy - OY) * math.tan(g)
+                    lech = (int((yy - OY) / (b * 0.8)) % 2) * b * 0.5
+                    for xx in np.arange(xc - rong + lech, xc + rong, b):
+                        dd = abs(xx - xc) / rong
+                        rad = 3.2 * (1 - dd) ** 0.8 + rnd.uniform(-0.3, 0.3)
+                        if rad > 0.8:
+                            v.tron(xx, yy, rad)
+            m = C.ve_ca_to(self.tr, cham, 2) * vc * (1 - self.m_sau)
+            C.in_vung(self.tr, m, GIAY, 0.45, kieu="phu")
+        # đom đóm / phấn hoa: chấm nghệ nhỏ + chấm giấy, CHỈ trên vách / lề
+        ngoai = (self.vung_choi(10) < 0.5).astype(np.float32)
+
+        def dom(v):
+            for _ in range(40):
+                v.tron(rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(2.5, 4.0))
+        C.in_vung(self.tr, C.ve_ca_to(self.tr, dom, 2) * ngoai, NGHE, 0.9, kieu="phu")
+        self._vong_in_c2()
+        self.ghi_chu.append(f"chương 3: {n_vet} vệt nắng chấm hạt, đom đóm ở lề")
+
     # ------------------------------------------------------------ vùng chơi
     def vung_choi(self, them_logic: float = 0.0) -> np.ndarray:
         """Mặt nạ các ô KHÔNG phải vách (người/quái/đạn có thể ở đó), nở thêm `them_logic` px logic."""
@@ -2825,10 +3483,12 @@ class Nuong:
                 self.tr.img = self.tr.img * np.array(GIAY_CHUONG_NHAN[self.L.chuong], np.float32)
         if self.L.chuong == 2:
             self.tr.img = nhuom_cham_c2(np.clip(self.tr.img, 0, 1))
+        elif self.L.chuong == 3:
+            self.tr.img = nhuom_luc_c3(np.clip(self.tr.img, 0, 1))
         rgb = (np.clip(self.tr.img, 0, 1) * 255 + 0.5).astype(np.uint8)
         # NỀN: PNG bảng 256 màu (không JPEG — JPEG gợn mép son/nghệ ra màu lẻ sát lõi đạn, xem review M1): lượng tử median cut
         # không hoà sắc, rồi đẩy từng màu bảng vi phạm luật màu đạn (06 §2, cả ΔE00 thuần lẫn sàn ΔE76, cả sau Ác Mộng) về mực.
-        if self.L.chuong == 2:
+        if self.L.chuong in (2, 3):
             import kiem_mau as KM
             KV.BO_AC_MONG = KM._bo_ac_mong()
         else:
@@ -2983,6 +3643,20 @@ def nhuom_cham_c2(img: np.ndarray) -> np.ndarray:
     return img[..., :3] * (1 - w) + ra * w
 
 
+def nhuom_luc_c3(img: np.ndarray) -> np.ndarray:
+    """Chương 3 "giấy lục": (…, 3) float 0..1 → tông không màu (giấy, mực, đá, đất — độ bão hoà HSV thấp) theo thang LUC_C3 theo độ sáng Y;
+    trọng số giảm dần theo bão hoà để gỗ GO / GO_SANG, rêu REU, son, nghệ và chàm nước giữ màu in. Hàm thuần theo màu điểm ảnh."""
+    y = img[..., :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    mx = img[..., :3].max(-1)
+    bh = (mx - img[..., :3].min(-1)) / np.maximum(mx, 1e-3)
+    lanh = img[..., 2] > img[..., 0] + 0.03                   # chàm nước: giữ từ bão hoà 0,12
+    w = np.clip(1.0 - (bh - np.where(lanh, 0.12, 0.30)) / 0.12, 0, 1)
+    w = np.where(mx < 0.16, 1.0, w)[..., None]                 # mực sâu luôn về mực rêu
+    bang = np.array([[int(h[i:i + 2], 16) / 255.0 for i in (1, 3, 5)] for h in LUC_C3_MAU], np.float32)
+    ra = np.stack([np.interp(y, LUC_C3_Y, bang[:, j]) for j in range(3)], axis=-1).astype(np.float32)
+    return img[..., :3] * (1 - w) + ra * w
+
+
 def _hop_bao(m: np.ndarray):
     """Hộp bao (x0, y0, x1, y1) px tờ của mặt nạ bool, mép chia hết cho K (gốc lớp cắt = số nguyên px logic). None nếu rỗng."""
     ys, xs = np.nonzero(m)
@@ -3031,7 +3705,8 @@ def bang_giu_cach_dan(bang: np.ndarray) -> int:
 def bam_nguon(d: dict) -> str:
     """Băm sơ đồ + mã nướng (kgd_phong, kgd_canh, kgd_dao_cu, lõi kg_*): trùng thì bỏ qua (nướng mỗi phòng ~20 s)."""
     h = zlib.crc32(json.dumps(d, sort_keys=True, ensure_ascii=False).encode("utf-8"))
-    for f in ("kgd_phong.py", "kgd_canh.py", "kgd_dao_cu.py", "kgd_dao_cu_c2.py", "kgd_vram.py", "kg_khac.py", "kg_hinh.py", "kg_mau.py"):
+    for f in ("kgd_phong.py", "kgd_canh.py", "kgd_dao_cu.py", "kgd_dao_cu_c2.py", "kgd_dao_cu_c3.py", "kgd_vram.py", "kg_khac.py", "kg_hinh.py",
+              "kg_mau.py"):
         with open(os.path.join(DIR, f), "rb") as fh:
             h = zlib.crc32(fh.read(), h)
     return f"{h & 0xFFFFFFFF:08x}"
@@ -3057,11 +3732,39 @@ def nuong_mot(d: dict, thu_muc: str, nhanh: bool = False, ep: bool = False) -> d
     return meta
 
 
-def bat_mipmap() -> int:
-    """Tham số nhập của nen_phong/ (tên giữ cho nơi gọi cũ): theo kg_import.nen_lossy — nen.png WebP lossy, lớp khác lossless, TẮT mipmap
-    (D lượt 2: nền vẽ 1 : 1 trên máy 1080, không cuộn; mipmap chỉ tốn +33% VRAM). Trả số file .import đã sửa."""
+def tep_nhap(ids=None) -> list[str]:
+    """Các lớp ảnh nen_phong/ mà bước nhập được phép sửa `.import`: chỉ của các sơ đồ `ids` vừa nướng (None = mọi sơ đồ — tat_ca.py).
+    Lỗi cũ (29/10): `kgd_phong.py c3_01` sửa `.import` của MỌI phòng (đổi kiểu nén nền chương 1/2 ngoài ý muốn)."""
     import kg_import
-    return kg_import.nen_lossy(kg_import.danh_sach_nen_phong())[0]
+    ds = kg_import.danh_sach_nen_phong()
+    if ids is None:
+        return ds
+    tien_to = tuple(f"nen_phong/{i}/" for i in ids)
+    return [r for r in ds if r.startswith(tien_to)]
+
+
+def bat_mipmap(ids=None) -> int:
+    """Tham số nhập của nen_phong/ (tên giữ cho nơi gọi cũ): theo kg_import.nen_lossy — nen.png WebP lossy, lớp khác lossless, TẮT mipmap
+    (D lượt 2: nền vẽ 1 : 1 trên máy 1080, không cuộn; mipmap chỉ tốn +33% VRAM). CHỈ các lớp của sơ đồ `ids` (None = mọi sơ đồ).
+    Trả số file .import đã sửa."""
+    import kg_import
+    return kg_import.nen_lossy(tep_nhap(ids))[0]
+
+
+def kiem_pham_vi_nhap() -> bool:
+    """Tự kiểm (tests/test_hinh_phong.gd): bước nhập sau khi nướng MỘT sơ đồ chỉ chạm lớp của sơ đồ đó, không chạm phòng khác."""
+    import kg_import
+    goi = []
+    cu = kg_import.nen_lossy
+    try:
+        kg_import.nen_lossy = lambda rels: (goi.append(list(rels)), (0, []))[1]
+        bat_mipmap(["c1_01"])
+    finally:
+        kg_import.nen_lossy = cu
+    rels = goi[0] if goi else []
+    ok = bool(rels) and all(r.startswith("nen_phong/c1_01/") for r in rels)
+    print(f"kiem_pham_vi_nhap: {'ĐẠT' if ok else 'KHÔNG ĐẠT'} ({len(rels)} lớp: {', '.join(rels[:4])}{' …' if len(rels) > 4 else ''})")
+    return ok
 
 
 def sinh() -> list:
@@ -3134,6 +3837,8 @@ def doc_phong(ids=None) -> list[dict]:
 
 
 def main(argv) -> int:
+    if "--kiem-pham-vi-nhap" in argv:
+        return 0 if kiem_pham_vi_nhap() else 1
     if "--kiem-tat-dinh" in argv:
         ids = [a for a in argv if not a.startswith("--")]
         return 0 if kiem_tat_dinh(ids[0] if ids else "c1_06") else 1
@@ -3155,7 +3860,7 @@ def main(argv) -> int:
             meta = nuong_mot(d, os.path.join(DIR_RA, d["id"]), ep=ep)
             ket.append(meta)
             print(f"{d['id']}: {meta['_thoi_gian']} s, {len(meta['manh'])} mảnh")
-    n = bat_mipmap()
+    n = bat_mipmap(ids or None)
     if n:
         print(f"bật mipmap {n} file — cần nhập lại (GODOT --headless --path . --import)")
     return 0

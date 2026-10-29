@@ -6260,6 +6260,186 @@
   "ghi_chu": "§4.1 lau cháy lan: 'chay' trong 3 s ô cháy đỏ (vòng/ô đỏ cảnh báo do view vẽ), rồi 'tro' tới hết phòng. Trang trí sau luật → không viền",
   "don_vi": "px"
  },
+ "vat_the/c3_chieng.png": {
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "khung": [
+   96,
+   128
+  ],
+  "khung_px": [
+   96,
+   128
+  ],
+  "chan_px": [
+   48,
+   120
+  ],
+  "hoat_canh": {
+   "san_sang": [
+    0
+   ],
+   "nghi": [
+    1
+   ],
+   "danh": [
+    2
+   ]
+  },
+  "chuong": 3,
+  "dat": "chan_px trùng giữa đáy ô `G` ((ô.x + 0,5)·16, (ô.y + 1)·16 − 2 px logic); giá cao ~28 px logic; xếp theo y",
+  "ghi_chu": "§4.1 chiêng rừng `G` trên giá: tới gần thì Long Quân đánh — sóng âm 48 px đẩy lùi + choáng 1 s, nghỉ 12 s. san_sang = gong_ready; nghi = đang hồi (gong_cd > 0, sau 0,4 s đầu); danh = 0,4 s đầu sau khi đánh. Cung hồi + vòng sóng âm do world_view vẽ thêm (không nướng)",
+  "don_vi": "px"
+ },
+ "vat_the/c3_goc_muc.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   112
+  ],
+  "khung_px": [
+   96,
+   112
+  ],
+  "chan_px": [
+   48,
+   104
+  ],
+  "hoat_canh": {
+   "hp3": [
+    0
+   ],
+   "hp2": [
+    1
+   ],
+   "hp1": [
+    2
+   ],
+   "vo": [
+    3
+   ]
+  },
+  "thay": "vat_the/vo_sanh.png",
+  "chuong": 3,
+  "dat": "như vo_sanh: chan_px trùng giữa đáy ô `o`; xếp theo y",
+  "ghi_chu": "lớp vỏ chương 3 của `o` (THIET_KE_MAN §4.1: gốc cây mục). Khung theo props.hp 3/2/1; prop_broken → khung 3 (vụn gỗ mục) dưới đất tới hết phòng. Viền mực ngoài ≈ 2 px logic + bóng = có luật (§3.4)",
+  "don_vi": "px"
+ },
+ "vat_the/c3_nam_phan.png": {
+  "ti_le": 0.25,
+  "cot": 5,
+  "hang": 1,
+  "khung": [
+   96,
+   144
+  ],
+  "khung_px": [
+   96,
+   144
+  ],
+  "chan_px": [
+   48,
+   136
+  ],
+  "hoat_canh": {
+   "hp2": [
+    0
+   ],
+   "hp1": [
+    1
+   ],
+   "chay": [
+    2,
+    3
+   ],
+   "no": [
+    4
+   ]
+  },
+  "fps_goi_y": {
+   "chay": 8
+  },
+  "thay": "vat_the/vo_dau.png",
+  "chuong": 3,
+  "dat": "như vo_dau (khung cao hơn 8 px logic để chứa phấn bay)",
+  "ghi_chu": "lớp vỏ chương 3 của `x` (§4.1: nấm phấn — vỡ → mây độc tím xanh bán kính 24 px trong 3 s do F vẽ). props.fuse > 0 → 'chay' 8 fps (phồng, phun phấn); prop_exploded → khung 4 (vệt phấn) dưới đất. Đai SON = nguy hiểm",
+  "don_vi": "px"
+ },
+ "vat_the/c3_re_troi.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   112
+  ],
+  "khung_px": [
+   96,
+   112
+  ],
+  "chan_px": [
+   48,
+   104
+  ],
+  "hoat_canh": {
+   "nut": [
+    0,
+    1
+   ],
+   "troi": [
+    2
+   ],
+   "tuong": [
+    3
+   ]
+  },
+  "fps_goi_y": {
+   "nut": 6
+  },
+  "chuong": 3,
+  "dat": "một hình mỗi ô `t` / ROOT: chan_px trùng giữa đáy ô; tường rễ cao ~22 px logic nhô lên ô trên",
+  "ghi_chu": "§4.1 rễ trồi theo nhịp (props.root_walls): tide WARN → 'nut' nhấp 6 fps trên mọi ô `t`; ô thành Grid.ROOT → 'troi' 0,12 s rồi 'tuong' tới khi hạ. Ô `t` không trồi (có người đứng) không vẽ tường. Đất rễ nền đã nướng ở nen_phong/c3_*",
+  "don_vi": "px"
+ },
+ "vat_the/c3_to_ong.png": {
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "khung": [
+   96,
+   128
+  ],
+  "khung_px": [
+   96,
+   128
+  ],
+  "chan_px": [
+   48,
+   120
+  ],
+  "hoat_canh": {
+   "khep": [
+    0
+   ],
+   "he": [
+    1
+   ],
+   "mo": [
+    2
+   ],
+   "mo_het_ngoc": [
+    3
+   ]
+  },
+  "thay": "vat_the/so_tai_tuong.png",
+  "chuong": 3,
+  "dat": "chan_px trùng giữa đáy ô `z`; cọc chạc cao ~27 px logic nhô lên ô trên (xếp theo y)",
+  "ghi_chu": "lớp vỏ chương 3 của `z` (§4.1: tổ ong mật, bắn rơi hồi 5% máu). khep/he = tổ treo, ong bay; mo = ong vờn nhiều (lúc bắn được); mo_het_ngoc = tổ đã rơi vỡ dưới gốc, cọc VẪN ĐỨNG (vẫn chặn)",
+  "don_vi": "px"
+ },
  "vat_the/cua_trong.png": {
   "khung": [
    320,
