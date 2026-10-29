@@ -358,7 +358,10 @@ func open_page(id: String) -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size = Vector2(inner, 0)
 	box.add_child(title)
-	box.add_child(_picture(p, open, minf(200.0, inner)))
+	var pic_w := minf(200.0, inner)
+	var pic := _picture(p, open, pic_w)
+	box.add_child(pic)
+	var body_node: Label = null
 	if open:
 		var tag := _label_tag(p.get("nhan"))
 		if tag != null:
@@ -366,7 +369,8 @@ func open_page(id: String) -> void:
 		var body := ThuTich.text(p.get("chu"))
 		if body == "":
 			body = UiKit.tr_or("ui.thu_tich.chua_co_chu", "Trang này chưa có chữ.")
-		box.add_child(_body(body, inner, UiKit.CHU_MO_TA))
+		body_node = _body(body, inner, UiKit.CHU_MO_TA)
+		box.add_child(body_node)
 	else:
 		var grp := UiKit.label(ThuTich.group_name(str(p.get("nhom", ""))), 10, UiKit.CHU_CHAN, true)
 		grp.name = "TenNhom"
@@ -399,6 +403,32 @@ func open_page(id: String) -> void:
 	panel.custom_minimum_size = Vector2(w, 0)
 	panel.reset_size()
 	var h := panel.get_combined_minimum_size().y
+	# Trang dài hơn màn (khung 270 × 480, bản Anh dài hơn tới 30% — 05 §9; tests/kiem_chu_man.gd: nút Đóng / Luyện trùm rơi khỏi đáy
+	# màn ở trang trùm): thu tranh trước (tới 120 px), còn dư thì cho chữ trang cuộn trong khung cao vừa chỗ — nút luôn ở trong màn.
+	var avail := vp.y - safe_top - 16.0
+	if h > avail:
+		var ratio := (pic.get_combined_minimum_size().y) / maxf(1.0, pic_w)
+		var new_w := maxf(120.0, pic_w - (h - avail) / maxf(0.01, ratio))
+		if new_w < pic_w:
+			var small := _picture(p, open, new_w)
+			box.add_child(small)
+			box.move_child(small, pic.get_index())
+			box.remove_child(pic)
+			pic.free()
+			panel.reset_size()
+			h = panel.get_combined_minimum_size().y
+	if h > avail and body_node != null:
+		var keep := body_node.get_combined_minimum_size().y - (h - avail)
+		var sc := ScrollContainer.new()
+		sc.name = "CuonChu"
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.custom_minimum_size = Vector2(inner, maxf(40.0, keep))
+		box.add_child(sc)
+		box.move_child(sc, body_node.get_index())
+		box.remove_child(body_node)
+		sc.add_child(body_node)
+		panel.reset_size()
+		h = panel.get_combined_minimum_size().y
 	panel.position = Vector2(8, roundf(maxf(safe_top + 8.0, (vp.y - h) / 2.0)))
 	_refresh()
 

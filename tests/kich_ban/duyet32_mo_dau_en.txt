@@ -1,0 +1,22 @@
+# duyet32_mo_dau.txt — ảnh duyệt 05 §10 màn 2–4 (story 007 AC3): lần mở app đầu → tranh t1 → Bỏ qua → phòng 0 bước kéo → bước vạch đỏ.
+# Màn 1 (Khởi động) là boot splash Android — chụp bằng `tools/pixel3.sh anh` ngay sau `chay` (trước khi Godot vào vòng chính).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_mo_dau.txt --seed=5 --moi --menu [--ngon-ngu=en] [--toc=4]
+# BẢN TIẾNG ANH của duyet32_mo_dau.txt (sinh bằng bảng chữ nút vi → en; chạy kèm --ngon-ngu=en).
+# Bản tiếng Anh: duyet32_mo_dau_en.txt (chỉ khác chữ nút). Đường đi theo huong_dan.txt.
+cho 1.2
+anh 02_tranh_t1.png
+nut Skip
+cho 0.6
+anh 03_phong0_keo.png
+giu 135 300
+keo 0 -20 0.05
+cho 0.6
+cho 0.85
+nha
+cho_the
+chon 1
+cho_huong_dan vach_do
+cho_vach
+cho 0.15
+anh 04_phong0_vach_do.png
+thoat

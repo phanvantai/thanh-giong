@@ -54,6 +54,7 @@ NHOM_D2 = [
     ("vat_the_c2", "kgd_vat_the_c2", "sinh"), # M3: vỏ chương 2 — thúng tre, đèn dầu đổ, lồng chim, cửa cống, bẫy kẹp, ô lau cháy
     ("bieu_tuong", "kgd_bieu_tuong", "sinh"), # M2 (luồng D sửa): đủ 40 ô (30 kỹ năng + 5 Song Kỹ + 5 Thần khí), vũ khí, ký hiệu hành, hồi máu
     ("giao_dien", "kgd_giao_dien", "sinh"),   # thẻ 3 bậc, HUD, thanh, nút, bánh xe Ngũ hành, dấu triện
+    ("hud_atlas", "kgd_hud_atlas", "sinh"),   # story 007 vòng 2: atlas xà HUD (dải, thanh, biểu tượng, ốc tiền, nút, ô trắng) — sau giao_dien
     ("phong_so", "kgd_so", "main"),           # phông số MSDF có viền + LabelSettings
     ("man_meta", "kgd_man", "sinh"),          # M2: Làng, Mặt Trống 28 ô, Lò Đúc, Chợ + Ông Lão Chài, Kết quả, Hồi sinh, Chọn chương, Thư Tịch, khởi động
     ("nen_phong", "kgd_phong", "sinh"),       # nền phòng nướng sẵn mọi sơ đồ assets/data/phong (bỏ qua sơ đồ không đổi)
@@ -109,6 +110,8 @@ def main() -> int:
     chung.ghi_khung_json()
     import kg_import
     kg_import.main()                         # bật mipmap trong .import đã có của mọi tờ HD (tờ mới: --import rồi chạy lại)
+    import kgd_astc8
+    kgd_astc8.main([])                       # story 007 vòng 2: nen.png → ASTC 8×8 + vá khối (llq.astc8; kg_import bỏ qua các tấm này)
     import kgd_man
     kgd_man.nhap_man()                       # D2: ui/man tắt mipmap, tờ kín ETC2 RGB (sau kg_import, ghi đè riêng ui/man)
     if "--nhanh" in sys.argv:

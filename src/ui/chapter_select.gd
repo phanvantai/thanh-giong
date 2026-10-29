@@ -266,7 +266,8 @@ func _build_toggle(vp: Vector2, y: float) -> void:
 	_toggle_btn.focus_mode = Control.FOCUS_NONE
 	for s: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		_toggle_btn.add_theme_stylebox_override(s, StyleBoxEmpty.new())
-	_toggle_btn.custom_minimum_size = Vector2(90, 30)
+	# Vùng chạm 90 × 36 (05 §1: nút ≥ 36 px), hình công tắc 90 × 30 giữa vùng (dời 3 px xuống; hàng dời 3 px lên — hình không đổi chỗ).
+	_toggle_btn.custom_minimum_size = Vector2(90, 36)
 	_toggle_btn.tooltip_text = Village.difficulty_name("ac_mong")
 	_toggle_btn.pressed.connect(func() -> void:
 		UiKit.ui_sound(self)
@@ -278,7 +279,7 @@ func _build_toggle(vp: Vector2, y: float) -> void:
 	_toggle_row.add_child(l2)
 	add_child(_toggle_row)
 	_toggle_row.reset_size()
-	_toggle_row.position = Vector2(roundf((vp.x - _toggle_row.size.x) / 2.0), y)
+	_toggle_row.position = Vector2(roundf((vp.x - _toggle_row.size.x) / 2.0), y - 3.0)
 
 
 # --- Hàng vũ khí ------------------------------------------------------------------------------------------
@@ -354,6 +355,7 @@ func _refresh(animate: bool) -> void:
 	if phu != null:
 		var reg := _r2(pm.get("cong_tac_ac_mong" if nightmare else "cong_tac_thuong", [0, 0, 360, 120]))
 		var r := _region(phu, reg, "CongTacHinh")
+		r.position = Vector2(0, 3)
 		_toggle_btn.add_child(r)
 	(_toggle_row.get_node("Thuong") as Label).modulate = Color(1, 1, 1, 0.5 if nightmare else 1.0)
 	(_toggle_row.get_node("AcMong") as Label).modulate = Color(1, 1, 1, 1.0 if nightmare else 0.5)

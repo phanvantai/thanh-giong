@@ -1,42 +1,16 @@
 [remap]
 
-importer="texture"
+importer="llq.astc8"
 type="CompressedTexture2D"
 uid="uid://dbmfkgd5xajv5"
-path.bptc="res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.bptc.ctex"
-path.astc="res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.astc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
+path="res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.ctex"
 
 [deps]
 
 source_file="res://assets/nen_phong/c3_07/nen.png"
-dest_files=["res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.bptc.ctex", "res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.astc.ctex"]
+dest_files=["res://.godot/imported/nen.png-d61b212c71452c4f1a0ca425da0155a3.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
-compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+va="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"
+md5="ebc8430d7a360d60c76d5a0bf2c6ee42"

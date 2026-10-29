@@ -198,8 +198,10 @@ func test_lua_cao_ve_nhu_dan_dich(t: Object) -> bool:
 	t.eq(wv._bullets.fox_count(), 1, "chỉ viên lái có vầng lửa cáo")
 	var bv := wv._bullets
 	var rows := bv._enemy_sizes.size()
-	t.eq(bv._enemy_mmi[2].multimesh.visible_instance_count, 1, "lửa cáo r 4 vẽ hàng cỡ 10 px (lõi hồng to hơn)")
-	t.eq(bv._enemy_mmi[1].multimesh.visible_instance_count, 1, "đạn thường r 4 vẫn hàng 8 px")
+	# story 007 vòng 2: một MultiMesh đĩa trên atlas (khung theo INSTANCE_CUSTOM — renderer headless không giữ dữ liệu instance) → kiểm nhóm đĩa
+	t.eq(bv._disc_mm.multimesh.visible_instance_count, 2, "2 đĩa đạn địch")
+	t.eq(bv.disc_group(4.0, 0, true), 2, "lửa cáo r 4 vẽ hàng cỡ 10 px (lõi hồng to hơn)")
+	t.eq(bv.disc_group(4.0, 0, false), 1, "đạn thường r 4 vẫn hàng 8 px")
 	t.check(rows == 3, "3 hàng cỡ")
 	KG.new().call("_free_run", t, rc)
 	return true

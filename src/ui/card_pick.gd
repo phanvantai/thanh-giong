@@ -508,10 +508,13 @@ static func make_card(id: String, world: World, extra: Dictionary = {}) -> Butto
 	title.position = Vector2(name_r.position.x, name_r.position.y - 1.0)
 	title.size = Vector2(CARD_SIZE.x - name_r.position.x - 10.0, name_r.size.y)
 	title.clip_text = true
+	# Tên dài (bản Anh dài hơn tới 30%, 05 §9: "Dragon Mother's Scale", "Đông Sơn Bronze Armour") hạ cỡ 13 → 10 px cho vừa ô, không cắt chữ.
+	title.add_theme_font_size_override("font_size", UiKit.fit_px(name_text, 13, 10, CARD_SIZE.x - name_r.position.x - 10.0))
 	b.add_child(title)
 	var desc_text := str(extra.get("mo_ta", UiKit.skill_desc(id, rules)))
-	var desc_fs := 7 if _line_count(desc_text, 7, desc_r.size.x) <= 2 else 6
-	desc_text = no_widow(desc_text, desc_fs, desc_r.size.x)
+	# Đo hẹp hơn ô 2 px: Label ngắt dòng sớm hơn TextServer đo trần một chút (Pixel 3 30/10: "…chặn đạn / địch" dù đo vừa một dòng).
+	var desc_fs := 7 if _line_count(desc_text, 7, desc_r.size.x - 2.0) <= 2 else 6
+	desc_text = no_widow(desc_text, desc_fs, desc_r.size.x - 2.0)
 	var desc := UiKit.label(desc_text, 7, Color(str(mau.get("mo_ta", "#3A3127"))))
 	desc.name = "MoTa"
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -562,7 +565,19 @@ static func make_card(id: String, world: World, extra: Dictionary = {}) -> Butto
 		f.size = fm
 		f.position = Vector2(foot_r.end.x + 2.0 - fm.x, foot_r.position.y + (foot_r.size.y - fm.y) / 2.0)
 		b.add_child(f)
+	# Story 007 vòng 2 (07 §10 draw call ≤ 60; bảng Miếu đo 86): lớp vẽ theo TEXTURE bằng z_index tương đối — mọi thẻ đang hiện vẽ bóng cùng
+	# lúc, rồi nền thẻ, biểu tượng, ký hiệu hành, chữ theo phông → bảng 2–3 thẻ ~7 lô thay ~8 lô MỖI thẻ (mỗi lần đổi texture / phông là một
+	# lô). Trong một thẻ các lớp không chồng nhau nên hình không đổi. Bảng khác của RunOverlay (`_open_panel`) đặt z cao hơn nên vẫn trên thẻ.
+	for c: Node in b.get_children():
+		if c is CanvasItem:
+			(c as CanvasItem).z_index = int(CARD_Z.get(str(c.name), CARD_Z["Ten"]))
 	return b
+
+
+## z_index tương đối của lớp con trong thẻ (make_card) — gom lô theo texture / phông qua các thẻ.
+const CARD_Z := {"Bong": 1, "Nen": 2, "Panel": 2, "Icon": 3, "Hanh": 4, "Bac": 5, "HanhTen": 5, "Chan": 5, "Ten": 6, "MoTa": 7}
+## z của bảng RunOverlay (tạm dừng, hồi sinh, kết quả…) — trên mọi lớp của thẻ.
+const PANEL_Z := 20
 
 
 ## Đặt nhãn đúng cỡ chữ, giữa ô `r` (hoặc chỉ giữa theo chiều dọc, mép trái tại r.x) — không dựa vào căn lề của Label (nhãn con của Button
@@ -618,16 +633,22 @@ static func wrap_lines(text: String, size: int, width: float) -> PackedStringArr
 	return out
 
 
-## Chống lẻ chữ dòng cuối (review M1 F: "…sát thương chí / mạng"): nếu dòng cuối chỉ còn MỘT chữ thì nối hai chữ cuối bằng dấu cách
-## không ngắt (U+00A0) để kéo chữ trước xuống cùng — chỉ khi không làm tăng số dòng. Tiếng Việt: một "chữ" = một âm tiết.
+## Chống lẻ chữ dòng cuối (review M1 F: "…sát thương chí / mạng"): nếu dòng cuối chỉ còn MỘT chữ thì ngắt dòng cứng ("\n") trước chữ
+## áp chót để kéo nó xuống cùng — chỉ khi không làm tăng số dòng. Tiếng Việt: một "chữ" = một âm tiết.
+## 30/10 (ảnh duyệt 32 màn trên Pixel 3): bản trước nối hai chữ cuối bằng dấu cách không ngắt U+00A0 — chạy đúng trên Mac nhưng trên Android
+## TextServer không có dữ liệu ICU, U+00A0 vẫn bị coi là chỗ ngắt ("…chặn đạn / địch", "…vẫn có tác / dụng)"); ngắt cứng thì máy nào cũng giữ.
 static func no_widow(text: String, size: int, width: float) -> String:
 	var lines := wrap_lines(text, size, width)
-	if lines.size() < 2 or lines[lines.size() - 1].find(" ") >= 0 or lines[lines.size() - 1].find("\u00a0") >= 0:
+	if lines.size() < 2 or lines[lines.size() - 1].find(" ") >= 0:
 		return text
-	var cut := text.rstrip(" ").rfind(" ")
+	var t := text.rstrip(" ")
+	var cut := t.rfind(" ")
 	if cut <= 0:
 		return text
-	var joined := text.substr(0, cut) + "\u00a0" + text.substr(cut + 1)
+	var cut2 := t.rfind(" ", cut - 1)
+	if cut2 <= 0 or t.substr(cut2, cut - cut2).contains("\n"):
+		return text
+	var joined := t.substr(0, cut2) + "\n" + t.substr(cut2 + 1)
 	if wrap_lines(joined, size, width).size() > lines.size():
 		return text
 	return joined

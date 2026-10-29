@@ -55,8 +55,10 @@ static func _gan_perf_log(flag: String) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return
-	var log_node := PerfLog.new()
+	# Nạp khi cần (không ghi tên lớp PerfLog): PerfLog tham chiếu RunController / World / WorldView — ghi tên lớp ở đây là main.gd (gọi
+	# CoThu.gop lúc khởi động) biên dịch cả phần lượt trước khi Làng hiện (07 §10 khởi động ≤ 3 s, story 007 vòng 2).
+	var log_node: Node = (load("res://src/view/perf_log.gd") as GDScript).new()
 	var i := flag.find("=")
 	if i >= 0:
-		log_node.interval = maxf(0.25, float(flag.substr(i + 1)))
+		log_node.set("interval", maxf(0.25, float(flag.substr(i + 1))))
 	tree.root.add_child.call_deferred(log_node)

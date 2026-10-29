@@ -48,6 +48,11 @@ window/vsync/vsync_mode=1
 ; Đi cùng display server headless ở trên: trên Mac không phát tiếng (chạy headless song song không kêu trên loa máy).
 driver/driver.macos="Dummy"
 
+[editor_plugins]
+
+; Story 007 vòng 2: trình nhập ASTC 8×8 cho nền phòng (addons/llq_astc8, tools/sinh_hinh/kgd_astc8.py) — chỉ dùng lúc --import / export.
+enabled=PackedStringArray("res://addons/llq_astc8/plugin.cfg")
+
 [input]
 
 move_left={

@@ -1,12 +1,9 @@
 [remap]
 
-importer="texture"
+importer="llq.astc8"
 type="CompressedTexture2D"
 uid="uid://r4hqexcp1v3r"
 path="res://.godot/imported/nen.png-250f5778e915e54646465d6f278b258d.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
@@ -15,26 +12,5 @@ dest_files=["res://.godot/imported/nen.png-250f5778e915e54646465d6f278b258d.ctex
 
 [params]
 
-compress/mode=4
-compress/high_quality=true
-compress/lossy_quality=0.9
-compress/uastc_level=2
-compress/rdo_quality_loss=1.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+va="CwAAABQFY2MyiwEAAAD5XAEKEIAlAAAARAVBO91jsFgAgODwOAwGBzkAAABEBQspH24pOAAAAOD8DgMBVgAAADQjHT7JbXNROL9wRvhyVjVcAAAARAULNR40KRkAAOD8DgMBAWkAAABEBQsdHiopFwAAwPAcDgYHcQAAAARNsOGlTc2Ii03DQBj//xgYAgAA3SiUAbIzR09rXAmFQLcIR0QCAABEBQsZHyopVgAA8P8DAAAAQAQAACQT1ibHOHPXvBSvcwgAeCpoBAAARAW9rtibrhTY+Hg4HA4HAdoEAABEBUU34WHwN4DgcDg8Hh8bBQUAAEQFk6wnMHFYAAEDBobE7OxqBQAAzwAttXJSN6CABBJQAAINkqYFAADxabsJdbkoHh9YuT9yRnhv2AYAABQFI3owi3GvAAAAgH9/fw8EBwAAFAVjazCLCQAAYH9/fyEAAGEHAABqAH/hqzIDAAAAgODz98ECtAcAAP1Ie3X1IG6QDlVljS1NpbNfCAAABDUGbPWGF4fMCMc9g97//9EJAAAkCa7Ja/q2hG1ewa7nfh4O/AkAAEQFEyUrrDNXgwYGDgw44MD+CQAAFAWxil1sUwYBAAAAAJi1+Q8KAAAUBc1SX3oDAEAAA7CF+AAANwoAAEQFC6kebik44DgcDg8HBwZjCgAANIkNMef8W6oAAUSpuMvfrHEKAABUAWNqqksFw3BAOHRAxQgH6AoAAEQFCyUfbik4AAAAAAAfP+BLCwAANAVDsxsAAN1/f3+HAQAAAFAMAAB5AL0qWZuuVAAAAAAAoH8PYQwAAEQFCykerikYsLDw4OBAAADEDAAASwBFa9QDgDgCAAAAACCWMvgMAABEBUWv4JvwFAAAAA8fOHB2BQ0AAAjDTssMAagtygfYQA8MIv1tDwAARAVBr91b7hRgMBgMBwEAAPsPAABEBQsdHiopFwAAcf/++HAACxAAABQFQ7rwjQEAAAAAAAAAP30tEAAASqgtzKjSnFX//yIAAFX/P2AQAAAUMbkMsHkSGymIAGBw23S2kxAAAEQFQabdF65SgAAQHPz/+/BUEQAAFCsOUczcHFu/66AgQkBG+OsRAABEBU0S5E2yDP/////9wAEHdhMAAEQFYRNYzeAMPx8Ph8Ph8PiJFAAAVMP0jQQANWAGykAGGAA4YPxBAABEBeP4e64qDsPh8fl8Pp+PeVAAAEQFmVYVNUY8AAAAgODw+PxtjAAARBXLLGqZlqI/Pw8Ph4TC8eqMAAAICXmsX1rv/v+///LLD4eU64wAAAiJOKxfWe/BCoUYj/TYrwC4jQAANMV2pkxRQgYDxBt0UEAGOQ=="
+md5="ff37e3cb72072016d8e25d1399333d35"

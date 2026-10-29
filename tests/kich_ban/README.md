@@ -886,7 +886,7 @@ Quân đỏ son) → Rương ngày thứ Năm (`nut Mở`: quảng cáo giả l�
 
 ## meta_007_en.txt — `--seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json` (story 007, ảnh tiếng Anh)
 
-Đi qua cùng các màn bằng nút tiếng Anh (Feats, Outfits, Daily chest, Daily trial, Settings, Codex › River Wyrm › Boss practice), chỉ chụp
+Đi qua cùng các màn bằng nút tiếng Anh (Feats, Outfits, Daily Chest, Daily Trial, Settings, Codex › River Wyrm › Boss Practice), chỉ chụp
 (`meta_en_*.png`) + kiểm màn. Đạt headless `--toc=4` (29/10/2026).
 
 | Dòng | Mục | Mong đợi |
@@ -952,3 +952,13 @@ Làng › Thử thách (30/12/2026: chương 2, Phúc trời + Chỉ Rìu) → V
 - Va tường đẩy ra theo pháp tuyến từ điểm gần nhất (A sửa sau lượt kiểm 1): lệch vào góc đá thì **trượt qua góc** (chậm lại một chút khi
   vòng góc); chỉ đi thẳng vào mặt đá (tâm nằm trong bề ngang đá) mới bị chặn. Xem `goc_da.txt`.
 - `cho_the` / `cho_phong` hết giờ 120 s mô phỏng thì báo lỗi; `cho` lúc đang chọn thẻ / tạm dừng trôi theo thời gian thật × `--toc`.
+
+## duyet32_*.txt — ảnh duyệt 05 §10 (story 007 AC3, 30/10/2026)
+
+Mười kịch bản chỉ để **chụp** 32 màn của docs/05 §10 (không có dòng `kiem` — đường đi chép từ `huong_dan`, `mieu`, `mieu_cho`,
+`trum_ho_tinh`, `trum_moc_tinh`, `trum_ngu_tinh`, `chet_tat_app`): `duyet32_mo_dau` (màn 2–4), `duyet32_meta` (6–8, 24–32), `duyet32_luot`
+(9, 12, 13, 20), `duyet32_mieu` (14), `duyet32_cho` (15, hồ sơ `tests/ho_so/duyet32_cho.json` có ô Chợ Lớn), `duyet32_trum_phu` (16, 19),
+`duyet32_thua` (21, 22), `duyet32_ho_tinh` (17), `duyet32_moc_tinh` (18), `duyet32_thang` (23). Màn 1 (boot splash), 5, 10, 11 chụp bằng
+`--anh`. Bản Anh `*_en.txt` (chỉ khác chữ nút) chạy kèm `--ngon-ngu=en`; cờ của từng kịch bản ở dòng `# Chạy:` đầu file. Cả mười (vi + en)
+chạy headless `--toc=4` mã 0, 0 `LỖI kịch bản` (30/10/2026). Ảnh: `production/qa/evidence/story-007/32-man/`, báo cáo
+`bao-cao/2026-10-30-duyet-32-man.md`.

@@ -241,6 +241,18 @@ static func view_size(node: CanvasItem) -> Vector2:
 	return Vector2(270, 480)
 
 
+## Cỡ chữ lớn nhất trong [min_px, max_px] để `text` một dòng vừa bề ngang `w` (phông đậm khi `is_bold`); không vừa cả ở min_px thì
+## trả min_px. Dùng cho ô chữ cố định mà bản Anh dài hơn (05 §9: tiếng Anh dài hơn tới 30%) — tên thẻ kỹ năng, tên vũ khí ở Lò Đúc.
+static func fit_px(text: String, max_px: int, min_px: int, w: float, is_bold: bool = true) -> int:
+	var f := bold() if is_bold else regular()
+	if f == null:
+		return max_px
+	for px in range(max_px, min_px - 1, -1):
+		if f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= w:
+			return px
+	return min_px
+
+
 ## tr() có định dạng; chưa nạp bản dịch (test headless) thì dùng mẫu dự phòng tiếng Việt.
 static func trf(key: String, fallback: String, args: Array) -> String:
 	var f := TranslationServer.translate(key)

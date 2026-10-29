@@ -1,5 +1,5 @@
 # meta_007_en.txt — màn meta story 007 bằng tiếng Anh (05 §10 ảnh duyệt × 2 ngôn ngữ): Làng → Feats → Outfits (xem Black Dragon) →
-# Daily chest → Daily trial → Settings → Codex › River Wyrm (Boss practice) → Làng. Chỉ đi + chụp + kiểm màn (không mua / mở).
+# Daily Chest → Daily Trial → Settings → Codex › River Wyrm (Boss Practice) → Làng. Chỉ đi + chụp + kiểm màn (không mua / mở).
 # Hồ sơ mẫu tests/ho_so/meta_007.json; ngày ghim 29/10/2026.
 # Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/meta_007_en.txt --seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
 # Headless: GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/meta_007_en.txt --seed=5 --lang --ngay=20261029 --ngon-ngu=en --ho-so=res://tests/ho_so/meta_007.json --toc=4
@@ -21,12 +21,12 @@ kiem trang_phuc          # dung=tp_mac_dinh,co=-,xem=tp_hac_long
 cho 0.3
 anh meta_en_trang_phuc.png
 nut Back
-nut Daily chest
+nut Daily Chest
 kiem man_hinh            # ruong
 cho 0.3
 anh meta_en_ruong.png
 nut Back
-nut Daily trial
+nut Daily Trial
 kiem man_hinh            # thu_thach
 cho 0.3
 anh meta_en_thu_thach.png

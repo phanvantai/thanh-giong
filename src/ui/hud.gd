@@ -78,6 +78,10 @@ const KEY_NUT := "res://assets/ui/nut_nho.png"
 const KEY_BAND := "res://assets/ui/hud_dai.png"
 const KEY_BAR := "res://assets/ui/thanh.png"
 const KEY_TITLE := "res://assets/ui/bang_tieu_de.png"
+## Story 007 vòng 2 (07 §10 draw call ≤ 60): atlas xà HUD (tools/sinh_hinh/kgd_hud_atlas.py) — dải, thanh, biểu tượng hud.png, ốc tiền,
+## nút con dấu và một ô trắng trong MỘT texture: cả xà (hình chữ nhật trơn + tờ) và nút ≡ là một lô vẽ thay 6–7. Từng tờ chép nguyên
+## pixel nên hình không đổi. Thiếu atlas (chưa sinh) → vẽ bằng tờ gốc như cũ.
+const KEY_ATLAS := "res://assets/ui/hud_atlas.png"
 ## Băng "HÓA RỒNG" (mockup_trum: dải giấy mép rách ở đáy màn, chữ mực, dòng phụ son, triện son "TRỪ YÊU" bên phải). Cao tối thiểu
 ## DRAGON_BAND_H; màn dài hơn 480 logic thì mép trên neo ở ĐÁY PHÒNG và băng phủ hết chân tranh tới mép màn — vừa ở đáy màn như mockup
 ## (GĐMT lượt 2), vừa liền với trận, không lơ lửng trong dải tối (Q / nc2 lượt 2).
@@ -138,6 +142,8 @@ func _ready() -> void:
 	if world_view == null and rc != null:
 		world_view = rc.get_node_or_null("WorldView") as WorldView
 	_bar_meta = UiKit.meta_of(KEY_BAR)
+	_atlas = UiKit._res(KEY_ATLAS) as Texture2D
+	_atlas_vung = UiKit.meta_of(KEY_ATLAS).get("vung", {}) as Dictionary if _atlas != null else {}
 	_root = Control.new()
 	_root.name = "Root"
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -725,21 +731,61 @@ func _draw_bar(c: CanvasItem, r: Rect2, k: float, ruot: String, mod: Color = Col
 
 
 func _bar_back(c: CanvasItem, r: Rect2, k: float, chip: float = -1.0) -> void:
-	c.draw_rect(r.grow(0.5), UiKit.C_DONG_TOI)
+	_fill(c, r.grow(0.5), UiKit.C_DONG_TOI)
 	if chip > k:
-		c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(chip, 0.0, 1.0), r.size.y)), Color(UiKit.GIAY_TOI, 0.85))
+		_fill(c, Rect2(r.position, Vector2(r.size.x * clampf(chip, 0.0, 1.0), r.size.y)), Color(UiKit.GIAY_TOI, 0.85))
+
+
+var _atlas: Texture2D
+var _atlas_vung: Dictionary = {}
+
+
+## (texture, ô nguồn px) của ô `src` trên tờ `path`: trong atlas xà HUD khi có (cùng một lô), không thì tờ gốc.
+func _src(path: String, src: Rect2) -> Array:
+	var v: Variant = _atlas_vung.get(path.trim_prefix("res://assets/"))
+	if v is Array:
+		return [_atlas, Rect2(src.position + Vector2(float(v[0]), float(v[1])), src.size)]
+	return [UiKit._res(path) as Texture2D, src]
+
+
+## Ô khung `i` của tờ lưới `path` (như UiKit.cell) → [texture, ô nguồn]; [null, …] nếu thiếu tờ.
+func _cell_src(path: String, i: int) -> Array:
+	var tex := UiKit._res(path) as Texture2D
+	if tex == null:
+		return [null, Rect2()]
+	var meta := UiKit.meta_of(path)
+	var kp := UiKit.khung_px(meta, Vector2i(tex.get_width(), tex.get_height()))
+	var cols := maxi(1, int(meta.get("cot", 1)))
+	return _src(path, Rect2((i % cols) * float(kp.x), (i / cols) * float(kp.y), float(kp.x), float(kp.y)))
+
+
+func _draw_cell(c: CanvasItem, path: String, i: int, r: Rect2) -> bool:
+	var ts := _cell_src(path, i)
+	if ts[0] == null:
+		return false
+	c.draw_texture_rect_region(ts[0], r, ts[1])
+	return true
+
+
+## Hình chữ nhật trơn: lòng ô trắng của atlas nhuộm `col` (cùng lô với tờ của xà HUD); không có atlas → draw_rect.
+func _fill(c: CanvasItem, r: Rect2, col: Color) -> void:
+	var v: Variant = _atlas_vung.get("trang")
+	if v is Array:
+		c.draw_texture_rect_region(_atlas, r, Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3])), col)
+	else:
+		c.draw_rect(r, col)
 
 
 func _bar_fill(c: CanvasItem, r: Rect2, k: float, ruot: String, mod: Color = Color.WHITE) -> void:
-	var tex := UiKit._res(KEY_BAR) as Texture2D
+	var tex := UiKit._res(KEY_BAR) as Texture2D   # chỉ để biết tờ có không; vẽ qua `_src` (atlas)
 	var vung: Dictionary = _bar_meta.get("vung", {})
 	var wpx := r.size.x * clampf(k, 0.0, 1.0)
 	if wpx <= 0.0:
 		return
 	if tex != null and vung.has(ruot):
 		var v: Array = vung[ruot]
-		var src := Rect2(float(v[0]), float(v[1]), float(v[2]) * clampf(k, 0.02, 1.0), float(v[3]))
-		c.draw_texture_rect_region(tex, Rect2(r.position, Vector2(wpx, r.size.y)), src, mod)
+		var ts := _src(KEY_BAR, Rect2(float(v[0]), float(v[1]), float(v[2]) * clampf(k, 0.02, 1.0), float(v[3])))
+		c.draw_texture_rect_region(ts[0], Rect2(r.position, Vector2(wpx, r.size.y)), ts[1], mod)
 	else:
 		c.draw_rect(Rect2(r.position, Vector2(wpx, r.size.y)), UiKit.SON if ruot == "ruot_mau" else UiKit.CHAM)
 
@@ -750,8 +796,8 @@ func _bar_frame(c: CanvasItem, r: Rect2) -> void:
 	if tex != null and vung.has("khung"):
 		var kv: Array = vung["khung"]
 		var m := float(_bar_meta.get("le_9_slice_px", 20))
-		StyleBoxHD.draw_nine_on(c, tex, Rect2(float(kv[0]), float(kv[1]), float(kv[2]), float(kv[3])), r.grow(3.0),
-			Vector4(m, m, m, m), UiKit.ti_le(_bar_meta), Color.WHITE, false)
+		var ts := _src(KEY_BAR, Rect2(float(kv[0]), float(kv[1]), float(kv[2]), float(kv[3])))
+		StyleBoxHD.draw_nine_on(c, ts[0], ts[1], r.grow(3.0), Vector4(m, m, m, m), UiKit.ti_le(_bar_meta), Color.WHITE, false)
 	else:
 		c.draw_rect(r.grow(1.0), UiKit.GIAY_TOI, false, 1.0)
 
@@ -763,12 +809,13 @@ func _draw_bars() -> void:
 	var bg := _band_geom(vp)
 	var k := float(bg["k"])
 	var y0 := float(bg["y0"])
-	_bars.draw_rect(Rect2(0, 0, vp.x, y0 + 2.0), UiKit.MUC)
-	_bars.draw_rect(Rect2(0, y0 + BAND_PAPER_PX.x * k, vp.x, (BAND_PAPER_PX.y - BAND_PAPER_PX.x) * k), UiKit.GIAY)
+	_fill(_bars, Rect2(0, 0, vp.x, y0 + 2.0), UiKit.MUC)
+	_fill(_bars, Rect2(0, y0 + BAND_PAPER_PX.x * k, vp.x, (BAND_PAPER_PX.y - BAND_PAPER_PX.x) * k), UiKit.GIAY)
 	var band := UiKit._res(KEY_BAND) as Texture2D
+	var band_ts := _src(KEY_BAND, Rect2(Vector2.ZERO, band.get_size())) if band != null else []
 	if rc == null or rc.world == null:
 		if band != null:
-			_bars.draw_texture_rect(band, bg["rect"], false)
+			_bars.draw_texture_rect_region(band_ts[0], bg["rect"], band_ts[1])
 		return
 	var p := rc.world.player
 	var hk := clampf(float(p.hp) / maxf(1.0, float(p.hp_max)), 0.0, 1.0)
@@ -797,35 +844,26 @@ func _draw_bars() -> void:
 	_bar_back(_bars, lk_r, lk)
 	# 2) tờ dải HUD
 	if band != null:
-		_bars.draw_texture_rect(band, bg["rect"], false)
+		_bars.draw_texture_rect_region(band_ts[0], bg["rect"], band_ts[1])
 	# 3) ruột + khung thanh (cùng tờ thanh.png)
 	_bar_fill(_bars, hp_r, hk, "ruot_mau", hmod)
 	_bar_fill(_bars, lk_r, lk, "ruot_long_khi", lmod)
 	if lk >= 0.999 and p.state != Player.State.DRAGON and _deny_left <= 0.0:
 		# Long Khí đầy (nc lượt 3: ruột chàm trên lòng tối khó thấy): in nhũ phẳng đè ruột + vệt nhũ sáng nhấp 2 bậc — chỉ khi đầy.
-		_bars.draw_rect(lk_r, UiKit.NHU)
+		_fill(_bars, lk_r, UiKit.NHU)
 		var hi := 1.0 if _calm or int(_t * 4.0) % 2 == 0 else 0.55
-		_bars.draw_rect(Rect2(lk_r.position + Vector2(1.0, 1.0), Vector2(lk_r.size.x - 2.0, maxf(1.0, lk_r.size.y * 0.4))),
+		_fill(_bars, Rect2(lk_r.position + Vector2(1.0, 1.0), Vector2(lk_r.size.x - 2.0, maxf(1.0, lk_r.size.y * 0.4))),
 			Color(UiKit.NHU_SANG, hi))
 	_bar_frame(_bars, hp_r)
 	_bar_frame(_bars, lk_r)
 	# 4) biểu tượng hud.png: tim, xoáy Long Khí, rồng nhỏ
-	var heart := UiKit.cell(KEY_HUD, 2)
-	if heart != null:
-		_bars.draw_texture_rect(heart, Rect2(HEART.position + top, HEART.size), false)
-	var lk_icon := UiKit.cell(KEY_HUD, 3)
-	if lk_icon != null:
-		_bars.draw_texture_rect(lk_icon, Rect2(LK_ICON.position + top, LK_ICON.size), false)
+	_draw_cell(_bars, KEY_HUD, 2, Rect2(HEART.position + top, HEART.size))
+	_draw_cell(_bars, KEY_HUD, 3, Rect2(LK_ICON.position + top, LK_ICON.size))
 	if lk >= 0.999 and p.state != Player.State.DRAGON:
-		var dragon := UiKit.cell(KEY_HUD, 0)
-		if dragon != null:
-			_bars.draw_texture_rect(dragon, Rect2(Vector2(LK_BAR.end.x - 1.0, LK_BAR.position.y - 6.0) + top, Vector2(14, 14)), false)
+		_draw_cell(_bars, KEY_HUD, 0, Rect2(Vector2(LK_BAR.end.x - 1.0, LK_BAR.position.y - 6.0) + top, Vector2(14, 14)))
 	# 5) ốc tiền
 	var c := shell_icon_center(vp.x) + top
-	var shell := UiKit.cell(KEY_TIEN, 0)
-	if shell != null:
-		_bars.draw_texture_rect(shell, Rect2(c - Vector2(8, 8), Vector2(16, 16)), false)
-	else:
+	if not _draw_cell(_bars, KEY_TIEN, 0, Rect2(c - Vector2(8, 8), Vector2(16, 16))):
 		_bars.draw_circle(c, 4.0, UiKit.GIAY)
 
 
@@ -850,10 +888,10 @@ func _draw_boss() -> void:
 		if tex != null and vung.has("moc_pha"):
 			var v: Array = vung["moc_pha"]
 			var sz := Vector2(float(v[2]), float(v[3])) * UiKit.ti_le(_bar_meta) * 0.6
-			_boss.draw_texture_rect_region(tex, Rect2(Vector2(x - sz.x / 2.0, bar.get_center().y - sz.y / 2.0), sz),
-				Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3])))
+			var ts := _src(KEY_BAR, Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3])))
+			_boss.draw_texture_rect_region(ts[0], Rect2(Vector2(x - sz.x / 2.0, bar.get_center().y - sz.y / 2.0), sz), ts[1])
 		else:
-			_boss.draw_rect(Rect2(x, bar.position.y - 1.0, 1, bar.size.y + 2.0), UiKit.NGHE)
+			_fill(_boss, Rect2(x, bar.position.y - 1.0, 1, bar.size.y + 2.0), UiKit.NGHE)
 	# Tên trùm vẽ SAU thanh (chân chữ "g" không bị khung thanh che), viền mực.
 	var f := UiKit.bold()
 	var name := UiKit.monster_name(b.kind)
@@ -862,7 +900,7 @@ func _draw_boss() -> void:
 		var drum := boss_drum_text(b, rc.world if rc != null else null)
 		if drum != "":
 			# Bộ đếm trống Mộc Tinh (03 §5.3 "Trống 2/4" trên HUD): canh phải dải tên, trước triện.
-			_boss.draw_string(f, Vector2(o.x + WorldView.ROOM_W - 16.0 - 96.0, o.y + 9.0), drum, HORIZONTAL_ALIGNMENT_RIGHT, 96, BOSS_NAME_PX,
+			_boss.draw_string(f, Vector2(o.x + WorldView.ROOM_W - 6.0 - BOSS_SEAL - 4.0 - 96.0, o.y + 9.0), drum, HORIZONTAL_ALIGNMENT_RIGHT, 96, BOSS_NAME_PX,
 				UiKit.SON if boss_armour_broken(b, rc.world) else UiKit.MUC)
 	var seal := UiKit.cell(RunOverlay.SEAL_TEX, 0)
 	if seal != null:
@@ -945,9 +983,7 @@ func door_top_rect() -> Rect2:
 
 func _draw_pause_icon() -> void:
 	var s := _pause_btn.size
-	var icon := UiKit.cell(KEY_NUT, 1)
-	if icon != null:
-		_pause_btn.draw_texture_rect(icon, Rect2((s - Vector2(PAUSE_ICON, PAUSE_ICON)) / 2.0, Vector2(PAUSE_ICON, PAUSE_ICON)), false)
+	if _draw_cell(_pause_btn, KEY_NUT, 1, Rect2((s - Vector2(PAUSE_ICON, PAUSE_ICON)) / 2.0, Vector2(PAUSE_ICON, PAUSE_ICON))):
 		return
 	for i in 3:
 		var y := s.y / 2.0 - 5.0 + i * 5.0

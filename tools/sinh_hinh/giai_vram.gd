@@ -7,6 +7,11 @@ extends SceneTree
 ##   GODOT --headless --path . -s tools/sinh_hinh/giai_vram.gd -- thu <thư mục ra> <kieu,kieu> <ảnh PNG tuyệt đối> ...
 ##       Thử nén từ PNG gốc (kiểu: etc2 | astc; như trình nhập Godot: `high_quality=false` → ETC2, `true` → ASTC 4×4 trên điện thoại)
 ##       rồi giải → <ra>/<kieu>/<đường dẫn tương đối assets>.png. kg_import.py dùng để chọn kiểu nén cho nền phòng.
+##   GODOT --headless --path . -s tools/sinh_hinh/giai_vram.gd -- astc8 <thư mục ra> <ảnh PNG tuyệt đối | @danh_sách> ...
+##       (story 007 vòng 2) Nén ASTC 8×8 đúng như trình nhập `llq.astc8` (addons/llq_astc8/astc8.gd, chưa vá) → <ra>/<rel>.bin (khối thô,
+##       16 byte/khối, hàng khối trái → phải, trên → dưới) + <ra>/<rel> (PNG đã giải). kgd_astc8.py dùng để tìm khối trượt và nén thử biến thể.
+##   GODOT --headless --path . -s tools/sinh_hinh/giai_vram.gd -- giai_bin <rộng>x<cao> <tệp .bin> ...
+##       Giải khối ASTC 8×8 thô (đã vá) → <tệp>.png cạnh tệp .bin (kgd_astc8.py kiểm lại bản cuối).
 ## In một dòng JSON {"tep": [...], "loi": [...]} ở cuối (dòng bắt đầu bằng `GIAI_VRAM `).
 
 const GOC := "res://assets/"
@@ -34,7 +39,7 @@ func _init() -> void:
 			else:
 				loi.append("%s: %s" % [res, str(kq)])
 	elif a[0] == "thu" and a.size() > 3:
-		var kieu := {"etc2": Image.COMPRESS_ETC2, "astc": Image.COMPRESS_ASTC}
+		var kieu := {"etc2": Image.COMPRESS_ETC2, "astc": Image.COMPRESS_ASTC, "astc8": Image.COMPRESS_ASTC}
 		var goc_tuyet_doi := ProjectSettings.globalize_path(GOC)
 		var ds: PackedStringArray = []
 		for x: String in a.slice(3):
@@ -58,7 +63,7 @@ func _init() -> void:
 					loi.append("kiểu lạ %s" % k)
 					continue
 				var b := img.duplicate() as Image
-				var e := b.compress(kieu[k], Image.COMPRESS_SOURCE_SRGB, Image.ASTC_FORMAT_4x4)
+				var e := b.compress(kieu[k], Image.COMPRESS_SOURCE_SRGB, Image.ASTC_FORMAT_8x8 if k == "astc8" else Image.ASTC_FORMAT_4x4)
 				if e != OK or b.decompress() != OK:
 					loi.append("%s %s: nén/giải lỗi %d" % [rel, k, e])
 					continue
@@ -66,12 +71,58 @@ func _init() -> void:
 				DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 				b.save_png(p)
 				tep.append("%s/%s" % [k, rel])
+	elif a[0] == "astc8" and a.size() > 2:
+		var astc8: Script = load("res://addons/llq_astc8/astc8.gd")
+		var goc_tuyet_doi := ProjectSettings.globalize_path(GOC)
+		for duong: String in _ds_anh(a.slice(2)):
+			var img := Image.load_from_file(duong)
+			if img == null or img.is_empty():
+				loi.append("%s: không đọc được" % duong)
+				continue
+			var nen: Image = astc8.call("nen", img)
+			if nen == null:
+				loi.append("%s: nén ASTC 8×8 lỗi" % duong)
+				continue
+			var rel := duong.trim_prefix(goc_tuyet_doi) if duong.begins_with(goc_tuyet_doi) else duong.get_file()
+			var p := ra.path_join(rel)
+			DirAccess.make_dir_recursive_absolute(p.get_base_dir())
+			var f := FileAccess.open(p + ".bin", FileAccess.WRITE)
+			f.store_buffer(nen.get_data())
+			f.close()
+			var g := nen.duplicate() as Image
+			g.decompress()
+			g.convert(Image.FORMAT_RGBA8)
+			g.save_png(p)
+			tep.append(rel)
+	elif a[0] == "giai_bin" and a.size() > 2:
+		var wh := a[1].split("x")
+		for duong: String in a.slice(2):
+			var data := FileAccess.get_file_as_bytes(duong)
+			var img := Image.create_from_data(int(wh[0]), int(wh[1]), false, Image.FORMAT_ASTC_8x8, data)
+			if img == null or img.is_empty() or img.decompress() != OK:
+				loi.append("%s: giải lỗi" % duong)
+				continue
+			img.convert(Image.FORMAT_RGBA8)
+			img.save_png(duong.get_basename() + ".png")
+			tep.append(duong)
 	else:
 		printerr("giai_vram: chế độ lạ " + a[0])
 		quit(2)
 		return
 	print("GIAI_VRAM " + JSON.stringify({"tep": tep, "loi": loi}))
 	quit(0 if loi.is_empty() else 1)
+
+
+## Danh sách ảnh: đường dẫn tuyệt đối, res://, hoặc @tệp (mỗi dòng một đường dẫn).
+static func _ds_anh(args: PackedStringArray) -> PackedStringArray:
+	var ds: PackedStringArray = []
+	for x: String in args:
+		if x.begins_with("@"):
+			for dong: String in FileAccess.get_file_as_string(x.substr(1)).split("\n", false):
+				ds.append(dong.strip_edges())
+		else:
+			ds.append(ProjectSettings.globalize_path(x) if x.begins_with("res://") else x)
+	return ds
 
 
 ## Basis Universal (`compress/mode=4`, UASTC — story 007: tờ có alpha + nền phòng nhỏ hơn ASTC thô ~4 lần trên đĩa, cùng ASTC 4×4 trong
@@ -99,7 +150,7 @@ static func _anh_nen_vram(goc: String) -> PackedStringArray:
 		ds.append_array(_anh_nen_vram(goc.path_join(d)))
 	for f: String in DirAccess.get_files_at(goc):
 		var t := FileAccess.get_file_as_string(goc.path_join(f)) if f.ends_with(".png.import") else ""
-		if t.find("compress/mode=2") >= 0 or t.find("compress/mode=4") >= 0:
+		if t.find("compress/mode=2") >= 0 or t.find("compress/mode=4") >= 0 or t.find('importer="llq.astc8"') >= 0:
 			ds.append(goc.path_join(f.trim_suffix(".import")))
 	return ds
 
@@ -112,7 +163,10 @@ static func giai_ctex(res: String) -> Variant:
 		return "chưa nhập"
 	if imp.find("compress/mode=4") >= 0:
 		return _giai_basis(res)
+	# llq.astc8 (story 007 vòng 2): một .ctex duy nhất `path=` (không bản theo nền tảng)
 	var m := RegEx.create_from_string('path\\.(?:etc2|astc)="(res://[^"]+\\.ctex)"').search(imp)
+	if m == null and imp.find('importer="llq.astc8"') >= 0:
+		m = RegEx.create_from_string('\npath="(res://[^"]+\\.ctex)"').search(imp)
 	if m == null:
 		return "không có bản etc2/astc trong .import"
 	var f := FileAccess.open(m.get_string(1), FileAccess.READ)

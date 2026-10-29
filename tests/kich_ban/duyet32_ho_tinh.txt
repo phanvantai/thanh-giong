@@ -1,0 +1,6 @@
+# duyet32_ho_tinh.txt — ảnh duyệt 05 §10 màn 17 (Hồ Tinh pha 2, ba bóng người). Mốc giờ theo trum_ho_tinh.txt.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_ho_tinh.txt --seed=5 --bat-tu --chuong=2 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
+cho 0.5
+cho 41.9
+anh 17_ho_tinh_pha2.png
+thoat

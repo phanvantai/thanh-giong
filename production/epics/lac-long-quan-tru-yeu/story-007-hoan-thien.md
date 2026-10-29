@@ -31,7 +31,7 @@
 - [ ] Chơi được: thử thách ngày, Luyện trùm (trong Thư Tịch, không thưởng), Ác Mộng mỗi chương, 25 thành tựu, 4 trang phục (đổi bảng màu), 30 trang Thư Tịch + trang mở đầu, rương ngày, Cửa hàng (Stub).
 - [ ] Tiếng Việt và tiếng Anh đủ: 0 khóa dịch thiếu.
 - [ ] Ảnh chụp đủ 32 màn ở `docs/05 §10` × 2 ngôn ngữ × 2 khung, chữ không bị cắt; agent duyệt, 0 lỗi.
-- [ ] Hiệu ứng trên Pixel 3 nguội (rút sạc): p99 khung ≤ 20 ms ở cảnh xấu nhất, 60 fps ổn định, draw call ≤ 60, bộ nhớ ≤ 250 MB, app ≤ 80 MB, khởi động ≤ 3 s tới Làng. (Đo 20/10: p99 32,9 ms, PSS 432 MB, 87 draw call ở Miếu, khởi động 6–7 s.)
+- [ ] Hiệu ứng trên Pixel 3 nguội (rút sạc): p99 khung ≤ 20 ms ở cảnh xấu nhất, 60 fps ổn định, draw call ≤ 60, bộ nhớ ≤ 250 MB, app ≤ ~~80~~ 150 MB (30/10: quyết định thay chủ dự án — giới hạn tải gốc Google Play 200 MB; tải nền theo chương để bản sau; 07 §10), khởi động ≤ 3 s tới Làng. (Đo 20/10: p99 32,9 ms, PSS 432 MB, 87 draw call ở Miếu, khởi động 6–7 s.)
 - [ ] `do_hieu_nang.gd` đạt `docs/07 §10` trên Mac (headless).
 - [ ] APK chạy liên tục 30 phút trên Pixel 3 không lỗi.
 - [ ] Cài đặt đủ, trộn âm xong; agent chơi thử duyệt bản "ứng viên 1.0" (29/10, chủ dự án: chỉ chơi bản trên TestFlight / internal test ở story 008).

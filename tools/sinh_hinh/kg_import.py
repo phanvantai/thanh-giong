@@ -41,6 +41,10 @@ File `.import` do Godot tạo khi nhập lần đầu → quy trình:
    nen.png thử ETC2 (4 bit/px, nhỏ nhất) → basis → ASTC → lossless. Thử basis phải qua trình nhập thật (Image.compress không có
    Basis): `_thu_basis` dựng project tạm, `--import`, giải .ctex bằng giai_vram.gd (mode 4: CompressedTexture2D → BC7 trên Mac — UASTC
    → BC7 / ASTC đều là chuyển mã gần như không mất của cùng khối).
+7. Story 007 vòng 2 (chủ dự án 30/10: app ≤ 150 MB; APK release 185 MB, nen.png ~100 MB): nen.png nhập bằng trình nhập riêng `llq.astc8`
+   (addons/llq_astc8/: ASTC 8×8 = 2 bit/px, 0,76 MB mỗi tấm trong APK và GPU) + VÁ KHỐI giữ luật màu đạn trên bản đã giải — do
+   `kgd_astc8.py` tính và ghi .import (importer="llq.astc8", params va / md5). Bước này (mục 5–6) BỎ QUA mọi .import đã là llq.astc8.
+   Tấm mà kgd_astc8 không làm đạt thì vẫn qua bộ chọn ETC2 / basis / ASTC / lossless như cũ.
 Mã thoát 0; in "cần nhập lại" nếu có file vừa sửa. Dùng chung cho D2 (tờ HD nào có `ti_le` trong khung_hinh.json đều được bật).
 Đề nghị luồng A: đặt mặc định nhập texture trong project.godot (`importer_defaults/texture` › mipmaps/generate=true) thì không cần bước này.
 """
@@ -293,17 +297,24 @@ def chon_kieu_nen(rels: list[str]) -> dict[str, str]:
     return chon
 
 
+def _la_astc8(rel: str) -> bool:
+    p = os.path.join(chung.DIR_ASSETS, rel + ".import")
+    return os.path.exists(p) and 'importer="llq.astc8"' in open(p, encoding="utf-8").read()
+
+
 def nen_lossy(rels: list[str]) -> tuple[int, list[str]]:
     """Nền phòng: `nen.png` + `dao_cu.png` nén theo kiểu `chon_kieu_nen` (mục 5–6: ETC2 / basis / ASTC / lossless, theo bản đã giải), lớp khác
     lossless — tên hàm giữ cho nơi gọi cũ. TẮT mipmap mọi lớp."""
     sua, thieu = 0, []
-    chon = chon_kieu_nen([r for r in rels if la_lop_nen_vram(r)])
+    chon = chon_kieu_nen([r for r in rels if la_lop_nen_vram(r) and not _la_astc8(r)])
     for rel in rels:
         p = os.path.join(chung.DIR_ASSETS, rel + ".import")
         if not os.path.exists(p):
             thieu.append(rel)
             continue
         s = open(p, encoding="utf-8").read()
+        if 'importer="llq.astc8"' in s:
+            continue              # mục 7: ASTC 8×8 + vá khối (kgd_astc8.py) — không ghi đè
         if la_lop_nen_vram(rel):
             kieu = chon.get(rel)
             if kieu is None:          # không quyết được (không có Godot): giữ kiểu nén cũ

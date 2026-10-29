@@ -353,7 +353,7 @@ func _build_continue(vp: Vector2) -> void:
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
 	var txt := continue_text(int(saved_run_info.get("chuong", 1)), int(saved_run_info.get("phong", 1)))
-	var go := UiKit.button(txt, Vector2(minf(176.0, vp.x - 96.0), 40))
+	var go := UiKit.button(txt, Vector2(minf(168.0, vp.x - 104.0), 40))
 	go.name = "NutTiepTuc"
 	go.tooltip_text = UiKit.tr_or("ui.tam_dung.tiep_tuc", "Tiếp tục")
 	go.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -362,7 +362,8 @@ func _build_continue(vp: Vector2) -> void:
 		UiKit.ui_sound(self)
 		continue_requested.emit())
 	row.add_child(go)
-	_abandon_btn = UiKit.button(UiKit.tr_or("ui.lang.bo_luot", "Bỏ lượt"), Vector2(56, 40))
+	# 64 px (trước 56): bản Anh "Abandon" 8 px đậm không vừa lòng nút 56 → bị ngắt giữa chữ "Abando / n run" (ảnh duyệt 32 màn 30/10).
+	_abandon_btn = UiKit.button(UiKit.tr_or("ui.lang.bo_luot", "Bỏ lượt"), Vector2(64, 40))
 	_abandon_btn.name = "NutBoLuot"
 	_abandon_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_abandon_btn.add_theme_font_size_override("font_size", 8)

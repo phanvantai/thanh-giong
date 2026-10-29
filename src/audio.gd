@@ -127,7 +127,9 @@ var _next_loop_handle: int = 1
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 # --- nối RunController ---
-var _rc: RunController = null
+# Kiểu Node / Object, không ghi tên lớp RunController / World / Enemy / Player: autoload này biên dịch lúc khởi động — ghi tên lớp là kéo
+# cả lõi mô phỏng vào khởi động lạnh (07 §10 ≤ 3 s tới Làng; story 007 vòng 2). Khi có lượt thì các lớp đó đã nạp sẵn.
+var _rc: Node = null               # RunController
 var _room_music: String = ""       # bản của phòng hiện tại (phát lại sau hồi sinh)
 var _pending_tele: Dictionary = {} # uid báo trước -> sự kiện telegraph_ended dựng sẵn (chờ hết giờ)
 var _action_owners: Dictionary = {}  # uid quái đã tự phát enemy_action → không suy đòn từ báo trước nữa (không phát đôi)
@@ -397,13 +399,18 @@ func _warn_once(key: String, msg: String) -> void:
 # Nối RunController (nghe sự kiện mô phỏng)
 # ---------------------------------------------------------------------------
 func _on_node_added(n: Node) -> void:
-	if n is RunController and n != _rc:
-		attach_run(n as RunController)
+	if n != _rc and _is_run_controller(n):
+		attach_run(n)
+
+
+static func _is_run_controller(n: Node) -> bool:
+	var scr := n.get_script() as Script
+	return scr != null and scr.get_global_name() == &"RunController"
 
 
 ## Gắn một RunController: nghe `events_emitted`, đọc `rc.world` để bổ sung trường. Tự gọi khi RC vào cây cảnh;
 ## gọi tay được (test, RC ngoài cây). Gắn RC mới thì nhả RC cũ.
-func attach_run(rc: RunController) -> void:
+func attach_run(rc: Node) -> void:   # RunController
 	if rc == _rc:
 		return
 	detach_run()
@@ -438,18 +445,18 @@ func _on_rc_exiting() -> void:
 	detach_run()
 
 
-func _world() -> World:
+func _world() -> Object:   # World
 	return _rc.world if is_attached() else null
 
 
 func _on_rc_events(events: Array[Dictionary]) -> void:
-	var w: World = _world()
+	var w: Object = _world()
 	for e: Dictionary in events:
 		handle_run_event(e, w)
 
 
 ## Gắn vào giữa lượt (RC đã có World): nhạc phòng hiện tại, Ác Mộng, cận chết.
-func _sync_from_world(w: World) -> void:
+func _sync_from_world(w: Object) -> void:
 	set_nightmare(w.state.difficulty == "ac_mong")
 	if w.room != null:
 		_enter_room_music(w.room.room_type, w)
@@ -554,8 +561,8 @@ func play(id: String, volume_db: float = 0.0, pitch: float = 1.0, bus_override: 
 func _log_am(id: String) -> void:
 	if not OS.is_debug_build():
 		return
-	var w: World = _world()
-	print("AM %s t=%s" % [id, ("%.2f" % (w.step_index * World.DT)) if w != null else "-"])
+	var w: Object = _world()
+	print("AM %s t=%s" % [id, ("%.2f" % (w.step_index * w.DT)) if w != null else "-"])
 
 
 ## Lật một thẻ kỹ năng theo bậc ("thuong" | "quy" | "than"; 02 §12): lật + chuông ngọc nhỏ (Quý) / trống đồng (Thần).
@@ -583,7 +590,7 @@ func play_event(event_type: String) -> bool:
 
 ## Xử lý một sự kiện (Dictionary của Events.make): bổ sung trường từ World (nếu có), cập nhật trạng thái nhạc / cận chết /
 ## báo trước đang chờ, rồi phát âm theo luật đầu tiên khớp trong bảng `su_kien`. Trả true nếu có tiếng phát.
-func handle_run_event(e: Dictionary, w: World) -> bool:
+func handle_run_event(e: Dictionary, w: Object) -> bool:   # w: World
 	stats["su_kien"] = int(stats["su_kien"]) + 1
 	var ev: Dictionary = enrich_event(e, w)
 	_track_state(ev, w)
@@ -599,7 +606,7 @@ func _play_rule(ev: Dictionary) -> bool:
 
 
 ## Trạng thái theo sự kiện: nhạc theo phòng, giảm nhạc sạch phòng, lớp 2 trùm, cận chết, báo trước đang chờ.
-func _track_state(ev: Dictionary, w: World) -> void:
+func _track_state(ev: Dictionary, w: Object) -> void:
 	match str(ev.get("type", "")):
 		"room_started":
 			_run_over = false   # cùng RunController bắt đầu lượt mới
@@ -659,7 +666,7 @@ func _track_state(ev: Dictionary, w: World) -> void:
 				_play_music(sting, 0.01, STINGER_FADE_OUT)
 
 
-func _enter_room_music(room_type: String, w: World) -> void:
+func _enter_room_music(room_type: String, w: Object) -> void:
 	var chapter_music: String = _music_default
 	if w != null and w.rules != null:
 		chapter_music = str(w.rules.chapter(w.state.chapter).get("nhac", _music_default))
@@ -695,13 +702,13 @@ static func music_for_room(map: Dictionary, music_meta: Dictionary, room_type: S
 ## quái (enemy_hit, enemy_spawn_started, enemy_dash, enemy_action, boss_roar, phase_changed, status_applied):
 ##   kind, boss, elite (nếu sự kiện chưa có) + hp_ratio khi là trùm;
 ## telegraph_started: soft, owner_kind, owner_boss; skill_taken: bac, than_khi; player_hit/healed/revived: hp, hp_max.
-static func enrich_event(e: Dictionary, w: World) -> Dictionary:
+static func enrich_event(e: Dictionary, w: Object) -> Dictionary:   # w: World
 	if w == null:
 		return e
 	var add: Dictionary = {}
 	match str(e.get("type", "")):
 		"enemy_hit", "enemy_spawn_started", "enemy_dash", "enemy_action", "boss_roar", "phase_changed", "status_applied":
-			var en: Enemy = w.find_enemy(int(e.get("uid", -1)))
+			var en: Object = w.find_enemy(int(e.get("uid", -1)))   # Enemy
 			if en != null:
 				if not e.has("kind"):
 					add["kind"] = en.kind
@@ -723,7 +730,7 @@ static func enrich_event(e: Dictionary, w: World) -> Dictionary:
 				if tg.uid == uid:
 					add["soft"] = tg.soft
 					break
-			var owner: Enemy = w.find_enemy(int(e.get("owner", -1)))
+			var owner: Object = w.find_enemy(int(e.get("owner", -1)))
 			if owner != null:
 				add["owner_kind"] = owner.kind
 				add["owner_boss"] = owner.boss
@@ -806,9 +813,9 @@ func _reset_wade() -> void:
 
 
 ## Lội nước nông (`,`, `t` đang dâng): đọc ô dưới chân Long Quân mỗi khung → `player_waded`. Hóa Rồng (rồng lướt) / chết: im.
-func _tick_wading(w: World) -> void:
-	var p: Player = w.player
-	if p == null or w.grid == null or p.state == Player.State.DEAD or p.state == Player.State.DRAGON:
+func _tick_wading(w: Object) -> void:   # w: World
+	var p: Object = w.player   # Player
+	if p == null or w.grid == null or int(p.state) == _player_state(p, "DEAD") or int(p.state) == _player_state(p, "DRAGON"):
 		_reset_wade()
 		return
 	var moved: float = 0.0
@@ -827,8 +834,18 @@ func _tick_wading(w: World) -> void:
 		_play_rule({"type": SYNTH_PLAYER_WADED, "vao": int(r[0]) == 2, "tile": Grid.TILE_NAMES[w.grid.tile(c)]})
 
 
+static var _p_states: Dictionary = {}
+
+
+## Giá trị Player.State.<ten> đọc từ script của `p` (không ghi tên lớp Player — xem `_rc`).
+static func _player_state(p: Object, ten: String) -> int:
+	if _p_states.is_empty():
+		_p_states = (p.get_script() as Script).get_script_constant_map().get("State", {}) as Dictionary
+	return int(_p_states.get(ten, -1))
+
+
 func _process(_delta: float) -> void:
-	var w: World = _world()
+	var w: Object = _world()
 	if w == null:
 		_pending_tele.clear()
 		_reset_wade()
@@ -840,7 +857,7 @@ func _process(_delta: float) -> void:
 	for tg: Telegraph in w.telegraphs:
 		live[tg.uid] = true
 	var alive: Dictionary = {}
-	for en: Enemy in w.enemies:
+	for en: Object in w.enemies:
 		if en.alive:
 			alive[en.uid] = true
 	for syn: Dictionary in ended_telegraphs(_pending_tele, live, alive, _action_owners):

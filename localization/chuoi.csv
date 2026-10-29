@@ -3,12 +3,12 @@ ui.hud.phong,Phòng %d/%d,Room %d/%d
 ui.chon_the.tieu_de,Chọn kỹ năng,Choose a skill
 ui.chon_the.doi,Đổi (%d),Reroll (%d)
 ui.chon_the.doi_qc,xem quảng cáo,watch an ad
-ui.chon_the.doi_ngoc,10 ngọc,10 pearls
+ui.chon_the.doi_ngoc,10 ngọc,10 Pearls
 ui.chon_the.lan,Lần %d/%d,Stack %d/%d
 ui.tam_dung.tieu_de,Tạm dừng,Paused
 ui.tam_dung.tiep_tuc,Tiếp tục,Resume
 ui.tam_dung.bo_luot,Bỏ lượt,Abandon run
-ui.tam_dung.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon
+ui.tam_dung.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon?
 ui.hoi_sinh.tieu_de,Hồi sinh?,Revive?
 ui.hoi_sinh.qc,Xem quảng cáo · hồi 50%,Watch ad · 50% HP
 ui.hoi_sinh.ngoc,30 Ngọc,30 Pearls
@@ -16,7 +16,7 @@ ui.hoi_sinh.thoi,Thôi,No thanks
 ui.ket_qua.thang,THẮNG,VICTORY
 ui.ket_qua.thua,THUA,DEFEAT
 ui.ket_qua.bo,BỎ LƯỢT,ABANDONED
-ui.ket_qua.phong,Chương %d · phòng %d,Chapter %d · room %d
+ui.ket_qua.phong,Chương %d · phòng %d,Chapter %d · Room %d
 ui.ket_qua.bi_ha,Bị hạ bởi: %s,Defeated by: %s
 ui.ket_qua.choi_lai,Chơi lại,Play again
 ui.kiem_chu.tieu_de,Kiểm phông chữ (05 §8),Font check (05 §8)
@@ -38,7 +38,7 @@ kn.tr_hoi_15.ten,Hồi 15% máu,Heal 15% HP
 kn.kim_da_tia.ten,Đa Tia,Multishot
 kn.kim_ban_cheo.ten,Bắn Chéo,Diagonal Shot
 kn.kim_ban_nguoc.ten,Bắn Ngược,Rear Shot
-kn.kim_xuyen_giap.ten,Xuyên Giáp,Armor Pierce
+kn.kim_xuyen_giap.ten,Xuyên Giáp,Armour Pierce
 kn.kim_lien_xa.ten,Liên Xạ,Double Volley
 kn.thuy_song_cham.ten,Sóng Chậm,Slowing Wave
 kn.thuy_ne_don.ten,Thủy Độn,Water Evasion
@@ -104,7 +104,7 @@ sk.sk_moc_hoa.ten,Đuốc Rừng,Forest Torch
 sk.sk_moc_hoa.mo_ta,Đòn chính gây Cháy và Độc; dính cả hai ×2,Attacks Burn and Poison; both at once ×2
 sk.sk_hoa_tho.ten,Dung Nham,Lava Flow
 sk.sk_hoa_tho.mo_ta,Mỗi 5 s để vũng dung nham dưới chân,Every 5 s leave a lava pool underfoot
-sk.sk_tho_kim.ten,Giáp Đồng Đông Sơn,Đông Sơn Bronze Armor
+sk.sk_tho_kim.ten,Giáp Đồng Đông Sơn,Đông Sơn Bronze Armour
 sk.sk_tho_kim.mo_ta,Trúng đòn bắn 8 mảnh đồng; giảm thêm 10%,"When hit, fire 8 bronze shards; −10% damage"
 tk.tk_trong_dong.ten,Trống Đồng,Đông Sơn Drum
 tk.tk_trong_dong.mo_ta,"Mỗi {nhip} s sóng âm {ban_kinh} px: {he_so%} công, xóa đạn","Every {nhip} s a {ban_kinh} px sound wave: {he_so%} ATK, clears bullets"
@@ -115,7 +115,7 @@ tk.tk_chieng_dong.mo_ta,"Vào phòng mọi quái Choáng 1,5 s; chiêng mỗi 10
 tk.tk_long_chim_lac.ten,Lông Chim Lạc,Lạc Bird Feather
 tk.tk_long_chim_lac.mo_ta,"Tốc chạy +15%, Long Khí +50% nhanh","+15% move speed, Dragon Qi +50% faster"
 tk.tk_ngoc_bien.ten,Ngọc Biển Đông,East Sea Pearl
-tk.tk_ngoc_bien.mo_ta,Sạch phòng hồi 8% máu; vỏ sò nhặt +20%,Room clear heals 8% HP; +20% shells
+tk.tk_ngoc_bien.mo_ta,Sạch phòng hồi 8% máu; vỏ sò nhặt +20%,Room clear heals 8% HP; +20% Shells
 quai.cua_da.ten,Cua Đá,Stone Crab
 quai.sua_lua.ten,Sứa Lửa,Fire Jellyfish
 quai.ca_kiem.ten,Cá Kiếm,Swordfish
@@ -168,7 +168,7 @@ ui.goi_y.cham_dup,Chạm đúp để Hóa Rồng,Double-tap: Dragon Form
 ui.hoa_rong.ten,HÓA RỒNG,DRAGON FORM
 ui.hoa_rong.phu_trum,quật %s giữa sóng,lash the %s amid the waves
 ui.hoa_rong.phu,cuộn sóng %s,the %s surges
-ui.goi_y.mieu,Miếu — đi tới bàn thờ để dâng hương,Shrine — walk to the altar to burn incense
+ui.goi_y.mieu,Miếu — đi tới bàn thờ để dâng hương,Walk to the altar to burn incense
 ui.thong_bao.than_khi,Thần khí: %s,Relic: %s
 ui.thong_bao.song_ky,Song Kỹ: %s,Twin Art: %s
 ui.thong_bao.pha,%s nổi giận!,%s is enraged!
@@ -176,7 +176,7 @@ don.phun_nuoc,phun nước,water jets
 don.cham,chạm thân,contact
 don.kep,kẹp càng,claw pinch
 ui.mo_ta.lan_2, (lần 2: %s), (2nd: %s)
-ui.chon_the.phu_de,Phòng %d đã sạch · lấy một phép cho lượt này,Room %d cleared · take one art for this run
+ui.chon_the.phu_de,Phòng %d đã sạch · lấy một phép cho lượt này,Room %d cleared · take one skill for this run
 ui.chon_the.doi_the,Đổi thẻ,Reroll
 ui.chon_the.doi_mien_phi,còn %d lượt miễn phí,%d free left
 ui.chon_the.doi_cho,đợi thẻ lật…,cards still turning…
@@ -186,27 +186,27 @@ ui.chon_the.hoi_mau,Hồi máu,Healing
 ui.mieu.nhan_than_khi,Thần khí,Relic
 ui.so.ne,Né!,Dodge!
 ui.so.don,Độn!,Evade!
-ui.goi_y.tinh_anh,"Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn","Red-rimmed foes are Elites: tougher, drop more shells"
+ui.goi_y.tinh_anh,"Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn","Red-rimmed foes are Elites: tougher, drop more Shells"
 ui.goi_y.trum_phu,"Trùm phụ: né vạch son, đánh lúc nó trồi lên","Mini-boss: dodge the red lanes, strike when it surfaces"
 ui.goi_y.sau_da,Đứng sau đá để chặn đạn,Stand behind rocks to block bullets
 ui.goi_y.phong_1,"Thả tay là phóng lao. Kéo để chạy, né đạn hồng.","Let go to throw. Drag to run, dodge the pink shots."
-ui.goi_y.sat_nung,"Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!","Grab red-hot iron at a forge, throw it into Ngư Tinh's mouth!"
+ui.goi_y.sat_nung,"Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!",Grab red-hot iron from a forge and hurl it into the Fish Demon's maw!
 ui.goi_y.trum_ngu_tinh,Ngư Tinh hở đầu khi trườn lên bờ hay há miệng — đánh vào miệng há gấp ba,The Fish Demon shows its head when it lunges ashore or gapes — hit the open maw for triple damage
 ui.goi_y.trum_ngu_tinh_pha_2,Sàn đỏ chừa một khe xanh — vào khe trước khi sóng quét; tù và rúc là Cá Kiếm tới,The red floor leaves one green gap — get in before the wave sweeps; a conch horn means Swordfish
 ui.hoi_sinh.thieu_ngoc,Đang có %d Ngọc — cần %d,You have %d Pearls — need %d
 ui.ket_qua.het_lat_cat_chua_trum,Hết bản thử,End of the demo
 ui.mieu.mau_day,Máu đã đầy — không hồi thêm.,HP is already full — no extra healing.
-ui.chon_the.phu_de_cho,Ông Lão Chài bày %d phép Quý · chọn một,The Old Fisherman lays out %d Rare arts · pick one
-ui.hanh_trang.tieu_de,Hành Trang — mang theo một phép,Travel Pack — take one art along
-ui.hanh_trang.phu_de,Mặt Trống ban %d phép bậc %s · mang vào lượt này,The Bronze Drum grants %d %s arts · take one into this run
+ui.chon_the.phu_de_cho,Ông Lão Chài bày %d phép Quý · chọn một,The Old Fisherman lays out %d Rare skills · pick one
+ui.hanh_trang.tieu_de,Hành Trang — mang theo một phép,Travel Pack — take one skill along
+ui.hanh_trang.phu_de,Mặt Trống ban %d phép bậc %s · mang vào lượt này,The Bronze Drum grants %d %s skills · take one into this run
 ui.cho.tieu_de,Chợ phiên,Village Market
 ui.cho.ong_lao,Ông Lão Chài,Old Fisherman
-ui.cho.dang_co,Đang có %d vỏ sò,You have %d shells
+ui.cho.dang_co,Đang có %d vỏ sò,You have %d Shells
 ui.cho.di_tiep,Đi tiếp,Move on
 ui.cho.da_mua,Đã mua,Sold
-ui.cho.thieu,Thiếu %d sò,%d shells short
+ui.cho.thieu,Thiếu %d sò,%d Shells short
 ui.cho.ky_nang_quy,Kỹ năng Quý,Rare skill
-ui.cho.ky_nang_quy_mo_ta,Chọn 1 trong %d phép bậc Quý.,Pick 1 of %d Rare arts.
+ui.cho.ky_nang_quy_mo_ta,Chọn 1 trong %d phép bậc Quý.,Pick 1 of %d Rare skills.
 ui.cho.doi_the,+1 lượt đổi thẻ,+1 reroll
 ui.cho.doi_the_mo_ta,Thêm một lần đổi thẻ miễn phí trong lượt này.,One more free card reroll this run.
 ui.cho.thoai_1,"Có công mài sắt, có ngày nên kim. Cháu cứ thong thả mà chọn.","Grind iron long enough and it becomes a needle. Take your time, child."
@@ -223,14 +223,14 @@ ui.lang.lo_duc,Lò Đúc,Forge
 ui.lang.thu_tich,Thư Tịch,Codex
 ui.lang.thanh_tuu,Thành tựu,Feats
 ui.lang.trang_phuc,Trang phục,Outfits
-ui.lang.thu_thach,Thử thách,Daily trial
-ui.lang.ruong,Rương ngày,Daily chest
+ui.lang.thu_thach,Thử thách,Daily Trial
+ui.lang.ruong,Rương ngày,Daily Chest
 ui.lang.cua_hang,Cửa hàng,Shop
 ui.lang.cai_dat,Cài đặt,Settings
 ui.lang.sap_co,%s: sắp có,%s: coming soon
 ui.lang.luot_do,Chương %d · Phòng %d,Chapter %d · Room %d
 ui.lang.bo_luot,Bỏ lượt,Abandon run
-ui.lang.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon
+ui.lang.bo_luot_chac,Chắc chắn bỏ lượt,Really abandon?
 ui.lang.dang_chon,Chương %d · %s,Chapter %d · %s
 ui.lang.thoat_hoi,Thoát game?,Quit the game?
 ui.lang.thoat,Thoát,Quit
@@ -247,7 +247,7 @@ ui.chon_chuong.quay_lai,Quay lại,Back
 ui.chon_chuong.cap,Cấp %d,Lv %d
 ui.chon_chuong.vk_khoa,%s · thắng chương %d (Thường) để mở,%s · win chapter %d (Normal) to unlock
 ui.chuong.so,Chương %d,Chapter %d
-vk.lao_dong.ten,Lao Đồng,Bronze Spear
+vk.lao_dong.ten,Lao Đồng,Bronze Javelin
 vk.no_dong.ten,Nỏ Đồng,Bronze Crossbow
 vk.riu_xeo.ten,Rìu Xéo,Crescent Axe
 vk.long_chau.ten,Long Châu,Dragon Pearl
@@ -259,11 +259,11 @@ ui.ket_qua.ve_lang,Về Làng,To the village
 ui.tam_dung.ve_lang,Lưu và về Làng,Save & go to village
 ui.lang.con_luot_do,Còn lượt dở: Tiếp tục hoặc Bỏ lượt trước,Finish or abandon your current run first
 ui.mat_trong.tieu_de,Mặt Trống Đồng,Bronze Drum
-ui.mat_trong.goi_y,Chạm một ô để xem. Khắc ô bằng vỏ sò; hiệu quả có từ lượt sau.,Tap a cell to inspect it. Carve cells with shells; the bonus applies from your next run.
+ui.mat_trong.goi_y,Chạm một ô để xem. Khắc ô bằng vỏ sò; hiệu quả có từ lượt sau.,Tap a cell to inspect it. Carve cells with Shells; the bonus applies from your next run.
 ui.mat_trong.khac,Khắc,Carve
 ui.mat_trong.cap,Cấp %d/%d,Lv %d/%d
-ui.mat_trong.gia,Giá %d vỏ sò,Costs %d shells
-ui.mat_trong.thieu,Thiếu vỏ sò,Not enough shells
+ui.mat_trong.gia,Giá %d vỏ sò,Costs %d Shells
+ui.mat_trong.thieu,Thiếu vỏ sò,Not enough Shells
 ui.mat_trong.toi_da,Đã khắc đủ,Fully carved
 ui.mat_trong.vong_khoa,Vòng %d mở khi vòng %d đủ %d cấp (đang %d),Ring %d opens when ring %d has %d levels (now %d)
 ui.lo_duc.nang,Nâng,Upgrade
@@ -290,7 +290,7 @@ mt.mt_giap.mo_ta,−2% sát thương nhận mỗi cấp,−2% damage taken per l
 mt.mt_hoi_phong.ten,Hơi Biển,Sea Breath
 mt.mt_hoi_phong.mo_ta,Sạch phòng chiến đấu hồi 2 / 3 / 4 máu (cấp 1 / 2 / 3),Clearing a combat room heals 2 / 3 / 4 HP (level 1 / 2 / 3)
 mt.mt_nhat_so.ten,Lưới Chài,Fishing Net
-mt.mt_nhat_so.mo_ta,+6% vỏ sò mỗi cấp,+6% shells per level
+mt.mt_nhat_so.mo_ta,+6% vỏ sò mỗi cấp,+6% Shells per level
 mt.mt_chi_mang.ten,Mắt Rồng,Dragon Eye
 mt.mt_chi_mang.mo_ta,"+1,5% chí mạng mỗi cấp",+1.5% critical chance per level
 mt.mt_doi_the.ten,Gieo Quẻ,Cast Lots
@@ -303,7 +303,7 @@ mt.mt_phuc_mieu.ten,Hương Khói,Incense
 mt.mt_phuc_mieu.mo_ta,Miếu hồi thêm 10% (cấp 2: 20%),Shrines heal 10% more (lv 2: 20%)
 mt.mt_cho_re.ten,Bạn Chài,Fisher Friend
 mt.mt_cho_re.mo_ta,Chợ phiên giảm 15% (cấp 2: 30%),Market prices −15% (lv 2: −30%)
-mt.mt_sat_trum.ten,Trảm Tinh,Demon Slayer
+mt.mt_sat_trum.ten,Trảm Tinh,Boss Bane
 mt.mt_sat_trum.mo_ta,+8% sát thương lên trùm phụ và trùm (cấp 2: 16%),+8% damage to bosses and mini-bosses (lv 2: 16%)
 mt.mt_rua_che.ten,Rùa Che,Turtle Guard
 mt.mt_rua_che.mo_ta,Đòn đầu tiên trúng bạn mỗi phòng giảm 50% (cấp 2: 100%),The first hit you take each room is reduced 50% (lv 2: 100%)
@@ -322,9 +322,9 @@ mt.mt_cong_lon.mo_ta,Công +10%,Attack +10%
 mt.mt_hoi_trum_phu.ten,Nghỉ Chân,Rest Stop
 mt.mt_hoi_trum_phu.mo_ta,Hạ trùm phụ hồi thêm 30% (tổng 50%),Defeating a mini-boss heals 30% more (50% total)
 mt.mt_tinh_anh_so.ten,Săn Yêu,Demon Hunt
-mt.mt_tinh_anh_so.mo_ta,Tinh Anh rơi gấp đôi vỏ sò,Elites drop double shells
+mt.mt_tinh_anh_so.mo_ta,Tinh Anh rơi gấp đôi vỏ sò,Elites drop double Shells
 mt.mt_cho_them.ten,Chợ Lớn,Big Market
-mt.mt_cho_them.mo_ta,Chợ phiên có món thứ 4: 1 Thần khí chưa có (120 vỏ sò),Markets add a 4th item: a relic you don't have (120 shells)
+mt.mt_cho_them.mo_ta,Chợ phiên có món thứ 4: 1 Thần khí chưa có (120 vỏ sò),Markets add a 4th item: a relic you don't have (120 Shells)
 mt.mt_long_mach.ten,Long Mạch Hộ Mệnh,Dragon Vein
 mt.mt_long_mach.mo_ta,Tự hồi sinh 1 lần mỗi lượt với 40% máu,Revive once per run with 40% HP
 mt.mt_ngu_hanh.ten,Ngũ Hành Tương Sinh,Five Elements
@@ -346,7 +346,7 @@ ui.thu_tich.nhan.khao_co,Theo khảo cổ,Archaeology
 ui.thu_tich.nhan.sang_tao,Sáng tạo của game,Created for the game
 ui.thu_tich.nhan.chua_doi_chieu,Bản nháp,Draft
 ui.thu_tich.dai.quai,Quái,Foes
-ui.thu_tich.dai.trum_phu,Trùm phụ,Sub boss
+ui.thu_tich.dai.trum_phu,Trùm phụ,Mini-\nboss
 ui.thu_tich.dai.trum,Trùm,Boss
 ui.thu_tich.dai.vu_khi,Vũ khí,Arms
 ui.thu_tich.dai.van_hoa,Văn hóa,Lore
@@ -373,10 +373,10 @@ ui.cua_hang.da_khoi_phuc,Đã khôi phục %d giao dịch,Restored %d purchases
 ui.cua_hang.sp.llq_an_thuy_phu.ten,Ấn Thủy Phủ,Water Palace Seal
 ui.cua_hang.sp.llq_ngoc_120.ten,120 Ngọc Trai,120 Pearls
 ui.cua_hang.sp.llq_ngoc_650.ten,650 Ngọc Trai,650 Pearls
-ui.ket_qua.thuong_them,+50% vỏ sò (quảng cáo),+50% shells (ad)
+ui.ket_qua.thuong_them,+50% vỏ sò (quảng cáo),+50% Shells (ad)
 ui.ket_qua.vo_so_them,Vỏ sò: %d + %d,Shells: %d + %d
 ui.ket_qua.da_nhan_them,Đã nhận thêm,Bonus received
-ui.ket_qua.trang_moi,Thư Tịch mới: %s,New Codex pages: %s
+ui.ket_qua.trang_moi,Thư Tịch mới: %s,New in the Codex: %s
 ui.hud.phong_0,Bãi Biển,The Beach
 nguon.don,đòn,attack
 don.bong_no,bóng giả nổ,decoy burst
@@ -411,6 +411,13 @@ ui.goi_y.cong,Bắn vỡ cống để nước tràn ruộng — đứng ruộng 
 nguon.yeu_quai,Yêu quái,Demon
 quai.ret_tinh.ten,Rết Tinh,Centipede Demon
 quai.moc_tinh.ten,Mộc Tinh,Tree Demon
+pha.ngu_tinh.1,Ngư Tinh trồi lên!,The Fish Demon rises!
+pha.ngu_tinh.2,Ngư Tinh nổi giận!,The Fish Demon is enraged!
+pha.ngu_tinh.3,Lò rèn đỏ lửa!,The forges blaze red!
+pha.ho_tinh.1,Cáo già nghìn năm!,The thousand-year fox!
+pha.ho_tinh.2,Hồ Tinh hóa người!,The fox takes human form!
+pha.ho_tinh.3,Hồ Tinh cùng đường!,The fox is cornered!
+pha.moc_tinh.1,Cây quỷ nghìn năm!,The thousand-year demon tree!
 pha.moc_tinh.2,Cành quỷ vươn!,The demon branches reach out!
 pha.moc_tinh.3,Mộc Tinh bỏ chạy!,The Tree Demon uproots and runs!
 don.bo_ziczac,bò ziczac,zigzag crawl
@@ -446,11 +453,10 @@ don.moc_nhan.cham,chạm thân,body slam
 ui.tranh.tiep,Tiếp,Next
 ui.tranh.bo_qua,Bỏ qua,Skip
 ui.tranh.cham_de_tiep,Chạm để tiếp,Tap to continue
-ui.thu_tich.tranh_truyen,Tranh truyện,Story pictures
+ui.thu_tich.tranh_truyen,Tranh truyện,Story Paintings
 ui.ket.tieu_de,Lời kết,Epilogue
 ui.ket.cam_on,Cảm ơn bạn đã cùng Long Quân trừ yêu.,Thank you for driving out the demons with Long Quân.
 ui.ket.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (OFL) · Làm bằng Godot Engine,Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (OFL) · Made with Godot Engine
-# W3,# W3 (story 007 đánh đấm),# W3 (story 007 combat)
 ui.hoa_rong.phu_trum_c2,quật %s giữa đêm trăng,lash the %s under the moon
 ui.hoa_rong.phu_trum_c3,quật %s giữa rừng thiêng,lash the %s through the sacred forest
 ui.hoa_rong.phu_c2,cuộn gió %s,a gale sweeps %s
@@ -517,16 +523,16 @@ thanh_tuu.tt20.mo_ta,Một vũ khí lên cấp 5,Raise one weapon to level 5
 thanh_tuu.tt20.loi,Lò đúc đỏ suốt đêm; đồng tốt là đồng đã qua nhiều lửa.,The forge glows all night; good bronze is bronze that has known many fires.
 thanh_tuu.tt21.ten,Đủ binh khí,Full Armoury
 thanh_tuu.tt21.mo_ta,Mở cả 4 vũ khí,Unlock all 4 weapons
-thanh_tuu.tt21.loi,"Lao, nỏ, rìu, ngọc: mỗi thứ một tích, đủ cả bốn mới đủ chuyện.","Spear, crossbow, axe and pearl: four tales, and the story is whole."
+thanh_tuu.tt21.loi,"Lao, nỏ, rìu, ngọc: mỗi thứ một tích, đủ cả bốn mới đủ chuyện.","Javelin, crossbow, axe and pearl: four tales, and the story is whole."
 thanh_tuu.tt22.ten,Người mê truyền thuyết,Lorekeeper
 thanh_tuu.tt22.mo_ta,Mở đủ 30 trang Thư Tịch,Unlock all 30 Codex pages
 thanh_tuu.tt22.loi,"Truyện Lĩnh Nam chép trên giấy, sống trong lời kể bên bếp lửa.","Lĩnh Nam's tales were set down on paper, but they live by the hearth."
 thanh_tuu.tt23.ten,Bảy ngày thử thách,Seven Days of Trials
-thanh_tuu.tt23.mo_ta,Thắng 7 thử thách ngày (không cần liền),Win 7 daily trials (need not be in a row)
+thanh_tuu.tt23.mo_ta,Thắng 7 thử thách ngày (không cần liền),Win 7 Daily Trials (need not be in a row)
 thanh_tuu.tt23.loi,"Bảy bình minh, bảy con sóng lạ; biển thử người, người cũng thử biển.","Seven dawns, seven strange tides; the sea tested him, and he tested it back."
-thanh_tuu.tt24.ten,Một lao,One Spear
-thanh_tuu.tt24.mo_ta,"Thắng chương 1 bằng Lao Đồng, không lấy kỹ năng Kim nào",Win chapter 1 with the Bronze Spear and no Metal skills
-thanh_tuu.tt24.loi,"Một cây lao đồng, một tấm lòng, không cần thêm phép lạ.","One bronze spear, one steady heart, and no need for wonders."
+thanh_tuu.tt24.ten,Một lao,One Javelin
+thanh_tuu.tt24.mo_ta,"Thắng chương 1 bằng Lao Đồng, không lấy kỹ năng Kim nào",Win chapter 1 with the Bronze Javelin and no Metal skills
+thanh_tuu.tt24.loi,"Một cây lao đồng, một tấm lòng, không cần thêm phép lạ.","One bronze javelin, one steady heart, and no need for wonders."
 thanh_tuu.tt25.ten,Không cần phúc,No Blessing Needed
 thanh_tuu.tt25.mo_ta,"Thắng 1 chương, không hồi sinh, chọn Thần khí ở cả 2 Miếu",Win a chapter without reviving; take a Relic at both Shrines
 thanh_tuu.tt25.loi,Thần Miếu muốn chữa lành; người chỉ xin món thần khí rồi đi tiếp.,"The Shrine offered healing; he asked only for a relic, and walked on."
@@ -541,7 +547,7 @@ trang_phuc.tp_hac_long.loi,"Đen như vực sâu, viền lửa ma trơi xanh l�
 thu_thach.luat.dan_nhanh.ten,Sóng dữ,Raging Tide
 thu_thach.luat.dan_nhanh.mo_ta,"Đạn địch nhanh hơn 30%, không trần tốc","Enemy bullets 30% faster, no speed cap"
 thu_thach.luat.chi_riu.ten,Chỉ Rìu,Axe Alone
-thu_thach.luat.chi_riu.mo_ta,Bắt buộc dùng Rìu Xéo (chưa mở thì dùng Lao Đồng),Crescent Axe only (Bronze Spear if the Axe is locked)
+thu_thach.luat.chi_riu.mo_ta,Bắt buộc dùng Rìu Xéo (chưa mở thì dùng Lao Đồng),Crescent Axe only (Bronze Javelin while the Axe is locked)
 thu_thach.luat.mot_hanh.ten,Nhất hành,One Element
 thu_thach.luat.mot_hanh.mo_ta,Chỉ ra kỹ năng hành %s và trung tính,Only %s and neutral skills appear
 thu_thach.luat.tinh_anh.ten,Đêm yêu,Demon Night
@@ -582,19 +588,19 @@ ui.trang_phuc.chac_mua,Chắc chắn mua?,Buy it?
 ui.trang_phuc.mua,Mua · %d Ngọc,Buy · %d Pearls
 ui.trang_phuc.mua_tt,Mua %s,Buy %s
 ui.trang_phuc.can_ngoc,Cần %d Ngọc,Needs %d Pearls
-ui.trang_phuc.co_trong_atp,Có trong Ấn Thủy Phủ,In the Water Palace Seal
+ui.trang_phuc.co_trong_atp,Có trong Ấn Thủy Phủ,Comes with the\nWater Palace Seal
 ui.trang_phuc.hoac_ac_mong,hoặc thắng Ác Mộng chương %d,or win chapter %d on Nightmare
 ui.trang_phuc.da_mac,Đã khoác %s,Now wearing %s
 ui.trang_phuc.da_mua,Đã có %s — đang khoác,%s is yours — now wearing it
 ui.thu_thach.luat,Luật hôm nay,Today's rules
 ui.thu_thach.khong_hoi_sinh,Không có Hồi sinh? (ô Long Mạch Hộ Mệnh vẫn có tác dụng),No Revive? (the Dragon Vein cell still works)
 ui.thu_thach.thuong,Thưởng (một lần mỗi ngày),Rewards (once a day)
-ui.thu_thach.thuong_thang,Thắng: 300 vỏ sò + 10 Ngọc Trai,Win: 300 shells + 10 Pearls
-ui.thu_thach.thuong_phong10,Tới phòng 10: 100 vỏ sò,Reach room 10: 100 shells
+ui.thu_thach.thuong_thang,Thắng: 300 vỏ sò + 10 Ngọc Trai,Win: 300 Shells + 10 Pearls
+ui.thu_thach.thuong_phong10,Tới phòng 10: 100 vỏ sò,Reach room 10: 100 Shells
 ui.thu_thach.da_nhan,Đã nhận hôm nay,Claimed today
 ui.thu_thach.vu_khi_ep,Vũ khí theo luật,Weapon set by the rules
 ui.thu_thach.vu_khi,Vũ khí,Weapon
-ui.ruong.vo_so,%d vỏ sò,%d shells
+ui.ruong.vo_so,%d vỏ sò,%d Shells
 ui.ruong.ngoc,%d Ngọc Trai,%d Pearls
 ui.ruong.doi_the,%d lượt đổi thẻ dự trữ (lượt sau),%d spare reroll (next run)
 ui.ruong.thu.thu2,Thứ Hai,Monday
@@ -637,14 +643,20 @@ ui.cai_dat.xoa_chac_2,Xóa hết — không lấy lại được,Erase all — t
 ui.cai_dat.phien_ban,Phiên bản %s,Version %s
 ui.cai_dat.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (SIL OFL 1.1) · Làm bằng Godot Engine (MIT),Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (SIL OFL 1.1) · Made with Godot Engine (MIT)
 ui.cai_dat.chua_co_qc,Bản này chưa có quảng cáo thật — không thu thập dữ liệu,This build has no real ads — no data is collected
-ui.thu_tich.luyen_trum,Luyện trùm,Boss practice
+ui.thu_tich.luyen_trum,Luyện trùm,Boss Practice
 ui.thu_tich.khong_thuong,Không nhận thưởng,No rewards
 ui.ket_qua.luyen_xong,LUYỆN XONG,PRACTICE DONE
-ui.ket_qua.luyen_trum,Luyện trùm · %s · không nhận thưởng,Boss practice · %s · no rewards
-ui.ket_qua.thu_thach,Thử thách ngày · %s,Daily trial · %s
+ui.ket_qua.luyen_trum,Luyện trùm · %s · không nhận thưởng,Boss Practice · %s · no rewards
+ui.ket_qua.thu_thach,Thử thách ngày · %s,Daily Trial · %s
 ui.ket_qua.ve_thu_tich,Về Thư Tịch,Back to the Codex
-ui.ket_qua.thuong_thu_thach,"Thử thách ngày: +%d vỏ sò, +%d Ngọc","Daily trial: +%d shells, +%d Pearls"
+ui.ket_qua.thuong_thu_thach,"Thử thách ngày: +%d vỏ sò, +%d Ngọc","Daily Trial: +%d Shells, +%d Pearls"
 ui.ket_qua.ngoc_them,+%d Ngọc Trai,+%d Pearls
-ui.ket_qua.thanh_tuu_moi,Thành tựu mới: %s,New feat: %s
-ui.ket_qua.trang_phuc_moi,Trang phục mới: %s,New outfit: %s
-ui.ket_qua.ky_nang_moi,Kỹ năng mới mở: %s,New skills unlocked: %s
+ui.ket_qua.thanh_tuu_moi,Thành tựu mới: %s,Feats earned: %s
+ui.ket_qua.trang_phuc_moi,Trang phục mới: %s,Outfit unlocked: %s
+ui.ket_qua.ky_nang_moi,Kỹ năng mới mở: %s,Skills unlocked: %s
+ui.thong_bao.dang_nuoc,Long Quân dâng nước phá hang!,Long Quân raises the waters to break the den!
+ui.hoa_rong.trien,TRỪ\nYÊU,SLAY\nEVIL
+vk.riu_xeo.cap3,Cấp 3: tầm bay +24 px,Lv 3: flight range +24 px
+vk.riu_xeo.cap5,Cấp 5: lúc quay về nảy sang 1 quái gần,"Lv 5: on the way back, bounces to a nearby foe"
+vk.long_chau.cap3,Cấp 3: làm chậm 25%,Lv 3: slows foes by 25%
+vk.long_chau.cap5,Cấp 5: nảy thêm 2 quái (80% sát thương),Lv 5: bounces to 2 more foes (80% damage)

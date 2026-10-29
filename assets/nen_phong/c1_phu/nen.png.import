@@ -1,12 +1,9 @@
 [remap]
 
-importer="texture"
+importer="llq.astc8"
 type="CompressedTexture2D"
 uid="uid://bhekrk3nlth4k"
 path="res://.godot/imported/nen.png-6241a19a096c3f3d0ba0711004040ef9.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
@@ -15,26 +12,5 @@ dest_files=["res://.godot/imported/nen.png-6241a19a096c3f3d0ba0711004040ef9.ctex
 
 [params]
 
-compress/mode=4
-compress/high_quality=true
-compress/lossy_quality=0.9
-compress/uastc_level=2
-compress/rdo_quality_loss=1.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+va="ZQQAAEQFPZhhZi4U//8PDw8HAwFSBwAAFAVDsaJNafgsAAVyf38/qBwKAABEA5d+u2SzKgHweDgcDgMAtgsAAO/AnJSrlZQWAAQAUltqQl/pDAAASshjbMxyX8kJBSU/v19VVUcQAAAYwS6xGlTKAAAAgN3Ui5Q8xBAAAEQFZyHm6DpUAQMHDPz4HB+mKwAARAXfNNowfVcAAAAAP3/AACUvAADRaYJBtDYdh4uOAtxRKhbAgDAAAFQBzUOdalMBOBCAA7JQOXCzMQAAdYh6Q13HloH4UIULQAdwAG82AABiiTaRGaN/Ptl3TxVe9NX+5zYAAEQFE6gj7ilXAz////CAAACKNwAA/SjjCXm5QrMbUGlWbpduoAE6AABUw9JSA1g4tDlXBzNYB8pAJzsAADQjSXWVJ7Jzb790WHd/f70uOwAACMU+SqqqqqgKpcCJ0AgEgPE8AABLABO2WSOBBBSQghJSSBoTN0wAAEsAA6U4AyWkkIQSZrNEFkklTwAA8YkCLF5r+72EVT39tmCIZPlPAAArsMXickYmExBQIhsWBEUpiFEAAEQFkxki6CkWDwMAAMDwfB+0UQAASwALpVhTgYQUFKqmpt1IQeRTAAD+AGHUoZPx7h/qpUWhp8x4DFoAAEQFOTpVoaw2AIDB4eHBgwObXgAARK0STKjmn7k4H4eExsPDx5phAABlSKDJsKJllhR+FA+Hh+NnGmQAAO8AQ7M7TpSLAJYAAMAB8ZIbZAAAZgDRXnlVnQMDCwAcAFgAABNuAAA0I1nejGJzd3n4MlCGPHBQE3EAAHmITOz/IlHFdLAwAQEBASE="
+md5="e8ae6ca6c03797b95fb504caf0f34472"

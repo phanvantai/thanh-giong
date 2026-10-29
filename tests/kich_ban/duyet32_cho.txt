@@ -1,0 +1,15 @@
+# duyet32_cho.txt — ảnh duyệt 05 §10 màn 15 (Chợ phiên 4 món: ô Mặt Trống "Chợ Lớn" mt_cho_them trong hồ sơ duyet32_cho.json).
+# Đường đi theo mieu_cho.txt.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_cho.txt --seed=5 --bat-tu --phong=11 --het-sau=0 --vo-so=150 --ho-so=res://tests/ho_so/duyet32_cho.json [--toc=4]
+cho 0.5
+giu 135 400
+keo -21 -21 0.1
+cho 0.85
+keo 21 -9 0.1
+cho 2.6
+keo 25 0 0.1
+cho_cho
+nha
+cho 0.8
+anh 15_cho_phien.png
+thoat

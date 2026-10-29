@@ -1,0 +1,14 @@
+# duyet32_moc_tinh.txt — ảnh duyệt 05 §10 màn 18 (Mộc Tinh, bốn trống, bộ đếm HUD "Trống 2/4"). Đường đi theo trum_moc_tinh.txt.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_moc_tinh.txt --seed=5 --bat-tu --chuong=3 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
+cho 1.5
+giu 135 330
+keo 27 -14 0.05
+cho 0.95
+nha
+giu 135 330
+keo -30 -2 0.05
+cho 1.85
+nha
+cho 0.3
+anh 18_moc_tinh_trong.png
+thoat

@@ -812,6 +812,7 @@ func _open_panel(kind: String, title: String, title_size: int = 16, title_col: C
 	dim.color = Color(UiKit.MUC * 0.5, CardPick.DIM)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.z_index = CardPick.PANEL_Z   # trên các lớp z của thẻ (CardPick.CARD_Z — gom lô thẻ, story 007 vòng 2)
 	_root.add_child(dim)
 	_panel = PanelContainer.new()
 	var sb := UiKit.frame_style(UiKit.Frame.DONG).duplicate() as StyleBox

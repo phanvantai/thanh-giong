@@ -155,9 +155,12 @@ func _build_cards(vp: Vector2, y: float) -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.alignment = BoxContainer.ALIGNMENT_CENTER
 		box.add_theme_constant_override("separation", -3)
-		box.position = v.position * K
-		box.size = v.size * K
-		var nm := UiKit.label(ChapterSelect.weapon_name(id), 8, UiKit.GIAY, true)
+		# Ô chữ rộng gần hết thẻ (3 px mỗi bên) và tên hạ cỡ 8 → 6 px cho vừa: bản Anh "Bronze Crossbow" / "Bronze Javelin" dài hơn ô
+		# 53 px của khung (tests/kiem_chu_man.gd: chữ tràn khỏi nút The_no_dong). Tên đủ cỡ 12 px nằm ở bảng dưới.
+		box.position = Vector2(3.0, v.position.y * K)
+		box.size = Vector2(CARD.x - 6.0, v.size.y * K)
+		var nm_text := ChapterSelect.weapon_name(id)
+		var nm := UiKit.label(nm_text, UiKit.fit_px(nm_text, 8, 6, CARD.x - 6.0), UiKit.GIAY, true)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(nm)
 		var lv := UiKit.label("", 8, UiKit.GIAY_TOI)

@@ -1,0 +1,10 @@
+# duyet32_mieu.txt — ảnh duyệt 05 §10 màn 14 (Miếu). Đường đi theo mieu.txt.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_mieu.txt --seed=5 --bat-tu --phong=5 [--toc=4]
+cho 0.5
+giu 135 400
+keo 0 -30 0.1
+cho_mieu
+nha
+cho 0.8
+anh 14_mieu.png
+thoat

@@ -158,6 +158,7 @@ func _process(_delta: float) -> void:
 			print("HN-DOI-TUONG phong=%d obj=%d res=%d node=%d orphan=%d nho_tinh=%.1f MB" % [ri, Performance.get_monitor(Performance.OBJECT_COUNT),
 				Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+			print_textures(ri)
 		_room_t0 = _t
 		_room.clear()
 		_room_max = {"dan_dich": eb, "quai": en}
@@ -191,6 +192,71 @@ func _notification(what: int) -> void:
 		if not _summary_done and not _all.is_empty():
 			_print_room()
 			_print_summary("dung")
+
+
+## Story 007 vòng 2 (bộ nhớ): texture đang giữ (Godot 4.7 không có RenderingServer.texture_debug_usage) — gom từ bộ đệm UiKit, mọi nút
+## trong cây (thuộc tính kiểu Texture2D / material) và bộ đệm tờ của WorldView / ChainView (Dictionary / Array một tầng). Cỡ ước theo định
+## dạng GPU (`texture_get_format`) + mipmap (tờ có mipmap trừ nen_phong, ui/man). Dòng `HN-TEX` (tổng), `HN-TEX-NHOM` (theo thư mục).
+const BPP := {Image.FORMAT_L8: 8.0, Image.FORMAT_LA8: 16.0, Image.FORMAT_R8: 8.0, Image.FORMAT_RG8: 16.0, Image.FORMAT_RGB8: 32.0,
+	Image.FORMAT_RGBA8: 32.0, Image.FORMAT_RGBA4444: 16.0, Image.FORMAT_DXT1: 4.0, Image.FORMAT_DXT5: 8.0, Image.FORMAT_BPTC_RGBA: 8.0,
+	Image.FORMAT_ETC2_RGB8: 4.0, Image.FORMAT_ETC2_RGBA8: 8.0, Image.FORMAT_ASTC_4x4: 8.0, Image.FORMAT_ASTC_8x8: 2.0}
+
+
+static func print_textures(ri: int) -> void:
+	var seen := {}
+	var tree := Engine.get_main_loop() as SceneTree
+	for v: Variant in UiKit._cache.values():
+		_gom_tex(v, seen)
+	if tree != null:
+		var st: Array[Node] = [tree.root]
+		while not st.is_empty():
+			var n: Node = st.pop_back()
+			for pr: Dictionary in n.get_property_list():
+				if int(pr["type"]) in [TYPE_OBJECT, TYPE_DICTIONARY, TYPE_ARRAY]:
+					_gom_tex(n.get(str(pr["name"])), seen, 1)
+			st.append_array(n.get_children(true))
+	var tong := 0
+	var nhom := {}
+	var ds: Array = []
+	for rid: RID in seen:
+		var t: Texture2D = seen[rid]
+		var fmt := RenderingServer.texture_get_format(rid)
+		var path := t.resource_path
+		var mip := not (path.contains("nen_phong/") or path.contains("ui/man/") or path == "")
+		var bpp: float = BPP.get(fmt, 32.0)
+		var b := int(t.get_width() * t.get_height() * bpp / 8.0 * (4.0 / 3.0 if mip else 1.0))
+		tong += b
+		var g := path.get_base_dir().trim_prefix("res://assets/") if path != "" else "(sinh lúc chạy)"
+		if g.begins_with("nen_phong/"):
+			g = "nen_phong/" + path.get_file()
+		nhom[g] = int(nhom.get(g, 0)) + b
+		ds.append([b, "%dx%d fmt=%d %s" % [t.get_width(), t.get_height(), fmt, path]])
+	ds.sort_custom(func(x: Array, y: Array) -> bool: return int(x[0]) > int(y[0]))
+	print("HN-TEX phong=%d so=%d tong_uoc=%.1f MB (Godot tex=%.1f)" % [ri, seen.size(), tong / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+	var ks := nhom.keys()
+	ks.sort_custom(func(x: String, y: String) -> bool: return int(nhom[x]) > int(nhom[y]))
+	print("HN-TEX-NHOM " + ", ".join(ks.map(func(k: String) -> String: return "%s=%.1f" % [k, int(nhom[k]) / 1048576.0])))
+	for i in mini(20, ds.size()):
+		print("HN-TEX %.2f MB %s" % [int(ds[i][0]) / 1048576.0, str(ds[i][1])])
+
+
+static func _gom_tex(v: Variant, seen: Dictionary, sau: int = 2) -> void:
+	if v is AtlasTexture:
+		_gom_tex((v as AtlasTexture).atlas, seen, sau)
+	elif v is Texture2D:
+		var rid := (v as Texture2D).get_rid()
+		if rid.is_valid() and not seen.has(rid):
+			seen[rid] = v
+	elif v is ShaderMaterial and sau > 0:
+		for u: Dictionary in (v as ShaderMaterial).shader.get_shader_uniform_list() if (v as ShaderMaterial).shader != null else []:
+			_gom_tex((v as ShaderMaterial).get_shader_parameter(str(u["name"])), seen, 0)
+	elif v is Dictionary and sau > 0:
+		for x: Variant in (v as Dictionary).values():
+			_gom_tex(x, seen, sau - 1)
+	elif v is Array and sau > 0:
+		for x: Variant in (v as Array):
+			_gom_tex(x, seen, sau - 1)
 
 
 func _screen(w: World) -> String:

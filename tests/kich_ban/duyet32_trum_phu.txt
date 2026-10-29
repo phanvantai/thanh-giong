@@ -1,0 +1,8 @@
+# duyet32_trum_phu.txt — ảnh duyệt 05 §10 màn 16 (trùm phụ Thuồng Luồng + thanh máu trùm) và 19 (Hóa Rồng: băng HÓA RỒNG + triện).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_trum_phu.txt --seed=5 --bat-tu --long-khi=100 --phong=10 [--toc=4]
+cho 3.0
+anh 16_trum_phu.png
+cham_dup 135 300
+cho 0.35
+anh 19_hoa_rong.png
+thoat

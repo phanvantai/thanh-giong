@@ -27,7 +27,7 @@
       "id": "trum_phu",
       "ten": {
         "vi": "Trùm phụ",
-        "en": "Sub-bosses"
+        "en": "Mini-bosses"
       }
     },
     {
@@ -316,7 +316,7 @@
       },
       "chu": {
         "vi": "Yêu Binh Khiên là lính yêu giữ hang cho Hồ Tinh, do game dựng nên. Tấm khiên chặn đạn bắn vào mặt trước, nhưng Xuyên Giáp, Rìu Xéo, Long Châu và đạn nảy vẫn qua được. Đến gần, nó vạch một đường rồi đâm giáo dài; hãy lùi ra, vòng sang sườn hoặc ra sau lưng mà đánh.",
-        "en": "Demon Shieldbearers guard the Nine-Tailed Fox's cave; they were made for this game. Their shield blocks shots from the front, but Armor Pierce, the Crescent Axe, the Dragon Pearl and bouncing shots get through. Up close, one marks a line and thrusts a long spear; back off, then circle to its flank or back."
+        "en": "Demon Shieldbearers guard the Nine-Tailed Fox's cave; they were made for this game. Their shield blocks shots from the front, but Armour Pierce, the Crescent Axe, the Dragon Pearl and bouncing shots get through. Up close, one marks a line and thrusts a long spear; back off, then circle to its flank or back."
       },
       "nhan": "sang_tao",
       "mo_khi": {
@@ -481,7 +481,7 @@
       },
       "goi_y": {
         "vi": "Hạ trùm phụ chương 1 lần đầu",
-        "en": "Defeat the chapter 1 sub-boss for the first time"
+        "en": "Defeat the chapter 1 mini-boss for the first time"
       },
       "hinh": "trum/thuong_luong.png",
       "nguon": [
@@ -507,7 +507,7 @@
       },
       "goi_y": {
         "vi": "Hạ trùm phụ chương 2 lần đầu",
-        "en": "Defeat the chapter 2 sub-boss for the first time"
+        "en": "Defeat the chapter 2 mini-boss for the first time"
       },
       "hinh": "trum/cao_ba_duoi.png",
       "nguon": [
@@ -534,7 +534,7 @@
       },
       "goi_y": {
         "vi": "Hạ trùm phụ chương 3 lần đầu",
-        "en": "Defeat the chapter 3 sub-boss for the first time"
+        "en": "Defeat the chapter 3 mini-boss for the first time"
       },
       "hinh": "trum/ret_tinh.png",
       "nguon": [

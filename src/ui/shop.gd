@@ -91,8 +91,8 @@ func available() -> bool:
 
 
 static func product_name(id: String) -> String:
-	var fb := {"llq_an_thuy_phu": "Ấn Thủy Phủ", "llq_ngoc_120": "120 Ngọc Trai", "llq_ngoc_650": "650 Ngọc Trai"}
-	return UiKit.tr_or("ui.cua_hang.sp.%s.ten" % id, str(fb.get(id, id)))
+	# Tên ở chuoi.csv `ui.cua_hang.sp.<id>.ten` (tests/test_ngon_ngu.gd chốt đủ mọi id của CuaHang) — không giữ bản dự phòng chữ Việt.
+	return UiKit.tr_or("ui.cua_hang.sp.%s.ten" % id, id)
 
 
 # --- Dựng màn ---------------------------------------------------------------------------------------------------

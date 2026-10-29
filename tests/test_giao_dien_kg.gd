@@ -75,12 +75,13 @@ func test_dan_dich_ve_1_1_o_vua_khit(t: Object) -> bool:
 	var tight: Array = info.get("khung_theo_hang", [])
 	var k := UiKit.ti_le(info)
 	for row in mini(tight.size(), bv._enemy_sizes.size()):
-		var mm := bv._enemy_mmi[row].multimesh
-		var aabb := mm.mesh.get_aabb()
+		# story 007 vòng 2: một MultiMesh đĩa trên atlas — quad đơn vị × cỡ của hàng (`_disc_size`), khung = ô UV trong atlas
 		var want := float(tight[row]) * k * bv.enemy_vis_scale
-		t.near(aabb.size.x, want, 0.01, "hàng %d: quad %.1f px logic = ô vừa khít %d × %.2f" % [row, aabb.size.x, int(tight[row]), k])
-		var tex := bv._enemy_frames[row][0] as Texture2D
-		t.eq(tex.get_width(), int(tight[row]), "hàng %d: texture cắt giữa ô cỡ %d" % [row, int(tight[row])])
+		var got: float = bv._disc_size[row].x
+		t.near(got, want, 0.01, "hàng %d: quad %.1f px logic = ô vừa khít %d × %.2f" % [row, got, int(tight[row]), k])
+		var o_khung: PackedVector4Array = (bv._disc_mm.material as ShaderMaterial).get_shader_parameter("o_khung")
+		var r: Vector4 = o_khung[bv._disc_base[row]]
+		t.eq(roundi(r.z * bv._disc_mm.texture.get_width()), int(tight[row]), "hàng %d: khung cắt giữa ô cỡ %d trong atlas" % [row, int(tight[row])])
 	_free_run(t, rc)
 	return true
 

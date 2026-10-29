@@ -1,0 +1,11 @@
+# duyet32_thua.txt — ảnh duyệt 05 §10 màn 21 (Hồi sinh?) và 22 (Kết quả thua: Bị hạ bởi + mẹo). Không bất tử: đứng yên tới chết ở
+# Thuồng Luồng (như chet_tat_app.txt).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_thua.txt --seed=5 --moi --phong=10 [--toc=4]
+cho_hoi_sinh
+cho 0.8
+anh 21_hoi_sinh.png
+chon_hoi_sinh khong
+cho_ket_qua
+cho 2.5
+anh 22_ket_qua_thua.png
+thoat

@@ -151,7 +151,9 @@ static func card(variant: int, margin: Vector4 = Vector4(10, 8, 10, 8)) -> Panel
 
 
 static func wrap_label(text: String, size: int, color: Color, width: float, is_bold: bool = false) -> Label:
-	var l := UiKit.label(text, size, color, is_bold)
+	# Chống lẻ một chữ ở dòng cuối ("…vẫn có tác / dụng)", "…dành cho lượt / sau." — ảnh duyệt 32 màn 30/10) như mô tả thẻ kỹ năng;
+	# CardPick.no_widow đo bằng phông thường nên chỉ áp cho nhãn không đậm.
+	var l := UiKit.label(text if is_bold else CardPick.no_widow(text, size, width - 2.0), size, color, is_bold)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(width, 0)
 	return l

@@ -207,6 +207,15 @@ phòng chiến đấu đầu tiên có tường ở lượt 1 ("Đứng sau đá
   | Tinh Anh | Elite |
   | Ác Mộng | Nightmare |
   | Tương truyền / Theo khảo cổ / Sáng tạo của game | Legend says / Archaeology / Created for the game |
+  | Trùm / Trùm phụ | Boss / **Mini-boss** (không "Sub boss") |
+  | Kỹ năng / phép (thẻ) | **skill** — "art" chỉ trong Twin Art (Song Kỹ) |
+  | Lao Đồng / Nỏ Đồng / Rìu Xéo / Long Châu | **Bronze Javelin** (lao là để ném — không "Spear") / Bronze Crossbow / **Crescent Axe** (lưỡi xéo hình thuyền, bay vòng cung rồi về tay — không "Slant Axe") / Dragon Pearl |
+  | Thành tựu / Trang phục / Thử thách ngày / Rương ngày / Luyện trùm / Tranh truyện | Feats / Outfits / Daily Trial / Daily Chest / Boss Practice / Story Paintings (tên màn viết hoa từng chữ) |
+  | Cấp (vũ khí, ô Mặt Trống) | Lv |
+
+  Chính tả Anh–Anh (Armour, colour, Armoury). Vỏ Sò / Ngọc Trai là tên tiền: viết hoa **Shells / Pearls** ở chữ giao diện; lời văn (`*.loi`,
+  thoại Ông Lão Chài, lời rương) giữ chữ thường. Tên riêng giữ dấu cả trong bản Anh: Lạc Long Quân, Long Quân, Âu Cơ, Đông Sơn, Long Biên,
+  Lĩnh Nam chích quái; tên quái / trùm luôn dịch nghĩa (Fish Demon, không "Ngư Tinh"). `tests/test_ngon_ngu.gd` chặn chữ Việt ngoài các tên này.
 
 - Tên quái dịch nghĩa (Tôm Binh → Shrimp Soldier). Tranh truyện tiếng Anh dịch sau khi lời tiếng Việt đã khóa (03 §1.3).
 
@@ -233,3 +242,10 @@ nút chồng, chữ tràn ô, vùng an toàn, đạn khó thấy. Tên ảnh `ma
 | 14 | Miếu | 30 | Thử thách ngày |
 | 15 | Chợ phiên (4 món) | 31 | Rương ngày |
 | 16 | Trùm phụ + thanh máu trùm | 32 | Cửa hàng (Stub) + Cài đặt (2 ảnh) |
+
+**Cách chụp (story 007, 30/10/2026).** Khung thứ hai "292 × 633" ở trên tính theo phóng nguyên ×4 cũ; bản game phóng lẻ (`main.gd::_apply_pixel_scale`,
+s = min(rộng/270, cao/480)) nên mọi máy dài hơn 16:9 đều có **bề ngang logic 270**: iPhone 1170 × 2532 → s 4,33 → **270 × 584**. Hai khung chụp
+thật: **270 × 480** (Pixel 3 `adb shell wm size 1080x1920`) và **270 × 584 + đệm an toàn 33 px** (tai thỏ iPhone 47 pt; `wm size 1080x2337`
++ `--dem-an-toan=33`), trả `wm size reset` sau khi chụp. Kịch bản `tests/kich_ban/duyet32_*.txt` (`*_en.txt` cho bản Anh, cờ `--ngon-ngu=en`),
+ảnh ở `production/qa/evidence/story-007/32-man/<khung>/<vi|en>/NN_<màn>.png`. Soát tự động trước khi chụp: `tests/test_ngon_ngu.gd` (khóa dịch,
+chữ cứng, chữ Việt trong bản Anh) và `tests/kiem_chu_man.gd` (chữ tràn khung / khỏi nút / khỏi màn ở cả hai khung, nút < 36 px).

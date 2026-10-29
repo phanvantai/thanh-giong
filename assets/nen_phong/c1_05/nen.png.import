@@ -1,12 +1,9 @@
 [remap]
 
-importer="texture"
+importer="llq.astc8"
 type="CompressedTexture2D"
 uid="uid://chedjbniaamwk"
 path="res://.godot/imported/nen.png-8a9f4f9d45e0f6b697c4873f074a4007.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
@@ -15,26 +12,5 @@ dest_files=["res://.godot/imported/nen.png-8a9f4f9d45e0f6b697c4873f074a4007.ctex
 
 [params]
 
-compress/mode=4
-compress/high_quality=true
-compress/lossy_quality=0.9
-compress/uastc_level=2
-compress/rdo_quality_loss=1.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+va="czoAADTFNp5MX/11r791f244xFiCRwAAFHEGrM9ar9tSUEZBg421do5HAABEBTGTqdHOUP///39/Pz8fBXYAAFWIAiNl73mjNqly9r93XQfUdwAAdRCkiEzWXoJtruO3IKgwAA=="
+md5="e3087f4bd61c65821c6bf8f133c0a1c2"

@@ -1,0 +1,13 @@
+# duyet32_thang.txt — ảnh duyệt 05 §10 màn 23 (Kết quả thắng: chạy số + thẻ mới): Ngư Tinh phòng 20 như trum_ngu_tinh.txt, hồ sơ kiểm thử
+# mới (--moi: thắng chương 1 lần đầu → kỹ năng / trang mới).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_thang.txt --seed=5 --moi --bat-tu --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu [--toc=4]
+cho 104
+giu 135 300
+keo 6 19 0.05
+cho 4.5
+nha
+cho 11
+cho_ket_qua
+cho 4.5
+anh 23_ket_qua_thang.png
+thoat

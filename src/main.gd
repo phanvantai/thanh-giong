@@ -78,13 +78,17 @@ const MAC_WINDOW_MSG := "LỖI: CẤM chạy game có cửa sổ trên Mac (lu�
 	+ "(run_tests, phat_lai, mo_phong, bot). Muốn xem / chơi / chụp / quay: tools/pixel3.sh (bao-cao/choi-thu/PIXEL3.md)."
 
 var args: Dictionary = {}
-var run: RunController
-var world_view: WorldView
-var hud: Hud
-var overlay: RunOverlay
-var script_input: ScriptInput
-var perf: PerfProbe
-var showcase: Showcase
+# Kiểu cơ sở (Node / CanvasLayer / RefCounted), KHÔNG ghi tên lớp của phần lượt (RunController, WorldView, Hud, RunOverlay, ScriptInput, …):
+# ghi tên lớp là Godot biên dịch cả cây phụ thuộc (lõi World, view, HUD, bot — ~42 nghìn dòng) lúc nạp main.gd → khởi động lạnh 3,5 s
+# trên Pixel 3 (07 §10: ≤ 3 s tới Làng; bao-cao/2026-10-29-hieu-nang-story007.md vòng 2). Lớp của phần lượt / màn meta nạp khi cần
+# qua `lop()`; Làng hiện thì `_preload_run()` biên dịch run.tscn ở luồng nền.
+var run: Node                      # RunController (scenes/run.tscn)
+var world_view: Node2D             # WorldView
+var hud: CanvasLayer               # Hud
+var overlay: CanvasLayer           # RunOverlay
+var script_input: RefCounted       # ScriptInput
+var perf: Node                     # PerfProbe
+var showcase: Node                 # Showcase
 var _screen: String = ""            # "phong" (lượt) | "kiem_chu" | "lang" | "chon_chuong"
 var _font_check: Control
 var _quitting: bool = false
@@ -92,23 +96,24 @@ var _script_errors: PackedStringArray = PackedStringArray()
 var _safe_top: float = 0.0
 var _idle_acc: float = 0.0
 var village: Village
-var chapter_select: ChapterSelect
-var drum_tree: DrumTree
-var forge: Forge
-var codex: Codex
-var shop: Shop
-var story_viewer: StoryViewer
-var achievements: Achievements
-var wardrobe: Wardrobe
-var daily: DailyChallenge
-var chest: DailyChest
-var settings: Settings
+var chapter_select: Control        # ChapterSelect (màn meta: kiểu Control, xem `run` ở trên)
+var drum_tree: Control             # DrumTree
+var forge: Control                 # Forge
+var codex: Control                 # Codex
+var shop: Control                  # Shop
+var story_viewer: Control          # StoryViewer
+var achievements: Control          # Achievements
+var wardrobe: Control              # Wardrobe
+var daily: Control                 # DailyChallenge
+var chest: Control                 # DailyChest
+var settings: Control              # Settings
 var _ending_music: bool = false     # nhạc kết (nh_ket) đã bật trong chuỗi tranh này
 var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
 var _fade: ColorRect
 ## Lượt kế bắt đầu ở phòng 0 hướng dẫn (05 §7.1): chỉ đặt ở đường mở app lần đầu (`_boot_player`), `_make_header` dùng rồi xóa.
 var _tutorial_next: bool = false
+var _run_preloading: bool = false   # run.tscn đang nạp ở luồng nền (`_preload_run`)
 
 
 ## true = phải thoát ngay: macOS + có cửa sổ (không phải --headless). Agent cứ chạy `GODOT --path .` / `--always-on-top` /
@@ -116,6 +121,33 @@ var _tutorial_next: bool = false
 ## `LLQ_CHO_CUA_SO_MAC=1` chỉ dành cho chủ dự án tự mở trên máy mình; agent KHÔNG được đặt biến này.
 static func cam_cua_so_mac(os_name: String, display_server: String, cho_phep: String) -> bool:
 	return os_name == "macOS" and display_server != "headless" and cho_phep != "1"
+
+
+static var _lop_duong: Dictionary = {}   # tên lớp (class_name) → đường dẫn script
+
+
+## Script của lớp `ten` (class_name), nạp lần đầu cần — main.gd không ghi thẳng tên lớp của phần lượt / bot / màn meta (xem `run`).
+## Trả Variant để đọc hằng / gọi hàm tĩnh / `.new()` động: `lop("World").STEPS_PER_SECOND`, `lop("RunState").new()`.
+static func lop(ten: String) -> Variant:
+	if _lop_duong.is_empty():
+		for c: Dictionary in ProjectSettings.get_global_class_list():
+			_lop_duong[str(c["class"])] = str(c["path"])
+	if not _lop_duong.has(ten):
+		push_error("main.gd lop(): không có lớp " + ten)
+		return null
+	return load(str(_lop_duong[ten]))
+
+
+## Lớp `ten` đã nạp chưa (không nạp) — dọn bộ đệm tĩnh lúc thoát chỉ khi phần lượt đã chạy.
+static func lop_da_nap(ten: String) -> bool:
+	if _lop_duong.is_empty():
+		lop("RulesData")
+	return _lop_duong.has(ten) and ResourceLoader.has_cached(str(_lop_duong[ten]))
+
+
+## World.STEPS_PER_SECOND (đồng hồ kịch bản) — qua `lop` như mọi lớp của phần lượt.
+static func _steps_per_second() -> int:
+	return int(lop("World").STEPS_PER_SECOND)
 
 
 func _ready() -> void:
@@ -151,7 +183,8 @@ func _ready() -> void:
 		_script_errors.append(msg)
 	elif args.has("ho-so"):
 		_load_translations(str(args.get("ngon-ngu", "")))   # ngôn ngữ của hồ sơ mẫu (lần nạp trên đọc hồ sơ trống → ngôn ngữ máy)
-	for bad in bad_debug_ids(args, RulesData.get_default()):
+	# Chỉ khi có cờ id (RulesData.get_default() đọc mọi JSON luật — không làm ở đường khởi động thường).
+	for bad in bad_debug_ids(args, RulesData.get_default()) if args.has("ky-nang") or args.has("than-khi") else PackedStringArray():
 		var msg := "LỖI: id lạ (không có trong dữ liệu, lượt bỏ qua) %s" % bad
 		printerr(msg)
 		_script_errors.append(msg)
@@ -204,10 +237,10 @@ static func save_dir_for(a: Dictionary) -> String:
 ## ket_thuc.txt vào trận Mộc Tinh tay trắng, trùm mất 3,5 máu/s thay 22 và kẹt pha 1 mà không dòng nào chỉ ra cờ sai. _ready in LỖI, mã thoát 1.
 static func bad_debug_ids(a: Dictionary, rules: RulesData) -> PackedStringArray:
 	var out := PackedStringArray()
-	for id in World._id_list(str(a.get("ky-nang", ""))):
+	for id: String in lop("World")._id_list(str(a.get("ky-nang", ""))):
 		if not (rules.skills.has(id) or rules.twins.has(id)):
 			out.append("--ky-nang: %s" % id)
-	for id in World._id_list(str(a.get("than-khi", ""))):
+	for id: String in lop("World")._id_list(str(a.get("than-khi", ""))):
 		if not rules.relics.has(id):
 			out.append("--than-khi: %s" % id)
 	return out
@@ -292,7 +325,7 @@ func _apply_audio_settings() -> void:
 # =====================================================================================================
 
 func _make_header(choice: Dictionary = {}) -> Dictionary:
-	var st := RunState.new()
+	var st: RefCounted = lop("RunState").new()
 	if args.has("seed"):
 		st.seed_value = int(str(args["seed"]))
 	else:
@@ -305,7 +338,7 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 		var w := str(choice.get("vu_khi", "lao_dong"))
 		if Unlocks.weapon_level(Profile.data(), w) <= 0:
 			w = "lao_dong"
-		return LuyenTrum.make_header(Profile.run_profile(), str(choice["luyen_trum"]), st.seed_value, w,
+		return lop("LuyenTrum").make_header(Profile.run_profile(), str(choice["luyen_trum"]), st.seed_value, w,
 			bool(Profile.setting("hoa_rong_tu_dong", false)))
 	# Chọn chương (choice) thắng cờ dòng lệnh; không qua Chọn chương thì theo cờ như cũ.
 	st.difficulty = str(choice.get("do_kho", args.get("do-kho", "thuong")))
@@ -345,11 +378,11 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 	elif args.has("chuong") and not choice.has("thu_thach"):
 		st.chapter = int(str(args["chuong"]))
 	if args.has("canh"):
-		dbg.merge(Showcase.header_debug(str(args["canh"])), true)
+		dbg.merge(lop("Showcase").header_debug(str(args["canh"])), true)
 	# Thử thách ngày (02 §9): seed = ngày, chương / luật / vũ khí theo ngày (ThuThach), `thu_thach` trong tiêu đề → lõi bỏ bảng Hồi sinh?;
 	# Phúc trời: kỹ năng Quý khởi đầu qua go_loi.ky_nang (cùng đường cờ --ky-nang).
 	if choice.has("thu_thach"):
-		var tt := ThuThach.header_patch(Profile.data(), str(choice["thu_thach"]), str(choice.get("vu_khi", "lao_dong")))
+		var tt: Dictionary = lop("ThuThach").header_patch(Profile.data(), str(choice["thu_thach"]), str(choice.get("vu_khi", "lao_dong")))
 		st.seed_value = int(tt["seed"])
 		st.challenge = str(tt["thu_thach"])
 		st.chapter = int(tt["chuong"])
@@ -369,7 +402,7 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 		if dbg.has("phong_dau"):
 			var so_lan := maxi(0, int(dbg["phong_dau"]) - 2)
 			var lv := str(args["the-tu-dong"]) if str(args["the-tu-dong"]) != "" else str(args.get("tu-dong", ""))
-			var picks := BotBrain.auto_picks(st.to_header(), so_lan, lv)
+			var picks: PackedStringArray = lop("BotBrain").auto_picks(st.to_header(), so_lan, lv)
 			var ds := PackedStringArray([str(dbg["ky_nang"])]) if dbg.has("ky_nang") else PackedStringArray()
 			ds.append_array(picks)
 			dbg["ky_nang"] = ",".join(ds)
@@ -378,18 +411,24 @@ func _make_header(choice: Dictionary = {}) -> Dictionary:
 				st.seed_value, ",".join(picks)])
 		else:
 			print("the-tu-dong: bỏ qua — chỉ dùng kèm --phong=N")
-	return st.to_header()
+	return st.call("to_header")
 
 
 func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	_clear_run_scene()
 	_clear_menus()
 	_screen = "phong"
-	run = (load(RUN_SCENE) as PackedScene).instantiate() as RunController
+	var scene: PackedScene
+	if _run_preloading:
+		_run_preloading = false
+		scene = ResourceLoader.load_threaded_get(RUN_SCENE) as PackedScene   # chờ nếu luồng nền chưa xong
+	if scene == null:
+		scene = load(RUN_SCENE) as PackedScene
+	run = scene.instantiate()
 	add_child(run)
-	world_view = run.get_node("WorldView") as WorldView
-	hud = run.get_node("HUD") as Hud
-	overlay = run.get_node("Overlay") as RunOverlay
+	world_view = run.get_node("WorldView") as Node2D
+	hud = run.get_node("HUD") as CanvasLayer
+	overlay = run.get_node("Overlay") as CanvasLayer
 	world_view.safe_top = _safe_top
 	world_view.show_numbers = bool(Profile.setting("hien_so", true))
 	# Giảm chuyển động (Cài đặt, story 007): rung màn tắt hẳn trong trận.
@@ -420,7 +459,7 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 	else:
 		run.start_new(_make_header(choice))
 	if args.has("do-hieu-nang"):
-		perf = PerfProbe.new()
+		perf = lop("PerfProbe").new()
 		perf.rc = run
 		perf.frames_to_measure = int(str(args.get("khung", "600")))
 		if args.has("an"):
@@ -432,7 +471,7 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 			if not args.has("anh"):
 				_quit(0 if ok else 1))
 	elif args.has("canh"):
-		showcase = Showcase.new()
+		showcase = lop("Showcase").new()
 		showcase.rc = run
 		showcase.overlay = overlay
 		showcase.hud = hud
@@ -455,13 +494,13 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 
 ## Vùng nhận chạm của lượt (02 §2.1): bỏ dải HUD (40 px + đệm an toàn) và ô nút ≡. Ô nút luôn ở `excluded_rects[0]`;
 ## gọi lại mỗi khung (sync_touch) vì nút dời khi cửa sổ đổi cỡ. ScriptInput chép bộ lọc này qua RunController.
-static func wire_touch(rc: RunController, p_hud: Hud, safe_top: float) -> void:
+static func wire_touch(rc: Node, p_hud: CanvasLayer, safe_top: float) -> void:
 	rc.touch.set_safe_top(safe_top)
 	rc.touch.excluded_rects.clear()
 	rc.touch.excluded_rects.append(p_hud.pause_rect())
 
 
-static func sync_touch(rc: RunController, p_hud: Hud) -> void:
+static func sync_touch(rc: Node, p_hud: CanvasLayer) -> void:
 	if rc.touch.excluded_rects.is_empty():
 		rc.touch.excluded_rects.append(p_hud.pause_rect())
 	else:
@@ -493,10 +532,10 @@ func _slice_end() -> int:
 static func slice_end_for(a: Dictionary, test_run: bool) -> int:
 	if a.has("het-sau"):
 		return int(str(a["het-sau"]))
-	return RunOverlay.SLICE_END_DEFAULT if test_run else 0
+	return int(lop("RunOverlay").SLICE_END_DEFAULT) if test_run else 0
 
 
-func _make_bot(level: String) -> InputSource:
+func _make_bot(level: String) -> RefCounted:   # InputSource
 	var lv := level if level != "" else "trung_binh"
 	var path := "res://src/input/bot_input.gd"
 	if ResourceLoader.exists(path):
@@ -507,13 +546,13 @@ func _make_bot(level: String) -> InputSource:
 			for m: Dictionary in scr.get_script_method_list():
 				has_factory = has_factory or str(m["name"]) == "for_world"
 			var bot: Variant = scr.call("for_world", run.world, lv) if has_factory else scr.new()
-			if bot is InputSource:
-				return bot as InputSource
-	return DemoPilot.new()
+			if bot is Object and is_instance_of(bot, lop("InputSource")):
+				return bot as RefCounted
+	return lop("DemoPilot").new()
 
 
 func _attach_script(path: String) -> void:
-	script_input = ScriptInput.from_file(path, RulesData.get_default().player.get("can_dieu_khien", {}))
+	script_input = lop("ScriptInput").from_file(path, RulesData.get_default().player.get("can_dieu_khien", {}))
 	script_input.handle_decisions = true
 	script_input.host_command.connect(_on_host_command)
 	script_input.gui_touch.connect(_on_script_gui_touch)
@@ -545,7 +584,7 @@ func _process(delta: float) -> void:
 	if run == null and script_input != null and _screen in MENU_SCREENS:
 		# Kịch bản ở Làng / Chọn chương: không có World — đồng hồ bước riêng theo thời gian thật × tốc (`cho GIAY`), lệnh giao diện.
 		_menu_acc += delta * maxf(0.1, float(str(args.get("toc", "1"))))
-		script_input.update_menu(floori(_menu_acc * World.STEPS_PER_SECOND))
+		script_input.update_menu(floori(_menu_acc * _steps_per_second()))
 		if script_input.is_finished():
 			_finish_script()
 		return
@@ -555,7 +594,7 @@ func _process(delta: float) -> void:
 	if hud != null:
 		sync_touch(run, hud)
 	if script_input != null:
-		var idle := run.paused or run.world.is_over() or run.world.is_awaiting()
+		var idle: bool = run.paused or run.world.is_over() or run.world.is_awaiting()
 		if idle:
 			_idle_wait(delta)
 		# RunController chỉ gọi kịch bản khi World chạy / chờ quyết định; lúc tạm dừng hoặc hết lượt main.gd tự đẩy.
@@ -572,16 +611,16 @@ func _idle_wait(delta: float) -> void:
 		_idle_acc = 0.0
 		return
 	_idle_acc += delta * run.speed
-	var n := floori(_idle_acc * World.STEPS_PER_SECOND)
+	var n := floori(_idle_acc * _steps_per_second())
 	if n > 0:
-		_idle_acc -= float(n) / World.STEPS_PER_SECOND
+		_idle_acc -= float(n) / _steps_per_second()
 		script_input.idle_advance(run.world, n)
 
 
 func _finish_script() -> void:
 	if _quitting:
 		return
-	for l in script_input.log_lines:
+	for l: String in script_input.log_lines:
 		print(l)
 	_script_errors.append_array(script_input.errors)
 	_quit(1 if not _script_errors.is_empty() else 0)
@@ -686,23 +725,23 @@ func check_value(muc: String) -> String:
 			return tp + (",xem=" + wardrobe.selected_text() if wardrobe != null else "")
 		"thu_thach":
 			# Thử thách hôm nay (Lich.hom_nay): "ngay=20261029,chuong=2,luat=chi_riu+khoi_dau,thang=chua|da_nhan".
-			return ThuThach.summary(Profile.data(), Lich.hom_nay())
+			return lop("ThuThach").summary(Profile.data(), Lich.hom_nay())
 		"ruong":
 			# Rương hôm nay: "thu5:vo_so=150+doi_the_du_tru=1,mo=chua|co".
 			return RuongNgay.summary(Profile.data(), Lich.hom_nay())
 		"cai_dat":
 			# Cài đặt trong hồ sơ: "nhac=0.7,hieu_ung=0.9,rung=true,…,giam_chuyen_dong=false".
-			return Settings.summary()
+			return lop("Settings").summary()
 		"luyen_trum":
 			# Trùm Luyện được (đã gặp): "thuong_luong,ngu_tinh" | "-".
-			var lt := LuyenTrum.available(Profile.data())
+			var lt: PackedStringArray = lop("LuyenTrum").available(Profile.data())
 			return ",".join(lt) if not lt.is_empty() else "-"
 		"che_do":
 			# Chế độ lượt đang chạy: "thuong" | "thu_thach:<ngày>" | "luyen_trum:<trùm>" | "-" ngoài lượt.
 			if run == null or run.world == null:
 				return "-"
-			var rs := run.world.state
-			if LuyenTrum.is_practice(rs.rule_settings):
+			var rs: Object = run.world.state
+			if lop("LuyenTrum").is_practice(rs.rule_settings):
 				return "luyen_trum:" + str(rs.rule_settings["luyen_trum"])
 			return "thu_thach:%s" % str(rs.challenge) if rs.challenge != null else "thuong"
 		"lua_chon":
@@ -715,12 +754,12 @@ func check_value(muc: String) -> String:
 			return "vo_so=%d,ngoc_trai=%d" % [int(d.get("vo_so", 0)), int(d.get("ngoc_trai", 0))]
 		"mat_trong":
 			# Ô đã khắc trong hồ sơ: "mt_mau:1,mt_cong:2"; "-" khi chưa khắc ô nào (đọc được ở mọi màn).
-			return MatTrong.summary(Profile.data())
+			return lop("MatTrong").summary(Profile.data())
 		"o_chon":
 			return drum_tree.selected_text() if drum_tree != null else "-"
 		"vu_khi_ho_so":
 			# Cấp vũ khí trong hồ sơ: "lao_dong:2,no_dong:1".
-			return LoDuc.summary(Profile.data())
+			return lop("LoDuc").summary(Profile.data())
 		"vk_chon":
 			return forge.selected_text() if forge != null else "-"
 		"thu_tich":
@@ -754,15 +793,15 @@ func check_value(muc: String) -> String:
 				hud.sync_tutorial()
 			if hud == null or hud.tutorial_strip == null or hud.tutorial_strip.hint_key() == "":
 				return "-"
-			var sub := hud.tutorial_strip.sub_key()
+			var sub: String = hud.tutorial_strip.sub_key()
 			return hud.tutorial_strip.hint_key() + ("+" + sub if sub != "" else "")
 		"dai_thong_bao":
 			# Chữ trên dải thông báo trong trận (05 §3; gợi ý 05 §7.3), "-" khi không hiện.
-			var bt := hud.banner_text() if hud != null else ""
+			var bt: String = hud.banner_text() if hud != null else ""
 			return bt if bt != "" else "-"
 		"the_hien":
 			# Màn chọn thẻ đang hiện (CardPick, cả Hành Trang): "<loại quyết định>:<id1>,<id2>,<id3>" — vd. "start_bonus:tr_toc_danh,…"; "-" khi đóng.
-			var cp := overlay.card_pick if overlay != null else null
+			var cp: Object = overlay.card_pick if overlay != null else null
 			if cp == null or not cp.visible or cp.card_ids().is_empty():
 				return "-"
 			return "%s:%s" % [cp.kind, ",".join(cp.card_ids())]
@@ -770,11 +809,11 @@ func check_value(muc: String) -> String:
 			# Gợi ý đã hiện / đã dạy (05 §7.3), theo thứ tự: "phong_1,hoa_rong"; "-" khi chưa có.
 			if hud == null:
 				return "-"
-			var ids := hud.seen_hints()
+			var ids: PackedStringArray = hud.seen_hints()
 			return ",".join(ids) if not ids.is_empty() else "-"
 	if run == null or run.world == null:
 		return "?"
-	return ScriptInput.check_value(run.world, muc)
+	return lop("ScriptInput").check_value(run.world, muc)
 
 
 func _script_error(msg: String) -> void:
@@ -832,10 +871,10 @@ func press_button(text: String) -> bool:
 ## `nut <tên thẻ>` (thẻ kỹ năng hoặc thẻ Miếu): thẻ còn trong 0,3 s chống chạm nhầm thì giữ kịch bản tới khi hết (như người chờ
 ## thẻ lật xong) rồi chạm; thẻ vẫn không nhận → lỗi kịch bản (không để kịch bản "qua" khi chưa chọn được thẻ).
 func _press_card(b: Button, text: String, line: int) -> void:
-	var cp := overlay.card_pick
-	var sp := overlay.shrine_pick
-	var shrine := sp.card_index(b) >= 0
-	var wait := sp.time_until_ready() if shrine else cp.time_until_ready()
+	var cp: Object = overlay.card_pick
+	var sp: Object = overlay.shrine_pick
+	var shrine: bool = sp.card_index(b) >= 0
+	var wait: float = sp.time_until_ready() if shrine else cp.time_until_ready()
 	if wait > 0.0 and script_input != null:
 		script_input.hold()
 		await get_tree().create_timer(wait + 0.02).timeout
@@ -843,10 +882,10 @@ func _press_card(b: Button, text: String, line: int) -> void:
 			script_input.release()
 	var ok := false
 	if shrine:
-		var si := sp.card_index(b)
+		var si: int = sp.card_index(b)
 		ok = si >= 0 and sp.choose_value(sp.value_at(si))
 	else:
-		var idx := cp.card_index(b)
+		var idx: int = cp.card_index(b)
 		ok = idx >= 0 and cp.choose(idx)
 	if not ok:
 		_script_error("LỖI kịch bản dòng %d: nut '%s' — thẻ không nhận lựa chọn (màn chọn thẻ đã đóng hoặc còn chống chạm nhầm)" % [line, text])
@@ -855,14 +894,14 @@ func _press_card(b: Button, text: String, line: int) -> void:
 ## `nut <tên món>` / `nut Đi tiếp` ở Chợ phiên: như thẻ — bảng còn chống chạm nhầm thì giữ kịch bản tới khi hết rồi bấm (World đứng yên
 ## lúc chờ Chợ nên bước mô phỏng không đổi theo `--toc`). Món tắt (đã mua / thiếu sò) không tìm thấy được (find_button bỏ nút tắt).
 func _press_market(b: Button, text: String, line: int) -> void:
-	var mp := overlay.market_pick
-	var wait := mp.time_until_ready()
+	var mp: Object = overlay.market_pick
+	var wait: float = mp.time_until_ready()
 	if wait > 0.0 and script_input != null:
 		script_input.hold()
 		await get_tree().create_timer(wait + 0.02).timeout
 		if script_input != null:
 			script_input.release()
-	var i := mp.button_index(b)
+	var i: int = mp.button_index(b)
 	if not (i >= 0 and mp.choose_value(mp.value_at(i))):
 		_script_error("LỖI kịch bản dòng %d: nut '%s' — Chợ không nhận (bảng đã đóng hoặc còn chống chạm nhầm)" % [line, text])
 
@@ -870,12 +909,12 @@ func _press_market(b: Button, text: String, line: int) -> void:
 ## `nut Đổi thẻ`: chạm như người (thẻ còn lật thì CardPick giữ lượt chạm, đổi ngay khi lật xong), giữ kịch bản tới khi World nhận
 ## reroll — dòng sau thấy bộ thẻ MỚI ở mọi `--toc`. Không đổi được (hết lượt, World từ chối) → lỗi kịch bản, không "qua" im lặng.
 func _press_reroll(b: Button, text: String, line: int) -> void:
-	var cp := overlay.card_pick
-	var used := run.world.state.rerolls_used if run != null and run.world != null else -1
+	var cp: Object = overlay.card_pick
+	var used: int = run.world.state.rerolls_used if run != null and run.world != null else -1
 	if script_input != null:
 		script_input.hold()
 	b.pressed.emit()
-	var left := cp.reroll_wait() + 0.5
+	var left: float = cp.reroll_wait() + 0.5
 	while cp.reroll_pending() and left > 0.0 and not _quitting:
 		await get_tree().process_frame
 		left -= get_process_delta_time()
@@ -914,11 +953,11 @@ func _capture(name: String) -> void:
 	var k := float(img.get_width()) / maxf(1.0, logical.x)
 	var info := {"anh": path.get_file(), "rong": img.get_width(), "cao": img.get_height(), "ti_le": k, "dan": []}
 	if run != null and run.world != null and world_view != null:
-		var bm := run.world.enemy_bullets
+		var bm: Object = run.world.enemy_bullets
 		var arr: Array = []
-		for i in bm.count:
+		for i: int in bm.count:
 			# Đúng chỗ BulletView vẽ (nội suy + làm tròn), không phải bm.pos thô (lệch tới vel·DT).
-			var p := (world_view.room_to_screen(world_view.enemy_bullet_draw_pos(i)) + world_view.juice.offset) * k
+			var p: Vector2 = (world_view.room_to_screen(world_view.enemy_bullet_draw_pos(i)) + world_view.juice.offset) * k
 			arr.append([roundi(p.x), roundi(p.y), snappedf(bm.radius[i] * k, 0.01), bm.kind[i]])
 		info["dan"] = arr
 		var tr := _boss_sidecar(run.world, k)
@@ -934,20 +973,20 @@ func _capture(name: String) -> void:
 ## Trùm cáo chương 2 (AI có `fire_points` — Cáo Ba Đuôi, Hồ Tinh; src/core/boss/cao_chung.gd) cho `tools/kiem_doc_duoc.py --ho-tinh`:
 ## {kind, nguoi (đang hóa người), lua_duoi (bản thật có lửa cáo), that [x, y] (tâm bản thật), lua [[x, y]…] (chỗ lửa cáo: chóp đuôi /
 ## sau lưng), gia [[x, y]…] (bản giả)} — px ảnh, cùng phép đổi toạ độ với đạn (không nội suy). {} nếu không có trùm như thế.
-func _boss_sidecar(w: World, k: float) -> Dictionary:
-	var b := w.get_boss()
+func _boss_sidecar(w: Object, k: float) -> Dictionary:   # w: World
+	var b: Object = w.get_boss()
 	if b == null or not b.alive or b.ai.is_empty() or not b.ai[0].has_method("fire_points"):
 		return {}
 	var ai: Object = b.ai[0]
 	var px := func(p: Vector2) -> Array:
-		var q := (world_view.room_to_screen(p) + world_view.juice.offset) * k
+		var q: Vector2 = (world_view.room_to_screen(p) + world_view.juice.offset) * k
 		return [roundi(q.x), roundi(q.y)]
 	var fires: Array = []
 	for p: Vector2 in ai.call("fire_points", b):
 		fires.append(px.call(p))
 	var fakes: Array = []
 	for u: int in PackedInt32Array(ai.get("decoys")):
-		var e := w.find_enemy(u)
+		var e: Object = w.find_enemy(u)
 		if e != null and e.alive:
 			fakes.append(px.call(e.pos))
 	return {"kind": b.kind, "nguoi": ai.get("tails_hidden") == true, "lua_duoi": ai.get("tail_fire") == true, "that": px.call(b.pos),
@@ -984,11 +1023,15 @@ func _quit(code: int) -> void:
 
 
 func _release_static() -> void:
+	if _run_preloading:   # lấy kết quả nạp nền (chờ xong) để loader không còn giữ tài nguyên lúc thoát
+		_run_preloading = false
+		ResourceLoader.load_threaded_get(RUN_SCENE)
 	UiKit.clear_cache()
 	TranhTruyen.clear_cache()
 	Profile.unload()
 	RulesData.reset_default()
-	EnemyAI.clear_cache()
+	if lop_da_nap("EnemyAI"):
+		lop("EnemyAI").clear_cache()
 
 
 func _notification(what: int) -> void:
@@ -1117,7 +1160,7 @@ func _do_go(target: String, choice: Dictionary) -> void:
 func _abandon_saved_run() -> void:
 	_start_run(true)
 	if run != null and run.world != null and not run.world.is_over():
-		run.submit_decision(RunDecision.QUIT, "abandon")
+		run.submit_decision(lop("RunDecision").QUIT, "abandon")
 
 
 func _show_village() -> void:
@@ -1141,6 +1184,18 @@ func _show_village() -> void:
 	add_child(village)
 	if args.has("kich-ban") and script_input == null:
 		_attach_script(str(args["kich-ban"]))
+	_preload_run.call_deferred()
+
+
+## Làng đã hiện: biên dịch + nạp `run.tscn` (lõi, view, HUD — phần lớn GDScript của game) ở luồng nền trong lúc người chơi ở Làng, để
+## khởi động lạnh chỉ trả phần Làng (07 §10 ≤ 3 s; story 007 vòng 2). `_start_run` lấy kết quả (chờ nếu chưa xong).
+func _preload_run() -> void:
+	if _run_preloading or _quitting or ResourceLoader.has_cached(RUN_SCENE):
+		return
+	await get_tree().process_frame   # khung đầu của Làng vẽ trước
+	if _run_preloading or _quitting or ResourceLoader.has_cached(RUN_SCENE) or not is_inside_tree():
+		return
+	_run_preloading = ResourceLoader.load_threaded_request(RUN_SCENE, "PackedScene") == OK
 
 
 func _show_chapter_select() -> void:
@@ -1148,7 +1203,7 @@ func _show_chapter_select() -> void:
 	_clear_menus()
 	_screen = "chon_chuong"
 	_menu_acc = 0.0
-	chapter_select = (load(CHAPTER_SCENE) as PackedScene).instantiate() as ChapterSelect
+	chapter_select = (load(CHAPTER_SCENE) as PackedScene).instantiate() as Control
 	chapter_select.safe_top = _safe_top
 	chapter_select.choice = _choice.duplicate()
 	chapter_select.back_requested.connect(func() -> void:
@@ -1171,7 +1226,7 @@ func _show_drum_tree() -> void:
 	_clear_menus()
 	_screen = "mat_trong"
 	_menu_acc = 0.0
-	drum_tree = (load(DRUM_SCENE) as PackedScene).instantiate() as DrumTree
+	drum_tree = (load(DRUM_SCENE) as PackedScene).instantiate() as Control
 	drum_tree.safe_top = _safe_top
 	drum_tree.back_requested.connect(func() -> void: go_to("lang"))
 	add_child(drum_tree)
@@ -1183,7 +1238,7 @@ func _show_forge() -> void:
 	_clear_menus()
 	_screen = "lo_duc"
 	_menu_acc = 0.0
-	forge = (load(FORGE_SCENE) as PackedScene).instantiate() as Forge
+	forge = (load(FORGE_SCENE) as PackedScene).instantiate() as Control
 	forge.safe_top = _safe_top
 	forge.selected = str(_choice.get("vu_khi", "lao_dong"))
 	forge.back_requested.connect(func() -> void: go_to("lang"))
@@ -1196,7 +1251,7 @@ func _show_codex() -> void:
 	_clear_menus()
 	_screen = "thu_tich"
 	_menu_acc = 0.0
-	codex = (load(CODEX_SCENE) as PackedScene).instantiate() as Codex
+	codex = (load(CODEX_SCENE) as PackedScene).instantiate() as Control
 	codex.safe_top = _safe_top
 	codex.back_requested.connect(func() -> void: go_to("lang"))
 	codex.story_requested.connect(func(id: String) -> void:
@@ -1212,7 +1267,7 @@ func _show_shop() -> void:
 	_clear_menus()
 	_screen = "cua_hang"
 	_menu_acc = 0.0
-	shop = (load(SHOP_SCENE) as PackedScene).instantiate() as Shop
+	shop = (load(SHOP_SCENE) as PackedScene).instantiate() as Control
 	shop.safe_top = _safe_top
 	shop.back_requested.connect(func() -> void: go_to("lang"))
 	add_child(shop)
@@ -1230,21 +1285,21 @@ func _show_menu_screen(id: String) -> void:
 	n.set("safe_top", _safe_top)
 	match id:
 		"thanh_tuu":
-			achievements = n as Achievements
+			achievements = n
 		"trang_phuc":
-			wardrobe = n as Wardrobe
+			wardrobe = n
 		"thu_thach":
-			daily = n as DailyChallenge
+			daily = n
 			daily.ngay = Lich.hom_nay()
 			daily.weapon = str(_choice.get("vu_khi", "lao_dong"))
 			daily.has_saved_run = SaveIO.has_run()
 			daily.start_requested.connect(func(w: String) -> void:
 				go_to("luot", {"thu_thach": daily.ngay, "vu_khi": w}))
 		"ruong":
-			chest = n as DailyChest
+			chest = n
 			chest.ngay = Lich.hom_nay()
 		"cai_dat":
-			settings = n as Settings
+			settings = n
 			settings.language_changed.connect(func(lang: String) -> void:
 				_load_translations(lang)
 				UiKit.clear_cache()
@@ -1280,7 +1335,7 @@ func _clear_menus() -> void:
 ## Kết quả › "Về Làng" (05 §2: Kết quả → (Tranh kết chương) → Làng): lần thắng chương n ở Thường của lượt có lưu → tranh kết chương
 ## chưa xem (`thang_chuong_<n>`; chương 3: t6 → t7 → t8 → lời kết) rồi Làng. Còn lại → Làng.
 func _on_results_village() -> void:
-	if run != null and run.world != null and LuyenTrum.is_practice(run.world.state.rule_settings):
+	if run != null and run.world != null and lop("LuyenTrum").is_practice(run.world.state.rule_settings):
 		go_to("thu_tich")   # Luyện trùm: thắng / thua về lại Thư Tịch (02 §9, 05 §2)
 		return
 	var pics := PackedStringArray()
@@ -1302,7 +1357,7 @@ func _show_story(opts: Dictionary) -> void:
 	_menu_acc = 0.0
 	_ending_music = false
 	var replay := bool(opts.get("xem_lai", false))
-	var v := StoryViewer.new()
+	var v: Control = lop("StoryViewer").new()
 	v.ids = PackedStringArray(opts.get("ids", PackedStringArray()))
 	v.safe_top = _safe_top
 	v.replay = replay

@@ -656,7 +656,8 @@ func test_mo_ta_the_khong_le_chu(t: Object) -> bool:
 		var desc := card.get_node_or_null("MoTa") as Label
 		if desc != null and desc.text != "":
 			var fs := desc.get_theme_font_size("font_size") if desc.has_theme_font_size_override("font_size") else 7
-			var lines := CardPick.wrap_lines(desc.text, fs, desc.size.x)
+			# Đo hẹp 2 px như make_card (Label ngắt sớm hơn TextServer đo trần — Pixel 3 30/10 "…chặn đạn / địch").
+			var lines := CardPick.wrap_lines(desc.text, fs, desc.size.x - 2.0)
 			if lines.size() >= 2:
 				var last := lines[lines.size() - 1]
 				t.check(last.find(" ") >= 0 or last.find("\u00a0") >= 0, "%s: dòng cuối không lẻ một chữ (%s)" % [id, last])
@@ -664,7 +665,7 @@ func test_mo_ta_the_khong_le_chu(t: Object) -> bool:
 		card.free()
 	t.check(checked > 10, "đã xét mô tả của %d kỹ năng" % checked)
 	var cm := CardPick.no_widow(UiKit.skill_desc("tr_chi_mang", rules), 7, 140.0)
-	t.check(cm.find("chí\u00a0mạng") >= 0 or CardPick.wrap_lines(cm, 7, 140.0).size() < 2, "Chí Mạng: 'chí mạng' đi liền (%s)" % cm)
+	t.check(cm.find("\nchí mạng") >= 0 or CardPick.wrap_lines(cm, 7, 140.0).size() < 2, "Chí Mạng: 'chí mạng' đi liền (%s)" % cm)
 	TranslationServer.set_locale(loc)
 	return true
 

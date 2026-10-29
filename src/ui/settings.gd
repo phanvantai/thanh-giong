@@ -129,6 +129,7 @@ func _row(parent: Control, label: String, note: String = "") -> HBoxContainer:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 0)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.alignment = BoxContainer.ALIGNMENT_CENTER   # tên mục ngang giữa nút bên phải (ảnh duyệt 32 màn: chữ dính mép trên hàng)
 	row.add_child(left)
 	var l := UiKit.label(label, 10, UiKit.MUC, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

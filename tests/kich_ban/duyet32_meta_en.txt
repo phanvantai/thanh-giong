@@ -1,0 +1,81 @@
+# duyet32_meta.txt — ảnh duyệt 05 §10 màn 6–8, 24–32 (story 007 AC3): Chọn chương (Thường, Ác Mộng bật) → Mặt Trống (chọn ô) → Lò Đúc
+# (chọn Nỏ) → Thư Tịch lưới → trang Thuồng Luồng + Luyện trùm → Thành tựu → Trang phục (xem Hắc Long) → Thử thách ngày → Rương ngày →
+# Cửa hàng (Stub) → Cài đặt → Lên đường, Tạm dừng › Lưu và về Làng → Làng đủ ô + thẻ Tiếp tục.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_meta.txt --seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# BẢN TIẾNG ANH của duyet32_meta.txt (sinh bằng bảng chữ nút vi → en; chạy kèm --ngon-ngu=en).
+# Bản tiếng Anh: duyet32_meta_en.txt + --ngon-ngu=en.
+cho 0.6
+nut Set out
+cho 0.6
+anh 07_chon_chuong.png
+nut Nightmare
+cho 0.4
+anh 08_chon_chuong_ac_mong.png
+nut Nightmare
+nut Back
+cho 0.4
+nut Bronze Drum
+cho 0.6
+nut Dragon Body
+cho 0.4
+anh 24_mat_trong.png
+nut Back
+cho 0.4
+nut Forge
+cho 0.6
+nut Bronze Crossbow
+cho 0.4
+anh 25_lo_duc.png
+nut Back
+cho 0.4
+nut Codex
+cho 0.6
+anh 26_thu_tich_luoi.png
+nut River Wyrm
+cho 0.5
+anh 27_thu_tich_trang.png
+nut Close
+nut Back
+cho 0.4
+nut Feats
+cho 0.5
+anh 28_thanh_tuu.png
+nut Back
+cho 0.4
+nut Outfits
+cho 0.5
+nut Preview Black Dragon
+cho 0.4
+anh 29_trang_phuc.png
+nut Back
+cho 0.4
+nut Daily Trial
+cho 0.5
+anh 30_thu_thach.png
+nut Back
+cho 0.4
+nut Daily Chest
+cho 0.5
+anh 31_ruong.png
+nut Back
+cho 0.4
+nut Shop
+cho 0.6
+anh 32a_cua_hang.png
+nut Back
+cho 0.4
+nut Settings
+cho 0.5
+anh 32b_cai_dat.png
+nut Back
+cho 0.4
+nut Set out
+cho 0.4
+nut GO
+cho 2.0
+nut ≡
+cho 0.4
+nut Save & go to village
+cho 1.0
+anh 06_lang_tiep_tuc.png
+thoat

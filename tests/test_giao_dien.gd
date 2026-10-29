@@ -185,11 +185,10 @@ func test_canh_luot(t: Object) -> bool:
 	for k in 40:
 		w.spawn_enemy_bullet(Vector2(40 + k * 4, 100), Vector2.ZERO, [3.0, 4.0, 5.0][k % 3], 1.0, k % 2)
 	wv._process(0.0)
-	var drawn := 0
-	for m in wv._bullets._enemy_mmi:
-		drawn += m.multimesh.visible_instance_count
+	var drawn: int = wv._bullets._disc_mm.multimesh.visible_instance_count
 	t.eq(drawn, w.enemy_bullets.count, "mỗi viên đạn địch một instance MultiMesh")
-	t.check(wv._bullets.active_batches() <= 6 + 2 + 32, "số MultiMesh có đạn trong trần (6 đĩa + 2 đuôi + 16 lao + 16 lao Sắt Nung)")
+	# story 007 vòng 2: mỗi nhóm một atlas (đuôi, vầng lửa cáo, đĩa địch, đạn ta) — trước: 6 đĩa + 2 đuôi + 16 lao + 16 lao Sắt Nung
+	t.check(wv._bullets.active_batches() <= 4, "số MultiMesh có đạn ≤ 4 (một atlas mỗi nhóm)")
 	tree.root.remove_child(rc)
 	rc.free()
 	UiKit.clear_cache()

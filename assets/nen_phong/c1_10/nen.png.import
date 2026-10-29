@@ -1,42 +1,16 @@
 [remap]
 
-importer="texture"
+importer="llq.astc8"
 type="CompressedTexture2D"
 uid="uid://dn118rttsq51w"
-path.bptc="res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.bptc.ctex"
-path.astc="res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.astc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
+path="res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.ctex"
 
 [deps]
 
 source_file="res://assets/nen_phong/c1_10/nen.png"
-dest_files=["res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.bptc.ctex", "res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.astc.ctex"]
+dest_files=["res://.godot/imported/nen.png-9bd97fe088c7a3eab996926ca67cc5bf.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
-compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+va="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"
+md5="6527a26b496ced692092c3cfd7ebbb3f"

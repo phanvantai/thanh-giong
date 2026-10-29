@@ -395,6 +395,13 @@ func test_nen_phong_vram(t: Object) -> bool:
 				t.check(false, "nen_phong/%s/%s chưa nhập (--import)" % [d, f])
 				continue
 			var imp: String = FileAccess.get_file_as_string(p)
+			if f == "nen.png" and imp.find('importer="llq.astc8"') >= 0:
+				# story 007 vòng 2: ASTC 8×8 + vá khối (addons/llq_astc8, kgd_astc8.py) — không mipmap; vá phải khớp md5 PNG hiện tại
+				dem += 1
+				var md5 := RegEx.create_from_string('md5="([0-9a-f]*)"').search(imp)
+				t.check(md5 != null and md5.get_string(1) == FileAccess.get_md5(goc + d + "/" + f),
+						"nen_phong/%s/nen.png: vá ASTC 8×8 tính trên PNG cũ (python3 tools/sinh_hinh/kgd_astc8.py rồi --import)" % d)
+				continue
 			t.check(imp.find("mipmaps/generate=false") >= 0, "nen_phong/%s/%s: tắt mipmap (kg_import.py)" % [d, f])
 			if f == "nen.png" or f == "dao_cu.png":
 				dem += 1 if f == "nen.png" else 0
@@ -429,7 +436,7 @@ func test_nen_phong_vram_giai(t: Object) -> bool:
 		for f: String in ["nen.png", "dao_cu.png"]:
 			var res := goc + d + "/" + f
 			var imp_t := FileAccess.get_file_as_string(res + ".import") if FileAccess.file_exists(res + ".import") else ""
-			if imp_t.find("compress/mode=2") < 0 and imp_t.find("compress/mode=4") < 0:   # mode 4 = Basis (story 007)
+			if imp_t.find("compress/mode=2") < 0 and imp_t.find("compress/mode=4") < 0 and imp_t.find('importer="llq.astc8"') < 0:   # mode 4 = Basis (story 007); llq.astc8 = ASTC 8×8 + vá (vòng 2)
 				continue
 			var img: Variant = giai.call("giai_ctex", res)
 			t.check(img is Image, "nen_phong/%s/%s: không giải được .ctex: %s" % [d, f, str(img)])

@@ -390,8 +390,14 @@ Báo cáo vào `bao-cao/YYYY-MM-DD-choi-thu-<mốc>.md`. **Đạt** khi ba mục
 | Bước mô phỏng | ≤ 0,5 ms trên Mac M1, ≤ 2 ms trên Pixel 3 |
 | Draw call | ≤ 60 trong trận |
 | Bộ nhớ | ≤ 250 MB |
-| Dung lượng app | ≤ 80 MB (nhạc OGG ≤ 12 MB) |
+| Dung lượng app | ≤ 150 MB cho bản 1.0 (~~≤ 80 MB~~); nhạc OGG ≤ 12 MB |
 | Khởi động | ≤ 3 s tới Làng |
+
+**Dung lượng app — quyết định 30/10 (chủ dự án giao main session, story 007 vòng 2):** ngân sách bản 1.0 là **≤ 150 MB** (APK/AAB gốc),
+thay ~~80 MB~~. Lý do: Google Play giới hạn **200 MB** cho phần tải gốc (base) — 150 MB vẫn chừa ~50 MB dự phòng cho bản cập nhật; 45 nền
+phòng nướng sẵn 1216 × 2496 (×4 HD) là phần lớn dung lượng, và các cách xuống 80 MB đều đổi thứ khác (nền ×3 mềm thấy rõ, hoặc tách gói).
+Play Asset Delivery theo chương (chương 2–3 là gói tải sau) **hoãn sang phiên bản sau** — cần Gradle build + AAB. Đo và cách làm:
+`bao-cao/2026-10-29-hieu-nang-story007.md` (vòng 2: nền ASTC 8×8 + vá khối, `addons/llq_astc8`, `tools/sinh_hinh/kgd_astc8.py`).
 
 `tools/do_hieu_nang.gd` dựng cảnh xấu nhất, in thời gian khung/bước trung bình và p99. Đo trên Mac mỗi mốc; đo trên điện thoại thật ở **M5** (Pixel 3 khi rảnh,
 hoặc chủ dự án chạy APK), cùng mốc với 08 §1 M5 (4).

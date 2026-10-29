@@ -1,0 +1,19 @@
+# duyet32_luot.txt — ảnh duyệt 05 §10 màn 9, 12, 13, 20 (story 007 AC3): phòng chiến đấu chương 1 + HUD → Chọn kỹ năng có "» đủ cặp"
+# (bộ kỹ năng Thủy + Hỏa: thẻ Kim / Mộc / Thổ nào cũng đủ cặp Song Kỹ) → đổi miễn phí → nút đổi trả phí → chọn → Tạm dừng (chạm Sóng Chậm).
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_luot.txt --seed=5 --bat-tu --ky-nang=thuy_song_cham,hoa_hoa_khi [--toc=4]
+cho 2.5
+anh 09_phong_c1_hud.png
+cho_the
+cho 1.3
+anh 12_chon_the_song_ky.png
+doi_the
+cho 1.3
+anh 13_chon_the_doi_tra_phi.png
+chon 1
+cho 0.5
+nut ≡
+cho 0.5
+nut Slowing Wave
+cho 0.3
+anh 20_tam_dung.png
+thoat

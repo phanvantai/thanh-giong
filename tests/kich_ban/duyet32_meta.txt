@@ -1,0 +1,80 @@
+# duyet32_meta.txt — ảnh duyệt 05 §10 màn 6–8, 24–32 (story 007 AC3): Chọn chương (Thường, Ác Mộng bật) → Mặt Trống (chọn ô) → Lò Đúc
+# (chọn Nỏ) → Thư Tịch lưới → trang Thuồng Luồng + Luyện trùm → Thành tựu → Trang phục (xem Hắc Long) → Thử thách ngày → Rương ngày →
+# Cửa hàng (Stub) → Cài đặt → Lên đường, Tạm dừng › Lưu và về Làng → Làng đủ ô + thẻ Tiếp tục.
+# Chạy: tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/duyet32_meta.txt --seed=5 --lang --ngay=20261029 --ho-so=res://tests/ho_so/meta_007.json [--toc=4]
+# Bản tiếng Anh: duyet32_meta_en.txt + --ngon-ngu=en.
+cho 0.6
+nut Lên đường
+cho 0.6
+anh 07_chon_chuong.png
+nut Ác Mộng
+cho 0.4
+anh 08_chon_chuong_ac_mong.png
+nut Ác Mộng
+nut Quay lại
+cho 0.4
+nut Mặt Trống
+cho 0.6
+nut Thân Rồng
+cho 0.4
+anh 24_mat_trong.png
+nut Quay lại
+cho 0.4
+nut Lò Đúc
+cho 0.6
+nut Nỏ Đồng
+cho 0.4
+anh 25_lo_duc.png
+nut Quay lại
+cho 0.4
+nut Thư Tịch
+cho 0.6
+anh 26_thu_tich_luoi.png
+nut Thuồng Luồng
+cho 0.5
+anh 27_thu_tich_trang.png
+nut Đóng
+nut Quay lại
+cho 0.4
+nut Thành tựu
+cho 0.5
+anh 28_thanh_tuu.png
+nut Quay lại
+cho 0.4
+nut Trang phục
+cho 0.5
+nut Xem Hắc Long
+cho 0.4
+anh 29_trang_phuc.png
+nut Quay lại
+cho 0.4
+nut Thử thách
+cho 0.5
+anh 30_thu_thach.png
+nut Quay lại
+cho 0.4
+nut Rương ngày
+cho 0.5
+anh 31_ruong.png
+nut Quay lại
+cho 0.4
+nut Cửa hàng
+cho 0.6
+anh 32a_cua_hang.png
+nut Quay lại
+cho 0.4
+nut Cài đặt
+cho 0.5
+anh 32b_cai_dat.png
+nut Quay lại
+cho 0.4
+nut Lên đường
+cho 0.4
+nut VÀO
+cho 2.0
+nut ≡
+cho 0.4
+nut Lưu và về Làng
+cho 1.0
+anh 06_lang_tiep_tuc.png
+thoat
