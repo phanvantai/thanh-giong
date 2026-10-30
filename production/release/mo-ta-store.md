@@ -2,7 +2,7 @@
 
 Khóa lời M4 (29/10/2026, luồng R; docs/08 §3, §4; story 006 AC9, story 008). Đối chiếu: `docs/nghien-cuu/doi-chieu-lncq.md` §9.5.
 Tệp này là bản gốc của mô tả store; `tools/kiem_du_lieu.gd --release` quét cả tệp tìm chuỗi cấm (07 §9.1), nên tệp không được chép
-tên game khác hay tên biển sai, kể cả trong ghi chú. Tên app theo 08 §4: "Lạc Long Quân: Trừ Yêu" (vi), "Lac Long Quan: Dragon Lord" (en).
+tên game khác hay tên biển sai, kể cả trong ghi chú. Tên app theo 08 §4: "Lạc Long Quân: Trừ Yêu" (vi), cùng tên cho tiếng Anh (quyết định chủ dự án 30/10/2026: một tên Việt mọi nơi).
 
 Mọi câu về truyền thuyết có nguồn trong §9.5 của tệp đối chiếu. Các câu về lối chơi theo docs/01–05 ngày 29/10; số liệu (3 chương, 20 phòng,
 8 tranh, 30 trang) đổi thì sửa ở đây trước khi nộp.
@@ -36,7 +36,7 @@ Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Co
 
 ## Long description — English
 
-Lac Long Quan: Dragon Lord is one-thumb action rooted in Vietnamese legend.
+Lạc Long Quân: Trừ Yêu is one-thumb action rooted in Vietnamese legend.
 
 Lạc Long Quân, son of Kinh Dương Vương and a Dragon King's daughter, is of the dragon line and at home in the Water Palace. He comes ashore to rid the land of three demons: the Fish Demon of the East Sea, the Nine-Tailed Fox of Long Biên and the Tree Demon of the Sacred Forest.
 

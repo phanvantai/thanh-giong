@@ -27,7 +27,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 
 | | Trường | Giá trị |
 |---|---|---|
-| [x] | Tên app (≤ 30 ký tự) | vi **Lạc Long Quân: Trừ Yêu** (22) · en **Lac Long Quan: Dragon Lord** (26) — tên dưới biểu tượng trên máy: "Lạc Long Quân" |
+| [x] | Tên app (≤ 30 ký tự) | vi **Lạc Long Quân: Trừ Yêu** (22) · en cùng tên (30/10: một tên Việt mọi nơi) — tên dưới biểu tượng trên máy: "Lạc Long Quân" |
 | [x] | Mô tả ngắn (Play, ≤ 80) | `production/release/mo-ta-store.md` § Mô tả ngắn (vi 75, en 74) |
 | [x] | Mô tả dài | `mo-ta-store.md` § Mô tả dài vi / en (khóa lời M4). Câu "Không thể lực, không quảng cáo bắt buộc, không bán chỉ số" vẫn đúng với 1.0 (1.0 không có quảng cáo nào) |
 | [ ] CHỦ | Đã tìm trùng tên trên cả hai store (08 §4) | tìm "Lạc Long Quân" / "Lac Long Quan" trên Play và App Store trước khi tạo app |

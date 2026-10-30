@@ -1988,7 +1988,9 @@ def luu_splash_png() -> str:
     luồng chính trước khi nạp cảnh chính: RGBA 3,4 MB → bảng màu 1,9 MB (PSNR 41,8 dB — giấy dó + triện, mắt không thấy khác), ít dữ liệu
     phải giải nén hơn. `.import` = skip (không tạo texture trùng). Sinh lại từ PNG mỗi lần `sinh_khoi_dong`;
     `python3 tools/sinh_hinh/kgd_man.py --splash` chỉ làm bước này."""
-    src = os.path.join(chung.DIR_ASSETS, "ui", "man", "khoi_dong.png")
+    # 30/10/2026 (chủ dự án: một tên Việt mọi nơi): splash hiện TRƯỚC khi game biết ngôn ngữ → dùng bản không chữ "đang in…"
+    # (khoi_dong_trong.png); chỉ còn triện + "Trừ Yêu" — tên riêng, giống nhau ở cả vi và en.
+    src = os.path.join(chung.DIR_ASSETS, "ui", "man", "khoi_dong_trong.png")
     dst = os.path.join(chung.DIR_ASSETS, SPLASH_PNG)
     Image.open(src).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(dst, "PNG", optimize=True)
     imp = dst + ".import"

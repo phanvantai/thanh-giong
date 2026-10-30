@@ -8,7 +8,7 @@ mỗi phòng xong chọn 1 trong 3 kỹ năng Ngũ hành; mỗi chương kết b
 Làm bằng **Godot 4.7.2**, phát hành Google Play và App Store, **miễn phí + quảng cáo có thưởng do người chơi tự chọn + một gói mua một lần**.
 Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư mục tên `lac-long-quan` (tên mã dự án).
 
-Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự) · phụ đề: *Truyền thuyết Việt* · tiếng Anh: **Lac Long Quan: Dragon Lord**.
+Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự) · phụ đề: *Truyền thuyết Việt* · tiếng Anh: cùng tên (30/10/2026).
 
 **Trạng thái: M0a – Tài liệu xong** (bộ tài liệu 01–09 chốt 18/10/2026); tiếp theo **M0b – Nền tảng kỹ thuật**, xem [08](docs/08-ke-hoach.md).
 Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: code `src/`, asset + dữ liệu `assets/`, test `tests/` (cách build: `docs/BUILD.md`, kiểm thử: `docs/TESTING.md`).

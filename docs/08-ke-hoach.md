@@ -50,7 +50,7 @@ có nhãn). Nhờ một agent thứ hai rà lại.
 ## 4. Checklist phát hành store
 
 **Chung**
-- [ ] Tên: "Lạc Long Quân: Trừ Yêu" (vi), "Lac Long Quan: Dragon Lord" (en); đã tìm trùng tên trên cả hai store.
+- [ ] Tên: "Lạc Long Quân: Trừ Yêu" (vi), tiếng Anh cùng tên (chủ dự án 30/10/2026); đã tìm trùng tên trên cả hai store.
 - [ ] Mô tả ngắn (≤ 80 ký tự) và dài, vi + en; **không** nhắc tên game khác; đã qua đối chiếu luồng R (khóa lời M4); không chứa "South China Sea".
 - [ ] Store listing không nhắm trẻ em: không chữ "cho bé / thiếu nhi", ảnh chụp không có hình trẻ con, không dùng nhân vật kiểu hoạt hình thiếu nhi trong feature graphic.
 - [ ] Biểu tượng 512 × 512 (Play) và 1024 × 1024 (App Store), biểu tượng thích ứng Android.
