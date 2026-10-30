@@ -35,7 +35,8 @@ CAT_TRAI = 36          # px tranh đã thu, bỏ ở mép trái (biển trống)
 
 CHU = {
     "vi": {"trien": ["LẠC", "LONG", "QUÂN"], "phu": "Trừ Yêu", "dong": "Hành động một ngón · truyền thuyết Việt"},
-    "en": {"trien": ["LAC", "LONG", "QUAN"], "phu": "Dragon Lord", "dong": "One-thumb action from Vietnamese legend"},
+    # 30/10/2026 chủ dự án: một tên Việt mọi nơi — bản en giữ triện + "Trừ Yêu", chỉ dòng phụ dịch.
+    "en": {"trien": ["LẠC", "LONG", "QUÂN"], "phu": "Trừ Yêu", "dong": "One-thumb action from Vietnamese legend"},
 }
 
 

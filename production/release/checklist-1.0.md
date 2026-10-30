@@ -80,9 +80,9 @@ Mặt Trống Đồng; Hồ Tinh hóa người; chọn kỹ năng Ngũ hành; tr
 | [x] | Biểu tượng Play | 512 × 512, PNG 32-bit | `production/release/bieu-tuong/a_mat_long_quan/icon_512.png` (phương án A đang dùng) |
 | [x] | Biểu tượng App Store | 1024 × 1024, RGB không alpha, không bo góc | `assets/bieu_tuong_app/icon_1024.png` (đã nằm trong IPA, Xcode sinh đủ cỡ) |
 | [x] | Biểu tượng thích ứng Android | nền + tiền cảnh 432 | `assets/bieu_tuong_app/android_fg.png`, `android_bg.png` (chưa có lớp monochrome Android 13 — không bắt buộc) |
-| [ ] AGENT | **Feature graphic** (Play) | **1024 × 500**, JPEG hoặc PNG 24-bit không alpha | **chưa làm** |
-| [ ] AGENT | Ảnh điện thoại Android | 2–8 ảnh, dọc, cạnh ngắn ≥ 320 px, cạnh dài ≤ 2 × cạnh ngắn; nên ≥ 4 ảnh 1080 px trở lên (đủ điều kiện đề xuất). Pixel 3 chụp 1080 × 2160 (đúng tỉ lệ 1:2 tối đa) — dùng được thẳng | **chưa làm** bộ ảnh store (có ảnh duyệt 32 màn ở `production/qa/evidence/` nhưng là ảnh kiểm thử, cần chọn / chụp lại theo thứ tự trên, vi + en) |
-| [ ] CHỦ / AGENT | Ảnh iPhone | **6,9"** (1320 × 2868 hoặc 1290 × 2796 dọc) — bộ bắt buộc; 6,5" (1284 × 2778 / 1242 × 2688) tùy chọn; App Store tự thu nhỏ cho máy nhỏ hơn. 1–10 ảnh mỗi ngôn ngữ | **chưa làm**. Không chụp được trên simulator (template iOS chính thức không chạy trên simulator iOS 27) và không mở cửa sổ Godot trên Mac → cần iPhone thật chạy bản TestFlight (iPhone 15 của chủ dự án cho 2556 × 1179 = 6,1"; cỡ 6,9" cần máy Pro Max hoặc dựng khung từ ảnh Pixel 3 — tỉ lệ khác, phải chụp lại) |
+| [x] | **Feature graphic** (Play) | **1024 × 500**, JPEG hoặc PNG 24-bit không alpha | `production/release/anh-store/feature_graphic_{vi,en}.png` (kgd_feature_graphic.py; cả hai ghi "Lạc Long Quân: Trừ Yêu") |
+| [x] | Ảnh điện thoại Android | 2–8 ảnh, dọc, 1080 × 2160 | `production/release/anh-store/play/{vi,en}/` 8 ảnh mỗi ngôn ngữ (Pixel 3, 30/10) |
+| [x] | Ảnh iPhone | **6,9"** 1320 × 2868 dọc | `production/release/anh-store/ios/{vi,en}/` 8 ảnh mỗi ngôn ngữ — Pixel 3 đặt `wm size 1320x2868` + `--dem-an-toan=37` giả vùng Dynamic Island (30/10) |
 | [x] | Ảnh iPad | **Không cần**: preset iOS chỉ iPhone (`targeted_device_family=0`); iPad chạy app ở chế độ tương thích iPhone | |
 | [ ] CHỦ | Video xem trước | Tùy chọn (Play: link YouTube; App Store: app preview 15–30 s) | bỏ qua cho 1.0 |
 

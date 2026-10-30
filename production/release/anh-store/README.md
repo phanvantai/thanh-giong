@@ -13,7 +13,7 @@ Ngư Tinh sắt nung, Mộc Tinh bốn trống, trang Thư Tịch có nhãn ngu�
 | `play/vi/*.png`, `play/en/*.png` (8 + 8) | 1080 × 2160 | PNG RGB, không alpha, ≤ 3 MB | Google Play › Ảnh chụp màn hình điện thoại (2–8 ảnh, tỉ lệ 1:2 — đúng mức tối đa; ≥ 1080 px nên đủ điều kiện đề xuất) |
 | `ios/vi/*.png`, `ios/en/*.png` (8 + 8) | **1320 × 2868** | PNG RGB, không alpha, ≤ 4 MB | App Store Connect › iPhone 6,9" (bộ bắt buộc; App Store tự thu cho máy nhỏ hơn) |
 | `feature_graphic_vi.png` | 1024 × 500 | PNG RGB 24-bit, không alpha, 0.76 MB | Google Play › Đồ họa nổi bật (tiếng Việt): "Lạc Long Quân: Trừ Yêu" |
-| `feature_graphic_en.png` | 1024 × 500 | PNG RGB 24-bit, không alpha, 0.76 MB | Google Play › Feature graphic (en-US): "Lac Long Quan: Dragon Lord" |
+| `feature_graphic_en.png` | 1024 × 500 | PNG RGB 24-bit, không alpha, 0.76 MB | Google Play › Feature graphic (en-US): triện "LẠC LONG QUÂN" + "Trừ Yêu" (một tên Việt mọi nơi, 30/10), dòng phụ tiếng Anh |
 | `icon_play_512.png` | 512 × 512 | PNG 32-bit RGBA (alpha đặc 255), 0.43 MB | Google Play › Biểu tượng ứng dụng (thu Lanczos từ `assets/bieu_tuong_app/icon_1024.png`, cùng hình với icon trong app) |
 | `*/*/bang_tiep_xuc.png` | ~1140 × 1200 | PNG | Bảng tiếp xúc để duyệt — **không tải lên** |
 | `kich_ban/` | | | Cách dựng lại (dưới) — không tải lên |
@@ -78,7 +78,7 @@ Seed 21 cho ảnh 04: bộ `kim_da_tia, thuy_song_cham, hoa_hoa_khi` → thẻ `
 
 ## Ghi chú
 
-- Feature graphic: bố cục theo boot splash (triện son, "Trừ Yêu" / "Dragon Lord", dải chấm, dải vòng tròn tiếp tuyến Đông Sơn) + tranh t2
+- Feature graphic: bố cục theo boot splash (triện son, "Trừ Yêu" (cả vi và en), dải chấm, dải vòng tròn tiếp tuyến Đông Sơn) + tranh t2
   "Ba khúc" (Long Quân ném sắt nung vào miệng Ngư Tinh); chữ cách mép ≥ 44 px (Play có thể phủ nút / cắt mép). Bản en ghi triện "LAC LONG
   QUAN" không dấu cho khớp tên store en.
 - `production/release/bieu-tuong/a_mat_long_quan/icon_512.png` (phương án A) là cùng hình; `icon_play_512.png` ở đây thu thẳng từ icon đang
