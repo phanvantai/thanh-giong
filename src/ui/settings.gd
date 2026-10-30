@@ -4,8 +4,9 @@ extends Control
 ## Danh sách cuộn theo nhóm: **Âm thanh** (Nhạc, Hiệu ứng 0–100% bước 10, Rung bật/tắt); **Điều khiển** (Bán kính cần 24–40 bước 2, Ẩn cần,
 ## Hóa Rồng tự động); **Hiển thị** (Hiện số sát thương, Rung màn 0 / 50 / 100%, Giảm chuyển động — mũi tên Làng, nhịp ô Mặt Trống, xoay
 ## Trang phục, rung màn trong trận đứng yên); **Ngôn ngữ** (Tiếng Việt / English — đổi ngay, main.gd dựng lại màn); **Mua hàng** (Khôi phục
-## giao dịch — chỉ bản debug / Stub, bản phát hành 1.0 không có nhóm này: KiemTien); **Quyền riêng tư** (bản debug: "Lựa chọn quảng cáo" —
-## form UMP khi có SDK, Stub ghi chú; bản phát hành 1.0: dòng "không quảng cáo, không thu thập dữ liệu"; nút Chính sách quyền riêng tư mở
+## giao dịch — bản debug / Stub và bản 1.0.1 có store thật; bản phát hành 1.0 không có nhóm này: KiemTien); **Quyền riêng tư** (bản debug
+## và 1.0.1 AdMob thật: "Lựa chọn quảng cáo" — form tùy chọn UMP khi người dùng EEA/UK cần, nơi khác báo "không cần"; Stub ghi chú;
+## bản phát hành 1.0: dòng "không quảng cáo, không thu thập dữ liệu"; nút Chính sách quyền riêng tư mở
 ## KiemTien.PRIVACY_URL ở mọi bản); **Dữ liệu** ("Tiến trình lưu trên máy này", Xóa dữ liệu — xác nhận hai lần); **Giới thiệu** (phiên
 ## bản, ghi công, Hỗ trợ — mở KiemTien.SUPPORT_URL).
 ## Mỗi thay đổi ghi hồ sơ ngay (Profile.set_setting). Âm lượng áp ngay vào AmThanh. Nút có tooltip = "<mục>" / "<mục> −" / "<mục> +"
@@ -85,12 +86,12 @@ func _build() -> void:
 		UiKit.tr_or("ui.cai_dat.giam_chuyen_dong_ghi_chu", "Mũi tên, nhịp sáng, rung màn đứng yên"))
 	g = _group("ui.cai_dat.nhom.ngon_ngu", "Ngôn ngữ")
 	_language_row(g)
-	if KiemTien.hien_khoi_phuc():   # bản phát hành 1.0 không bán gì → không có nhóm Mua hàng (story 008)
+	if KiemTien.hien_khoi_phuc(store):   # 1.0 không bán gì → không có nhóm Mua hàng; 1.0.1 store thật → có (story 008, 07 §14)
 		g = _group("ui.cai_dat.nhom.mua_hang", "Mua hàng")
 		var restore := _wide_button(g, UiKit.tr_or("ui.cua_hang.khoi_phuc", "Khôi phục giao dịch"), "NutKhoiPhuc")
 		restore.pressed.connect(_on_restore)
 	g = _group("ui.cai_dat.nhom.quyen_rieng_tu", "Quyền riêng tư")
-	if KiemTien.hien_lua_chon_quang_cao():
+	if KiemTien.hien_lua_chon_quang_cao(ads):   # debug (Stub) / 1.0.1 AdMob thật: form tùy chọn quyền riêng tư của UMP
 		var priv := _wide_button(g, UiKit.tr_or("ui.cai_dat.dong_y_qc", "Lựa chọn quảng cáo"), "NutDongYQuangCao")
 		priv.pressed.connect(_on_privacy_options)
 	else:
@@ -304,6 +305,9 @@ func _on_privacy_options() -> void:
 	UiKit.ui_sound(self)
 	if ads != null and ads.has_method("can_show_privacy_options") and bool(ads.call("can_show_privacy_options")):
 		ads.call("show_privacy_options")
+	elif ads is AdMobAds:
+		var msg := UiKit.tr_or("ui.cai_dat.khong_can_lua_chon", "Khu vực của bạn không cần lựa chọn này. Quảng cáo không cá nhân hóa, chỉ hiện khi bạn bấm xem.")
+		ManChung.show_toast(_toast, msg)
 	else:
 		ManChung.show_toast(_toast, UiKit.tr_or("ui.cai_dat.chua_co_qc", "Bản này chưa có quảng cáo thật — không thu thập dữ liệu"))
 

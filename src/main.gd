@@ -867,6 +867,14 @@ func check_value(muc: String) -> String:
 			var mon := get_node_or_null("/root/Monetization")
 			var ads: Variant = mon.get("ads") if mon != null else null
 			return "hom_nay:%d" % (int((ads as Object).call("watched_today")) if ads is Object else 0)
+		"kiem_tien":
+			# Provider đã chọn (KiemTien.chon, 07 §14): "ads=stub store=stub" | "ads=admob store=play_billing" (+ trạng thái AdMob).
+			var mon2 := get_node_or_null("/root/Monetization")
+			if mon2 == null:
+				return "-"
+			var a2: Variant = mon2.get("ads")
+			var extra := (" | " + str((a2 as Object).call("mo_ta"))) if a2 is AdMobAds else ""
+			return str(mon2.call("mo_ta")) + extra
 		"dai_huong_dan":
 			# Dải chữ phòng 0 (05 §7.1): "<khóa dải chính>[+<khóa dòng phụ>]" — vd. "huong_dan_tha_tay+huong_dan_sau_da"; "-" khi tắt.
 			if hud != null:
@@ -1123,9 +1131,18 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			# App xuống nền → tự mở Tạm dừng (05 §4.7). Chỉ trên điện thoại: trên Mac mất focus khi chạy kịch bản/ảnh chụp.
 			if OS.has_feature("mobile"):
-				if overlay != null and not overlay.is_paused_open():
+				# Quảng cáo thưởng thật (AdMob, 1.0.1) che app bằng Activity / ViewController riêng → app mất focus nhưng người chơi
+				# không rời game: không bật Tạm dừng đè lên bảng Hồi sinh (thưởng về khi quảng cáo đóng).
+				if overlay != null and not overlay.is_paused_open() and not _ad_dang_hien():
 					overlay.open_pause()
 				Profile.save()
+
+
+## Quảng cáo thưởng đang hiện (Monetization.ads.is_showing) — Stub: hộp giả lập; AdMob: quảng cáo toàn màn.
+func _ad_dang_hien() -> bool:
+	var mon := get_node_or_null("/root/Monetization")
+	var ads: Variant = mon.get("ads") if mon != null else null
+	return ads is Object and (ads as Object).has_method("is_showing") and bool((ads as Object).call("is_showing"))
 
 
 ## Nút Back Android (05 §2): Chọn chương → Làng; Làng → hỏi "Thoát game?"; trong lượt → Tạm dừng.

@@ -11,15 +11,17 @@ extends RefCounted
 const FILE := "user://co_thu.txt"
 ## Bản ĐO HIỆU NĂNG release (story 007): preset xuất "Android HieuNang" (export_presets.cfg) = template release + thẻ tính năng riêng
 ## `hieu_nang`. Bản release không `run-as` được → cờ đọc từ thư mục ngoài riêng của app (adb ghi được, app đọc không cần quyền).
-## Preset phát hành "Android Release" / "iOS" KHÔNG có thẻ này → bản phát hành không bao giờ đọc file cờ (không mở đường gian lận --bat-tu).
+## Bản THỬ kiếm tiền thật 1.0.1 (preset "Android KiemTienThu": Gradle release + AdMob/Play Billing, mã thử của Google, KHÔNG NỘP STORE) có
+## thẻ `thu_kiem_tien` → đọc cùng file đó (thêm cờ gỡ lỗi UMP `--ump-eea --ump-thiet-bi=<mã>`, KiemTien.co_thu_ump).
+## Preset phát hành "Android Release" / "iOS" KHÔNG có thẻ nào trong hai thẻ này → bản phát hành không bao giờ đọc file cờ (không mở đường gian lận --bat-tu).
 const FILE_HIEU_NANG := "/sdcard/Android/data/studio.boolery.laclongquan/files/co_thu.txt"
 
 
 ## Cờ dòng lệnh + cờ từ file (chỉ bản debug trên điện thoại, hoặc bản đo hiệu năng release có thẻ `hieu_nang`). Có `--log-hieu-nang` thì gắn PerfLog vào gốc cây (hoãn một khung).
 static func gop(raw: PackedStringArray) -> PackedStringArray:
 	var out := raw.duplicate()
-	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang")):
-		var extra := doc(FILE if OS.is_debug_build() else FILE_HIEU_NANG)
+	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang") or OS.has_feature("thu_kiem_tien")):
+		var extra := doc(FILE if OS.is_debug_build() else FILE_HIEU_NANG)   # bản thử release (hieu_nang / thu_kiem_tien): thư mục ngoài
 		if not extra.is_empty():
 			print("CoThu: thêm cờ từ %s: %s" % [FILE if OS.is_debug_build() else FILE_HIEU_NANG, " ".join(extra)])
 			out.append_array(extra)

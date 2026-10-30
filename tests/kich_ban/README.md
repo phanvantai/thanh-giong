@@ -983,3 +983,11 @@ Mười kịch bản chỉ để **chụp** 32 màn của docs/05 §10 (không c
 `--anh`. Bản Anh `*_en.txt` (chỉ khác chữ nút) chạy kèm `--ngon-ngu=en`; cờ của từng kịch bản ở dòng `# Chạy:` đầu file. Cả mười (vi + en)
 chạy headless `--toc=4` mã 0, 0 `LỖI kịch bản` (30/10/2026). Ảnh: `production/qa/evidence/story-007/32-man/`, báo cáo
 `bao-cao/2026-10-30-duyet-32-man.md`.
+
+## quang_cao_that.txt — CHỈ trên Pixel 3 với APK THỬ "Android KiemTienThu" (1.0.1, story 008, docs/07 §14.6)
+
+Không chạy headless (cần AdMob / Play Billing thật). Cờ: `--seed=5 --lang --phong=10 --ho-so=res://tests/ho_so/cua_hang.json`, đẩy qua thư mục
+ngoài của app (docs/BUILD.md §6.5). Đạt 30/10/2026 08:56–08:58: dòng 18 `kiem_tien = ads=admob store=play_billing | admob san_sang …`,
+dòng 26 `hoi_sinh`, dòng 27 `… tai=co`, (quảng cáo thử của Google — người thử chạm nút đóng sau "Reward granted"), dòng 30 `phong`,
+dòng 31 `mau = 50/100`, dòng 32 `hoi_sinh = tra_phi:co long_mach:chua`, dòng 33 `quang_cao = hom_nay:1`, dòng 43 `lang`, dòng 45 `cua_hang`.
+Ảnh: `production/qa/evidence/story-008/kiem-tien-that/`.
