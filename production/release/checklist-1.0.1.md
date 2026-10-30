@@ -1,0 +1,105 @@
+# Checklist phát hành 1.0.1 — quảng cáo thưởng + mua trong app
+
+Story 008 (`production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md`), nhánh `kiem-tien-that`. Soạn 30/10/2026. Kỹ thuật: `docs/07` §14.
+Bổ sung cho `checklist-1.0.md` (mọi mục 1.0 vẫn áp dụng; dưới đây chỉ phần **đổi** khi có AdMob + IAP).
+
+Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài khoản / quyết định / tải lên của chủ dự án · **[ ] AGENT** = agent làm được, chưa làm.
+
+---
+
+## 1. Bản build
+
+| | Mục | Ghi chú |
+|---|---|---|
+| [x] | Provider thật: AdMobAds (Poing 5.1.0, GMA Next-Gen 1.4.0, UMP), PlayBillingStore (Billing 9.1.0), StoreKitStore (chờ plugin) | `src/monetization/`, `tests/test_kiem_tien_that.gd` |
+| [x] | Một file cấu hình `assets/data/kiem_tien.json`; `kiem_tien_that` = true, `iap_tat_o_vn` = false | đang là **mã THỬ** của Google |
+| [x] | Phiên bản 1.0.1, mã build Android 2, iOS 2 | `export_presets.cfg`, `project.godot` |
+| [x] | APK THỬ release trên Pixel 3: quảng cáo thử của Google xem hết → hồi sinh; UMP EEA; Cài đặt có Khôi phục + Lựa chọn quảng cáo | `production/qa/evidence/story-008/kiem-tien-that/` |
+| [ ] CHỦ | Điền App ID + ad unit rewarded thật (Android, iOS) vào `kiem_tien.json` | `tools/build_phat_hanh.sh aab/ios` từ chối khi còn mã thử |
+| [ ] CHỦ | `tools/build_phat_hanh.sh aab` (upload key) → track **thử nghiệm nội bộ** → cài từ Play → thử mua bằng tài khoản license tester (thẻ thử, "luôn chấp nhận", "chậm" = PENDING, "từ chối") | mua thật chưa thử được (app chưa có trên Play) |
+| [ ] CHỦ / AGENT | iOS StoreKit: plugin godot-storekit2 chưa có bản 4.7.x (07 §14.2) — quyết định: dựng từ mã nguồn Godot 4.7.2, hay 1.0.1 iOS chỉ quảng cáo (Cửa hàng iOS "Sắp có") | |
+| [ ] AGENT | `tools/build_phat_hanh.sh ios` với plugin Poing iOS (SPM GoogleMobileAds) — chưa chạy | cần `xcodebuild` tải gói |
+| [ ] CHỦ | TestFlight: quảng cáo thử trên iPhone, form UMP (thiết bị thử EEA) | |
+| [ ] CHỦ | Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
+| [ ] CHỦ | `app-ads.txt` ở gốc trang nhà phát triển (`https://laclongquan.taiphanvan.dev/app-ads.txt`, dòng do AdMob cấp; trang web nhà phát triển trong store listing phải trùng tên miền) | |
+
+## 2. AdMob (console)
+
+| | Mục |
+|---|---|
+| [ ] CHỦ | Tạo 2 app (Android `studio.boolery.laclongquan`, iOS) → App ID; mỗi app 1 ad unit **Rewarded** (tùy chọn tách theo điểm đặt `hoi_sinh`, `thuong_them`, `doi_the`, `ruong_ngay` → `rewarded_theo_diem`) |
+| [ ] CHỦ | Privacy & messaging › **European regulations (GDPR)**: tạo + xuất bản thông điệp cho cả 2 app (không có thì form UMP không hiện ở EEA/UK/CH và không được phục vụ quảng cáo ở đó). US state regulations: tùy chọn |
+| [ ] CHỦ | Blocking controls › Sensitive categories: chặn cờ bạc / cá cược, hẹn hò, rượu bia, vay tiêu dùng, chính trị, tôn giáo, gợi dục (04 §7.1); Max ad content rating **PG** (game cũng gửi PG bằng code) |
+| [ ] CHỦ | Sau khi app lên store: liên kết app AdMob ↔ store; thanh toán AdMob (thuế, ngân hàng) |
+
+## 3. Google Play Console
+
+| | Mục | Trả lời / ghi chú |
+|---|---|---|
+| [ ] CHỦ | Kiếm tiền › Sản phẩm › **Sản phẩm trong ứng dụng** | `llq_an_thuy_phu` — Ấn Thủy Phủ — 79.000đ (US$2.99) — một lần (game **acknowledge**, không consume); `llq_ngoc_120` — 120 Ngọc Trai — 25.000đ (US$0.99) — game **consume**; `llq_ngoc_650` — 650 Ngọc Trai — 129.000đ (US$4.99) — consume. Tên / mô tả vi + en lấy từ `localization/chuoi.csv` (`ui.cua_hang.sp.*`, `ui.cua_hang.atp.*`) |
+| [ ] CHỦ | Hồ sơ thanh toán (merchant) | bắt buộc trước khi tạo sản phẩm có giá |
+| [ ] CHỦ | Nội dung ứng dụng › **Quảng cáo** | "Ứng dụng có chứa quảng cáo không?" → **Có** (nhãn "Có quảng cáo" trên store) |
+| [ ] CHỦ | Nội dung ứng dụng › **Mã nhận dạng quảng cáo** (Advertising ID) | **Có dùng**; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận / bảo mật (do SDK AdMob) |
+| [ ] CHỦ | **Phân loại nội dung (IARC)** — làm lại | như 1.0, đổi: **Có quảng cáo: có**; **Mua hàng kỹ thuật số: có** (không loot box, không tiền ảo mua vật phẩm ngẫu nhiên) → store hiện "Mua hàng trong ứng dụng" |
+| [ ] CHỦ | **Đối tượng mục tiêu** | giữ 13+ (không nhắm trẻ em) → không thuộc chính sách Gia đình; AdMob `child_directed` = false |
+| [ ] CHỦ | **Bảo mật dữ liệu (Data Safety)** — làm lại | mục 5 dưới |
+
+## 4. App Store Connect
+
+| | Mục | Ghi chú |
+|---|---|---|
+| [ ] CHỦ | Agreements, Tax, and Banking: **Paid Apps Agreement** | bắt buộc để bán IAP |
+| [ ] CHỦ | In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | chỉ dùng được khi có StoreKit (07 §14.2) |
+| [ ] CHỦ | **App Privacy** — làm lại | mục 6 dưới |
+| [ ] CHỦ | Age Rating — làm lại | thêm: "Advertising" / quảng cáo: có (quảng cáo PG, không nhắm trẻ em); "In-App Purchases": có. Kết quả dự kiến vẫn ≈ 13+ |
+| [ ] CHỦ | App Review Information › Notes | "Rewarded ads only appear when the player taps an ad button (revive, +50% shells, daily chest, card reroll); max 8/day. Non-personalised ads, no ATT prompt (no tracking). Restore Purchases: Settings › Purchases and Shop." |
+| [x] | ATT | **Không xin** — preset `privacy/tracking_enabled=false`, không `NSUserTrackingUsageDescription` (07 §14.4) |
+| [ ] CHỦ | Privacy manifest | GoogleMobileAds (SPM) có `PrivacyInfo.xcprivacy` riêng; Godot tự sinh của app — kiểm trong IPA sau khi build iOS 1.0.1 |
+
+## 5. Play — Bảo mật dữ liệu (Data Safety) cho 1.0.1
+
+Nguồn: Google "GMA Next-Gen SDK — Play data disclosure" (developers.google.com/admob/android/next-gen/privacy/play-data-disclosure, xem
+30/10/2026): SDK tự **thu thập và chia sẻ** IP, tương tác sản phẩm, chẩn đoán, mã thiết bị, cho mục đích quảng cáo, phân tích, chống gian lận;
+mã hóa khi truyền. Game không gửi dữ liệu nào khác (không máy chủ, không phân tích riêng). **Chủ dự án là người chịu trách nhiệm cuối cùng —
+đối chiếu lại trang của Google lúc nộp.**
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Ứng dụng thu thập hoặc chia sẻ loại dữ liệu bắt buộc nào không? | **Có** |
+| Mọi dữ liệu người dùng được mã hóa khi truyền? | **Có** (TLS — SDK Google, Play Billing) |
+| Có cách để người dùng yêu cầu xóa dữ liệu? | **Không** (không tài khoản; dữ liệu do SDK Google xử lý; người dùng đặt lại / xóa mã quảng cáo trong cài đặt máy) |
+| **Vị trí › Vị trí gần đúng** | Thu thập **và** chia sẻ (ước tính từ địa chỉ IP); không tạm thời; bắt buộc; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận |
+| **Hoạt động trong ứng dụng › Tương tác với ứng dụng** | Thu thập và chia sẻ; bắt buộc; Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận |
+| **Thông tin và hiệu suất ứng dụng › Chẩn đoán** | Thu thập và chia sẻ; bắt buộc; Phân tích, Quảng cáo hoặc tiếp thị, Ngăn chặn gian lận |
+| **Mã thiết bị hoặc mã khác** | Thu thập và chia sẻ (mã quảng cáo Android, app set ID); bắt buộc; Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận |
+| Thông tin tài chính › Lịch sử mua hàng | **Không khai** — game chỉ lưu id sản phẩm / mã giao dịch trên máy, không gửi đi; thanh toán do Google Play xử lý. (Đối chiếu hướng dẫn Play về dữ liệu do Google Play Billing xử lý lúc nộp) |
+| Thông tin cá nhân, tin nhắn, ảnh, tệp, danh bạ, sức khỏe, vị trí chính xác… | **Không** |
+
+Quyền trong manifest 1.0.1 (aapt2, APK thử 30/10): VIBRATE, INTERNET, ACCESS_NETWORK_STATE, AD_ID, `com.google.android.gms.permission.AD_ID`,
+`com.android.vending.BILLING`, READ_BASIC_PHONE_STATE, WAKE_LOCK, FOREGROUND_SERVICE (ba quyền cuối do SDK Google kéo theo; không quyền nguy hiểm
+nào cần hỏi người dùng lúc chạy).
+
+## 6. App Store — App Privacy cho 1.0.1
+
+Nguồn: Google "Prepare for App Store data disclosure" (developers.google.com/admob/ios/privacy/data-disclosure, xem 30/10/2026). Game không xin
+ATT, không IDFA, quảng cáo không cá nhân hóa → đề xuất **không "dùng để theo dõi"**; không liên kết với danh tính (không tài khoản).
+**Đối chiếu lại trang của Google lúc nộp** (trang ghi rõ nhà phát triển tự chịu trách nhiệm).
+
+| Loại dữ liệu (Apple) | Mục đích | Liên kết người dùng | Theo dõi |
+|---|---|---|---|
+| Location › **Coarse Location** (IP) | Third-Party Advertising, Analytics | Không | Không |
+| Identifiers › **Device ID** (mã gắn app / nhà phát triển; không IDFA) | Third-Party Advertising, Analytics | Không | Không |
+| Usage Data › **Product Interaction** | Third-Party Advertising, Analytics | Không | Không |
+| Usage Data › **Advertising Data** | Third-Party Advertising | Không | Không |
+| Diagnostics › **Crash Data**, **Performance Data** | Analytics, Third-Party Advertising | Không | Không |
+| Purchases › Purchase History | **Không khai** (StoreKit do Apple xử lý; game không gửi đi) | — | — |
+
+"Do you or your third-party partners collect data from this app?" → **Yes** (nhãn không còn "Data Not Collected").
+
+## 7. Mô tả store / trang web
+
+| | Mục |
+|---|---|
+| [ ] CHỦ | `mo-ta-store.md`: câu "Không thể lực, không quảng cáo bắt buộc, không bán chỉ số" vẫn đúng (quảng cáo tự chọn, không bán chỉ số); bỏ mọi câu "không quảng cáo" tuyệt đối nếu có |
+| [ ] CHỦ | Trang giới thiệu: thêm "Quảng cáo thưởng tùy chọn · Mua trong ứng dụng không bán chỉ số" khi 1.0.1 phát hành |
+| [x] | Bản nháp chính sách quyền riêng tư 1.0.1 (vi + en) | `laclongquan-landing/privacy-1.0.1.html` |

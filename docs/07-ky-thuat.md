@@ -414,8 +414,8 @@ hoặc chủ dự án chạy APK), cùng mốc với 08 §1 M5 (4).
 
 ```
 Monetization (autoload)
-├─ ads: AdsProvider        ← StubAdsProvider | AdMobAdsProvider (plugin, M6)
-├─ store: StoreProvider    ← StubStoreProvider | PlayBillingStoreProvider | StoreKitStoreProvider (plugin, M6)
+├─ ads: AdsProvider        ← StubAdsProvider | AdMobAds (1.0.1, §14)
+├─ store: StoreProvider    ← StubStoreProvider | PlayBillingStore | StoreKitStore (1.0.1, §14)
 └─ analytics: Analytics    ← NoopAnalytics | FileAnalytics (chỉ bản dev, ghi user://su_kien.jsonl)
 ```
 
@@ -432,21 +432,12 @@ Monetization (autoload)
   "Sắp có" + liên kết Chính sách quyền riêng tư, Cài đặt không có nhóm Mua hàng (Khôi phục giao dịch) và "Lựa chọn quảng cáo". Chính sách
   (`KiemTien.PRIVACY_URL` = https://laclongquan.taiphanvan.dev/privacy.html) và Hỗ trợ (`SUPPORT_URL` …/support.html) mở bằng `OS.shell_open` ở mọi
   bản. Giao diện trong trận hỏi quảng cáo chỉ qua `RunController.ad_available` / `ads()`. Test: `tests/test_phat_hanh.gd` (ép thẻ tính năng).
-- Chọn provider lúc khởi động theo `features.cfg` và `Engine.has_singleton(<tên plugin>)`:
-  ```ini
-  [ads]
-  provider="stub"          ; stub | admob
-  daily_cap=8
-  max_ad_content_rating="PG"   ; G | PG — gửi qua RequestConfiguration của AdMob
-  child_directed=false         ; true chỉ khi chuyển sang đối tượng hỗn hợp (08 §4) và người chơi khai < 13 tuổi
-  [store]
-  provider="stub"          ; stub | play_billing | storekit
-  iap_tat_o_vn=true
-  [analytics]
-  file_log=false           ; true ở bản dev
-  ```
+- Chọn provider lúc khởi động: `KiemTien.chon` (luật thuần, có test) theo bản build (debug / release), cờ `kiem_tien_that` của
+  **`assets/data/kiem_tien.json`** (thay `features.cfg` dự kiến trước đây — một file JSON cho mọi mã: app id, ad unit id, sản phẩm, trần ngày,
+  `max_ad_content_rating`, `child_directed`, `khong_ca_nhan_hoa`, `iap_tat_o_vn`) và plugin có mặt (`Engine.has_singleton` / `ClassDB`).
+  Chi tiết 1.0.1: §14.
 - Mọi phần thưởng cấp qua `Economy.grant(reason, ...)` **sau** tín hiệu thành công; quyền "Ấn Thủy Phủ" (`llq_an_thuy_phu`) kiểm bằng `store.owns()` mỗi lần mở app, lưu đệm trong hồ sơ.
-- Quyền riêng tư: **không xin ATT** (iOS), quảng cáo **không cá nhân hóa** (`npa=1`); với AdMob phải tích hợp **UMP** (form đồng ý EEA/UK) trước khi tải quảng cáo.
+- Quyền riêng tư: **không xin ATT** (iOS), quảng cáo **không cá nhân hóa** (`npa=1`); với AdMob phải tích hợp **UMP** (form đồng ý EEA/UK) trước khi tải quảng cáo (đã làm 1.0.1, §14.4).
 - **Nội dung quảng cáo**: `max_ad_content_rating` = PG (đặt bằng code) **và** trong AdMob console chặn các nhóm nhạy cảm (cờ bạc/cá cược, hẹn hò, rượu bia,
   vay tiêu dùng, chính trị, tôn giáo, gợi dục) — việc chặn trong console do chủ dự án làm khi tạo ad unit (08 §6). Có cờ `tag_for_child_directed_treatment`
   nối với `child_directed` để dùng ngay nếu phải chuyển đối tượng (08 §4).
@@ -471,3 +462,127 @@ Lệnh và chi tiết từng bước nằm ở `docs/BUILD.md` (M0), theo khuôn
 3. Mỗi tính năng có test headless hoặc kịch bản chạm trước khi coi là xong.
 4. Asset chỉ sinh bằng `tools/`; không sửa tay PNG/WAV trong `assets/`. Đổi script sinh → chạy lại `tat_ca.py`, commit cả kết quả.
 5. Mỗi commit: `run_tests.gd` 0 lỗi.
+
+## 14. Kiếm tiền thật 1.0.1 (AdMob + Play Billing + StoreKit)
+
+Story 008, nhánh `kiem-tien-that` (30/10/2026). Quyết định của chủ dự án 30/10: có tài khoản AdMob (chưa đưa mã → dùng **mã THỬ chính thức
+của Google**, đổi ở MỘT file), bán IAP cả ở Việt Nam (`iap_tat_o_vn` = false, giữ cờ), mục tiêu 1.0.1 = quảng cáo thật + IAP.
+
+### 14.1. Plugin đã chọn (kiểm từ GitHub releases ngày 30/10/2026)
+
+| Phần | Plugin (đã vendor vào repo) | Phiên bản | Giấy phép | Tương thích Godot 4.7.2 | SDK bên trong |
+|---|---|---|---|---|---|
+| AdMob quảng cáo thưởng + UMP (Android + iOS) | **poingstudios/godot-admob-plugin** → `addons/admob/` (bỏ thư mục `csharp/`, giữ `csharp/.gdignore`) + nhị phân `android-template-v4.7.2.zip` → `addons/admob/android/bin/` (chỉ `ads/`), `ios-template-v4.7.2.zip` → `addons/admob/ios/bin/` (chỉ `ads/`) | **v5.1.0** (13/9/2026) | MIT | **Có** — release notes: "minimum Godot export version to 4.4+ (testing through 4.7.2)"; có gói nhị phân riêng `*-template-v4.7.2.zip`. Đã chạy thật trên Pixel 3 (§14.6) | Android: Google Mobile Ads **Next-Gen SDK 1.4.0** (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`, kéo theo UMP); iOS: GoogleMobileAds 13.9.0 qua Swift Package Manager |
+| Google Play Billing | **godot-sdk-integrations/godot-google-play-billing** (chính thức) → `addons/GodotGooglePlayBilling/` | **3.3.0** (27/7/2026) | MIT | **Có** — "supports Godot 4.2 and above" (plugin Android v2 = AAR, không phụ thuộc header engine). Đã kết nối thật trên Pixel 3 (§14.6) | Play Billing Library **9.1.0** (`billing-ktx`) |
+| StoreKit (iOS) | **godot-sdk-integrations/godot-storekit2** — **CHƯA vendor** | v0.2 (18/9/2025) | MIT | **KHÔNG** — bản dựng sẵn chỉ tới Godot 4.6.2 (`godot-storekit2-v0.2-Godot-4.6.2.zip`); plugin iOS kiểu `.gdip` biên dịch theo header của đúng bản engine (Godot 4.6 đổi API iOS, PR godotengine/godot#109974) → không dùng bản 4.6.2 cho 4.7.2. API còn "draft", không trả mã giao dịch | StoreKit 2 |
+
+Phương án đã cân nhắc và bỏ: **godot-sdk-integrations/godot-admob v7.0** (MIT, "tested against Godot 4.7", AAR + xcframework gọn hơn) — không có
+`showPrivacyOptionsForm` / `getPrivacyOptionsRequirementStatus` của UMP (chỉ form đồng ý ban đầu), trong khi Google yêu cầu điểm vào "tùy
+chọn quyền riêng tư" cho người dùng EEA/UK; bản Poing có đủ và ghi rõ đã thử tới 4.7.2. **godot-sdk-integrations/godot-ios-plugins**
+(InAppStore): bản phát hành cuối là 3.5 (2022) → không dùng cho 4.x.
+
+Mã băm SHA-256 các gói đã tải (30/10): `poing-godot-admob-v5.1.0.zip` `8c53ff52719edf6a81cc7d32a9cdaad2d9e11693c85faca25008a1c19355726f`,
+`android-template-v4.7.2.zip` `f7fdf644d50c0e231d8f02ae044057e489d0bcafcf50e908a4858477e7ee05ee`, `ios-template-v4.7.2.zip`
+`6e7f1c807761f9c0ad45d335ac4c74acd4bba7a31f9e1c7cd16a5220010cce71`, `godot-google-play-billing.zip` (3.3.0)
+`20d75623d6f337f08d8283c83098b73678d5f575e39247af5a8eb80588b18568`.
+
+### 14.2. Khoảng trống (chưa làm được)
+
+- **StoreKit iOS**: `src/monetization/storekit_store.gd` (StoreKitStore) viết sẵn theo API `GodotStoreKit2` (request_product_info,
+  purchase_product, sync; TransactionState FAILED…CANCELED), có test với singleton giả, nhưng bản iOS 1.0.1 **không có plugin** → `KiemTien.chon`
+  cho store = "tat" → Cửa hàng iOS ghi "Sắp có" (ghi chú "Mua trong game sắp có"), Khôi phục giao dịch ẩn; **quảng cáo iOS vẫn chạy**.
+  Để bật: dựng godot-storekit2 với header Godot 4.7.2 (`scripts/generate_headers.sh` + `scripts/make_release.sh` của plugin — cần mã nguồn
+  Godot 4.7.2 và scons, nặng cho máy chung → hỏi chủ dự án) hoặc chờ bản phát hành 4.7; chép vào `ios/plugins/`, bật plugin trong preset iOS.
+  Plugin không trả mã giao dịch → không chống cấp trùng theo giao dịch như Play (StoreKitStore cấp mỗi lần nhận PURCHASED).
+- **AdMob iOS**: plugin Poing iOS 4.7.2 đã vendor và bật (`admob/general/ios/enabled`), export iOS thêm GADApplicationIdentifier,
+  SKAdNetworkItems (danh sách của Google trong `addons/admob/ios/bin/ads/poing_godot_admob_ads.gd`), SDK qua SPM — **chưa build / chưa chạy
+  thử** (không có iPhone chạy bản build; simulator iOS 27 không chạy template chính thức, §12). Cần `xcodebuild` tải gói SPM lúc archive.
+- **Play Billing mua thật**: không thử được khi app chưa có trên Play Console — Play trả 0 sản phẩm (§14.6). Cần: tạo app + 3 sản phẩm một
+  lần, tải AAB lên track thử nghiệm nội bộ, thêm tài khoản thử giấy phép (license tester), cài bản từ Play.
+- Hoàn tiền Play: chưa tự thu hồi Ấn Thủy Phủ khi Play không còn trả giao dịch (tránh mất quyền vì bộ đệm Stub cũ / lỗi tạm); StoreKit thì có
+  (REFUNDED). Giao dịch Play bị hủy sau khi cấp: theo dõi bằng Play Console (Voided Purchases API cần máy chủ — game không có).
+
+### 14.3. Cấu hình — một file `assets/data/kiem_tien.json`
+
+| Khóa | Nghĩa | Hiện tại |
+|---|---|---|
+| `kiem_tien_that` | Bản phát hành dùng provider thật (false = hành vi 1.0: không quảng cáo, không bán) | `true` |
+| `iap_tat_o_vn` | Storefront VN thì ẩn Cửa hàng (04 §7.2) | `false` (chủ dự án 30/10) |
+| `quang_cao.tran_ngay` | Trần quảng cáo / ngày (04 §7.1) | 8 |
+| `quang_cao.max_ad_content_rating` | G \| PG \| T \| MA → RequestConfiguration | PG |
+| `quang_cao.child_directed` | tag_for_child_directed_treatment (08 §4) | false |
+| `quang_cao.khong_ca_nhan_hoa` | extras `npa=1` | true |
+| `quang_cao.thu_lai_giay` | Chờ trước lần tải lại sau lỗi (phần tử cuối lặp) | 15, 30, 60, 120, 300 |
+| `quang_cao.android/ios.app_id` | AdMob App ID (`ca-app-pub-…~…`) | **mã thử Google** |
+| `quang_cao.android/ios.rewarded_id` | Ad unit rewarded (`ca-app-pub-…/…`); `rewarded_theo_diem.{hoi_sinh,…}` để tách theo điểm đặt | **mã thử Google** |
+| `mua_hang.san_pham` | id sản phẩm (= CuaHang) | llq_an_thuy_phu, llq_ngoc_120, llq_ngoc_650 |
+| `mua_hang.ma_cua_hang` | id trên store nếu khác ({"llq_ngoc_120": {"ios": "…"}}) | rỗng (cùng id) |
+
+Đọc bởi `CauHinhKiemTien` (src/monetization/cau_hinh_kiem_tien.gd; thiếu khóa → mặc định an toàn, lỗi ghi vào `loi`), `addons/llq_kiem_tien`
+(Android export) và `tools/dong_bo_kiem_tien.gd` (ghi `admob/general/ios/*` vào project.godot cho plugin Poing iOS — test báo lỗi nếu lệch).
+`tools/build_phat_hanh.sh aab | ios` **từ chối build** khi `kiem_tien_that` bật mà còn mã thử (mã thoát 2 của dong_bo_kiem_tien).
+
+### 14.4. Luồng chạy
+
+- **Chọn provider** (`KiemTien.chon`, `Monetization._init`): debug → Stub giả lập; release + cờ tắt → Stub tắt (1.0); release + cờ bật → AdMobAds
+  nếu đủ 4 singleton `PoingGodotAdMob`, `…RewardedAd`, `…ConsentInformation`, `…UserMessagingPlatform`; PlayBillingStore nếu có singleton
+  `GodotGooglePlayBilling` (Android); StoreKitStore nếu `ClassDB.class_exists("GodotStoreKit2")` (iOS). Thiếu phần nào → phần đó tắt,
+  **không bao giờ rơi về giả lập** ở bản phát hành. `kiem kiem_tien` (kịch bản) in chế độ + trạng thái AdMob.
+- **UMP trước quảng cáo** (AdMobAds): `ConsentInformation.update` → REQUIRED + có form → `load_consent_form` → `show` → đóng → nếu
+  NOT_REQUIRED / OBTAINED → `set_request_configuration(PG, child_directed)` → `initialize` → tải 1 rewarded (`npa=1`). Không được yêu cầu
+  → không khởi tạo, không tải; game vẫn chơi đủ (rương ngày mở miễn phí, hồi sinh bằng ngọc).
+- **Không mời khi chưa có quảng cáo**: `is_available` = đã tải xong ∧ không đang hiện ∧ chưa hết trần (Ấn Thủy Phủ: luôn, thưởng ngay không
+  xem). Thưởng chỉ khi SDK báo `user_earned_reward` rồi đóng; đóng sớm / lỗi hiện = không thưởng, không đếm. Xong → hủy, tải cái kế; lỗi tải →
+  thử lại theo `thu_lai_giay`. App mất focus khi quảng cáo toàn màn → main.gd không bật Tạm dừng nếu `ads.is_showing()`.
+- **ATT (iOS): KHÔNG xin.** Quảng cáo thưởng không cá nhân hóa, không theo dõi qua app khác → không cần IDFA; preset iOS giữ
+  `privacy/tracking_enabled=false`, không có `NSUserTrackingUsageDescription`. Plugin Poing vẫn liên kết AppTrackingTransparency.framework
+  (không gọi) — App Store chỉ đòi chuỗi mục đích khi app gọi API ATT. Hệ quả: eCPM iOS thấp hơn (chấp nhận, 04 §7.1 ưu tiên uy tín).
+- **Mua (PlayBillingStore)**: kết nối → hỏi giá 3 sản phẩm + giao dịch dở; `purchase` → Play UI → `on_purchase_updated`: PURCHASED → **provider tự
+  cấp** (tiêu hao: một lần mỗi `purchase_token`, nhớ 100 token gần nhất trong hồ sơ `giao_dich_da_cap`, rồi consume; không tiêu hao: cấp nếu chưa
+  có, acknowledge) → `purchase_finished(id, true)`; PENDING → `purchase_pending` (không cấp; xong sau → cấp ở cập nhật / lần mở app sau);
+  USER_CANCELED → false "huy"; ITEM_ALREADY_OWNED → hỏi lại giao dịch (consume dở) → true; lỗi → false "loi". Khôi phục = hỏi lại Play.
+  Storefront: plugin không cho mã quốc gia → suy từ tiền tệ giá (VND → VN). Màn Shop: giá chuỗi của store ("…" + khóa khi chưa có), không dải
+  "Bản thử", không cấp lại khi `tu_cap`, báo "Đang chờ thanh toán" / "Giao dịch không thành" / "Cửa hàng chưa sẵn sàng".
+- **Cài đặt**: có store thật → nhóm Mua hàng (Khôi phục giao dịch); có AdMob thật → "Lựa chọn quảng cáo" (UMP `show_privacy_options_form` khi
+  `get_privacy_options_requirement_status` = REQUIRED; nơi khác báo "Khu vực của bạn không cần lựa chọn này").
+
+### 14.5. Build
+
+- **Android**: plugin Poing Android **tắt** (`admob/general/android/enabled=false`); `addons/llq_kiem_tien/export_plugin.gd` tự thêm AAR Poing
+  (ads + core) + AAR Play Billing, phụ thuộc Maven `ads-mobile-sdk:1.4.0`, `constraintlayout:2.2.0`, `billing-ktx:9.1.0` và
+  `<meta-data com.google.android.gms.ads.APPLICATION_ID>` — **chỉ khi** preset Gradle ∧ `--export-release` ∧ `kiem_tien_that`. Preset debug
+  "Android" của Pixel 3 / "Android HieuNang" (không Gradle) không đổi gì. Quyền trong manifest bản 1.0.1 (aapt2): VIBRATE, INTERNET,
+  ACCESS_NETWORK_STATE, AD_ID (`android.permission` và `com.google.android.gms.permission`), com.android.vending.BILLING,
+  READ_BASIC_PHONE_STATE, WAKE_LOCK, FOREGROUND_SERVICE (ba quyền cuối do SDK Google kéo theo qua manifest merger).
+- **iOS**: plugin Poing iOS bật theo cờ; app id từ project.godot `[admob]` (đồng bộ từ kiem_tien.json). Plugin cần `ruby`/`xcodebuild` để
+  thêm gói SPM vào project Xcode lúc export (chưa chạy — §14.2).
+- project.godot có đủ mọi khóa `admob/*` mà plugin đăng ký → plugin không gọi `ProjectSettings.save()` (lệnh đó viết lại project.godot, mất
+  chú thích). Preset mới **"Android KiemTienThu"**: Gradle release APK arm64, thẻ `thu_kiem_tien` (đọc file cờ thử như HieuNang, thêm
+  `--ump-eea --ump-thiet-bi=<mã>` chỉ khi còn mã thử), tên app "LLQ THỬ — KHÔNG NỘP STORE", mã build 1 — `tools/build_phat_hanh.sh thu_qc`.
+- Phiên bản: 1.0.1, mã build Android 2, iOS build 2 (preset "Android Release", "iOS"; project.godot `config/version`).
+
+### 14.6. Kiểm chứng
+
+- `tests/test_kiem_tien_that.gd` (18 test, plugin giả): cấu hình (file thật + mặc định / lỗi), luật chọn provider, autoload Monetization theo
+  plugin, UMP trước quảng cáo, chỉ thưởng khi xem hết, trần ngày + Ấn Thủy Phủ + thử lại, Lựa chọn quảng cáo, Play Billing (giá, cấp một lần
+  mỗi token, acknowledge, khôi phục, chờ / hủy / lỗi / đã sở hữu), StoreKit (các trạng thái, khôi phục, hoàn tiền), Shop + Cài đặt với store
+  thật, project.godot khớp JSON, luật bật export Android. `tests/test_phat_hanh.gd` (đường Stub / 1.0) vẫn đạt.
+- **Pixel 3, 30/10 08:55–09:08** (`production/qa/evidence/story-008/kiem-tien-that/`): APK THỬ release → `ads=admob store=play_billing`;
+  quảng cáo thưởng THỬ của Google tải sau UMP, nút hồi sinh hiện khi đã tải, xem hết → "Reward granted" → đóng → hồi 50% máu, đếm 1, tải cái kế;
+  UMP gỡ lỗi EEA (`--ump-eea --ump-thiet-bi=<mã băm UMP in ở logcat>`) hiện form đồng ý trước khi tải quảng cáo, "Do not consent" → OBTAINED
+  → vẫn tải (không cá nhân hóa); Cài đặt › Lựa chọn quảng cáo mở form tùy chọn UMP. Play Billing: kết nối OK, `queryPurchases` mã 0,
+  `queryProductDetails` mã 0 với **0 sản phẩm** (app chưa có trên Play Console) → giá "…" khóa nút — mua thật **không thử được** trước khi
+  có app + sản phẩm trên Play Console và bản cài từ track thử nghiệm.
+- Lỗi chỉ thấy trên máy (đã sửa): gọi `initPlugin` sau `has_method` — JNISingleton không báo has_method cho hàm Java → Play không kết nối.
+
+### 14.7. Chủ dự án cần đưa / làm
+
+1. AdMob: **App ID Android + iOS** và **ad unit rewarded** Android + iOS (một cho mỗi nền tảng; tách theo điểm đặt tùy chọn) → điền vào
+   `assets/data/kiem_tien.json`; tạo **thông điệp GDPR** (Privacy & messaging › European regulations) cho cả hai app; chặn nhóm nhạy cảm
+   (04 §7.1) và đặt xếp hạng nội dung tối đa ở AdMob console; liên kết app AdMob với app trên store sau khi phát hành; `app-ads.txt` trên
+   `laclongquan.taiphanvan.dev` (dòng do AdMob cấp).
+2. Play Console: sản phẩm trong ứng dụng `llq_an_thuy_phu` (một lần, không tiêu hao — game tự acknowledge), `llq_ngoc_120`, `llq_ngoc_650`
+   (tiêu hao — game consume), giá 79.000đ / 25.000đ / 129.000đ (US$2.99 / 0.99 / 4.99); license tester để thử mua.
+3. App Store Connect: In-App Purchases cùng 3 id (Non-Consumable / Consumable ×2), ảnh xét duyệt + mô tả; Paid Apps Agreement + thuế / ngân hàng.
+4. Quyết định cho iOS StoreKit (§14.2): cho phép dựng plugin từ mã nguồn Godot 4.7.2 trên máy này, hay phát hành 1.0.1 iOS chỉ có quảng cáo.
+5. Data Safety / App Privacy / chính sách quyền riêng tư mới: `production/release/checklist-1.0.1.md`, bản nháp `laclongquan-landing/privacy-1.0.1.html`.
