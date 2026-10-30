@@ -2,6 +2,8 @@
    Bảng màu lấy đúng tools/sinh_hinh/kg_mau.py (Khắc gỗ & Mực): giấy, mực, ba màu nhấn chàm / son / nghệ, nhũ vàng.
    Không có script theo dõi; phông Be Vietnam Pro qua Google Fonts. */
 
+[hidden] { display: none !important; }
+
 :root {
   --giay: #EEE3C8;      /* giấy dó quét điệp */
   --giay-toi: #D9C9A3;  /* giấy ố */
@@ -326,3 +328,15 @@ details.faq .a p:last-child { margin-bottom: 0; }
   .nav-links a { padding: 8px 6px; font-size: 14px; }
   .lang button { min-width: 34px; padding: 8px 7px; }
 }
+
+/* ---------- nút "Tôi muốn chơi" (đếm quan tâm, không dữ liệu cá nhân) ---------- */
+.quan-tam { margin-top: 22px; max-width: 520px; }
+.quan-tam p { margin: 10px 0 0; font-size: 15px; color: var(--giay); }
+.quan-tam .qt-ghi-chu { font-size: 13px; opacity: .8; }
+.quan-tam .qt-chon { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.quan-tam .qt-chon .btn { padding: 11px 18px; font-size: 15px; }
+.quan-tam .qt-nut svg { color: var(--son); }
+.quan-tam.qt-sang { margin-left: auto; margin-right: auto; }
+.quan-tam.qt-sang p { color: var(--muc); }
+.cta .quan-tam .qt-chon { justify-content: center; }
+.sr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

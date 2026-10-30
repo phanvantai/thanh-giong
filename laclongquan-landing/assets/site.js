@@ -41,3 +41,49 @@
     }
   });
 })();
+
+// Nút "Tôi muốn chơi": gửi một lượt đếm (POST /api/quan-tam, không kèm gì định danh; máy chủ không ghi IP),
+// rồi hỏi tuỳ chọn Android / iPhone. Trình duyệt nhớ đã bấm (localStorage) để một người không bị đếm hai lần.
+(function () {
+  var K1 = "llq.quanTam", K2 = "llq.quanTamMay";
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function gui(q) {
+    var url = "/api/quan-tam?" + q + "&lang=" + (document.documentElement.getAttribute("data-lang") || "vi");
+    try { fetch(url, { method: "POST", keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  function ve() {
+    var da = get(K1), may = get(K2);
+    var ws = document.querySelectorAll("[data-quan-tam]");
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      w.querySelector(".qt-nut").hidden = !!da;
+      w.querySelector(".qt-may").hidden = !da || !!may;
+      w.querySelector(".qt-xong").hidden = !may;
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var ws = document.querySelectorAll("[data-quan-tam]");
+    for (var i = 0; i < ws.length; i++) {
+      (function (w) {
+        var src = w.getAttribute("data-src") || "";
+        var live = w.querySelector(".sr-live");
+        w.querySelector(".qt-nut").addEventListener("click", function () {
+          if (!get(K1)) gui("b=1&src=" + src);
+          set(K1, "1"); ve();
+          var b = w.querySelector(".qt-chon button"); if (b) b.focus();
+          live.textContent = document.documentElement.lang === "en" ? "Noted, thank you." : "Đã ghi nhận, cảm ơn bạn.";
+        });
+        var ch = w.querySelectorAll("[data-may]");
+        for (var j = 0; j < ch.length; j++) {
+          ch[j].addEventListener("click", function () {
+            var m = this.getAttribute("data-may");
+            if (!get(K2)) gui("b=2&may=" + m + "&src=" + src);
+            set(K2, m); ve();
+          });
+        }
+      })(ws[i]);
+    }
+    ve();
+  });
+})();
