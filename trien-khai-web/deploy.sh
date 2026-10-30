@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Đưa laclongquan-landing/ lên VPS examino-dev (/opt/laclongquan-landing) và bật lại container.
+# Xem trước: https://laclongquan.103-116-38-177.sslip.io  ·  Chính thức (sau khi có DNS A
+# laclongquan → 103.116.38.177, Cloudflare "DNS only"): https://laclongquan.taiphanvan.dev
+set -euo pipefail
+cd "$(dirname "$0")/.."
+HOST=${LLQ_VPS:-examino-dev}
+DIR=/opt/laclongquan-landing
+ssh "$HOST" "mkdir -p $DIR/site"
+rsync -az --delete --exclude .gdignore laclongquan-landing/ "$HOST:$DIR/site/"
+rsync -az trien-khai-web/docker-compose.yml trien-khai-web/nginx.conf "$HOST:$DIR/"
+ssh "$HOST" "cd $DIR && docker compose up -d && docker compose ps"
