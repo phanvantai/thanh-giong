@@ -1,0 +1,143 @@
+{
+  "_ghi_chu": "Hồ sơ mẫu ảnh store (story 008, production/release/anh-store/README.md): đã thắng cả 3 chương ở Thường, đủ 30 trang Thư Tịch, đã xem 8 tranh, Mặt Trống vòng 1 đầy + vòng 2 một nửa (như giua_game), 3650 vỏ sò, 0 ngọc trai (1.0 không bán gì). Chỉ dùng cho màn meta (Mặt Trống, Thư Tịch, tranh); ảnh trong lượt chạy --moi để mốc giờ trùm giữ như kịch bản duyet32_*. Đẩy lên máy: chup_store.sh.",
+  "ac_mong_thang": [],
+  "cai_dat": {
+    "an_can": false,
+    "ban_kinh_can": 28,
+    "giam_chuyen_dong": false,
+    "hien_so": true,
+    "hieu_ung": 0.9,
+    "hoa_rong_tu_dong": false,
+    "ngon_ngu": "vi",
+    "nhac": 0.7,
+    "rung": true,
+    "rung_man": 1.0
+  },
+  "chuong_thang": [
+    1,
+    2,
+    3
+  ],
+  "dem": {
+    "hoa_rong": 0,
+    "khong_xuoc_lien": 0,
+    "quai_ha": 999,
+    "thu_thach_thang": 0
+  },
+  "doi_the_du_tru": 0,
+  "goi_y_da_hien": [],
+  "huong_dan_xong": true,
+  "ky_luc_phong": {
+    "1": 20,
+    "2": 20,
+    "3": 20
+  },
+  "ky_nang_mo": [
+    "thuy_nuoc_xoay",
+    "hoa_sat_nung",
+    "hoa_lua_lan",
+    "moc_re_troi",
+    "tho_rung_dat",
+    "tr_tram_yeu"
+  ],
+  "mat_trong": {
+    "mt_mau": 3,
+    "mt_cong": 3,
+    "mt_toc_danh": 3,
+    "mt_toc_chay": 3,
+    "mt_giap": 3,
+    "mt_hoi_phong": 3,
+    "mt_nhat_so": 3,
+    "mt_chi_mang": 3,
+    "mt_doi_the": 2,
+    "mt_khoi_dau": 1,
+    "mt_long_khi_dau": 1,
+    "mt_phuc_mieu": 1,
+    "mt_cho_re": 1,
+    "mt_sat_trum": 1,
+    "mt_rua_che": 2,
+    "mt_ne_sat": 1
+  },
+  "ngoc_trai": 0,
+  "quang_cao_hom_nay": {
+    "ngay": "",
+    "so": 0
+  },
+  "quyen_mua": [],
+  "ruong_ngay": "",
+  "save_version": 2,
+  "so_luot": 24,
+  "thanh_tuu": {},
+  "thu_thach": {
+    "ngay_phong10": "",
+    "ngay_thuong": ""
+  },
+  "thu_tich": [
+    "quai_tom_binh",
+    "quai_cua_da",
+    "quai_sua_lua",
+    "quai_ca_kiem",
+    "quai_oc_muon_hon",
+    "quai_cao_lua",
+    "quai_ma_troi",
+    "quai_doi_dem",
+    "quai_ho_ly",
+    "quai_yeu_binh",
+    "quai_nam_doc",
+    "quai_re_quy",
+    "quai_ong_vo_ve",
+    "quai_khi_nem",
+    "quai_moc_nhan",
+    "trum_phu_thuong_luong",
+    "trum_phu_cao_ba_duoi",
+    "trum_phu_ret_tinh",
+    "trum_ngu_tinh",
+    "trum_ho_tinh",
+    "trum_moc_tinh",
+    "vu_khi_lao_dong",
+    "vu_khi_no_dong",
+    "vu_khi_riu_xeo",
+    "vu_khi_long_chau",
+    "van_hoa_lac_long_quan",
+    "van_hoa_trong_dong",
+    "van_hoa_chim_lac",
+    "van_hoa_ho_tay",
+    "van_hoa_oc_tien"
+  ],
+  "thu_tich_moc": 0,
+  "thu_tich_moi": [],
+  "trang_phuc_co": [],
+  "trang_phuc_dung": "",
+  "tranh_da_xem": [
+    "t1_len_bo",
+    "t2_ba_khuc",
+    "t3_hang_cao",
+    "t4_dam_xac_cao",
+    "t5_cay_quy",
+    "t6_chieng_trong",
+    "t7_day_dan",
+    "t8_au_co"
+  ],
+  "trum_da_gap": [
+    "thuong_luong",
+    "ngu_tinh",
+    "cao_ba_duoi",
+    "ho_tinh",
+    "ret_tinh",
+    "moc_tinh"
+  ],
+  "trum_da_ha": [
+    "thuong_luong",
+    "ngu_tinh",
+    "cao_ba_duoi",
+    "ho_tinh",
+    "ret_tinh",
+    "moc_tinh"
+  ],
+  "vo_so": 3650,
+  "vu_khi": {
+    "lao_dong": 3,
+    "no_dong": 2,
+    "riu_xeo": 1
+  }
+}

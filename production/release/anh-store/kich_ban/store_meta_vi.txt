@@ -1,0 +1,29 @@
+# store_meta_vi.txt — ảnh store (vi): Làng → Mặt Trống (chọn ô Rồng Lâu) → Thư Tịch (lưới) → tranh Đầm Xác Cáo → trang Ngư Tinh, Hồ Tinh (nhãn nguồn).
+# Chạy: chup_store.sh (META, hồ sơ ho_so_store.json đẩy lên user://).
+cho 1.0
+anh me_lang.png
+nut Mặt Trống
+cho 0.6
+nut Rồng Lâu
+cho 0.5
+anh me_mat_trong.png
+nut Quay lại
+cho 0.4
+nut Thư Tịch
+cho 0.6
+anh me_thu_tich.png
+nut Đầm Xác Cáo
+cho 1.2
+kiem tranh
+anh me_tranh.png
+nut Tiếp
+cho 0.5
+nut Ngư Tinh
+cho 0.6
+anh me_trang_nt.png
+nut Đóng
+cho 0.3
+nut Hồ Tinh
+cho 0.6
+anh me_trang_ht.png
+thoat

@@ -1,0 +1,8 @@
+# store_the.txt — ảnh store: Chọn kỹ năng có thẻ Song Kỹ (bậc Thần) + dấu "» đủ cặp". Chạy: chup_store.sh (THE; seed 21: sk_kim_thuy, tho_rua_vang, kim_ban_cheo).
+cho_the
+kiem the_hien
+cho 1.3
+anh the_a.png
+cho 0.6
+anh the_b.png
+thoat

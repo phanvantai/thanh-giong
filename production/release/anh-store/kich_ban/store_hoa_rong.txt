@@ -1,0 +1,13 @@
+# store_hoa_rong.txt — ảnh store: Hóa Rồng trước Ngư Tinh (phòng 20 chương 1). Chờ 7 s cho dải gợi ý đầu phòng trùm tắt và Ngư Tinh trườn
+# lên bờ, rồi chạm đúp; chụp lúc băng "HÓA RỒNG" còn đứng yên (≤ 0,7 s; sau đó băng trượt xuống, chữ bị cắt ở đáy). Chạy: chup_store.sh.
+cho 7.0
+kiem trum_pha
+cham_dup 135 300
+cho 0.5
+kiem trang_thai
+anh hr_a.png
+cho 0.1
+anh hr_b.png
+cho 0.1
+anh hr_c.png
+thoat

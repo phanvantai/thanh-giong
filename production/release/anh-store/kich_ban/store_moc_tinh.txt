@@ -1,0 +1,27 @@
+# store_moc_tinh.txt — ảnh store: Mộc Tinh, đánh trống đồng (bộ đếm HUD), phá giáp. Đường đi theo trum_moc_tinh.txt. Chạy: chup_store.sh (MOC_TINH).
+cho 1.5
+giu 135 330
+keo 27 -14 0.05
+cho 0.95
+nha
+giu 135 330
+keo -30 -2 0.05
+cho 1.85
+nha
+giu 135 330
+keo -3 -30 0.05
+cho 1.85
+nha
+kiem moc_tinh
+anh mt_a.png
+giu 135 330
+keo 30 -3 0.05
+cho 1.0
+anh mt_b.png
+cho 0.85
+nha
+kiem moc_tinh
+anh mt_c.png
+cho 0.6
+anh mt_d.png
+thoat

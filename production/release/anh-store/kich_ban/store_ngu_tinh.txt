@@ -1,0 +1,24 @@
+# store_ngu_tinh.txt — ảnh store: Ngư Tinh pha 3 (hai lò bật), nhặt Khối Sắt Nung, đứng yên ném vào miệng. Mốc giờ theo trum_ngu_tinh.txt
+# (--moi: hồ sơ kiểm thử sạch, cùng sức mạnh như kịch bản duyệt). Chạy: xem chup_store.sh (bộ cờ NGU_TINH).
+cho 100.5
+anh nt_a.png
+cho 3.5
+kiem trum_pha
+kiem sat_nung
+anh nt_b.png
+giu 135 300
+keo 6 19 0.05
+cho 4.5
+nha
+kiem sat_nung
+cho 0.15
+anh nt_c.png
+cho 0.15
+kiem sat_nung
+anh nt_d.png
+cho 0.2
+anh nt_e.png
+cho 1.0
+kiem sat_nung
+anh nt_f.png
+thoat

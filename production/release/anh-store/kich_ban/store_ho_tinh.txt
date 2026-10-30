@@ -1,0 +1,10 @@
+# store_ho_tinh.txt — ảnh store: Hồ Tinh pha 2 (hóa người, ba bóng). Mốc giờ theo duyet32_ho_tinh.txt. Chạy: xem chup_store.sh (HO_TINH).
+cho 0.5
+cho 41.9
+kiem ho_tinh
+anh ht_a.png
+cho 0.6
+anh ht_b.png
+cho 1.2
+anh ht_c.png
+thoat

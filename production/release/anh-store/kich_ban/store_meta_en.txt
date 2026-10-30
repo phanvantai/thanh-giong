@@ -1,0 +1,29 @@
+# store_meta_en.txt — ảnh store (en): Làng → Mặt Trống (chọn ô Long Dragon) → Thư Tịch (lưới) → tranh Fox Corpse Marsh → trang Fish Demon, Nine-Tailed Fox (nhãn nguồn).
+# Chạy: chup_store.sh (META, hồ sơ ho_so_store.json đẩy lên user://).
+cho 1.0
+anh me_lang.png
+nut Bronze Drum
+cho 0.6
+nut Long Dragon
+cho 0.5
+anh me_mat_trong.png
+nut Back
+cho 0.4
+nut Codex
+cho 0.6
+anh me_thu_tich.png
+nut Fox Corpse Marsh
+cho 1.2
+kiem tranh
+anh me_tranh.png
+nut Next
+cho 0.5
+nut Fish Demon
+cho 0.6
+anh me_trang_nt.png
+nut Close
+cho 0.3
+nut Nine-Tailed Fox
+cho 0.6
+anh me_trang_ht.png
+thoat
