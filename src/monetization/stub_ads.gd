@@ -1,7 +1,7 @@
 class_name StubAdsProvider
 extends Node
 ## AdsProvider giả lập (docs/07 §11, 04 §7.1) — bản debug: `show_rewarded` hiện hộp "[Quảng cáo giả lập]" `duration` giây (thời gian thật)
-## rồi phát `rewarded(placement, true)`. Bản release chưa có plugin: `enabled = false` → `is_available` false → giao diện ẩn nút quảng cáo.
+## rồi phát `rewarded(placement, true)`. Bản release 1.0 (KiemTien): `enabled = false` → `is_available` false → giao diện ẩn nút quảng cáo.
 ## Trần 8 quảng cáo / ngày (theo ngày giờ máy) đếm trong hồ sơ `quang_cao_hom_nay`; có Ấn Thủy Phủ → thưởng ngay, không hộp, không đếm
 ## (04 §7.2: bỏ trần, giới hạn mỗi lượt vẫn do nơi gọi giữ). Không quảng cáo thật, không mạng, không thu thập dữ liệu.
 ##
@@ -14,7 +14,7 @@ signal finished(placement: String)
 
 const DAILY_CAP := 8
 
-var enabled: bool = OS.is_debug_build()
+var enabled: bool = KiemTien.gia_lap()   # một chỗ quyết định: src/monetization/kiem_tien.gd (release 1.0: false)
 var duration: float = 1.0
 var daily_cap: int = DAILY_CAP
 ## Hồ sơ dùng để đếm trần / kiểm Ấn Thủy Phủ (test thay bằng Dictionary riêng). null = Profile.data().
@@ -42,8 +42,13 @@ func watched_today() -> int:
 	return int((q as Dictionary).get("so", 0))
 
 
+## Bật thật: `enabled` VÀ bản debug (KiemTien.gia_lap) — bản phát hành không bao giờ vào đường giả lập, kể cả khi ai đó đặt `enabled`.
+func is_on() -> bool:
+	return enabled and KiemTien.gia_lap()
+
+
 func is_available(_placement: String) -> bool:
-	if not enabled or _showing != "":
+	if not is_on() or _showing != "":
 		return false
 	if CuaHang.owns_an_thuy_phu(_profile()):
 		return true
@@ -55,7 +60,7 @@ func is_showing() -> bool:
 
 
 func show_rewarded(placement: String) -> void:
-	if not enabled or _showing != "":
+	if not is_on() or _showing != "":
 		rewarded.emit(placement, false)
 		return
 	if CuaHang.owns_an_thuy_phu(_profile()):

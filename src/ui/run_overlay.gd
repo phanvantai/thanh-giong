@@ -417,8 +417,7 @@ func is_paused_open() -> bool:
 func _show_revive(options: Variant) -> void:
 	var opts: Array = Array(options) if options != null else []
 	var box := _open_panel("hoi_sinh", tr("ui.hoi_sinh.tieu_de"))
-	var mon := get_node_or_null("/root/Monetization") if is_inside_tree() else null
-	if "ad" in opts and mon != null and mon.has_method("ads_available") and bool(mon.call("ads_available", "hoi_sinh")):
+	if "ad" in opts and rc != null and rc.ad_available("hoi_sinh"):   # bản phát hành 1.0 (KiemTien): không có
 		_add_button(box, tr("ui.hoi_sinh.qc"), _revive_ad)
 	if "gem" in opts:
 		var b := _add_button(box, tr("ui.hoi_sinh.ngoc"), func() -> void: _revive("gem"))
@@ -709,10 +708,9 @@ func _new_pages_row() -> Control:
 	return p
 
 
+## Nhà cung cấp quảng cáo của lượt (RunController.ads — một đường cho hồi sinh, đổi thẻ, +50% vỏ sò; test thay `rc.ads_provider`).
 func _ads() -> Object:
-	var m := get_node_or_null("/root/Monetization") if is_inside_tree() else null
-	var a: Variant = m.get("ads") if m != null else null
-	return a as Object if a is Object else null
+	return rc.ads() if rc != null else null
 
 
 func _ads_ready(placement: String) -> bool:

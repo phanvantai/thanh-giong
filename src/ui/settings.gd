@@ -4,8 +4,10 @@ extends Control
 ## Danh sách cuộn theo nhóm: **Âm thanh** (Nhạc, Hiệu ứng 0–100% bước 10, Rung bật/tắt); **Điều khiển** (Bán kính cần 24–40 bước 2, Ẩn cần,
 ## Hóa Rồng tự động); **Hiển thị** (Hiện số sát thương, Rung màn 0 / 50 / 100%, Giảm chuyển động — mũi tên Làng, nhịp ô Mặt Trống, xoay
 ## Trang phục, rung màn trong trận đứng yên); **Ngôn ngữ** (Tiếng Việt / English — đổi ngay, main.gd dựng lại màn); **Mua hàng** (Khôi phục
-## giao dịch); **Quyền riêng tư** (mở lại form đồng ý quảng cáo khi có SDK UMP; Stub: ghi chú); **Dữ liệu** ("Tiến trình lưu trên máy này",
-## Xóa dữ liệu — xác nhận hai lần); **Giới thiệu** (phiên bản, ghi công, Chính sách quyền riêng tư).
+## giao dịch — chỉ bản debug / Stub, bản phát hành 1.0 không có nhóm này: KiemTien); **Quyền riêng tư** (bản debug: "Lựa chọn quảng cáo" —
+## form UMP khi có SDK, Stub ghi chú; bản phát hành 1.0: dòng "không quảng cáo, không thu thập dữ liệu"; nút Chính sách quyền riêng tư mở
+## KiemTien.PRIVACY_URL ở mọi bản); **Dữ liệu** ("Tiến trình lưu trên máy này", Xóa dữ liệu — xác nhận hai lần); **Giới thiệu** (phiên
+## bản, ghi công, Hỗ trợ — mở KiemTien.SUPPORT_URL).
 ## Mỗi thay đổi ghi hồ sơ ngay (Profile.set_setting). Âm lượng áp ngay vào AmThanh. Nút có tooltip = "<mục>" / "<mục> −" / "<mục> +"
 ## (kịch bản: `nut Giảm chuyển động`, `nut Nhạc -`, `nut English`; dấu trừ ASCII trong tooltip).
 ##
@@ -83,12 +85,23 @@ func _build() -> void:
 		UiKit.tr_or("ui.cai_dat.giam_chuyen_dong_ghi_chu", "Mũi tên, nhịp sáng, rung màn đứng yên"))
 	g = _group("ui.cai_dat.nhom.ngon_ngu", "Ngôn ngữ")
 	_language_row(g)
-	g = _group("ui.cai_dat.nhom.mua_hang", "Mua hàng")
-	var restore := _wide_button(g, UiKit.tr_or("ui.cua_hang.khoi_phuc", "Khôi phục giao dịch"), "NutKhoiPhuc")
-	restore.pressed.connect(_on_restore)
+	if KiemTien.hien_khoi_phuc():   # bản phát hành 1.0 không bán gì → không có nhóm Mua hàng (story 008)
+		g = _group("ui.cai_dat.nhom.mua_hang", "Mua hàng")
+		var restore := _wide_button(g, UiKit.tr_or("ui.cua_hang.khoi_phuc", "Khôi phục giao dịch"), "NutKhoiPhuc")
+		restore.pressed.connect(_on_restore)
 	g = _group("ui.cai_dat.nhom.quyen_rieng_tu", "Quyền riêng tư")
-	var priv := _wide_button(g, UiKit.tr_or("ui.cai_dat.dong_y_qc", "Lựa chọn quảng cáo"), "NutDongYQuangCao")
-	priv.pressed.connect(_on_privacy_options)
+	if KiemTien.hien_lua_chon_quang_cao():
+		var priv := _wide_button(g, UiKit.tr_or("ui.cai_dat.dong_y_qc", "Lựa chọn quảng cáo"), "NutDongYQuangCao")
+		priv.pressed.connect(_on_privacy_options)
+	else:
+		var nd := ManChung.wrap_label(UiKit.tr_or("ui.cai_dat.khong_thu_thap", "Không có quảng cáo. Game không thu thập dữ liệu."), 8,
+			UiKit.CHU_MO_TA, _w - 20.0)
+		nd.name = "KhongThuThap"
+		g.add_child(nd)
+	var pol := _wide_button(g, UiKit.tr_or("ui.cua_hang.quyen_rieng_tu", "Chính sách quyền riêng tư"), "NutChinhSach")
+	pol.pressed.connect(func() -> void:
+		UiKit.ui_sound(self)
+		KiemTien.mo_chinh_sach())
 	g = _group("ui.cai_dat.nhom.du_lieu", "Dữ liệu")
 	g.add_child(ManChung.wrap_label(UiKit.tr_or("ui.cai_dat.luu_tren_may", "Tiến trình lưu trên máy này. Gỡ game là mất."), 8,
 		UiKit.CHU_MO_TA, _w - 20.0))
@@ -105,10 +118,10 @@ func _build() -> void:
 	g.add_child(ManChung.wrap_label(UiKit.tr_or("cai_dat.ghi_cong.loi", ""), 8, UiKit.CHU_LAN, _w - 20.0))
 	g.add_child(ManChung.wrap_label(UiKit.tr_or("ui.cai_dat.ghi_cong", "Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (SIL OFL 1.1) · Làm bằng Godot Engine (MIT)"),
 		8, UiKit.CHU_MO_TA, _w - 20.0))
-	var pol := _wide_button(g, UiKit.tr_or("ui.cua_hang.quyen_rieng_tu", "Chính sách quyền riêng tư"), "NutChinhSach")
-	pol.pressed.connect(func() -> void:
+	var help := _wide_button(g, UiKit.tr_or("ui.cai_dat.ho_tro", "Hỗ trợ"), "NutHoTro")
+	help.pressed.connect(func() -> void:
 		UiKit.ui_sound(self)
-		ManChung.show_toast(_toast, UiKit.trf("ui.lang.sap_co", "%s: sắp có", [pol.text])))
+		KiemTien.mo_ho_tro())
 
 
 func _group(key: String, fb: String) -> VBoxContainer:

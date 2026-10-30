@@ -749,8 +749,8 @@ func _update_reroll() -> void:
 			_reroll_value = "free"
 			_reroll_sub.text = UiKit.trf("ui.chon_the.doi_mien_phi", "còn %d lượt miễn phí", [st.rerolls_free])
 		elif not st.reroll_paid_used:
-			var mon := get_node_or_null("/root/Monetization") if is_inside_tree() else null
-			if mon != null and mon.has_method("ads_available") and bool(mon.call("ads_available", "doi_the")):
+			# Quảng cáo chỉ qua RunController (một đường, test thay `ads_provider`; bản phát hành 1.0: KiemTien tắt → không có).
+			if rc != null and rc.ad_available("doi_the"):
 				_reroll_value = "ad"
 				_reroll_sub.text = tr("ui.chon_the.doi_qc")
 			elif int(Profile.data().get("ngoc_trai", 0)) >= 10:

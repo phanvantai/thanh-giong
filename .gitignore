@@ -32,3 +32,11 @@ docs/consistency-failures.md
 /export/
 # File đo phủ mã của trình biên dịch, sinh lẫn khi chạy công cụ
 *.profraw
+# Gradle build template Android (sinh bằng `--install-android-build-template`, cài lại được) — không commit
+/android/
+# Bí mật ký phát hành (story 008): keystore ở ~/keys/ ngoài repo; Godot ghi mật khẩu vào .godot/export_credentials.cfg — không bao giờ commit
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

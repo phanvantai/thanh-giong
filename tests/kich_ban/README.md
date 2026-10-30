@@ -960,11 +960,11 @@ dòng 18 và 31 = `dau,day=CongTac_rung_man`. Đạt headless `--toc=1` và `--t
 |---|---|---|
 | 10 | man_hinh | `cai_dat` |
 | 12 | cuon | `dau,day=CongTac_rung_man` (Pixel 3 270 × 540: nút thấp nhất có thể khác) |
-| 18 | cuon | `cuoi,day=NutChinhSach` (Ngôn ngữ, Xóa dữ liệu, Chính sách quyền riêng tư tới được bằng ngón) |
+| 18 | cuon | `cuoi,day=NutHoTro` (Ngôn ngữ, Quyền riêng tư › Chính sách, Xóa dữ liệu, Giới thiệu › Hỗ trợ tới được bằng ngón; trước story 008: `NutChinhSach`) |
 | 19 | cai_dat | `nhac=0.7,hieu_ung=0.9,rung=true,ban_kinh_can=28,an_can=false,hoa_rong_tu_dong=false,hien_so=true,rung_man=1.0,ngon_ngu=vi,giam_chuyen_dong=false` |
 | 23 | man_hinh | `cai_dat` (English: màn dựng lại, về đầu) |
 | 25 | cuon | `dau,day=CongTac_rung_man` |
-| 31 | cuon | `cuoi,day=NutChinhSach` |
+| 31 | cuon | `cuoi,day=NutHoTro` |
 
 ## Ghi chú viết kịch bản
 

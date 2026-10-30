@@ -33,9 +33,11 @@ tools/pixel3.sh tha <agent-name>                                # always give th
 Touch scripts: `--kich-ban=res://tests/kich_ban/<file>.txt`. Full command list:
 the header of `tools/pixel3.sh` and `bao-cao/choi-thu/PIXEL3.md`.
 
-- Only touch package `com.example.laclongquan`. Never uninstall or clear any
-  other app on the phone (`com.example.tayson` and `studio.boolery.bachdang`
-  belong to other games).
+- Only touch package `studio.boolery.laclongquan` (the real app id since
+  2026-10-30, story 008). `com.example.laclongquan` is the old dev install of
+  this same game, also ours: it may be uninstalled, but nothing else. Never
+  uninstall or clear any other app on the phone (`com.example.tayson` and
+  `studio.boolery.bachdang` belong to other games).
 - If the phone is not connected (`adb devices` is empty), say so and mark the
   visual evidence NOT ASSESSED. Never fall back to a window on the Mac.
 

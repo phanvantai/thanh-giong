@@ -1,12 +1,12 @@
 # Story 008: Phát hành Android + iOS (M6)
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: —
+> **Last Updated**: 2026-10-30
 
 ## Context
 

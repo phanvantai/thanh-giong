@@ -3,10 +3,11 @@ extends Control
 ## Cửa hàng (docs/05 §4.12, 04 §7.2, 07 §11). Story 004: chạy với StubStoreProvider (`Monetization.store`) — dải đỏ "Bản thử" nói rõ là
 ## mua giả lập, không thanh toán thật; mua thật (Play Billing / StoreKit) là story 008.
 ## Trên: nút quay lại, tiêu đề, số Ngọc Trai. Thẻ **Ấn Thủy Phủ** (`llq_an_thuy_phu`): liệt kê nội dung, dòng "Không cộng chỉ số", nút
-## giá / "Đã có". Hai gói ngọc (`llq_ngoc_120`, `llq_ngoc_650`). Dưới: **Khôi phục giao dịch**, liên kết Chính sách quyền riêng tư (chưa có
-## URL — 08 §M6: dải "sắp có"). Không có pop-up tự bật, không đếm ngược, không giá gạch (04 §7.2).
+## giá / "Đã có". Hai gói ngọc (`llq_ngoc_120`, `llq_ngoc_650`). Dưới: **Khôi phục giao dịch**, liên kết Chính sách quyền riêng tư (mở
+## KiemTien.PRIVACY_URL trong trình duyệt). Không có pop-up tự bật, không đếm ngược, không giá gạch (04 §7.2).
 ## Mua: `store.purchase(id)` → hộp "Giả lập mua: Đồng ý / Hủy" của Stub → `purchase_finished(id, ok)` → `CuaHang.grant` + `Profile.save()`
-## (07 §11: cấp SAU tín hiệu thành công). Store không khả dụng (bản release chưa có plugin) → chỉ ghi "Sắp có".
+## (07 §11: cấp SAU tín hiệu thành công). Store không khả dụng (bản phát hành 1.0 — KiemTien) → chỉ "Sắp có" + dòng giải thích +
+## liên kết chính sách (không nút mua, không Khôi phục).
 ## Nút giá có tooltip = tên sản phẩm (kịch bản `nut 120 Ngọc Trai`, `nut Ấn Thủy Phủ`).
 ##
 ## Ví dụ (main.gd):
@@ -62,6 +63,19 @@ func _ready() -> void:
 		soon.position = Vector2(0, roundf(vp.y * 0.4))
 		soon.size = Vector2(vp.x, 24)
 		add_child(soon)
+		# Bản phát hành 1.0 (KiemTien): không bán gì — chỉ "Sắp có", một dòng giải thích và liên kết chính sách quyền riêng tư.
+		var note := UiKit.label(UiKit.tr_or("ui.cua_hang.sap_co_ghi_chu", "Bản này không có quảng cáo và không bán gì."), 10, UiKit.GIAY)
+		note.name = "SapCoGhiChu"
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.position = Vector2(12, roundf(vp.y * 0.4) + 30.0)
+		note.size = Vector2(vp.x - 24.0, 0)
+		add_child(note)
+		var pw := minf(vp.x - 32.0, 238.0)
+		var pl := _privacy_link(pw)
+		pl.position = Vector2(roundf((vp.x - pw) / 2.0), roundf(vp.y * 0.4) + 72.0)
+		pl.size = Vector2(pw, 36)
+		add_child(pl)
 	_toast = UiKit.label("", 10, UiKit.TRANG, true)
 	_toast.name = "DaiThongBao"
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -188,6 +202,11 @@ func _build_body(vp: Vector2) -> void:
 	restore.name = "NutKhoiPhuc"
 	restore.pressed.connect(_on_restore)
 	col.add_child(restore)
+	col.add_child(_privacy_link(w))
+
+
+## Liên kết "Chính sách quyền riêng tư" (mọi bản): mở trang của chủ dự án trong trình duyệt (KiemTien.PRIVACY_URL, story 008).
+func _privacy_link(w: float) -> Button:
 	var privacy := UiKit.button(UiKit.tr_or("ui.cua_hang.quyen_rieng_tu", "Chính sách quyền riêng tư"), Vector2(w, 36))
 	privacy.name = "NutQuyenRiengTu"
 	privacy.flat = true
@@ -198,8 +217,8 @@ func _build_body(vp: Vector2) -> void:
 	privacy.add_theme_font_size_override("font_size", 10)
 	privacy.pressed.connect(func() -> void:
 		UiKit.ui_sound(self)
-		show_toast(UiKit.trf("ui.lang.sap_co", "%s: sắp có", [privacy.text])))
-	col.add_child(privacy)
+		KiemTien.mo_chinh_sach())
+	return privacy
 
 
 func _card_panel(variant: int) -> PanelContainer:

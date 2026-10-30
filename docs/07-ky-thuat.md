@@ -425,8 +425,13 @@ Monetization (autoload)
 | `StoreProvider` | `is_available() -> bool`, `query_products(ids)` → `products_ready(list[{id, price_text}])`; `purchase(id)` → `purchase_finished(id, ok)`; `restore()` → `restored(ids)`; `owns(id) -> bool`; `storefront_country() -> String` |
 | `Analytics` | `event(name, params)` |
 
-- **Stub**: bản debug — `show_rewarded` hiện hộp "[Quảng cáo giả lập]" 1 s rồi trả thưởng; `purchase` hỏi "Giả lập mua: Đồng ý / Hủy". Bản release chưa có plugin:
-  `is_available()` = false → giao diện **ẩn nút quảng cáo** (hồi sinh chỉ còn nút ngọc; rương ngày mở miễn phí), Cửa hàng ghi "Sắp có".
+- **Stub**: bản debug — `show_rewarded` hiện hộp "[Quảng cáo giả lập]" 1 s rồi trả thưởng; `purchase` hỏi "Giả lập mua: Đồng ý / Hủy". Bản release
+  (1.0 phát hành với Stub tắt — chủ dự án 30/10): **một chỗ quyết định** `KiemTien` (`src/monetization/kiem_tien.gd`, theo thẻ tính năng
+  `debug` / `release`) → `is_available()` = false (provider còn tự chặn: không có đường giả lập nào ở release kể cả khi `enabled` bị đặt) → giao
+  diện **ẩn nút quảng cáo** (hồi sinh chỉ còn nút ngọc; +50% vỏ sò không có; rương ngày mở miễn phí; đổi thẻ trả phí chỉ bằng ngọc), Cửa hàng
+  "Sắp có" + liên kết Chính sách quyền riêng tư, Cài đặt không có nhóm Mua hàng (Khôi phục giao dịch) và "Lựa chọn quảng cáo". Chính sách
+  (`KiemTien.PRIVACY_URL` = https://laclongquan.taiphanvan.dev/privacy.html) và Hỗ trợ (`SUPPORT_URL` …/support.html) mở bằng `OS.shell_open` ở mọi
+  bản. Giao diện trong trận hỏi quảng cáo chỉ qua `RunController.ad_available` / `ads()`. Test: `tests/test_phat_hanh.gd` (ép thẻ tính năng).
 - Chọn provider lúc khởi động theo `features.cfg` và `Engine.has_singleton(<tên plugin>)`:
   ```ini
   [ads]
@@ -452,8 +457,8 @@ Monetization (autoload)
 
 | Nền tảng | Thiết lập |
 |---|---|
-| Android | Preset "Android": `package/unique_name` tạm `com.example.laclongquan` (đổi trước khi phát hành, 08 §6); min SDK 24; target SDK = mức Google Play yêu cầu lúc nộp (kiểm lại; từ 31/8/2025 là 35); `arm64-v8a` + `armeabi-v7a`; hướng dọc; immersive; bản phát hành bật Gradle build → **AAB**, keystore phát hành ngoài repo |
-| iOS | Preset "iOS": bundle id tạm `com.example.laclongquan`; xuất project Xcode rồi build/ký trên Mac; privacy manifest của Godot (có từ 4.3) + của SDK |
+| Android | Mã ứng dụng `studio.boolery.laclongquan` (08 §6, chủ dự án 30/10), phiên bản 1.0.0 / mã 1. Preset "Android" (debug APK cho Pixel 3, không Gradle, arm64) và "Android HieuNang" (đo hiệu năng); preset phát hành **"Android Release"**: Gradle build → **AAB**, min SDK 24, target SDK 36 (Play: từ 31/8/2026 app mới phải nhắm API 36 — kiểm lại lúc nộp), `arm64-v8a` + `armeabi-v7a`, dọc, immersive, chỉ quyền rung; ký bằng upload key ở `~/keys/` ngoài repo qua biến môi trường (`tools/build_phat_hanh.sh`), Play App Signing |
+| iOS | Preset **"iOS"**: bundle id `studio.boolery.laclongquan`, team `K6GZTHQ9Z5`, 1.0.0 (build 1), chỉ iPhone (`targeted_device_family=0`), dọc, iOS ≥ 15, `ITSAppUsesNonExemptEncryption` = false; Godot tự sinh `PrivacyInfo.xcprivacy` (API cần lý do của engine: file timestamp, boot time, disk space; không theo dõi, không thu thập); xuất project Xcode + archive bằng `GODOT --headless --export-release "iOS"` (BUILD.md §6.4) |
 | iOS Simulator | Template chính thức 4.7.2 có lát simulator chỉ x86_64, không chạy trên simulator iOS 27 của máy M1 → phải tự build template arm64 (`scons platform=ios target=template_debug arch=arm64 simulator=yes`); làm ở M6. Mở cửa sổ simulator bằng `open -a DeviceHub` (Xcode 27 không có Simulator.app) |
 | macOS (chơi thử) | Chạy thẳng `GODOT --path .`; không cần xuất bản Mac |
 

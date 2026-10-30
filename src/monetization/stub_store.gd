@@ -2,7 +2,7 @@ class_name StubStoreProvider
 extends Node
 ## StoreProvider giả lập (docs/07 §11, 04 §7.2) — bản debug: `purchase(id)` hiện hộp "Giả lập mua: Đồng ý / Hủy" (không có thanh toán
 ## thật, không trừ tiền); Đồng ý → `purchase_finished(id, true)`, Hủy → false. Quyền không tiêu hao của "store" giả là bộ đệm hồ sơ
-## `quyen_mua` (người gọi cấp qua CuaHang.grant). `restore()` trả các quyền đó. Bản release chưa có plugin: `enabled = false` →
+## `quyen_mua` (người gọi cấp qua CuaHang.grant). `restore()` trả các quyền đó. Bản release 1.0 (KiemTien): `enabled = false` →
 ## Cửa hàng ghi "Sắp có". `storefront_country()` = "" (không biết) → không ẩn Cửa hàng theo luật VN (04 §7.2 `iap_tat_o_vn`).
 ##
 ## Ví dụ:
@@ -12,7 +12,7 @@ signal products_ready(list: Array)
 signal purchase_finished(id: String, ok: bool)
 signal restored(ids: Array)
 
-var enabled: bool = OS.is_debug_build()
+var enabled: bool = KiemTien.gia_lap()   # một chỗ quyết định: src/monetization/kiem_tien.gd (release 1.0: false)
 ## Test: trả lời hộp ngay ("" = hỏi người chơi; "dong_y" | "huy").
 var auto_answer: String = ""
 var profile_override: Variant = null
@@ -25,8 +25,9 @@ func _profile() -> Dictionary:
 	return profile_override if profile_override is Dictionary else Profile.data()
 
 
+## Bật thật: `enabled` VÀ bản debug (KiemTien.gia_lap) — bản phát hành không bao giờ hiện hộp mua giả lập.
 func is_available() -> bool:
-	return enabled
+	return enabled and KiemTien.gia_lap()
 
 
 func query_products(ids: Array) -> void:
@@ -51,7 +52,7 @@ func is_pending() -> bool:
 
 
 func purchase(id: String) -> void:
-	if not enabled or _pending != "" or not CuaHang.PRODUCTS.has(id):
+	if not is_available() or _pending != "" or not CuaHang.PRODUCTS.has(id):
 		purchase_finished.emit(id, false)
 		return
 	_pending = id
@@ -73,6 +74,9 @@ func answer(ok: bool) -> void:
 
 func restore() -> void:
 	var out: Array = []
+	if not is_available():
+		restored.emit(out)
+		return
 	for v: Variant in _profile().get("quyen_mua", []):
 		out.append(str(v))
 	restored.emit(out)

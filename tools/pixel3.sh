@@ -35,12 +35,12 @@
 #
 # Biến môi trường: ADB_SERIAL (mặc định 89NX0C3U2), GODOT (mặc định /Applications/Godot.app/Contents/MacOS/Godot),
 #   LLQ_APK (đường dẫn APK cho build / cai, mặc định export/android/lac_long_quan_debug.apk).
-# Chỉ đụng tới gói com.example.laclongquan — không gỡ / xóa dữ liệu app khác.
+# Chỉ đụng tới gói studio.boolery.laclongquan (và bản dev cũ com.example.laclongquan) — không gỡ / xóa dữ liệu app khác.
 set -euo pipefail
 
 SERIAL="${ADB_SERIAL:-89NX0C3U2}"
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
-PKG="com.example.laclongquan"
+PKG="studio.boolery.laclongquan"   # mã ứng dụng thật (story 008, 30/10); bản cài cũ com.example.laclongquan cũng là của dự án
 GD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="${LLQ_APK:-$GD/export/android/lac_long_quan_debug.apk}"   # LLQ_APK=<đường dẫn>: build/cài APK riêng (không đè APK chung của agent khác)
 STAMP="$GD/export/.lan_chay_cuoi"
@@ -96,7 +96,8 @@ can_may() {
 }
 
 cmd_build() {
-	mkdir -p "$(dirname "$APK")"
+	mkdir -p "$(dirname "$APK")" "$GD/export"
+	touch "$GD/export/.gdignore"   # Godot không quét / import bản xuất (export/ios có PNG icon)
 	[[ -f "$HOME/.android/debug.keystore" ]] || keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
 		-storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
 		-dname "CN=Android Debug,O=Android,C=US"

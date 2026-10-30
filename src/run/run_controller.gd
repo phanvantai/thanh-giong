@@ -334,6 +334,11 @@ func _ads() -> Object:
 	return a as Object if a is Object and a != null else m
 
 
+## Nhà cung cấp quảng cáo của lượt (giao diện trong trận dùng chung: RunOverlay, CardPick). null nếu không có.
+func ads() -> Object:
+	return _ads()
+
+
 ## Điểm đặt `placement` có quảng cáo không (`is_available` / `ads_available`). Không có nhà cung cấp → false (giao diện ẩn nút quảng cáo).
 func ad_available(placement: String) -> bool:
 	var a := _ads()

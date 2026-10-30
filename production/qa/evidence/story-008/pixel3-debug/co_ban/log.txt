@@ -1,0 +1,66 @@
+10-30 07:42:41.492 D/GodotActivity(15806): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+10-30 07:42:41.493 D/GodotActivity(15806): Launch intent Intent { flg=0x10000000 cmp=studio.boolery.laclongquan/com.godot.game.GodotAppLauncher } with parameters []
+10-30 07:42:41.509 V/GodotActivity(15806): Creating new Godot fragment instance.
+10-30 07:42:41.919 I/godot   (15806): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+10-30 07:42:43.287 I/godot   (15806): OpenGL API OpenGL ES 3.2 V@0490.0 (GIT@781e7d0, I46ff5fc46f, 1606819536) (Date:12/01/20) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+10-30 07:42:43.376 I/godot   (15806): 
+10-30 07:42:44.417 I/godot   (15806): CoThu: thêm cờ từ user://co_thu.txt: --kich-ban=user://kich_ban/co_ban.txt --seed=5 --toc=4
+10-30 07:42:47.942 I/godot   (15806): AM nh_c1 t=0.00
+10-30 07:42:47.946 I/godot   (15806): AM sfx_quai_hien t=0.00
+10-30 07:42:48.014 I/godot   (15806): KIỂM dòng 6: man_hinh = phong
+10-30 07:42:48.014 I/godot   (15806): KIỂM dòng 7: phong = 1
+10-30 07:42:48.014 I/godot   (15806): KIỂM dòng 8: mau = 100/100
+10-30 07:42:48.014 I/godot   (15806): KIỂM dòng 9: vi_tri = 136,392
+10-30 07:42:48.014 I/godot   (15806): KIỂM dòng 10: trang_thai = standing
+10-30 07:42:48.021 I/godot   (15806): AM sfx_trieu_bao t=0.32
+10-30 07:42:48.021 I/godot   (15806): KIỂM dòng 16: trang_thai = moving
+10-30 07:42:48.023 I/godot   (15806): KIỂM dòng 19: vi_tri = 159,392
+10-30 07:42:48.023 I/godot   (15806): KIỂM dòng 20: trang_thai = attacking
+10-30 07:42:48.434 I/godot   (15806): KIỂM dòng 26: vi_tri = 159,392
+10-30 07:42:48.438 I/godot   (15806): AM sfx_lao_nem t=0.72
+10-30 07:42:48.440 I/godot   (15806): KIỂM dòng 30: trang_thai = attacking
+10-30 07:42:48.482 I/godot   (15806): AM sfx_trung_quai t=1.22
+10-30 07:42:48.543 I/godot   (15806): AM sfx_trieu_dang t=1.32
+10-30 07:42:48.609 I/godot   (15806): AM sfx_lao_nem t=1.70
+10-30 07:42:48.610 I/godot   (15806): AM sfx_trung_quai t=1.70
+10-30 07:42:48.625 I/godot   (15806): KIỂM dòng 32: so_quai = 3
+10-30 07:42:48.728 I/godot   (15806): AM sfx_trung_quai t=2.20
+10-30 07:42:48.840 I/godot   (15806): AM sfx_trung_quai t=2.60
+10-30 07:42:48.858 I/godot   (15806): AM sfx_lao_nem t=2.68
+10-30 07:42:48.977 I/godot   (15806): AM sfx_dan_dich t=3.18
+10-30 07:42:48.977 I/godot   (15806): AM sfx_trung_quai t=3.18
+10-30 07:42:48.979 I/godot   (15806): AM sfx_quai_chet t=3.18
+10-30 07:42:49.154 I/godot   (15806): AM sfx_lao_nem t=3.67
+10-30 07:42:49.220 I/godot   (15806): AM sfx_dan_dich t=3.92
+10-30 07:42:49.318 I/godot   (15806): AM sfx_trung_quai t=4.28
+10-30 07:42:49.402 I/godot   (15806): AM sfx_lao_nem t=4.65
+10-30 07:42:49.521 I/godot   (15806): AM sfx_nguoi_trung t=5.07
+10-30 07:42:49.574 I/godot   (15806): AM sfx_trung_quai t=5.17
+10-30 07:42:49.646 I/godot   (15806): AM sfx_lao_nem t=5.63
+10-30 07:42:49.663 I/godot   (15806): AM sfx_dan_dich t=5.68
+10-30 07:42:49.730 I/godot   (15806): AM sfx_nguoi_trung t=5.97
+10-30 07:42:49.781 I/godot   (15806): AM sfx_trung_quai t=6.13
+10-30 07:42:49.782 I/godot   (15806): AM sfx_quai_chet t=6.13
+10-30 07:42:49.878 I/godot   (15806): AM sfx_trieu_rut t=6.32
+10-30 07:42:49.893 I/godot   (15806): AM sfx_dan_dich t=6.42
+10-30 07:42:49.944 I/godot   (15806): AM sfx_lao_nem t=6.62
+10-30 07:42:50.058 I/godot   (15806): AM sfx_nguoi_trung t=7.05
+10-30 07:42:50.108 I/godot   (15806): AM sfx_trung_quai t=7.12
+10-30 07:42:50.108 I/godot   (15806): AM sfx_quai_chet t=7.12
+10-30 07:42:50.110 I/godot   (15806): AM sfx_cua_mo t=7.12
+10-30 07:42:50.258 I/godot   (15806): AM sfx_nhat_so t=7.72
+10-30 07:42:50.394 I/godot   (15806): KIỂM dòng 36: man_hinh = chon_the
+10-30 07:42:50.428 I/godot   (15806): AM sfx_the_lat t=8.12
+10-30 07:42:52.002 I/godot   (15806): Đã chụp: /data/data/studio.boolery.laclongquan/files/anh/co_ban_chon_the.png
+10-30 07:42:52.007 I/godot   (15806): KIỂM dòng 39: man_hinh = phong
+10-30 07:42:52.007 I/godot   (15806): KIỂM dòng 40: ky_nang = tr_toc_danh:1
+10-30 07:42:52.007 I/godot   (15806): KIỂM dòng 41: so_quai = 0
+10-30 07:42:52.009 I/godot   (15806): KIỂM dòng 50: vi_tri = 165,392
+10-30 07:42:53.349 I/godot   (15806): KIỂM dòng 55: vi_tri = 165,21
+10-30 07:42:53.439 I/godot   (15806): AM sfx_quai_hien t=14.32
+10-30 07:42:53.452 I/godot   (15806): KIỂM dòng 60: phong = 2
+10-30 07:42:53.453 I/godot   (15806): KIỂM dòng 61: vi_tri = 88,392
+10-30 07:42:55.466 I/godot   (15806): Đã chụp: /data/data/studio.boolery.laclongquan/files/anh/co_ban_phong_2.png
+10-30 07:42:55.474 I/godot   (15806): bước 27: chạm (135, 20) nằm ngoài vùng nhận chạm — bị bỏ như chạm thật
+10-30 07:42:55.784 V/GodotActivity(15806): Force quitting Godot instance
+10-30 07:42:55.821 I/ActivityManager( 1960): Process studio.boolery.laclongquan (pid 15806) has died: fg  TOP 

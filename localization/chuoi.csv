@@ -646,6 +646,9 @@ ui.cai_dat.xoa_chac_2,Xóa hết — không lấy lại được,Erase all — t
 ui.cai_dat.phien_ban,Phiên bản %s,Version %s
 ui.cai_dat.ghi_cong,Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (SIL OFL 1.1) · Làm bằng Godot Engine (MIT),Legends after the Lĩnh Nam chích quái · Font: Be Vietnam Pro (SIL OFL 1.1) · Made with Godot Engine (MIT)
 ui.cai_dat.chua_co_qc,Bản này chưa có quảng cáo thật — không thu thập dữ liệu,This build has no real ads — no data is collected
+ui.cai_dat.khong_thu_thap,Không có quảng cáo. Game không thu thập dữ liệu.,No ads. The game collects no data.
+ui.cai_dat.ho_tro,Hỗ trợ,Support
+ui.cua_hang.sap_co_ghi_chu,Bản này không có quảng cáo và không bán gì.,This version has no ads and sells nothing.
 ui.thu_tich.luyen_trum,Luyện trùm,Boss Practice
 ui.thu_tich.khong_thuong,Không nhận thưởng,No rewards
 ui.ket_qua.luyen_xong,LUYỆN XONG,PRACTICE DONE

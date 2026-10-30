@@ -69,7 +69,7 @@ Chưa đặt (chờ file của luồng khác): `run/main_scene` trỏ `res://sce
 ### 6.1. Bản debug chơi thử trên Pixel 3 (có từ 19/10)
 
 `export_presets.cfg` có preset **"Android"**: debug, `arm64-v8a`, không Gradle (template `android_debug.apk` dựng sẵn), package
-`com.example.laclongquan` (docs/07 §12), dọc (theo `handheld/orientation`), immersive, quyền rung. `include_filter="*.json, tests/kich_ban/*.txt"`
+`studio.boolery.laclongquan` (mã thật từ 30/10, story 008; bản cài cũ `com.example.laclongquan` trên Pixel 3 cũng là game này), 1.0.0 / mã 1, dọc (theo `handheld/orientation`), immersive, quyền rung. `include_filter="*.json, tests/kich_ban/*.txt"`
 (dữ liệu JSON đọc bằng FileAccess + kịch bản chạm), `exclude_filter="tests/*.gd, tools/*"`. Android bắt buộc
 `rendering/textures/vram_compression/import_etc2_astc=true` trong `project.godot` (không có thì export báo lỗi; ảnh hiện đều lossless nên không phải import lại).
 
@@ -84,8 +84,77 @@ Ký bằng `~/.android/debug.keystore` (alias `androiddebugkey`, mật khẩu `a
 `OS.get_cmdline_user_args`); `pixel3.sh chay <cờ>` ghi file qua `adb shell run-as`. Bản release và máy tính bỏ qua file này.
 Hướng dẫn đủ (kịch bản chạm, chạm tay qua adb, quay video, log, đo hiệu năng): `bao-cao/choi-thu/PIXEL3.md`.
 
-### 6.2. Phát hành
+### 6.2. Phát hành 1.0 — tổng quan (story 008)
 
-Làm ở M5–M6 (docs/07 §12, docs/08). Luồng M thêm `export_presets.cfg` và các bước ở đây, theo khuôn `games/quang-trung/docs/BUILD.md`.
-Ghi chú sẵn: package tạm `com.example.laclongquan`; min SDK 24; `arm64-v8a` + `armeabi-v7a`; iOS simulator trên máy M1 cần tự build
-template arm64 (`scons platform=ios target=template_debug arch=arm64 simulator=yes`); mở cửa sổ simulator bằng `open -a DeviceHub`.
+Quyết định của chủ dự án (30/10, docs/08 §6): mã ứng dụng `studio.boolery.laclongquan` (Android + iOS), team Apple `K6GZTHQ9Z5`, **1.0 phát hành với
+Stub tắt** — không quảng cáo, không mua trong app, Cửa hàng "Sắp có"; AdMob + IAP ở 1.0.1. Phiên bản 1.0.0, mã build 1 (`project.godot`
+`application/config/version`, `export_presets.cfg` `version/code` / `application/version` — **tăng mã build trước mỗi lần tải lên**).
+
+| Preset | Dùng cho | Ra |
+|---|---|---|
+| `Android` | debug, Pixel 3 (`tools/pixel3.sh build`) | `export/android/lac_long_quan_debug.apk` |
+| `Android HieuNang` | release + thẻ `hieu_nang`, đo hiệu năng (`pixel3.sh build_do`) | `export/android/lac_long_quan_hieu_nang.apk` |
+| `Android Release` | **Google Play**: Gradle → AAB, arm64-v8a + armeabi-v7a, min SDK 24, target SDK 36, chỉ quyền rung | `export/android/lac_long_quan.aab` |
+| `iOS` | **App Store**: bundle `studio.boolery.laclongquan`, chỉ iPhone, dọc, iOS ≥ 15 | `export/ios/` (project Xcode, `.xcarchive`, `.ipa`) |
+
+**Bản phát hành không có đường giả lập nào** (`src/monetization/kiem_tien.gd` — một chỗ quyết định theo thẻ tính năng `debug` / `release`): không nút
+quảng cáo (hồi sinh, +50% vỏ sò, rương, đổi thẻ trả phí), không hộp "Giả lập mua", Cửa hàng "Sắp có" + liên kết chính sách, Cài đặt không có "Khôi
+phục giao dịch" và "Lựa chọn quảng cáo". Chính sách / Hỗ trợ mở https://laclongquan.taiphanvan.dev/privacy.html, /support.html ở mọi bản.
+Bản debug giữ nguyên Stub để thử. Test: `tests/test_phat_hanh.gd`. Bản phát hành không đọc `user://co_thu.txt` (không cờ gian lận).
+
+`export/` có `.gdignore` (pixel3.sh / build_phat_hanh.sh tự tạo) — không thì Godot quét PNG icon trong project Xcode xuất ra.
+
+### 6.3. Android — AAB cho Google Play
+
+Cần: JDK 17 (JBR của Android Studio, đặt trong editor settings `export/android/java_sdk_path`), Android SDK `~/Library/Android/sdk` (build-tools 36,
+platform android-36 — đã có), Gradle tải sẵn trong `~/.gradle` (lần đầu cần mạng). Template Gradle cài vào `android/` (gitignore) ở lần xuất đầu
+(`--install-android-build-template`, script tự làm).
+
+**Upload key (chủ dự án làm một lần):**
+```bash
+tools/tao_keystore.sh --in     # đọc hướng dẫn
+tools/tao_keystore.sh          # tạo ~/keys/laclongquan-upload.jks (alias "upload", RSA 4096, PKCS12); mật khẩu → Keychain "laclongquan-android-upload"
+```
+Keystore ở **ngoài repo**; `.gitignore` chặn `*.jks`, `*.keystore`, `export_credentials.cfg` (Godot ghi đường dẫn / mật khẩu khóa vào
+`.godot/export_credentials.cfg` nếu nhập trong editor — `.godot/` cũng bị ignore). `export_presets.cfg` **không** chứa đường dẫn hay mật khẩu khóa:
+script truyền qua biến môi trường `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` / `_USER` / `_PASSWORD`. Sao lưu `.jks` + mật khẩu ở 2 nơi ngoài máy.
+Play App Signing: app mới mặc định bật — Google giữ khóa ký app, upload key mất thì xin Google đặt lại.
+
+```bash
+tools/build_phat_hanh.sh aab   # chạy test (0 lỗi) rồi xuất AAB ký bằng upload key → export/android/lac_long_quan.aab
+tools/build_phat_hanh.sh thu   # AAB + APK release ký bằng KHÓA DEBUG → export/android/KHONG_NOP_STORE_lac_long_quan_release.{aab,apk}
+                               # chỉ để thử trên máy (Play từ chối khóa debug); cài: LLQ_APK=<apk> tools/pixel3.sh cai
+```
+Đo 30/10: AAB 131,5 MB (tài nguyên trong asset pack install-time, base nhỏ), APK release phổ quát 2 ABI 229 MB; manifest
+`studio.boolery.laclongquan` 1.0.0 (1), targetSdk 36, chỉ `VIBRATE` (không INTERNET — link chính sách mở bằng trình duyệt).
+Bản release cài trên Pixel 3 (ký khóa debug): Cửa hàng "Sắp có", Cài đặt không Khôi phục / Lựa chọn quảng cáo, rương "Mở" miễn phí, link chính
+sách mở Chrome — ảnh ở `production/qa/evidence/story-008/pixel3-release/`.
+
+### 6.4. iOS — Xcode, archive, IPA
+
+```bash
+tools/build_phat_hanh.sh ios   # = GODOT --headless --path . --export-release "iOS" export/ios/LacLongQuan.ipa
+```
+Godot sinh project Xcode (`export/ios/LacLongQuan.xcodeproj`), chạy `xcodebuild archive` + `-exportArchive` (method app-store-connect, destination
+**export** — không tải lên). Ký tự động team `K6GZTHQ9Z5`: archive ký "Apple Development" (Godot mặc định "Apple Distribution" xung đột với ký tự
+động), bước export ký lại "Apple Distribution" bằng tài khoản Apple đã đăng nhập trong Xcode (Xcode › Settings › Accounts). Lần đầu 30/10 Xcode tự
+đăng ký App ID `studio.boolery.laclongquan` và hồ sơ "iOS Team Store Provisioning Profile" trong team. Nếu báo "Failed to Use Accounts" / không
+có hồ sơ: chủ dự án đăng nhập lại Xcode › Settings › Accounts rồi chạy lại.
+
+Preset "iOS": tên hiển thị "Lạc Long Quân" (`application/config/name_localized` vi + en; tên đầy đủ "Lạc Long Quân: Trừ Yêu" là tên trên
+App Store), 1.0.0 (1), chỉ iPhone (`targeted_device_family=0` — iPad chạy chế độ tương thích; không cần ảnh iPad), dọc, iOS ≥ 15, biểu tượng
+sinh đủ cỡ từ `assets/bieu_tuong_app/icon_1024.png`, màn khởi động = ảnh splash trên nền `#EFE6CF`, `ITSAppUsesNonExemptEncryption` = false,
+chuỗi mục đích camera / micro / thư viện ảnh ghi "không dùng" (engine có liên kết các API này; App Store đòi chuỗi). Privacy manifest
+`PrivacyInfo.xcprivacy` Godot tự sinh: API cần lý do của engine — FileTimestamp (DDA9.1, C617.1), SystemBootTime (35F9.1), DiskSpace (E174.1,
+85F4.1); `NSPrivacyTracking` false, không khai loại dữ liệu thu thập (game không thu thập).
+
+Tải lên (chủ dự án, sau khi đã tạo app trên App Store Connect):
+```bash
+xcodebuild -exportArchive -archivePath export/ios/LacLongQuan.xcarchive -exportOptionsPlist <plist có destination=upload, method=app-store-connect,
+  teamID=K6GZTHQ9Z5, signingStyle=automatic> -exportPath /tmp/llq_upload -allowProvisioningUpdates
+```
+hoặc mở `export/ios/LacLongQuan.xcarchive` bằng Xcode › Organizer › Distribute App › App Store Connect. Rồi TestFlight (nhóm nội bộ) → nộp duyệt.
+
+**Simulator**: template chính thức 4.7.2 có lát simulator chỉ x86_64 → không chạy trên simulator iOS 27 (M1). Muốn thử trên simulator phải tự build
+template (`scons platform=ios target=template_debug arch=arm64 simulator=yes`); không cần cho nộp store. Mở cửa sổ simulator: `open -a DeviceHub`.
+Checklist store: `production/release/checklist-1.0.md`.

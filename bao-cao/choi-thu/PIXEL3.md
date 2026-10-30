@@ -5,7 +5,8 @@ Mọi lệnh gọi `tools/pixel3.sh` (gọi từ thư mục nào cũng được;
 Chạy `$P3` không đối số để in danh sách lệnh. Đổi máy: `ADB_SERIAL=<serial> $P3 ...`.
 
 **Không** gỡ / xóa dữ liệu app khác trên máy (đang có `com.example.tayson` của quang-trung và app Godot khác). Script chỉ đụng gói
-`com.example.laclongquan`. Mỗi lần chỉ một agent dùng máy.
+`studio.boolery.laclongquan` (mã ứng dụng thật từ 30/10, story 008; bản cài cũ `com.example.laclongquan` cũng là game này — gỡ được, hồ sơ
+không chuyển sang gói mới). Mỗi lần chỉ một agent dùng máy.
 
 ## 1. Một lệnh: build + cài + chơi
 
@@ -92,7 +93,7 @@ $P3 lay kiem_thu/luot_choi.txt /tmp/luot.txt    # kéo một file bất kỳ tro
 $P3 dung           # force-stop
 $P3 thong_tin      # máy, màn, nhiệt (cpu / gpu / vỏ, throttle 0–6), gói
 ```
-Lỗi thật: `SCRIPT ERROR`, `E/godot`, `F/DEBUG` / `E/AndroidRuntime` (crash), `ANR in com.example.laclongquan`.
+Lỗi thật: `SCRIPT ERROR`, `E/godot`, `F/DEBUG` / `E/AndroidRuntime` (crash), `ANR in studio.boolery.laclongquan`.
 
 ## 6. Đo hiệu năng
 
