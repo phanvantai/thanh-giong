@@ -44,7 +44,7 @@ Lạc Long Quân, son of Kinh Dương Vương and a Dragon King's daughter, is o
 • 3 chapters of 20 rooms each; no two runs alike.
 • Combine Five Elements skills to unlock Twin Arts; when Dragon Qi is full, take Dragon Form.
 • Bosses from the legends: hurl red-hot iron into the Fish Demon's mouth and raise the waters on the Fox's cave. In the Sacred Forest, strike all four bronze drums to break the Tree Demon's bark armour.
-• Carve the Bronze Drum to grow stronger run after run; four weapons: Bronze Spear, Bronze Crossbow, Crescent Axe, Dragon Pearl.
+• Carve the Bronze Drum to grow stronger run after run; four weapons: Bronze Javelin, Bronze Crossbow, Crescent Axe, Dragon Pearl.
 • 8 story paintings and a 30-page Codex; every page is marked Legend says, Archaeology, or Created for the game.
 • Clear a chapter to unlock its Nightmare mode.
 • No energy, no forced ads, no stats for sale: even Nightmare can be beaten without paying.
