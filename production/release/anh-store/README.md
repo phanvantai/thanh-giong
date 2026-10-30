@@ -84,3 +84,9 @@ Seed 21 cho ảnh 04: bộ `kim_da_tia, thuy_song_cham, hoa_hoa_khi` → thẻ `
 - `production/release/bieu-tuong/a_mat_long_quan/icon_512.png` (phương án A) là cùng hình; `icon_play_512.png` ở đây thu thẳng từ icon đang
   nằm trong app để chắc chắn khớp.
 - Ảnh trên Pixel 3 là cùng bản dựng hình (Godot Mobile renderer) như iPhone; chữ, bố cục, vùng an toàn theo đúng khung 270 × 587 của iPhone.
+
+## ios61/ — iPhone 6,1" (bắt buộc trên App Store Connect từ 2026)
+
+`ios61/{vi,en}/0*.png` — 1206 × 2622 RGB, thu nhỏ Lanczos đúng tỉ lệ từ `ios/` (1320 × 2868 → 1206 × 2622, cùng tỉ lệ 0,460).
+Tải lên 30/10/2026 qua Shipdeck: APP_IPHONE_61 (ios61/) + APP_IPHONE_67 (ios/), vi + en-US; Play: 8 ảnh điện thoại, feature graphic,
+icon 512 — vi + en-US.
