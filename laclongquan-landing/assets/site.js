@@ -52,11 +52,22 @@
     var url = "/api/quan-tam?" + q + "&lang=" + (document.documentElement.getAttribute("data-lang") || "vi");
     try { fetch(url, { method: "POST", keepalive: true }).catch(function () {}); } catch (e) {}
   }
+  // Nút có data-may-co-dinh (vd. "ios" khi Android đã lên Play): một lần bấm gửi cả bước 1 và bước 2 với máy đó,
+  // không hỏi chọn máy; nhớ riêng theo khóa K3 + máy để người đã bấm nút cũ vẫn bấm được nút này.
+  var K3 = "llq.quanTamCho.";
   function ve() {
     var da = get(K1), may = get(K2);
     var ws = document.querySelectorAll("[data-quan-tam]");
     for (var i = 0; i < ws.length; i++) {
       var w = ws[i];
+      var co = w.getAttribute("data-may-co-dinh");
+      if (co) {
+        var xong = !!get(K3 + co);
+        w.querySelector(".qt-nut").hidden = xong;
+        w.querySelector(".qt-may").hidden = true;
+        w.querySelector(".qt-xong").hidden = !xong;
+        continue;
+      }
       w.querySelector(".qt-nut").hidden = !!da;
       w.querySelector(".qt-may").hidden = !da || !!may;
       w.querySelector(".qt-xong").hidden = !may;
@@ -68,11 +79,18 @@
       (function (w) {
         var src = w.getAttribute("data-src") || "";
         var live = w.querySelector(".sr-live");
+        var co = w.getAttribute("data-may-co-dinh");
         w.querySelector(".qt-nut").addEventListener("click", function () {
+          if (co) {
+            if (!get(K3 + co)) { gui("b=1&src=" + src); gui("b=2&may=" + co + "&src=" + src); }
+            set(K3 + co, "1"); ve();
+            live.textContent = document.documentElement.lang === "en" ? "Got it, thank you." : "Đã ghi nhận, cảm ơn bạn.";
+            return;
+          }
           if (!get(K1)) gui("b=1&src=" + src);
           set(K1, "1"); ve();
           var b = w.querySelector(".qt-chon button"); if (b) b.focus();
-          live.textContent = document.documentElement.lang === "en" ? "Noted, thank you." : "Đã ghi nhận, cảm ơn bạn.";
+          live.textContent = document.documentElement.lang === "en" ? "Got it, thank you." : "Đã ghi nhận, cảm ơn bạn.";
         });
         var ch = w.querySelectorAll("[data-may]");
         for (var j = 0; j < ch.length; j++) {

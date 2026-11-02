@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tải Lạc Long Quân: Trừ Yêu</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/icon-192.png">
+  <!-- Đích của mã QR (assets/qr-tai.svg). Android / máy tính → Google Play ngay. iPhone / iPad → APP_STORE khi
+       có link (điền vào biến bên dưới khi app lên App Store), chưa có thì hiện "sắp có". Không gửi gì, không cookie. -->
+  <script>
+    (function () {
+      var PLAY = "https://play.google.com/store/apps/details?id=studio.boolery.laclongquan";
+      var APP_STORE = "";  // vd. "https://apps.apple.com/app/id6828667077" — điền khi bản iOS đã lên kệ
+      var ua = navigator.userAgent || "";
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (!ios) { location.replace(PLAY); return; }
+      if (APP_STORE) { location.replace(APP_STORE); return; }
+      document.documentElement.className = "ios";
+    })();
+  </script>
+  <style>
+    :root { --giay: #EEE3C8; --muc: #1C1814; --nghe: #E7A321; --chu-phu: #5B5045; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--giay); color: var(--muc);
+           font: 17px/1.5 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+    main { max-width: 26em; }
+    img { width: 96px; height: 96px; border-radius: 22px; border: 3px solid var(--muc); }
+    h1 { font-size: 24px; margin: 16px 0 8px; }
+    p { margin: 0 0 18px; color: var(--chu-phu); }
+    a.btn { display: inline-block; margin: 4px; padding: 13px 20px; border: 3px solid var(--muc); border-radius: 6px; background: var(--nghe);
+            color: var(--muc); font-weight: 700; text-decoration: none; box-shadow: 4px 4px 0 var(--muc); }
+    a.btn.ghost { background: var(--giay); }
+    /* chỉ nhắm phần tử trong body: <html> cũng mang class "en", đừng để nó tự ẩn cả trang */
+    body .en { display: none; } html.en body .vi { display: none; } html.en body .en { display: initial; }
+    .chi-ios { display: none; } html.ios .chi-ios, html.ios.en .chi-ios { display: block; } html.ios .khong-ios { display: none; }
+  </style>
+  <script>if (!/^vi\b/i.test(navigator.language || "")) document.documentElement.className += " en";</script>
+</head>
+<body>
+  <main>
+    <img src="assets/icon-192.png" alt="">
+    <h1>Lạc Long Quân: Trừ Yêu</h1>
+    <div class="chi-ios">
+      <p><span class="vi">Bản iPhone sắp có trên App Store. Bạn ghé lại sau ít hôm nhé!</span><span class="en">The iPhone version is coming soon to the App Store. Please check back in a few days!</span></p>
+      <a class="btn" href="./"><span class="vi">Xem giới thiệu game</span><span class="en">See the game</span></a>
+    </div>
+    <div class="khong-ios">
+      <p><span class="vi">Đang mở Google Play…</span><span class="en">Opening Google Play…</span></p>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=studio.boolery.laclongquan"><span class="vi">Tải trên Google Play</span><span class="en">Get it on Google Play</span></a>
+      <a class="btn ghost" href="./"><span class="vi">Xem giới thiệu game</span><span class="en">See the game</span></a>
+    </div>
+  </main>
+</body>
+</html>

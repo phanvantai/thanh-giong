@@ -340,3 +340,24 @@ details.faq .a p:last-child { margin-bottom: 0; }
 .quan-tam.qt-sang p { color: var(--muc); }
 .cta .quan-tam .qt-chon { justify-content: center; }
 .sr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- tải game: nút Google Play + mã QR (QR → /tai, tự chuyển theo máy) ---------- */
+.tai { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 28px; }
+.tai-nut { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.btn-play { padding: 12px 22px 12px 18px; gap: 12px; font-size: 20px; }
+.btn-play span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+.btn-play small { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.btn-play svg { flex: none; }
+.qr { margin: 0; display: flex; align-items: center; gap: 12px; }
+.qr img { width: 132px; height: 132px; border: 3px solid var(--muc); border-radius: var(--r); background: #f6ead0; box-shadow: var(--in); image-rendering: pixelated; }
+.qr figcaption { max-width: 9em; font-size: 13.5px; font-weight: 600; color: var(--giay); }
+.tai-sang { justify-content: center; margin: 0 auto 26px; }
+.tai-sang .tai-nut { align-items: center; }
+.tai-sang .qr figcaption { color: var(--muc); text-align: left; }
+.nav-links a.nav-tai { background: var(--nghe); color: var(--muc); font-weight: 700; margin-left: 6px; }
+.nav-links a.nav-tai:hover { color: var(--muc); background: var(--nghe-nhat); }
+/* QR chỉ có ích khi xem trên máy tính: trên điện thoại ẩn đi, nút Google Play đủ dùng */
+@media (max-width: 700px) { .qr { display: none; } }
+.nav-links a.nav-tai { white-space: nowrap; }
+/* Điện thoại: menu chỉ giữ "Tải game" + VI/EN; Hỗ trợ và Quyền riêng tư vẫn có ở chân trang */
+@media (max-width: 600px) { .nav-links a:not(.nav-tai) { display: none; } }
