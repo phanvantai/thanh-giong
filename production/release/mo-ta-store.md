@@ -9,30 +9,38 @@ Mọi câu về truyền thuyết có nguồn trong §9.5 của tệp đối chi
 
 ## Mô tả ngắn (≤ 80 ký tự)
 
-**vi** (75 ký tự):
+**vi** (79 ký tự; 02/11/2026 bỏ "một ngón", chủ dự án):
 
-Hành động một ngón: Lạc Long Quân trừ ba yêu tinh trong truyền thuyết Việt.
+Theo chân Lạc Long Quân trừ ba yêu tinh trong truyền thuyết Việt, chơi một tay.
 
 **en** (74 ký tự):
 
-One-thumb action: Lạc Long Quân battles three demons of Vietnamese legend.
+One-thumb action: Lạc Long Quân bat## Mô tả dài — tiếng Việt
 
-## Mô tả dài — tiếng Việt
+Lạc Long Quân: Trừ Yêu là game hành động chơi một tay, dựa theo truyền thuyết Việt Nam.
 
-Lạc Long Quân: Trừ Yêu là game hành động một ngón cái dựa theo truyền thuyết Việt Nam.
+Lạc Long Quân là con trai Kinh Dương Vương và Long Nữ, thuộc nòi rồng, vốn quen sống dưới thủy phủ. Bấy giờ có ba yêu tinh hại dân: Ngư Tinh ở Biển Đông, Hồ Tinh chín đuôi ở đất Long Biên và Mộc Tinh trong Rừng Thiêng. Ngài bèn lên bờ trừ yêu.
 
-Lạc Long Quân, con Kinh Dương Vương và Long Nữ, nòi rồng quen ở thủy phủ, lên bờ trừ ba yêu tinh hại dân: Ngư Tinh ở Biển Đông, Hồ Tinh chín đuôi ở đất Long Biên và Mộc Tinh trong Rừng Thiêng.
-
-• Một ngón cái: chạy để né, đứng yên là Long Quân tự ra đòn.
-• 3 chương, mỗi chương 20 phòng; mỗi lượt một khác.
-• Ghép kỹ năng Ngũ hành tương sinh để mở Song Kỹ; Long Khí đầy thì Hóa Rồng.
-• Trùm theo tích: ném sắt nung đỏ vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh. Ở Rừng Thiêng, đánh đủ bốn trống đồng để phá giáp Mộc Tinh.
-• Khắc Mặt Trống Đồng để mạnh dần qua từng lượt; bốn vũ khí Lao Đồng, Nỏ Đồng, Rìu Xéo, Long Châu.
-• 8 tranh truyện và 30 trang Thư Tịch; mỗi trang ghi rõ Tương truyền, Theo khảo cổ hay Sáng tạo của game.
+• Chơi một tay: rê tay để né, dừng tay là Long Quân tự ra đòn.
+• Ba chương, mỗi chương 20 phòng, không lượt nào giống lượt nào.
+• Ghép kỹ năng theo Ngũ hành tương sinh để mở Song Kỹ. Long Khí đầy thì Hóa Rồng.
+• Trùm theo tích xưa: ném sắt nung đỏ vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh. Ở Rừng Thiêng, đánh đủ bốn trống đồng để phá giáp Mộc Tinh.
+• Khắc Mặt Trống Đồng để mạnh dần qua từng lượt. Bốn vũ khí: Lao Đồng, Nỏ Đồng, Rìu Xéo, Long Châu.
+• 8 tranh truyện và 30 trang Thư Tịch, trang nào cũng ghi rõ là Tương truyền, Theo khảo cổ hay Sáng tạo của game.
 • Thắng một chương thì mở chế độ Ác Mộng của chương đó.
-• Không thể lực, không quảng cáo bắt buộc, không bán chỉ số: phá được cả Ác Mộng mà không cần trả tiền.
+• Không thể lực, không quảng cáo bắt buộc, không bán chỉ số: không tốn một đồng vẫn phá được cả Ác Mộng.
 
-Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Con Rồng cháu Tiên". Truyền thuyết không phải là lịch sử; game giữ cốt truyện và thêm nhiều phần cho lối chơi.
+Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Con Rồng cháu Tiên". Truyền thuyết không phải là lịch sử: game giữ cốt truyện và thêm nhiều phần để phục vụ lối chơi.
+
+## App Store — phụ đề và văn bản quảng bá (vi)
+
+Phụ đề (≤ 30 ký tự, 22): Hành động chơi một tay
+
+Văn bản quảng bá (≤ 170 ký tự, 122): Lạc Long Quân lên bờ trừ Ngư Tinh, Hồ Tinh và Mộc Tinh. Game hành động chơi một tay trong nét khắc gỗ trống đồng Đông Sơn.
+
+(Bản 1.0.0 trên App Store vẫn là chữ cũ "Hành động một ngón cái": lúc sửa, bản đang chờ Apple duyệt nên bị khóa. Đưa chữ mới vào bản 1.0.1.)
+
+truyện và thêm nhiều phần cho lối chơi.
 
 ## Long description — English
 
