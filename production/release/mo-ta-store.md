@@ -3,6 +3,7 @@
 Khóa lời M4 (29/10/2026, luồng R; docs/08 §3, §4; story 006 AC9, story 008). Đối chiếu: `docs/nghien-cuu/doi-chieu-lncq.md` §9.5.
 Tệp này là bản gốc của mô tả store; `tools/kiem_du_lieu.gd --release` quét cả tệp tìm chuỗi cấm (07 §9.1), nên tệp không được chép
 tên game khác hay tên biển sai, kể cả trong ghi chú. Tên app theo 08 §4: "Lạc Long Quân: Trừ Yêu" (vi), cùng tên cho tiếng Anh (quyết định chủ dự án 30/10/2026: một tên Việt mọi nơi).
+**Từ 1.0.1 (chủ dự án 03/11/2026):** bản en đổi thành "Lạc Long Quân: Dragon Legend", giữ "Lạc Long Quân" làm thương hiệu, phần sau dấu hai chấm là từ khóa. Xem § ASO 1.0.1.
 
 Mọi câu về truyền thuyết có nguồn trong §9.5 của tệp đối chiếu. Các câu về lối chơi theo docs/01–05 ngày 29/10; số liệu (3 chương, 20 phòng,
 8 tranh, 30 trang) đổi thì sửa ở đây trước khi nộp.
@@ -55,6 +56,75 @@ Lạc Long Quân, son of Kinh Dương Vương and a Dragon King's daughter, is o
 • Carve the Bronze Drum to grow stronger run after run; four weapons: Bronze Javelin, Bronze Crossbow, Crescent Axe, Dragon Pearl.
 • 8 story paintings and a 30-page Codex; every page is marked Legend says, Archaeology, or Created for the game.
 • Clear a chapter to unlock its Nightmare mode.
+• No energy, no forced ads, no stats for sale: even Nightmare can be beaten without paying.
+
+The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
+
+## ASO 1.0.1 (03/11/2026)
+
+Lý do: tên toàn tiếng Việt không bắt được lượt tìm tiếng Anh, và người Việt hay gõ không dấu. Thử Play 03/11 (vi, VN): "Lạc Long Quân"
+→ game đứng thứ 2; "lac long quan" → không có trong 12 kết quả đầu. Nên chữ không dấu "Lac Long Quan" phải nằm trong chữ được đánh chỉ mục.
+
+Hai store đánh chỉ mục khác nhau:
+- **App Store**: chỉ tên + phụ đề + ô Keywords (+ tên IAP). Mô tả KHÔNG được tìm. Keywords: phẩy, không cách, không lặp chữ đã có ở tên/phụ đề.
+  Đổi tên/phụ đề/keywords chỉ được khi nộp phiên bản mới; văn bản quảng bá đổi lúc nào cũng được.
+- **Google Play**: tên + mô tả ngắn + mô tả dài. Không có ô keywords. Đổi trang store lúc nào cũng được, không cần build.
+
+### App Store
+
+| Trường | vi | en-US |
+|---|---|---|
+| Tên (≤ 30) | Lạc Long Quân: Trừ Yêu (giữ, 22) | Lạc Long Quân: Dragon Legend (28) |
+| Phụ đề (≤ 30) | Hành động chơi một tay (22) | Vietnam Myth Roguelite Action (29) |
+| Keywords (≤ 100 **byte** UTF-8) | `rồng,cháu tiên,truyền thuyết,yêu tinh,roguelite,trống đồng,offline,lac,quan,viet` (94 byte) | `vietnamese,folklore,mythology,demon,boss,hack,slash,roguelike,offline,one hand,bronze drum,lac,quan` (99) |
+| Văn bản quảng bá (≤ 170) | § App Store — phụ đề và văn bản quảng bá (vi) ở trên | Lạc Long Quân comes ashore to slay the Fish Demon, the Nine-Tailed Fox and the Tree Demon: one-handed action in Đông Sơn bronze-drum woodcut. (141) |
+| Mô tả | § Mô tả dài 1.0.1 — tiếng Việt | § Long description 1.0.1 — English |
+
+- App Store tính Keywords theo **byte** (03/11: "Keywords can have at most 100 bytes"). Chữ có dấu tốn 2–3 byte, nên bộ vi phải bỏ `thần thoại`,
+  `việt nam` (thay bằng `viet` không dấu). Bộ en 99 byte.
+- `lac,quan` là để bắt lượt gõ không dấu ("long" đã có ở tên). Sau 2–4 tuần, nếu "lac long quan" đã ra game mà không cần hai chữ này thì đổi sang chữ khác.
+- Không thêm tên game hay nhân vật truyện khác (Thánh Gióng, Sơn Tinh…) vào keywords: không có trong game, vi phạm 2.3.7.
+
+### Google Play
+
+| Trường | vi | en-US |
+|---|---|---|
+| Tên (≤ 30) | Lạc Long Quân: Trừ Yêu (giữ) | Lạc Long Quân: Dragon Legend (28) |
+| Mô tả ngắn (≤ 80) | giữ (§ Mô tả ngắn) | One-handed roguelite: slay the demons of Vietnamese myth as the Dragon Lord. (76) |
+| Mô tả dài | § Mô tả dài 1.0.1 — tiếng Việt | § Long description 1.0.1 — English |
+
+### Mô tả dài 1.0.1 — tiếng Việt
+
+Lạc Long Quân: Trừ Yêu là game hành động chơi một tay, dựa theo truyền thuyết Việt Nam.
+
+Lạc Long Quân (Lac Long Quan) là con trai Kinh Dương Vương và Long Nữ, thuộc nòi rồng, vốn quen sống dưới thủy phủ. Bấy giờ có ba yêu tinh hại dân: Ngư Tinh ở Biển Đông, Hồ Tinh chín đuôi ở đất Long Biên và Mộc Tinh trong Rừng Thiêng. Ngài bèn lên bờ trừ yêu.
+
+• Chơi một tay: rê tay để né, dừng tay là Long Quân tự ra đòn.
+• Ba chương, mỗi chương 20 phòng, không lượt nào giống lượt nào.
+• Ghép kỹ năng theo Ngũ hành tương sinh để mở Song Kỹ. Long Khí đầy thì Hóa Rồng.
+• Trùm theo tích xưa: ném sắt nung đỏ vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh. Ở Rừng Thiêng, đánh đủ bốn trống đồng để phá giáp Mộc Tinh.
+• Khắc Mặt Trống Đồng để mạnh dần qua từng lượt. Bốn vũ khí: Lao Đồng, Nỏ Đồng, Rìu Xéo, Long Châu.
+• 8 tranh truyện và 30 trang Thư Tịch, trang nào cũng ghi rõ là Tương truyền, Theo khảo cổ hay Sáng tạo của game.
+• Thắng một chương thì mở chế độ Ác Mộng của chương đó.
+• Chơi offline, không cần mạng, không cần tài khoản.
+• Không thể lực, không quảng cáo bắt buộc, không bán chỉ số: không tốn một đồng vẫn phá được cả Ác Mộng.
+
+Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Con Rồng cháu Tiên". Truyền thuyết không phải là lịch sử: game giữ cốt truyện và thêm nhiều phần để phục vụ lối chơi.
+
+### Long description 1.0.1 — English
+
+Lạc Long Quân: Dragon Legend is a one-handed action roguelite rooted in Vietnamese myth and folklore.
+
+Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương and a Dragon King's daughter, is of the dragon line and at home in the Water Palace. He comes ashore to rid the land of three demons: the Fish Demon of the East Sea, the Nine-Tailed Fox of Long Biên and the Tree Demon of the Sacred Forest.
+
+• One hand: drag to dodge, stop and Long Quân strikes on his own.
+• 3 chapters of 20 rooms each; no two runs alike.
+• Combine Five Elements skills to unlock Twin Arts; when Dragon Qi is full, take Dragon Form.
+• Bosses from the legends: hurl red-hot iron into the Fish Demon's mouth and raise the waters on the Fox's cave. In the Sacred Forest, strike all four bronze drums to break the Tree Demon's bark armour.
+• Carve the Bronze Drum to grow stronger run after run; four weapons: Bronze Javelin, Bronze Crossbow, Crescent Axe, Dragon Pearl.
+• 8 story paintings and a 30-page Codex; every page is marked Legend says, Archaeology, or Created for the game.
+• Clear a chapter to unlock its Nightmare mode.
+• Plays offline: no internet, no account.
 • No energy, no forced ads, no stats for sale: even Nightmare can be beaten without paying.
 
 The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
