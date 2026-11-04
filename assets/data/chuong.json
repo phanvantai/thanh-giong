@@ -157,7 +157,7 @@
     },
     {
       "id": 5, "beta": "1.2",
-      "_ghi_chu": "Chương 5 Vũ Ninh (1.2 \"Ngựa sắt\", docs/11 §2 #1, #6–#11, §3). Thánh Gióng chơi (nguoi_choi.json › nhan_vat.theo_chuong, luồng B). 10 sơ đồ chiến đấu c5_01–c5_10 dùng lại bố cục + nền c1 ban ngày (bỏ c1_02, c1_06 — hai sơ đồ trùng khuôn): c5_01←c1_01, 02←03, 03←04, 04←05, 05←07, 06←08, 07←09, 08←10, 09←11, 10←12 — nhịp như chương 1 (c5_08 Bến Đò Tàn cấp 3 từ 12 qua tu_phong của sơ đồ; c5_09 Hai Ao Tròn từ 16; c5_10 Lò Rèn Sắt chỉ phòng 19 ×3). Vật thể: luật chương 1, vat_the.json › theo_chuong.5 chỉ nhân sát thương ×1,5. c5_phu = bố cục + nền c3_phu (Châu Chấu Chúa, sáu tảng đá), c5_tru Chân Núi Trâu Sơn (Yêu Khói Binh, bố cục c3_tru: 4 bụi tre `T`, nền mới). Quái §3 (đều sáng tạo): Lốc Lửa + Bù Nhìn Rơm phòng 1, Châu Chấu Lửa 2, Mối Đất 3, Quạ Khói 4. he_so_so 2,4 (§3), tran_dan 60. Nhạc: tạm nh_c1 (§2 #17 — nh_c5 chưa có). `nhuom` = nhuộm ấm lúc chạy (§2 #11: shader chỉ làm tối nên dùng nền ban ngày c1). Số quái / trùm là khởi điểm, bot sẽ chỉnh.",
+      "_ghi_chu": "Chương 5 Vũ Ninh (1.2 \"Ngựa sắt\", docs/11 §2 #1, #6–#11, §3). Thánh Gióng chơi (nguoi_choi.json › nhan_vat.theo_chuong, luồng B). 10 sơ đồ chiến đấu c5_01–c5_10 dùng lại bố cục + nền c1 ban ngày (bỏ c1_02, c1_06 — hai sơ đồ trùng khuôn): c5_01←c1_01, 02←03, 03←04, 04←05, 05←07, 06←08, 07←09, 08←10, 09←11, 10←12 — nhịp như chương 1 (c5_08 Bến Đò Tàn cấp 3 từ 12 qua tu_phong của sơ đồ; c5_09 Hai Ao Tròn từ 16; c5_10 Lò Rèn Sắt chỉ phòng 19 ×3). Vật thể: luật chương 1, vat_the.json › theo_chuong.5 chỉ nhân sát thương ×1,5. c5_phu = bố cục + nền c3_phu (Châu Chấu Chúa, sáu tảng đá), c5_tru Chân Núi Trâu Sơn (Yêu Khói Binh, bố cục c3_tru: 4 bụi tre `T`, nền mới). Quái §3 (đều sáng tạo): Lốc Lửa + Bù Nhìn Rơm phòng 1, Châu Chấu Lửa 2, Mối Đất 3, Quạ Khói 4. he_so_so 2,4 (§3), tran_dan 60. Nhạc: nh_c5 Trâu Sơn (§2 #17, tools/sinh_am/nhac.py); trùm phụ / trùm vẫn nh_trum. `nhuom` = nhuộm ấm lúc chạy (§2 #11: shader chỉ làm tối nên dùng nền ban ngày c1). Số quái / trùm là khởi điểm, bot sẽ chỉnh.",
       "thu_tu_phong": ["chien_dau", "chien_dau", "chien_dau", "chien_dau", "mieu",
                        "chien_dau", "chien_dau", "chien_dau", "chien_dau", "phu",
                        "cho", "chien_dau", "chien_dau", "chien_dau", "mieu",
@@ -186,7 +186,7 @@
         { "phong": [19, 19], "so_do": "c5_10", "nhan": 3.0 }
       ],
       "dot2_nua_doi_dien": true,
-      "nhac": "nh_c1",
+      "nhac": "nh_c5",
       "he_so_so": 2.4,
       "tran_dan": 60,
       "gai_st": 8,
