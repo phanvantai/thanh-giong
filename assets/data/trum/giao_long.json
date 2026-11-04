@@ -1,7 +1,7 @@
 {
   "_ghi_chu": "Trùm chương 4 — Giao Long (docs/10 §4 #6–#7, §5). Con vật *tương truyền* (LNCQ › Hồng Bàng thị: 「往往為蛟龍所害」… 「以墨刺畫其身，為龍君之形」); trận đánh và cơ chế Chum mực → Hình Rồng là *sáng tạo của game*. Đầu + 9 đốt bơi vòng khe nước nửa trên c4_tru (duong_boi). Lặn: chỉ nhận ×0,5; người chơi chạm chum mực đang sáng (≤ 18 px) → Hình Rồng 7 s: nó nổi hẳn, nhận ×1,5, bỏ đòn A, đòn B thôi nhắm theo người chơi. Hết máu: lặn sâu bỏ đi (không có cảnh chết). Máu 4.700 (Ác Mộng ×1,6 = 7.520 do lõi nhân). Số khởi điểm — bot đo lại (§10 #4: trận 90–150 s, Hình Rồng trung vị ≥ 3 lần).",
   "_luoc_do": {
-    "mau": "máu gốc (docs/10 §4 #6 ≈ 4.700)",
+    "mau": "máu gốc (docs/10 §4 #6 ≈ 4.700 khởi điểm; bot cân 04/11/2026 → 6.400, bao-cao/2026-11-04-can-bang-c4-1.1.md)",
     "v_tb": "hệ số V trung bình dự tính ≈ 0,70 (§5: lặn 0,5 / Hình Rồng 1,5) — bot đo lại",
     "nguong_pha": "66% / 33%",
     "giap": "lan (×0,5 khi lặn), noi (×1,5 khi người chơi đang mang Hình Rồng) — mọi mảnh, nhân với V mảnh",
@@ -15,7 +15,7 @@
   "id": "giao_long",
   "nhan": "tuong_truyen",
   "nhan_tran_danh": "sang_tao",
-  "mau": 4700,
+  "mau": 6400,
   "v_tb": 0.7,
   "nguong_pha": [
     0.66,

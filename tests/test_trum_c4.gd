@@ -164,12 +164,12 @@ func test_giao_long_vao_tran(t: Object) -> bool:
 	if b == null:
 		return true
 	t.eq(b.kind, "giao_long", "kind")
-	t.near(b.hp_max, 4700.0, 0.001, "máu 4.700 (§4 #6)")
+	t.near(b.hp_max, 6400.0, 0.001, "máu 6.400 (§4 #6 khởi điểm 4.700, bot cân 04/11)")
 	t.check(b.chain != null and b.chain.size() == 10, "đầu + 9 đốt")
 	var ai := b.ai[0] as GiaoLongAI
 	t.eq(ai.drum_cells.size(), 3, "3 chum mực")
 	t.near(ai.damage_factor(b, w, b.pos), 0.5, 0.0001, "lặn: ×0,5")
-	t.near(world_at(20, 1, true).get_boss().hp_max, 7520.0, 0.001, "Ác Mộng 7.520")
+	t.near(world_at(20, 1, true).get_boss().hp_max, 10240.0, 0.001, "Ác Mộng 10.240 (×1,6)")
 	return true
 
 

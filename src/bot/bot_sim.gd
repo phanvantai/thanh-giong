@@ -20,7 +20,8 @@ extends RefCounted
 ## vo_dau_trung_quai (tổng lượt quái trúng nổ), vo_dau_no_cum (lần nổ trúng ≥ 2 quái), vo_dau_trung_ta (số lần nổ trúng người chơi).
 ## M2 (20/10) thêm: ky_nang_den_11 / ky_nang_den_20 {id: chồng} (build lúc vào phòng 11 / 20 — theo kỹ năng / Song Kỹ của tỉ lệ thắng chương),
 ## song_ky [id Song Kỹ đã lấy], cho_mua [id món đã mua ở Chợ], sat_nung {nhat, nem, trung} (Khối Sắt Nung Ngư Tinh: nhặt / ném / trúng miệng);
-## mỗi trận trùm thêm pha_cuoi (pha cao nhất đã tới), sat_nung_trung (số lần ném trúng trong trận), pha_giap (Mộc Tinh: số lần đủ 4 trống, 29/10).
+## mỗi trận trùm thêm pha_cuoi (pha cao nhất đã tới), sat_nung_trung (số lần ném trúng trong trận), pha_giap (Mộc Tinh: số lần đủ 4 trống, 29/10),
+## hinh_rong (Giao Long: số lần lấy Hình Rồng ở chum mực, bản 1.1).
 
 ## Quái kẹt (THIET_KE_MAN §7.3): lấy mẫu vị trí mỗi STUCK_SAMPLE bước; quái coi là kẹt khi trong STUCK_WINDOW_S giây gần nhất dời
 ## < STUCK_MOVE_PX, không bị Choáng/Trói, cách người chơi xa hơn thân + 24 px, và không phải "quái bắn đang có đường bắn" (đứng bắn là cố ý).
@@ -239,7 +240,7 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 			Events.BOSS_APPEARED:
 				ctx["boss"] = {"phong": int(ctx.get("room", 0)), "kind": str(e.get("kind", "")), "phu": bool(e.get("sub_boss", false)),
 					"uid": int(e.get("uid", 0)), "start": w.step_index if w != null else 0, "dealt": 0, "trung": 0, "mat_mau": 0, "hoa_rong": 0,
-					"pha": 1, "sat_nung": 0, "pha_giap": 0}
+					"pha": 1, "sat_nung": 0, "pha_giap": 0, "hinh_rong": 0}
 			Events.PHASE_CHANGED:
 				var bp: Dictionary = ctx.get("boss", {})
 				if not bp.is_empty() and int(e.get("uid", 0)) == int(bp["uid"]):
@@ -258,6 +259,11 @@ static func _absorb(r: Dictionary, ctx: Dictionary, events: Array[Dictionary], w
 					var bg: Dictionary = ctx.get("boss", {})
 					if not bg.is_empty() and int(e.get("uid", 0)) == int(bg["uid"]):
 						bg["pha_giap"] = int(bg["pha_giap"]) + 1
+			Events.HINH_RONG_TAKEN:
+				# Giao Long (docs/10 §5, §10 tiêu chí 4 "Hình Rồng trung vị ≥ 3 lần / trận"): chạm chum mực sáng → Hình Rồng.
+				var bh: Dictionary = ctx.get("boss", {})
+				if not bh.is_empty() and int(e.get("uid", 0)) == int(bh["uid"]):
+					bh["hinh_rong"] = int(bh["hinh_rong"]) + 1
 			Events.BOSS_DEFEATED:
 				var b: Dictionary = ctx.get("boss", {})
 				if not b.is_empty() and int(e.get("uid", 0)) == int(b["uid"]):
@@ -346,7 +352,7 @@ static func _close_boss(r: Dictionary, ctx: Dictionary, w: World, won: bool) -> 
 	(r["trum"] as Array).append({"phong": b["phong"], "kind": b["kind"], "phu": b["phu"], "giay": snappedf(secs, 0.01),
 		"dealt": int(b["dealt"]), "dps": snappedf(float(b["dealt"]) / maxf(0.01, secs), 0.01), "thang": won, "trung": b["trung"],
 		"mat_mau": b["mat_mau"], "hoa_rong": b["hoa_rong"], "pha_cuoi": int(b.get("pha", 1)), "sat_nung_trung": int(b.get("sat_nung", 0)),
-		"pha_giap": int(b.get("pha_giap", 0))})
+		"pha_giap": int(b.get("pha_giap", 0)), "hinh_rong": int(b.get("hinh_rong", 0))})
 	ctx["boss"] = {}
 
 
