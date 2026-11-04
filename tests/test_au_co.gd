@@ -372,3 +372,49 @@ func test_tat_dinh_luot_au_co(t: Object) -> bool:
 	t.eq(hashes[0], hashes[1], "cùng tiêu đề + cùng đầu vào → cùng băm")
 	t.check(ults >= 1, "có Áo Lông Tiên trong lượt (%d)" % ults)
 	return true
+
+
+# ---------------------------------------------------------------- hình + view (đọc lõi, không đổi trạng thái)
+
+func test_to_hinh_au_co_cung_xuong_long_quan(t: Object) -> bool:
+	var fr: Dictionary = RulesData.read_json("res://assets/khung_hinh.json")
+	var ac: Dictionary = fr.get("nhan_vat/au_co.png", {})
+	var lq: Dictionary = fr.get("nhan_vat/long_quan.png", {})
+	t.check(not ac.is_empty(), "khung_hinh.json có au_co.png")
+	t.eq(ac.get("khung"), lq.get("khung"), "cùng cỡ khung")
+	t.eq(ac.get("chan"), lq.get("chan"), "cùng gốc chân")
+	t.eq(ac.get("tam_hitbox"), lq.get("tam_hitbox"), "cùng tâm hitbox")
+	var anims: Dictionary = ac.get("hoat_canh", {})
+	for k: String in (lq.get("hoat_canh", {}) as Dictionary).keys():
+		t.eq(anims.get(k), (lq["hoat_canh"] as Dictionary)[k], "cùng hoạt cảnh %s" % k)
+	t.check(anims.has("ao_long_xuong") and anims.has("ao_long_len"), "có khung Áo Lông Tiên")
+	t.eq((ac.get("neo_tay", []) as Array).size(), 26, "26 neo tay")
+	var img: Image = (load("res://assets/nhan_vat/au_co.png") as Texture2D).get_image()
+	t.eq(img.get_width(), int(ac["cot"]) * int((ac["khung"] as Array)[0]), "bề rộng tờ khớp cot")
+	t.eq(img.get_height(), int(ac["hang"]) * int((ac["khung"] as Array)[1]), "bề cao tờ khớp hang")
+	t.eq(int((fr.get("dan/long_vu.png", {}) as Dictionary).get("so_huong", 0)), 16, "lông bay 16 hướng")
+	return true
+
+
+func test_view_chon_to_au_co_va_ve_long(t: Object) -> bool:
+	var v := WorldView.new()
+	v.frames = RulesData.read_json("res://assets/khung_hinh.json")
+	var w := sandbox(1, AU_CO)
+	t.eq(v.player_sheet_key(w.player), WorldView.KEY_AU_CO, "Âu Cơ → tờ au_co.png")
+	t.eq(v.player_sheet_key(sandbox(1).player), WorldView.KEY_PLAYER, "Long Quân → tờ long_quan.png")
+	v.free()
+	var bv := BulletView.new()
+	var a := Node2D.new()
+	var b := Node2D.new()
+	bv.setup(RulesData.read_json("res://assets/khung_hinh.json"), a, b)
+	dummy(w, w.player.pos + Vector2(0, -80), 1000.0)
+	t.eq(LongKhi.fire_feathers(w, w.player, 2, 1.0), 2, "bắn 2 lông")
+	var h := w.state_hash()
+	bv.update_bullets(w, 0.0, 0.016)
+	t.eq(w.state_hash(), h, "view không đổi lõi")
+	t.check(bv._feather_base >= 0, "atlas đạn ta có lông")
+	t.eq(bv.active_batches(), 1, "lông vào chung lô đạn ta")
+	bv.free()
+	a.free()
+	b.free()
+	return true

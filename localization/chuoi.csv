@@ -666,3 +666,12 @@ vk.riu_xeo.cap3,Cấp 3: tầm bay +24 px,Lv 3: flight range +24 px
 vk.riu_xeo.cap5,Cấp 5: lúc quay về nảy sang 1 quái gần,"Lv 5: on the way back, bounces to a nearby foe"
 vk.long_chau.cap3,Cấp 3: làm chậm 25%,Lv 3: slows foes by 25%
 vk.long_chau.cap5,Cấp 5: nảy thêm 2 quái (80% sát thương),Lv 5: bounces to 2 more foes (80% damage)
+au_co.ten,Âu Cơ,Âu Cơ
+au_co.tien_khi,Tiên Khí,Fairy Qi
+au_co.goi_y.tien_khi_day,Tiên Khí đầy — chạm nhanh hai lần để khoác Áo Lông Tiên,Fairy Qi full — double-tap for the Feather Cloak
+au_co.goi_y.cham_dup,Chạm đúp để khoác Áo Lông Tiên,Double-tap for the Feather Cloak
+au_co.ao_long_tien.ten,ÁO LÔNG TIÊN,FEATHER CLOAK
+au_co.ao_long_tien.mo_ta,"3 giây bất tử, tự bắn lông vũ, kết bằng Cánh Hạ","3 seconds unharmed, feathers fly on their own, ending in a Wing Strike"
+au_co.long_vu.ten,Lông Vũ,Plumes
+au_co.long_vu.mo_ta,"Mỗi lần Né!, một chiếc lông tự tìm quái","Each Dodge! sends a feather homing on a foe"
+au_co.canh_ha.ten,Cánh Hạ,Wing Strike

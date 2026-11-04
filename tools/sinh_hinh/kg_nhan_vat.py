@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lạc Long Quân HD kiểu khắc gỗ (luồng D) → assets/nhan_vat/long_quan.png + nhan_vat/vu_khi_tay.png.
+"""Lạc Long Quân HD kiểu khắc gỗ (luồng D) → assets/nhan_vat/long_quan.png + nhan_vat/vu_khi_tay.png
+(+ 1.1: nhan_vat/au_co.png cùng xương + dan/long_vu.png — `python3 kg_nhan_vat.py --au-co` chỉ sinh hai tờ này).
 
 Hình theo mã mẫu `bao-cao/phong-cach/khac-go-muc/sinh/nhan_vat.py` (đã duyệt), tham số hoá xương để ra đủ 24 khung (06 §3.1):
 mỗi hướng (xuống = nhìn mặt, lên = quay lưng) đứng 2, chạy 4, ném 3, trúng 1; chết 4. Lật ngang cho trái/phải (view).
@@ -352,7 +353,8 @@ def sinh() -> list:
     chung.dang_ky(rel, **info)
     vk = sinh_vu_khi()
     vong = sinh_vong_chan()
-    return [("long_quan.png (24 khung)", to, 1), ("vu_khi_tay.png", vk, 1), ("fx/vong_nguoi_choi.png", vong, 1)]
+    ac = sinh_au_co()   # 1.1: Âu Cơ (cùng xương) + dan/long_vu.png
+    return [("long_quan.png (24 khung)", to, 1), ("vu_khi_tay.png", vk, 1), ("fx/vong_nguoi_choi.png", vong, 1)] + ac
 
 
 # ---------------------------------------------------------------- lao đồng cầm tay
@@ -513,6 +515,301 @@ def sinh_vong_chan():
     return a
 
 
+# ================================================================ ÂU CƠ (1.1 Bọc trăm trứng, docs/10 §4 #9, §7 — luồng B)
+# Cùng xương 24 khung với Long Quân (TU_THE: chân, tay, nhún, hướng) + 2 khung "Áo Lông Tiên" (áo lông xoè). Luật hình (docs/10 §4 #9, #13):
+#   - ÁO LÔNG CHIM ĐÔNG SƠN che kín từ cổ tới mắt cá (vạt thẳng, không xẻ, không bó eo) — không gợi dục hoá, KHÔNG áo tứ thân.
+#   - "Cánh" = vạt áo lông chim XOÈ ra theo hai tay (lông vũ dài chàm, ngọn nghệ, gân khắc) — không cánh bướm / cánh chuồn kiểu tiên phương Tây.
+#   - Tóc dài búi cao, trâm đồng nghệ + ba lông chim Lạc ngắn (dòng tiên — chim), hoa tai đồng. Phe ta = chàm + nghệ.
+
+
+def _toc_dai_sau(H: Hinh, ox, oy, gio=0.0, dai=1.0):
+    """Tóc dài xoã sau lưng (vẽ TRƯỚC thân khi nhìn mặt: lộ hai bên vai), mực đặc, đuôi tóc bay nhẹ theo nhịp chạy. `dai` < 1: nhìn lưng —
+    tóc gọn hơn, thu hẹp về một suối tóc giữa lưng để vẫn thấy áo lông."""
+    cx, cy = ox, -20.8 + oy
+    w = 1.0 if dai >= 1.0 else 0.62
+    pts = [(cx - 5.4, cy - 1.0), (cx + 5.4, cy - 1.0), (cx + 6.4 * w, cy + 6.0 * dai), (cx + 5.6 * w + gio * 0.6, cy + 12.0 * dai),
+           (cx + 2.0 * w + gio, cy + 14.2 * dai), (cx - 2.0 * w + gio, cy + 14.2 * dai), (cx - 5.6 * w + gio * 0.6, cy + 12.0 * dai),
+           (cx - 6.4 * w, cy + 6.0 * dai)]
+    H.khoi(muot(pts, 3, kin=True))
+    for dx in (-3.6, 0.0, 3.6):
+        H.khac([(cx + dx * 0.8 * w, cy + 5.0 * dai), (cx + dx * w + gio * 0.5, cy + 12.6 * dai)], 0.4, 0.15, het=True)
+
+
+def _bui_toc(H: Hinh, cx, cy, lech=0.0):
+    """Búi tóc cao + trâm đồng nghệ + ba lông chim Lạc ngắn (ngọn nghệ, gân đục) — nhỏ hơn mũ lông của Long Quân."""
+    H.khoi(muot([(cx + math.cos(a) * 2.8, cy - 6.6 + math.sin(a) * 2.4) for a in [i / 10 * 6.283 for i in range(10)]], 3, kin=True))
+    H.phan(net_poly([(cx - 3.8, cy - 7.4), (cx + 3.8, cy - 6.0)], 0.75), NGHE, vien=0.45)
+    H.phan(tron(cx + 3.9, cy - 6.0, 0.8, n=8), NGHE, vien=0.4)
+    _long_vu(H, [(-118, 6.8), (-90, 8.2), (-62, 6.8)], cx, cy - 8.4, rong=2.6, lech=lech)
+
+
+def _dau_au_co(H: Hinh, ox, oy, mat="mo", mieng="ngam", lech=0.0):
+    cx, cy = ox, -20.8 + oy
+    mat_poly = muot([(cx + math.cos(a) * 4.9, cy + math.sin(a) * 5.1) for a in [i / 12 * 6.283 for i in range(12)]], 4, kin=True)
+    H.phan(mat_poly, None)
+    H.gach(mat_poly, khoang=1.0, day=0.4, tu=0.78)
+    # tóc rẽ ngôi giữa, ôm trán thành hai vạt mềm
+    toc = cung(cx, cy, 5.4, math.radians(186), math.radians(354), 16)
+    toc += [(cx + 4.9, cy + 0.4), (cx + 3.4, cy - 2.2), (cx + 0.4, cy - 3.0), (cx, cy - 2.4), (cx - 0.4, cy - 3.0), (cx - 3.4, cy - 2.2),
+            (cx - 4.9, cy + 0.4)]
+    H.khoi(muot(toc, 3, kin=True))
+    _bui_toc(H, cx, cy, lech=lech)
+    # mắt: dùng mắt khắc chừa trắng của Long Quân nhưng mày cong hiền (không xếch)
+    for s in (-1, 1):
+        ex, ey = cx + s * 2.1, cy + 1.05
+        if mat == "nham":
+            H.net([(ex - 1.2, ey + 0.1), (ex, ey + 0.7), (ex + 1.2, ey + 0.1)], 0.55, 0.45)
+        else:
+            hoc = [(ex - 1.7, ey + 0.1), (ex - 0.6, ey - 0.9), (ex + 0.9, ey - 0.85), (ex + 1.75, ey - 0.1),
+                   (ex + 0.8, ey + 0.85), (ex - 0.7, ey + 0.8)]
+            H.khoi(muot(hoc, 3, kin=True))
+            H.khac_poly(muot([(ex - 1.1, ey + 0.05), (ex - 0.4, ey - 0.5), (ex + 0.75, ey - 0.45), (ex + 1.15, ey),
+                              (ex + 0.55, ey + 0.45), (ex - 0.5, ey + 0.4)], 3, kin=True), het=True)
+            H.khoi(tron(ex + s * 0.08, ey - 0.02, 0.5, 0.52, n=10))
+        H.net(cung(ex, ey - 0.4, 1.7, math.radians(205), math.radians(335), 6), 0.6, 0.35)
+    # hoa tai đồng
+    for s in (-1, 1):
+        H.phan(tron(cx + s * 5.0, cy + 2.4, 0.75, n=8), NGHE, vien=0.4)
+    if mieng == "meo":
+        H.net([(cx - 1.0, cy + 4.0), (cx - 0.1, cy + 3.6), (cx + 0.9, cy + 4.1)], 0.45)
+    elif mieng == "het":
+        H.khoi(muot([(cx - 0.8, cy + 3.5), (cx + 0.8, cy + 3.5), (cx + 0.6, cy + 4.4), (cx - 0.6, cy + 4.4)], 2, kin=True))
+    else:
+        H.net(cung(cx, cy + 3.0, 1.0, math.radians(30), math.radians(150), 6), 0.45)
+
+
+def _dau_au_co_sau(H: Hinh, ox, oy, lech=0.0):
+    cx, cy = ox, -20.8 + oy
+    H.khoi(muot([(cx + math.cos(a) * 5.3, cy + math.sin(a) * 5.2) for a in [i / 12 * 6.283 for i in range(12)]], 4, kin=True))
+    for dx in (-2.4, 0.0, 2.4):
+        H.khac([(cx + dx * 0.5, cy - 2.0), (cx + dx, cy + 3.8)], 0.42, 0.18, het=True)
+    _bui_toc(H, cx, cy, lech=lech)
+
+
+def _vay_long(H: Hinh, x, y, w=1.3, h=1.4):
+    """Một vảy lông (chữ V khắc trắng) trên áo."""
+    H.khac([(x - w, y - h * 0.4), (x, y + h * 0.6), (x + w, y - h * 0.4)], 0.32, 0.32, het=True)
+
+
+def _ao_long(H: Hinh, ox, oy, sau=False, gio=0.0):
+    """Áo lông chim Đông Sơn: thân chàm thẳng từ cổ tới mắt cá (gấu ở y ≈ −1), hàng vảy lông khắc trắng xếp lớp, cổ áo và gấu viền nghệ
+    răng cưa, đai son ngang ngực dưới (không bó). `gio` = vạt bay theo nhịp chạy."""
+    top = -16.9 + oy
+    bot = -1.0 + oy
+    hem = []
+    n = 8
+    for i in range(n + 1):
+        t = i / n
+        x = 7.6 - 15.2 * t + ox + gio * (0.4 + 0.6 * t)
+        hem.append((x, bot - (0.0 if i % 2 == 0 else 1.3)))
+    pts = [(-4.6 + ox, top), (4.6 + ox, top), (6.4 + ox, -10.0 + oy)] + hem + [(-6.4 + ox, -10.0 + oy)]
+    H.phan(pts, CHAM, muot_n=2)
+    H.gach(pts, khoang=1.05, day=0.45, tu=0.62)
+    # vảy lông xếp lớp (5 hàng, so le)
+    for r, y in enumerate((-13.6, -11.0, -8.2, -5.4, -2.8)):
+        half = 4.4 + (y - top + oy) * 0.16
+        k = 4 if r % 2 == 0 else 3
+        for i in range(k):
+            x = -half * 0.75 + 1.5 * half * (i + 0.5) / k
+            _vay_long(H, x + ox + gio * 0.3 * (y + 16.9) / 16.0, y + oy)
+    # gấu nghệ
+    H.phan(net_poly(muot(hem, 2), 0.9, muot_n=0), NGHE, vien=0.45)
+    # đai son ngang ngực dưới
+    H.phan(net_poly([(-4.9 + ox, -11.8 + oy), (ox, -11.4 + oy), (4.9 + ox, -11.8 + oy)], 0.9, muot_n=3), SON, vien=0.4)
+    if not sau:
+        # cổ áo nghệ răng cưa (Đông Sơn) che kín cổ
+        col = [(-3.8 + ox, top - 0.2), (-1.8 + ox, top + 1.4), (ox, top + 1.9), (1.8 + ox, top + 1.4), (3.8 + ox, top - 0.2)]
+        H.phan(net_poly(col, 1.3, muot_n=4), NGHE, vien=0.5)
+        for i in range(5):
+            x = -2.6 + i * 1.3 + ox
+            H.khac_poly([(x - 0.4, top + 0.9), (x + 0.4, top + 0.9), (x, top + 0.2)], het=False)
+    else:
+        for i in range(6):
+            x = -5.2 + i * 2.1 + ox
+            H.khac_poly([(x, -8.0 + oy), (x + 1.8, -8.0 + oy), (x + 0.9, -9.6 + oy)], het=True)
+
+
+def _tay_ao(H: Hinh, pts, nam=True):
+    """Tay áo lông chàm dài tới cổ tay (vảy khắc, cổ tay viền nghệ) + bàn tay giấy."""
+    a, e = pts[0], pts[-1]
+    sl = net_poly(pts[:-1] + [(pts[-2][0] + (e[0] - pts[-2][0]) * 0.72, pts[-2][1] + (e[1] - pts[-2][1]) * 0.72)], 2.7, 2.3, muot_n=4)
+    H.phan(sl, CHAM)
+    H.gach(sl, khoang=1.05, day=0.42, tu=0.6)
+    for t in (0.3, 0.62):
+        p0, p1 = pts[0], pts[1]
+        x, y = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
+        _vay_long(H, x, y, 0.9, 1.0)
+    cuff_a = (pts[-2][0] + (e[0] - pts[-2][0]) * 0.6, pts[-2][1] + (e[1] - pts[-2][1]) * 0.6)
+    cuff_b = (pts[-2][0] + (e[0] - pts[-2][0]) * 0.74, pts[-2][1] + (e[1] - pts[-2][1]) * 0.74)
+    H.phan(net_poly([cuff_a, cuff_b], 1.4), NGHE, vien=0.4)
+    r = 1.25 if nam else 1.1
+    H.phan(muot(tron(e[0], e[1], r, n=8), 3, kin=True), None, vien=0.7)
+
+
+def _ban_chan(H: Hinh, ct, cp):
+    """Chỉ hai bàn chân lộ dưới gấu áo (mực), theo vị trí chân của xương Long Quân."""
+    for fx, fy in (ct, cp):
+        H.khoi(muot([(fx * 0.8 + math.cos(a) * 1.7 + (0.4 if fx > 0 else -0.4), fy - 0.6 + math.sin(a) * 0.95)
+                     for a in [i / 8 * 6.283 for i in range(8)]], 3, kin=True))
+
+
+def _canh_ao_long(H: Hinh, ox, oy, tt, tp, xoe=1.0):
+    """Vạt áo lông chim XOÈ theo hai tay (Áo Lông Tiên): mỗi bên một quạt lông vũ dài (chàm, viền mực, ngọn nghệ, gân khắc trắng)
+    gắn từ vai dọc cánh tay xuống hông — dáng áo lông chim Đông Sơn dang tay múa, không phải cánh côn trùng."""
+    for pts in (tt, tp):
+        s = 1 if pts[-1][0] > ox else -1
+        vai = (pts[0][0], pts[0][1])
+        tay = pts[-1]
+        # hai lớp: lông dài (ngoài, rủ xuống-ra như vạt áo dang tay) rồi lông phủ ngắn (trong, sát cánh tay)
+        for lop, (n, L0, L1, w) in enumerate(((8, 15.5, 10.5, 3.6), (6, 8.0, 6.0, 2.9))):
+            for j in range(n):
+                t = j / (n - 1)
+                gx = vai[0] + (tay[0] - vai[0]) * (0.15 + 0.85 * t)
+                gy = vai[1] + (tay[1] - vai[1]) * (0.15 + 0.85 * t) + 0.6 * lop
+                deg = 88 - 70 * t - 10 * lop
+                ang = math.radians(deg) if s > 0 else math.radians(180 - deg)
+                L = (L0 + (L1 - L0) * t) * xoe
+                pl = [(gx + math.cos(ang) * L * u, gy + math.sin(ang) * L * u) for u in [k / 8 for k in range(9)]]
+                H.phan(net_poly(pl, 0, wfn=lambda u, w=w: la_long(u, w)), CHAM, vien=0.75)
+                H.phan(net_poly(pl[5:], 0, wfn=lambda u, w=w: la_long(0.62 + u * 0.38, w) * 0.9), NGHE, vien=0.5)
+                H.khac(pl[1:7], 0.45, 0.22, het=True)
+
+
+def ve_au_co(tr, cx, cy, k=KH, tt="dung_x0", lat=False, goc=0.0, seed=0, xoe=0.0):
+    """Vẽ Âu Cơ tư thế `tt` (khoá TU_THE — cùng xương Long Quân) với chân ở (cx, cy) px. `xoe` > 0: áo lông xoè (Áo Lông Tiên).
+    Trả toạ độ px của bàn tay phải (neo tay vũ khí)."""
+    p = TU_THE[tt]
+    T = Bien(cx, cy, k, lat, goc)
+    H = Hinh(T, vien=VIEN, seed=seed)
+    ox, oy = p["ox"], p["oy"]
+    tt_pts, tp_pts = _p(p["tt"], ox, oy), _p(p["tp"], ox, oy)
+    if p["huong"] == "xuong":
+        if xoe > 0:
+            _canh_ao_long(H, ox, oy, tt_pts, tp_pts, xoe)
+        _toc_dai_sau(H, ox, oy, gio=p["gio"])
+        _ban_chan(H, p["ct"], p["cp"])
+        _ao_long(H, ox, oy, gio=p["gio"])
+        _tay_ao(H, tt_pts, nam=p["nam_t"])
+        _tay_ao(H, tp_pts, nam=p["nam_p"])
+        _dau_au_co(H, ox, oy, mat=p["mat"] if p["mat"] != "gat" else "mo", mieng=p["mieng"], lech=p["lech"])
+    else:
+        _ban_chan(H, p["ct"], p["cp"])
+        _ao_long(H, ox, oy, sau=True, gio=p["gio"])
+        _tay_ao(H, tt_pts, nam=p["nam_t"])
+        _tay_ao(H, tp_pts, nam=p["nam_p"])
+        if xoe > 0:
+            _canh_ao_long(H, ox, oy, tt_pts, tp_pts, xoe)
+        _toc_dai_sau(H, ox, oy, gio=p["gio"], dai=0.62)
+        _dau_au_co_sau(H, ox, oy, lech=p["lech"])
+    H.in_len(tr)
+    hand = p["tp"][-1]
+    return T((hand[0] + ox, hand[1] + oy))
+
+
+# Áo Lông Tiên: dang hai tay (xương riêng — chỉ dùng cho 2 khung cuối tờ Âu Cơ)
+_tt("xoe_x", tt=[(-5.0, -15.4), (-9.6, -17.0), (-13.4, -19.6)], tp=[(5.0, -15.4), (9.6, -17.0), (13.4, -19.6)], lech=0.0, gio=0.0,
+    nam_t=False, nam_p=False)
+_tt("xoe_l", huong="len", tt=[(-5.2, -15.6), (-9.8, -17.2), (-13.6, -19.8)], tp=[(5.2, -15.6), (9.8, -17.2), (13.6, -19.8)],
+    nam_t=False, nam_p=False)
+
+AC_THU_TU = THU_TU + ["xoe_x", "xoe_l"]
+AC_W = AC_H = 312
+
+
+def _khung_chet_au_co(i: int) -> np.ndarray:
+    tt, goc, nam = CHET[i]
+    tmp = KK.khung(512, 512, lambda tr: ve_au_co(tr, 256, 400, tt=tt, goc=goc, seed=120 + i), seed=11)
+    x0, y0, x1, y1 = KK.bao(tmp)
+    dx = GOC_X - (x0 + x1) // 2 if goc > 0.5 else GOC_X - 256
+    dy = (CHAN_Y - 8) - y1 if goc > 0.5 else CHAN_Y - 400
+
+    def ve(tr):
+        if nam:
+            import kg_fx
+            kg_fx.muc_loang(tr, GOC_X + 6, CHAN_Y - 42, 42, seed=191, a=0.5, giot=5)
+    out = np.zeros((H, W, 4), np.uint8)
+    out[:] = KK.khung(W, H, ve, seed=11)
+    chung.chong_pha(out, tmp, dx, dy)
+    return out
+
+
+def sinh_au_co() -> list:
+    """nhan_vat/au_co.png: 24 khung cùng thứ tự / hoạt cảnh với long_quan.png + 2 khung Áo Lông Tiên (24 = xuống, 25 = lên)."""
+    khung_ds, neo = [], []
+    for i, ten in enumerate(AC_THU_TU):
+        if ten.startswith("chet"):
+            a = _khung_chet_au_co(int(ten[-1]))
+            neo.append([0, 0])
+        else:
+            hold = {}
+
+            def ve(tr, ten=ten, i=i):
+                hold["p"] = ve_au_co(tr, GOC_X, CHAN_Y, tt=ten, seed=100 + i, xoe=1.0 if ten.startswith("xoe") else 0.0)
+            a = KK.khung(AC_W, AC_H, ve, seed=11)
+            hx, hy = hold["p"]
+            neo.append([int(round(hx)), int(round(hy))])
+        if KK.cham_mep(a):
+            print(f"CẢNH BÁO au_co khung {i} ({ten}) chạm mép {KK.bao(a)}")
+            if "--bo-qua-mep" not in sys.argv:
+                raise SystemExit(1)
+        khung_ds.append(a)
+    to = KK.to(khung_ds, LQ_COT)
+    rel = "nhan_vat/au_co.png"
+    chung.luu(to, rel)
+    chung.dang_ky(
+        rel, khung=[AC_W, AC_H], khung_px=[AC_W, AC_H], ti_le=KK.TI_LE, cot=LQ_COT, hang=(len(AC_THU_TU) + LQ_COT - 1) // LQ_COT,
+        tam_hitbox=TAM_PX, ban_kinh_hitbox=4, chan=[GOC_X, CHAN_Y], lat_ngang_cho_trai_phai=True,
+        hoat_canh={"dung_xuong": [0, 1], "chay_xuong": [2, 3, 4, 5], "nem_xuong": [6, 7, 8], "trung_xuong": [9],
+                   "dung_len": [10, 11], "chay_len": [12, 13, 14, 15], "nem_len": [16, 17, 18], "trung_len": [19],
+                   "chet": [20, 21, 22, 23], "ao_long_xuong": [24], "ao_long_len": [25]},
+        fps_goi_y={"dung": 2, "chay": 10, "nem": 16, "chet": 6}, neo_tay=neo, nhun={"dung": "ve_san", "chay": "thu_tuc"},
+        ghi_chu=("1.1 Âu Cơ (docs/10 §7, luồng B): cùng xương / thứ tự 24 khung / neo của long_quan.png (view đổi tờ theo Player.nhan_vat), "
+                 "thêm khung 24–25 = Áo Lông Tiên (áo lông chim xoè theo hai tay; view dùng suốt trạng thái tuyệt chiêu). Áo lông chim "
+                 "Đông Sơn che kín cổ tới mắt cá; cánh = vạt áo lông xoè, không cánh bướm/chuồn. Không có trang phục riêng."))
+    lv = sinh_long_vu()
+    return [("au_co.png (26 khung)", to, 1), ("dan/long_vu.png", lv, 1)]
+
+
+# ---------------------------------------------------------------- lông vũ bay (đạn ta của Âu Cơ — Lông Vũ / Áo Lông Tiên)
+
+LV_O = 128
+
+
+def _long_bay(tr, cx, cy, goc):
+    """Lông vũ bay (đòn ta — DÀI, nghệ viền mực, gân trắng điệp, hai vệt tốc độ mực ngắn phía sau). Hướng `goc` (rad, 0 sang phải)."""
+    T = Bien(cx, cy, K, False, 0.0)
+    H = Hinh(T, vien=0.8, seed=7)
+    ca, sa = math.cos(goc), math.sin(goc)
+    L = 11.0
+    pts = [(ca * (L * 0.55 - L * u), sa * (L * 0.55 - L * u)) for u in [k / 8 for k in range(9)]]   # ngọn trước → gốc sau
+    pts = pts[::-1]
+    H.phan(net_poly(pts, 0, wfn=lambda u: la_long(u, 3.0)), NGHE, vien=0.8)
+    H.sang(pts[1:7], 0.42, 0.2, mau=TRANG)
+    for o in (-1.1, 1.1):
+        b = (pts[0][0] - sa * o, pts[0][1] + ca * o)
+        H.net([b, (b[0] - ca * 5.0, b[1] - sa * 5.0)], 0.7, 0.1)
+    H.in_len(tr, nen_giay=False)
+
+
+def sinh_long_vu():
+    ks = []
+    for i in range(16):
+        a = KK.khung(LV_O, LV_O, lambda tr, i=i: _long_bay(tr, LV_O / 2, LV_O / 2, KK.huong16(i)), seed=6)
+        assert not KK.cham_mep(a), f"long_vu hướng {i} chạm mép"
+        ks.append(a)
+    to = KK.to(ks, 8)
+    rel = "dan/long_vu.png"
+    chung.luu(to, rel)
+    chung.dang_ky(rel, khung=[LV_O, LV_O], khung_px=[LV_O, LV_O], ti_le=KK.TI_LE, cot=8, hang=2, tam=[LV_O // 2, LV_O // 2],
+                  tam_px=[LV_O // 2, LV_O // 2], so_huong=16, dai_logic=11, rong_logic=3,
+                  ghi_chu=("1.1 Lông Vũ / Áo Lông Tiên của Âu Cơ (BulletManager.F_LONG_VU, kind 4): lông nghệ viền mực, gân trắng. Cùng hợp đồng "
+                           "dan/lao.png: khung i = hướng i × 22,5° (0 sang phải, chiều kim đồng hồ màn hình); tâm khung = vị trí đạn."))
+    return to
+
+
 if __name__ == "__main__":
-    sinh()
+    if "--au-co" in sys.argv:   # chỉ sinh Âu Cơ + lông bay (1.1) — không đụng tờ Long Quân
+        sinh_au_co()
+    else:
+        sinh()
     chung.ghi_khung_json()
