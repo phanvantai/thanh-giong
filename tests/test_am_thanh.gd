@@ -625,12 +625,13 @@ func test_tron_am(t: Object) -> bool:
 
 
 ## Nhạc mỗi chương (chuong.json → `nhac`) có trong danh_sach.json và là bản lặp; chương 4 (bản 1.1, docs/10 §4 #15)
-## có bản riêng nh_c4, không mượn nh_c3. Trùm phụ / trùm chương 4 vẫn nh_trum (nhac_theo_phong).
+## có bản riêng nh_c4, không mượn nh_c3; chương 5 (bản 1.2, docs/11 §2 #17) có nh_c5, không còn tạm nh_c1.
+## Trùm phụ / trùm chương 4–5 vẫn nh_trum (nhac_theo_phong).
 func test_nhac_chuong_co_ban_lap(t: Object) -> bool:
 	var m: Dictionary = _manifest()
 	var music: Dictionary = m.get("nhac", {}) as Dictionary
 	var rules := RulesData.get_default()
-	var mong: Array[String] = ["nh_c1", "nh_c2", "nh_c3", "nh_c4"]
+	var mong: Array[String] = ["nh_c1", "nh_c2", "nh_c3", "nh_c4", "nh_c5"]
 	for n: int in range(1, mong.size() + 1):
 		var ch: Dictionary = rules.chapter(n)
 		t.check(not ch.is_empty(), "chuong.json có chương %d" % n)
@@ -646,4 +647,49 @@ func test_nhac_chuong_co_ban_lap(t: Object) -> bool:
 	for loai: String in ["phu", "trum"]:
 		t.eq(AudioDirector.music_for_room(map, music, loai, "nh_c4", quiet), ["nh_trum", false], "chương 4 %s → nh_trum" % loai)
 	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c4", quiet), ["nh_c4", false], "chương 4 phòng thường → nh_c4")
+	var c5: Dictionary = music.get("nh_c5", {}) as Dictionary
+	t.eq(int(c5.get("so_o", 0)), 32, "nh_c5: 32 ô")
+	t.near(float(c5.get("nhip", 0)), 96.0, 0.001, "nh_c5: 96 BPM (32 ô = 80,0 s)")
+	t.check(ResourceLoader.exists(AudioDirector.ASSET_ROOT + str(c5.get("tep", ""))), "nh_c5: có file OGG đã nhập")
+	for loai: String in ["phu", "trum"]:
+		t.eq(AudioDirector.music_for_room(map, music, loai, "nh_c5", quiet), ["nh_trum", false], "chương 5 %s → nh_trum" % loai)
+	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c5", quiet), ["nh_c5", false], "chương 5 phòng thường → nh_c5")
+	return true
+
+
+## 1.2 Ngựa Sắt (docs/11 §2 #3): Thánh Gióng dùng đúng lõi Hóa Rồng (`kieu` "rong") — audio.gd thêm `nhan_vat` vào
+## sự kiện dragon_* khi không phải Long Quân; luật Gióng: vó ngựa sắt + lửa khi bắt đầu, nổ lửa khi kết — không gầm rồng,
+## không sóng vỡ. Long Quân không đổi (sự kiện không thêm trường, vẫn sfx_hoa_rong / _ket).
+func test_ngua_sat_khong_gam_rong(t: Object) -> bool:
+	var m: Dictionary = _manifest()
+	var table: Dictionary = m.get("su_kien", {}) as Dictionary
+	var sfx: Dictionary = m.get("hieu_ung", {}) as Dictionary
+	var giong := {"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_RONG, "nhan_vat": RunState.THANH_GIONG}
+	var bat: String = AudioDirector.match_event(table, giong)
+	t.eq(bat, "sfx_vo_ngua", "Ngựa Sắt bắt đầu → vó ngựa sắt + lửa")
+	t.check(bat != "sfx_hoa_rong", "Gióng không phát tiếng gầm rồng")
+	t.check(sfx.has("sfx_vo_ngua"), "danh_sach.json có sfx_vo_ngua")
+	var ket: String = AudioDirector.match_event(table, {"type": Events.DRAGON_WAVE, "kieu": LongKhi.KIEU_RONG,
+		"nhan_vat": RunState.THANH_GIONG})
+	t.check(ket != "" and ket != "sfx_hoa_rong_ket", "kết Ngựa Sắt không phát sóng vỡ (%s)" % ket)
+	t.eq(AudioDirector.match_event(table, {"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_RONG}), "sfx_hoa_rong",
+		"Hóa Rồng của Long Quân vẫn gầm")
+	t.eq(AudioDirector.match_event(table, {"type": Events.DRAGON_WAVE}), "sfx_hoa_rong_ket", "Long Quân giữ sóng vỡ")
+	# enrich_event đọc nhân vật từ World thật
+	for nv: String in [RunState.LAC_LONG_QUAN, RunState.THANH_GIONG]:
+		var st := RunState.new()
+		st.seed_value = 4242
+		st.nhan_vat = nv
+		var w := World.new()
+		w.start(st.to_header())
+		w.take_events()
+		var ev: Dictionary = AudioDirector.enrich_event({"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_RONG}, w)
+		if nv == RunState.LAC_LONG_QUAN:
+			t.check(not ev.has("nhan_vat"), "Long Quân: sự kiện Hóa Rồng không thêm trường")
+			t.eq(AudioDirector.match_event(table, ev), "sfx_hoa_rong", "Long Quân (World) → gầm rồng")
+		else:
+			t.eq(str(ev.get("nhan_vat", "")), RunState.THANH_GIONG, "Gióng: enrich thêm nhan_vat")
+			t.eq(AudioDirector.match_event(table, ev), "sfx_vo_ngua", "Gióng (World) → vó ngựa sắt")
+			var wv: Dictionary = AudioDirector.enrich_event({"type": Events.DRAGON_WAVE}, w)
+			t.check(AudioDirector.match_event(table, wv) != "sfx_hoa_rong_ket", "Gióng (World) kết không sóng vỡ")
 	return true

@@ -3,6 +3,7 @@
 và hai đoạn ngắn không lặp `st_thang`, `st_thua` (KHONG_LAP). Story 005: `nh_c2` (Hang Cáo Đêm, điệu Oán).
 Story 006: `nh_c3` (Rừng Thiêng, chiêng Mường) và `nh_ket` (Rồng Tiên, lời kết — bản lặp).
 Bản 1.1 "Bọc trăm trứng" (docs/10 §4 #15): `nh_c4` (Bến Phong Châu, chương 4 — xoay quanh Cống, dây gảy chạy như nước).
+Bản 1.2 "Ngựa sắt" (docs/11 §2 #17): `nh_c5` (Trâu Sơn, chương 5 — xoay quanh Xang, trống trận + vó ngựa, chiêng).
 
 Lặp không vấp (06 §7.2): độ dài bản = số nguyên ô nhịp, điểm lặp ở đầu ô nhịp 1. Mọi nốt được dựng trên bộ đệm dài
 hơn bản; phần ngân vượt cuối bản được **cộng vòng** vào đầu bản (như khi bản lặp lại thật), nền sóng/nhiễu tạo tuần
@@ -979,6 +980,130 @@ def nh_c4(seed: int = 909) -> tuple[BanNhac, dict]:
 
 
 # ---------------------------------------------------------------------------
+# nh_c5 — Trâu Sơn (1.2 "Ngựa sắt", docs/11 §2 #17): 96 BPM, 32 ô = 80,0 s đúng — phòng chương 5 (Vũ Ninh, chân núi
+# Trâu Sơn; Thánh Gióng cưỡi ngựa sắt đánh giặc). 32 ô = 4 ô mở (trống trận + tù và gọi quân) + 7 câu × 4 ô.
+# Cùng ngũ cung C D F G A, xoay quanh Xang (F): F G A C D — bậc còn lại chưa bản chương nào dùng (nh_c1 Hò, nh_trum Xự,
+# nh_c3 Xê, nh_c4 Cống). Trận đánh giặc: khí thế mà trang nghiêm — trống đồng đi đều mỗi phách như quân hành, trống cơm
+# "ta-ta" móc kép chen trước phách sau (vó ngựa phi "ta-ta-TÙNG"), chiêng Mường F3 / C3 phách 1 và 3 mỗi ô của câu có
+# đà (chiêng con quãng 8 trên đỡ loa điện thoại), cồng trầm mỗi câu, tù và gọi quân ở ô mở và câu nghỉ, sáo dẫn, đàn
+# bầu đáp + độc tấu trượt (chữ ký cả bộ), dây gảy trầm, phách tre ở câu căng; nền gió đồng + rền xa (quân đông).
+# Câu 4 nửa nhịp (trống đi thưa, đàn bầu độc tấu) cho người chơi thở như nh_trum. Trùm phụ (Châu Chấu Chúa) / trùm
+# (Yêu Khói Binh) chương 5 vẫn nh_trum; Miếu, Chợ dùng nh_lang (nhac_theo_phong).
+# ---------------------------------------------------------------------------
+C5_GOI = "C6:3^ D6:1 | F6:2~ D6:1 C6:1 | A5:3 -:1 | F5:4"
+C5_A = "F5:1 A5:.5 C6:.5 D6:1 C6:1 | A5:1.5 G5:.5 F5:2 | G5:1 A5:1 C6:1 A5:1 | G5:4"
+C5_A2 = "F5:1 A5:.5 C6:.5 D6:1 F6:1 | D6:1.5 C6:.5 A5:2 | G5:1 A5:1 G5:1 D5:1 | F5:4"
+C5_B = "C6:1.5 D6:.5 F6:2 | D6:1 C6:1 A5:2 | C6:1 D6:1 F6:1 G6:1 | F6:4"
+C5_B2 = "A6:1.5 G6:.5 F6:1 D6:1 | G6:3 F6:1 | D6:1 C6:1 A5:1 C6:1 | D6:2 -:2"
+C5_KHEP = "C6:4 | A5:2 G5:2 | F5:4 | -:4"
+C5_DAP = "-:3 A4:1/ | C5:3 -:1 | -:2 D5:1 C5:1 | F4:4v"
+C5_DOC = "F4:2^ G4:1/ A4:1 | C5:3~ -:1 | A4:1 G4:1 F4:1/ D4:1 | F4:4v"
+C5_TUVA = "C4:3 -:1 | F4:3 -:1 | C4:2 F4:2 | C5:4"
+
+
+def nh_c5(seed: int = 1010) -> tuple[BanNhac, dict]:
+    b = BoDung("nh_c5", "Trâu Sơn", 96.0, 32, seed)
+    goc = ["F2", "F2", "D2", "C2"]                       # vòng 4 ô: Xang – Xang – Xự – Hò, về Xang
+    nam = {"F2": "C3", "D2": "A2", "C2": "G2"}
+    for o in range(32):
+        p = o * 4
+        mo = o < 4                                       # 4 ô mở: trống trận + tù và gọi quân
+        cau = (o - 4) // 4 if not mo else -1
+        vt = (o - 4) % 4 if not mo else o
+        g = goc[vt]
+        nghi = cau == 4                                  # câu nửa nhịp: đàn bầu độc tấu, trống thưa
+        thua = cau == 0 or nghi
+        # --- trống đồng đi đều (quân hành) + trống cơm "ta-ta" chen trước phách (vó ngựa phi) ---
+        if mo:
+            _trong_dong(b, p, 0.9, 66.0, kim=1.2)
+            _trong_dong(b, p + 2, 0.7, 66.0, kim=1.2)
+            if o >= 2:
+                for k in (1, 3):
+                    _trong_dong(b, p + k, 0.5, 70.0, kim=1.2)
+            if o == 3:                                   # dồn vào câu đầu
+                for k in range(8):
+                    _com(b, p + 2 + k * 0.25, k % 2 == 1, 0.35 + 0.06 * k)
+        elif thua:
+            _trong_dong(b, p, 0.85, 66.0, kim=1.2)
+            _trong_dong(b, p + 2, 0.6, 66.0, kim=1.2)
+            _com(b, p + 3, False, 0.4)
+        else:
+            for k in range(4):
+                _trong_dong(b, p + k, 1.0 if k % 2 == 0 else 0.7, 70.0, kim=1.4)
+                _com(b, p + k + 0.5, True, 0.42)
+                _com(b, p + k + 0.75, True, 0.34)
+            if vt == 3 and cau in (3, 5):                # dồn trống đồng cuối câu căng
+                for k in range(4):
+                    _trong_dong(b, p + 2 + k * 0.5, 0.45 + 0.1 * k, 76.0, kim=1.6)
+        if o == 31:                                      # dồn nhẹ về ô mở
+            for k in range(6):
+                _com(b, p + 2.5 + k * 0.25, k % 2 == 1, 0.33 + 0.06 * k)
+        # --- phách tre ở các câu căng ---
+        if cau in (2, 3, 5):
+            for k in (0.5, 1.5, 2.5, 3.5):
+                _phach(b, p + k, 0.35)
+        # --- dây gảy trầm ---
+        if not mo and not thua:
+            _bass(b, p, g, 1.5, 0.8)
+            _bass(b, p + 1.5, nam[g], 1.0, 0.55)
+            _bass(b, p + 2.5, g, 1.0, 0.65)
+            _bass(b, p + 3.5, g[:-1] + str(int(g[-1]) + 1), 0.5, 0.45)
+        elif (mo and o % 2 == 0) or (not mo and vt in (0, 2)):
+            _bass(b, p, "D2" if (not mo and vt == 2) else "F2", 7.5, 0.55)
+        # --- chiêng Mường: F3 phách 1, C3 phách 3 ở câu có đà (trang nghiêm); câu thưa chỉ mở câu ---
+        if not mo and not thua:
+            _chieng(b, p, 3, 0.55)
+            _chieng(b, p + 2, 1, 0.42)
+            if vt == 0:
+                _chieng(b, p, 3, 0.35, "chieng", 1)
+        elif not mo and vt == 0:
+            _chieng(b, p, 3, 0.5)
+        # --- cồng trầm mỗi câu (và ô mở đầu) ---
+        if o == 0 or (not mo and vt == 0):
+            b.dat("kim", p, nc.cong(87.3 if thua or mo else 131.0, 0.6, 3.0, b.rng), 1.0)
+
+    # --- giai điệu --- (phách bắt đầu câu c = 16 + 16 c)
+    def pc(c: int) -> float:
+        return 16.0 + 16.0 * c
+
+    b.giai_dieu("tuva", 0, C5_TUVA, "tu_va", 0.55)                                   # ô mở: tù và gọi quân
+    b.giai_dieu("sao", pc(0), C5_GOI, "sao", 0.7)                                    # câu 0: sáo gọi
+    b.giai_dieu("bau", pc(0), "-:8 | F4:2^ G4:1/ A4:1 | -:4", "dan_bau", 0.55)
+    b.giai_dieu("sao", pc(1), C5_A, "sao", 0.95)                                     # câu 1
+    b.giai_dieu("sao", pc(2), C5_A2, "sao", 0.95)                                    # câu 2: sáo + đàn bầu đáp
+    b.giai_dieu("bau", pc(2), C5_DAP, "dan_bau", 0.7)
+    b.giai_dieu("sao", pc(3), C5_B, "sao", 1.0)                                      # câu 3: lên cao
+    b.giai_dieu("bau", pc(3), "-:2 F4:1~ A4:1 | -:4 | -:2 C5:1/ D5:1 | -:4", "dan_bau", 0.55)
+    b.giai_dieu("bau", pc(4), C5_DOC, "dan_bau", 0.9, ngan=0.9)                      # câu 4: đàn bầu độc tấu, nghỉ
+    b.giai_dieu("tuva", pc(4) + 8, "C4:3 -:1 | F4:4", "tu_va", 0.4)
+    b.giai_dieu("sao", pc(5), C5_B2, "sao", 1.0)                                     # câu 5: đỉnh
+    b.giai_dieu("bau", pc(5), "-:4 | F4:3~ -:1 | -:4 | C5:2 -:2", "dan_bau", 0.55)
+    b.giai_dieu("sao", pc(6), C5_KHEP, "sao", 0.7)                                   # câu 6: khép, về ô mở
+    b.giai_dieu("bau", pc(6), "-:4 | -:2 A4:2^ | F4:4v | -:4", "dan_bau", 0.6)
+
+    # --- nền đồng Vũ Ninh: gió quét phồng/xẹp (4 lần mỗi vòng) + rền xa (quân đông, dải trầm–trung) — tuần hoàn ---
+    n = b.ban.n
+    pha = 2 * math.pi * np.arange(n) / n
+    gio = nhieu_tuan_hoan(n, b.rng, 400.0, 3000.0, doc=-3.0)
+    gio *= 0.55 + 0.3 * np.sin(4 * pha + 0.7) + 0.15 * np.sin(9 * pha)
+    ren = nhieu_tuan_hoan(n, b.rng, 150.0, 700.0, doc=-3.0)
+    ren *= 0.7 + 0.3 * np.sin(3 * pha + 2.0)
+    nen = gio + 0.6 * ren
+    b.dat_nen("nen", nen / (np.max(np.abs(nen)) + 1e-9))
+    ban = b.xong()
+    tre = b.mau(0.75)                                    # vang chân núi: dội 3/4 phách
+    for ten, ph in (("sao", 0.28), ("bau", 0.24), ("tuva", 0.3)):
+        ban.lop[ten] = _vang_hang(ban.lop[ten], tre, ph, lan=3, fc=3000.0)
+    # trống + phách: nén đỉnh mềm (không nhớ trạng thái → lặp vẫn liền) như nh_c4
+    for ten in ("go", "trong"):
+        x = ban.lop[ten]
+        ban.lop[ten] = nen_dinh_mem(x, 0.5 * float(np.max(np.abs(x))))
+    he_so = {"sao": 1.0, "bau": 1.45, "tuva": 0.6, "trong": 1.5, "chieng": 1.9, "tram": 0.77, "go": 2.1, "kim": 1.05,
+             "nen": 0.2}
+    return ban, he_so
+
+
+# ---------------------------------------------------------------------------
 # Đoạn ngắn (không lặp). Nhịp chỉ để đặt nốt theo phách; độ dài = số ô × nhịp (06 §7.2: st_thang 4 s, st_thua 3 s).
 # ---------------------------------------------------------------------------
 def st_thang(seed: int = 404) -> tuple[BanNhac, dict]:
@@ -1015,7 +1140,7 @@ def st_thua(seed: int = 505) -> tuple[BanNhac, dict]:
 
 
 BAN = {"nh_c1": nh_c1, "nh_c2": nh_c2, "nh_trum": nh_trum, "nh_lang": nh_lang, "st_thang": st_thang, "st_thua": st_thua,
-       "nh_c3": nh_c3, "nh_ket": nh_ket, "nh_c4": nh_c4}
+       "nh_c3": nh_c3, "nh_ket": nh_ket, "nh_c4": nh_c4, "nh_c5": nh_c5}
 KHONG_LAP = {"st_thang", "st_thua"}   # đoạn ngắn: `lap = false` trong danh_sach.json, không cộng vòng, mẫu cuối về 0
 LOP_PHU = {"nh_trum": ["lop2"]}   # lớp xuất thành file riêng `<id>_<lop>.ogg`
 LOC_CAO_LOP = {"lop2": 200.0}      # tần số lọc cao (Hz) riêng của lớp phụ khi xuất (mặc định 30 Hz như bản chính)
