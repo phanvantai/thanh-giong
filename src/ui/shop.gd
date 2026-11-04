@@ -8,6 +8,9 @@ extends Control
 ## Mua: `store.purchase(id)` → hộp "Giả lập mua: Đồng ý / Hủy" của Stub → `purchase_finished(id, ok)` → `CuaHang.grant` + `Profile.save()`
 ## (07 §11: cấp SAU tín hiệu thành công). Store không khả dụng (bản phát hành 1.0 — KiemTien) → chỉ "Sắp có" + dòng giải thích +
 ## liên kết chính sách (không nút mua, không Khôi phục).
+## Store thật (1.0.1: PlayBillingStore / StoreKitStore, `tu_cap = true`): không dải "Bản thử"; giá là chuỗi đã định dạng của store
+## (`store.price_text(id)`, "…" và khóa nút khi chưa có); provider tự cấp phần mua → Shop chỉ báo (không cấp lại); `purchase_pending` →
+## "Đang chờ thanh toán"; thất bại báo theo `store.ly_do_cuoi` (hủy / lỗi / chưa sẵn sàng). 07 §14.
 ## Nút giá có tooltip = tên sản phẩm (kịch bản `nut 120 Ngọc Trai`, `nut Ấn Thủy Phủ`).
 ##
 ## Ví dụ (main.gd):
@@ -56,6 +59,11 @@ func _ready() -> void:
 			store.connect("purchase_finished", _on_purchase_finished)
 		if store.has_signal("restored"):
 			store.connect("restored", _on_restored)
+		for sig: String in ["products_ready", "trang_thai_doi"]:
+			if store.has_signal(sig):
+				store.connect(sig, _on_store_changed)
+		if store.has_signal("purchase_pending"):
+			store.connect("purchase_pending", _on_purchase_pending)
 	else:
 		var soon := UiKit.label(UiKit.tr_or("ui.chon_chuong.sap_co", "Sắp có"), 16, UiKit.GIAY, true)
 		soon.name = "SapCo"
@@ -64,7 +72,10 @@ func _ready() -> void:
 		soon.size = Vector2(vp.x, 24)
 		add_child(soon)
 		# Bản phát hành 1.0 (KiemTien): không bán gì — chỉ "Sắp có", một dòng giải thích và liên kết chính sách quyền riêng tư.
-		var note := UiKit.label(UiKit.tr_or("ui.cua_hang.sap_co_ghi_chu", "Bản này không có quảng cáo và không bán gì."), 10, UiKit.GIAY)
+		var co_qc := is_inside_tree() and get_node_or_null("/root/Monetization") != null \
+			and get_node("/root/Monetization").get("ads") is AdMobAds   # 1.0.1: quảng cáo thật nhưng store của nền tảng chưa có
+		var note := UiKit.label(UiKit.tr_or("ui.cua_hang.sap_co_ghi_chu_qc", "Mua trong game sắp có. Không bán gì trong bản này.") if co_qc
+			else UiKit.tr_or("ui.cua_hang.sap_co_ghi_chu", "Bản này không có quảng cáo và không bán gì."), 10, UiKit.GIAY)
 		note.name = "SapCoGhiChu"
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -98,10 +109,34 @@ func _exit_tree() -> void:
 			store.disconnect("purchase_finished", _on_purchase_finished)
 		if store.has_signal("restored") and store.is_connected("restored", _on_restored):
 			store.disconnect("restored", _on_restored)
+		for sig: String in ["products_ready", "trang_thai_doi"]:
+			if store.has_signal(sig) and store.is_connected(sig, _on_store_changed):
+				store.disconnect(sig, _on_store_changed)
+		if store.has_signal("purchase_pending") and store.is_connected("purchase_pending", _on_purchase_pending):
+			store.disconnect("purchase_pending", _on_purchase_pending)
 
 
 func available() -> bool:
 	return store != null and store.has_method("is_available") and bool(store.call("is_available"))
+
+
+## Store giả lập (Stub) — dải "Bản thử". Store thật không có dải.
+func la_gia_lap() -> bool:
+	return store is StubStoreProvider
+
+
+## Store tự cấp phần mua (provider thật) — Shop chỉ báo.
+func _tu_cap() -> bool:
+	if store == null or not ("tu_cap" in store):
+		return false
+	return bool(store.get("tu_cap"))
+
+
+## Giá hiển thị: store thật → chuỗi của store ("" khi chưa có); Stub → giá tham khảo (CuaHang).
+func gia(id: String) -> String:
+	if store != null and store.has_method("price_text"):
+		return str(store.call("price_text", id))
+	return CuaHang.price_text(id)
 
 
 static func product_name(id: String) -> String:
@@ -174,8 +209,9 @@ func _build_body(vp: Vector2) -> void:
 	col.position = Vector2(8, safe_top + 44)
 	col.custom_minimum_size = Vector2(w, 0)
 	add_child(col)
-	# Dải "Bản thử" (Stub): không thanh toán thật.
+	# Dải "Bản thử" (Stub): không thanh toán thật. Store thật: không có dải.
 	var stub := PanelContainer.new()
+	stub.visible = la_gia_lap()
 	stub.name = "DaiBanThu"
 	var ssb := StyleBoxFlat.new()
 	ssb.bg_color = UiKit.SON
@@ -295,8 +331,9 @@ func _refresh() -> void:
 			b.text = UiKit.tr_or("ui.cua_hang.da_co", "Đã có")
 			b.disabled = true
 		else:
-			b.text = CuaHang.price_text(id)
-			b.disabled = false
+			var g := gia(id)
+			b.text = g if g != "" else "…"   # store thật chưa trả giá (đang kết nối / sản phẩm chưa tạo trên console)
+			b.disabled = g == ""
 
 
 # --- Mua, khôi phục ---------------------------------------------------------------------------------------------
@@ -310,13 +347,34 @@ func _on_buy(id: String) -> void:
 
 func _on_purchase_finished(id: String, ok: bool) -> void:
 	if not ok:
-		show_toast(UiKit.tr_or("ui.cua_hang.da_huy", "Đã hủy, không trừ gì"))
+		var ly_do := str(store.get("ly_do_cuoi")) if store != null and "ly_do_cuoi" in store else "huy"
+		match ly_do:
+			"loi":
+				show_toast(UiKit.tr_or("ui.cua_hang.loi", "Giao dịch không thành — không trừ tiền"))
+			"chua_san_sang":
+				show_toast(UiKit.tr_or("ui.cua_hang.chua_san_sang", "Cửa hàng chưa sẵn sàng — thử lại sau"))
+			_:
+				show_toast(UiKit.tr_or("ui.cua_hang.da_huy", "Đã hủy, không trừ gì"))
+		_refresh()
 		return
-	var n := CuaHang.grant(Profile.data(), id)
-	Profile.save()
+	var n := 0
+	if _tu_cap():
+		n = CuaHang.gems(id) if str(store.get("ly_do_cuoi")) != "da_co" else 0   # provider đã cấp (07 §14)
+	else:
+		n = CuaHang.grant(Profile.data(), id)
+		Profile.save()
 	UiKit.ui_sound(self, "sfx_trong_danh")
 	if n > 0:
 		show_toast(UiKit.trf("ui.cua_hang.da_nhan", "Đã nhận %d Ngọc Trai", [n]))
+	_refresh()
+
+
+func _on_store_changed(_a: Variant = null) -> void:
+	_refresh()
+
+
+func _on_purchase_pending(_id: String) -> void:
+	show_toast(UiKit.tr_or("ui.cua_hang.dang_cho", "Đang chờ thanh toán — Ngọc Trai sẽ được cộng khi giao dịch xong"))
 	_refresh()
 
 

@@ -58,7 +58,7 @@ func _ready() -> void:
 	process_priority = 1000
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var all := OS.get_cmdline_user_args()
-	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang")):   # cùng nguồn cờ như CoThu.gop
+	if OS.has_feature("mobile") and (OS.is_debug_build() or OS.has_feature("hieu_nang") or OS.has_feature("thu_kiem_tien")):   # cùng nguồn cờ như CoThu.gop
 		all.append_array(CoThu.doc(CoThu.FILE if OS.is_debug_build() else CoThu.FILE_HIEU_NANG))
 	for a in all:
 		if a.begins_with("--an-lop="):

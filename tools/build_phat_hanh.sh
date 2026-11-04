@@ -6,6 +6,9 @@
 #   tools/build_phat_hanh.sh thu       AAB + APK release ký bằng KHÓA DEBUG (~/.android/debug.keystore) — CHỈ ĐỂ THỬ TRÊN MÁY, KHÔNG NỘP STORE
 #                                      → export/android/KHONG_NOP_STORE_lac_long_quan_release.{aab,apk}
 #                                      cài APK: LLQ_APK=export/android/KHONG_NOP_STORE_lac_long_quan_release.apk tools/pixel3.sh cai
+#   tools/build_phat_hanh.sh thu_qc    APK THỬ kiếm tiền thật 1.0.1 (preset "Android KiemTienThu": Gradle release + AdMob + Play Billing,
+#                                      MÃ THỬ của Google, thẻ thu_kiem_tien đọc file cờ thử), ký KHÓA DEBUG — KHÔNG NỘP STORE
+#                                      → export/android/KHONG_NOP_STORE_kiem_tien_thu.apk (docs/07 §14.6)
 #   tools/build_phat_hanh.sh ios       project Xcode + archive + IPA (preset "iOS", team K6GZTHQ9Z5, ký tự động) → export/ios/
 #                                      Không tải lên App Store Connect (việc của chủ dự án: BUILD.md §6.4).
 #
@@ -14,6 +17,8 @@
 # nằm trong repo; Godot có thể ghi đường dẫn khóa vào .godot/export_credentials.cfg (đã .gitignore).
 # Trước mỗi lần nộp: tăng version/code (Android) và application/version (iOS) trong export_presets.cfg.
 # Gradle build: template cài vào android/ (gitignore) ở lần đầu; JDK 17 = JBR của Android Studio (editor settings), SDK ~/Library/Android/sdk.
+# 1.0.1 kiếm tiền thật (docs/07 §14): mọi lệnh đồng bộ project.godot [admob] ← assets/data/kiem_tien.json trước (tools/dong_bo_kiem_tien.gd);
+# aab / ios TỪ CHỐI build khi kiem_tien_that bật mà kiem_tien.json còn mã thử của Google (ca-app-pub-3940256099942544).
 set -euo pipefail
 
 GD="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,6 +36,13 @@ TEMPLATE=()
 kiem_test() {
 	echo "== test trước khi build (BUILD.md §3)"
 	"$GODOT" --headless --path . -s res://tests/run_tests.gd 2>&1 | tail -3 | tee /dev/stderr | grep -q " 0 lỗi" || die "test có lỗi — không build"
+}
+
+dong_bo() {   # $1 = "" | android | ios (nộp store: chặn mã thử)
+	local rc=0
+	"$GODOT" --headless --path . -s res://tools/dong_bo_kiem_tien.gd -- ${1:+--nop-store=$1} 2>&1 | grep "dong_bo_kiem_tien" || true
+	"$GODOT" --headless --path . -s res://tools/dong_bo_kiem_tien.gd -- --kiem ${1:+--nop-store=$1} >/dev/null 2>&1 || rc=$?
+	(( rc == 0 )) || die "kiem_tien.json chưa sẵn sàng để nộp store (mã $rc) — xem dòng dong_bo_kiem_tien ở trên"
 }
 
 xuat_android() {   # $1 = đường ra, $2 = định dạng (0 APK, 1 AAB)
@@ -60,6 +72,7 @@ case "$MODE" in
 				|| die "không có mật khẩu upload key (biến môi trường hoặc Keychain laclongquan-android-upload)"
 		fi
 		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH GODOT_ANDROID_KEYSTORE_RELEASE_USER GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+		dong_bo android
 		kiem_test
 		xuat_android "$OUT/lac_long_quan.aab" 1
 		echo "Xong: $OUT/lac_long_quan.aab — tải lên Play Console › Thử nghiệm nội bộ (chủ dự án)."
@@ -71,15 +84,32 @@ case "$MODE" in
 		[[ -f "$DKS" ]] || die "không thấy debug.keystore (chạy tools/pixel3.sh build một lần)"
 		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$DKS" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey \
 			GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+		dong_bo
 		xuat_android "$OUT/KHONG_NOP_STORE_lac_long_quan_release.aab" 1
 		xuat_android "$OUT/KHONG_NOP_STORE_lac_long_quan_release.apk" 0
 		echo "Xong (KHÔNG NỘP STORE — ký bằng khóa debug): $OUT/KHONG_NOP_STORE_lac_long_quan_release.{aab,apk}"
 		;;
+	thu_qc)
+		DKS="$HOME/.android/debug.keystore"
+		[[ -f "$DKS" ]] || DKS="$HOME/Library/Application Support/Godot/keystores/debug.keystore"
+		[[ -f "$DKS" ]] || die "không thấy debug.keystore (chạy tools/pixel3.sh build một lần)"
+		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$DKS" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey \
+			GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+		dong_bo
+		ra="$OUT/KHONG_NOP_STORE_kiem_tien_thu.apk"
+		rc=0
+		"$GODOT" --headless --path . ${TEMPLATE[@]+"${TEMPLATE[@]}"} --export-release "Android KiemTienThu" "$ra" || rc=$?
+		(( rc == 0 )) || die "Godot xuất lỗi (mã $rc)"
+		[[ -s "$ra" ]] || die "không xuất được $ra"
+		ls -l "$ra"
+		echo "Xong (KHÔNG NỘP STORE — mã quảng cáo THỬ, khóa debug): cài bằng LLQ_APK=$ra tools/pixel3.sh cai"
+		;;
 	ios)
+		dong_bo ios
 		kiem_test
 		"$GODOT" --headless --path . --export-release "iOS" "$GD/export/ios/LacLongQuan.ipa"
 		ls -l "$GD/export/ios/"
 		;;
 	*)
-		sed -n '2,12p' "$0"; exit 1 ;;
+		sed -n '2,16p' "$0"; exit 1 ;;
 esac

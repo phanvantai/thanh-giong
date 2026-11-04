@@ -228,8 +228,8 @@ Thành tựu của game (không dùng Game Center / Play Games ở 1.0; để 1.
 - Cửa hàng hiện từ **sau lượt thứ 3**; trước đó nút Cửa hàng không có trên Làng. **Không bao giờ có pop-up bán hàng tự bật**.
 - Không gói đếm ngược, không gói "chỉ hôm nay", không giá gạch.
 - Nếu chưa có SDK billing ở bản release: nút Cửa hàng ghi "Sắp có" và không bấm được; ngọc trai vẫn kiếm được bằng chơi.
-- **Việt Nam (NĐ 147/2024)**: cờ `iap_tat_o_vn` trong `features.cfg` (mặc định `true`): storefront là VN thì ẩn Cửa hàng IAP, giữ quảng cáo thưởng.
-  Chủ dự án đổi khi đã có giấy phép G1 hoặc quyết định khác (08 §6).
+- **Việt Nam (NĐ 147/2024)**: cờ `iap_tat_o_vn` trong `assets/data/kiem_tien.json`: `true` → storefront VN thì ẩn Cửa hàng IAP, giữ quảng cáo
+  thưởng. **Chủ dự án 30/10/2026: bán cả ở Việt Nam → `false`** (giữ cờ để bật lại nếu cần). Storefront suy từ tiền tệ giá store (VND → VN; 07 §14).
 
 ### 7.3. Chỉ số tham khảo
 

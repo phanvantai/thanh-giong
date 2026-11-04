@@ -437,12 +437,13 @@ static func has_news(id: String) -> bool:
 	return false
 
 
-## 04 §7.2: storefront VN + `iap_tat_o_vn` → không có ô Cửa hàng (StubStoreProvider trả "" → luôn hiện).
+## 04 §7.2: storefront VN + `iap_tat_o_vn` (assets/data/kiem_tien.json; chủ dự án 30/10: false — bán cả ở VN) → không có ô Cửa hàng
+## (StubStoreProvider trả "" → luôn hiện).
 func _shop_allowed() -> bool:
 	var m := get_node_or_null("/root/Monetization") if is_inside_tree() else null
 	var st: Variant = m.get("store") if m != null else null
 	var country := str((st as Object).call("storefront_country")) if st is Object and (st as Object).has_method("storefront_country") else ""
-	return CuaHang.visible_for(country)
+	return CuaHang.visible_for(country, KiemTien.cau_hinh().iap_tat_o_vn)
 
 
 func show_toast(text: String) -> void:

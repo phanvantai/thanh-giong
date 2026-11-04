@@ -649,6 +649,11 @@ ui.cai_dat.chua_co_qc,Bản này chưa có quảng cáo thật — không thu th
 ui.cai_dat.khong_thu_thap,Không có quảng cáo. Game không thu thập dữ liệu.,No ads. The game collects no data.
 ui.cai_dat.ho_tro,Hỗ trợ,Support
 ui.cua_hang.sap_co_ghi_chu,Bản này không có quảng cáo và không bán gì.,This version has no ads and sells nothing.
+ui.cua_hang.sap_co_ghi_chu_qc,Mua trong game sắp có. Không bán gì trong bản này.,In-game purchases are coming soon. Nothing is sold in this version.
+ui.cua_hang.loi,Giao dịch không thành — không trừ tiền,Purchase failed — you were not charged
+ui.cua_hang.chua_san_sang,Cửa hàng chưa sẵn sàng — thử lại sau,Store not ready — try again later
+ui.cua_hang.dang_cho,Đang chờ thanh toán — Ngọc Trai sẽ được cộng khi giao dịch xong,Payment pending — Pearls are added when it completes
+ui.cai_dat.khong_can_lua_chon,"Khu vực của bạn không cần lựa chọn này. Quảng cáo không cá nhân hóa, chỉ hiện khi bạn bấm xem.","Not needed in your region. Ads are non-personalised and only play when you choose to watch."
 ui.thu_tich.luyen_trum,Luyện trùm,Boss Practice
 ui.thu_tich.khong_thuong,Không nhận thưởng,No rewards
 ui.ket_qua.luyen_xong,LUYỆN XONG,PRACTICE DONE

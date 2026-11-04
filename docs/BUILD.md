@@ -87,7 +87,7 @@ Hướng dẫn đủ (kịch bản chạm, chạm tay qua adb, quay video, log, 
 ### 6.2. Phát hành 1.0 — tổng quan (story 008)
 
 Quyết định của chủ dự án (30/10, docs/08 §6): mã ứng dụng `studio.boolery.laclongquan` (Android + iOS), team Apple `K6GZTHQ9Z5`, **1.0 phát hành với
-Stub tắt** — không quảng cáo, không mua trong app, Cửa hàng "Sắp có"; AdMob + IAP ở 1.0.1. Phiên bản 1.0.0, mã build 1 (`project.godot`
+Stub tắt** — không quảng cáo, không mua trong app, Cửa hàng "Sắp có"; AdMob + IAP ở 1.0.1. Bản 1.0.0 đã phát hành (mã build 2); `main` hiện là 1.0.1, mã build 3 (`project.godot`
 `application/config/version`, `export_presets.cfg` `version/code` / `application/version` — **tăng mã build trước mỗi lần tải lên**).
 
 | Preset | Dùng cho | Ra |
@@ -158,3 +158,21 @@ hoặc mở `export/ios/LacLongQuan.xcarchive` bằng Xcode › Organizer › Di
 **Simulator**: template chính thức 4.7.2 có lát simulator chỉ x86_64 → không chạy trên simulator iOS 27 (M1). Muốn thử trên simulator phải tự build
 template (`scons platform=ios target=template_debug arch=arm64 simulator=yes`); không cần cho nộp store. Mở cửa sổ simulator: `open -a DeviceHub`.
 Checklist store: `production/release/checklist-1.0.md`.
+
+### 6.5. 1.0.1 — quảng cáo thật + mua trong app (story 008, docs/07 §14)
+
+```bash
+GODOT --headless --path . -s res://tools/dong_bo_kiem_tien.gd    # project.godot [admob] ← assets/data/kiem_tien.json (build_phat_hanh.sh tự chạy)
+tools/build_phat_hanh.sh thu_qc   # APK THỬ (preset "Android KiemTienThu"): Gradle release + AdMob/Play Billing, MÃ THỬ Google, khóa debug — KHÔNG NỘP
+tools/build_phat_hanh.sh aab      # store: từ chối (mã 2) khi kiem_tien.json còn mã thử của Google
+```
+Mã AdMob / sản phẩm ở **một** file `assets/data/kiem_tien.json`; `kiem_tien_that: false` = bản như 1.0 (không SDK, không quảng cáo). Android: AAR +
+APPLICATION_ID do `addons/llq_kiem_tien` gắn khi preset Gradle + release + cờ bật (preset debug Pixel 3 không đổi). iOS: plugin `addons/admob`
+(Poing) thêm GoogleMobileAds qua SPM + `GADApplicationIdentifier` + `SKAdNetworkItems`; StoreKit chưa có plugin cho 4.7 (07 §14.2).
+Thử trên Pixel 3 (bản release không `run-as`): đẩy kịch bản lên thư mục ngoài của app rồi ghi file cờ —
+```bash
+adb push tests/kich_ban/quang_cao_that.txt /sdcard/Android/data/studio.boolery.laclongquan/files/kich_ban/
+adb shell "echo '--kich-ban=/sdcard/Android/data/studio.boolery.laclongquan/files/kich_ban/quang_cao_that.txt --seed=5 --lang --phong=10 \
+  --ho-so=res://tests/ho_so/cua_hang.json' > /sdcard/Android/data/studio.boolery.laclongquan/files/co_thu.txt"
+```
+Form UMP (EEA): thêm `--ump-eea --ump-thiet-bi=<mã>` — mã băm do UMP in ở logcat ("addTestDeviceHashedId(...)"). Checklist: `production/release/checklist-1.0.1.md`.

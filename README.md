@@ -10,7 +10,7 @@ Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư m
 
 Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự). Từ 1.0.1: tên tiếng Anh **Lạc Long Quân: Dragon Legend**, phụ đề *Hành động chơi một tay* / *Vietnam Myth Roguelite Action* ([mô tả store](production/release/mo-ta-store.md)).
 
-**Trạng thái (04/11/2026): 1.0.0 đang bán** trên [Google Play](https://play.google.com/store/apps/details?id=studio.boolery.laclongquan) và [App Store](https://apps.apple.com/app/id6828667077), miễn phí, chưa có quảng cáo và mua hàng. Tiếp theo: **1.0.1** (AdMob + mua trong app, nhánh `kiem-tien-that`), xem [story 008](production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md).
+**Trạng thái (04/11/2026): 1.0.0 đang bán** trên [Google Play](https://play.google.com/store/apps/details?id=studio.boolery.laclongquan) và [App Store](https://apps.apple.com/app/id6828667077), miễn phí, chưa có quảng cáo và mua hàng. Tiếp theo: **1.0.1** (AdMob + mua trong app, code đã ở `main`, còn dùng mã quảng cáo thử), xem [story 008](production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md).
 Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: code `src/`, asset + dữ liệu `assets/`, test `tests/` (cách build: `docs/BUILD.md`, kiểm thử: `docs/TESTING.md`).
 
 ## Tài liệu

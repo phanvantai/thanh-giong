@@ -1,0 +1,26 @@
+{
+	"_ghi_chu": "Kiếm tiền thật 1.0.1 (story 008; docs/07 §14, 04 §7). MỘT file cho mọi mã: chủ dự án thay app id / ad unit id thật vào đây (đang là mã THỬ của Google, ca-app-pub-3940256099942544) rồi build lại; tools/build_phat_hanh.sh aab|ios từ chối nộp store khi còn mã thử. iOS: đổi app id ở đây rồi chạy tools/dong_bo_kiem_tien.gd (build_phat_hanh.sh tự chạy). Đọc bởi src/monetization/cau_hinh_kiem_tien.gd (KiemTien.cau_hinh) và addons/llq_kiem_tien (export Android).",
+	"kiem_tien_that": true,
+	"iap_tat_o_vn": false,
+	"quang_cao": {
+		"tran_ngay": 8,
+		"max_ad_content_rating": "PG",
+		"child_directed": false,
+		"khong_ca_nhan_hoa": true,
+		"thu_lai_giay": [15, 30, 60, 120, 300],
+		"android": {
+			"app_id": "ca-app-pub-3940256099942544~3347511713",
+			"rewarded_id": "ca-app-pub-3940256099942544/5224354917",
+			"rewarded_theo_diem": {}
+		},
+		"ios": {
+			"app_id": "ca-app-pub-3940256099942544~1458002511",
+			"rewarded_id": "ca-app-pub-3940256099942544/1712485313",
+			"rewarded_theo_diem": {}
+		}
+	},
+	"mua_hang": {
+		"san_pham": ["llq_an_thuy_phu", "llq_ngoc_120", "llq_ngoc_650"],
+		"ma_cua_hang": {}
+	}
+}

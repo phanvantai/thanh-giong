@@ -32,6 +32,8 @@ const HARDCODED_OK := {
 	"src/view/perf_probe.gd|": "cảnh đo hiệu năng --do-hieu-nang (công cụ dev, không phải màn người chơi)",
 	"src/view/perf_log.gd|": "nhật ký hiệu năng --log-hieu-nang (in ra log, không hiện ra màn)",
 	"src/view/world_view.gd|// Bản in": "chú thích trong mã shader (chuỗi shader), không hiện ra màn",
+	"src/monetization/cau_hinh_kiem_tien.gd|": "lỗi đọc assets/data/kiem_tien.json (CauHinhKiemTien.loi → push_warning / công cụ build), không hiện ra màn",
+	"src/monetization/admob_ads.gd|loi_cuoi": "chẩn đoán AdMob cho log / `kiem kiem_tien` (AdMobAds.mo_ta), không hiện ra màn",
 }
 
 

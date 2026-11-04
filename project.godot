@@ -4,6 +4,38 @@
 
 config_version=5
 
+[admob]
+
+; Story 008 / 1.0.1 (kiếm tiền thật): cài đặt của plugin AdMob Poing Studios v5.1.0 (addons/admob, docs/07 §14). ĐỦ mọi khóa plugin đăng
+; ký → plugin không gọi ProjectSettings.save() (lệnh đó viết lại project.godot, mất các dòng chú thích này). KHÔNG sửa tay hai dòng
+; general/ios/*: chúng sinh từ assets/data/kiem_tien.json bằng `GODOT --headless --path . -s res://tools/dong_bo_kiem_tien.gd`
+; (tools/build_phat_hanh.sh tự chạy; tests/test_kiem_tien_that.gd báo lỗi nếu lệch). Android: plugin Poing TẮT (general/android/enabled=false)
+; — addons/llq_kiem_tien tự gắn AAR + APPLICATION_ID cho preset Gradle release khi `kiem_tien_that` bật (bản debug Pixel 3 không đổi).
+general/android/enabled=false
+general/android/app_id="ca-app-pub-3940256099942544~3347511713"
+general/android/enable_r8_optimization=false
+general/android/disable_initialization_optimization=false
+general/android/disable_ad_loading_optimization=false
+general/ios/enabled=true
+general/ios/app_id="ca-app-pub-3940256099942544~1458002511"
+mediation/applovin=false
+mediation/bidmachine=false
+mediation/chartboost=false
+mediation/dtexchange=false
+mediation/imobile=false
+mediation/inmobi=false
+mediation/ironsource=false
+mediation/line=false
+mediation/maio=false
+mediation/meta=false
+mediation/mintegral=false
+mediation/moloco=false
+mediation/mytarget=false
+mediation/pangle=false
+mediation/pubmatic=false
+mediation/unity_ads=false
+mediation/vungle=false
+
 [application]
 
 config/name="Lạc Long Quân: Trừ Yêu"
@@ -12,7 +44,7 @@ config/name_localized={
 "vi": "Lạc Long Quân"
 }
 config/description="Roguelite hành động màn dọc chơi một tay theo truyền thuyết Lạc Long Quân."
-config/version="1.0.0"
+config/version="1.0.1"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/bieu_tuong_app/icon_1024.png"
 run/max_fps=0
@@ -56,7 +88,9 @@ driver/driver.macos="Dummy"
 [editor_plugins]
 
 ; Story 007 vòng 2: trình nhập ASTC 8×8 cho nền phòng (addons/llq_astc8, tools/sinh_hinh/kgd_astc8.py) — chỉ dùng lúc --import / export.
-enabled=PackedStringArray("res://addons/llq_astc8/plugin.cfg")
+; 1.0.1 (story 008, kiếm tiền thật, docs/07 §14): AdMob Poing (iOS: SDK + Info.plist) và llq_kiem_tien (Android: AAR AdMob + Play Billing,
+; APPLICATION_ID; chỉ preset Gradle release khi assets/data/kiem_tien.json bật `kiem_tien_that`). Plugin chỉ chạy trong editor / export.
+enabled=PackedStringArray("res://addons/llq_astc8/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/llq_kiem_tien/plugin.cfg")
 
 [input]
 

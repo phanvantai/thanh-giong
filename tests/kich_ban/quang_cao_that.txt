@@ -1,0 +1,52 @@
+# quang_cao_that.txt — 1.0.1 kiếm tiền thật trên Pixel 3 (story 008; docs/07 §14.6). CHỈ chạy với bản THỬ "Android KiemTienThu"
+# (tools/build_phat_hanh.sh thu_qc: Gradle release + AdMob / Play Billing, MÃ THỬ của Google, thẻ thu_kiem_tien đọc file cờ thử).
+# 1. Làng: provider đã chọn là AdMob + Play Billing (`kiem kiem_tien`).
+# 2. Lượt vào thẳng phòng 10, đứng yên tới chết → Hồi sinh? có nút "Xem quảng cáo · hồi 50%" CHỈ khi AdMob đã qua UMP và tải xong một
+#    quảng cáo thưởng → bấm → quảng cáo thử thật của Google (toàn màn, "Test Ad") → kịch bản giữ tới khi quảng cáo đóng (main.gd
+#    _wait_monetization) — người thử / adb chạm nút đóng sau khi hết đếm ngược → hồi 50% máu, đếm 1 quảng cáo hôm nay.
+# 3. Cửa hàng: giá thật của Play (app chưa có trên Play → Play không trả sản phẩm → nút "…" khóa) — cho ảnh chụp. Cài đặt: Khôi phục
+#    giao dịch + Lựa chọn quảng cáo có mặt.
+# Các khoảng `cho` dài để chụp màn hình thật (tools/pixel3.sh anh) — bản release không kéo được user://anh/.
+# Chạy (máy phải GIỮ: tools/pixel3.sh giu kiem-tien 40):
+#   LLQ_P3=kiem-tien LLQ_APK=export/android/KHONG_NOP_STORE_kiem_tien_thu.apk tools/pixel3.sh cai
+#   LLQ_P3=kiem-tien tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/quang_cao_that.txt --seed=5 --lang --phong=10 --ho-so=res://tests/ho_so/cua_hang.json
+# EEA (form UMP): thêm `--ump-eea --ump-thiet-bi=<mã băm logcat UMP>`.
+
+# --- 1. Làng ---
+cho 3
+kiem man_hinh            # lang
+kiem kiem_tien           # ads=admob store=play_billing | admob san_sang tai=co ...
+kiem quang_cao           # hom_nay:0
+
+# --- 2. Chết ở phòng 10 → Hồi sinh bằng quảng cáo thật ---
+nut Lên đường
+nut VÀO
+kiem phong               # 10
+cho_hoi_sinh
+kiem man_hinh            # hoi_sinh
+kiem kiem_tien
+cho 6
+nut Xem quảng cáo · hồi 50%
+kiem man_hinh            # phong
+kiem mau                 # 50/100
+kiem hoi_sinh            # tra_phi:co long_mach:chua
+kiem quang_cao           # hom_nay:1
+kiem kiem_tien           # tải sẵn quảng cáo kế
+cho 6
+
+# --- 3. Bỏ lượt → Làng → Cửa hàng → Cài đặt ---
+nut ≡
+nut Bỏ lượt
+nut Chắc chắn bỏ lượt
+cho 1
+nut Về Làng
+kiem man_hinh            # lang
+nut Cửa hàng
+kiem man_hinh            # cua_hang
+cho 8
+nut Quay lại
+nut Cài đặt
+cho 3
+vuot 135 420 135 120 0.5
+cho 8
+thoat

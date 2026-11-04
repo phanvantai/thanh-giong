@@ -12,7 +12,7 @@
 
 **1.0.0 đang bán trên cả hai store** (App Store từ 02/11, app 6828667077; Google Play production, versionCode 2), không quảng cáo, không mua hàng (Stub, quyết định chủ dự án 30/10). Story còn mở vì phần AdMob + mua trong app thuộc 1.0.1:
 
-- Code ở nhánh `kiem-tien-that`, chưa gộp vào `main`, còn dùng mã quảng cáo thử trong `assets/data/kiem_tien.json`. Tài khoản AdMob có thể bị vô hiệu khoảng cuối 11/2026.
+- Code đã gộp vào `main` (04/11), phiên bản 1.0.1, mã build 3; còn dùng mã quảng cáo thử trong `assets/data/kiem_tien.json`. Tài khoản AdMob có thể bị vô hiệu khoảng cuối 11/2026.
 - App Store Connect đã có phiên bản 1.0.1 với tên, phụ đề, từ khóa, mô tả mới; còn thiếu build, What's New vi + en, và phải sửa ghi chú App Review (đang ghi không có quảng cáo, không mua hàng).
 
 ---
@@ -41,8 +41,8 @@
 - [x] Mô tả ngắn (≤ 80 ký tự) và dài, vi + en, không nhắc tên game khác (kể cả "Archero"), đã khóa lời sau đối chiếu truyền thuyết; chính sách quyền riêng tư có URL công khai và email hỗ trợ.
 - [x] Phân loại nội dung IARC / App Store ≈ 12+; Google Play khai đối tượng 13+; Data Safety và App Privacy + privacy manifest khai đúng.
 - [x] Android: `package/unique_name` thật (`studio.boolery.laclongquan`), keystore phát hành cất ngoài repo có sao lưu, AAB 64-bit, target API theo yêu cầu hiện hành, Play App Signing; lên track thử nghiệm nội bộ.
-- [ ] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(1.0.1, nhánh `kiem-tien-that`)*
-- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(1.0.1, nhánh `kiem-tien-that`)*
+- [ ] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(1.0.1; có ảnh Pixel 3 ngày 30/10 từ trước khi gộp, cần chạy lại trên `main`)*
+- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(1.0.1; có ảnh Pixel 3 ngày 30/10 từ trước khi gộp, cần chạy lại trên `main`)*
 - [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(Build, TestFlight và nộp duyệt đã xong với 1.0.0; template simulator chưa kiểm lại.)*
 - [x] Game có mặt trên Google Play và App Store.
 
