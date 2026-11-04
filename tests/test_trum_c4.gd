@@ -291,9 +291,13 @@ func test_giao_long_pha_3_goi_ran(t: Object) -> bool:
 	var w := world_at(20, 8)
 	var b := w.get_boss()
 	var ai := b.ai[0] as GiaoLongAI
-	for i in 120:
+	for i in 60 * 20:
+		w.player.pos = Vector2(128, 390)
+		if b.phase < 3 and b.invuln_steps == 0 and b.is_active():
+			w.damage_enemy(b, 400.0, false, "dan", b.pos)
 		w.step(InputFrame.new())
-	b.hp = b.hp_max * 0.30
+		if b.phase >= 3:
+			break
 	var max_alive := 0
 	var summoned := false
 	for i in 60 * 40:
