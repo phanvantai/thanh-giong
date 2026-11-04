@@ -2060,6 +2060,60 @@
   "base": 8,
   "ky_tu": "0123456789+-/%×.!NĐnéộ "
  },
+ "quai/bu_nhin_rom.png": {
+  "tam": [
+   8,
+   9
+  ],
+  "khung": [
+   16,
+   16
+  ],
+  "khung_px": [
+   224,
+   216
+  ],
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   112,
+   124
+  ],
+  "chan_px": [
+   112,
+   194
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "di": 3
+  },
+  "mau_hat": [
+   "nghe_nhat",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#F0D9A0",
+   "#BE3A26"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.1,
+  "chet_tach": {
+   "quai_con": "rom_chay",
+   "so": 2
+  },
+  "ghi_chu": "Bù Nhìn Rơm (tach): hình nộm rơm trên cọc, đầu nút rơm không mặt người; khung 0/1 = lắc, khung 2 = vươn; chết: bung 2 Rơm Cháy. Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
+ },
  "quai/c1_ca_kiem.png": {
   "tam": [
    12,
@@ -3109,6 +3163,57 @@
   ],
   "ghi_chu": "cá trê gai (lao + ban_toa): khung 2 = xù 8 gai son 0,6 s rồi bắn 8 gai tỏa tròn từ neo_ban (tâm thân). Bản thật chương 4 (tools/sinh_hinh/kg_quai_c4.py, docs/10 §6) — cùng bố cục tờ với bản tạm. HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png)."
  },
+ "quai/chau_chau_lua.png": {
+  "tam": [
+   5,
+   5
+  ],
+  "khung": [
+   10,
+   10
+  ],
+  "khung_px": [
+   312,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   156,
+   60
+  ],
+  "chan_px": [
+   156,
+   127
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "di": 8
+  },
+  "mau_hat": [
+   "lua_cao",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#D8642E",
+   "#BE3A26"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.45,
+  "bay": true,
+  "ghi_chu": "Châu Chấu Lửa (bay vòng, bầy 3; Châu Chấu Chúa gọi ra): khung 0/1 = đập cánh (8 fps), khung 2 = nháy 0,45 s + lao (cánh xếp). Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
+ },
  "quai/chuon_chuon_ot.png": {
   "tam": [
    5,
@@ -3328,6 +3433,176 @@
   ],
   "ghi_chu": "đỉa trâu (tach): khung 0/1 = co vòm / duỗi, khung 2 = vươn (miệng giác mở); eo khắc giữa thân = chỗ đứt; chết: 2 Đỉa Con. Bản thật chương 4 (tools/sinh_hinh/kg_quai_c4.py, docs/10 §6) — cùng bố cục tờ với bản tạm. HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png)."
  },
+ "quai/loc_lua.png": {
+  "tam": [
+   8,
+   9
+  ],
+  "khung": [
+   16,
+   16
+  ],
+  "khung_px": [
+   248,
+   200
+  ],
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   124,
+   101
+  ],
+  "chan_px": [
+   124,
+   173
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "di": 6
+  },
+  "mau_hat": [
+   "lua_cao",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#D8642E",
+   "#BE3A26"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.12,
+  "ghi_chu": "Lốc Lửa (huc, chi_cham_khi_huc): khung 0/1 = xoáy (dải lệch pha), khung 2 = vạch báo 0,6 s + lao (cột nghiêng, lửa kéo sau). Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
+ },
+ "quai/moi_dat.png": {
+  "tam": [
+   8,
+   9
+  ],
+  "khung": [
+   16,
+   16
+  ],
+  "neo_ban": [
+   8,
+   4
+  ],
+  "khung_px": [
+   240,
+   144
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   120,
+   50
+  ],
+  "chan_px": [
+   120,
+   118
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ],
+   "chui": [
+    3
+   ]
+  },
+  "fps_goi_y": {
+   "di": 4
+  },
+  "mau_hat": [
+   "go",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#6B4A2E",
+   "#BE3A26"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.15,
+  "neo_ban_px": [
+   120,
+   30
+  ],
+  "ghi_chu": "Mối Đất (don_tho chui_dat như Rễ Quỷ): khung 0/1 = đứng trên mặt, khung 2 = trồi (vòng đỏ ≥ 0,6 s trước, sát thương bán kính 12) / bắn từ neo_ban = hàm; khung 3 = CHUI (ụ đất nứt + chóp râu, chóp hàm): view vẽ khi ẩn và lúc chui xuống. Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
+ },
+ "quai/qua_khoi.png": {
+  "tam": [
+   8,
+   8
+  ],
+  "khung": [
+   16,
+   16
+  ],
+  "neo_ban": [
+   8,
+   8
+  ],
+  "khung_px": [
+   208,
+   152
+  ],
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   104,
+   89
+  ],
+  "chan_px": [
+   104,
+   157
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ],
+   "ra_don": [
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "di": 5
+  },
+  "mau_hat": [
+   "muc",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#1C1814",
+   "#BE3A26"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.15,
+  "neo_ban_px": [
+   104,
+   89
+  ],
+  "bay": true,
+  "ghi_chu": "Quạ Khói (bay trôi + ban_toa): khung 0/1 = vỗ cánh, khung 2 = xòe cánh há mỏ (báo 0,6 s) rồi bắn tỏa 8 viên từ neo_ban = tâm thân. Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
+ },
  "quai/ran_suoi.png": {
   "tam": [
    12,
@@ -3376,6 +3651,53 @@
    "#BE3A26"
   ],
   "ghi_chu": "rắn suối khoang (huc): khung 0/1 = trườn, khung 2 = lao/húc (dùng suốt vạch báo 0,6 s + lao). Bản thật chương 4 (tools/sinh_hinh/kg_quai_c4.py, docs/10 §6) — cùng bố cục tờ với bản tạm. HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png)."
+ },
+ "quai/rom_chay.png": {
+  "tam": [
+   5,
+   6
+  ],
+  "khung": [
+   10,
+   10
+  ],
+  "khung_px": [
+   88,
+   120
+  ],
+  "ti_le": 0.25,
+  "cot": 2,
+  "hang": 1,
+  "huong_ve": "phai",
+  "tam_px": [
+   44,
+   63
+  ],
+  "chan_px": [
+   44,
+   97
+  ],
+  "hoat_canh": {
+   "di": [
+    0,
+    1
+   ]
+  },
+  "fps_goi_y": {
+   "di": 6
+  },
+  "mau_hat": [
+   "lua_cao",
+   "nghe_nhat"
+  ],
+  "mau_hat_hex": [
+   "#D8642E",
+   "#F0D9A0"
+  ],
+  "ti_hinh": 1.6,
+  "ti_hinh_them": 1.15,
+  "ghi_chu": "Rơm Cháy: quái phụ của Bù Nhìn Rơm, lao thẳng; khung 0/1 = nhảy, lửa nhấp. Yêu vật sinh từ khói lửa binh đao (sang_tao, docs/11 §2 #6; tools/sinh_hinh/kg_quai_c5.py). HD (06 §0): tờ dùng khung_px / tam_px / *_px (px texture), Sprite2D.scale = ti_le, offset = −tam_px; khoá khung/tam/neo_ban không hậu tố là toạ độ LOGIC cho lõi (assets/data/quai.json) — neo_ban_px = tam_px + 4 × (neo_ban − tam). chan_px = điểm chạm đất (fx/bong.png).",
+  "don_vi": "logic"
  },
  "thu_tich/van_hoa.png": {
   "ti_le": 0.25,
