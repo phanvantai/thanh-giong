@@ -11,6 +11,7 @@ Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư m
 Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự). Từ 1.0.1: tên tiếng Anh **Lạc Long Quân: Dragon Legend**, phụ đề *Hành động chơi một tay* / *Vietnam Myth Roguelite Action* ([mô tả store](production/release/mo-ta-store.md)).
 
 **Trạng thái (04/11/2026): 1.0.0 đang bán** trên [Google Play](https://play.google.com/store/apps/details?id=studio.boolery.laclongquan) và [App Store](https://apps.apple.com/app/id6828667077), miễn phí, chưa có quảng cáo và mua hàng. Tiếp theo: **1.0.1** (AdMob + mua trong app, nhánh `kiem-tien-that`), xem [story 008](production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md).
+**1.1 "Bọc trăm trứng"** (chương 4 + Âu Cơ) đã code xong ở nhánh `claude/amazing-ptolemy-wx5e2p` (881 test 0 lỗi, cân bằng bot đạt docs/10 §10); còn chơi thử Pixel 3, đo AAB, hình quái/trùm c4 vẽ thật (đang là bản nhuộm tạm), nhạc `nh_c4`.
 Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: code `src/`, asset + dữ liệu `assets/`, test `tests/` (cách build: `docs/BUILD.md`, kiểm thử: `docs/TESTING.md`).
 
 ## Tài liệu
@@ -26,6 +27,7 @@ Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: cod
 | [07 – Kỹ thuật](docs/07-ky-thuat.md) | Kiến trúc Godot, mô phỏng tất định, dữ liệu, phòng, AI, đạn, kiểm thử, hiệu năng, export, lớp ads/IAP |
 | [08 – Kế hoạch](docs/08-ke-hoach.md) | Mốc M0–M6 với tiêu chí xong đo được, chia việc song song, checklist phát hành, câu hỏi mở |
 | [09 – Biên bản thiết kế](docs/09-bien-ban-thiet-ke.md) | Tóm tắt 3 đề xuất, 2 phản biện, quyết định chốt và lý do, ý bị bác |
+| [10 – Bản mở rộng 1.1](docs/10-ban-mo-rong-1-1.md) | "Bọc trăm trứng": chương 4 Phong Châu (Ngạc Ngư, Giao Long + chum mực / Hình Rồng), Âu Cơ chơi được, tranh t9–t12; biên bản 3 agent |
 
 Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình đọc thêm 07 rồi 08; người làm hình/âm thanh đọc 06.
 
