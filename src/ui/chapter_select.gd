@@ -9,8 +9,8 @@ extends Control
 ## Công tắc Thường / Ác Mộng chỉ hiện khi chương đã thắng Thường. Hàng vũ khí 4 ô (02 §6): đã mở có cấp và chọn được, chưa mở là bóng
 ## (`ui/man/vu_khi_lon.png › <id>_khoa`; chạm thì dòng mô tả nói điều kiện mở). Nút **VÀO** → `start_requested({chuong, do_kho, vu_khi})`.
 ##
-## Thẻ = Unlocks.card_chapters() (chương có nội dung, lọc theo công tắc beta — docs/10 §11). Bản 1.1: thẻ IV dùng lại hình thẻ III nhuộm chàm (CARD_REUSE); chưa có hàng 4 trong chuong.json →
-## "Sắp có".
+## Thẻ = Unlocks.card_chapters() (chương có nội dung, lọc theo công tắc beta — docs/10 §11). Bản 1.1: thẻ IV dùng lại hình thẻ III nhuộm
+## chàm; bản 1.2: thẻ V dùng lại hình thẻ I nhuộm ấm (CARD_REUSE). Chương chưa có hàng trong chuong.json → không có thẻ.
 ##
 ## Ví dụ (main.gd):
 ##   var cs := ChapterSelect.new(); cs.safe_top = _safe_top; cs.choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
@@ -32,9 +32,10 @@ const SIDE_DX := 122.0                  # tâm thẻ bên cách tâm thẻ giữ
 const SWIPE_PX := 24.0
 const ROMAN: PackedStringArray = ["I", "II", "III", "IV", "V", "VI"]
 ## Tờ thẻ chỉ có 3 hình (chuong_1..3 + bản _khoa). Chương sau dùng lại hình của chương có sẵn, nhuộm khác (bản 1.1, docs/10 §4 #14:
-## Phong Châu là đất trung du nên dùng lại thẻ rừng chương 3, nhuộm chàm — không thêm hình mới). n → [ô gốc 0-based, màu nhuộm].
+## Phong Châu là đất trung du nên dùng lại thẻ rừng chương 3, nhuộm chàm — không thêm hình mới; bản 1.2, docs/11 §2 #11: Vũ Ninh ban
+## ngày dùng lại thẻ biển chương 1, nhuộm ấm lửa binh đao). n → [ô gốc 0-based, màu nhuộm]. Số La Mã theo số chương (thẻ V cả khi 1.1 tắt).
 const CARD_ART_COUNT := 3
-const CARD_REUSE := {4: [2, Color(0.74, 0.86, 1.0)]}
+const CARD_REUSE := {4: [2, Color(0.74, 0.86, 1.0)], 5: [0, Color(1.0, 0.84, 0.66)]}
 const SLOT := Vector2(44, 44)
 
 var safe_top: float = 0.0

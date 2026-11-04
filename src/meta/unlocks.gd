@@ -10,9 +10,9 @@ extends RefCounted
 ##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
 
 const CHAPTERS_PATH := "res://assets/data/chuong.json"
-## Số chương tối đa (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3). Số thẻ thật ở Chọn chương = `chapter_count()` (tính năng
-## beta tắt → 3). Chương chưa có hàng trong chuong.json → "sap_co".
-const CHAPTER_COUNT := 4
+## Số chương tối đa (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3; bản 1.2: 5 — chương 5 "Vũ Ninh", docs/11 §2 #1). Số thẻ thật
+## ở Chọn chương = `chapter_count()` (tính năng beta tắt → 3). Chương chưa có hàng trong chuong.json → "sap_co".
+const CHAPTER_COUNT := 5
 const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
 
 ## Tính năng của Làng theo thứ tự hiện (nhà trong cảnh trước, ô lưới dưới sau) và số lượt đã chơi cần có (05 §7.2).
@@ -102,9 +102,10 @@ static func previous_chapter(n: int) -> int:
 
 ## Luật mở chương (02 §9): chương 1 có sẵn, mỗi chương mở khi thắng ở Thường chương CÓ NỘI DUNG liền trước (beta tắt bản 1.1
 ## mà bật 1.2 → chương 5 mở khi thắng chương 3; docs/10 §11) (chương 4: thắng chương 3 Thường; Ác Mộng
-## chương 4 mở khi thắng chương 4 — `nightmare_available`, docs/10 §4 #3).
+## chương 4 mở khi thắng chương 4 — `nightmare_available`, docs/10 §4 #3). Bản 1.2 (docs/11 §2 #10): chương ĐÃ THẮNG thì luôn mở — tắt
+## bản 1.1 sau khi đã thắng chương 5 qua chương 4 vẫn giữ chương 5 mở (hai bản bật / tắt độc lập).
 static func chapter_unlocked(profile: Dictionary, n: int) -> bool:
-	if n <= 1:
+	if n <= 1 or chapter_won(profile, n):
 		return true
 	var prev := previous_chapter(n)
 	if prev == 0 or not built_chapters().has(n):

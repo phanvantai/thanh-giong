@@ -31,6 +31,10 @@ const BANNER_BIG_TIME := 2.0
 ## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
 const HINT_TIME := {"phong_1": 5.0, "sat_nung": 3.0}   # sat_nung: "dải chữ 3 s" (03 §3.3)
 const DENY_TIME := 0.15
+## Chương có dòng phụ riêng ở băng tuyệt chiêu (`ui.hoa_rong.phu_c<n>` / `phu_trum_c<n>`); chương khác dùng khóa gốc (subtitle_key).
+const SUBTITLE_CHAPTERS: Array[int] = [2, 3, 4, 5]
+## Id nhân vật Thánh Gióng (bản 1.2, `RunState.nhan_vat` của Agent B).
+const THANH_GIONG := "thanh_giong"
 ## Gợi ý theo ngữ cảnh (05 §7.3) — khóa dịch + chữ dự phòng; Tạm dừng › Gợi ý liệt kê lại những gợi ý đã hiện theo bảng này.
 const HINT_TEXTS := {
 	"phong_1": ["ui.goi_y.phong_1", "Thả tay là phóng lao. Kéo để chạy, né đạn hồng."],
@@ -1093,11 +1097,23 @@ func dragon_subtitle() -> String:
 	return UiKit.trf(subtitle_key(ch, false), "cuộn sóng %s", [UiKit.tr_or("ui.hud.chuong_%d" % ch, "Biển Đông")])
 
 
-## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương lạ) → khóa gốc; 2, 3, 4 → khóa `_c2` / `_c3` / `_c4` (chương 4:
-## Âu Cơ, lời Áo Lông Tiên — bản 1.1). Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3".
+## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương chưa có câu riêng) → khóa gốc; chương n ≥ 2 có trong
+## SUBTITLE_CHAPTERS → khóa `_c<n>` (chương 4: Âu Cơ, lời Áo Lông Tiên — bản 1.1; chương 5: Gióng, lời Ngựa Sắt — bản 1.2, docs/11).
+## Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3"; `subtitle_key(9, false)` → "ui.hoa_rong.phu".
 static func subtitle_key(chapter: int, boss: bool) -> String:
 	var base := "ui.hoa_rong.phu_trum" if boss else "ui.hoa_rong.phu"
-	return base + "_c%d" % chapter if chapter >= 2 and chapter <= 4 else base
+	return base + "_c%d" % chapter if SUBTITLE_CHAPTERS.has(chapter) else base
+
+
+## Lượt đang chơi Thánh Gióng (bản 1.2, docs/11 §2 #2–#5) — tuyệt chiêu NGỰA SẮT (cùng cơ chế Hóa Rồng), thua ghi "Trận chưa thành".
+## Đọc `RunState.nhan_vat` (Agent B thêm id "thanh_giong"); chuỗi id viết ở đây để HUD chịu được khi RunState chưa có hằng.
+func _thanh_giong() -> bool:
+	return rc != null and rc.world != null and rc.world.state != null and is_thanh_giong(rc.world.state.nhan_vat)
+
+
+## Id nhân vật là Thánh Gióng.
+static func is_thanh_giong(nhan_vat: String) -> bool:
+	return nhan_vat == THANH_GIONG
 
 
 ## Lượt đang chơi Âu Cơ (bản 1.1, docs/10 §4 #2) — HUD đổi chữ Long Khí / HÓA RỒNG sang Tiên Khí / ÁO LÔNG TIÊN.
@@ -1105,15 +1121,20 @@ func _au_co() -> bool:
 	return rc != null and rc.world != null and rc.world.player != null and rc.world.player.is_au_co()
 
 
-## Tên tuyệt chiêu trên băng đáy màn: "HÓA RỒNG" (Long Quân) | "ÁO LÔNG TIÊN" (Âu Cơ, `au_co.ao_long_tien.ten`).
+## Tên tuyệt chiêu trên băng đáy màn: "HÓA RỒNG" (Long Quân) | "ÁO LÔNG TIÊN" (Âu Cơ, `au_co.ao_long_tien.ten`) | "NGỰA SẮT" (Thánh
+## Gióng, `thanh_giong.ngua_sat.ten` của Agent B — chưa có khóa thì chữ dự phòng).
 func ultimate_name() -> String:
+	if _thanh_giong():
+		return UiKit.tr_or("thanh_giong.ngua_sat.ten", "NGỰA SẮT")
 	if _au_co():
 		return UiKit.tr_or("au_co.ao_long_tien.ten", "ÁO LÔNG TIÊN")
 	return UiKit.tr_or("ui.hoa_rong.ten", "HÓA RỒNG")
 
 
-## Dải gợi ý lúc thanh tuyệt chiêu đầy: Long Khí (`ui.goi_y.hoa_rong`) | Tiên Khí (`au_co.goi_y.tien_khi_day`).
+## Dải gợi ý lúc thanh tuyệt chiêu đầy: Long Khí (`ui.goi_y.hoa_rong`) | Tiên Khí (`au_co.goi_y.tien_khi_day`) | Gióng (`ui.goi_y.ngua_sat`).
 func ultimate_full_hint() -> String:
+	if _thanh_giong():
+		return UiKit.tr_or("ui.goi_y.ngua_sat", "Đủ sức rồi — chạm nhanh hai lần để cưỡi Ngựa Sắt")
 	if _au_co():
 		return UiKit.tr_or("au_co.goi_y.tien_khi_day", "Tiên Khí đầy — chạm nhanh hai lần để khoác Áo Lông Tiên")
 	return UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng")
