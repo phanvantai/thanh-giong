@@ -1565,6 +1565,126 @@
   "ghi_chu": "HD Khắc gỗ (06 §0): texture ×4, đặt Sprite2D.scale = ti_le (0,25), offset = −tam_hitbox (px texture), lọc Linear + mipmap. Mọi toạ độ (tam_hitbox, chan, neo_tay) là px texture trong khung 312 × 312 (hình ×1,6, hitbox 4 logic giữ). Chỉ số khung đánh theo hàng (cot 6 — 312 px × 6 ≤ 2048; view đọc cot/hang). neo_tay = bàn tay phải để ghép vu_khi_tay (neo_cam). Khung chết không có neo (vũ khí ẩn).",
   "don_vi": "px"
  },
+ "nhan_vat/ngua_sat.png": {
+  "ti_le": 0.25,
+  "kieu": "ngua",
+  "manh": {
+   "lua0": {
+    "x": 0,
+    "y": 352,
+    "khung": [
+     192,
+     128
+    ],
+    "tam": [
+     10,
+     64
+    ]
+   },
+   "lua1": {
+    "x": 192,
+    "y": 352,
+    "khung": [
+     192,
+     128
+    ],
+    "tam": [
+     10,
+     64
+    ]
+   },
+   "vet_lua0": {
+    "x": 384,
+    "y": 352,
+    "khung": [
+     112,
+     112
+    ],
+    "tam": [
+     56,
+     72
+    ]
+   },
+   "vet_lua1": {
+    "x": 496,
+    "y": 352,
+    "khung": [
+     112,
+     112
+    ],
+    "tam": [
+     56,
+     72
+    ]
+   },
+   "phi0": {
+    "x": 0,
+    "y": 0,
+    "khung": [
+     448,
+     352
+    ],
+    "tam": [
+     220,
+     221
+    ]
+   },
+   "phi1": {
+    "x": 448,
+    "y": 0,
+    "khung": [
+     448,
+     352
+    ],
+    "tam": [
+     220,
+     221
+    ]
+   },
+   "phi2": {
+    "x": 896,
+    "y": 0,
+    "khung": [
+     448,
+     352
+    ],
+    "tam": [
+     220,
+     221
+    ]
+   },
+   "phi3": {
+    "x": 1344,
+    "y": 0,
+    "khung": [
+     448,
+     352
+    ],
+    "tam": [
+     220,
+     221
+    ]
+   }
+  },
+  "tam": [
+   220,
+   221
+  ],
+  "mieng": [
+   394,
+   150
+  ],
+  "so_phi": 4,
+  "fps_goi_y": {
+   "phi": 12,
+   "lua": 10,
+   "vet_lua": 8
+  },
+  "huong_goc": "phai",
+  "beta": "1.2",
+  "ghi_chu": "1.2 Ngựa Sắt (docs/11 §2 #3, luồng B): tuyệt chiêu của Thánh Gióng — lõi = Hóa Rồng (player.dragon_chain); ChainView vẽ khung `phi<i>` tại đầu chuỗi (tâm = `tam` px, đầu ngựa sang phải; sang trái thì lật ngang, nghiêng ±18° theo hướng dọc), mảnh `lua<j>` phun ở `mieng` (gốc = tam của mảnh), `vet_lua<j>` thả dọc vết. Ngựa không bao giờ bị thương. Lửa = đòn người chơi: nghệ / nghệ nhạt / trắng điệp, viền mực, không son.",
+  "don_vi": "px"
+ },
  "nhan_vat/ong_lao_chai.png": {
   "ti_le": 0.25,
   "khung": [
@@ -1707,6 +1827,190 @@
    }
   ],
   "ghi_chu": "Hóa Rồng bản 3 (chơi thử lượt 2): rồng dài ≈ dai_logic (≈ 9 ô), thân ≈ 2 × ban_kinh_than. HÌNH chỉ ở view: lõi giữ 4 đốt khoảng 10, bán kính chạm 14 (vòng chấm in quanh đốt lõi = vùng chạm thật). Thân = mảnh `than_dai` (dải thẳng, +x = về đầu, gốc tam = sống ở s 0; điểm quãng s logic ở x = tam.x − s × px_logic) UỐN theo VẾT LƯỚT của đầu: so_doan đoạn từ s_dau tới s_cuoi, mỗi điểm = vết(s) + pháp tuyến × o, o = bien_do × smoothstep(tu_s, du_s, s) × sin(2π (s / buoc_song − tan_so × t)); lưới tam giác ánh UV dải. Đầu `dau_ngam`/`dau_gam` (cùng ô, há miệng) xoay theo hướng vết, lật dọc khi sang trái, vẽ SAU thân. `may` = mây Đông Sơn (s, lệch ngang o) bám đầu và vây đuôi. fx/vet_nuoc.png thả ở mui_duoi_s. Nhũ chỉ dải mỏng trong gai/bờm (≤ 5% màn). Không bóng đổ, không modulate màu.",
+  "don_vi": "px"
+ },
+ "nhan_vat/thanh_giong.png": {
+  "khung": [
+   312,
+   312
+  ],
+  "khung_px": [
+   312,
+   312
+  ],
+  "ti_le": 0.25,
+  "cot": 6,
+  "hang": 4,
+  "tam_hitbox": [
+   156,
+   218
+  ],
+  "ban_kinh_hitbox": 4,
+  "chan": [
+   156,
+   298
+  ],
+  "lat_ngang_cho_trai_phai": true,
+  "hoat_canh": {
+   "dung_xuong": [
+    0,
+    1
+   ],
+   "chay_xuong": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "nem_xuong": [
+    6,
+    7,
+    8
+   ],
+   "trung_xuong": [
+    9
+   ],
+   "dung_len": [
+    10,
+    11
+   ],
+   "chay_len": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "nem_len": [
+    16,
+    17,
+    18
+   ],
+   "trung_len": [
+    19
+   ],
+   "chet": [
+    20,
+    21,
+    22,
+    23
+   ],
+   "tan_muc": [
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  "fps_goi_y": {
+   "dung": 2,
+   "chay": 10,
+   "nem": 16,
+   "chet": 4
+  },
+  "neo_tay": [
+   [
+    211,
+    198
+   ],
+   [
+    211,
+    204
+   ],
+   [
+    211,
+    202
+   ],
+   [
+    211,
+    200
+   ],
+   [
+    211,
+    190
+   ],
+   [
+    211,
+    196
+   ],
+   [
+    198,
+    150
+   ],
+   [
+    235,
+    221
+   ],
+   [
+    173,
+    238
+   ],
+   [
+    221,
+    173
+   ],
+   [
+    211,
+    198
+   ],
+   [
+    211,
+    204
+   ],
+   [
+    211,
+    202
+   ],
+   [
+    211,
+    200
+   ],
+   [
+    211,
+    190
+   ],
+   [
+    211,
+    196
+   ],
+   [
+    202,
+    141
+   ],
+   [
+    196,
+    121
+   ],
+   [
+    183,
+    169
+   ],
+   [
+    230,
+    170
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "nhun": {
+   "dung": "ve_san",
+   "chay": "thu_tuc"
+  },
+  "beta": "1.2",
+  "ghi_chu": "1.2 Thánh Gióng (docs/11 §2 #2–#5, luồng B): cùng xương / thứ tự 24 khung / neo của long_quan.png (view đổi tờ theo Player.nhan_vat). Thiếu niên áo nâu, giáp ngực sắt đơn sơ, nón sắt. Khung 20–23 (`chet` = `tan_muc`): KHÔNG ngã — dáng đứng, mực dâng từ chân + vũng mực lớn dần; view mờ dần thành mực (shader muc_tan). Tuyệt chiêu vẽ ở nhan_vat/ngua_sat.png.",
   "don_vi": "px"
  },
  "nhan_vat/vu_khi_tay.png": {
