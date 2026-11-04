@@ -6,7 +6,16 @@
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-10-30
+> **Last Updated**: 2026-11-04
+
+## Trạng thái 04/11/2026
+
+**1.0.0 đang bán trên cả hai store** (App Store từ 02/11, app 6828667077; Google Play production, versionCode 2), không quảng cáo, không mua hàng (Stub, quyết định chủ dự án 30/10). Story còn mở vì phần AdMob + mua trong app thuộc 1.0.1:
+
+- Code ở nhánh `kiem-tien-that`, chưa gộp vào `main`, còn dùng mã quảng cáo thử trong `assets/data/kiem_tien.json`. Tài khoản AdMob có thể bị vô hiệu khoảng cuối 11/2026.
+- App Store Connect đã có phiên bản 1.0.1 với tên, phụ đề, từ khóa, mô tả mới; còn thiếu build, What's New vi + en, và phải sửa ghi chú App Review (đang ghi không có quảng cáo, không mua hàng).
+
+---
 
 ## Context
 
@@ -28,14 +37,14 @@
 
 *Từ brief (MVP 7, Build order 5), `docs/08 §1` (M5–M6), `§4` (checklist store), `§6` (câu hỏi mở):*
 
-- [ ] Biểu tượng 512 px (Play) và 1024 px (App Store) + biểu tượng thích ứng; ≥ 4 ảnh store vi + en; feature graphic 1024 × 500.
-- [ ] Mô tả ngắn (≤ 80 ký tự) và dài, vi + en, không nhắc tên game khác (kể cả "Archero"), đã khóa lời sau đối chiếu truyền thuyết; chính sách quyền riêng tư có URL công khai và email hỗ trợ.
-- [ ] Phân loại nội dung IARC / App Store ≈ 12+; Google Play khai đối tượng 13+; Data Safety và App Privacy + privacy manifest khai đúng.
-- [ ] Android: `package/unique_name` thật (hiện `com.example.laclongquan`), keystore phát hành cất ngoài repo có sao lưu, AAB 64-bit, target API theo yêu cầu hiện hành, Play App Signing; lên track thử nghiệm nội bộ.
-- [ ] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`.
-- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng.
-- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt.
-- [ ] Game có mặt trên Google Play và App Store.
+- [x] Biểu tượng 512 px (Play) và 1024 px (App Store) + biểu tượng thích ứng; ≥ 4 ảnh store vi + en; feature graphic 1024 × 500.
+- [x] Mô tả ngắn (≤ 80 ký tự) và dài, vi + en, không nhắc tên game khác (kể cả "Archero"), đã khóa lời sau đối chiếu truyền thuyết; chính sách quyền riêng tư có URL công khai và email hỗ trợ.
+- [x] Phân loại nội dung IARC / App Store ≈ 12+; Google Play khai đối tượng 13+; Data Safety và App Privacy + privacy manifest khai đúng.
+- [x] Android: `package/unique_name` thật (`studio.boolery.laclongquan`), keystore phát hành cất ngoài repo có sao lưu, AAB 64-bit, target API theo yêu cầu hiện hành, Play App Signing; lên track thử nghiệm nội bộ.
+- [ ] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(1.0.1, nhánh `kiem-tien-that`)*
+- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(1.0.1, nhánh `kiem-tien-that`)*
+- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(Build, TestFlight và nộp duyệt đã xong với 1.0.0; template simulator chưa kiểm lại.)*
+- [x] Game có mặt trên Google Play và App Store.
 
 ---
 
@@ -74,7 +83,7 @@
 **Story Type**: Integration
 **Required evidence**: báo cáo trong `bao-cao/` cho từng mục: quảng cáo thử, mua sandbox, TestFlight, track nội bộ Play; ảnh chụp trang store khi đã lên.
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Một phần: `production/qa/evidence/story-008/` (bản release trên Pixel 3). Còn thiếu quảng cáo thử, mua sandbox, ảnh chụp trang store.
 
 ---
 

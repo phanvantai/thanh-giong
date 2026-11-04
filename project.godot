@@ -11,7 +11,7 @@ config/name_localized={
 "en": "Lạc Long Quân",
 "vi": "Lạc Long Quân"
 }
-config/description="Roguelite hành động màn dọc một ngón cái theo truyền thuyết Lạc Long Quân."
+config/description="Roguelite hành động màn dọc chơi một tay theo truyền thuyết Lạc Long Quân."
 config/version="1.0.0"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/bieu_tuong_app/icon_1024.png"

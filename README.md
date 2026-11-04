@@ -1,16 +1,16 @@
 # Lạc Long Quân: Trừ Yêu
 
-Roguelite hành động trên điện thoại (màn hình dọc, một ngón cái): Lạc Long Quân lên bờ Lĩnh Nam, đánh qua từng phòng để trừ
+Roguelite hành động trên điện thoại (màn hình dọc, chơi một tay): Lạc Long Quân lên bờ Lĩnh Nam, đánh qua từng phòng để trừ
 **Ngư Tinh** ngoài Biển Đông, **Hồ Tinh** chín đuôi ở Long Biên và **Mộc Tinh** trong rừng núi phía tây. Kéo để chạy né, thả tay là tự đánh;
 mỗi phòng xong chọn 1 trong 3 kỹ năng Ngũ hành; mỗi chương kết bằng một trận trùm theo đúng tích — chương 1–2 thêm một sự tích địa danh
 (ba khúc Ngư Tinh, Đầm Xác Cáo – Hồ Tây), chương 3 là cảnh tiếng chiêng trống đuổi Mộc Tinh đi.
 
-Làm bằng **Godot 4.7.2**, phát hành Google Play và App Store, **miễn phí + quảng cáo có thưởng do người chơi tự chọn + một gói mua một lần**.
+Làm bằng **Godot 4.7.2**, phát hành Google Play và App Store, **miễn phí; từ 1.0.1 thêm quảng cáo có thưởng do người chơi tự chọn + một gói mua một lần**.
 Toàn bộ hình (khắc gỗ & mực HD) và âm thanh sinh bằng code. Thư mục tên `lac-long-quan` (tên mã dự án).
 
-Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự) · phụ đề: *Truyền thuyết Việt* · tiếng Anh: cùng tên (30/10/2026).
+Tên trên store: **Lạc Long Quân: Trừ Yêu** (22 ký tự). Từ 1.0.1: tên tiếng Anh **Lạc Long Quân: Dragon Legend**, phụ đề *Hành động chơi một tay* / *Vietnam Myth Roguelite Action* ([mô tả store](production/release/mo-ta-store.md)).
 
-**Trạng thái: M0a – Tài liệu xong** (bộ tài liệu 01–09 chốt 18/10/2026); tiếp theo **M0b – Nền tảng kỹ thuật**, xem [08](docs/08-ke-hoach.md).
+**Trạng thái (04/11/2026): 1.0.0 đang bán** trên [Google Play](https://play.google.com/store/apps/details?id=studio.boolery.laclongquan) và [App Store](https://apps.apple.com/app/id6828667077), miễn phí, chưa có quảng cáo và mua hàng. Tiếp theo: **1.0.1** (AdMob + mua trong app, nhánh `kiem-tien-that`), xem [story 008](production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md).
 Project Godot nằm ở gốc repo theo bố cục Claude Code Game Studios: code `src/`, asset + dữ liệu `assets/`, test `tests/` (cách build: `docs/BUILD.md`, kiểm thử: `docs/TESTING.md`).
 
 ## Tài liệu
@@ -34,7 +34,7 @@ Người mới đọc theo thứ tự: 01 → 02 → 03; người lập trình �
 | Vấn đề | Quyết định | Ở đâu |
 |---|---|---|
 | Engine | Godot 4.7.2-stable (ghim cứng), GDScript có kiểu, renderer Compatibility | 07 §1 |
-| Thể loại | Roguelite đánh từng phòng, một ngón cái: kéo để chạy, thả tay thì sau 0,08 giây tự đánh | 02 §2 |
+| Thể loại | Roguelite đánh từng phòng, chơi một tay: kéo để chạy, thả tay thì sau 0,08 giây tự đánh | 02 §2 |
 | Tuyệt chiêu | **Hóa Rồng**: chạm đúp (luật chặt) khi thanh Long Khí đầy, lướt 2,0 giây bất tử; có tùy chọn tự kích hoạt | 02 §3 |
 | Màn hình | Dọc; **đơn vị logic 270 × 480** (mô phỏng, phòng 16 × 26 ô, không cuộn camera); **hiển thị HD**: texture ×4, scale `fractional`, lọc Linear (đổi 19/10/2026) | 05 §1, 06 §0.3, 07 §4 |
 | Nhân vật | Một: Lạc Long Quân. Âu Cơ chơi được để bản 1.1 | 01 §5 |
