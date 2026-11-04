@@ -1,7 +1,7 @@
 {
-  "_ghi_chu": "Trùm chương 5 — Yêu Khói Binh (docs/11 §2 #8–#9, 1.2 \"Ngựa sắt\"). Sáng tạo của game: yêu vật sinh từ khói lửa binh đao (§2 #6; không phải người, không có chữ 'Ân'). Bụi tre / Tre Ngà lấy từ bản kể phổ biến (N7: Gióng nhổ tre quật giặc); cơ chế là sáng tạo. AI: src/core/boss/yeu_khoi_binh.gd (extends CaoChungAI; logic bụi tre theo khuôn chum mực giao_long.gd, có bot_goal). Sơ đồ c5_tru (bố cục c3_tru, 4 ô T = 4 bụi tre, nền mới). Máu khởi điểm 6.000 (Ác Mộng ×1,6 = 9.600 do lõi nhân); bot sẽ chỉnh (mục tiêu 90–150 s, Tre Ngà trung vị ≥ 3 lần/trận, docs/11 §6). Pha 1 'Gươm sắt' không giáp; từ pha 2 khói dày ×0,5; Tre Ngà 7 s ×1,5. Mỗi lúc 1 bụi sáng; bụi kế sáng sau 12 s (pha 3: 8 s). Pha 3: câu 'Ta là Thiên Tướng!' (我是天將, N1) + gọi Lốc Lửa. Hết máu: tan thành khói (không cảnh chết). Bộ đòn A–E không có trong docs/11 — đặt theo khuôn Giao Long (vòng / quạt có vạch / lao / dải), chờ game-designer duyệt.",
+  "_ghi_chu": "Trùm chương 5 — Yêu Khói Binh (docs/11 §2 #8–#9, 1.2 \"Ngựa sắt\"). Sáng tạo của game: yêu vật sinh từ khói lửa binh đao (§2 #6; không phải người, không có chữ 'Ân'). Bụi tre / Tre Ngà lấy từ bản kể phổ biến (N7: Gióng nhổ tre quật giặc); cơ chế là sáng tạo. AI: src/core/boss/yeu_khoi_binh.gd (extends CaoChungAI; logic bụi tre theo khuôn chum mực giao_long.gd, có bot_goal). Sơ đồ c5_tru (bố cục c3_tru, 4 ô T = 4 bụi tre, nền mới). Máu 7.000 (khởi điểm 6.000; Ác Mộng ×1,6 = 11.200 do lõi nhân) — chỉnh bằng bot 04/11 (bao-cao/2026-11-04-can-bang-c5-1.2.md; mục tiêu docs/11 §6: 90–150 s, Tre Ngà trung vị ≥ 3 lần/trận). Pha 1 'Gươm sắt' không giáp; từ pha 2 khói dày ×0,5; Tre Ngà 7 s ×1,5. Mỗi lúc 1 bụi sáng; bụi kế sáng sau 12 s (pha 3: 8 s). Pha 3: câu 'Ta là Thiên Tướng!' (我是天將, N1) + gọi Lốc Lửa. Hết máu: tan thành khói (không cảnh chết). Bộ đòn A–E không có trong docs/11 — đặt theo khuôn Giao Long (vòng / quạt có vạch / lao / dải), chờ game-designer duyệt.",
   "_luoc_do": {
-    "mau": "máu gốc (docs/11 §2 #8: 6.000 khởi điểm)",
+    "mau": "máu gốc (docs/11 §2 #8: 6.000 khởi điểm → 7.000 sau cân bằng bot 04/11)",
     "v_tb": "hệ số V trung bình dự tính ≈ 0,8 (pha 1 ×1,0; pha 2–3 ×0,5 / Tre Ngà ×1,5) — bot đo lại",
     "nguong_pha": "66% / 33%",
     "giap": "pha_1 (×1,0 — không giáp), khoi (×0,5 từ pha 2), tre_nga (×1,5 khi người chơi đang có Tre Ngà, mọi pha)",
@@ -14,7 +14,7 @@
   "id": "yeu_khoi_binh",
   "nhan": "sang_tao",
   "beta": "1.2",
-  "mau": 6000,
+  "mau": 7000,
   "v_tb": 0.8,
   "nguong_pha": [0.66, 0.33],
   "ten_pha": ["pha.yeu_khoi_binh.1", "pha.yeu_khoi_binh.2", "pha.yeu_khoi_binh.3"],

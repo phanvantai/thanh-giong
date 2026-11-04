@@ -617,6 +617,54 @@ func test_hud_bo_cuc_va_cua(t: Object) -> bool:
 	return true
 
 
+## 1.2 Thánh Gióng (docs/11 §2 #4): HUD hiện "Lớn Bổng +N" (N = RunState.lon_bong) cùng hàng chữ vùng, không chạm chữ vùng / Phòng /
+## vỏ sò / nút ≡, cả bản vi lẫn en (en dài thì rút còn "+N"). Long Quân không có chữ này.
+func test_hud_lon_bong_giong(t: Object) -> bool:
+	var old := TranslationServer.get_locale()
+	for lang: String in ["vi", "en"]:
+		TranslationServer.set_locale(lang)
+		var rc := _make_run(t)
+		if rc == null:
+			t.check(false, "dựng được run.tscn")
+			TranslationServer.set_locale(old)
+			return true
+		var st := RunState.new()
+		st.seed_value = 5
+		st.chapter = 5
+		st.nhan_vat = RunState.THANH_GIONG
+		st.debug = {"bat_tu": true}
+		rc.start_new(st.to_header())
+		var hud := rc.get_node("HUD") as Hud
+		rc.world.state.room_index = 20
+		rc.world.state.lon_bong = 30
+		rc.world.state.shells = 9999
+		rc.world.player.hp_max = 110
+		rc.world.player.hp = 110
+		_frame(rc)
+		_frame(rc)
+		var lb := hud.lon_bong_rect()
+		t.check(lb.size.x > 0.0, "%s: Gióng có chữ Lớn Bổng" % lang)
+		t.check(hud._lon_bong_label.text.find("+30") >= 0, "%s: chữ ghi +30: '%s'" % [lang, hud._lon_bong_label.text])
+		t.check(not lb.intersects(hud.chapter_label_rect()), "%s: Lớn Bổng không chạm chữ vùng: %s / %s" % [lang, lb, hud.chapter_label_rect()])
+		t.check(not lb.intersects(hud.room_label_rect()), "%s: không chạm chữ Phòng" % lang)
+		t.check(not lb.intersects(hud.pause_rect()), "%s: không chạm nút ≡: %s / %s" % [lang, lb, hud.pause_rect()])
+		var sr := Rect2(hud._shell_label.position, Vector2(Hud._text_w(hud._shell_label), 12))   # ô chữ như room_label_rect (cao 12)
+		t.check(not lb.intersects(sr), "%s: không chạm số vỏ sò: %s / %s" % [lang, lb, sr])
+		t.check(lb.position.x >= Hud.HP_BAR.end.x + 2.0 and lb.end.x <= 270.0, "%s: nằm trong khung 270 px: %s" % [lang, lb])
+		t.check(lb.end.y <= Hud.BAND_H, "%s: nằm trong dải HUD: %s" % [lang, lb])
+		if lang == "vi":
+			t.check(hud._lon_bong_label.text.begins_with("Lớn Bổng"), "vi: đủ chữ 'Lớn Bổng +30': '%s'" % hud._lon_bong_label.text)
+		_free_run(t, rc)
+	TranslationServer.set_locale(old)
+	var rq := _make_run(t)
+	if rq != null:
+		rq.start_new(_header(5))
+		_frame(rq)
+		t.eq((rq.get_node("HUD") as Hud).lon_bong_rect().size.x, 0.0, "Long Quân: không có chữ Lớn Bổng")
+		_free_run(t, rq)
+	return true
+
+
 ## Báo trước (06 §6): đỏ son alpha 35% → 60% (phần đầy ghép lên nền), nhấp không nhạt quá PULSE_DEPTH.
 func test_bao_truoc_alpha(t: Object) -> bool:
 	var a := TelegraphView.fill_alpha(0.35, 0.6, 0.0)

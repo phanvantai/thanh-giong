@@ -1,0 +1,56 @@
+# c5_yeu_khoi_binh.txt — Yêu Khói Binh phòng 20 chương 5 (docs/11 §2 #8–#9, src/core/boss/yeu_khoi_binh.gd): Gióng đi tới bụi tre đang
+# sáng → nhổ tre, được Tre Ngà 7 s (trùm nhận ×1,5) → chụp ảnh → bụi kế sáng sau 12 s → đi tới bụi thứ hai → chụp lần hai. Luồng cân bằng
+# + QA, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c5_yeu_khoi_binh.txt --seed=5 --bat-tu --chuong=5 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu
+# Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c5_yeu_khoi_binh.txt <cờ trên> --toc=4
+# Sơ đồ c5_tru (bố cục c3_tru, nền mới Chân Núi Trâu Sơn): 4 bụi tre `T` ở (3,12) (12,12) (3,21) (12,21) — tâm (56,200) (200,200) (56,344)
+# (200,344); ô P (8,24) — tâm (136,392). Bụi sáng lần lượt theo thứ tự đó (bụi đầu ~2 s sau gầm mở đầu 1,2 s), mỗi lúc chỉ 1 bụi; cách tâm
+# bụi đang sáng ≤ 18 px là nhổ tre. Gióng chạy 84 px/s. Đường tới bụi đầu: sang trái theo hàng 24 tới cột 4 (x 72), rồi đi thẳng lên dọc
+# cột 4 (né khe nước cột 7–8 hàng 14–19). Chưa có mục `kiem` cho bụi tre / Tre Ngà — đọc gián tiếp: vi_tri ≤ 18 px khỏi tâm bụi, và máu trùm
+# tụt nhanh ≈ 1,5 lần so với đứng ở ô P (pha 1 không giáp). Giá trị mong đợi: tests/kich_ban/README.md (mục Chương 5).
+
+# --- 1. Đầu trận: pha 1, máu đầy, đứng ở ô P ---
+cho 1.5
+kiem loai_phong          # trum
+kiem so_do               # c5_tru
+kiem trum_pha            # 1
+kiem trum_mau            # 7000/7000
+kiem mau                 # 80/80
+anh c5_ykb_dau.png       # Yêu Khói Binh (khói, không phải người), 4 bụi tre chưa sáng
+
+# --- 2. Đi trước sang cột 4 (x 72) rồi chờ bụi đầu (56,200) sáng ---
+giu 135 330
+keo -30 0 0.05
+cho 0.76
+nha
+kiem vi_tri              # 71,392
+cho 1.0
+anh c5_bui_sang.png      # bụi trên trái đang sáng (hiểu ngay là "tới đây"?)
+giu 135 330
+keo 0 -30 0.05
+cho 2.3
+nha
+kiem vi_tri              # 70,198 (14 px khỏi tâm bụi 56,200 → nhổ tre)
+cho 0.3
+kiem trum_mau            # 6853/7000 (mốc để so)
+anh c5_tre_nga.png       # Gióng cầm Tre Ngà, bụi vừa nhổ tắt sáng (bụi vẫn đứng — tre không bị phá)
+
+# --- 3. Đứng tự đánh trong Tre Ngà ---
+cho 6.5
+kiem trum_mau            # 6300/7000 (−553 sau mốc; đối chứng đứng ở P không nhổ tre: −290 cùng quãng)
+kiem trum_pha            # 1
+kiem mau                 # 80/80 (bất tử)
+
+# --- 4. Bụi thứ hai (200,200) sáng 12 s sau lúc nhổ bụi đầu → đi sang phải dọc hàng 12 ---
+cho 5.5
+anh c5_bui_2_sang.png
+giu 135 330
+keo 30 0 0.05
+cho 1.5
+nha
+kiem vi_tri              # 187,197 (13 px khỏi tâm bụi 200,200)
+cho 0.3
+anh c5_tre_nga_2.png
+cho 3.0
+kiem trum_mau            # 5832/7000 (Tre Ngà lần 2)
+thoat

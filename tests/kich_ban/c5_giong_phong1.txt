@@ -1,0 +1,50 @@
+# c5_giong_phong1.txt — Thánh Gióng ở chương 5 phòng 1 (1.2 "Ngựa sắt", docs/11 §2 #2–#4): Gióng 80 máu, đứng tự đánh nạp khí, đầy thì
+# chạm đúp → Ngựa Sắt (đúng cơ chế Hóa Rồng: trạng thái `dragon`, 3,0 s, tự lao, bất tử) → hết → phòng sạch → chọn thẻ → Lớn Bổng +2 máu
+# tối đa (80 → 82) và hồi 2. Luồng cân bằng + QA, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c5_giong_phong1.txt --seed=5 --chuong=5 --phong=1 --long-khi=94 --bat-tu
+#       rồi LLQ_P3=<tên> tools/pixel3.sh doi && LLQ_P3=<tên> tools/pixel3.sh lay_anh production/qa/evidence/1.2-ngua-sat/c5_giong/
+# Headless (chỉ phần kiem; `anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c5_giong_phong1.txt <cờ trên> --toc=4
+# --chuong=5 tự bật bản 1.2 (docs/11 §2 #1, TinhNangBeta.doc_co). Không có mục `kiem lon_bong`: đọc qua `mau` (máu tối đa 80 → 82 sau phòng
+# chiến đấu đầu) và chữ "Lớn Bổng +N" trên HUD (ảnh). Giá trị mong đợi: tests/kich_ban/README.md (mục Chương 5).
+
+# --- 1. Vào phòng 1: Gióng 80 máu, khí 94 (cờ), đứng ở ô P ---
+cho 1.0
+kiem man_hinh            # phong
+kiem phong               # 1
+kiem so_do               # c5_01
+kiem mau                 # 80/80 (Gióng; Long Quân 100)
+kiem long_khi            # 96 (cờ 94 + quái vừa hiện)
+kiem vi_tri              # 136,392
+anh c5_p1_dau.png        # HUD: "Lớn Bổng +0" cạnh nút ≡; Gióng đứng (trang nghiêm, không phải trẻ con nghịch)
+
+# --- 2. Đứng tự đánh 3 s → khí đầy ---
+cho 3.0
+kiem long_khi            # 100
+kiem so_quai             # 2 (phòng chưa sạch)
+anh c5_p1_khi_day.png    # dải gợi ý "chạm nhanh hai lần để cưỡi Ngựa Sắt"
+
+# --- 3. Chạm đúp → Ngựa Sắt (trạng thái chung `dragon` = tuyệt chiêu), khí về 0 ---
+cham_dup 135 300
+cho 0.05
+kiem trang_thai          # dragon
+kiem long_khi            # 0
+cho 0.6
+anh c5_ngua_sat.png      # ngựa sắt phun lửa + vệt lửa thay chuỗi rồng; băng đáy "NGỰA SẮT"
+cho 0.8
+anh c5_ngua_sat_2.png
+
+# --- 4. Hết 3,0 s → trở lại đi bộ ---
+cho 1.8
+kiem trang_thai          # không còn dragon
+kiem mau                 # 82/82 — Ngựa Sắt đã quét sạch 2 quái phòng 1 → Lớn Bổng +2 (máu tối đa 80 → 82, hồi 2)
+
+# --- 5. Màn chọn thẻ (phòng đã sạch) → vào lại phòng: Lớn Bổng giữ +2 ---
+cho_the
+kiem man_hinh            # chon_the
+kiem mau                 # 82/82
+chon 1
+cho 0.5
+kiem man_hinh            # phong
+kiem mau                 # 82/82
+anh c5_lon_bong_2.png    # HUD "Lớn Bổng +2"
+thoat

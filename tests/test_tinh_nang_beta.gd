@@ -138,7 +138,7 @@ func test_ho_so_quyet_dinh(t: Object) -> bool:
 	t.check(TinhNangBeta.dat("1.1", true), "bật 1.1")
 	t.check(Unlocks.built_chapters().has(4), "bật qua hồ sơ: có chương 4")
 	t.check(not TinhNangBeta.dao("1.1"), "dao(1.1) → tắt")
-	t.eq(Unlocks.built_chapters(), [1, 2, 3], "tắt qua hồ sơ: 1–3")
+	t.eq(Unlocks.built_chapters(), [1, 2, 3, 5], "tắt 1.1 qua hồ sơ (1.2 vẫn bật từ dòng trên): 1–3 + 5")
 	# Hồ sơ của bản một công tắc (04/11) ghi bool.
 	Profile.set_setting("beta", true)
 	TinhNangBeta.xoa_dem()

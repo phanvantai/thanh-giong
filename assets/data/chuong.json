@@ -157,7 +157,7 @@
     },
     {
       "id": 5, "beta": "1.2",
-      "_ghi_chu": "Chương 5 Vũ Ninh (1.2 \"Ngựa sắt\", docs/11 §2 #1, #6–#11, §3). Thánh Gióng chơi (nguoi_choi.json › nhan_vat.theo_chuong, luồng B). 10 sơ đồ chiến đấu c5_01–c5_10 dùng lại bố cục + nền c1 ban ngày (bỏ c1_02, c1_06 — hai sơ đồ trùng khuôn): c5_01←c1_01, 02←03, 03←04, 04←05, 05←07, 06←08, 07←09, 08←10, 09←11, 10←12 — nhịp như chương 1 (c5_08 Bến Đò Tàn cấp 3 từ 12 qua tu_phong của sơ đồ; c5_09 Hai Ao Tròn từ 16; c5_10 Lò Rèn Sắt chỉ phòng 19 ×3). Vật thể: luật chương 1, vat_the.json › theo_chuong.5 chỉ nhân sát thương ×1,5. c5_phu = bố cục + nền c3_phu (Châu Chấu Chúa, sáu tảng đá), c5_tru Chân Núi Trâu Sơn (Yêu Khói Binh, bố cục c3_tru: 4 bụi tre `T`, nền mới). Quái §3 (đều sáng tạo): Lốc Lửa + Bù Nhìn Rơm phòng 1, Châu Chấu Lửa 2, Mối Đất 3, Quạ Khói 4. he_so_so 2,4 (§3), tran_dan 60. Nhạc: nh_c5 Trâu Sơn (§2 #17, tools/sinh_am/nhac.py); trùm phụ / trùm vẫn nh_trum. `nhuom` = nhuộm ấm lúc chạy (§2 #11: shader chỉ làm tối nên dùng nền ban ngày c1). Số quái / trùm là khởi điểm, bot sẽ chỉnh.",
+      "_ghi_chu": "Chương 5 Vũ Ninh (1.2 \"Ngựa sắt\", docs/11 §2 #1, #6–#11, §3). Thánh Gióng chơi (nguoi_choi.json › nhan_vat.theo_chuong, luồng B). 10 sơ đồ chiến đấu c5_01–c5_10 dùng lại bố cục + nền c1 ban ngày (bỏ c1_02, c1_06 — hai sơ đồ trùng khuôn): c5_01←c1_01, 02←03, 03←04, 04←05, 05←07, 06←08, 07←09, 08←10, 09←11, 10←12 — nhịp như chương 1 (c5_08 Bến Đò Tàn cấp 3 từ 12 qua tu_phong của sơ đồ; c5_09 Hai Ao Tròn từ 16; c5_10 Lò Rèn Sắt chỉ phòng 19 ×3). Vật thể: luật chương 1, vat_the.json › theo_chuong.5 chỉ nhân sát thương ×1,5. c5_phu = bố cục + nền c3_phu (Châu Chấu Chúa, sáu tảng đá), c5_tru Chân Núi Trâu Sơn (Yêu Khói Binh, bố cục c3_tru: 4 bụi tre `T`, nền mới). Quái §3 (đều sáng tạo): Lốc Lửa + Bù Nhìn Rơm phòng 1, Châu Chấu Lửa 2, Quạ Khói 4, Mối Đất 6 (cân bằng bot 04/11: 3 → 6, bao-cao/2026-11-04-can-bang-c5-1.2.md). he_so_so 2,4 (§3), tran_dan 60. Nhạc: nh_c5 Trâu Sơn (§2 #17, tools/sinh_am/nhac.py; trùm phụ / trùm vẫn nh_trum). `nhuom` = nhuộm ấm lúc chạy (§2 #11: shader chỉ làm tối nên dùng nền ban ngày c1). Số quái / trùm đã chỉnh bằng bot (bao-cao/2026-11-04-can-bang-c5-1.2.md).",
       "thu_tu_phong": ["chien_dau", "chien_dau", "chien_dau", "chien_dau", "mieu",
                        "chien_dau", "chien_dau", "chien_dau", "chien_dau", "phu",
                        "cho", "chien_dau", "chien_dau", "chien_dau", "mieu",
@@ -173,7 +173,7 @@
       "trum_phu": "chau_chau_chua",
       "trum": "yeu_khoi_binh",
       "quai": ["loc_lua", "bu_nhin_rom", "chau_chau_lua", "qua_khoi", "moi_dat"],
-      "quai_tu_phong": { "loc_lua": 1, "bu_nhin_rom": 1, "chau_chau_lua": 2, "moi_dat": 3, "qua_khoi": 4 },
+      "quai_tu_phong": { "loc_lua": 1, "bu_nhin_rom": 1, "chau_chau_lua": 2, "moi_dat": 6, "qua_khoi": 4 },
       "yeu_to_tu_phong": { "o": 1, "t": 1, "x": 2, "n": 2, ",": 3, "z": 6, "|": 6, "^": 6 },
       "cap_toi_da_theo_phong": [1, 2, 2, 2, 0, 2, 2, 2, 2, 0, 0, 3, 3, 3, 0, 3, 3, 3, 3, 0],
       "cap_toi_thieu_theo_phong": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 2, 2, 2, 3, 0],

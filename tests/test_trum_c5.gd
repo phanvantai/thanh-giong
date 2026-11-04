@@ -122,11 +122,11 @@ func test_yeu_khoi_binh_vao_tran(t: Object) -> bool:
 		return true
 	t.eq(b.kind, "yeu_khoi_binh", "kind")
 	t.check(not b.sub_boss, "trùm chương")
-	t.near(b.hp_max, 6000.0, 0.001, "máu 6.000 (§2 #8)")
+	t.near(b.hp_max, 7000.0, 0.001, "máu 7.000 (§2 #8 khởi điểm 6.000, cân bằng bot 04/11)")
 	t.check(b.ai[0] is YeuKhoiBinhAI, "AI YeuKhoiBinhAI")
 	var ai := b.ai[0] as YeuKhoiBinhAI
 	t.eq(ai.drum_cells.size(), 4, "4 bụi tre `T`")
-	t.near(world_at(20, 1, true).get_boss().hp_max, 9600.0, 0.001, "Ác Mộng 9.600")
+	t.near(world_at(20, 1, true).get_boss().hp_max, 11200.0, 0.001, "Ác Mộng 11.200")
 	return true
 
 

@@ -1,0 +1,75 @@
+# c5_tranh.txt — tranh truyện chương 5 (docs/11 §2 #12, §4): Làng → Chọn chương › Vũ Ninh (thẻ "V") › VÀO lần đầu → t13 Ông lão → t14 Cậu
+# bé → lượt (phòng 20, Yêu Khói Binh) → nhổ Tre Ngà ở bụi đầu rồi đứng tự đánh tới khi trùm tan thành khói → Kết quả → Về Làng → t15 Thiên
+# Tướng → t16 Núi Sóc → ket_3 → Làng. Hồ sơ mẫu day_du (đã thắng chương 1–3; chỉ bật 1.2 nên chương 4 ẩn và chương 5 mở nhờ thắng chương
+# 3 — docs/11 §2 #10). Luồng cân bằng + QA, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c5_tranh.txt --seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu --ho-so=res://tests/ho_so/day_du.json --beta=1.2
+#       Tiếng Anh: thêm --ngon-ngu=en (kịch bản dùng chữ nút vi — chạy bản en bằng tay theo cùng đường).
+# Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c5_tranh.txt <cờ trên> --toc=4
+# Mục chính: chữ tranh vừa khung 4 dòng (docs/11 §4); nhãn: t13–t16 tuong_truyen, ket_3 sang_tao; giặc chỉ là bóng không mặt (§2 #6);
+# t16 bay về trời phải SÁNG, không giống cảnh chết (§2 #16). Giá trị mong đợi: tests/kich_ban/README.md (mục Chương 5).
+
+# --- 1. Làng → Chọn chương → Vũ Ninh ---
+kiem man_hinh            # lang
+nut Lên đường
+nut Long Biên
+nut Rừng Thiêng
+nut Vũ Ninh
+kiem lua_chon            # the=5:mo,do_kho=thuong,vu_khi=lao_dong
+cho 0.6
+anh c5_chon_chuong_5.png # thẻ "V", không có Phong Châu (1.1 tắt)
+
+# --- 2. VÀO lần đầu → t13 → t14 ---
+nut VÀO
+kiem man_hinh            # tranh
+kiem tranh               # t13_ong_lao:1/2,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c5_t13.png
+nut Tiếp
+kiem tranh               # t14_cau_be:2/2,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c5_t14.png
+nut Tiếp
+kiem man_hinh            # hanh_trang (ô Hành Trang của day_du)
+chon 1
+cho 0.5
+kiem man_hinh            # phong
+kiem phong               # 20
+kiem so_do               # c5_tru
+kiem mau                 # 115/115 (Gióng 80 + Mặt Trống đủ của day_du)
+
+# --- 3. Yêu Khói Binh: nhổ Tre Ngà ở bụi đầu (như c5_yeu_khoi_binh.txt) rồi đứng tự đánh tới khi trùm tan thành khói ---
+cho 1.5
+giu 135 330
+keo -30 0 0.05
+cho 0.76
+nha
+cho 1.0
+giu 135 330
+keo 0 -30 0.05
+cho 2.3
+nha
+cho 300.0
+cho_ket_qua
+cho 4
+kiem man_hinh            # ket_qua
+anh c5_ket_qua.png
+nut Về Làng
+
+# --- 4. Tranh thắng chương 5: t15 → t16 → ket_3 ---
+kiem man_hinh            # tranh
+kiem tranh               # t15_thien_tuong:1/3,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c5_t15.png           # "Ta là Thiên Tướng!"; giặc tan chạy / quỳ hàng, bóng không mặt
+nut Tiếp
+kiem tranh               # t16_nui_soc:2/3,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c5_t16.png           # bay về trời: sáng, không giống cảnh chết
+nut Tiếp
+kiem man_hinh            # ket
+kiem tranh               # ket_3:3/3,nhan=sang_tao,hinh=khong
+cho 0.6
+anh c5_ket_3.png
+nut Về Làng
+kiem man_hinh            # lang
+kiem tranh_da_xem        # t13_ong_lao,t14_cau_be,t15_thien_tuong,t16_nui_soc,ket_3
+thoat
