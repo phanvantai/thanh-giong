@@ -10,7 +10,7 @@
 cho 0.5
 kiem man_hinh            # lang
 kiem lang                # chon_chuong,mat_trong,lo_duc,thu_tich,thanh_tuu,trang_phuc,thu_thach,ruong,cua_hang
-kiem thanh_tuu           # xong:2/25,nhan:0,cho:tt01+tt02
+kiem thanh_tuu           # xong:2/27,nhan:0,cho:tt01+tt02
 kiem tien                # vo_so=700,ngoc_trai=330
 cho 0.3
 anh meta_lang.png
@@ -22,7 +22,7 @@ cho 0.3
 anh meta_thanh_tuu.png
 nut Nhận Lên bờ
 kiem tien                # vo_so=700,ngoc_trai=340
-kiem thanh_tuu           # xong:2/25,nhan:1,cho:tt02
+kiem thanh_tuu           # xong:2/27,nhan:1,cho:tt02
 kiem thong_bao           # Lên bờ: +10 Ngọc Trai
 cho 0.3
 anh meta_thanh_tuu_nhan.png

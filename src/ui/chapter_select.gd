@@ -9,6 +9,9 @@ extends Control
 ## Công tắc Thường / Ác Mộng chỉ hiện khi chương đã thắng Thường. Hàng vũ khí 4 ô (02 §6): đã mở có cấp và chọn được, chưa mở là bóng
 ## (`ui/man/vu_khi_lon.png › <id>_khoa`; chạm thì dòng mô tả nói điều kiện mở). Nút **VÀO** → `start_requested({chuong, do_kho, vu_khi})`.
 ##
+## Bản 1.1: 4 thẻ (Unlocks.CHAPTER_COUNT); thẻ IV dùng lại hình thẻ III nhuộm chàm (CARD_REUSE); chưa có hàng 4 trong chuong.json →
+## "Sắp có".
+##
 ## Ví dụ (main.gd):
 ##   var cs := ChapterSelect.new(); cs.safe_top = _safe_top; cs.choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
 ##   cs.start_requested.connect(func(c: Dictionary) -> void: ...); cs.back_requested.connect(...); add_child(cs)
@@ -27,7 +30,11 @@ const CARD := Vector2(160, 240)
 const SIDE_SCALE := 0.82
 const SIDE_DX := 122.0                  # tâm thẻ bên cách tâm thẻ giữa (px logic) — thẻ bên lộ ≈ 1/3 ở màn 270
 const SWIPE_PX := 24.0
-const ROMAN: PackedStringArray = ["I", "II", "III"]
+const ROMAN: PackedStringArray = ["I", "II", "III", "IV"]
+## Tờ thẻ chỉ có 3 hình (chuong_1..3 + bản _khoa). Chương sau dùng lại hình của chương có sẵn, nhuộm khác (bản 1.1, docs/10 §4 #14:
+## Phong Châu là đất trung du nên dùng lại thẻ rừng chương 3, nhuộm chàm — không thêm hình mới). n → [ô gốc 0-based, màu nhuộm].
+const CARD_ART_COUNT := 3
+const CARD_REUSE := {4: [2, Color(0.74, 0.86, 1.0)]}
 const SLOT := Vector2(44, 44)
 
 var safe_top: float = 0.0
@@ -131,12 +138,21 @@ func _build_cards(vp: Vector2) -> void:
 		b.tooltip_text = chapter_name(n)
 		b.size = CARD
 		b.pivot_offset = CARD / 2.0
-		var cell := UiKit.cell(THE, i + (3 if st == "khoa" else 0))
+		var art := i
+		var tint := Color.WHITE
+		if i >= CARD_ART_COUNT:
+			var reuse: Array = CARD_REUSE.get(n, [CARD_ART_COUNT - 1, Color.WHITE])
+			art = int(reuse[0])
+			tint = reuse[1]
+		var cell := UiKit.cell(THE, art + (CARD_ART_COUNT if st == "khoa" else 0))
 		if cell != null:
-			b.add_child(UiKit.icon_rect(cell, CARD))
+			var art_rect := UiKit.icon_rect(cell, CARD)
+			art_rect.name = "HinhThe"
+			art_rect.self_modulate = tint
+			b.add_child(art_rect)
 		var meta := UiKit.meta_of(THE)
 		var o := _r2(meta.get("o_so_px", [44, 44, 110, 106]))
-		var num := UiKit.label(ROMAN[i], 14, UiKit.GIAY, true)
+		var num := UiKit.label(ROMAN[i] if i < ROMAN.size() else str(n), 14, UiKit.GIAY, true)
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		num.position = o.position * K

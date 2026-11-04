@@ -13,7 +13,7 @@
     "tranh[].nguon": "mã nguồn trong khóa nguon bên dưới",
     "tranh[].doi_chieu": "mục trong docs/nghien-cuu/doi-chieu-lncq.md",
     "ket": "lời kết (thẻ cuối, src/ui/story_viewer.gd::_build_ending): cùng lược đồ một tranh {id, ten, loi, nhan, khoa, mo_trang, nguon, doi_chieu}, hinh = null; hiện sau t8 ở lần thắng chương 3 đầu (TranhTruyen.chain), xem lại trong Thư Tịch; lời ≤ 4 dòng như tranh; câu Còn tiếp móc sang bản 1.1 (01 §6)",
-    "ket_2": "lời kết chương 4 (bản 1.1): cùng lược đồ ket; luc_hien = thời điểm có thẻ này ở cuối chuỗi (TranhTruyen.ENDINGS); ten = null → tiêu đề chung ui.ket.tieu_de; khoa_cam_on = khóa dòng cảm ơn riêng (mặc định ui.ket.cam_on); không hứa bản sau (docs/10 §4 #10)",
+    "ket_2": "lời kết chương 4 (bản 1.1): cùng lược đồ ket; luc_hien = thời điểm có thẻ này ở cuối chuỗi (TranhTruyen.ENDINGS); khoa_cam_on = khóa dòng cảm ơn riêng (mặc định ui.ket.cam_on); không hứa bản sau (docs/10 §4 #10)",
     "nguon": "mã → {ten, nguoi_dich?, url?, trang?, truy_cap}"
   },
   "tranh": [
@@ -185,7 +185,7 @@
       "ten": {"vi": "Bến yên", "en": "Safe Waters"},
       "loi": {
         "vi": "Bến nước đã yên. Giao long khiếp hình rồng, lặn sâu bỏ đi. Dân lại xuống nước bắt cá.",
-        "en": "The waters were safe again. Fearing the dragon's image, the flood dragon sank into the deep. The people fished once more."
+        "en": "The landing was safe. Fearing the dragon image, the flood dragon sank into the deep. The people fished again."
       },
       "nhan": "sang_tao",
       "khoa": {"ten": "truyen.t11.ten", "loi": "truyen.t11.loi"},
@@ -201,7 +201,7 @@
       "ten": {"vi": "Xăm mình", "en": "Ink Marks"},
       "loi": {
         "vi": "Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái. Từ đó giao long không hại người nữa.",
-        "en": "Hùng Vương had the people prick ink into their skin in the Dragon Lord's form and the shapes of water beasts. After that, the flood dragons harmed no one."
+        "en": "Hùng Vương had the people prick ink into their skin: the Dragon Lord's form and water beasts. After that, flood dragons harmed no one."
       },
       "nhan": "tuong_truyen",
       "khoa": {"ten": "truyen.t12.ten", "loi": "truyen.t12.loi"},
@@ -228,7 +228,7 @@
     "id": "ket_2",
     "luc_hien": "thang_chuong_4",
     "hinh": null,
-    "ten": null,
+    "ten": {"vi": "Lời kết", "en": "Epilogue"},
     "loi": {
       "vi": "Truyện họ Hồng Bàng xin tạm dừng ở đây.",
       "en": "Here the tale of the Hồng Bàng clan pauses."

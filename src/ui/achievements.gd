@@ -1,7 +1,7 @@
 class_name Achievements
 extends Control
 ## Thành tựu (docs/05 §4.11, 04 §5.2; luật ThanhTuu src/meta/thanh_tuu.gd). Story 007.
-## Trên: quay lại, tiêu đề, chip Ngọc Trai; dòng lời ("Việc người làm, dân làng khắc lên đồng…") + "Đã xong n/25". Danh sách cuộn 25 thẻ giấy:
+## Trên: quay lại, tiêu đề, chip Ngọc Trai; dòng lời ("Việc người làm, dân làng khắc lên đồng…") + "Đã xong n/<số thành tựu>". Danh sách cuộn các thẻ giấy (27 ở bản 1.1):
 ## biểu tượng nhóm (BieuTuongNhom), tên, điều kiện, thanh tiến độ "hiện có/cần" (thành tựu trong một lượt: 0/1), thưởng ngọc, nút **Nhận**
 ## khi xong (05 §4.11) → ngọc vào hồ sơ, lưu, tiếng nhận thưởng; đã nhận: dấu triện "Đã nhận" và dòng lời của thành tựu. Thứ tự: chờ nhận
 ## trước, rồi theo id — chốt lúc mở màn: Nhận xong hàng đổi trạng thái tại chỗ, không tụt xuống dưới ngón (duyệt RC 30/10 N13); mở lại màn

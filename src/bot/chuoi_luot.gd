@@ -56,14 +56,20 @@ static func _won(p: Dictionary, key: String, n: int) -> bool:
 	return false
 
 
+## Chỉ chương đã có nội dung (Unlocks.built_chapters — bản 1.1: chương 4 chỉ vào khi chuong.json có hàng 4).
 static func pick_mode(p: Dictionary) -> Dictionary:
+	var built := Unlocks.built_chapters()
+	var last := 1
 	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
+		if not built.has(n):
+			continue
+		last = n
 		if not _won(p, "chuong_thang", n):
 			return {"chuong": n, "do_kho": "thuong"}
 	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
-		if not _won(p, "ac_mong_thang", n):
+		if built.has(n) and not _won(p, "ac_mong_thang", n):
 			return {"chuong": n, "do_kho": "ac_mong"}
-	return {"chuong": Unlocks.CHAPTER_COUNT, "do_kho": "ac_mong"}
+	return {"chuong": last, "do_kho": "ac_mong"}
 
 
 ## Phần hồ sơ vào tiêu đề lượt (như Profile.run_profile).
