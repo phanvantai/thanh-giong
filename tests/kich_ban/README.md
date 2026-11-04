@@ -1099,16 +1099,16 @@ Chưa có mục `kiem` cho Lớn Bổng / bụi tre / Tre Ngà — đọc gián 
 | 14 | loai_phong | `trum` |
 | 15 | so_do | `c5_tru` |
 | 16 | trum_pha | `1` |
-| 17 | trum_mau | `6000/6000` |
+| 17 | trum_mau | `7000/7000` (máu sau cân bằng; khởi điểm 6.000) |
 | 18 | mau | `80/80` |
 | 26 | vi_tri | `71,392` |
 | 33 | vi_tri | `70,198` (14 px khỏi tâm bụi 56,200 → nhổ tre) |
-| 35 | trum_mau | `5853/6000` |
-| 40 | trum_mau | `5300/6000` (−553; đối chứng đứng ở P không nhổ tre: −290 cùng quãng) |
+| 35 | trum_mau | `6853/7000` |
+| 40 | trum_mau | `6300/7000` (−553; đối chứng đứng ở P không nhổ tre: −290 cùng quãng) |
 | 41 | trum_pha | `1` |
 | 42 | mau | `80/80` |
 | 51 | vi_tri | `187,197` (13 px khỏi tâm bụi 200,200) |
-| 55 | trum_mau | `4832/6000` |
+| 55 | trum_mau | `5832/7000` |
 
 **c5_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json --beta=1.2`
 

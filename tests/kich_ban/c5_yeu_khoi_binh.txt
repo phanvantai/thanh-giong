@@ -14,7 +14,7 @@ cho 1.5
 kiem loai_phong          # trum
 kiem so_do               # c5_tru
 kiem trum_pha            # 1
-kiem trum_mau            # 6000/6000
+kiem trum_mau            # 7000/7000
 kiem mau                 # 80/80
 anh c5_ykb_dau.png       # Yêu Khói Binh (khói, không phải người), 4 bụi tre chưa sáng
 
@@ -32,12 +32,12 @@ cho 2.3
 nha
 kiem vi_tri              # 70,198 (14 px khỏi tâm bụi 56,200 → nhổ tre)
 cho 0.3
-kiem trum_mau            # 5853/6000 (mốc để so)
+kiem trum_mau            # 6853/7000 (mốc để so)
 anh c5_tre_nga.png       # Gióng cầm Tre Ngà, bụi vừa nhổ tắt sáng (bụi vẫn đứng — tre không bị phá)
 
 # --- 3. Đứng tự đánh trong Tre Ngà ---
 cho 6.5
-kiem trum_mau            # 5300/6000 (−553 sau mốc; đối chứng đứng ở P không nhổ tre: −290 cùng quãng)
+kiem trum_mau            # 6300/7000 (−553 sau mốc; đối chứng đứng ở P không nhổ tre: −290 cùng quãng)
 kiem trum_pha            # 1
 kiem mau                 # 80/80 (bất tử)
 
@@ -52,5 +52,5 @@ kiem vi_tri              # 187,197 (13 px khỏi tâm bụi 200,200)
 cho 0.3
 anh c5_tre_nga_2.png
 cho 3.0
-kiem trum_mau            # 4832/6000 (Tre Ngà lần 2)
+kiem trum_mau            # 5832/7000 (Tre Ngà lần 2)
 thoat
