@@ -211,7 +211,7 @@ func test_thu_tich_hang_tranh_xem_lai(t: Object) -> bool:
 	b1.pressed.emit()
 	t.eq(asked, ["t1_len_bo"], "chạm ô → story_requested")
 	var head := c.find_child("TieuDeTranh", true, false) as Label
-	t.check(head != null and head.text == "Tranh truyện · 1/8", "tiêu đề hàng: 1/8")
+	t.check(head != null and head.text == "Tranh truyện · 1/12", "tiêu đề hàng: 1/12 (bản 1.1: t1–t12)")
 	_free(c)
 	Profile.reset()
 	Profile.unload()

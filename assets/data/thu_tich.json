@@ -1,11 +1,11 @@
 {
-  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). M3 (28/10/2026): R ký mọi trang chương 2 (doi-chieu-lncq.md §8). M4 (29/10/2026): R ký mọi trang chương 3 (doi-chieu-lncq.md §9); không còn trang chua_doi_chieu. Ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1).",
+  "_ghi_chu": "Thư Tịch: 30 trang + trang mở đầu không đánh số (docs/04 §5.1, 05 §4.11, 07 §5). Luồng R viết chữ (ten, chu, goi_y), nhan, nguon. Luồng F giữ lược đồ, cách mở (mo_khi), hinh, cách hiện, và được thêm khóa, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization thì chép đúng chữ (khóa đề nghị: tt_trang.<id>.ten / .chu / .goi_y). M2 (20/10/2026): R ký mọi trang chương 1 (đối chiếu docs/nghien-cuu/doi-chieu-lncq.md §5). M3 (28/10/2026): R ký mọi trang chương 2 (doi-chieu-lncq.md §8). M4 (29/10/2026): R ký mọi trang chương 3 (doi-chieu-lncq.md §9); không còn trang chua_doi_chieu. Ô '?' vẫn hiện tên nhóm và goi_y. Build release lỗi nếu còn chua_doi_chieu (07 §9.1). Bản 1.1 (04/11/2026, docs/10 §4 #11; doi-chieu-lncq.md §10): thêm 11 trang chương 4 — 5 quái nước sang_tao, trum_phu_ngac_ngu (sang_tao), trum_giao_long (tuong_truyen, ghi rõ trận đánh là của game), van_hoa_au_co / van_hoa_chia_con / van_hoa_van_lang / van_hoa_xam_minh (tuong_truyen); tổng 41 trang, nhóm 20/4/4/4/9. Trang van_hoa chương 4 dùng tạm tranh truyện làm hình (chưa có ô riêng trong thu_tich/van_hoa.png); hình quái/trùm c4 là tên tệp Agent A dự kiến — chưa có tệp thì ô không hình.",
   "_luoc_do": {
     "nhom[]": "{id, ten {vi, en}} — 5 nhóm, thứ tự hiện trên lưới (04 §5.1)",
-    "mo_dau": "trang mở đầu 'Về những truyền thuyết này': luôn mở, không tính vào 30 trang, không thưởng ngọc; nhan = null (trang nói về chính các nhãn)",
+    "mo_dau": "trang mở đầu 'Về những truyền thuyết này': luôn mở, không tính vào số trang (30 ở 1.0, 41 ở 1.1), không thưởng ngọc; nhan = null (trang nói về chính các nhãn)",
     "trang[].id": "id trang (lưu ở ho_so.thu_tich / thu_tich_moi, 04 §8)",
     "trang[].nhom": "id nhóm",
-    "trang[].chuong": "chương của nội dung (1–3), để lọc / sắp xếp",
+    "trang[].chuong": "chương của nội dung (1–4; chương 4 = bản 1.1, docs/10 §4 #11), để lọc / sắp xếp",
     "trang[].ten": "{vi, en}; en = null khi chưa khóa",
     "trang[].chu": "{vi, en} 2–4 câu (04 §5.1), null khi chưa viết",
     "trang[].nhan": "tuong_truyen | khao_co | sang_tao | chua_doi_chieu (03 §1.2)",
@@ -463,6 +463,136 @@
       ]
     },
     {
+      "id": "quai_ran_suoi",
+      "nhom": "quai",
+      "chuong": 4,
+      "ten": {
+        "vi": "Rắn Suối",
+        "en": "Stream Snake"
+      },
+      "chu": {
+        "vi": "Rắn Suối là rắn nước ở bến Phong Châu, do game dựng nên. Nó nằm im rồi vạch một đường đỏ, chưa tới một giây sau thì lao vút theo đường ấy; chỉ lúc đang lao nó mới cắn trúng. Đâm vào tường là nó choáng một lúc, đó là lúc nên đánh.",
+        "en": "Stream Snakes are water snakes of the Phong Châu landing, made for this game. One lies still, draws a red line, and under a second later shoots along it; it only bites while lunging. If it hits a wall it is stunned for a moment, so strike then."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "ran_suoi"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 4)",
+        "en": "Meet this monster for the first time (chapter 4)"
+      },
+      "hinh": "quai/c4_ran_suoi.png",
+      "nguon": [
+        "docs/10 §6"
+      ]
+    },
+    {
+      "id": "quai_dia_trau",
+      "nhom": "quai",
+      "chuong": 4,
+      "ten": {
+        "vi": "Đỉa Trâu",
+        "en": "Buffalo Leech"
+      },
+      "chu": {
+        "vi": "Đỉa Trâu là con đỉa lớn ở ruộng nước, do game dựng nên. Nó bò chậm về phía người chơi, chạm vào thì mất máu. Hạ nó thì nó đứt làm hai Đỉa Con, nhỏ mà bò nhanh, nên chừa chỗ lùi trước khi ra đòn cuối.",
+        "en": "Buffalo Leeches are big paddy-field leeches, made for this game. One creeps toward you and hurts on contact. Kill it and it splits into two quick little Leechlings, so leave room to back off before the final blow."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "dia_trau"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 4)",
+        "en": "Meet this monster for the first time (chapter 4)"
+      },
+      "hinh": "quai/c4_dia_trau.png",
+      "nguon": [
+        "docs/10 §6"
+      ]
+    },
+    {
+      "id": "quai_cua_suoi",
+      "nhom": "quai",
+      "chuong": 4,
+      "ten": {
+        "vi": "Cua Suối",
+        "en": "Stream Crab"
+      },
+      "chu": {
+        "vi": "Cua Suối là cua đá ở khe suối, do game dựng nên. Mai nó cứng nên đòn đánh vào yếu đi; cứ bốn giây nó giơ càng rồi bắn ba viên ra mỗi bên. Thấy càng giơ lên thì đứng trước hoặc sau nó, đừng đứng ngang.",
+        "en": "Stream Crabs are rock crabs of the brooks, made for this game. Its hard shell softens your blows; every four seconds it raises its claws and fires three shots to each side. When the claws go up, stand in front or behind, never beside it."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "cua_suoi"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 4)",
+        "en": "Meet this monster for the first time (chapter 4)"
+      },
+      "hinh": "quai/c4_cua_suoi.png",
+      "nguon": [
+        "docs/10 §6"
+      ]
+    },
+    {
+      "id": "quai_ca_tre_gai",
+      "nhom": "quai",
+      "chuong": 4,
+      "ten": {
+        "vi": "Cá Trê Gai",
+        "en": "Spiny Catfish"
+      },
+      "chu": {
+        "vi": "Cá Trê Gai là cá trê có gai độc, do game dựng nên. Nó lao tới chỗ người chơi, cứ chừng ba giây rưỡi lại xù gai rồi bắn tám chiếc gai tỏa tròn. Lúc nó xù gai, hãy lùi xa để có chỗ lách giữa các gai.",
+        "en": "Spiny Catfish are catfish with venomous spines, made for this game. One rushes at you and every three and a half seconds bristles, then fires eight spines in a ring. When it bristles, back off to leave room between the spines."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "ca_tre_gai"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 4)",
+        "en": "Meet this monster for the first time (chapter 4)"
+      },
+      "hinh": "quai/c4_ca_tre_gai.png",
+      "nguon": [
+        "docs/10 §6"
+      ]
+    },
+    {
+      "id": "quai_chuon_chuon_ot",
+      "nhom": "quai",
+      "chuong": 4,
+      "ten": {
+        "vi": "Chuồn Chuồn Ớt",
+        "en": "Red Dragonfly"
+      },
+      "chu": {
+        "vi": "Chuồn Chuồn Ớt là chuồn chuồn đỏ bay thành bầy ba con, do game dựng nên. Mỗi con lượn vòng quanh người chơi, nháy lên rồi lao thẳng tới. Chúng yếu, một hai đòn là rơi, nên dọn bầy trước rồi mới lo quái khác.",
+        "en": "Red Dragonflies fly in swarms of three; they were made for this game. Each circles you, flashes, then darts straight in. They are frail and fall in a hit or two, so clear the swarm before other foes."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "chuon_chuon_ot"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 4)",
+        "en": "Meet this monster for the first time (chapter 4)"
+      },
+      "hinh": "quai/c4_chuon_chuon_ot.png",
+      "nguon": [
+        "docs/10 §6"
+      ]
+    },
+    {
       "id": "trum_phu_thuong_luong",
       "nhom": "trum_phu",
       "chuong": 1,
@@ -542,6 +672,32 @@
         "n1_ngu_tinh",
         "n2_ngu_tinh",
         "n3_ngu_tinh"
+      ]
+    },
+    {
+      "id": "trum_phu_ngac_ngu",
+      "nhom": "trum_phu",
+      "chuong": 4,
+      "ten": {
+        "vi": "Ngạc Ngư",
+        "en": "Great Crocodile"
+      },
+      "chu": {
+        "vi": "Ngạc Ngư là cá sấu lớn giữ bến nước ở phòng 10, do game dựng nên; truyện họ Hồng Bàng không có nó. Nó vạch một đường rồi đớp lên bờ, quẫy đuôi quét một dải nước và phun quạt bảy tia nước. Đòn nào cũng có vạch báo trước, nên nhìn vạch rồi bước ra ngoài.",
+        "en": "The Great Crocodile guards the landing in room 10; it was made for this game and is not in the Hồng Bàng tale. It marks a line and snaps up the bank, sweeps a strip of water with its tail and sprays a fan of seven jets. Every attack is marked first: watch the mark and step clear."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "ha_trum_phu",
+        "id": "ngac_ngu"
+      },
+      "goi_y": {
+        "vi": "Hạ trùm phụ chương 4 lần đầu",
+        "en": "Defeat the chapter 4 mini-boss for the first time"
+      },
+      "hinh": "trum/ngac_ngu.png",
+      "nguon": [
+        "docs/10 §4 #5"
       ]
     },
     {
@@ -628,6 +784,34 @@
         "n3_moc_tinh",
         "n1_hong_bang",
         "n2_hong_bang"
+      ]
+    },
+    {
+      "id": "trum_giao_long",
+      "nhom": "trum",
+      "chuong": 4,
+      "ten": {
+        "vi": "Giao Long",
+        "en": "Flood Dragon"
+      },
+      "chu": {
+        "vi": "Theo Lĩnh Nam chích quái, dân chân núi xuống nước bắt cá hay bị giao long hại; Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái, từ đó giao long không hại người nữa. Trong tích, giao long không bị giết, chỉ thôi hại người. Trận đánh ở Bến Nước là của game: Âu Cơ chạm chum mực để mang Hình Rồng, giao long phải nổi lên chịu đòn, cuối cùng lặn sâu bỏ đi.",
+        "en": "In the Lĩnh Nam chích quái, foothill people who fished were often harmed by flood dragons; Hùng Vương had them prick ink into their skin in the Dragon Lord's form and the shapes of water beasts, and the dragons harmed no one after. In the tale the flood dragon is never killed; it only stops doing harm. The fight at the Landing is the game's own: Âu Cơ touches an ink jar to bear the Dragon Mark, the dragon must surface to take blows, and at last it sinks away."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "ha_trum",
+        "id": "giao_long"
+      },
+      "goi_y": {
+        "vi": "Hạ trùm chương 4 lần đầu",
+        "en": "Defeat the chapter 4 boss for the first time"
+      },
+      "hinh": "trum/giao_long.png",
+      "nguon": [
+        "n1_hong_bang_11",
+        "n2_hong_bang",
+        "docs/10 §5"
       ]
     },
     {
@@ -873,6 +1057,116 @@
         "n5_shell_money_en",
         "n5_monetaria_en"
       ]
+    },
+    {
+      "id": "van_hoa_au_co",
+      "nhom": "van_hoa",
+      "chuong": 4,
+      "ten": {
+        "vi": "Âu Cơ",
+        "en": "Âu Cơ"
+      },
+      "chu": {
+        "vi": "Theo Lĩnh Nam chích quái, Âu Cơ là người phương Bắc, nên vợ chồng với Lạc Long Quân và sinh một bọc, bọc nở trăm trứng, mỗi trứng nở một con trai. Khi chia con, nàng dẫn năm mươi con ở lại trên đất, về Phong Châu. Trong tích, Âu Cơ không đánh nhau với yêu quái nào; chiêu Áo Lông Tiên và nội tại Lông Vũ là của game.",
+        "en": "In the Lĩnh Nam chích quái, Âu Cơ came from the North, wed Lạc Long Quân and bore a sac that opened into a hundred eggs, each hatching a son. At the parting she stayed on land with fifty sons and went to Phong Châu. In the tale Âu Cơ fights no demon; the Fairy Feather Cloak and the Feather passive are the game's own."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t9_chia_con"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Chia con”",
+        "en": "View the “The Parting” painting"
+      },
+      "hinh": "tranh/t8_au_co.png",
+      "nguon": [
+        "n1_hong_bang_11",
+        "n2_hong_bang",
+        "docs/10 §7"
+      ]
+    },
+    {
+      "id": "van_hoa_chia_con",
+      "nhom": "van_hoa",
+      "chuong": 4,
+      "ten": {
+        "vi": "Bọc trăm trứng",
+        "en": "The Hundred Eggs"
+      },
+      "chu": {
+        "vi": "Lạc Long Quân và Âu Cơ sinh một bọc, bọc nở trăm trứng, mỗi trứng nở một con trai. Long Quân nói: “Ta là nòi rồng, nàng là giống tiên, khó ở cùng nhau lâu.” Năm mươi con theo cha về thủy phủ, năm mươi con theo mẹ ở trên đất; có việc thì báo cho nhau, đừng bỏ nhau. Người Việt vẫn gọi nhau là đồng bào, nghĩa là cùng một bọc.",
+        "en": "Lạc Long Quân and Âu Cơ had a sac that opened into a hundred eggs, each hatching a son. Long Quân said: “I am of dragon kind, you of fairy kind; we cannot stay together long.” Fifty sons went with him to the Water Palace and fifty stayed with her on land, to send word and never forsake each other. Vietnamese still call one another đồng bào, “of one sac”."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t9_chia_con"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Chia con”",
+        "en": "View the “The Parting” painting"
+      },
+      "hinh": "tranh/t9_chia_con.png",
+      "nguon": [
+        "n1_hong_bang_11",
+        "n2_hong_bang",
+        "n6_con_rong_chau_tien"
+      ]
+    },
+    {
+      "id": "van_hoa_van_lang",
+      "nhom": "van_hoa",
+      "chuong": 4,
+      "ten": {
+        "vi": "Hùng Vương – Văn Lang",
+        "en": "Hùng Vương and Văn Lang"
+      },
+      "chu": {
+        "vi": "Âu Cơ cùng năm mươi con về ở Phong Châu; sách ghi đó là huyện Bạch Hạc thời người chép. Các con tôn người con trưởng làm vua, hiệu là Hùng Vương, đặt tên nước là Văn Lang. Ngôi vua cha truyền con nối, đời nào cũng gọi là Hùng Vương.",
+        "en": "Âu Cơ settled with fifty sons in Phong Châu, which the book places in Bạch Hạc district of its day. They made the eldest their king, Hùng Vương, and named the land Văn Lang. The throne passed from father to son, and every king was called Hùng Vương."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t10_phong_chau"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Phong Châu”",
+        "en": "View the “Phong Châu” painting"
+      },
+      "hinh": "tranh/t10_phong_chau.png",
+      "nguon": [
+        "n1_hong_bang_11",
+        "n2_hong_bang"
+      ]
+    },
+    {
+      "id": "van_hoa_xam_minh",
+      "nhom": "van_hoa",
+      "chuong": 4,
+      "ten": {
+        "vi": "Tục xăm mình",
+        "en": "Ink Marks"
+      },
+      "chu": {
+        "vi": "Dân chân núi xuống nước bắt cá hay bị giao long hại, bèn tâu lên vua. Hùng Vương cho rằng loài dưới nước khác giống người trên cạn nên mới hại nhau, bèn bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái; từ đó dân không bị giao long hại nữa. Sách chép tục xăm mình của người Bách Việt bắt đầu từ đây.",
+        "en": "Foothill people who fished were often harmed by flood dragons, and they told the king. Hùng Vương said water creatures harm those unlike themselves, so he had the people prick ink into their skin in the Dragon Lord's form and the shapes of water beasts; after that the dragons harmed no one. The book says the tattooing custom of the Bách Việt began here."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t12_xam_minh"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Xăm mình”",
+        "en": "View the “Ink Marks” painting"
+      },
+      "hinh": "tranh/t12_xam_minh.png",
+      "nguon": [
+        "n1_hong_bang_11",
+        "n2_hong_bang"
+      ]
     }
   ],
   "nguon": {
@@ -995,6 +1289,16 @@
       "nguoi_dich": "Eric Henry",
       "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
       "trang": "549–551",
+      "truy_cap": "2026-10-29"
+    },
+    "n1_hong_bang_11": {
+      "ten": "嶺南摭怪 卷之一・鴻龐氏傳, chữ Hán — bản raw Wikisource tải cho bản 1.1 (chia con, Phong Châu, giao long)",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳?action=raw",
+      "truy_cap": "2026-11-04"
+    },
+    "n6_con_rong_chau_tien": {
+      "ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến",
+      "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html",
       "truy_cap": "2026-10-29"
     }
   }

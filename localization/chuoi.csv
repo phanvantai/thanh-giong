@@ -528,7 +528,7 @@ thanh_tuu.tt21.ten,Đủ binh khí,Full Armoury
 thanh_tuu.tt21.mo_ta,Mở cả 4 vũ khí,Unlock all 4 weapons
 thanh_tuu.tt21.loi,"Lao, nỏ, rìu, ngọc: mỗi thứ một tích, đủ cả bốn mới đủ chuyện.","Javelin, crossbow, axe and pearl: four tales, and the story is whole."
 thanh_tuu.tt22.ten,Người mê truyền thuyết,Lorekeeper
-thanh_tuu.tt22.mo_ta,Mở đủ 30 trang Thư Tịch,Unlock all 30 Codex pages
+thanh_tuu.tt22.mo_ta,Mở 30 trang Thư Tịch,Unlock 30 Codex pages
 thanh_tuu.tt22.loi,"Truyện Lĩnh Nam chép trên giấy, sống trong lời kể bên bếp lửa.","Lĩnh Nam's tales were set down on paper, but they live by the hearth."
 thanh_tuu.tt23.ten,Bảy ngày thử thách,Seven Days of Trials
 thanh_tuu.tt23.mo_ta,Thắng 7 thử thách ngày (không cần liền),Win 7 Daily Trials (need not be in a row)
@@ -666,3 +666,11 @@ vk.riu_xeo.cap3,Cấp 3: tầm bay +24 px,Lv 3: flight range +24 px
 vk.riu_xeo.cap5,Cấp 5: lúc quay về nảy sang 1 quái gần,"Lv 5: on the way back, bounces to a nearby foe"
 vk.long_chau.cap3,Cấp 3: làm chậm 25%,Lv 3: slows foes by 25%
 vk.long_chau.cap5,Cấp 5: nảy thêm 2 quái (80% sát thương),Lv 5: bounces to 2 more foes (80% damage)
+ui.hud.chuong_4,Phong Châu,Phong Châu
+ui.ket.cam_on_2,Cảm ơn bạn đã cùng Âu Cơ giữ yên bến nước.,Thank you for keeping the waters safe with Âu Cơ.
+thanh_tuu.tt26.ten,Bến nước yên,Safe Waters
+thanh_tuu.tt26.mo_ta,Thắng chương 4,Win chapter 4
+thanh_tuu.tt26.loi,"Dân châm mực hình rồng, giao long khiếp sợ lặn sâu bỏ đi.","Inked with the dragon's form, the people sent the flood dragon into the deep."
+thanh_tuu.tt27.ten,Ác mộng bến nước,Nightmare Landing
+thanh_tuu.tt27.mo_ta,Thắng chương 4 ở Ác Mộng,Win chapter 4 on Nightmare
+thanh_tuu.tt27.loi,"Đêm bến Phong Châu nước đen như mực, mắt giao long vẫn sáng.","Night at Phong Châu: the water ink-black, the dragon's eyes still bright."

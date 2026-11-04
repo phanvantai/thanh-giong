@@ -1,7 +1,7 @@
 class_name Codex
 extends Control
 ## Thư Tịch (docs/05 §4.11, 04 §5.1, 03 §1.2). Story 004.
-## Nền chung `ui/man/man_nen.png`; trên: nút quay lại, tiêu đề, số trang đã mở "n/30". Giữa: tờ giấy gáy khâu (`ui/man/thu_tich.png`
+## Nền chung `ui/man/man_nen.png`; trên: nút quay lại, tiêu đề, số trang đã mở "n/<số trang>". Giữa: tờ giấy gáy khâu (`ui/man/thu_tich.png`
 ## › vung.trang, 9-slice lề 96/48/48/48 px tờ) cuộn dọc: trên cùng là trang mở đầu "Về những truyền thuyết này" (luôn mở), rồi lưới 5 nhóm
 ## theo `assets/data/thu_tich.json › nhom` — mỗi nhóm một dải lụa `dai_<nhom>` (tên ngắn trong lòng dải) + dòng tên nhóm · số đã mở + ô
 ## 44 × 44: `o_mo` (hình trang), `o_moi` (góc son: mở mà chưa xem), `o_chua_mo` ("?"). Chạm ô → trang: tên, `khung_tranh` có hình,
@@ -182,8 +182,9 @@ func _story_row() -> Control:
 	grid.add_theme_constant_override("v_separation", 3)
 	box.add_child(grid)
 	var entries: Array = pics.duplicate()
-	if TranhTruyen.is_seen(profile, TranhTruyen.ENDING_ID):
-		entries.append(TranhTruyen.entry(TranhTruyen.ENDING_ID))
+	for k: String in TranhTruyen.ending_ids():
+		if TranhTruyen.is_seen(profile, k):
+			entries.append(TranhTruyen.entry(k))
 	for e: Dictionary in entries:
 		grid.add_child(_story_cell(e, TranhTruyen.is_seen(profile, str(e.get("id", "")))))
 	return box
@@ -199,7 +200,7 @@ func _story_cell(e: Dictionary, seen: bool) -> Button:
 	b.custom_minimum_size = Vector2(sz.x, 36)
 	b.disabled = not seen
 	var nm := ThuTich.text(e.get("ten"))
-	if id == TranhTruyen.ENDING_ID and nm == "":
+	if TranhTruyen.is_ending(id) and nm == "":
 		nm = UiKit.tr_or("ui.ket.tieu_de", "Lời kết")
 	b.tooltip_text = nm if seen else id
 	var bg := ColorRect.new()
@@ -297,7 +298,7 @@ func _cell(p: Dictionary) -> Button:
 
 func _refresh() -> void:
 	var profile := Profile.data()
-	_count.text = "%d/%d" % [ThuTich.count(profile), ThuTich.TOTAL]
+	_count.text = "%d/%d" % [ThuTich.count(profile), ThuTich.total()]
 	for id: String in _cells:
 		var c: Dictionary = _cells[id]
 		var open := ThuTich.is_unlocked(profile, id)

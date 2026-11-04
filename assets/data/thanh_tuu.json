@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "25 thành tựu (docs/04 §5.2; story 007). Chữ (tên, điều kiện, lời) ở localization/chuoi.csv: thanh_tuu.<id>.ten / .mo_ta / .loi. `nhom` = 1 trong 8 nhóm biểu tượng (05 §4.11, 06 §5 bieu_tuong_thanh_tuu; 09: 8 biểu tượng nhóm dùng chung). `dieu_kien.loai`: theo hồ sơ (huong_dan_xong, thang_chuong, thang_ac_mong, dem — hồ sơ `dem.<dem>` ≥ can, mat_trong_vong, mat_trong_du, vu_khi_cap, so_vu_khi, thu_tich) hoặc trong_luot (bản tổng kết lượt của TheoDoiLuot: `dem.<dem>` ≥ can hoặc cờ `co`). Luyện trùm không tính (02 §9). Tổng ngọc 455 (04 §2.2).",
+  "_ghi_chu": "27 thành tựu: 25 của 1.0 (docs/04 §5.2; story 007) + tt26 (thắng chương 4), tt27 (thắng chương 4 ở Ác Mộng) của bản 1.1 (docs/10 §4 #3). Chữ (tên, điều kiện, lời) ở localization/chuoi.csv: thanh_tuu.<id>.ten / .mo_ta / .loi. `nhom` = 1 trong 8 nhóm biểu tượng (05 §4.11, 06 §5 bieu_tuong_thanh_tuu; 09: 8 biểu tượng nhóm dùng chung). `dieu_kien.loai`: theo hồ sơ (huong_dan_xong, thang_chuong, thang_ac_mong, dem — hồ sơ `dem.<dem>` ≥ can, mat_trong_vong, mat_trong_du, vu_khi_cap, so_vu_khi, thu_tich) hoặc trong_luot (bản tổng kết lượt của TheoDoiLuot: `dem.<dem>` ≥ can hoặc cờ `co`). Luyện trùm không tính (02 §9). Tổng ngọc 455 (04 §2.2) ở 1.0; 1.1 thêm 60 → 515.",
   "nhom": [
     "truyen",
     "trum",
@@ -241,6 +241,24 @@
       "dieu_kien": {
         "loai": "trong_luot",
         "co": "khong_can_phuc"
+      }
+    },
+    {
+      "id": "tt26",
+      "nhom": "truyen",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_chuong",
+        "chuong": 4
+      }
+    },
+    {
+      "id": "tt27",
+      "nhom": "ac_mong",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_ac_mong",
+        "chuong": 4
       }
     }
   ]

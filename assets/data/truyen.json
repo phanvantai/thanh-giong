@@ -1,9 +1,9 @@
 {
-  "_ghi_chu": "8 tranh truyện (docs/03 §1.3, 05 §4.13, 07 §5). Chủ file: luồng R (lời, nhãn, nguồn). Luồng F đọc để hiện tranh và có thể thêm khóa hiển thị, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization/chuoi.csv thì chép đúng theo khoa.ten / khoa.loi. Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md. t1–t2 đã ký ở M2 (20/10/2026); t3–t4 ký ở M3 (28/10/2026, doi-chieu-lncq.md §8). t5–t8 và lời kết (khóa ket) ký ở M4 (29/10/2026, doi-chieu-lncq.md §9); t6 mang nhãn sang_tao vì cảnh Long Quân dùng trống đuổi Mộc Tinh không có trong nguồn. Lời kết chương 3 = t6 → t7 → t8 → thẻ ket (03 §1.3). Build release lỗi nếu còn mục chua_doi_chieu (07 §9.1, kiem_du_lieu.gd --release).",
+  "_ghi_chu": "12 tranh truyện (8 của 1.0 + t9–t12 của bản 1.1 \"Bọc trăm trứng\", docs/10 §4 #10, §8; ký 04/11/2026, doi-chieu-lncq.md §10; chuỗi truoc_chuong_4 = t9 → t10, thang_chuong_4 = t11 → t12 → thẻ ket_2). Gốc 8 tranh truyện (docs/03 §1.3, 05 §4.13, 07 §5). Chủ file: luồng R (lời, nhãn, nguồn). Luồng F đọc để hiện tranh và có thể thêm khóa hiển thị, nhưng giữ nguyên các khóa đang có. Lời vi/en ở đây là BẢN GỐC; nếu F đưa vào localization/chuoi.csv thì chép đúng theo khoa.ten / khoa.loi. Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md. t1–t2 đã ký ở M2 (20/10/2026); t3–t4 ký ở M3 (28/10/2026, doi-chieu-lncq.md §8). t5–t8 và lời kết (khóa ket) ký ở M4 (29/10/2026, doi-chieu-lncq.md §9); t6 mang nhãn sang_tao vì cảnh Long Quân dùng trống đuổi Mộc Tinh không có trong nguồn. Lời kết chương 3 = t6 → t7 → t8 → thẻ ket (03 §1.3). Build release lỗi nếu còn mục chua_doi_chieu (07 §9.1, kiem_du_lieu.gd --release).",
   "_luoc_do": {
     "tranh[].id": "id tranh (03 §1.3), cũng là tên tệp hình assets/<hinh>",
-    "tranh[].thu_tu": "1–8, thứ tự kể",
-    "tranh[].luc_hien": "khoi_dong (lần mở app đầu tiên, TRƯỚC phòng 0: Khởi động → t1 → Phòng 0, 05 §7.1; trang mo_trang của t1 mở cùng lúc) | thang_chuong_1 | truoc_chuong_2 | thang_chuong_2 | truoc_chuong_3 | thang_chuong_3 | sau_t6 | sau_t7 — chỉ hiện lần đầu, xem lại trong Thư Tịch (03 §1.3)",
+    "tranh[].thu_tu": "1–12, thứ tự kể",
+    "tranh[].luc_hien": "khoi_dong (lần mở app đầu tiên, TRƯỚC phòng 0: Khởi động → t1 → Phòng 0, 05 §7.1; trang mo_trang của t1 mở cùng lúc) | thang_chuong_1 | truoc_chuong_2 | thang_chuong_2 | truoc_chuong_3 | thang_chuong_3 | sau_t6 | sau_t7 | truoc_chuong_4 | sau_t9 | thang_chuong_4 | sau_t11 — chỉ hiện lần đầu, xem lại trong Thư Tịch (03 §1.3)",
     "tranh[].hinh": "đường dẫn trong assets/ (tranh 256 × 192 logic, 06 §5); luồng D vẽ",
     "tranh[].ten": "{vi, en} tên tranh (tiêu đề, không mang nhãn riêng)",
     "tranh[].loi": "{vi, en} lời dưới tranh, ≤ 40 chữ vi (03 §1.1), tối đa 4 dòng 12 px (05 §4.13) ở bề rộng 256 px với BeVietnamPro-Regular, cả vi và en (tests/test_truyen.gd đo bằng font thật; thường ≈ 160 ký tự); en = null khi chưa khóa; lời đầy đủ hơn để ở trang Thư Tịch",
@@ -13,6 +13,7 @@
     "tranh[].nguon": "mã nguồn trong khóa nguon bên dưới",
     "tranh[].doi_chieu": "mục trong docs/nghien-cuu/doi-chieu-lncq.md",
     "ket": "lời kết (thẻ cuối, src/ui/story_viewer.gd::_build_ending): cùng lược đồ một tranh {id, ten, loi, nhan, khoa, mo_trang, nguon, doi_chieu}, hinh = null; hiện sau t8 ở lần thắng chương 3 đầu (TranhTruyen.chain), xem lại trong Thư Tịch; lời ≤ 4 dòng như tranh; câu Còn tiếp móc sang bản 1.1 (01 §6)",
+    "ket_2": "lời kết chương 4 (bản 1.1): cùng lược đồ ket; luc_hien = thời điểm có thẻ này ở cuối chuỗi (TranhTruyen.ENDINGS); khoa_cam_on = khóa dòng cảm ơn riêng (mặc định ui.ket.cam_on); không hứa bản sau (docs/10 §4 #10)",
     "nguon": "mã → {ten, nguoi_dich?, url?, trang?, truy_cap}"
   },
   "tranh": [
@@ -143,6 +144,70 @@
       "mo_trang": null,
       "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
       "doi_chieu": "§9 bảng 9.2 dòng 12–15"
+    },
+    {
+      "id": "t9_chia_con",
+      "thu_tu": 9,
+      "luc_hien": "truoc_chuong_4",
+      "hinh": "tranh/t9_chia_con.png",
+      "ten": {"vi": "Chia con", "en": "The Parting"},
+      "loi": {
+        "vi": "Long Quân nói: “Ta nòi rồng, nàng giống tiên, khó ở cùng nhau lâu.” Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi.",
+        "en": "Long Quân said: “I am of dragon kind, you of fairy kind; we cannot stay together long.” Fifty sons went with him to the sea, fifty with her to the mountains."
+      },
+      "nhan": "tuong_truyen",
+      "khoa": {"ten": "truyen.t9.ten", "loi": "truyen.t9.loi"},
+      "mo_trang": "van_hoa_chia_con",
+      "nguon": ["n1_hong_bang_11", "n2_hong_bang", "n6_con_rong_chau_tien"],
+      "doi_chieu": "§10 bảng 10.2 dòng 1–3"
+    },
+    {
+      "id": "t10_phong_chau",
+      "thu_tu": 10,
+      "luc_hien": "sau_t9",
+      "hinh": "tranh/t10_phong_chau.png",
+      "ten": {"vi": "Phong Châu", "en": "Phong Châu"},
+      "loi": {
+        "vi": "Âu Cơ cùng các con về Phong Châu. Con trưởng làm vua, hiệu Hùng Vương, đặt tên nước là Văn Lang. Dân chân núi xuống nước bắt cá, hay bị giao long hại.",
+        "en": "Âu Cơ took her sons to Phong Châu. The eldest became king, Hùng Vương, and named the land Văn Lang. But flood dragons often harmed those who fished."
+      },
+      "nhan": "tuong_truyen",
+      "khoa": {"ten": "truyen.t10.ten", "loi": "truyen.t10.loi"},
+      "mo_trang": "van_hoa_van_lang",
+      "nguon": ["n1_hong_bang_11", "n2_hong_bang"],
+      "doi_chieu": "§10 bảng 10.2 dòng 4–6"
+    },
+    {
+      "id": "t11_ben_yen",
+      "thu_tu": 11,
+      "luc_hien": "thang_chuong_4",
+      "hinh": "tranh/t11_ben_yen.png",
+      "ten": {"vi": "Bến yên", "en": "Safe Waters"},
+      "loi": {
+        "vi": "Bến nước đã yên. Giao long khiếp hình rồng, lặn sâu bỏ đi. Dân lại xuống nước bắt cá.",
+        "en": "The landing was safe. Fearing the dragon image, the flood dragon sank into the deep. The people fished again."
+      },
+      "nhan": "sang_tao",
+      "khoa": {"ten": "truyen.t11.ten", "loi": "truyen.t11.loi"},
+      "mo_trang": null,
+      "nguon": ["n1_hong_bang_11"],
+      "doi_chieu": "§10 bảng 10.2 dòng 7"
+    },
+    {
+      "id": "t12_xam_minh",
+      "thu_tu": 12,
+      "luc_hien": "sau_t11",
+      "hinh": "tranh/t12_xam_minh.png",
+      "ten": {"vi": "Xăm mình", "en": "Ink Marks"},
+      "loi": {
+        "vi": "Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái. Từ đó giao long không hại người nữa.",
+        "en": "Hùng Vương had the people prick ink into their skin: the Dragon Lord's form and water beasts. After that, flood dragons harmed no one."
+      },
+      "nhan": "tuong_truyen",
+      "khoa": {"ten": "truyen.t12.ten", "loi": "truyen.t12.loi"},
+      "mo_trang": "van_hoa_xam_minh",
+      "nguon": ["n1_hong_bang_11", "n2_hong_bang"],
+      "doi_chieu": "§10 bảng 10.2 dòng 8–9"
     }
   ],
   "ket": {
@@ -159,6 +224,22 @@
     "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
     "doi_chieu": "§9 bảng 9.2 dòng 16–17"
   },
+  "ket_2": {
+    "id": "ket_2",
+    "luc_hien": "thang_chuong_4",
+    "hinh": null,
+    "ten": {"vi": "Lời kết", "en": "Epilogue"},
+    "loi": {
+      "vi": "Truyện họ Hồng Bàng xin tạm dừng ở đây.",
+      "en": "Here the tale of the Hồng Bàng clan pauses."
+    },
+    "nhan": "sang_tao",
+    "khoa": {"ten": "truyen.ket_2.ten", "loi": "truyen.ket_2.loi"},
+    "khoa_cam_on": "ui.ket.cam_on_2",
+    "mo_trang": null,
+    "nguon": ["n1_hong_bang_11"],
+    "doi_chieu": "§10 bảng 10.2 dòng 10"
+  },
   "nguon": {
     "n1_hong_bang": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳", "phien_ban": "133455", "truy_cap": "2026-10-20"},
     "n1_ngu_tinh": {"ten": "嶺南摭怪 卷之一・魚精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/魚精傳", "phien_ban": "133458", "truy_cap": "2026-10-20"},
@@ -170,6 +251,7 @@
     "n3_ngu_tinh": {"ten": "Plucked-up Tales, Book Three: 1. The Tale of the Fish Demon (LNCQ Narrative 2), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "544–546", "truy_cap": "2026-10-20"},
     "n3_ho_tinh": {"ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "546–548", "truy_cap": "2026-10-28"},
     "n3_moc_tinh": {"ten": "Plucked-up Tales, Book Three: 3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "549–551", "truy_cap": "2026-10-29"},
+    "n1_hong_bang_11": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳, chữ Hán — bản raw Wikisource tải cho bản 1.1 (đoạn chia con 「我是龍種…仙種」, Phong Châu 「峰州…雄王…文郎國」, giao long 「以墨刺畫其身，為龍君之形、水怪之狀」)", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳?action=raw", "truy_cap": "2026-11-04"},
     "n6_con_rong_chau_tien": {"ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến; chép lại ở trang dưới (R chưa đối chiếu bản in)", "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html", "truy_cap": "2026-10-29"}
   }
 }

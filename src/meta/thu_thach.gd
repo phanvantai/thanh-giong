@@ -15,6 +15,9 @@ extends RefCounted
 
 const PATH := "res://assets/data/thu_thach.json"
 const ELEMENTS: PackedStringArray = ["kim", "thuy", "moc", "hoa", "tho"]
+## Số chương Thử thách ngày rút trong đó: GIỮ 3 ở bản 1.1 (docs/10 §4 #3) — chương của mỗi ngày phải giống hệt 1.0, nên không theo
+## Unlocks.CHAPTER_COUNT (= 4). Chương 4 không vào Thử thách ngày.
+const DAILY_CHAPTERS := 3
 
 static var _data: Dictionary = {}
 
@@ -94,13 +97,13 @@ static func element_for(ngay: String) -> String:
 	return str(hs[int(_stream(ngay, 2, 1)[0]) % hs.size()])
 
 
-## Chương của ngày: 1 + seed % 3; chưa mở (02 §9) hoặc chưa có nội dung → chương cao nhất đã mở.
+## Chương của ngày: 1 + seed % 3 (DAILY_CHAPTERS); chưa mở (02 §9) hoặc chưa có nội dung → chương cao nhất đã mở trong 1–3.
 static func chapter_for(profile: Dictionary, ngay: String) -> int:
-	var c := 1 + seed_for(ngay) % Unlocks.CHAPTER_COUNT
+	var c := 1 + seed_for(ngay) % DAILY_CHAPTERS
 	if Unlocks.chapter_state(profile, c) == "mo":
 		return c
 	var best := 1
-	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
+	for n in range(1, DAILY_CHAPTERS + 1):
 		if Unlocks.chapter_state(profile, n) == "mo":
 			best = n
 	return best

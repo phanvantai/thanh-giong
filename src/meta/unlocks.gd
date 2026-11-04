@@ -10,7 +10,8 @@ extends RefCounted
 ##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
 
 const CHAPTERS_PATH := "res://assets/data/chuong.json"
-const CHAPTER_COUNT := 3
+## Số chương có thẻ ở Chọn chương (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3). Chương chưa có hàng trong chuong.json → "sap_co".
+const CHAPTER_COUNT := 4
 const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
 
 ## Tính năng của Làng theo thứ tự hiện (nhà trong cảnh trước, ô lưới dưới sau) và số lượt đã chơi cần có (05 §7.2).
@@ -72,7 +73,8 @@ static func built_chapters() -> Array:
 	return _built_cache
 
 
-## Luật mở chương (02 §9): chương 1 có sẵn, chương n+1 mở khi thắng chương n ở Thường.
+## Luật mở chương (02 §9): chương 1 có sẵn, chương n+1 mở khi thắng chương n ở Thường (chương 4: thắng chương 3 Thường; Ác Mộng
+## chương 4 mở khi thắng chương 4 — `nightmare_available`, docs/10 §4 #3).
 static func chapter_unlocked(profile: Dictionary, n: int) -> bool:
 	if n <= 1:
 		return true
