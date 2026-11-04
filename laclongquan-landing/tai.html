@@ -6,17 +6,16 @@
   <title>Tải Lạc Long Quân: Trừ Yêu</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="assets/icon-192.png">
-  <!-- Đích của mã QR (assets/qr-tai.svg). Android / máy tính → Google Play ngay. iPhone / iPad → APP_STORE khi
-       có link (điền vào biến bên dưới khi app lên App Store), chưa có thì hiện "sắp có". Không gửi gì, không cookie. -->
+  <!-- Đích của mã QR (assets/qr-tai.svg). Android / máy tính → Google Play ngay. iPhone / iPad → App Store. Không gửi gì, không cookie. -->
   <script>
     (function () {
       var PLAY = "https://play.google.com/store/apps/details?id=studio.boolery.laclongquan";
-      var APP_STORE = "";  // vd. "https://apps.apple.com/app/id6828667077" — điền khi bản iOS đã lên kệ
+      var APP_STORE = "https://apps.apple.com/app/id6828667077";
       var ua = navigator.userAgent || "";
       var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
       if (!ios) { location.replace(PLAY); return; }
-      if (APP_STORE) { location.replace(APP_STORE); return; }
       document.documentElement.className = "ios";
+      location.replace(APP_STORE);
     })();
   </script>
   <style>
@@ -42,8 +41,9 @@
     <img src="assets/icon-192.png" alt="">
     <h1>Lạc Long Quân: Trừ Yêu</h1>
     <div class="chi-ios">
-      <p><span class="vi">Bản iPhone sắp có trên App Store. Bạn ghé lại sau ít hôm nhé!</span><span class="en">The iPhone version is coming soon to the App Store. Please check back in a few days!</span></p>
-      <a class="btn" href="./"><span class="vi">Xem giới thiệu game</span><span class="en">See the game</span></a>
+      <p><span class="vi">Đang mở App Store…</span><span class="en">Opening the App Store…</span></p>
+      <a class="btn" href="https://apps.apple.com/app/id6828667077"><span class="vi">Tải trên App Store</span><span class="en">Get it on the App Store</span></a>
+      <a class="btn ghost" href="./"><span class="vi">Xem giới thiệu game</span><span class="en">See the game</span></a>
     </div>
     <div class="khong-ios">
       <p><span class="vi">Đang mở Google Play…</span><span class="en">Opening Google Play…</span></p>

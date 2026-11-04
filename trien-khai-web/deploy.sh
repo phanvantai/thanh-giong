@@ -7,6 +7,6 @@ cd "$(dirname "$0")/.."
 HOST=${LLQ_VPS:-examino-dev}
 DIR=/opt/laclongquan-landing
 ssh "$HOST" "mkdir -p $DIR/site $DIR/du-lieu && chmod 777 $DIR/du-lieu"
-rsync -az --delete --exclude .gdignore laclongquan-landing/ "$HOST:$DIR/site/"
+rsync -az --delete --delete-excluded --exclude .gdignore --exclude .claude --exclude '*.profraw' laclongquan-landing/ "$HOST:$DIR/site/"
 rsync -az --inplace trien-khai-web/docker-compose.yml trien-khai-web/nginx.conf "$HOST:$DIR/"
 ssh "$HOST" "cd $DIR && docker compose up -d && docker compose exec -T web nginx -t && docker compose exec -T web nginx -s reload && docker compose ps"
