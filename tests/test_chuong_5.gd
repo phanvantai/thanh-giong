@@ -1,6 +1,6 @@
 extends RefCounted
-## Trạng thái: dữ liệu chương 5, sơ đồ c5, quái, trùm (test_trum_c5) XONG; mẹo + khóa dịch + từ cấm §2 #15 + hình thật quái/trùm c5 + nền
-## c5_tru — xem commit gần nhất (git log --oneline | grep 1.2). Chờ B (Thánh Gióng, view bụi tre) và C (mở chương 5, bot học bụi tre).
+## Trạng thái (04/11): dữ liệu chương 5, sơ đồ c5, nền c5_tru, quái, trùm (test_trum_c5), mẹo, khóa dịch, từ cấm §2 #15 XONG. CHƯA: hình thật
+## quái/trùm c5 (kg_quai_c5.py / kg_trum_c5.py — giao agent hình), bot học bụi tre + cân bằng (C), view bụi tre (B).
 ## Test chương 5 "Vũ Ninh" — bản mở rộng 1.2 "Ngựa sắt" (docs/11 §2 #1, #6–#11, #15, §3): hàng chuong.json chương 5 (beta 1.2), 10 sơ
 ## đồ c5_01–c5_10 dùng lại NGUYÊN bố cục + nền nướng c1 (bỏ c1_02, c1_06), c5_phu = bố cục + nền c3_phu, c5_tru bố cục c3_tru (4 bụi tre
 ## `T`) nền mới; nền c5 trỏ tệp ảnh ../c1_xx/ (không chép ảnh); 5 quái + Rơm Cháy (§3) chỉ dùng AI có sẵn, đều sáng tạo; Lốc Lửa chỉ chạm khi
@@ -242,7 +242,10 @@ func test_moi_dat_troi_len_khong_ban(t: Object) -> bool:
 func test_vat_the_chuong_5_luat_chuong_1(t: Object) -> bool:
 	var by: Dictionary = _rules().props.get("theo_chuong", {})
 	t.check(by.has("5"), "vat_the.json có theo_chuong.5")
-	t.eq((by.get("5", {}) as Dictionary).keys(), ["he_so_st"], "chương 5 = luật vật chương 1, chỉ nhân sát thương")
+	var keys := (by.get("5", {}) as Dictionary).keys()
+	keys.sort()
+	t.eq(keys, ["he_so_st", "vo_chuong"], "chương 5 = luật vật chương 1, chỉ nhân sát thương (+ vo_chuong 1 cho hình — B)")
+	t.eq(int(by["5"]["vo_chuong"]), 1, "vỏ hình vật = chương 1 (props_chapter, luồng B)")
 	t.near(float(by["5"]["he_so_st"]), 1.5, 0.0001, "sát thương vật ×1,5")
 	return true
 
@@ -341,3 +344,34 @@ func test_chuong_5_bot_qua_phong_dau(t: Object) -> bool:
 	return true
 
 
+
+
+## Từ cấm 1.2 (docs/11 §2 #15): nhóm chung khớp cả từ ở mọi chữ; nhóm chỉ chương 5 chỉ áp cho mục beta 1.2 / quái chương 5 / khóa ch5.*.
+func test_tu_cam_1_2(t: Object) -> bool:
+	var KD: GDScript = load("res://tools/kiem_du_lieu.gd")
+	var cam: PackedStringArray = KD.get("CAM")
+	var c5: PackedStringArray = KD.get("CAM_C5")
+	for w: String in ["người Tàu", "giặc Tàu", "bọn Tàu", "quân Tàu", "Ba Tàu", "Khựa", "Chệt", "Chink", "Gióng chết", "Gióng tử trận",
+			"Gióng ngã xuống", "Gióng dies", "Gióng died", "北賊", "北兵"]:
+		t.check(cam.has(w), "CAM có '%s'" % w)
+	for w: String in ["Tàu", "Trung Quốc", "Trung Hoa", "China", "Chinese", "Shang", "Yin", "phương Bắc", "North", "northern", "tàn sát",
+			"chết như rạ"]:
+		t.check(c5.has(w), "CAM_C5 có '%s'" % w)
+	t.eq(str(KD.call("_banned_in", "Bọn giặc Tàu kéo tới", cam)), "giặc Tàu", "bắt 'giặc Tàu'")
+	t.eq(str(KD.call("_banned_in", "khi Gióng chết", cam)), "Gióng chết", "bắt 'Gióng chết'")
+	t.eq(str(KD.call("_banned_in", "Chinky", cam)), "", "'Chink' khớp cả từ (không bắt 'Chinky')")
+	t.eq(str(KD.call("_banned_in", "trang ốc tiền: thương nhân Trung Hoa", cam)), "", "'Trung Hoa' ngoài chương 5 hợp lệ")
+	t.eq(str(KD.call("_banned_in", "giặc phương Bắc", c5)), "phương Bắc", "chương 5: bắt 'phương Bắc'")
+	t.eq(str(KD.call("_banned_in", "Yinx and Shanghai", c5)), "", "chương 5: khớp cả từ (Yinx, Shanghai không bắt)")
+	t.eq(str(KD.call("_banned_in", "con tàu", c5)), "Tàu", "chương 5: 'Tàu' đứng một mình bị bắt")
+	var ids: PackedStringArray = KD.call("_c5_ids", "res://assets/data")
+	for id: String in ["loc_lua", "moi_dat", "chau_chau_chua", "yeu_khoi_binh"]:
+		t.check(ids.has(id), "id chương 5: %s" % id)
+	t.check(not ids.has("ran_suoi"), "Rắn Suối (chương 4) không thuộc chương 5")
+	t.check(bool(KD.call("la_khoa_c5", "ch5.tre_nga", ids)), "ch5.* là khóa chương 5")
+	t.check(bool(KD.call("la_khoa_c5", "quai.loc_lua.ten", ids)), "quai.loc_lua.ten là khóa chương 5")
+	t.check(not bool(KD.call("la_khoa_c5", "quai.ran_suoi.ten", ids)), "quai.ran_suoi.ten không phải khóa chương 5")
+	t.check(bool(KD.call("_la_muc_c5", {"beta": "1.2"})) and not bool(KD.call("_la_muc_c5", {"beta": "1.1"})), "mục beta 1.2 là chữ chương 5")
+	var r: Dictionary = KD.call("kiem", {"release": false})
+	t.eq(int(r["loi"]), 0, "kiem_du_lieu: 0 lỗi với dữ liệu hiện tại")
+	return true
