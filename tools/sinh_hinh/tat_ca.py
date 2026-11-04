@@ -41,6 +41,8 @@ NHOM_D = [
     ("quai_c3", "kg_quai_c3", "sinh"),        # M4: 5 quái chương 3 + Mầm Gỗ (Rễ Quỷ thêm khung chui)
     ("trum_c3", "kg_trum_c3", "sinh"),        # M4: Rết Tinh (chuỗi chân bước), Mộc Tinh (thân phẳng + cành + giáp vỡ + rễ), trống đồng trên giá, dùi
     ("long_chau", "kg_long_chau", "sinh"),    # M4: Long Châu bay (4 khung xoáy); tay cầm ở kg_nhan_vat, ô lớn ở kgd_man, biểu tượng ở kgd_bieu_tuong
+    ("quai_c4", "kg_quai_c4", "sinh"),        # 1.1: 6 quái chương 4 bản thật (Rắn Suối, Đỉa Trâu + Đỉa Con, Cua Suối, Cá Trê Gai, Chuồn Chuồn Ớt)
+    ("trum_c4", "kg_trum_c4", "sinh"),        # 1.1: Ngạc Ngư (trùm phụ) + Giao Long (trùm) — chuỗi đốt kiểu "xoay" như Thuồng Luồng
     ("chum_muc", "kg_chum_muc", "sinh"),      # 1.1: chum mực trận Giao Long (ô T của c4_tru); Âu Cơ + lông bay ở kg_nhan_vat
 ]
 
