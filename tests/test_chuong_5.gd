@@ -12,15 +12,16 @@ const QA := preload("res://tests/test_ai_quai.gd")
 ## docs/11 §2 #11: sơ đồ c5 → sơ đồ gốc (bố cục + nền).
 const NGUON: Dictionary = {"c5_01": "c1_01", "c5_02": "c1_03", "c5_03": "c1_04", "c5_04": "c1_05", "c5_05": "c1_07", "c5_06": "c1_08",
 	"c5_07": "c1_09", "c5_08": "c1_10", "c5_09": "c1_11", "c5_10": "c1_12", "c5_phu": "c3_phu"}
-## docs/11 §3: id → [máu, chạm, đạn (null), tốc, giá (null = quái phụ), kiểu AI, bay]. Số khởi điểm (bot sẽ chỉnh).
+## docs/11 §3: id → [máu, chạm, đạn (null), tốc, giá (null = quái phụ), kiểu AI, bay]. Số sau cân bằng bot 04/11 (khởi điểm §3 ×≈1,2 máu,
+## ×≈1,15 sát thương — bao-cao/2026-11-04-can-bang-c5-1.2.md).
 ## Lệch §3: Mối Đất chạm 8 (§3 ghi "—") vì cú trồi `st_troi` nhân theo phòng qua tỉ lệ `cham` (don_tho.gd); cham 0 thì cú trồi không tăng.
 const BANG_C5: Dictionary = {
-	"loc_lua": [80, 22, null, 30, 2, "huc", false],
-	"bu_nhin_rom": [84, 12, null, 22, 2, "tach", false],
-	"rom_chay": [15, 6, null, 45, null, "lao", false],
-	"chau_chau_lua": [19, 12, null, 70, 2, "bay", true],
-	"qua_khoi": [45, 10, 14, 34, 2, ["bay", "ban_toa"], true],
-	"moi_dat": [70, 8, null, 0, 3, "don_tho", false],
+	"loc_lua": [96, 25, null, 30, 2, "huc", false],
+	"bu_nhin_rom": [100, 13, null, 22, 2, "tach", false],
+	"rom_chay": [18, 7, null, 45, null, "lao", false],
+	"chau_chau_lua": [23, 14, null, 70, 2, "bay", true],
+	"qua_khoi": [54, 12, 17, 34, 2, ["bay", "ban_toa"], true],
+	"moi_dat": [84, 10, null, 0, 3, "don_tho", false],
 }
 
 
@@ -156,7 +157,7 @@ func test_quai_chuong_5_dung_bang(t: Object) -> bool:
 	t.eq(str(_ps("qua_khoi")["kieu_bay"]), "troi", "Quạ Khói lượn rồi đậu lại (ban_toa đặt dung) bắn tỏa")
 	t.eq(str(_ps("moi_dat")["kieu"]), "chui_dat", "Mối Đất: AI chui đất có sẵn (Rễ Quỷ)")
 	t.check(float(_ps("moi_dat")["bao_truoc"]) >= 0.6 - 0.0001, "Mối Đất vòng đỏ ≥ 0,6 s")
-	t.near(float(_ps("moi_dat")["st_troi"]), 25.0, 0.001, "trồi lên 25")
+	t.near(float(_ps("moi_dat")["st_troi"]), 30.0, 0.001, "trồi lên 30 (§3 khởi điểm 25, cân bằng 04/11)")
 	return true
 
 
@@ -176,7 +177,7 @@ func test_luat_doc_duoc_quai_chuong_5(t: Object) -> bool:
 	return true
 
 
-## Lốc Lửa: ngoài lúc lao thân không chạm; cú lao có vạch thì trúng 22.
+## Lốc Lửa: ngoài lúc lao thân không chạm; cú lao có vạch thì trúng đủ `cham` (25 sau cân bằng 04/11).
 func test_loc_lua_chi_cham_khi_lao(t: Object) -> bool:
 	var w := QA.vulnerable(21)
 	w.player.pos = Vector2(136, 300)
@@ -197,7 +198,7 @@ func test_loc_lua_chi_cham_khi_lao(t: Object) -> bool:
 	t.eq(hits.size(), 1, "đứng trên vạch thì bị lao trúng")
 	if hits.size() == 1:
 		t.eq(str(hits[0]["source"]), "cham:loc_lua", "nguồn chạm Lốc Lửa")
-		t.eq(hp1 - w2.player.hp, 22, "chạm 22 (phòng 1)")
+		t.eq(hp1 - w2.player.hp, int(BANG_C5["loc_lua"][1]), "chạm %d (phòng 1)" % int(BANG_C5["loc_lua"][1]))
 	return true
 
 
@@ -232,7 +233,7 @@ func test_moi_dat_troi_len_khong_ban(t: Object) -> bool:
 	for ev in BT.of_type(evs, Events.PLAYER_HIT):
 		if str(ev.get("attack", "")) == "troi_len":
 			troi += 1
-			t.near(float(ev.get("amount", ev.get("damage", 25.0))), 25.0, 0.5, "trồi lên 25 (phòng 1)")
+			t.near(float(ev.get("amount", ev.get("damage", 0.0))), float(_ps("moi_dat")["st_troi"]), 0.5, "trồi lên st_troi (phòng 1)")
 	t.check(troi >= 1, "đứng yên thì bị trồi lên trúng (%d lần)" % troi)
 	return true
 
@@ -307,7 +308,8 @@ func test_chuong_5_be_quai(t: Object) -> bool:
 	r1.sort()
 	t.eq(r1, PackedStringArray(["bu_nhin_rom", "loc_lua"]), "phòng 1: Lốc Lửa + Bù Nhìn Rơm")
 	t.check(Spawner.allowed_kinds(rules, ch, rules.room("c5_02"), 2).has("chau_chau_lua"), "Châu Chấu Lửa từ phòng 2")
-	t.check(Spawner.allowed_kinds(rules, ch, rules.room("c5_05"), 3).has("moi_dat"), "Mối Đất từ phòng 3")
+	t.check(not Spawner.allowed_kinds(rules, ch, rules.room("c5_05"), 5).has("moi_dat"), "Mối Đất chưa có ở phòng 5 (cân bằng 04/11: từ phòng 6)")
+	t.check(Spawner.allowed_kinds(rules, ch, rules.room("c5_05"), 6).has("moi_dat"), "Mối Đất từ phòng 6")
 	t.check(not Spawner.allowed_kinds(rules, ch, rules.room("c5_05"), 3).has("qua_khoi"), "Quạ Khói chưa có ở phòng 3")
 	t.check(Spawner.allowed_kinds(rules, ch, rules.room("c5_06"), 4).has("qua_khoi"), "Quạ Khói từ phòng 4")
 	t.check(not Spawner.allowed_kinds(rules, ch, rules.room("c5_06"), 4).has("rom_chay"), "Rơm Cháy (quái phụ) không vào đợt")
