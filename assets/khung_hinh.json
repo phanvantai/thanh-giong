@@ -3006,7 +3006,7 @@
   },
   "ti_hinh": 1.6,
   "chet_tach": {
-   "quai_con": "oc_con",
+   "quai_con": "dia_con",
    "so": 2
   },
   "don_vi": "logic",
