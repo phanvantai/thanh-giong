@@ -418,3 +418,76 @@ func test_view_chon_to_au_co_va_ve_long(t: Object) -> bool:
 	a.free()
 	b.free()
 	return true
+
+
+# ---------------------------------------------------------------- đợt 2: view chương 4 (vật c3, nhuộm, chum, Hình Rồng, lặn), âm Áo Lông Tiên
+
+func test_view_chuong_4_dung_vat_nen_chuong_3(t: Object) -> bool:
+	t.eq(WorldView.props_chapter(4), 3, "chương 4 → vật chương 3")
+	for ch: int in [1, 2, 3]:
+		t.eq(WorldView.props_chapter(ch), ch, "chương %d giữ nguyên" % ch)
+	t.eq(WorldView.art_source_id({"nen": "../c3_01/nen.png"}, "c4_01"), "c3_01", "c4_01 mượn nền c3_01")
+	t.eq(WorldView.art_source_id({"nen": "nen.png"}, "c4_tru"), "c4_tru", "nền riêng → chính sơ đồ")
+	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/nen_phong/c4_01/phong.json"))
+	if pj is Dictionary:
+		t.check(WorldView.art_source_id(pj, "c4_01").begins_with("c3_"), "phong.json c4_01 thật trỏ nền c3")
+	return true
+
+
+func test_nhuom_chuong_4_thuong_va_ac_mong(t: Object) -> bool:
+	var rules := RulesData.get_default()
+	var r4: Dictionary = rules.chapters.get(4, {})
+	t.eq(AcMong.che_do(r4, "thuong"), "nhuom", "chương 4 Thường: nhuộm c4")
+	t.eq(AcMong.che_do(r4, "ac_mong"), "ac_mong", "chương 4 Ác Mộng: bảng đêm của chương (không chồng)")
+	t.eq(AcMong.che_do(rules.chapters.get(1, {}), "thuong"), "", "chương 1 Thường: không nhuộm (như 1.0)")
+	var ts := AcMong.thong_so(r4, "nhuom")
+	var nh: Dictionary = r4.get("nhuom", {})
+	t.near(float(ts["giam_bao_hoa"]), float(nh.get("giam_bao_hoa", -1.0)), 1e-6, "giảm bão hòa từ chuong.json › nhuom")
+	t.check((ts["nhan"] as Color).is_equal_approx(Color(str(nh.get("nhan", "#000000")))), "màu nhân từ nhuom")
+	t.eq(bool(ts["ap_quai"]), bool(nh.get("ap_quai", true)), "ap_quai từ nhuom")
+	var am := AcMong.new()
+	am.ap_dung(true, 4, r4, "nhuom")
+	t.check(am.bat and am.khoa == "nhuom" and am.chuong == 4, "ap_dung nhuom bật (không cần WorldView)")
+	am.ap_dung(false, 4, r4)
+	t.check(not am.bat and am.khoa == "", "tắt")
+	am.free()
+	return true
+
+
+func test_chum_muc_hinh_rong_va_giao_long_lan(t: Object) -> bool:
+	var fr: Dictionary = RulesData.read_json("res://assets/khung_hinh.json")
+	var cm: Dictionary = fr.get(WorldView.KEY_CHUM, {})
+	var hc: Dictionary = cm.get("hoat_canh", {})
+	t.check(hc.has("tat") and hc.has("sang"), "tờ chum có tat / sang")
+	var w := sandbox(1, AU_CO)
+	t.check(WorldView.giao_long_ai(w) == null and not WorldView.hinh_rong_on(w), "không trùm → không chum")
+	var e := dummy(w, w.player.pos + Vector2(0, -150), 1000.0)
+	var ai := GiaoLongAI.new()
+	ai.drum_cells = [Vector2i(3, 20), Vector2i(8, 20), Vector2i(12, 20)]
+	ai.drum_until = PackedInt32Array([0, GiaoLongAI.LIT, 0])
+	ai.chum_lit = 1
+	e.ai.append(ai)
+	t.check(WorldView.giao_long_ai(w) == ai, "tìm được AI Giao Long")
+	t.eq(WorldView.drum_state(ai, w, Vector2i(8, 20)), "sang", "chum đang sáng")
+	t.eq(WorldView.drum_state(ai, w, Vector2i(3, 20)), "tat", "chum khác tắt")
+	t.check(not WorldView.hinh_rong_on(w), "chưa Hình Rồng")
+	ai.hinh_rong_until = w.step_index + 60
+	t.check(WorldView.hinh_rong_on(w), "đang Hình Rồng → view vẽ vân chàm")
+	ai.surfaced = false
+	t.eq(ChainView.dive_mod(ai), ChainView.DIVE_MOD, "lặn → mờ chàm")
+	ai.surfaced = true
+	t.eq(ChainView.dive_mod(ai), Color.WHITE, "nổi → màu in đủ")
+	t.eq(ChainView.dive_mod(null), Color.WHITE, "AI khác → không đổi")
+	return true
+
+
+func test_am_ao_long_tien_khong_gam_rong(t: Object) -> bool:
+	var man := AudioDirector.load_manifest(AudioDirector.MANIFEST_PATH)
+	var table: Dictionary = man.get("su_kien", {})
+	var tien := AudioDirector.match_event(table, {"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_TIEN})
+	t.check(tien != "" and tien != "sfx_hoa_rong", "Áo Lông Tiên không phát tiếng gầm (%s)" % tien)
+	t.eq(AudioDirector.match_event(table, {"type": Events.DRAGON_STARTED}), "sfx_hoa_rong", "Hóa Rồng vẫn gầm")
+	var wave := AudioDirector.match_event(table, {"type": Events.DRAGON_WAVE, "kieu": LongKhi.KIEU_TIEN})
+	t.check(wave != "" and wave != "sfx_hoa_rong_ket", "Cánh Hạ không phát sóng rồng (%s)" % wave)
+	t.eq(AudioDirector.match_event(table, {"type": Events.DRAGON_WAVE}), "sfx_hoa_rong_ket", "Cú Đáp Rồng giữ tiếng cũ")
+	return true

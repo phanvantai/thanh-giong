@@ -612,6 +612,8 @@ def _ky_nang_than(rng):
           dinh_db=-4.0, toi_da=2, cach_ms=150, cao_do=0.02, nhom="m1_them", uu_tien=2,
           su_kien=[("skill_proc", {"id": "tk_trong_dong"}),
                    # Chiêng Đồng: tiếng chiêng mỗi 10 s (cùng họ chiêng cửa mở, nhỏ hơn) — xem luật của sfx_cua_mo
+                   # 1.1 Cánh Hạ (kết Áo Lông Tiên của Âu Cơ, sự kiện dragon_wave kieu "tien"): "tùng" đồng cao hơn — không tiếng sóng rồng
+                   ("dragon_wave", {"kieu": "tien"}, {"cao_do": 1.15}),
                    ])
 def _trong_danh(rng):
     tung = nc.trong_dong(1.0, 72.0, 1.6, f_kl=300.0, rng=rng, tat=0.55)
@@ -914,7 +916,9 @@ def _so_ngoc(rng):
 
 
 @hieu_ung("sfx_nhu_vang", "Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần",
-          dinh_db=-9.0, toi_da=2, cach_ms=150, cao_do=0.0, uu_tien=2, nhom="m1_vat_the")
+          dinh_db=-9.0, toi_da=2, cach_ms=150, cao_do=0.0, uu_tien=2, nhom="m1_vat_the",
+          # 1.1 Áo Lông Tiên (dragon_started kieu "tien"): nhũ vàng một mình, to hơn — Âu Cơ không gầm rồng
+          su_kien=[("dragon_started", {"kieu": "tien"}, {"db": 4.0})])
 def _nhu_vang(rng):
     # Khác sfx_quai_hien (sin cao ngẫu nhiên): rải 8 nốt ngũ cung đi lên C6 → F7 nhanh (25 ms) bằng chuông đồng có bội
     # không điều hòa (ấm, "vàng"), + lá nhũ sột soạt (xung thưa 4–10 kHz), + đuôi hai bội lệch nhau đập 6 Hz (lung linh, không

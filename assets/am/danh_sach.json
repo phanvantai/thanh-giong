@@ -546,7 +546,8 @@
    "nhom": "m1_them",
    "uu_tien": 2,
    "su_kien": [
-    "skill_proc"
+    "skill_proc",
+    "dragon_wave"
    ],
    "cao_do_ly_do": "trống đồng — cao độ thân trống trùng bộ gõ trong nhạc; giữ ±2%",
    "dai": 2.2
@@ -775,7 +776,9 @@
    "lap": false,
    "nhom": "m1_vat_the",
    "uu_tien": 2,
-   "su_kien": [],
+   "su_kien": [
+    "dragon_started"
+   ],
    "cao_do_ly_do": "rải chuông ngũ cung C6–F7 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; phát kèm tiếng chính (đã đổi cao độ riêng)",
    "dai": 1.293
   },
@@ -1103,11 +1106,25 @@
   ],
   "dragon_started": [
    {
+    "id": "sfx_nhu_vang",
+    "khi": {
+     "kieu": "tien"
+    },
+    "db": 4.0
+   },
+   {
     "id": "sfx_hoa_rong",
     "khi": {}
    }
   ],
   "dragon_wave": [
+   {
+    "id": "sfx_trong_danh",
+    "khi": {
+     "kieu": "tien"
+    },
+    "cao_do": 1.15
+   },
    {
     "id": "sfx_hoa_rong_ket",
     "khi": {}
