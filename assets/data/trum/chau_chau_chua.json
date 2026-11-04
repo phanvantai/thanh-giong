@@ -1,0 +1,57 @@
+{
+  "_ghi_chu": "Trùm phụ chương 5 — Châu Chấu Chúa (docs/11 §2 #7, 1.2 \"Ngựa sắt\"; sáng tạo — yêu vật sinh từ khói lửa binh đao, §2 #6). AI: src/core/boss/chau_chau_chua.gd (extends CaoChungAI ở src/core/boss/cao_chung.gd → BossBase; khuôn cao_ba_duoi.gd). Sơ đồ c5_phu (bố cục + nền c3_phu, sáu tảng đá). Máu 2.000 không nhân phòng; lõi nhân độ khó (Ác Mộng ×1,6 = 3.200, ×1,25 sát thương). Một pha. Đòn §2 #7: A vồ 26 báo 0,8 s (đâm tường / đá thì choáng 1 s); B gọi bầy Châu Chấu Lửa (3 con / lần, tối đa 6 sống); C quạt 7 viên, mỗi viên 14. Ác Mộng D vòng lửa gắn vào A. Cách hiểu đặt khi tài liệu chưa nói rõ: (1) rung cánh 0,5 s trước khi gọi bầy chỉ là hình (không sát thương); (2) quạt 14 ≤ 15 nên không vạch đỏ, có tụ lửa 0,5 s; (3) 'duoi' = 2 cánh × 2 đốt xòe sau lưng (chạm 0, ×1). Số khởi điểm — bot sẽ chỉnh (mục tiêu 45–75 s, docs/11 §6).",
+  "_luoc_do": {
+    "mau": "máu gốc (docs/11 §2 #7)",
+    "v_tb": "hệ số V trung bình — chỉ để kiểm cân bằng",
+    "nguong_pha": "rỗng = một pha",
+    "hb_di": "bán kính đi lại px",
+    "toc": "tốc đi lúc nghỉ px/s",
+    "giu_khoang": "[gần, xa] px",
+    "cho_sau_rong": "giây: người chơi đang tuyệt chiêu hoặc vừa hết chưa đủ ngần này thì không ra đòn mới",
+    "nghi_giua_don": "giây nghỉ giữa hai đòn",
+    "dan_toi_da": "trần đạn của trùm (= tran_dan chương 5)",
+    "mo_dau": "gam (giây): gầm mở đầu, đứng yên",
+    "duoi": "so_duoi (cánh), dot_moi_duoi, khoang px, goc_xoe °, neo = gốc cánh logic so với tâm thân nhìn phải",
+    "manh": "Chain.from_parts: than (chinh, 32 × 32, hb 13, chạm 12) + duoi_<i>_<j> (cánh, hb 4, ×1, chạm 0)",
+    "don": "A vo (bao_truoc, st, toc_lao, dai_toi_da px, choang s) · B goi_bay (bao_truoc, quai, so_con, toi_da_song, cach_nguoi_choi px) · C quat_lua (bao_truoc, st, so_vien, goc °, toc_dan, ban_kinh_dan, loai_dan)",
+    "ac_mong_them": "D vong_lua gắn vào A: sau mỗi lần vồ 8 viên tỏa tròn 90 px/s (12)"
+  },
+  "id": "chau_chau_chua",
+  "nhan": "sang_tao",
+  "beta": "1.2",
+  "mau": 2000,
+  "v_tb": 1.0,
+  "nguong_pha": [],
+  "ten_pha": [],
+  "bat_tu_chuyen_pha": 1.5,
+  "hb_di": 10,
+  "toc": 55,
+  "bay": false,
+  "giu_khoang": [72, 130],
+  "cho_sau_rong": 1.2,
+  "nghi_giua_don": 1.0,
+  "dan_toi_da": 60,
+  "mo_dau": {"gam": 1.0},
+  "duoi": {"so_duoi": 2, "dot_moi_duoi": 2, "khoang": 8, "goc_xoe": 50, "neo": [-10.0, -4.0]},
+  "manh": [
+    {"id": "than", "loai": "chinh", "hinh": [32, 32], "hb": 13, "he_so_nhan": 1.0, "cham": 12},
+    {"id": "duoi_1_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 8},
+    {"id": "duoi_1_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 8},
+    {"id": "duoi_2_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 8},
+    {"id": "duoi_2_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 8}
+  ],
+  "don": {
+    "A": {"ten": "vo", "bao_truoc": 0.8, "st": 26, "toc_lao": 220, "dai_toi_da": 480, "choang": 1.0},
+    "B": {"ten": "goi_bay", "bao_truoc": 0.5, "st": 0, "quai": "chau_chau_lua", "so_con": 3, "toi_da_song": 6, "cach_nguoi_choi": 40},
+    "C": {"ten": "quat_lua", "bao_truoc": 0.5, "st": 14, "so_vien": 7, "goc": 60, "toc_dan": 90, "ban_kinh_dan": 4, "loai_dan": 0}
+  },
+  "chu_ky_pha": [["A", "C", "A", "B"]],
+  "ac_mong_them": {
+    "chu_ky_pha": null,
+    "don": {
+      "D": {"ten": "vong_lua", "bao_truoc": 0, "st": 12, "so_vien": 8, "toc_dan": 90, "ban_kinh_dan": 4, "loai_dan": 0}
+    },
+    "gan_vao": {"D": {"don_goc": "A", "pha": []}},
+    "bi_dong": {}
+  }
+}

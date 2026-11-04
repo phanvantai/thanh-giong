@@ -103,7 +103,7 @@ func test_quai_json_schema(t: Object) -> bool:
 		for k: String in ["chuong", "hinh", "hb", "mau", "cham", "toc", "ai", "bay", "tham_so_ai"]:
 			t.check(row.has(k), "%s: thiếu khóa %s" % [id, k])
 		t.check(row.has("gia") and row.has("dan"), "%s: phải có gia và dan (null được)" % id)
-		t.check(int(row.get("chuong", 0)) >= 1 and int(row.get("chuong", 0)) <= 4, "%s: chương 1..4 (1.1 thêm chương 4)" % id)
+		t.check(int(row.get("chuong", 0)) >= 1 and int(row.get("chuong", 0)) <= 5, "%s: chương 1..5 (1.1 thêm chương 4, 1.2 chương 5)" % id)
 		t.check(float(row.get("mau", 0)) > 0.0, "%s: máu > 0" % id)
 		t.check(float(row.get("hb", 0)) > 0.0, "%s: HB > 0" % id)
 		var g: Variant = row.get("gia")

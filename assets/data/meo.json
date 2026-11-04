@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng. Duyệt RC 30/10 N8: quai.<id> cho 6 quái thường chương 1 (Tôm Binh, Cua Đá — don.kep \"kẹp càng\", Cá Kiếm, Ốc Mượn Hồn, Ốc Con; Sứa Lửa thêm don.cham) — mọi đòn có thể hạ người chơi có mẹo riêng (tests/test_bi_ha.gd). 1.1 (docs/10, chương 4 Phong Châu — luồng A): trum.ngac_ngu, trum.giao_long (mọi đòn + chạm thân), quai.<id> cho 6 quái chương 4; goi_y_trum.ngac_ngu = trum_phu (câu chung trùm phụ), goi_y_trum.giao_long = trum_giao_long / trum_giao_long_pha_3 (id gợi ý mới — chờ C thêm vào Hud.HINT_TEXTS; chữ ở chuoi.csv ui.goi_y.trum_giao_long*).",
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng. Duyệt RC 30/10 N8: quai.<id> cho 6 quái thường chương 1 (Tôm Binh, Cua Đá — don.kep \"kẹp càng\", Cá Kiếm, Ốc Mượn Hồn, Ốc Con; Sứa Lửa thêm don.cham) — mọi đòn có thể hạ người chơi có mẹo riêng (tests/test_bi_ha.gd). 1.1 (docs/10, chương 4 Phong Châu — luồng A): trum.ngac_ngu, trum.giao_long (mọi đòn + chạm thân), quai.<id> cho 6 quái chương 4; goi_y_trum.ngac_ngu = trum_phu (câu chung trùm phụ), goi_y_trum.giao_long = trum_giao_long / trum_giao_long_pha_3 (id gợi ý mới — chờ C thêm vào Hud.HINT_TEXTS; chữ ở chuoi.csv ui.goi_y.trum_giao_long*). 1.2 (docs/11, chương 5 Vũ Ninh — luồng A): trum.chau_chau_chua, trum.yeu_khoi_binh (mọi đòn + chạm thân), quai.<id> cho 6 quái chương 5; goi_y_trum.chau_chau_chua = trum_phu, goi_y_trum.yeu_khoi_binh = trum_yeu_khoi_binh / _pha_2 / _pha_3 (id gợi ý mới — chờ C thêm vào Hud.HINT_TEXTS; chữ ở chuoi.csv ui.goi_y.trum_yeu_khoi_binh*).",
   "vach_do": {
     "vi": [
       "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!",
@@ -501,6 +501,110 @@
           ],
           "en": [
             "The Flood Dragon's body only touches you at the very edge of the channel — step back onto the shore."
+          ]
+        }
+      }
+    },
+    "chau_chau_chua": {
+      "vi": [
+        "Châu Chấu Chúa vồ theo vạch đỏ — nấp sau tảng đá cho nó đâm vào đá mà choáng.",
+        "Hạ bầy Châu Chấu Lửa trước khi chúng vây quanh, rồi đánh con chúa lúc nó choáng."
+      ],
+      "en": [
+        "The Locust King pounces along a red line — hide behind a boulder so it crashes and is stunned.",
+        "Clear the Fire Locust swarm before it surrounds you, then hit the king while it is stunned."
+      ],
+      "don": {
+        "vo": {
+          "vi": [
+            "Vạch đỏ từ Châu Chấu Chúa là cú vồ 0,8 s — bước ngang khỏi vạch, đứng sau đá để nó đâm vào."
+          ],
+          "en": [
+            "The red line from the Locust King is a pounce in 0.8 s — sidestep it, stand behind a rock so it crashes."
+          ]
+        },
+        "quat_lua": {
+          "vi": [
+            "Thấy nó tụ lửa là sắp quạt 7 viên — chạy ngang qua khe giữa hai viên."
+          ],
+          "en": [
+            "When it gathers fire, a 7-shot fan follows — run sideways through a gap."
+          ]
+        },
+        "goi_bay": {
+          "vi": [
+            "Châu Chấu Lửa nháy rồi mới lao — thấy nháy thì bước ngang."
+          ],
+          "en": [
+            "Fire Locusts flash before they dive — sidestep when they flash."
+          ]
+        },
+        "vong_lua": {
+          "vi": [
+            "Ác Mộng: vồ xong nó nổ vòng lửa — đứng xa chỗ nó dừng, đi qua khe hướng về phía mình."
+          ],
+          "en": [
+            "Nightmare: after a pounce it bursts a fire ring — stay away from where it stops, slip through the gap facing you."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Thân Châu Chấu Chúa chạm cũng đau — giữ khoảng, đừng đứng sát."
+          ],
+          "en": [
+            "Touching the Locust King hurts too — keep your distance."
+          ]
+        }
+      }
+    },
+    "yeu_khoi_binh": {
+      "vi": [
+        "Từ pha 2 Yêu Khói Binh chỉ chịu nửa đòn — tới bụi tre đang sáng để nhổ tre, có Tre Ngà thì nó chịu gấp rưỡi.",
+        "Mỗi lúc chỉ một bụi tre sáng — nhớ bụi kế tiếp theo vòng, đi tới trước khi nó sáng."
+      ],
+      "en": [
+        "From phase 2 the War Smoke Demon takes only half damage — reach the glowing bamboo clump to pull up Ivory Bamboo; then it takes half again more.",
+        "Only one bamboo clump glows at a time — they light in turn, head for the next one early."
+      ],
+      "don": {
+        "vong_khoi": {
+          "vi": [
+            "Vòng đỏ dưới chân là khói sập 0,8 s — ra khỏi vòng ngay."
+          ],
+          "en": [
+            "A red ring under you is collapsing smoke in 0.8 s — step out of it."
+          ]
+        },
+        "quat_khoi": {
+          "vi": [
+            "Các vạch đỏ xòe ra là loạt quạt khói — đứng giữa hai vạch."
+          ],
+          "en": [
+            "Fanned red lines mean a smoke volley — stand between two lines."
+          ]
+        },
+        "lao_khoi": {
+          "vi": [
+            "Vạch đỏ từ thân khói là cú lao 0,8 s — bước ngang; nó dừng lại tản khói, đánh lúc đó."
+          ],
+          "en": [
+            "A red line from the smoke body is a charge in 0.8 s — sidestep; it stalls afterwards, strike then."
+          ]
+        },
+        "song_khoi": {
+          "vi": [
+            "Dải đỏ ngang phòng là sóng khói — bước lên hoặc xuống khỏi dải."
+          ],
+          "en": [
+            "A red band across the room is a smoke wave — step above or below it."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Chạm thân khói cũng mất máu — giữ khoảng."
+          ],
+          "en": [
+            "Touching the smoke body hurts — keep your distance."
           ]
         }
       }
@@ -1064,6 +1168,130 @@
           ]
         }
       }
+    },
+    "loc_lua": {
+      "vi": [
+        "Lốc Lửa vạch đường đỏ rồi lao — chỉ cú lao mới bỏng, chạy ngang khỏi vạch."
+      ],
+      "en": [
+        "A Fire Whirl draws a red line, then charges — only the charge burns, run sideways off it."
+      ],
+      "don": {
+        "huc": {
+          "vi": [
+            "Lốc Lửa lao theo vạch đỏ 0,6 s — chạy ngang; đâm tường nó choáng."
+          ],
+          "en": [
+            "The Fire Whirl charges along a red line after 0.6 s — run sideways; if it hits a wall it is stunned."
+          ]
+        }
+      }
+    },
+    "bu_nhin_rom": {
+      "vi": [
+        "Bù Nhìn Rơm đổ xuống thì bung ra 2 Rơm Cháy — lùi ra rồi mới hạ nó."
+      ],
+      "en": [
+        "A Straw Effigy bursts into 2 Burning Straws when it falls — back off before finishing it."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Bù Nhìn Rơm vươn tới gần — giữ khoảng vừa đánh."
+          ],
+          "en": [
+            "The Straw Effigy reaches for you up close — keep your distance while shooting."
+          ]
+        }
+      }
+    },
+    "rom_chay": {
+      "vi": [
+        "Rơm Cháy chạy nhanh lao thẳng vào người — lùi vừa đánh."
+      ],
+      "en": [
+        "Burning Straws rush straight at you — back off while you shoot."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Rơm Cháy lao thẳng vào người — chúng yếu, lùi vừa đánh."
+          ],
+          "en": [
+            "Burning Straws dash straight at you — they are weak, back away and shoot."
+          ]
+        }
+      }
+    },
+    "chau_chau_lua": {
+      "vi": [
+        "Bầy Châu Chấu Lửa lượn vòng rồi lao — thấy nháy thì bước ngang."
+      ],
+      "en": [
+        "Fire Locusts circle, then dive — sidestep when they flash."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Châu Chấu Lửa nháy 0,45 s rồi lao — bước ngang khỏi đường lao."
+          ],
+          "en": [
+            "A Fire Locust flashes for 0.45 s, then dives — step off its path."
+          ]
+        }
+      }
+    },
+    "qua_khoi": {
+      "vi": [
+        "Quạ Khói đậu lại phồng lông là sắp bắn tỏa — đứng giữa hai viên."
+      ],
+      "en": [
+        "When a Smoke Crow settles and puffs up, a burst follows — stand between two shots."
+      ],
+      "don": {
+        "no_toa": {
+          "vi": [
+            "Quạ Khói bắn tỏa 8 viên — khe giữa các viên đổi chỗ sau mỗi lần."
+          ],
+          "en": [
+            "The Smoke Crow bursts 8 shots — the gaps shift after each burst."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Quạ Khói lượn sát người — giữ khoảng."
+          ],
+          "en": [
+            "Smoke Crows drift close — keep your distance."
+          ]
+        }
+      }
+    },
+    "moi_dat": {
+      "vi": [
+        "Mối Đất chui xuống rồi trồi lên dưới chân — thấy vòng đỏ thì bước ra."
+      ],
+      "en": [
+        "An Earth Termite burrows and bursts up under you — step out of the red ring."
+      ],
+      "don": {
+        "troi_len": {
+          "vi": [
+            "Vòng đỏ dưới chân là Mối Đất sắp trồi lên — ra khỏi vòng trước 0,7 s."
+          ],
+          "en": [
+            "A red ring under you means a termite is bursting up — leave it within 0.7 s."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đứng sát Mối Đất lúc nó trên mặt đất cũng bị cắn — giữ khoảng."
+          ],
+          "en": [
+            "Standing next to a surfaced Earth Termite gets you bitten — keep your distance."
+          ]
+        }
+      }
     }
   },
   "goi_y_trum": {
@@ -1096,6 +1324,14 @@
     "giao_long": {
       "mo_dau": "trum_giao_long",
       "pha_3": "trum_giao_long_pha_3"
+    },
+    "chau_chau_chua": {
+      "mo_dau": "trum_phu"
+    },
+    "yeu_khoi_binh": {
+      "mo_dau": "trum_yeu_khoi_binh",
+      "pha_2": "trum_yeu_khoi_binh_pha_2",
+      "pha_3": "trum_yeu_khoi_binh_pha_3"
     }
   },
   "vat": {

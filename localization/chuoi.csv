@@ -739,3 +739,33 @@ thanh_giong.lon_bong.mo_ta,"Mỗi phòng chiến đấu xong: +2 máu tối đa 
 thanh_giong.goi_y.cham_dup,Chạm đúp để cưỡi Ngựa Sắt,Double-tap to ride the Iron Horse
 thanh_giong.goi_y.ngua_sat_day,Khí đầy — chạm nhanh hai lần để cưỡi Ngựa Sắt,Energy full — double-tap to ride the Iron Horse
 thanh_giong.tre_nga.ten,Tre Ngà,Ivory Bamboo
+quai.loc_lua.ten,Lốc Lửa,Fire Whirl
+quai.bu_nhin_rom.ten,Bù Nhìn Rơm,Straw Effigy
+quai.rom_chay.ten,Rơm Cháy,Burning Straw
+quai.chau_chau_lua.ten,Châu Chấu Lửa,Fire Locust
+quai.qua_khoi.ten,Quạ Khói,Smoke Crow
+quai.moi_dat.ten,Mối Đất,Earth Termite
+quai.chau_chau_chua.ten,Châu Chấu Chúa,Locust King
+quai.yeu_khoi_binh.ten,Yêu Khói Binh,War Smoke Demon
+don.quat_lua,quạt lửa,fire fan
+don.goi_bay,gọi bầy,swarm call
+don.vong_khoi,khói sập,collapsing smoke
+don.quat_khoi,loạt quạt khói,smoke volley
+don.lao_khoi,lao khói,smoke charge
+don.song_khoi,sóng khói,smoke wave
+don.loc_lua.cham,xoáy lửa,fire spin
+don.rom_chay.cham,lửa rơm,straw flame
+don.chau_chau_lua.cham,lao cắn,diving bite
+don.qua_khoi.no_toa,khói tỏa,smoke burst
+don.moi_dat.cham,cắn,bite
+pha.yeu_khoi_binh.1,Gươm sắt xông lên!,The iron sword charges!
+pha.yeu_khoi_binh.2,Khói binh dày đặc — tìm bụi tre!,The war smoke thickens — find the bamboo!
+pha.yeu_khoi_binh.3,Ta là Thiên Tướng!,I am a heavenly general!
+ch5.bui_tre,Bụi tre,Bamboo Clump
+ch5.tre_nga,Tre Ngà,Ivory Bamboo
+ch5.thien_tuong,Ta là Thiên Tướng!,I am a heavenly general!
+ch5.goi_y.bui_tre,"Tới bụi tre đang sáng để nhổ Tre Ngà — Yêu Khói Binh chịu đòn mạnh hơn","Reach the glowing bamboo clump to pull up Ivory Bamboo — the War Smoke Demon takes more damage"
+ch5.goi_y.chau_chau_chua,"Châu Chấu Chúa vồ theo vạch đỏ — nấp sau tảng đá cho nó đâm vào","The Locust King pounces along the red line — hide behind a boulder so it crashes"
+ui.goi_y.trum_yeu_khoi_binh,"Tới bụi tre đang sáng để nhổ Tre Ngà — có Tre Ngà, Yêu Khói Binh chịu đòn gấp rưỡi!","Reach the glowing bamboo clump for Ivory Bamboo — with it, the War Smoke Demon takes half again more damage!"
+ui.goi_y.trum_yeu_khoi_binh_pha_2,"Khói dày — Yêu Khói Binh chỉ chịu nửa đòn, trừ khi có Tre Ngà","Thick smoke — the War Smoke Demon takes half damage unless you hold Ivory Bamboo"
+ui.goi_y.trum_yeu_khoi_binh_pha_3,"Lốc Lửa kéo tới — bụi tre sáng lại nhanh hơn, giữ Tre Ngà","Fire Whirls rush in — the bamboo relights faster, keep the Ivory Bamboo"

@@ -1,0 +1,76 @@
+{
+  "_ghi_chu": "Lạch Khói — Vũ Ninh (docs/11 §2 #11, 1.2 \"Ngựa sắt\"). Dùng lại NGUYÊN bố cục và nền nướng (ban ngày) của c1_04: lưới, khuôn, cấp, yếu tố giữ nguyên; vật thể chạy luật chương 1 (vat_the.json › theo_chuong.5 chỉ nhân sát thương). Nền: assets/nen_phong/c5_03/phong.json trỏ tệp ảnh ../c1_04/; nhuộm ấm lúc chạy (chuong.json › nhuom). Ghi chú gốc: Lạch Triều (gốc c1_m4, THIET_KE_MAN §5.4; thay Lạch Nước cũ). Chủ file: luồng G. Cá Kiếm không hiện trên cầu (không điểm s ở hàng có nước). Cầu đá = hai diem_nhan loai cau_da (view vẽ tile cầu ở đó). Đầu cầu khô (hàng 9–10 và 14–15, cột 3–5 và 10–12): triều không bao giờ phủ lối duy nhất tới cửa (§3.6; mẫu m4 phủ kín hai hàng 10, 14). Cấp 1: đo mo_phong 100 lượt là sơ đồ nhẹ nhất ở phòng 2–4. Bể 6–9 (review chéo lượt 2): sò tai tượng 'z' mở phòng 6, sơ đồ đem đúng 1 yếu tố mới; cửa cột 2–4 (trước 10–12, trùng c1_02, c1_06 cùng bể); 2 vò dầu rái ở góc trong đầu cầu trên (6,10), (9,10) — quái dồn qua cầu, bắn vỡ là cháy cả cụm; bỏ 4 vò thường để giữ ≤ 3 loại vật. Sửa 19/10 tối sau chơi thử M1 lượt 1 (giám đốc mỹ thuật C1, người chơi 2): bỏ 'hộp cát' — mép phòng có biển `~` / vách `#` lượn theo khuôn; phần cảnh (ô chặn đi bộ + nước nông/lưới/bãi triều) ≥ 37,5% lưới (156/416 ô, làm tròn 38%) — test_phong kiểm. Sửa 19/10 22:15 (chơi thử M1 lượt 2: chín phòng đầu không dạy né vòng đỏ dưới đất trước Thuồng Luồng): sơ đồ dạy vòng đỏ của phòng 6–9 — uu_tien cua_da ×2 + gioi_han cua_da 1 (kẹp có vòng đỏ 0,5 s quanh cua, đứng trong vòng thì −12) cùng vò dầu (vòng đỏ 0,6 s). c1_04 và c1_05 đều có, bể 6–9 rút 4/5 nên ít nhất một trong hai luôn hiện. Đo 160 lượt trung_binh / 100 de (Tinh Anh 6–9 = 33% của C): ×3 không giới hạn biến hai sơ đồ dạy thành phòng chết nhiều nhất (de chết 27–32%), nên hạ ×2 và tối đa 1 Cua Đá (2 con thì bot de vẫn chết 30% vì kẹp) — bài học là vòng đỏ, không phải bức tường. Sửa 19/10 23:30 (chơi thử M1 lượt 3, người chơi 2 + bot: de chết 26% ở mỗi sơ đồ c1_04/05/06 — quái có đường bắn thẳng tới P, quanh chỗ xuất phát không có gì để nấp): đá chắn 2 × 2 ở (8–9, 19–20) giữa lối từ cầu xuống P và mỏm bờ (4–5, 20) + (5, 21) lấn ra lạch bên trái, bỏ điểm s (13, 16) sát bờ dưới; điểm hiện nhìn thẳng P 6/10 → 0/9, ô quanh P (bán kính 4) có vật chặn đạn trong 2 ô 10/43 → 28/38. mo_phong de 100 lượt seed 101: chết 30,2% → 23,1%, máu mất 24,9 → 22,8. M2 (20/10, tồn M1 phòng 4–6): điểm s (7,16) ngay dưới lạch (cách P 8 ô, quái hiện bên phía người chơi) lên sảnh trên (7,4).",
+  "id": "c5_03",
+  "chuong": 5,
+  "loai": "chien_dau",
+  "ten": "Lạch Khói",
+  "cap": 1,
+  "khuon": "song_cau",
+  "yeu_to": [
+    "t",
+    "x",
+    "z"
+  ],
+  "san": "cat",
+  "toi": 1.0,
+  "mot_cau": {
+    "hinh_bong": "Một lạch nước ngang chia đôi phòng, hai cầu đá rộng 3 ô; lạch đổ ra vịnh ở góc dưới trái, cửa lệch góc trên trái, ghềnh đá góc trên phải và mép dưới phải.",
+    "co_che": "Chờ triều: triều rút thì băng qua bãi nhanh, triều lên thì hai bờ thành bãi lầy, chỉ đầu cầu còn khô; quái bò dồn qua hai cầu thành điểm nghẽn — hai vò dầu rái ở đầu cầu trên, bắn vỡ khi cả cụm đang qua; đạn bay ngang qua lạch.",
+    "diem_nhan": "Cầu đá cổ chạm hoa văn sóng; hai sò tai tượng ở bờ dưới thưởng người dám đứng sát lạch."
+  },
+  "diem_nhan": [
+    {
+      "loai": "cau_da",
+      "x": 3,
+      "y": 11,
+      "w": 3,
+      "h": 3,
+      "chinh": true
+    },
+    {
+      "loai": "cau_da",
+      "x": 10,
+      "y": 11,
+      "w": 3,
+      "h": 3
+    }
+  ],
+  "luoi": [
+    "##DDD###########",
+    "##...........###",
+    "##.s...b....s###",
+    "##...........###",
+    "##.....s.....###",
+    "#.s..........s.#",
+    "#..............#",
+    "#..##..s...##..#",
+    "#..............#",
+    "#.t...tttt...t.#",
+    "#tt...xttx...tt#",
+    "#~~...~~~~...~~#",
+    "#~~...~~b~...~~#",
+    "#~~...~~~~...~~#",
+    "#tt...tttt...tt#",
+    "#.t..z.tt.z..t.#",
+    "#.s...........##",
+    "~~............##",
+    "~~............##",
+    "~~~.....##....##",
+    "~~~~##..##...###",
+    "~~~~~#.......###",
+    "~~~~~........###",
+    "~~~~...........#",
+    "~~~~....P......#",
+    "~~~~############"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {
+    "ca_kiem": 1,
+    "cua_da": 1
+  },
+  "uu_tien": {
+    "tom_binh": 2,
+    "cua_da": 2
+  },
+  "nen_tu": "c1_04"
+}
