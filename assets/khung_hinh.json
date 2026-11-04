@@ -3616,59 +3616,59 @@
   "huong": "MỘT hướng: mảnh vẽ nhìn phải (+x = phía trước). View xoay theo hướng mảnh (draw_set_transform góc = atan2 hướng), scale (ti_le, ti_le) — lật dọc (ti_le, −ti_le) khi `lat` và hướng sang trái; ô (x, y, khung) px, gốc mảnh = tam px trong ô",
   "manh": {
    "dau_ngam": {
-    "x": 0,
+    "x": 452,
     "y": 0,
     "khung": [
-     444,
-     500
+     436,
+     280
     ],
     "tam": [
-     199,
-     263
+     211,
+     171
     ],
     "lat": true
    },
    "dau_ha": {
-    "x": 444,
+    "x": 0,
     "y": 0,
     "khung": [
-     444,
-     500
+     452,
+     308
     ],
     "tam": [
-     199,
-     263
+     211,
+     171
     ],
     "lat": true
    },
    "dot": {
-    "x": 1336,
+    "x": 888,
     "y": 0,
     "khung": [
-     220,
-     224
+     236,
+     228
     ],
     "tam": [
-     96,
-     120
+     102,
+     121
     ],
     "lat": true
    },
    "duoi": {
-    "x": 888,
+    "x": 1124,
     "y": 0,
     "khung": [
      448,
      228
     ],
     "tam": [
-     321,
-     115
+     315,
+     120
     ],
     "lat": true
    }
   },
-  "ti_hinh": 1.5,
+  "ti_hinh": 1.6,
   "so_dot": 8,
   "ban_kinh_goi_y": {
    "dau": 9,
@@ -3689,14 +3689,10 @@
   ],
   "mau_hat_hex": [
    "#1C1814",
-   "#3D9886"
+   "#BE3A26"
   ],
-  "ghi_chu": "BẢN TẠM chương 4 (docs/10 §4): tờ trum/thuong_luong.png nhuộm 'giao' (tools/sinh_hinh/kg_trum_c4.py) — cùng mảnh, cùng kiểu xoay; chờ bộ vẽ riêng. chuỗi: đầu + 7 đốt + đuôi (03 §3.2). Vẽ đuôi → đốt (từ cuối lên) → đầu. Mỗi mảnh XOAY theo hướng của chính nó (vector tới mảnh trước), lật dọc khi hướng sang trái (lat) để vây lưng ở trên; gốc = tam. Lặn (đòn B): ẩn chuỗi, vẽ fx/bong_lan.png; trồi: dau_ha + fx/song_nuoc.png (bọt cuộn Đông Sơn). Chớp trắng: shader như quái. Hình to ti_hinh (1,5) lần bản lượt 1, đầu thêm ti_dau (2,5): đầu + mào ≈ 3,5–4 ô, thân ống ≈ 28 logic (hb 6), đuôi dài thêm TL_DUOI_DAI — cả con ≈ 9 ô. Chỉ là hình.",
-  "don_vi": "px",
-  "nhuom_tam": {
-   "nguon": "trum/thuong_luong.png",
-   "kieu": "giao"
-  }
+  "ghi_chu": "Giao Long (rồng nước tương truyền, trận đánh sáng tạo — docs/10 §4 #6, §5; tools/sinh_hinh/kg_trum_c4.py): chuỗi đầu + đốt + đuôi kiểu xoay như Thuồng Luồng. Hai sừng nhú, thân rắn vảy trám, bụng son, đuôi roi ba gai son — không bờm / râu / vây đầu. dau_ha = há, lưỡi chẻ (Rình cắn, Trườn lên bờ: anim windup/attack). Lặn: ChainView.dive_mod nhuộm chàm + mờ. Không có khung chết (hết máu lặn đi). Chỉ là hình — hitbox lõi.",
+  "don_vi": "px"
  },
  "trum/ho_tinh.png": {
   "kieu": "xoay",
@@ -4356,53 +4352,53 @@
   "huong": "MỘT hướng: mảnh vẽ nhìn phải (+x = phía trước). View xoay theo hướng mảnh (draw_set_transform góc = atan2 hướng), scale (ti_le, ti_le) — lật dọc (ti_le, −ti_le) khi `lat` và hướng sang trái; ô (x, y, khung) px, gốc mảnh = tam px trong ô",
   "manh": {
    "dau_ngam": {
-    "x": 0,
+    "x": 436,
     "y": 0,
     "khung": [
-     444,
-     500
+     456,
+     296
     ],
     "tam": [
-     199,
-     263
+     197,
+     126
     ],
     "lat": true
    },
    "dau_ha": {
-    "x": 444,
+    "x": 0,
     "y": 0,
     "khung": [
-     444,
-     500
+     436,
+     320
     ],
     "tam": [
-     199,
-     263
+     197,
+     150
     ],
     "lat": true
    },
    "dot": {
-    "x": 1336,
+    "x": 1300,
     "y": 0,
     "khung": [
      220,
-     224
+     216
     ],
     "tam": [
-     96,
-     120
+     94,
+     116
     ],
     "lat": true
    },
    "duoi": {
-    "x": 888,
+    "x": 892,
     "y": 0,
     "khung": [
-     448,
-     228
+     408,
+     280
     ],
     "tam": [
-     321,
+     284,
      115
     ],
     "lat": true
@@ -4421,22 +4417,18 @@
   },
   "ti_dau": 2.5,
   "ban_kinh_ve": {
-   "dot": 11.5
+   "dot": 11.0
   },
   "mau_hat": [
    "muc",
-   "son"
+   "nghe_nhat"
   ],
   "mau_hat_hex": [
    "#1C1814",
-   "#7C8F50"
+   "#F0D9A0"
   ],
-  "ghi_chu": "BẢN TẠM chương 4 (docs/10 §4): tờ trum/thuong_luong.png nhuộm 'ngac' (tools/sinh_hinh/kg_trum_c4.py) — cùng mảnh, cùng kiểu xoay; chờ bộ vẽ riêng. chuỗi: đầu + 7 đốt + đuôi (03 §3.2). Vẽ đuôi → đốt (từ cuối lên) → đầu. Mỗi mảnh XOAY theo hướng của chính nó (vector tới mảnh trước), lật dọc khi hướng sang trái (lat) để vây lưng ở trên; gốc = tam. Lặn (đòn B): ẩn chuỗi, vẽ fx/bong_lan.png; trồi: dau_ha + fx/song_nuoc.png (bọt cuộn Đông Sơn). Chớp trắng: shader như quái. Hình to ti_hinh (1,5) lần bản lượt 1, đầu thêm ti_dau (2,5): đầu + mào ≈ 3,5–4 ô, thân ống ≈ 28 logic (hb 6), đuôi dài thêm TL_DUOI_DAI — cả con ≈ 9 ô. Chỉ là hình.",
-  "don_vi": "px",
-  "nhuom_tam": {
-   "nguon": "trum/thuong_luong.png",
-   "kieu": "ngac"
-  }
+  "ghi_chu": "Ngạc Ngư (cá sấu, sáng tạo — docs/10 §4 #5; tools/sinh_hinh/kg_trum_c4.py): chuỗi đầu + đốt + đuôi kiểu xoay như Thuồng Luồng. dau_ngam = ngậm (răng so le lộ), dau_ha = há (Đớp bờ / Phun nước: view dùng khi anim windup/attack). Chân trước ở mảnh đầu, chân sau ở mảnh đuôi. Vẽ đuôi → đốt → đầu; mỗi mảnh xoay theo hướng của chính nó, lật dọc khi sang trái (lat). Chỉ là hình — hitbox lõi.",
+  "don_vi": "px"
  },
  "trum/ngu_tinh.png": {
   "kieu": "xoay",
