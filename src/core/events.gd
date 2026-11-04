@@ -65,6 +65,9 @@ const PHASE_CHANGED := "phase_changed"              # uid: int, kind: String, ph
 const HINH_RONG_TAKEN := "hinh_rong_taken"          # uid: int (trùm), kind: String ("giao_long"), chum: int, pos: Vector2, seconds: float, count: int
                                                     #   (lần thứ mấy trong trận) — người chơi vừa nhận Hình Rồng từ chum mực (1.1, docs/10 §5;
                                                     #   GiaoLongAI phát cùng bước với enemy_action "hinh_rong")
+const TRE_NGA_TAKEN := "tre_nga_taken"              # uid: int (trùm), kind: String ("yeu_khoi_binh"), bui: int, pos: Vector2, seconds: float,
+                                                    #   count: int (lần thứ mấy trong trận) — người chơi vừa nhổ bụi tre đang sáng, được Tre Ngà
+                                                    #   (1.2, docs/11 §2 #9; YeuKhoiBinhAI phát cùng bước với enemy_action "nho_tre")
 
 # --- Đạn, vật phẩm ---
 const BULLET_SPAWNED := "bullet_spawned"      # side: "enemy" | "player", count: int (gộp theo loạt)
