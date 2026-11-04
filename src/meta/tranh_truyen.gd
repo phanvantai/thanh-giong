@@ -4,23 +4,28 @@ extends RefCounted
 ## lời). Hàm tĩnh thuần trên Dictionary hồ sơ (Profile.data()) — test được không cần cây cảnh. main.gd hỏi `chain(...)` ở ba chỗ của
 ## luồng người chơi rồi đưa danh sách id cho StoryViewer (src/ui/story_viewer.gd):
 ##   - mở app lần đầu, trước phòng 0 (`khoi_dong`: t1, 05 §7.1 bước 1);
-##   - Chọn chương › VÀO lần đầu vào chương n (`truoc_chuong_<n>`: t3, t5);
-##   - Kết quả › Về Làng sau lần thắng chương n ở Thường (`thang_chuong_<n>`: t2, t4, t6) — nối tiếp các tranh `sau_<tranh trước>`
-##     (t6 → t7 → t8) và, ở chương cuối, lời kết `ket` (gặp Âu Cơ, AC2 story 006).
+##   - Chọn chương › VÀO lần đầu vào chương n (`truoc_chuong_<n>`: t3, t5, t9 → t10);
+##   - Kết quả › Về Làng sau lần thắng chương n ở Thường (`thang_chuong_<n>`: t2, t4, t6, t11) — nối tiếp các tranh `sau_<tranh trước>`
+##     (t6 → t7 → t8, t11 → t12) và thẻ lời kết của thời điểm đó (ENDINGS: `ket` sau chương 3 — gặp Âu Cơ, AC2 story 006; `ket_2` sau
+##     chương 4 — bản 1.1, docs/10 §4 #10).
 ## Mỗi tranh chỉ hiện lần đầu (đã có trong `tranh_da_xem` thì bỏ); xem lại trong Thư Tịch (03 §1.3). Xem xong / Bỏ qua → `mark_seen`
 ## ghi id vào `tranh_da_xem` (mở trang Thư Tịch `mo_trang` + trang có luật `xem_tranh`, 04 §5.1).
 ##
-## Lời kết: khóa `ket` ở gốc truyen.json ({id, ten {vi,en}, loi {vi,en}, nhan, ...} như một tranh, `hinh` có thể null) — luồng R thêm.
+## Lời kết: khóa `ket` (và `ket_2`, bản 1.1) ở gốc truyen.json ({id, ten {vi,en}, loi {vi,en}, nhan, ...} như một tranh, `hinh` có thể null) — luồng R thêm.
 ## Chưa có khóa thì lời kết vẫn hiện (tiêu đề + lời cảm ơn + ghi công từ chuoi.csv, không lời truyện).
 ##
 ## Ví dụ:
 ##   TranhTruyen.chain(Profile.data(), "khoi_dong")        # ["t1_len_bo"] lần mở đầu tiên; [] khi đã xem
 ##   TranhTruyen.chain(Profile.data(), "thang_chuong_3")   # ["t6_chieng_trong", "t7_day_dan", "t8_au_co", "ket"]
+##   TranhTruyen.chain(Profile.data(), "thang_chuong_4")   # ["t11_ben_yen", "t12_xam_minh", "ket_2"]
 ##   TranhTruyen.mark_seen(Profile.data(), "t1_len_bo")    # true (mới ghi) — người gọi Profile.save()
 
 const PATH := "res://assets/data/truyen.json"
 const ENDING_ID := "ket"
+## Chương có lời kết `ket` của bản 1.0 (giữ nguyên ở 1.1 — docs/10 §4 #10).
 const LAST_CHAPTER := 3
+## Thời điểm → thẻ lời kết nối vào cuối chuỗi (khóa ở gốc truyen.json, chỉ hiện lần đầu như tranh).
+const ENDINGS := {"thang_chuong_3": "ket", "thang_chuong_4": "ket_2"}
 const LABELS: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 
 static var _data: Dictionary = {}
@@ -52,19 +57,25 @@ static func pictures() -> Array:
 	return out
 
 
-## Lời kết: khóa `ket` ở gốc; không có thì một mục `tranh[]` có id / luc_hien "ket"; không có nữa thì {} (main vẫn hiện lời kết rỗng).
-static func ending() -> Dictionary:
-	var k: Variant = data().get(ENDING_ID)
+## Lời kết `id` ("ket" | "ket_2"): khóa cùng tên ở gốc; không có thì một mục `tranh[]` có id / luc_hien đó; không có nữa thì {} (main
+## vẫn hiện lời kết rỗng).
+static func ending(id: String = ENDING_ID) -> Dictionary:
+	var k: Variant = data().get(id)
 	if k is Dictionary:
 		var d := (k as Dictionary).duplicate(true)
-		d["id"] = ENDING_ID
+		d["id"] = id
 		return d
 	for p: Dictionary in pictures():
-		if str(p.get("id", "")) == ENDING_ID or str(p.get("luc_hien", "")) == ENDING_ID:
+		if str(p.get("id", "")) == id or str(p.get("luc_hien", "")) == id:
 			var d2 := p.duplicate(true)
-			d2["id"] = ENDING_ID
+			d2["id"] = id
 			return d2
 	return {}
+
+
+## Id là một thẻ lời kết (StoryViewer dựng thẻ kết: cảm ơn + ghi công + nút cuối).
+static func is_ending(id: String) -> bool:
+	return id != "" and ENDINGS.values().has(id)
 
 
 static func has_ending_entry() -> bool:
@@ -73,9 +84,9 @@ static func has_ending_entry() -> bool:
 
 ## Một mục theo id (tranh hoặc "ket"); {} nếu không có.
 static func entry(id: String) -> Dictionary:
-	if id == ENDING_ID:
-		var e := ending()
-		return e if not e.is_empty() else {"id": ENDING_ID}
+	if is_ending(id):
+		var e := ending(id)
+		return e if not e.is_empty() else {"id": id}
 	for p: Dictionary in pictures():
 		if str(p.get("id", "")) == id:
 			return p
@@ -101,8 +112,8 @@ static func at_moment(moment: String) -> PackedStringArray:
 	return out
 
 
-## Chuỗi hiện ở thời điểm `moment` (chưa xem): các tranh của `moment`, mỗi tranh kéo theo các tranh `sau_<nó>`; `thang_chuong_<cuối>`
-## thêm lời kết "ket" (chưa xem). [] nếu không có gì mới.
+## Chuỗi hiện ở thời điểm `moment` (chưa xem): các tranh của `moment`, mỗi tranh kéo theo các tranh `sau_<nó>`; thời điểm có trong
+## ENDINGS thêm thẻ lời kết của nó (chưa xem: "ket" sau chương 3, "ket_2" sau chương 4). [] nếu không có gì mới.
 static func chain(profile: Dictionary, moment: String) -> PackedStringArray:
 	var all := PackedStringArray()
 	var queue := at_moment(moment)
@@ -115,8 +126,8 @@ static func chain(profile: Dictionary, moment: String) -> PackedStringArray:
 		var after := at_moment("sau_" + short_id(id))
 		after.append_array(queue)
 		queue = after
-	if moment == "thang_chuong_%d" % LAST_CHAPTER:
-		all.append(ENDING_ID)
+	if ENDINGS.has(moment):
+		all.append(str(ENDINGS[moment]))
 	var out := PackedStringArray()
 	for id in all:
 		if not is_seen(profile, id):
@@ -138,21 +149,30 @@ static func mark_seen(profile: Dictionary, id: String) -> bool:
 	return true
 
 
-## Đã xem, theo thứ tự kể (+ "ket" cuối) — hàng "Tranh truyện" ở Thư Tịch.
+## Đã xem, theo thứ tự kể (+ các thẻ lời kết đã xem, "ket" rồi "ket_2") — hàng "Tranh truyện" ở Thư Tịch.
 static func seen_ids(profile: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	for p: Dictionary in pictures():
 		var id := str(p.get("id", ""))
 		if is_seen(profile, id):
 			out.append(id)
-	if is_seen(profile, ENDING_ID):
-		out.append(ENDING_ID)
+	for k: String in ending_ids():
+		if is_seen(profile, k):
+			out.append(k)
 	return out
 
 
-## Lời kết (lần đầu) — dùng nhạc kết thay nhạc Làng: các mục `sau_*` (t7, t8) và "ket".
+## Các thẻ lời kết theo thứ tự chương ("ket", "ket_2").
+static func ending_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for m: String in ENDINGS:
+		out.append(str(ENDINGS[m]))
+	return out
+
+
+## Lời kết (lần đầu) — dùng nhạc kết thay nhạc Làng: các mục `sau_*` (t7, t8, t10, t12) và thẻ lời kết.
 static func is_ending_part(id: String) -> bool:
-	if id == ENDING_ID:
+	if is_ending(id):
 		return true
 	return str(entry(id).get("luc_hien", "")).begins_with("sau_")
 

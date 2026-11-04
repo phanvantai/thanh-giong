@@ -2664,6 +2664,54 @@
   "fps_goi_y": 10,
   "dat": "đáy khung trùng đáy hàng tường 0 tại 3 ô 'D' (cửa nhô 8 px lên trên phòng)"
  },
+ "tranh/t10_phong_chau.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t10 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.1, docs/10 §4 #10); bóng mực trên giấy điệp, ghép nét người của t7–t8 (tools/sinh_hinh/kgd_tranh_c4.py).",
+  "don_vi": "px"
+ },
+ "tranh/t11_ben_yen.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t11 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.1, docs/10 §4 #10); bóng mực trên giấy điệp, ghép nét người của t7–t8 (tools/sinh_hinh/kgd_tranh_c4.py).",
+  "don_vi": "px"
+ },
+ "tranh/t12_xam_minh.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t12 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.1, docs/10 §4 #10); bóng mực trên giấy điệp, ghép nét người của t7–t8 (tools/sinh_hinh/kgd_tranh_c4.py).",
+  "don_vi": "px"
+ },
  "tranh/t1_len_bo.png": {
   "ti_le": 0.25,
   "khung": [
@@ -2790,6 +2838,22 @@
   "hang": 1,
   "loi": "khac_go_hd",
   "ghi_chu": "tranh truyện t8 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (story 006, M4); đặt trong lòng ui/man/thu_tich.png › khung_tranh (lề 32 px). Đoàn người lông chim / chim Lạc (Âu Cơ và Long Quân hóa chàng trai vẽ riêng, dáng người lớn) ghép từ tờ của luồng D.",
+  "don_vi": "px"
+ },
+ "tranh/t9_chia_con.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t9 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.1, docs/10 §4 #10); bóng mực trên giấy điệp, ghép nét người của t7–t8 (tools/sinh_hinh/kgd_tranh_c4.py).",
   "don_vi": "px"
  },
  "trum/cao_ba_duoi.png": {
