@@ -1,0 +1,62 @@
+{
+  "_ghi_chu": "Trùm chương 5 — Yêu Khói Binh (docs/11 §2 #8–#9, 1.2 \"Ngựa sắt\"). Sáng tạo của game: yêu vật sinh từ khói lửa binh đao (§2 #6; không phải người, không có chữ 'Ân'). Bụi tre / Tre Ngà lấy từ bản kể phổ biến (N7: Gióng nhổ tre quật giặc); cơ chế là sáng tạo. AI: src/core/boss/yeu_khoi_binh.gd (extends CaoChungAI; logic bụi tre theo khuôn chum mực giao_long.gd, có bot_goal). Sơ đồ c5_tru (bố cục c3_tru, 4 ô T = 4 bụi tre, nền mới). Máu khởi điểm 6.000 (Ác Mộng ×1,6 = 9.600 do lõi nhân); bot sẽ chỉnh (mục tiêu 90–150 s, Tre Ngà trung vị ≥ 3 lần/trận, docs/11 §6). Pha 1 'Gươm sắt' không giáp; từ pha 2 khói dày ×0,5; Tre Ngà 7 s ×1,5. Mỗi lúc 1 bụi sáng; bụi kế sáng sau 12 s (pha 3: 8 s). Pha 3: câu 'Ta là Thiên Tướng!' (我是天將, N1) + gọi Lốc Lửa. Hết máu: tan thành khói (không cảnh chết). Bộ đòn A–E không có trong docs/11 — đặt theo khuôn Giao Long (vòng / quạt có vạch / lao / dải), chờ game-designer duyệt.",
+  "_luoc_do": {
+    "mau": "máu gốc (docs/11 §2 #8: 6.000 khởi điểm)",
+    "v_tb": "hệ số V trung bình dự tính ≈ 0,8 (pha 1 ×1,0; pha 2–3 ×0,5 / Tre Ngà ×1,5) — bot đo lại",
+    "nguong_pha": "66% / 33%",
+    "giap": "pha_1 (×1,0 — không giáp), khoi (×0,5 từ pha 2), tre_nga (×1,5 khi người chơi đang có Tre Ngà, mọi pha)",
+    "tre": "ban_kinh px (tâm người chơi – tâm ô `T`), tre_nga s, dau s (bụi đầu sáng sau ngần này kể từ hết gầm mở đầu), sang_lai s, sang_lai_pha_3 s",
+    "goi": "pha 3: quai (quái phụ), so_con, toi_da_song, chu_ky s, dau s, cach_nguoi_choi px",
+    "manh": "Chain.from_parts: than (chinh, 40 × 40, hb 15, chạm 12) + duoi_<i>_<j> (3 dải khói × 3 đốt, hb 4, ×1, chạm 0)",
+    "don": "A vong_khoi (ban_kinh, bao_truoc, st; E: lan_vong) · B/B2 quat_khoi (so_vien, goc °, so_loat, nhip s, toc_dan, bao_truoc) · C lao_khoi (bao_truoc, st, toc_lao, dai_toi_da, tan s) · D song_khoi (rong px, bao_truoc, st)",
+    "chu_ky_pha": "pha 1 A → B → C · pha 2 A → D → B2 → C · pha 3 A → B2 → D → C (Ác Mộng pha 3 E → B2 → D → C)"
+  },
+  "id": "yeu_khoi_binh",
+  "nhan": "sang_tao",
+  "beta": "1.2",
+  "mau": 6000,
+  "v_tb": 0.8,
+  "nguong_pha": [0.66, 0.33],
+  "ten_pha": ["pha.yeu_khoi_binh.1", "pha.yeu_khoi_binh.2", "pha.yeu_khoi_binh.3"],
+  "bat_tu_chuyen_pha": 1.5,
+  "hb_di": 12,
+  "toc": 50,
+  "bay": false,
+  "giu_khoang": [80, 140],
+  "cho_sau_rong": 1.0,
+  "nghi_giua_don": 1.1,
+  "dan_toi_da": 60,
+  "mo_dau": {"gam": 1.2},
+  "duoi": {"so_duoi": 3, "dot_moi_duoi": 3, "khoang": 9, "goc_xoe": 80, "neo": [-12.0, 2.0]},
+  "giap": {"pha_1": 1.0, "khoi": 0.5, "tre_nga": 1.5},
+  "tre": {"ban_kinh": 18, "tre_nga": 7.0, "dau": 2.0, "sang_lai": 12.0, "sang_lai_pha_3": 8.0},
+  "goi": {"quai": "loc_lua", "so_con": 2, "toi_da_song": 3, "chu_ky": 12.0, "dau": 2.0, "cach_nguoi_choi": 48},
+  "manh": [
+    {"id": "than", "loai": "chinh", "hinh": [40, 40], "hb": 15, "he_so_nhan": 1.0, "cham": 12},
+    {"id": "duoi_1_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_1_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_1_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_2_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_2_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_2_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_3_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_3_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
+    {"id": "duoi_3_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9}
+  ],
+  "don": {
+    "A": {"ten": "vong_khoi", "bao_truoc": 0.8, "st": 26, "ban_kinh": 20},
+    "B": {"ten": "quat_khoi", "bao_truoc": 0.6, "st": 16, "so_vien": 5, "goc": 48, "so_loat": 3, "nhip": 0.3, "toc_dan": 110, "ban_kinh_dan": 4, "loai_dan": 0, "dai_vach_toi_da": 200},
+    "B2": {"ten": "quat_khoi", "bao_truoc": 0.6, "st": 16, "so_vien": 5, "goc": 48, "so_loat": 4, "nhip": 0.3, "toc_dan": 110, "ban_kinh_dan": 4, "loai_dan": 0, "dai_vach_toi_da": 200},
+    "C": {"ten": "lao_khoi", "bao_truoc": 0.8, "st": 28, "toc_lao": 200, "dai_toi_da": 400, "tan": 0.6},
+    "D": {"ten": "song_khoi", "bao_truoc": 0.7, "st": 22, "rong": 28}
+  },
+  "chu_ky_pha": [["A", "B", "C"], ["A", "D", "B2", "C"], ["A", "B2", "D", "C"]],
+  "ac_mong_them": {
+    "chu_ky_pha": [null, null, ["E", "B2", "D", "C"]],
+    "don": {
+      "E": {"ten": "vong_khoi", "bao_truoc": 0.8, "st": 26, "ban_kinh": 20, "lan_vong": 2}
+    },
+    "gan_vao": {},
+    "bi_dong": {}
+  }
+}
