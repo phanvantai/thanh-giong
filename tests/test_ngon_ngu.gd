@@ -19,7 +19,8 @@ const VI_CHARS := "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
 ## "Tiếng Việt" là tên tự gọi của ngôn ngữ trên nút chọn ngôn ngữ ở Cài đặt (05 §5) — luôn hiện đúng chữ đó.
 const PROPER_NAMES: PackedStringArray = ["Tiếng Việt", "Lạc Long Quân", "Lĩnh Nam chích quái", "Đầm Xác Cáo", "Long Quân", "Long Biên", "Hồ Tây",
 	"Đông Sơn", "Lĩnh Nam", "Âu Cơ", "Lạc",
-	"Phong Châu", "Hùng Vương", "Văn Lang", "Hồng Bàng", "Bạch Hạc", "Bách Việt"]   # bản 1.1 (chương 4, docs/10)
+	"Phong Châu", "Hùng Vương", "Văn Lang", "Hồng Bàng", "Bạch Hạc", "Bách Việt",   # bản 1.1 (chương 4, docs/10)
+	"Thánh Gióng", "Gióng"]   # bản 1.2 (chương 5)
 ## Khóa mà vi == en là đúng ý: mẫu chữ kiểm phông (05 §8), địa danh giữ nguyên.
 const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan", "ui.hud.chuong_4"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
 ## Chữ nháp / chỗ trống bị cấm trong mọi cột (không phân biệt hoa thường).
@@ -245,6 +246,10 @@ static func dynamic_keys() -> Dictionary:
 	out["ui.hud.chuong_%d"] = each.call("ui.hud.chuong_%s", rules.chapters.keys())
 	out["ui.cho.thoai_%d"] = each.call("ui.cho.thoai_%s", range(1, MarketPick.LINES + 1))
 	out["ui.do_kho."] = each.call("ui.do_kho.%s", ["thuong", "ac_mong"])
+	var beta_ids: Array = []
+	for id in TinhNangBeta.BAN:
+		beta_ids.append(id.replace(".", "_"))
+	out["ui.cai_dat.beta."] = each.call("ui.cai_dat.beta.%s", beta_ids)   # công tắc từng bản beta (settings.gd, docs/10 §11)
 	var elements := ["kim", "thuy", "moc", "hoa", "tho", "trung_tinh"]
 	out["hanh."] = each.call("hanh.%s", elements)
 	out["hanh.%s"] = out["hanh."]

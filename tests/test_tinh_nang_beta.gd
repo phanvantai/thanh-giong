@@ -1,12 +1,13 @@
 extends RefCounted
-## Công tắc tính năng beta = bản mở rộng 1.1 "Bọc trăm trứng" (src/meta/tinh_nang_beta.gd, docs/10 §11). Quy ước tests/run_tests.gd
-## (runner ép BẬT trước mỗi test; test ở đây ép TẮT khi cần rồi trả lại).
-## - Tắt: game như 1.0 — chương [1, 2, 3], 3 thẻ Chọn chương, Thư Tịch 30 trang, 25 thành tựu, 8 tranh, chuỗi lượt bot phá đảo Thường
-##   1–3 thì sang Ác Mộng chương 1.
-## - Bật: chương 4, 4 thẻ, 41 trang, 28 thành tựu, 12 tranh.
-## - Mặc định của dự án (project.godot `llq/tinh_nang_beta`) là false.
-## - Cờ lệnh: --beta / --beta=0 / --chuong=4.
-## - Cài đặt: 7 lần chạm liên tiếp vào dòng phiên bản đảo công tắc và ghi hồ sơ `cai_dat.beta`; chạm thưa (> 1,5 s) đếm lại.
+## Công tắc tính năng beta, mỗi bản mở rộng một công tắc (src/meta/tinh_nang_beta.gd, docs/10 §11). Quy ước tests/run_tests.gd
+## (runner ép BẬT mọi bản trước mỗi test; test ở đây ép tắt khi cần rồi trả lại).
+## - Tắt hết: game như 1.0 — chương [1, 2, 3], 3 thẻ, Thư Tịch 30 trang, 25 thành tựu, 8 tranh, bot phá đảo Thường 1–3 → Ác Mộng 1.
+## - Bật "1.1": chương 4, 41 trang, 28 thành tựu, 12 tranh.
+## - Mỗi bản độc lập: tắt "1.1" không đụng "1.2" và ngược lại; chương mở khi thắng chương CÓ NỘI DUNG liền trước.
+## - Mặc định của dự án (project.godot `llq/tinh_nang_beta`) là "" (tắt hết).
+## - Cờ lệnh: --beta / --beta=0 / --beta=1.1,1.2 / --chuong=4.
+## - Hồ sơ cũ ghi `cai_dat.beta = true` (một công tắc, 04/11) = bật "1.1".
+## - Cài đặt: 7 lần chạm liên tiếp vào dòng phiên bản mở nhóm "Tính năng beta" (một công tắc mỗi bản); 7 lần nữa đóng nhóm và tắt hết.
 
 const DIR := "user://test_tinh_nang_beta/"
 
@@ -29,11 +30,18 @@ func _restore(old: String) -> void:
 	TinhNangBeta.ep(true)
 
 
-func test_tat_thi_nhu_ban_1_0(t: Object) -> bool:
+## Tiến trình test có cờ beta / --chuong trên dòng lệnh thì bỏ qua phần đo hồ sơ (cờ thắng hồ sơ).
+func _co_co_lenh() -> bool:
+	return not TinhNangBeta.doc_co(OS.get_cmdline_user_args()).is_empty()
+
+
+func test_tat_het_thi_nhu_ban_1_0(t: Object) -> bool:
 	TinhNangBeta.ep(false)
-	t.check(not TinhNangBeta.bat(), "ép tắt")
+	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "ép tắt hết")
+	t.check(not TinhNangBeta.bat_bat_ky(), "không bản nào bật")
 	t.eq(Unlocks.built_chapters(), [1, 2, 3], "chương có nội dung: 1–3")
-	t.eq(Unlocks.chapter_count(), 3, "3 thẻ Chọn chương")
+	t.eq(Unlocks.card_chapters(), [1, 2, 3], "3 thẻ Chọn chương")
+	t.eq(Unlocks.chapter_count(), 3, "3 thẻ")
 	t.eq(ThuTich.total(), 30, "Thư Tịch 30 trang như 1.0")
 	t.eq(ThanhTuu.ids().size(), 25, "25 thành tựu")
 	t.check(not ThanhTuu.ids().has("tt26"), "không có tt26")
@@ -47,97 +55,138 @@ func test_tat_thi_nhu_ban_1_0(t: Object) -> bool:
 	return true
 
 
-func test_bat_thi_co_ban_mo_rong(t: Object) -> bool:
-	TinhNangBeta.ep(true)
-	t.eq(Unlocks.built_chapters(), [1, 2, 3, 4], "chương 4 có nội dung")
-	t.eq(Unlocks.chapter_count(), 4, "4 thẻ")
+func test_bat_1_1_thi_co_chuong_4(t: Object) -> bool:
+	TinhNangBeta.ep(false)
+	TinhNangBeta.ep_mot("1.1", true)
+	t.check(TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "chỉ 1.1")
+	t.check(Unlocks.built_chapters().has(4), "chương 4 có nội dung")
+	t.eq(Unlocks.card_chapters().slice(0, 4), [1, 2, 3, 4], "thẻ 1–4")
 	t.eq(ThuTich.total(), 41, "41 trang")
 	t.eq(ThanhTuu.ids().size(), 28, "28 thành tựu")
 	t.eq(TranhTruyen.pictures().size(), 12, "12 tranh")
 	t.check(not ThuTich.page("trum_giao_long").is_empty(), "có trang Giao Long")
+	var p := Profile.defaults()
+	t.check(not Unlocks.chapter_unlocked(p, 4), "chưa thắng 3: chương 4 khóa")
+	p["chuong_thang"] = [1, 2, 3]
+	t.check(Unlocks.chapter_unlocked(p, 4), "thắng 3: chương 4 mở")
+	TinhNangBeta.ep(true)
+	return true
+
+
+## Mỗi bản một công tắc: tắt riêng 1.1 thì mục 1.1 biến mất, mục không beta còn nguyên; chương sau chương 3 mở khi thắng chương 3.
+func test_moi_ban_mot_cong_tac(t: Object) -> bool:
+	TinhNangBeta.ep(true)
+	TinhNangBeta.ep_mot("1.1", false)
+	t.check(not TinhNangBeta.bat("1.1") and TinhNangBeta.bat("1.2"), "1.1 tắt, 1.2 bật")
+	t.check(not Unlocks.built_chapters().has(4), "không có chương 4")
+	t.check(TinhNangBeta.cho_phep({"id": "x", "beta": "1.2"}), "mục 1.2 được dùng")
+	t.check(not TinhNangBeta.cho_phep({"id": "x", "beta": "1.1"}), "mục 1.1 bị ẩn")
+	t.check(TinhNangBeta.cho_phep({"id": "x"}), "mục không beta luôn dùng được")
+	t.eq(TinhNangBeta.loc([{"id": "a"}, {"id": "b", "beta": "1.1"}, {"id": "c", "beta": "1.2"}]), [{"id": "a"}, {"id": "c", "beta": "1.2"}], "lọc")
+	# Thẻ chương nhảy số (vd [1, 2, 3, 5]): chương có nội dung liền trước 5 là 3.
+	Unlocks._built_cache = [1, 2, 3, 5]
+	t.eq(Unlocks.card_chapters(), [1, 2, 3, 5], "thẻ [1, 2, 3, 5]")
+	t.eq(Unlocks.previous_chapter(5), 3, "trước chương 5 là 3")
+	var p := Profile.defaults()
+	p["chuong_thang"] = [1, 2, 3]
+	t.check(Unlocks.chapter_unlocked(p, 5), "thắng 3 → chương 5 mở")
+	var bot := ChuoiLuot.new_profile()
+	bot["chuong_thang"] = [1, 2, 3]
+	t.eq(ChuoiLuot.pick_mode(bot), {"chuong": 5, "do_kho": "thuong"}, "bot đi chương 5 sau chương 3")
+	TinhNangBeta.ep(true)
 	return true
 
 
 ## Đảo công tắc phải xóa bộ đệm chương (không cần mở lại app).
 func test_dao_xoa_bo_dem(t: Object) -> bool:
 	TinhNangBeta.ep(true)
-	t.eq(Unlocks.built_chapters().size(), 4, "bật: 4")
+	t.check(Unlocks.built_chapters().has(4), "bật: có 4")
 	TinhNangBeta.ep(false)
-	t.eq(Unlocks.built_chapters().size(), 3, "tắt ngay sau: 3 (bộ đệm đã xóa)")
+	t.eq(Unlocks.built_chapters(), [1, 2, 3], "tắt ngay sau: 1–3 (bộ đệm đã xóa)")
 	TinhNangBeta.ep(true)
-	t.eq(Unlocks.built_chapters().size(), 4, "bật lại: 4")
+	t.check(Unlocks.built_chapters().has(4), "bật lại: có 4")
 	return true
 
 
 func test_mac_dinh_du_an_la_tat(t: Object) -> bool:
-	t.eq(ProjectSettings.get_setting(TinhNangBeta.CAI_DAT_DU_AN, true), false, "project.godot llq/tinh_nang_beta = false")
+	t.eq(str(ProjectSettings.get_setting(TinhNangBeta.CAI_DAT_DU_AN, "x")), "", "project.godot llq/tinh_nang_beta = \"\"")
 	return true
 
 
 func test_doc_co_lenh(t: Object) -> bool:
-	t.eq(TinhNangBeta.doc_co(PackedStringArray()), -1, "không cờ")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta"])), 1, "--beta")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta=1"])), 1, "--beta=1")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta=0"])), 0, "--beta=0")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=4", "--phong=20"])), 1, "--chuong=4 bật")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=3"])), -1, "--chuong=3 không đổi")
-	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=4", "--beta=0"])), 0, "--beta=0 thắng")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray()), {}, "không cờ")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta"])), {"*": true}, "--beta")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta=0"])), {"*": false}, "--beta=0")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta=1.2"])), {"*": false, "1.2": true}, "--beta=1.2")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--beta=1.1,1.2"])), {"*": false, "1.1": true, "1.2": true}, "--beta=1.1,1.2")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=4", "--phong=20"])), {"1.1": true}, "--chuong=4 bật 1.1")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=3"])), {}, "--chuong=3 không đổi")
+	t.eq(TinhNangBeta.doc_co(PackedStringArray(["--chuong=4", "--beta=0"])), {"*": false}, "--beta=0 thắng")
 	return true
 
 
-## Hồ sơ `cai_dat.beta` quyết định khi không ép, không cờ lệnh (cờ lệnh của tiến trình test không có --beta / --chuong).
+## Hồ sơ `cai_dat.beta` quyết định khi không ép, không cờ lệnh.
 func test_ho_so_quyet_dinh(t: Object) -> bool:
+	if _co_co_lenh():
+		return true
 	var old := _with_profile()
 	TinhNangBeta.ep_bo()
-	if TinhNangBeta.doc_co(OS.get_cmdline_user_args()) >= 0:
-		t.check(true, "tiến trình test có cờ beta — bỏ qua")
-		_restore(old)
-		return true
-	t.check(not TinhNangBeta.bat(), "hồ sơ mới: theo project.godot = tắt")
-	t.check(TinhNangBeta.dat(true), "dat(true) → bật")
-	t.eq(Profile.setting("beta"), true, "ghi cai_dat.beta")
-	t.eq(Unlocks.chapter_count(), 4, "bật qua hồ sơ: 4 thẻ")
-	t.check(not TinhNangBeta.dao(), "dao() → tắt")
+	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "hồ sơ mới: theo project.godot = tắt")
+	t.check(TinhNangBeta.dat("1.2", true), "dat(1.2, true)")
+	t.check(not TinhNangBeta.bat("1.1"), "1.1 vẫn tắt")
+	t.eq(Profile.setting("beta"), {"1.2": true}, "ghi cai_dat.beta theo bản")
+	t.check(TinhNangBeta.dat("1.1", true), "bật 1.1")
+	t.check(Unlocks.built_chapters().has(4), "bật qua hồ sơ: có chương 4")
+	t.check(not TinhNangBeta.dao("1.1"), "dao(1.1) → tắt")
 	t.eq(Unlocks.built_chapters(), [1, 2, 3], "tắt qua hồ sơ: 1–3")
+	# Hồ sơ của bản một công tắc (04/11) ghi bool.
+	Profile.set_setting("beta", true)
+	TinhNangBeta.xoa_dem()
+	t.check(TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "bool true cũ = bật 1.1")
 	_restore(old)
 	return true
 
 
 func test_cai_dat_bay_cham(t: Object) -> bool:
+	if _co_co_lenh():
+		return true
 	var old := _with_profile()
 	TinhNangBeta.ep_bo()
-	if TinhNangBeta.doc_co(OS.get_cmdline_user_args()) >= 0:
-		_restore(old)
-		return true
 	var s := Settings.new()
 	(t as SceneTree).root.add_child(s)
 	if not s.is_node_ready():
 		s.call("_ready")
-	var nhan := s.find_child("TrangThaiBeta", true, false) as Label
-	t.check(nhan != null and not nhan.visible, "tắt: không hiện dòng beta")
-	t.check(s.find_child("PhienBan", true, false) != null, "có dòng phiên bản")
+	var nhom := s.find_child("NhomBeta", true, false) as Control
+	t.check(nhom != null and not nhom.visible, "chưa mở: không hiện nhóm beta")
 	var ms := 10000
 	for i in 6:
-		t.check(not s.beta_tap(ms), "chạm %d chưa đảo" % (i + 1))
+		t.check(not s.beta_tap(ms), "chạm %d chưa mở" % (i + 1))
 		ms += 300
-	t.check(s.beta_tap(ms), "chạm 7 → đảo")
-	t.check(TinhNangBeta.bat(), "đã bật")
-	t.eq(Profile.setting("beta"), true, "ghi hồ sơ")
-	t.check(nhan.visible, "hiện dòng 'Tính năng beta: BẬT'")
+	t.check(s.beta_tap(ms), "chạm 7 → mở nhóm")
+	t.check(nhom.visible, "hiện nhóm 'Tính năng beta'")
+	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "mở nhóm chưa bật bản nào")
 	t.check(FileAccess.file_exists(Profile.path()), "đã lưu hồ sơ ra đĩa")
-	# Chạm thưa: đếm lại từ 1.
+	var b11 := s.find_child("CongTacBeta_1_1", true, false) as Button
+	var b12 := s.find_child("CongTacBeta_1_2", true, false) as Button
+	t.check(b11 != null and b12 != null, "mỗi bản một công tắc")
+	b12.pressed.emit()
+	t.check(TinhNangBeta.bat("1.2") and not TinhNangBeta.bat("1.1"), "bấm công tắc 1.2: chỉ 1.2 bật")
+	b11.pressed.emit()
+	t.check(TinhNangBeta.bat("1.1"), "bấm công tắc 1.1: 1.1 bật")
+	b11.pressed.emit()
+	t.check(not TinhNangBeta.bat("1.1") and TinhNangBeta.bat("1.2"), "bấm lại: 1.1 tắt, 1.2 giữ")
+	# Chạm thưa: đếm lại.
 	ms += 5000
 	for i in 6:
 		s.beta_tap(ms)
 		ms += 300
 	ms += 2000
-	t.check(not s.beta_tap(ms), "cách 2 s: đếm lại, chưa đảo")
-	t.check(TinhNangBeta.bat(), "vẫn bật")
+	t.check(not s.beta_tap(ms), "cách 2 s: đếm lại")
 	for i in 6:
 		ms += 300
 		s.beta_tap(ms)
-	t.check(not TinhNangBeta.bat(), "7 chạm liền nữa → tắt")
-	t.check(not nhan.visible, "ẩn dòng beta")
+	t.check(not nhom.visible, "7 chạm nữa → đóng nhóm")
+	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "đóng nhóm tắt hết")
 	(t as SceneTree).root.remove_child(s)
 	s.free()
 	_restore(old)

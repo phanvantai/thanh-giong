@@ -127,8 +127,9 @@ func test_chon_chuong_bon_the_the_iv_dung_lai_hinh(t: Object) -> bool:
 	if not cs.is_node_ready():
 		cs.call("_ready")
 	cs.set_index(3)
-	t.eq(cs.choice_text(), "the=4:sap_co,do_kho=thuong,vu_khi=lao_dong", "chưa có dữ liệu chương 4: Sắp có")
-	t.check((cs.find_child("NutVao", true, false) as Button).disabled, "Sắp có: VÀO tắt")
+	# Từ công tắc beta (docs/10 §11): thẻ = chương CÓ nội dung — chương chưa có dữ liệu (hoặc beta tắt) không có thẻ, không còn thẻ "Sắp có".
+	t.eq(cs.choice_text(), "the=3:mo,do_kho=thuong,vu_khi=lao_dong", "chưa có dữ liệu chương 4: không có thẻ IV, dừng ở thẻ III")
+	t.check(cs.find_child("The_4", true, false) == null, "không có nút thẻ 4")
 	(t as SceneTree).root.remove_child(cs)
 	cs.free()
 	_restore(old)

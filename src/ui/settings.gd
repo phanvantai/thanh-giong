@@ -33,7 +33,8 @@ var _w: float = 0.0
 var _values: Dictionary = {}            # khóa cài đặt → Label / Button hiển thị giá trị
 var _toast: Label
 var _wipe_armed: int = 0
-var _beta_label: Label
+var _beta_box: VBoxContainer
+var _beta_buttons: Dictionary = {}     # id bản beta → Button công tắc
 var _beta_taps: int = 0
 var _beta_last_ms: int = -100000
 ## Số lần chạm liên tiếp vào dòng phiên bản để đảo tính năng beta; hai lần chạm cách nhau quá BETA_GAP_MS thì đếm lại.
@@ -124,9 +125,23 @@ func _build() -> void:
 	# Tính năng beta (bản mở rộng 1.1, docs/10 §11): chạm 7 lần liên tiếp vào dòng phiên bản để bật / tắt. Không có nút thấy được.
 	vl.mouse_filter = Control.MOUSE_FILTER_STOP
 	vl.gui_input.connect(_on_version_input)
-	_beta_label = UiKit.label("", 8, UiKit.CHAM, true)
-	_beta_label.name = "TrangThaiBeta"
-	g.add_child(_beta_label)
+	_beta_box = VBoxContainer.new()
+	_beta_box.name = "NhomBeta"
+	_beta_box.add_theme_constant_override("separation", 4)
+	g.add_child(_beta_box)
+	_beta_box.add_child(UiKit.label(UiKit.tr_or("ui.cai_dat.beta", "Tính năng beta"), 8, UiKit.CHAM, true))
+	for id in TinhNangBeta.BAN:
+		var khoa := "ui.cai_dat.beta." + id.replace(".", "_")
+		var ten := UiKit.tr_or(khoa, "Bản %s" % id)
+		var row := _row(_beta_box, ten)
+		var b := _small("", ten, 76.0)
+		b.name = "CongTacBeta_" + id.replace(".", "_")
+		b.pressed.connect(func() -> void:
+			UiKit.ui_sound(self)
+			_show_toggle(b, TinhNangBeta.dao(id))
+			Profile.save())
+		row.add_child(b)
+		_beta_buttons[id] = b
 	_refresh_beta()
 	g.add_child(ManChung.wrap_label(UiKit.tr_or("cai_dat.ghi_cong.loi", ""), 8, UiKit.CHU_LAN, _w - 20.0))
 	g.add_child(ManChung.wrap_label(UiKit.tr_or("ui.cai_dat.ghi_cong", "Truyền thuyết theo Lĩnh Nam chích quái · Chữ: Be Vietnam Pro (SIL OFL 1.1) · Làm bằng Godot Engine (MIT)"),
@@ -345,33 +360,34 @@ func _on_version_input(e: InputEvent) -> void:
 		beta_tap(Time.get_ticks_msec())
 
 
-## Một lần chạm vào dòng phiên bản lúc `now_ms`. Đủ BETA_TAPS lần liên tiếp → đảo tính năng beta, lưu hồ sơ, báo. true nếu vừa đảo.
+## Một lần chạm vào dòng phiên bản lúc `now_ms`. Đủ BETA_TAPS lần liên tiếp → mở nhóm "Tính năng beta" (một công tắc cho mỗi bản
+## mở rộng, docs/10 §11); nhóm đang mở thì đóng lại và TẮT mọi bản beta. Lưu hồ sơ, báo. true nếu vừa đảo.
 func beta_tap(now_ms: int) -> bool:
 	_beta_taps = _beta_taps + 1 if now_ms - _beta_last_ms <= BETA_GAP_MS else 1
 	_beta_last_ms = now_ms
 	if _beta_taps < BETA_TAPS:
 		return false
 	_beta_taps = 0
-	var on := TinhNangBeta.dao()
+	var mo := not TinhNangBeta.menu_hien()
+	if not mo:
+		for id in TinhNangBeta.BAN:
+			TinhNangBeta.dat(id, false)
+	TinhNangBeta.dat_menu_hien(mo)
 	Profile.save()
 	UiKit.ui_sound(self)
 	_refresh_beta()
 	if _toast != null:
-		ManChung.show_toast(_toast, _beta_text(on))
+		ManChung.show_toast(_toast, UiKit.tr_or("ui.cai_dat.beta_mo", "Đã mở Tính năng beta") if mo
+			else UiKit.tr_or("ui.cai_dat.beta_dong", "Đã tắt mọi tính năng beta"))
 	return true
 
 
-func _beta_text(on: bool) -> String:
-	return UiKit.tr_or("ui.cai_dat.beta_bat", "Tính năng beta: BẬT — chương 4 Phong Châu") if on \
-		else UiKit.tr_or("ui.cai_dat.beta_tat", "Tính năng beta: TẮT")
-
-
 func _refresh_beta() -> void:
-	if _beta_label == null:
+	if _beta_box == null:
 		return
-	var on := TinhNangBeta.bat()
-	_beta_label.visible = on
-	_beta_label.text = _beta_text(on)
+	_beta_box.visible = TinhNangBeta.menu_hien()
+	for id: String in _beta_buttons:
+		_show_toggle(_beta_buttons[id] as Button, TinhNangBeta.bat(id))
 
 
 func toast_text() -> String:

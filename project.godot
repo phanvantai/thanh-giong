@@ -126,8 +126,9 @@ locale/fallback="vi"
 
 [llq]
 
-; Tính năng beta (bản mở rộng 1.1 "Bọc trăm trứng", docs/10 §11). false = mặc định tắt, người chơi bật bằng 7 lần chạm vào dòng Phiên bản ở Cài đặt.
-tinh_nang_beta=false
+; Tính năng beta, mỗi bản mở rộng một công tắc (docs/10 §11): "1.1" Bọc trăm trứng (chương 4), "1.2" Thánh Gióng (chương 5).
+; "" = tắt hết (mặc định); "1.1" hoặc "1.1,1.2" = bật sẵn cho mọi bản build. Người chơi: Cài đặt → chạm 7 lần vào dòng Phiên bản.
+tinh_nang_beta=""
 
 [physics]
 

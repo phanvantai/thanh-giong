@@ -710,5 +710,8 @@ ui.hoa_rong.phu_c4,lông tiên bay khắp %s,feathers fly across %s
 thanh_tuu.tt28.ten,Hình Rồng,The Dragon's Image
 thanh_tuu.tt28.mo_ta,Mang Hình Rồng 3 lần trong một lượt,Bear the Dragon Mark 3 times in one run
 thanh_tuu.tt28.loi,"Mực châm hình rồng, giao long nhìn thấy mà lặn mất.","Pricked in ink, the dragon's form sends the flood dragon diving."
-ui.cai_dat.beta_bat,Tính năng beta: BẬT — chương 4 Phong Châu,Beta features: ON — chapter 4 Phong Châu
-ui.cai_dat.beta_tat,Tính năng beta: TẮT,Beta features: OFF
+ui.cai_dat.beta,Tính năng beta,Beta features
+ui.cai_dat.beta_mo,Đã mở Tính năng beta,Beta features unlocked
+ui.cai_dat.beta_dong,Đã tắt mọi tính năng beta,All beta features turned off
+ui.cai_dat.beta.1_1,Bọc trăm trứng (chương 4),The Hundred Eggs (chapter 4)
+ui.cai_dat.beta.1_2,Thánh Gióng (chương 5),Saint Gióng (chapter 5)
