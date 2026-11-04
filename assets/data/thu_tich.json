@@ -483,7 +483,7 @@
         "vi": "Gặp quái này lần đầu (chương 4)",
         "en": "Meet this monster for the first time (chapter 4)"
       },
-      "hinh": "quai/c4_ran_suoi.png",
+      "hinh": "quai/ran_suoi.png",
       "nguon": [
         "docs/10 §6"
       ]
@@ -509,7 +509,7 @@
         "vi": "Gặp quái này lần đầu (chương 4)",
         "en": "Meet this monster for the first time (chapter 4)"
       },
-      "hinh": "quai/c4_dia_trau.png",
+      "hinh": "quai/dia_trau.png",
       "nguon": [
         "docs/10 §6"
       ]
@@ -535,7 +535,7 @@
         "vi": "Gặp quái này lần đầu (chương 4)",
         "en": "Meet this monster for the first time (chapter 4)"
       },
-      "hinh": "quai/c4_cua_suoi.png",
+      "hinh": "quai/cua_suoi.png",
       "nguon": [
         "docs/10 §6"
       ]
@@ -561,7 +561,7 @@
         "vi": "Gặp quái này lần đầu (chương 4)",
         "en": "Meet this monster for the first time (chapter 4)"
       },
-      "hinh": "quai/c4_ca_tre_gai.png",
+      "hinh": "quai/ca_tre_gai.png",
       "nguon": [
         "docs/10 §6"
       ]
@@ -587,7 +587,7 @@
         "vi": "Gặp quái này lần đầu (chương 4)",
         "en": "Meet this monster for the first time (chapter 4)"
       },
-      "hinh": "quai/c4_chuon_chuon_ot.png",
+      "hinh": "quai/chuon_chuon_ot.png",
       "nguon": [
         "docs/10 §6"
       ]
@@ -1189,7 +1189,7 @@
         "vi": "Gặp quái này lần đầu (chương 5)",
         "en": "Meet this monster for the first time (chapter 5)"
       },
-      "hinh": "quai/c5_loc_lua.png",
+      "hinh": "quai/loc_lua.png",
       "nguon": [
         "docs/11 §3"
       ]
@@ -1215,7 +1215,7 @@
         "vi": "Gặp quái này lần đầu (chương 5)",
         "en": "Meet this monster for the first time (chapter 5)"
       },
-      "hinh": "quai/c5_bu_nhin_rom.png",
+      "hinh": "quai/bu_nhin_rom.png",
       "nguon": [
         "docs/11 §3"
       ]
@@ -1241,7 +1241,7 @@
         "vi": "Gặp quái này lần đầu (chương 5)",
         "en": "Meet this monster for the first time (chapter 5)"
       },
-      "hinh": "quai/c5_chau_chau_lua.png",
+      "hinh": "quai/chau_chau_lua.png",
       "nguon": [
         "docs/11 §3"
       ]
@@ -1267,7 +1267,7 @@
         "vi": "Gặp quái này lần đầu (chương 5)",
         "en": "Meet this monster for the first time (chapter 5)"
       },
-      "hinh": "quai/c5_qua_khoi.png",
+      "hinh": "quai/qua_khoi.png",
       "nguon": [
         "docs/11 §3"
       ]
@@ -1293,7 +1293,7 @@
         "vi": "Gặp quái này lần đầu (chương 5)",
         "en": "Meet this monster for the first time (chapter 5)"
       },
-      "hinh": "quai/c5_moi_dat.png",
+      "hinh": "quai/moi_dat.png",
       "nguon": [
         "docs/11 §3"
       ]
