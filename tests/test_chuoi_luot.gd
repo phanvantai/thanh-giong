@@ -14,11 +14,15 @@ func test_chon_chuong_theo_tien_do(t: Object) -> bool:
 	p["chuong_thang"] = [1]
 	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 2, "do_kho": "thuong"}, "thắng 1: chương 2")
 	p["chuong_thang"] = [1, 2, 3]
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 4, "do_kho": "thuong"}, "thắng 1–3 Thường: chương 4 (1.1, docs/10 §4 #3)")
+	p["chuong_thang"] = [1, 2, 3, 4]
 	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 1, "do_kho": "ac_mong"}, "phá đảo Thường: Ác Mộng chương 1")
 	p["ac_mong_thang"] = [1, 3]
 	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 2, "do_kho": "ac_mong"}, "Ác Mộng thấp nhất chưa thắng")
 	p["ac_mong_thang"] = [1, 2, 3]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 3, "do_kho": "ac_mong"}, "xong hết: Ác Mộng chương 3")
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 4, "do_kho": "ac_mong"}, "Ác Mộng 1–3 xong: Ác Mộng chương 4")
+	p["ac_mong_thang"] = [1, 2, 3, 4]
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 4, "do_kho": "ac_mong"}, "xong hết: Ác Mộng chương cuối")
 	return true
 
 
