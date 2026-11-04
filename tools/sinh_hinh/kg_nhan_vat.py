@@ -735,6 +735,8 @@ def _khung_chet_au_co(i: int) -> np.ndarray:
 
 def sinh_au_co() -> list:
     """nhan_vat/au_co.png: 24 khung cùng thứ tự / hoạt cảnh với long_quan.png + 2 khung Áo Lông Tiên (24 = xuống, 25 = lên)."""
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/kiem_mau.py (KK.giu_cach_dan)
     khung_ds, neo = [], []
     for i, ten in enumerate(AC_THU_TU):
         if ten.startswith("chet"):
@@ -754,6 +756,9 @@ def sinh_au_co() -> list:
                 raise SystemExit(1)
         khung_ds.append(a)
     to = KK.to(khung_ds, LQ_COT)
+    n_doi = KK.giu_cach_dan(to, ac_mong=True)   # mép chàm pha giấy (vảy lông khắc) sát lõi đạn hồng → in đậm về mực (06 §2)
+    if n_doi:
+        print(f"au_co: {n_doi} px mép chàm–giấy đã đẩy xa lõi đạn")
     rel = "nhan_vat/au_co.png"
     chung.luu(to, rel)
     chung.dang_ky(
@@ -798,6 +803,7 @@ def sinh_long_vu():
         assert not KK.cham_mep(a), f"long_vu hướng {i} chạm mép"
         ks.append(a)
     to = KK.to(ks, 8)
+    KK.giu_cach_dan(to, ac_mong=True)
     rel = "dan/long_vu.png"
     chung.luu(to, rel)
     chung.dang_ky(rel, khung=[LV_O, LV_O], khung_px=[LV_O, LV_O], ti_le=KK.TI_LE, cot=8, hang=2, tam=[LV_O // 2, LV_O // 2],
