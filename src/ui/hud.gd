@@ -452,7 +452,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 			Events.LONG_KHI_FULL:
 				# Phòng 0: dải hướng dẫn bước 4 đã nói chạm đúp.
 				if not _in_tutorial():
-					hint_once("hoa_rong", UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng"))
+					hint_once("hoa_rong", ultimate_full_hint())
 			Events.DRAGON_STARTED:
 				_drop_hint("hoa_rong")
 			Events.BOSS_APPEARED:
@@ -1093,11 +1093,30 @@ func dragon_subtitle() -> String:
 	return UiKit.trf(subtitle_key(ch, false), "cuộn sóng %s", [UiKit.tr_or("ui.hud.chuong_%d" % ch, "Biển Đông")])
 
 
-## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương lạ) → khóa gốc; 2, 3 → khóa `_c2` / `_c3`.
-## Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3".
+## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương lạ) → khóa gốc; 2, 3, 4 → khóa `_c2` / `_c3` / `_c4` (chương 4:
+## Âu Cơ, lời Áo Lông Tiên — bản 1.1). Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3".
 static func subtitle_key(chapter: int, boss: bool) -> String:
 	var base := "ui.hoa_rong.phu_trum" if boss else "ui.hoa_rong.phu"
-	return base + "_c%d" % chapter if chapter == 2 or chapter == 3 else base
+	return base + "_c%d" % chapter if chapter >= 2 and chapter <= 4 else base
+
+
+## Lượt đang chơi Âu Cơ (bản 1.1, docs/10 §4 #2) — HUD đổi chữ Long Khí / HÓA RỒNG sang Tiên Khí / ÁO LÔNG TIÊN.
+func _au_co() -> bool:
+	return rc != null and rc.world != null and rc.world.player != null and rc.world.player.is_au_co()
+
+
+## Tên tuyệt chiêu trên băng đáy màn: "HÓA RỒNG" (Long Quân) | "ÁO LÔNG TIÊN" (Âu Cơ, `au_co.ao_long_tien.ten`).
+func ultimate_name() -> String:
+	if _au_co():
+		return UiKit.tr_or("au_co.ao_long_tien.ten", "ÁO LÔNG TIÊN")
+	return UiKit.tr_or("ui.hoa_rong.ten", "HÓA RỒNG")
+
+
+## Dải gợi ý lúc thanh tuyệt chiêu đầy: Long Khí (`ui.goi_y.hoa_rong`) | Tiên Khí (`au_co.goi_y.tien_khi_day`).
+func ultimate_full_hint() -> String:
+	if _au_co():
+		return UiKit.tr_or("au_co.goi_y.tien_khi_day", "Tiên Khí đầy — chạm nhanh hai lần để khoác Áo Lông Tiên")
+	return UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng")
 
 
 ## Băng "HÓA RỒNG" (mockup_trum): dải giấy điệp mép trên rách + nét mực, chữ khắc mực đậm, gạch nhũ mảnh dưới chữ (nhũ chỉ ở đây,
@@ -1126,7 +1145,7 @@ func _draw_dragon_band() -> void:
 	c.draw_colored_polygon(poly, UiKit.GIAY)
 	c.draw_polyline(edge, UiKit.MUC, 2.0)
 	var f := UiKit.bold()
-	var text := UiKit.tr_or("ui.hoa_rong.ten", "HÓA RỒNG")
+	var text := ultimate_name()
 	var seal_x := vp.x - DRAGON_SEAL - 12.0
 	var sub := dragon_subtitle()
 	var fr := UiKit.regular()

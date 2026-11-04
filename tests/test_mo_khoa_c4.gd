@@ -258,3 +258,27 @@ func test_khong_tu_cam_1_1_trong_chu_nguoi_choi_thay(t: Object) -> bool:
 				trung.append("%s ← %s" % [tu, s.left(60)])
 	t.eq(trung, PackedStringArray(), "không có từ cấm 1.1 (docs/10 §4 #12)")
 	return true
+
+
+# --- Đợt 2: tt28 Hình Rồng, Áo Lông Tiên không tính Hóa Rồng, chữ HUD chương 4 -----------------------------------
+
+func test_tt28_dem_hinh_rong_trong_luot(t: Object) -> bool:
+	var td := TheoDoiLuot.new()
+	td.feed([{"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_TIEN}, {"type": Events.DRAGON_STARTED},
+		{"type": Events.HINH_RONG_TAKEN, "kind": "giao_long"}, {"type": Events.HINH_RONG_TAKEN, "kind": "giao_long"}])
+	var tk := td.tong_ket(null, "thua")
+	t.eq(int(tk["dem"]["hinh_rong"]), 2, "đếm 2 lần Hình Rồng")
+	t.eq(int(tk["dem"]["hoa_rong"]), 1, "Áo Lông Tiên không vào hoa_rong (tt13)")
+	t.eq(int(tk["dem"]["ao_long_tien"]), 1, "Áo Lông Tiên đếm riêng")
+	var p := _profile()
+	t.check(not ThanhTuu.record_run(p, tk).has("tt28"), "2 lần: chưa xong tt28")
+	td.feed([{"type": Events.HINH_RONG_TAKEN, "kind": "giao_long"}])
+	t.check(ThanhTuu.record_run(p, td.tong_ket(null, "thua")).has("tt28"), "3 lần trong một lượt: xong tt28")
+	return true
+
+
+func test_hud_chuong_4_dong_phu_rieng(t: Object) -> bool:
+	t.eq(Hud.subtitle_key(4, true), "ui.hoa_rong.phu_trum_c4", "chương 4 có dòng phụ trùm riêng")
+	t.eq(Hud.subtitle_key(4, false), "ui.hoa_rong.phu_c4", "chương 4 có dòng phụ riêng")
+	t.eq(Hud.subtitle_key(1, true), "ui.hoa_rong.phu_trum", "chương 1 giữ khóa gốc")
+	return true

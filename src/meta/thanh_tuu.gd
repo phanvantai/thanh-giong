@@ -1,6 +1,6 @@
 class_name ThanhTuu
 extends RefCounted
-## 27 thành tựu (25 của docs/04 §5.2 + tt26–tt27 chương 4 của bản 1.1, docs/10; 05 §4.11; dữ liệu `assets/data/thanh_tuu.json`, chữ ở localization/chuoi.csv `thanh_tuu.<id>.*`). Story 007.
+## 28 thành tựu (25 của docs/04 §5.2 + tt26–tt28 chương 4 của bản 1.1, docs/10; 05 §4.11; dữ liệu `assets/data/thanh_tuu.json`, chữ ở localization/chuoi.csv `thanh_tuu.<id>.*`). Story 007.
 ## Hàm tĩnh thuần trên Dictionary hồ sơ (Profile.data()). Hồ sơ `thanh_tuu` = {id: {"xong": bool, "nhan": bool}} (04 §8); `nhan` = đã bấm
 ## "Nhận" lấy ngọc (05 §4.11: "nút Nhận khi xong"). Hai đường xong:
 ## - Theo hồ sơ (`sync`): hướng dẫn xong, thắng chương / Ác Mộng, đếm cộng dồn `dem.*`, Mặt Trống, vũ khí, Thư Tịch. Làng / màn Thành tựu /
@@ -11,7 +11,7 @@ extends RefCounted
 ## Ví dụ:
 ##   ThanhTuu.sync(Profile.data())              # ["tt01"] — vừa xong
 ##   ThanhTuu.claim(Profile.data(), "tt01")     # 10 (ngọc cộng vào hồ sơ)
-##   ThanhTuu.summary(Profile.data())           # "xong:1/27,nhan:1"
+##   ThanhTuu.summary(Profile.data())           # "xong:1/28,nhan:1"
 
 const PATH := "res://assets/data/thanh_tuu.json"
 

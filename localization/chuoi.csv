@@ -705,3 +705,8 @@ ch4.goi_y.chum_muc,"Chạm chum mực đang sáng để mang Hình Rồng — Gi
 ch4.goi_y.ngac_ngu,"Ngạc Ngư đớp theo vạch đỏ — lùi khỏi mép nước","The Great Crocodile snaps along the red line — step back from the water's edge"
 ui.goi_y.trum_giao_long,"Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!","The submerged Flood Dragon takes half damage — touch the glowing ink jar to bear the Dragon Mark!"
 ui.goi_y.trum_giao_long_pha_3,"Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng","Stream Snakes swarm in — the ink jars relight faster, keep the Dragon Mark"
+ui.hoa_rong.phu_trum_c4,lông tiên vây %s bên bến nước,feathers swarm the %s at the landing
+ui.hoa_rong.phu_c4,lông tiên bay khắp %s,feathers fly across %s
+thanh_tuu.tt28.ten,Hình Rồng,The Dragon's Image
+thanh_tuu.tt28.mo_ta,Mang Hình Rồng 3 lần trong một lượt,Bear the Dragon Mark 3 times in one run
+thanh_tuu.tt28.loi,"Mực châm hình rồng, giao long nhìn thấy mà lặn mất.","Pricked in ink, the dragon's form sends the flood dragon diving."

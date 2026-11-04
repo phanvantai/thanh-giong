@@ -12,13 +12,15 @@ const QA := preload("res://tests/test_ai_quai.gd")
 const NGUON: Dictionary = {"c4_01": "c3_01", "c4_02": "c3_02", "c4_03": "c3_03", "c4_04": "c3_04", "c4_05": "c3_05", "c4_06": "c3_07",
 	"c4_07": "c3_09", "c4_08": "c3_10", "c4_09": "c3_11", "c4_10": "c3_12", "c4_phu": "c1_phu"}
 ## docs/10 §6: id → [máu, chạm, đạn (null), tốc, giá (null = quái phụ), kiểu AI, bay].
+## Máu / chạm / đạn sau cân bằng bot 04/11/2026 (bao-cao/2026-11-04-can-bang-c4-1.1.md; docs/10 §6 là số khởi điểm
+## 60/16, 70/12, 14/6, 100/12/16, 65/10/15, 16/10).
 const BANG_C4: Dictionary = {
-	"ran_suoi": [60, 16, null, 30, 2, "huc", false],
-	"dia_trau": [70, 12, null, 22, 2, "tach", false],
-	"dia_con": [14, 6, null, 45, null, "lao", false],
-	"cua_suoi": [100, 12, 16, 26, 3, "khien", false],
-	"ca_tre_gai": [65, 10, 15, 20, 2, ["lao", "ban_toa"], false],
-	"chuon_chuon_ot": [16, 10, null, 70, 2, "bay", true],
+	"ran_suoi": [72, 20, null, 30, 2, "huc", false],
+	"dia_trau": [84, 13, null, 22, 2, "tach", false],
+	"dia_con": [17, 7, null, 45, null, "lao", false],
+	"cua_suoi": [140, 15, 22, 26, 3, "khien", false],
+	"ca_tre_gai": [85, 12, 20, 20, 2, ["lao", "ban_toa"], false],
+	"chuon_chuon_ot": [19, 12, null, 70, 2, "bay", true],
 }
 
 
@@ -207,7 +209,7 @@ func test_ran_suoi_chi_cham_khi_lao(t: Object) -> bool:
 	t.eq(hits.size(), 1, "đứng trên vạch thì bị lao trúng")
 	if hits.size() == 1:
 		t.eq(str(hits[0]["source"]), "cham:ran_suoi", "nguồn chạm Rắn Suối")
-		t.eq(hp1 - w2.player.hp, 16, "chạm 16 (phòng 1)")
+		t.eq(hp1 - w2.player.hp, 20, "chạm 20 (phòng 1, sau cân bằng)")
 	# Cá Kiếm (mặc định) vẫn chạm như cũ ngoài lúc húc.
 	var w3 := QA.vulnerable(23)
 	var e3 := QA.spawn(w3, "ca_kiem", Vector2(136, 300))
