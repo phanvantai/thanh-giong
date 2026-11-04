@@ -908,6 +908,15 @@
    "nhip": 90.0,
    "so_o": 30,
    "dai": 80.0
+  },
+  "nh_c5": {
+   "tep": "nhac/nh_c5.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Trâu Sơn",
+   "nhip": 96.0,
+   "so_o": 32,
+   "dai": 80.0
   }
  },
  "su_kien": {
