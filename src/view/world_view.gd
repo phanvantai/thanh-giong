@@ -56,6 +56,10 @@ const ORB_S := 0.45                       # Long Khí (ngọc sò) bay về than
 const FRAMES_PATH := "res://assets/khung_hinh.json"
 const ROOM_ART := "res://assets/nen_phong/%s/"
 const KEY_PLAYER := "nhan_vat/long_quan.png"
+## 1.1 Âu Cơ (docs/10 §7, luồng B): cùng xương / thứ tự 24 khung / neo của long_quan.png + khung `ao_long_*` (Áo Lông Tiên). `_update_player`
+## đổi tờ theo `Player.nhan_vat` (tờ chưa có → vẽ tạm bằng tờ Long Quân). Không có trang phục riêng (không áp `costume_material`).
+const KEY_AU_CO := "nhan_vat/au_co.png"
+const AO_LONG_RING := Color("#E7A321")   # NGHE: vòng áo lông quanh Âu Cơ lúc Áo Lông Tiên (đòn của người chơi)
 const KEY_WEAPON := "nhan_vat/vu_khi_tay.png"
 const KEY_RING := "fx/vong_nguoi_choi.png"
 const KEY_TILES := "tiles/c1_tiles.png"   # dự phòng: sơ đồ chưa nướng nền HD
@@ -178,6 +182,7 @@ var _pickups: Node2D
 var _player_bullets: Node2D
 var _entities: Node2D
 var _player: Sprite2D
+var _player_key: String = KEY_PLAYER    # tờ đang gắn vào `_player` (KEY_PLAYER | KEY_AU_CO)
 var _weapon: Sprite2D
 var _stick: Sprite2D                       # dùi trống (chương 3): thay vũ khí cầm tay suốt lúc vung
 var _door: Sprite2D
@@ -1571,9 +1576,31 @@ static func _anim_frame(anims: Dictionary, name: String, fb: int) -> int:
 # Người chơi, quái, cửa
 # =====================================================================================================
 
+## Gắn tờ `key` (khung_hinh.json) vào sprite người chơi: texture, lưới khung, tỉ lệ, gốc chân.
+func _apply_player_sheet(key: String) -> void:
+	var tex := _load_tex(key)
+	if tex == null:
+		return
+	var pinfo: Dictionary = frames.get(key, {})
+	_player_key = key
+	_player.texture = tex
+	_player.hframes = int(pinfo.get("cot", 10))
+	_player.vframes = int(pinfo.get("hang", 3))
+	_player.scale = Vector2(UiKit.ti_le(pinfo), UiKit.ti_le(pinfo))
+	_player.offset = -_vec(pinfo.get("chan", [96, 184]))
+
+
+## Tờ người chơi cho lượt (1.1): Âu Cơ nếu `player.is_au_co()` và tờ có trong khung_hinh.json, không thì Long Quân.
+func player_sheet_key(p: Player) -> String:
+	return KEY_AU_CO if p != null and p.is_au_co() and frames.has(KEY_AU_CO) else KEY_PLAYER
+
+
 func _update_player(w: World, lag: float) -> void:
 	var p := w.player
-	var pinfo: Dictionary = frames.get(KEY_PLAYER, {})
+	var want_key := player_sheet_key(p)
+	if want_key != _player_key:
+		_apply_player_sheet(want_key)
+	var pinfo: Dictionary = frames.get(_player_key, {})
 	var anims: Dictionary = pinfo.get("hoat_canh", {})
 	var fps: Dictionary = pinfo.get("fps_goi_y", {})
 	var k := UiKit.ti_le(pinfo) if pinfo.has("ti_le") else 1.0
@@ -1607,6 +1634,10 @@ func _update_player(w: World, lag: float) -> void:
 			bob = -1.0 if i % 2 == 1 else 0.0     # nhún 1 px logic bằng code (khung chạy không vẽ sẵn nhún)
 		Player.State.DRAGON:
 			weapon_col = -1
+			if p.is_au_co():   # Áo Lông Tiên: khung áo lông xoè (tờ Long Quân không có → đứng / chạy)
+				var al: Array = anims.get("ao_long" + sfx, anims.get(("chay" if p.vel != Vector2.ZERO else "dung") + sfx, [0]))
+				frame = int(al[int(_t * float(fps.get("chay", 10))) % al.size()])
+				bob = -1.0 if int(_t * 4.0) % 2 == 1 else 0.0
 		_:
 			var l: Array = anims.get("dung" + sfx, [0, 1])
 			frame = int(l[int(_t * float(fps.get("dung", 2))) % l.size()])
@@ -1628,10 +1659,11 @@ func _update_player(w: World, lag: float) -> void:
 	# Nhấp nháy suốt thời gian bất tử (02 §12) bằng ĐỘ MỜ, không bao giờ ẩn hẳn (GĐMT lượt 1 C1: ẩn sprite 0,4–0,5 s liền đúng lúc
 	# đang bị bắn — HUONG §6.4 "tìm ra nhân vật trong 0,2 s"). Nhịp tắt: alpha BLINK_ALPHA. Hóa Rồng: Long Quân thành rồng (ChainView vẽ).
 	var blink := p.invuln_steps > 0 and p.state != Player.State.DEAD and p.state != Player.State.DRAGON
-	_player.visible = p.state != Player.State.DRAGON
+	_player.visible = p.state != Player.State.DRAGON or p.is_au_co()   # Áo Lông Tiên: nàng vẫn đi bộ trên màn (không thành rồng)
 	_player.modulate = Color(1, 1, 1, BLINK_ALPHA if blink and int(_t * 15.0) % 2 == 1 else 1.0)
 	# Trúng đòn: chớp "in bản trắng" 60 ms trước khi nhấp nháy bất tử — đòn trúng "đập" vào mắt người chơi (02 §12).
-	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else costume_material
+	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else \
+		(costume_material if not p.is_au_co() else null)
 	_weapon_row = weapon_row(w.state.weapon_id if w.state != null else "lao_dong")
 	_update_weapon(pinfo, weapon_col)
 	_update_stick(w, pinfo)
@@ -2443,7 +2475,7 @@ func _draw_shadows() -> void:
 	var p := w.player
 	_draw_boss_ink()
 	var feet := _player.position
-	var player_on := p.state != Player.State.DEAD and p.state != Player.State.DRAGON
+	var player_on := p.state != Player.State.DEAD and (p.state != Player.State.DRAGON or p.is_au_co())
 	if player_on:
 		# Đế giấy sáng dưới chân (GĐMT lượt 3 T5: trên mỏm đá sọc mực Long Quân lẫn vào đá) — giấy điệp phẳng, dưới bóng + vòng nghệ.
 		var pad := PackedVector2Array()
@@ -2475,6 +2507,8 @@ func _draw_shadows() -> void:
 			var tam := _vec(rm.get("tam_px", [56, 24]))
 			var sz := _ring_tex.get_size() * rk
 			_shadows.draw_texture_rect(_ring_tex, Rect2(feet - tam * rk, sz), false)
+	if p.is_au_co() and p.state == Player.State.DRAGON:
+		_draw_ao_long_aura(p)
 	# Long Khí đầy: vòng sóng xoáy chàm quanh tâm hitbox (gợi ý chạm đúp).
 	if _lk_tex != null and p.state != Player.State.DEAD and p.state != Player.State.DRAGON and LongKhi.is_full(p):
 		var lm: Dictionary = frames.get(KEY_LONG_KHI, {})
@@ -2984,6 +3018,20 @@ func _on_events(events: Array[Dictionary]) -> void:
 			Events.PLAYER_HIT:
 				_player_hit_t = _t
 				fx_over.play("trung", _player_base, "chi_mang", 0.0, 0.7, 0.9)
+			Events.DRAGON_STARTED when str(e.get("kieu", "")) == LongKhi.KIEU_TIEN:
+				# Áo Lông Tiên (1.1): áo lông xoè — vòng nghệ + vụn lông nghệ / mực quanh nàng (không sóng nước, không gầm rồng).
+				_lk_tip_left = 0.0
+				fx_over.ring(at, 6.0, 26.0, 0.35, Color(AO_LONG_RING, 0.95), 2.0, 2)
+				fx_over.burst(at, [AO_LONG_RING, UiKit.NHU_SANG, UiKit.MUC], 14, 1.4, 0.5)
+			Events.DRAGON_WAVE when str(e.get("kieu", "")) == LongKhi.KIEU_TIEN:
+				# Cánh Hạ: vạt áo lông đập xuống — vòng nghệ tỏa tới bán kính trong 0,35 s + vòng mực mảnh, lông tung (không sóng nước).
+				var rr := float(e.get("radius", 72.0))
+				fx_under.ring(at, 6.0, rr, 0.35, AO_LONG_RING, 4.0, 3)
+				fx_under.ring(at, 4.0, rr * 0.8, 0.3, Color(UiKit.MUC, 0.8), 1.5, 2)
+				fx_under.play("no", at, "than", 0.0, rr / 28.0)
+				fx_over.burst(at, [AO_LONG_RING, UiKit.TRANG, UiKit.MUC], 22, 1.8, 0.5)
+			Events.DRAGON_ENDED when str(e.get("kieu", "")) == LongKhi.KIEU_TIEN:
+				pass   # Âu Cơ không hiện lại ở chỗ khác (đi bộ suốt) — không dấu chỗ đáp
 			Events.DRAGON_STARTED:
 				fx_under.play("song", at, "", 0.0, 1.4, 0.9)
 				fx_over.play("no", at, "than", 0.0, 0.9)
@@ -3350,7 +3398,28 @@ func _paper_tag(center: Vector2, text: String, fs: int, col: Color = UiKit.MUC) 
 
 ## Chữ mẩu giấy "Chạm đúp để Hóa Rồng" đang hiện ("" nếu không) — test.
 func lk_tip_text() -> String:
-	return UiKit.tr_or("ui.goi_y.cham_dup", "Chạm đúp để Hóa Rồng") if _lk_tip_left > 0.0 else ""
+	if _lk_tip_left <= 0.0:
+		return ""
+	var p := rc.world.player if rc != null and rc.world != null else null
+	if p != null and p.is_au_co():
+		return UiKit.tr_or("au_co.goi_y.cham_dup", "Chạm đúp để khoác Áo Lông Tiên")
+	return UiKit.tr_or("ui.goi_y.cham_dup", "Chạm đúp để Hóa Rồng")
+
+
+## Áo Lông Tiên (1.1): vòng nghệ mảnh quanh Âu Cơ co lại theo thời gian còn lại + 6 lông nhỏ xoay quanh (≤ 5% màn, 06 §0.2) — báo
+## "đang bất tử, sắp nổ Cánh Hạ". Nét phẳng, không quầng sáng.
+func _draw_ao_long_aura(p: Player) -> void:
+	var total := maxf(1.0, float(p.stats.get("dragon_steps", 180)))
+	var left := clampf(float(p.dragon_steps) / total, 0.0, 1.0)
+	var c := _player_base + Vector2(0, -6)
+	var r := 14.0 + 6.0 * left
+	_shadows.draw_arc(c, r, 0.0, TAU * left, 32, Color(AO_LONG_RING, 0.85), 1.5)
+	for i in 6:
+		var a := _t * 3.0 + TAU * float(i) / 6.0
+		var q := c + Vector2(cos(a), sin(a) * 0.6) * (r + 3.0)
+		var d := Vector2(cos(a + PI / 2.0), sin(a + PI / 2.0) * 0.6) * 2.5
+		_shadows.draw_line(q - d, q + d, Color(UiKit.MUC, 0.9), 2.0)
+		_shadows.draw_line(q - d * 0.8, q + d * 0.8, AO_LONG_RING, 1.0)
 
 
 ## Đổi chữ của số đang sống, giữ TÂM (số gộp rộng thêm thì nở đều hai bên), rồi đẩy lên nếu giờ chạm nhãn khác.

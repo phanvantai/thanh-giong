@@ -190,6 +190,32 @@
   "ghi_chu": "Long Châu bay (đạn ta, 02 §6 long_chau: cầu nước tự tìm mục tiêu, cờ BulletManager.F_HOMING trên đạn TA). Khung i = xoáy nước + hai giọt quay i × 90°; view lặp ở fps_goi_y, KHÔNG chọn khung theo hướng; tâm khung = vị trí đạn. MultiMesh scale ti_le như dan/riu.png. Màu nước của người chơi (chàm sáng, điệp) — không hồng / chanh.",
   "don_vi": "px"
  },
+ "dan/long_vu.png": {
+  "khung": [
+   128,
+   128
+  ],
+  "khung_px": [
+   128,
+   128
+  ],
+  "ti_le": 0.25,
+  "cot": 8,
+  "hang": 2,
+  "tam": [
+   64,
+   64
+  ],
+  "tam_px": [
+   64,
+   64
+  ],
+  "so_huong": 16,
+  "dai_logic": 11,
+  "rong_logic": 3,
+  "ghi_chu": "1.1 Lông Vũ / Áo Lông Tiên của Âu Cơ (BulletManager.F_LONG_VU, kind 4): lông nghệ viền mực, gân trắng. Cùng hợp đồng dan/lao.png: khung i = hướng i × 22,5° (0 sang phải, chiều kim đồng hồ màn hình); tâm khung = vị trí đạn.",
+  "don_vi": "px"
+ },
  "dan/manh_dong.png": {
   "khung": [
    64,
@@ -1135,6 +1161,197 @@
   },
   "ban_kinh_chan": 4,
   "ghi_chu": "Rùa Vàng hộ vệ (tho_rua_vang; Kim Quy): mai nghệ ≈ 12 × 10 logic (hitbox chặn đạn 8 × 8), vẽ nhìn PHẢI — xoay theo tiếp tuyến quỹ đạo quanh người như ran_nuoc; tâm khung = pos.",
+  "don_vi": "px"
+ },
+ "nhan_vat/au_co.png": {
+  "khung": [
+   312,
+   312
+  ],
+  "khung_px": [
+   312,
+   312
+  ],
+  "ti_le": 0.25,
+  "cot": 6,
+  "hang": 5,
+  "tam_hitbox": [
+   156,
+   218
+  ],
+  "ban_kinh_hitbox": 4,
+  "chan": [
+   156,
+   298
+  ],
+  "lat_ngang_cho_trai_phai": true,
+  "hoat_canh": {
+   "dung_xuong": [
+    0,
+    1
+   ],
+   "chay_xuong": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "nem_xuong": [
+    6,
+    7,
+    8
+   ],
+   "trung_xuong": [
+    9
+   ],
+   "dung_len": [
+    10,
+    11
+   ],
+   "chay_len": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "nem_len": [
+    16,
+    17,
+    18
+   ],
+   "trung_len": [
+    19
+   ],
+   "chet": [
+    20,
+    21,
+    22,
+    23
+   ],
+   "ao_long_xuong": [
+    24
+   ],
+   "ao_long_len": [
+    25
+   ]
+  },
+  "fps_goi_y": {
+   "dung": 2,
+   "chay": 10,
+   "nem": 16,
+   "chet": 6
+  },
+  "neo_tay": [
+   [
+    211,
+    198
+   ],
+   [
+    211,
+    204
+   ],
+   [
+    211,
+    202
+   ],
+   [
+    211,
+    200
+   ],
+   [
+    211,
+    190
+   ],
+   [
+    211,
+    196
+   ],
+   [
+    198,
+    150
+   ],
+   [
+    235,
+    221
+   ],
+   [
+    173,
+    238
+   ],
+   [
+    221,
+    173
+   ],
+   [
+    211,
+    198
+   ],
+   [
+    211,
+    204
+   ],
+   [
+    211,
+    202
+   ],
+   [
+    211,
+    200
+   ],
+   [
+    211,
+    190
+   ],
+   [
+    211,
+    196
+   ],
+   [
+    202,
+    141
+   ],
+   [
+    196,
+    121
+   ],
+   [
+    183,
+    169
+   ],
+   [
+    230,
+    170
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    242,
+    173
+   ],
+   [
+    243,
+    171
+   ]
+  ],
+  "nhun": {
+   "dung": "ve_san",
+   "chay": "thu_tuc"
+  },
+  "ghi_chu": "1.1 Âu Cơ (docs/10 §7, luồng B): cùng xương / thứ tự 24 khung / neo của long_quan.png (view đổi tờ theo Player.nhan_vat), thêm khung 24–25 = Áo Lông Tiên (áo lông chim xoè theo hai tay; view dùng suốt trạng thái tuyệt chiêu). Áo lông chim Đông Sơn che kín cổ tới mắt cá; cánh = vạt áo lông xoè, không cánh bướm/chuồn. Không có trang phục riêng.",
   "don_vi": "px"
  },
  "nhan_vat/dui_trong.png": {

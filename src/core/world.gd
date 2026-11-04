@@ -109,12 +109,14 @@ static func prefetch(p_rules: RulesData, force: bool = false) -> int:
 func start(header: Dictionary, p_rules: RulesData = null) -> void:
 	rules = p_rules if p_rules != null else RulesData.get_default()
 	state = RunState.from_header(header)
+	if not header.has("nhan_vat"):
+		state.nhan_vat = RunState.nhan_vat_cho_chuong(state.chapter, rules)   # 1.1: suy từ chương theo bộ luật của lượt
 	rng = RngStreams.new(state.seed_value)
 	_init_common()
 	# Mặt Trống (04 §3): Gieo Quẻ, Thân Rồng / Núi Thân, Rồng Thức; lượt đổi dự trữ của rương thứ Năm (`ho_so.doi_the_du_tru`, 04 §7.1).
 	state.rerolls_free = int(RulesData.num(rules.player, "doi_the/mien_phi_goc", 1.0)) + MetaEffects.extra_free_rerolls(rules, state)
 	state.rerolls_reserve = maxi(0, int(state.profile.get("doi_the_du_tru", 0)))
-	player.hp_max = MetaEffects.start_hp_max(rules, state, int(rules.p("mau_toi_da", 100.0)))
+	player.hp_max = MetaEffects.start_hp_max(rules, state, int(char_p("mau_toi_da", 100.0)))
 	var hp_k := float(state.challenge_mod("mau_toi_da", 1.0))   # "Liều mạng" (thử thách ngày): máu tối đa −30%
 	if hp_k != 1.0:
 		player.hp_max = maxi(1, roundi(float(player.hp_max) * hp_k))
@@ -252,6 +254,7 @@ func restore(snapshot: Dictionary, p_rules: RulesData = null) -> void:
 func _init_common() -> void:
 	grid = Grid.new()
 	player = Player.new()
+	player.nhan_vat = state.nhan_vat
 	skills = Skills.new()
 	enemies.clear()
 	player_bullets = BulletManager.new(PLAYER_BULLET_CAP)
@@ -288,6 +291,18 @@ func _init_common() -> void:
 	_recompute_stats()
 
 
+## Số gốc của nhân vật đang chơi (1.1): bảng `nguoi_choi.json › nhan_vat.<id>` ghi đè khóa cùng đường dẫn của Long Quân (vd. "toc_chay",
+## "mau_toi_da"); Long Quân / khóa không có trong bảng → `rules.p(path, default_value)` (y hệt 1.0).
+## Ví dụ: lượt Âu Cơ `w.char_p("mau_toi_da", 100.0)` → 85.0; lượt Long Quân → 100.0.
+func char_p(path: String, default_value: float) -> float:
+	if state != null and state.nhan_vat != RunState.LAC_LONG_QUAN:
+		var t := LongKhi.tien_table(rules) if state.nhan_vat == RunState.AU_CO else {}
+		var v := RulesData.num(t, path, NAN)
+		if not is_nan(v):
+			return v
+	return rules.p(path, default_value)
+
+
 ## Tính lại chỉ số người chơi từ data + vũ khí (+ kỹ năng/Thần khí qua SkillEffects.modify_stats).
 func _recompute_stats() -> void:
 	var w: Dictionary = rules.weapons.get(state.weapon_id, {})
@@ -303,7 +318,7 @@ func _recompute_stats() -> void:
 		"level_coef": float(rules.weapon_meta.get("he_so_moi_cap", 0.08)),
 		"w_dmg": float(w.get("he_so_st", 1.0)),
 		"attack_speed": rules.p("toc_danh", 1.2) * float(w.get("he_so_toc", 1.0)),
-		"move_speed": rules.p("toc_chay", 72.0),
+		"move_speed": char_p("toc_chay", 72.0),
 		"crit_chance": rules.p("chi_mang", 0.05),
 		"crit_mult": rules.p("st_chi_mang", 2.0),
 		"crit_bonus": 0.0,
@@ -311,13 +326,13 @@ func _recompute_stats() -> void:
 		"reduce_pct": 0.0,
 		"reduce_cap": rules.p("tran_giam_st", 0.6),
 		"lk_mult": 1.0,
-		"hb_bullet": rules.p("hb_dan", 4.0),
+		"hb_bullet": char_p("hb_dan", 4.0),
 		"hb_wall": rules.p("hb_tuong", 5.0),
 		"invuln_after_hit": rules.p("bat_tu_sau_trung", 0.6),
 		# Trúng đòn nặng (≥ 15 sau giảm): bất tử dài hơn để thoát vòng đạn vừa tỏa ra cùng chỗ (chơi thử M1 lượt 2: trồi −20 rồi vòng đạn −8 < 1 s).
 		"invuln_after_heavy": rules.p("bat_tu_sau_trung_nang", 1.0),
 		"heavy_hit": rules.p("nguong_trung_nang", 15.0),
-		"near_pad": rules.p("dem_ne", 6.0),
+		"near_pad": char_p("dem_ne", 6.0),
 		"lk_per_near": rules.p("long_khi/moi_ne", 2.0),   # Long Khí mỗi "Né!" (Nước Lách: 3 / 4)
 		"bullet_speed": float(dan.get("toc", 220)),
 		"bullet_radius": float(dan.get("ban_kinh", 3)),
@@ -402,6 +417,8 @@ func _recompute_stats() -> void:
 		s["pearl_life"] = float(dan.get("song_toi_da", 4.0))
 		s["pearl_pierce_bonus"] = float(w.get("xuyen_giap_them_st", 0.15))
 		s["bullet_pierce"] = 0
+	if player.is_au_co():
+		LongKhi.apply_tien_stats(self, s)   # 1.1: Tiên Khí + Áo Lông Tiên + Lông Vũ (trước Mặt Trống / kỹ năng — chúng sửa được)
 	MetaEffects.modify_stats(self, s)
 	if skill_effects != null and skill_effects.has_method("modify_stats"):
 		skill_effects.call("modify_stats", self, s)
@@ -430,7 +447,7 @@ func _enter_room(next_step: int) -> void:
 
 func _build_room() -> void:
 	if player.state == Player.State.DRAGON:
-		LongKhi.end_dragon(self, player, false)
+		LongKhi.end_ultimate(self, player, false)
 	enemies.clear()
 	player_bullets.clear()
 	player_bullets.next_id = 1
@@ -558,6 +575,8 @@ func step(f: InputFrame) -> Array[Dictionary]:
 		_steer_axes()
 	elif player.stats.has("pearl_turn"):
 		_steer_pearls()
+	if player.is_au_co():
+		LongKhi.steer_feathers(self)   # 1.1: lông tự tìm (Lông Vũ / Áo Lông Tiên)
 	player_bullets.advance(DT)
 	enemy_bullets.advance(DT)
 	_collide_player_bullets()
@@ -1148,7 +1167,10 @@ func _collide_player_bullets() -> void:
 			if blocked:
 				pb.remove_at(i)
 				break
-			_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i], pb.flags[i])
+			if (pb.flags[i] & BulletManager.F_LONG_VU) != 0:
+				damage_enemy_other(e, pb.damage[i], false, LongKhi.SRC_FEATHER, p, part)   # lông Âu Cơ: hệ số × ATK
+			else:
+				_bullet_hits_enemy(e, pb.damage[i], p, part, pb.vel[i], pb.flags[i])
 			pb.add_hit(i, e.uid)
 			var pearl := (pb.flags[i] & BulletManager.F_HOMING) != 0
 			if pearl and e.alive:
@@ -1352,7 +1374,7 @@ func kill_enemy(e: Enemy) -> void:
 	if room != null:
 		room.last_kill_pos = e.pos
 	if e.elite:
-		player.add_long_khi(self, rules.p("long_khi/moi_tinh_anh", 4.0))
+		player.add_long_khi(self, float(player.stats.get("lk_per_elite", rules.p("long_khi/moi_tinh_anh", 4.0))))
 	_death_burst(e)
 	drop_shells(e.pos, shell_base_for(e))
 	if e.boss:
@@ -1562,6 +1584,7 @@ func _near_miss(i: int) -> void:
 	push_event(Events.NEAR_MISS, {"pos": enemy_bullets.pos[i]})
 	near_miss_count += 1
 	player.add_long_khi(self, float(player.stats.get("lk_per_near", rules.p("long_khi/moi_ne", 2.0))))
+	LongKhi.on_near_miss(self, player)   # 1.1: Lông Vũ của Âu Cơ (Long Quân: không làm gì)
 
 
 func _contact_damage() -> void:

@@ -9,6 +9,11 @@ extends RefCounted
 ## Long Mạch; chỗ đáp Hóa Rồng an toàn mọi phòng + 0,5 s bất tử sau đáp; phòng 0 hướng dẫn; sắt nung; lọc `cap`/`khuon` khi rút sơ đồ).
 const RULES_VERSION: int = 4
 
+## Nhân vật (1.1, docs/10 §4 #2): suy từ chương — `nguoi_choi.json › nhan_vat.theo_chuong` (chương 4 = Âu Cơ), không có màn chọn, không
+## tăng `save_version`. Tiêu đề / bản lưu chỉ ghi khóa `nhan_vat` khi KHÔNG phải Long Quân → băm mọi lượt Long Quân như bản 1.0.
+const LAC_LONG_QUAN := "lac_long_quan"
+const AU_CO := "au_co"
+
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
 var seed_value: int = 0
@@ -19,6 +24,7 @@ var rule_settings: Dictionary = {"hoa_rong_tu_dong": false, "luot_dau_tien": fal
 var profile: Dictionary = {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []}
 var weapon_id: String = "lao_dong"
 var debug: Dictionary = {}             # {"bat_tu": bool} — chỉ kiểm thử (--bat-tu); có trong tiêu đề vì đổi luật
+var nhan_vat: String = LAC_LONG_QUAN   # "lac_long_quan" | "au_co" (1.1) — tiêu đề có khóa thì theo khóa, không thì suy từ chương
 
 # --- Tiến trình trong lượt ---
 var room_index: int = 1
@@ -92,8 +98,38 @@ func slice_end_room() -> int:
 	return maxi(0, int(rule_settings.get("het_sau", 0)))
 
 
+## Lượt này chơi Âu Cơ (1.1).
+func is_au_co() -> bool:
+	return nhan_vat == AU_CO
+
+
+## Nhân vật của chương (`nguoi_choi.json › nhan_vat.theo_chuong`, khóa là số chương dạng chuỗi). Không có dòng = Long Quân.
+## `rules` null = bản dữ liệu dùng chung. Ví dụ: `RunState.nhan_vat_cho_chuong(4)` → "au_co"; `(1)` → "lac_long_quan".
+static func nhan_vat_cho_chuong(p_chapter: int, rules: RulesData = null) -> String:
+	var r := rules if rules != null else RulesData.get_default()
+	var nv: Variant = r.player.get("nhan_vat", {})
+	if not (nv is Dictionary):
+		return LAC_LONG_QUAN
+	var tc: Variant = (nv as Dictionary).get("theo_chuong", {})
+	if not (tc is Dictionary):
+		return LAC_LONG_QUAN
+	var id := str((tc as Dictionary).get(str(p_chapter), LAC_LONG_QUAN))
+	return id if id == AU_CO else LAC_LONG_QUAN
+
+
+static func _valid_nhan_vat(v: Variant) -> String:
+	return AU_CO if str(v) == AU_CO else LAC_LONG_QUAN
+
+
 ## Tiêu đề lượt cho bản phát lại (docs/07 §7). Seed dạng chuỗi.
 func to_header() -> Dictionary:
+	var h := _header_core()
+	if nhan_vat != LAC_LONG_QUAN:
+		h["nhan_vat"] = nhan_vat   # chỉ khi khác Long Quân — tiêu đề lượt 1.0 không đổi
+	return h
+
+
+func _header_core() -> Dictionary:
 	return {
 		"phien_ban_luat": rules_version,
 		"seed": str(seed_value),
@@ -126,10 +162,18 @@ static func from_header(h: Dictionary) -> RunState:
 	var dbg: Variant = h.get("go_loi", {})
 	if dbg is Dictionary:
 		s.debug = (dbg as Dictionary).duplicate(true)
+	s.nhan_vat = _valid_nhan_vat(h["nhan_vat"]) if h.has("nhan_vat") else nhan_vat_cho_chuong(s.chapter)
 	return s
 
 
 func to_dict() -> Dictionary:
+	var d := _dict_core()
+	if nhan_vat != LAC_LONG_QUAN:
+		d["nhan_vat"] = nhan_vat   # chỉ khi khác Long Quân: băm (`state_hash` gồm to_dict) + bản lưu Long Quân như 1.0
+	return d
+
+
+func _dict_core() -> Dictionary:
 	return {
 		"phien_ban_luat": rules_version,
 		"seed": seed_value,
@@ -218,4 +262,5 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.awaiting_revive = bool(d.get("cho_hoi_sinh", false))
 	s.step_index = int(d.get("buoc", 0))
 	s.shots_fired = int(d.get("so_don", 0))
+	s.nhan_vat = _valid_nhan_vat(d.get("nhan_vat", LAC_LONG_QUAN))   # bản lưu 1.0 (thiếu khóa) = Long Quân
 	return s

@@ -13,6 +13,8 @@ const PLAYER_SHEET := "dan/lao.png"
 const HOT_SHEET := "dan/lao_sat_nung.png"
 const F_SAT_NUNG := 1 << 6              # SkillEffects.F_SAT_NUNG (luồng C, cờ đạn ta bit 6)
 const AXE_SHEET := "dan/riu.png"
+const FEATHER_SHEET := "dan/long_vu.png"  # 1.1 Lông Vũ / Áo Lông Tiên của Âu Cơ (BulletManager.F_LONG_VU): 16 hướng như lao
+const F_LONG_VU := 1 << 13              # BulletManager.F_LONG_VU
 const PEARL_SHEET := "dan/long_chau.png"  # Long Châu (đạn TA có F_HOMING, 02 §6): ngọc nước, khung xoáy theo thời gian (như rìu)
 const F_AXE := 16                       # BulletManager.F_AXE: viên là Rìu Xéo → tờ xoay dan/riu.png (khung theo thời gian, không theo hướng)
 const TAIL_LEN := 15.0                  # px logic sau tâm đạn (phần trong đĩa bị đĩa che; lộ ra ~8 px)
@@ -56,6 +58,8 @@ var _hot_base: int = 0
 var _axe_base: int = -1
 var _axe_n: int = 0
 var _pearl_base: int = -1
+var _feather_base: int = -1                 # khung đầu của lông (16 hướng), −1 = không có tờ (vẽ bằng lao)
+var _feather_size: Vector2 = Vector2(12, 12)
 var _pearl_n: int = 0
 var _lao_size: Vector2 = Vector2(12, 12)    # cỡ quad px logic
 var _hot_size: Vector2 = Vector2(12, 12)
@@ -139,6 +143,11 @@ func setup(frames: Dictionary, enemy_parent: Node2D, player_parent: Node2D) -> v
 		_pearl_n = int(pm.get("so_khung", pcot))
 		for f in _pearl_n:
 			pf.append(pimg.get_region(Rect2i((f % pcot) * pkp.x, (f / pcot) * pkp.y, pkp.x, pkp.y)))
+	if ResourceLoader.exists("res://assets/" + FEATHER_SHEET):
+		var dirs := _player_dirs
+		_feather_base = pf.size()
+		_feather_size = _add_dir_frames(pf, frames, FEATHER_SHEET)
+		_player_dirs = dirs
 	_player_mm = _make_atlas_mmi(pf, _quad(1.0, 1.0), World.PLAYER_BULLET_CAP, player_layer)
 
 
@@ -423,6 +432,9 @@ func update_bullets(world: World, lag: float, delta: float) -> void:
 		if _axe_base >= 0 and (fl & F_AXE) != 0:
 			f = _axe_base + (int(_t * _axe_fps) + i) % _axe_n
 			sz = _axe_size
+		elif _feather_base >= 0 and (fl & F_LONG_VU) != 0:
+			f = _feather_base + posmod(roundi(atan2(v.y, v.x) / step_angle), _player_dirs)
+			sz = _feather_size
 		elif _pearl_base >= 0 and (fl & F_HOMING) != 0:
 			f = _pearl_base + (int(_t * _pearl_fps) + i) % _pearl_n
 			sz = _pearl_size
