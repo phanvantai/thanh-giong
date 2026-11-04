@@ -3254,6 +3254,70 @@
   "ghi_chu": "tranh truyện t12 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.1, docs/10 §4 #10); bóng mực trên giấy điệp, ghép nét người của t7–t8 (tools/sinh_hinh/kgd_tranh_c4.py).",
   "don_vi": "px"
  },
+ "tranh/t13_ong_lao.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t13 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.2, docs/11 §2 #12); bóng mực trên giấy điệp, ghép nét người của t7–t8 / bóng vua t10 (tools/sinh_hinh/kgd_tranh_c5.py).",
+  "don_vi": "px"
+ },
+ "tranh/t14_cau_be.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t14 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.2, docs/11 §2 #12); bóng mực trên giấy điệp, ghép nét người của t7–t8 / bóng vua t10 (tools/sinh_hinh/kgd_tranh_c5.py).",
+  "don_vi": "px"
+ },
+ "tranh/t15_thien_tuong.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t15 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.2, docs/11 §2 #12); bóng mực trên giấy điệp, ghép nét người của t7–t8 / bóng vua t10 (tools/sinh_hinh/kgd_tranh_c5.py).",
+  "don_vi": "px"
+ },
+ "tranh/t16_nui_soc.png": {
+  "ti_le": 0.25,
+  "khung": [
+   1024,
+   768
+  ],
+  "khung_px": [
+   1024,
+   768
+  ],
+  "cot": 1,
+  "hang": 1,
+  "loi": "khac_go_hd",
+  "ghi_chu": "tranh truyện t16 (05 §4.13) 256 × 192 logic ×4, Khắc gỗ & Mực HD (bản 1.2, docs/11 §2 #12); bóng mực trên giấy điệp, ghép nét người của t7–t8 / bóng vua t10 (tools/sinh_hinh/kgd_tranh_c5.py).",
+  "don_vi": "px"
+ },
  "tranh/t1_len_bo.png": {
   "ti_le": 0.25,
   "khung": [

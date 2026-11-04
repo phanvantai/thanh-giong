@@ -1167,6 +1167,324 @@
         "n1_hong_bang_11",
         "n2_hong_bang"
       ]
+    },
+    {
+      "id": "quai_loc_lua", "beta": "1.2",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Lốc Lửa",
+        "en": "Fire Whirl"
+      },
+      "chu": {
+        "vi": "Lốc Lửa là cơn lốc lửa sinh từ khói binh đao, do game dựng nên. Nó vạch một đường báo trước hơn nửa giây rồi lao theo đường ấy; chỉ lúc đang lao nó mới làm đau. Thấy vạch thì bước ngang ra khỏi đường.",
+        "en": "Fire Whirls are whirlwinds of flame born of the smoke of war, made for this game. One marks a line for over half a second, then rushes along it; it only hurts while rushing. When you see the line, step sideways off it."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "loc_lua"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 5)",
+        "en": "Meet this monster for the first time (chapter 5)"
+      },
+      "hinh": "quai/c5_loc_lua.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
+      "id": "quai_bu_nhin_rom", "beta": "1.2",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Bù Nhìn Rơm",
+        "en": "Straw Effigy"
+      },
+      "chu": {
+        "vi": "Bù Nhìn Rơm là hình nộm rơm bị khói lửa nhập vào, do game dựng nên. Nó lừ đừ đi tới; hạ nó thì nó bung ra hai nắm Rơm Cháy nhỏ lao theo người chơi. Chừa chỗ lùi trước khi ra đòn cuối.",
+        "en": "Straw Effigies are straw dummies possessed by smoke and fire, made for this game. One plods toward you; destroy it and it bursts into two small Burning Straw bundles that chase you. Leave room to back off before the final blow."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "bu_nhin_rom"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 5)",
+        "en": "Meet this monster for the first time (chapter 5)"
+      },
+      "hinh": "quai/c5_bu_nhin_rom.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
+      "id": "quai_chau_chau_lua", "beta": "1.2",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Châu Chấu Lửa",
+        "en": "Fire Locust"
+      },
+      "chu": {
+        "vi": "Châu Chấu Lửa bay thành bầy ba con, do game dựng nên. Mỗi con lượn vòng quanh người chơi, nháy lên rồi lao thẳng tới. Chúng yếu, một hai đòn là rơi, nên dọn bầy trước rồi mới lo quái khác.",
+        "en": "Fire Locusts fly in swarms of three; they were made for this game. Each circles you, flashes, then darts straight in. They are frail and drop in a hit or two, so clear the swarm before other foes."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "chau_chau_lua"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 5)",
+        "en": "Meet this monster for the first time (chapter 5)"
+      },
+      "hinh": "quai/c5_chau_chau_lua.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
+      "id": "quai_qua_khoi", "beta": "1.2",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Quạ Khói",
+        "en": "Smoke Crow"
+      },
+      "chu": {
+        "vi": "Quạ Khói là quạ đen sinh từ khói, do game dựng nên. Nó bay tới một chỗ, đậu lại rồi bắn tỏa một loạt viên lửa. Lúc nó đậu là lúc dễ đánh nhất, nhưng phải lách giữa các viên.",
+        "en": "Smoke Crows are black crows born of smoke, made for this game. One flies to a spot, perches, then fires a spread of embers. It is easiest to hit while perched, but weave between the embers."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "qua_khoi"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 5)",
+        "en": "Meet this monster for the first time (chapter 5)"
+      },
+      "hinh": "quai/c5_qua_khoi.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
+      "id": "quai_moi_dat", "beta": "1.2",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Mối Đất",
+        "en": "Earth Termite"
+      },
+      "chu": {
+        "vi": "Mối Đất là con mối lớn đào hang dưới bãi đất, do game dựng nên. Trước khi nó trồi lên, dưới chân người chơi hiện một vòng đỏ hơn nửa giây. Thấy vòng đỏ thì chạy ra ngay.",
+        "en": "Earth Termites are giant termites tunnelling under the ground, made for this game. Before one bursts up, a red ring shows under your feet for over half a second. When you see the ring, move away at once."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "moi_dat"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (chương 5)",
+        "en": "Meet this monster for the first time (chapter 5)"
+      },
+      "hinh": "quai/c5_moi_dat.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
+      "id": "trum_phu_chau_chau_chua", "beta": "1.2",
+      "nhom": "trum_phu",
+      "chuong": 5,
+      "ten": {
+        "vi": "Châu Chấu Chúa",
+        "en": "Locust King"
+      },
+      "chu": {
+        "vi": "Châu Chấu Chúa là con châu chấu lớn nhất, giữ phòng 10, do game dựng nên; truyện Gióng không có nó. Nó báo gần một giây rồi vồ tới, gọi bầy Châu Chấu Lửa và quạt ra bảy viên lửa. Đòn nào cũng có báo trước, nên nhìn báo rồi bước ra.",
+        "en": "The Locust King is the greatest of the locusts, guarding room 10; it was made for this game and is not in Gióng's tale. It warns for almost a second before pouncing, calls swarms of Fire Locusts and fans out seven embers. Every attack is signalled first: watch, then step clear."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "ha_trum_phu",
+        "id": "chau_chau_chua"
+      },
+      "goi_y": {
+        "vi": "Hạ trùm phụ chương 5 lần đầu",
+        "en": "Defeat the chapter 5 mini-boss for the first time"
+      },
+      "hinh": "trum/chau_chau_chua.png",
+      "nguon": [
+        "docs/11 §2 #7"
+      ]
+    },
+    {
+      "id": "trum_yeu_khoi_binh", "beta": "1.2",
+      "nhom": "trum",
+      "chuong": 5,
+      "ten": {
+        "vi": "Yêu Khói Binh",
+        "en": "War Smoke Demon"
+      },
+      "chu": {
+        "vi": "Yêu Khói Binh là yêu vật sinh từ khói lửa binh đao, do game dựng nên; trong tích, Gióng dẹp giặc chứ không đánh yêu. Từ pha 2, khói dày khiến nó chỉ chịu nửa đòn. Tới bụi tre đang sáng để nhổ Tre Ngà: trong bảy giây nó chịu đòn mạnh hơn. Hết sức, nó tan thành khói.",
+        "en": "The War Smoke Demon is born of the smoke and fire of war, made for this game; in the tale Gióng drives off raiders, not demons. From phase 2 its thick smoke halves your blows. Reach a glowing bamboo thicket to pull up Ivory Bamboo: for seven seconds it takes heavier blows. When its strength is spent, it melts into smoke."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "ha_trum",
+        "id": "yeu_khoi_binh"
+      },
+      "goi_y": {
+        "vi": "Hạ trùm chương 5 lần đầu",
+        "en": "Defeat the chapter 5 boss for the first time"
+      },
+      "hinh": "trum/yeu_khoi_binh.png",
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_nguyen_dong_chi",
+        "docs/11 §2 #8–#9"
+      ]
+    },
+    {
+      "id": "van_hoa_thanh_giong", "beta": "1.2",
+      "nhom": "van_hoa",
+      "chuong": 5,
+      "ten": {
+        "vi": "Thánh Gióng",
+        "en": "Saint Gióng"
+      },
+      "chu": {
+        "vi": "Theo Lĩnh Nam chích quái, ở làng Đổng, huyện Tiên Du, có cậu bé lên ba chưa biết nói. Nghe sứ giả của vua đi tìm người tài, cậu bỗng bảo mẹ mời sứ giả vào, rồi lớn bổng, xóm giềng góp cơm rượu nuôi. Bản kể phổ biến gọi cậu là Gióng, kể thêm chuyện mẹ ướm vết chân lạ mà có mang, và chuyện Gióng ăn nồi cơm nào hết nồi ấy. Nội tại Lớn Bổng là của game.",
+        "en": "In the Lĩnh Nam chích quái, a three-year-old in Đổng village had never spoken. When the king's envoy came seeking someone gifted, he suddenly told his mother to call the envoy in, then grew tall at once as the neighbours fed him. The popular telling names him Gióng and adds that his mother conceived after stepping into a giant footprint, and that he emptied every pot of rice. The Growing Tall passive is the game's own."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t14_cau_be"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Cậu bé làng Đổng”",
+        "en": "View the “The Boy of Đổng Village” painting"
+      },
+      "hinh": "tranh/t14_cau_be.png",
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_nguyen_dong_chi"
+      ]
+    },
+    {
+      "id": "van_hoa_ngua_sat", "beta": "1.2",
+      "nhom": "van_hoa",
+      "chuong": 5,
+      "ten": {
+        "vi": "Ngựa sắt",
+        "en": "The Iron Horse"
+      },
+      "chu": {
+        "vi": "Lĩnh Nam chích quái chép: vua sai lấy năm mươi cân sắt, đúc ngựa sắt, gươm sắt và nón sắt cho cậu bé. Ra trận, cậu đội nón, cưỡi ngựa phi như bay. Bản kể phổ biến thêm rằng ngựa sắt phun lửa, lửa cháy cả khu rừng nay là làng Cháy, còn những ao tròn nối nhau là vết chân ngựa. Tuyệt chiêu Ngựa Sắt là của game.",
+        "en": "The Lĩnh Nam chích quái says the king had fifty measures of iron cast into an iron horse, an iron sword and an iron hat for the boy. In battle he wore the hat and rode the horse as if flying. The popular telling adds that the horse breathed fire, burning a forest where Cháy village now stands, and that a chain of round ponds are its hoofprints. The Iron Horse ultimate is the game's own."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t14_cau_be"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Cậu bé làng Đổng”",
+        "en": "View the “The Boy of Đổng Village” painting"
+      },
+      "hinh": "tranh/t15_thien_tuong.png",
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_nguyen_dong_chi"
+      ]
+    },
+    {
+      "id": "van_hoa_tre_nga", "beta": "1.2",
+      "nhom": "van_hoa",
+      "chuong": 5,
+      "ten": {
+        "vi": "Tre ngà",
+        "en": "Ivory Bamboo"
+      },
+      "chu": {
+        "vi": "Lĩnh Nam chích quái chép Gióng ra trận bằng gươm sắt; sách không có tre ngà. Tre ngà là của bản kể phổ biến: gươm gãy, Gióng nhổ tre bên đường quật giặc; tre bị lửa ngựa sắt táp ngả vàng, có vết cháy lốm đốm, nay gọi là tre đằng ngà. Bụi tre sáng ở trận cuối và Tre Ngà là cơ chế của game.",
+        "en": "The Lĩnh Nam chích quái has Gióng fight with an iron sword; the book has no ivory bamboo. That comes from the popular telling: when the sword broke, Gióng pulled up roadside bamboo and swept the raiders away; scorched by the horse's fire, the bamboo turned yellow with burnt specks and is still called ivory bamboo. The glowing thickets of the last fight and the Ivory Bamboo power are the game's own."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t15_thien_tuong"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Thiên Tướng”",
+        "en": "View the “The Heavenly General” painting"
+      },
+      "hinh": "tranh/t15_thien_tuong.png",
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_nguyen_dong_chi"
+      ]
+    },
+    {
+      "id": "van_hoa_giac_an", "beta": "1.2",
+      "nhom": "van_hoa",
+      "chuong": 5,
+      "ten": {
+        "vi": "Giặc Ân",
+        "en": "The Ân Raiders"
+      },
+      "chu": {
+        "vi": "Lĩnh Nam chích quái kể giặc Ân kéo tới chân núi Trâu Sơn, đất Vũ Ninh; ba năm trước đó, Long Quân hóa ông lão báo cho vua Hùng biết. Khi Gióng xông lên, giặc tan chạy, kẻ còn lại quỳ lạy xin hàng. Đây là truyền thuyết, không phải sử chép. Trong game không có trận đánh người nào; kẻ thù trên màn là yêu vật sinh từ khói lửa binh đao.",
+        "en": "The Lĩnh Nam chích quái tells of Ân raiders reaching the foot of Mount Trâu Sơn in Vũ Ninh; three years before, Long Quân came as an old man to warn King Hùng. When Gióng charged, the raiders fled and the rest knelt to surrender. This is legend, not recorded history. The game has no fights against people; the foes on screen are demons born of the smoke and fire of war."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t13_ong_lao"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Ông lão”",
+        "en": "View the “The Old Man” painting"
+      },
+      "hinh": "tranh/t13_ong_lao.png",
+      "nguon": [
+        "n1_dong_thien_vuong"
+      ]
+    },
+    {
+      "id": "van_hoa_den_giong", "beta": "1.2",
+      "nhom": "van_hoa",
+      "chuong": 5,
+      "ten": {
+        "vi": "Đền Gióng",
+        "en": "Gióng's Shrine"
+      },
+      "chu": {
+        "vi": "Dẹp giặc xong, Gióng tới núi Sóc, cởi áo, cưỡi ngựa bay lên trời; sách ghi đó là ngày mồng 9 tháng 4. Vua Hùng nhớ công, tôn là Phù Đổng Thiên Vương, lập đền thờ ở quê nhà, cấp ruộng để sớm tối cúng tế. Về sau, Lý Thái Tổ phong là Xung Thiên Thần Vương. Ngày nay hội Gióng vẫn mở ở đền Sóc và đền Phù Đổng.",
+        "en": "With the raiders gone, Gióng went to Mount Sóc, took off his tunic and rode his horse up into the sky; the book gives the ninth day of the fourth month. King Hùng honoured him as Phù Đổng Thiên Vương and built a shrine in his home village, with fields for daily offerings. Later, Lý Thái Tổ gave him the title Xung Thiên Thần Vương. Gióng festivals are still held at the Sóc and Phù Đổng shrines."
+      },
+      "nhan": "tuong_truyen",
+      "mo_khi": {
+        "loai": "xem_tranh",
+        "id": "t16_nui_soc"
+      },
+      "goi_y": {
+        "vi": "Xem tranh “Núi Sóc”",
+        "en": "View the “Mount Sóc” painting"
+      },
+      "hinh": "tranh/t16_nui_soc.png",
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_vi_wiki_giong"
+      ]
     }
   ],
   "nguon": {
@@ -1300,6 +1618,21 @@
       "ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến",
       "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html",
       "truy_cap": "2026-10-29"
+    },
+    "n1_dong_thien_vuong": {
+      "ten": "嶺南摭怪 卷之一・董天王傳, chữ Hán — bản raw Wikisource tải cho bản 1.2 (đoạn 「三年之後……若得其人，賊可平矣」, 「乃知其龍君也」, 「母呼使者來！」, 「煉成鐵馬、劍、笠」, 「兒身驟大」, 「武寧鄒山」, 「我是天將！」, 「賊眾奔走，餘黨皆羅拜」, 「朔山，乃脫衣騎馬升天」, 扶董天王, 沖天神王)",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/董天王傳?action=raw",
+      "truy_cap": "2026-11-04"
+    },
+    "n7_nguyen_dong_chi": {
+      "ten": "Nguyễn Đổng Chi, Kho tàng truyện cổ tích Việt Nam — truyện Thánh Gióng (bản kể phổ biến), đọc qua bản chép ở vi.wikipedia “Thánh Gióng”, mục “Ghi chép của Nguyễn Đổng Chi” (chưa đối chiếu bản in)",
+      "url": "https://vi.wikipedia.org/wiki/Thánh_Gióng",
+      "truy_cap": "2026-11-04"
+    },
+    "n7_vi_wiki_giong": {
+      "ten": "vi.wikipedia “Thánh Gióng” — đoạn về hội Gióng ở đền Sóc (Sóc Sơn) và đền Phù Đổng",
+      "url": "https://vi.wikipedia.org/wiki/Thánh_Gióng",
+      "truy_cap": "2026-11-04"
     }
   }
 }

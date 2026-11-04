@@ -12,19 +12,20 @@ func _p(extra: Dictionary = {}) -> Dictionary:
 
 # --- Thành tựu ------------------------------------------------------------------------------------------------
 
-## 04 §5.2: 25 thành tựu tt01..tt25, tổng ngọc 455 (04 §2.2); bản 1.1 thêm tt26–tt28 (chương 4, 30 + 30 + 20 ngọc) → 28, 535; mỗi cái
+## 04 §5.2: 25 thành tựu tt01..tt25, tổng ngọc 455 (04 §2.2); bản 1.1 thêm tt26–tt28 (chương 4, 30 + 30 + 20 ngọc) → 28, 535; bản 1.2
+## thêm tt29–tt31 (chương 5, 30 + 30 + 20 ngọc, docs/11 §2 #14) → 31, 615; mỗi cái
 ## thuộc 1 trong 8 nhóm biểu tượng.
 func test_thanh_tuu_du_28_tong_535_ngoc(t: Object) -> bool:
 	var ids := ThanhTuu.ids()
-	t.eq(ids.size(), 28, "28 thành tựu")
+	t.eq(ids.size(), 31, "31 thành tựu")
 	var sum := 0
 	var groups: Array = ThanhTuu.data().get("nhom", [])
 	t.eq(groups.size(), 8, "8 nhóm biểu tượng")
-	for i in 28:
+	for i in 31:
 		t.eq(ids[i], "tt%02d" % (i + 1), "id thứ %d" % (i + 1))
 		sum += ThanhTuu.gems(ids[i])
 		t.check(groups.has(ThanhTuu.group(ids[i])), "%s có nhóm hợp lệ" % ids[i])
-	t.eq(sum, 535, "tổng ngọc thành tựu 535 (455 của 1.0 + 80)")
+	t.eq(sum, 615, "tổng ngọc thành tựu 615 (455 của 1.0 + 80 của 1.1 + 80 của 1.2)")
 	return true
 
 
@@ -47,7 +48,7 @@ func test_thanh_tuu_theo_ho_so_va_nhan(t: Object) -> bool:
 	t.eq(ThanhTuu.claim(p, "tt01"), 0, "Nhận lại: 0")
 	t.eq(ThanhTuu.claim(p, "tt03"), 0, "chưa xong: không nhận được")
 	t.eq(p["thanh_tuu"]["tt01"], {"xong": true, "nhan": true}, "lược đồ 04 §8 {xong, nhan}")
-	t.check(ThanhTuu.summary(p).begins_with("xong:5/28,nhan:1,cho:"), "kiem thanh_tuu: %s" % ThanhTuu.summary(p))
+	t.check(ThanhTuu.summary(p).begins_with("xong:5/31,nhan:1,cho:"), "kiem thanh_tuu: %s" % ThanhTuu.summary(p))
 	return true
 
 

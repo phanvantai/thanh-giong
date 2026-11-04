@@ -20,9 +20,11 @@ const VI_CHARS := "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
 const PROPER_NAMES: PackedStringArray = ["Tiếng Việt", "Lạc Long Quân", "Lĩnh Nam chích quái", "Đầm Xác Cáo", "Long Quân", "Long Biên", "Hồ Tây",
 	"Đông Sơn", "Lĩnh Nam", "Âu Cơ", "Lạc",
 	"Phong Châu", "Hùng Vương", "Văn Lang", "Hồng Bàng", "Bạch Hạc", "Bách Việt",   # bản 1.1 (chương 4, docs/10)
-	"Thánh Gióng", "Gióng"]   # bản 1.2 (chương 5)
+	"Phù Đổng Thiên Vương", "Xung Thiên Thần Vương", "Lý Thái Tổ", "Thánh Gióng", "Trâu Sơn", "Vũ Ninh", "Phù Đổng", "Tiên Du",
+	"Gióng", "Đổng", "Sóc", "Cháy", "Ân"]   # bản 1.2 (chương 5, docs/11)
 ## Khóa mà vi == en là đúng ý: mẫu chữ kiểm phông (05 §8), địa danh giữ nguyên.
-const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan", "ui.hud.chuong_4"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
+const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan", "ui.hud.chuong_4",
+	"ui.hud.chuong_5"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
 ## Chữ nháp / chỗ trống bị cấm trong mọi cột (không phân biệt hoa thường).
 const PLACEHOLDER_WORDS: PackedStringArray = ["TODO", "TBD", "FIXME", "XXX", "???", "lorem", "[en]", "[vi]", "(dịch)", "chưa dịch",
 	"untranslated"]
@@ -387,7 +389,7 @@ func test_du_lieu_vi_en_day_du(t: Object) -> bool:
 	var entries: Array = []
 	if story is Dictionary:
 		entries.append_array((story as Dictionary).get("tranh", []))
-		for k: String in ["ket", "ket_2"]:
+		for k: String in ["ket", "ket_2", "ket_3"]:
 			if (story as Dictionary).has(k):
 				entries.append(story[k])
 	var refs := 0

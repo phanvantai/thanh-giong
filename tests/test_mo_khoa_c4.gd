@@ -247,7 +247,7 @@ func test_khong_tu_cam_1_1_trong_chu_nguoi_choi_thay(t: Object) -> bool:
 			_chu_trong(dd.get("tranh", []), chu)
 			_chu_trong(dd.get("trang", []), chu)
 			_chu_trong(dd.get("mo_dau", {}), chu)
-			for k: String in ["ket", "ket_2"]:
+			for k: String in ["ket", "ket_2", "ket_3"]:
 				_chu_trong(dd.get(k, {}), chu)
 	for line in FileAccess.get_file_as_string("res://localization/chuoi.csv").split("\n"):
 		chu.append(line)
