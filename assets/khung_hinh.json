@@ -7256,6 +7256,49 @@
   "ghi_chu": "đầu hướng LÊN; điểm nhấn động dong[loai=bong_ngu_tinh]: lướt dọc vùng `vung` mỗi ~20 s, ≤ 8 px/s, chỉ trên nước (cắt theo ô ~), alpha sẵn ~0,4; tắt khi 'Giảm chuyển động' (THIET_KE_MAN §3.5)",
   "don_vi": "px"
  },
+ "vat_the/bui_tre.png": {
+  "khung": [
+   176,
+   208
+  ],
+  "khung_px": [
+   176,
+   208
+  ],
+  "ti_le": 0.25,
+  "cot": 4,
+  "hang": 1,
+  "chan_px": [
+   76,
+   190
+  ],
+  "hoat_canh": {
+   "tat": [
+    0
+   ],
+   "sang": [
+    1,
+    2
+   ],
+   "nghi": [
+    0
+   ],
+   "rung": [
+    1,
+    2
+   ],
+   "nho": [
+    3
+   ]
+  },
+  "fps_goi_y": {
+   "sang": 3
+  },
+  "ti_hinh": 1.3,
+  "beta": "1.2",
+  "ghi_chu": "1.2 Bụi tre (trận Yêu Khói Binh, docs/11 §2 #8 #9; luồng B): ô `T` của c5_tru (chặn đi, không chặn đạn, không bao giờ bị phá). Khung theo AI trùm (cùng tên trường drum_cells / drum_until — WorldView.drum_state): bụi đang sáng → sang (tre ngà nghệ + vòng in nghệ dưới gốc, 2 khung 3 fps); bụi vừa nhổ, đang mang Tre Ngà → nho; còn lại tat. Gốc = chan_px (WorldView._add_prop). Tre đằng ngà theo N7 (bản kể phổ biến) — LNCQ chép gươm.",
+  "don_vi": "px"
+ },
  "vat_the/c2_bay_kep.png": {
   "ti_le": 0.25,
   "cot": 2,
