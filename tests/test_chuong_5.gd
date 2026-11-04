@@ -62,7 +62,7 @@ func test_chuong_5_du_lieu(t: Object) -> bool:
 	t.check(ch.get("nhuom") is Dictionary and Color.html_is_valid(str((ch["nhuom"] as Dictionary).get("nhan", ""))), "có bảng nhuộm ấm (nhuom.nhan)")
 	var nh := Color.html(str((ch["nhuom"] as Dictionary)["nhan"]))
 	t.check(nh.r >= nh.g and nh.g >= nh.b, "nhuộm ẤM: đỏ ≥ lục ≥ lam (%s)" % str(nh))
-	t.eq(str(ch["nhac"]), "nh_c1", "nhạc tạm nh_c1 (§2 #17)")
+	t.eq(str(ch["nhac"]), "nh_c5", "nhạc nh_c5 Trâu Sơn (§2 #17)")
 	for id: Variant in ch["quai_tu_phong"]:
 		t.check(q.has(str(id)), "quai_tu_phong: %s là quái chương 5" % str(id))
 	for id: Variant in ch["so_do_tu_phong"]:
