@@ -56,7 +56,7 @@ func _restore(old: String) -> void:
 
 func test_chuong_4_mo_khi_thang_chuong_3_thuong(t: Object) -> bool:
 	var old := _with_built([1, 2, 3, 4])
-	t.eq(Unlocks.CHAPTER_COUNT, 4, "CHAPTER_COUNT = 4")
+	t.eq(Unlocks.CHAPTER_COUNT, 5, "CHAPTER_COUNT = 5 (bản 1.2 thêm chương 5, docs/11)")
 	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2]}), 4), "khoa", "chưa thắng chương 3: khóa")
 	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2], "ac_mong_thang": [3]}), 4), "khoa", "thắng chương 3 Ác Mộng thôi: vẫn khóa")
 	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3]}), 4), "mo", "thắng chương 3 Thường: mở")
