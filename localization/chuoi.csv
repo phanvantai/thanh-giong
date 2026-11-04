@@ -731,3 +731,11 @@ thanh_tuu.tt30.loi,"Đêm Vũ Ninh khói đặc như mực, lửa ngựa sắt v
 thanh_tuu.tt31.ten,Tre đằng ngà,Ivory Bamboo
 thanh_tuu.tt31.mo_ta,Nhổ Tre Ngà 3 lần trong một lượt,Pull up Ivory Bamboo 3 times in one run
 thanh_tuu.tt31.loi,"Tre bên đường bị lửa ngựa sắt táp, ngả màu vàng ngà.","Scorched by the iron horse's fire, the roadside bamboo turned ivory-gold."
+thanh_giong.ten,Thánh Gióng,Saint Gióng
+thanh_giong.ngua_sat.ten,NGỰA SẮT,IRON HORSE
+thanh_giong.ngua_sat.mo_ta,"Cưỡi ngựa sắt phun lửa lao vào quân yêu, kết bằng cú dậm lửa","Ride the fire-breathing iron horse into the fiends, ending in a fiery stomp"
+thanh_giong.lon_bong.ten,Lớn Bổng,Growing Mighty
+thanh_giong.lon_bong.mo_ta,"Mỗi phòng chiến đấu xong: +2 máu tối đa và hồi 2 máu (tối đa +30)","Each battle room cleared: +2 max health and heal 2 (up to +30)"
+thanh_giong.goi_y.cham_dup,Chạm đúp để cưỡi Ngựa Sắt,Double-tap to ride the Iron Horse
+thanh_giong.goi_y.ngua_sat_day,Khí đầy — chạm nhanh hai lần để cưỡi Ngựa Sắt,Energy full — double-tap to ride the Iron Horse
+thanh_giong.tre_nga.ten,Tre Ngà,Ivory Bamboo

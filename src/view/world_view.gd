@@ -59,6 +59,11 @@ const KEY_PLAYER := "nhan_vat/long_quan.png"
 ## 1.1 Âu Cơ (docs/10 §7, luồng B): cùng xương / thứ tự 24 khung / neo của long_quan.png + khung `ao_long_*` (Áo Lông Tiên). `_update_player`
 ## đổi tờ theo `Player.nhan_vat` (tờ chưa có → vẽ tạm bằng tờ Long Quân). Không có trang phục riêng (không áp `costume_material`).
 const KEY_AU_CO := "nhan_vat/au_co.png"
+## 1.2 Thánh Gióng (docs/11 §2 #2–#5, luồng B): cùng xương / thứ tự 24 khung của long_quan.png; khung `tan_muc` (= `chet`) là dáng đứng
+## tan dần thành mực (không ngã). Tuyệt chiêu Ngựa Sắt: ChainView vẽ `nhan_vat/ngua_sat.png` thay thân rồng. Không trang phục riêng.
+const KEY_THANH_GIONG := "nhan_vat/thanh_giong.png"
+const MUC_TAN_SHADER := "res://assets/shaders/muc_tan.gdshader"
+const MUC_TAN_S := 1.6                    # giây từ lúc thua tới khi Gióng tan hẳn thành mực
 const AO_LONG_RING := Color("#E7A321")   # NGHE: vòng áo lông quanh Âu Cơ lúc Áo Lông Tiên (đòn của người chơi)
 const KEY_WEAPON := "nhan_vat/vu_khi_tay.png"
 const KEY_RING := "fx/vong_nguoi_choi.png"
@@ -101,6 +106,10 @@ const REED_FIRE_SCALE := 0.45                      # ngọn lửa trên ô lau c
 const KEY_DIVE := "fx/bong_lan.png"
 const KEY_CHUM := "vat_the/chum_muc.png"     # 1.1 `T` của c4_tru: chum mực trận Giao Long (GiaoLongAI cùng trường drum_* với Mộc Tinh)
 const HINH_RONG_COL := Color("#24506A")       # CHAM: vân mực "Hình Rồng" quanh người chơi (docs/10 §5)
+## 1.2 `T` của c5_tru: bụi tre trận Yêu Khói Binh (AI trùm của luồng A — cùng trường drum_cells / drum_until như chum mực).
+const KEY_TRE := "vat_the/bui_tre.png"
+const TRE_BOSS_ID := "yeu_khoi_binh"          # id trùm (chuỗi — không phụ thuộc biên dịch lớp YeuKhoiBinhAI)
+const TRE_NGA_COL := Color("#E7A321")         # NGHE: Tre Ngà trên tay Gióng (đòn của người chơi)
 const KEY_DRUM := "vat_the/trong_dong.png"    # `T` trống đồng trên giá (chương 3, Mộc Tinh) — khung theo MocTinhAI (tat/sang/rung/nghi)
 const KEY_STICK := "nhan_vat/dui_trong.png"   # dùi đánh trống (vung 0,15 s — MocTinhAI.swing_steps)
 const DIVE_RX := 18.0                     # bóng lặn Thuồng Luồng: mảng mực bầu dục 36 × 22 px (vòng trồi bán kính 20 — 03 §3.2 "bóng đen")
@@ -184,7 +193,8 @@ var _pickups: Node2D
 var _player_bullets: Node2D
 var _entities: Node2D
 var _player: Sprite2D
-var _player_key: String = KEY_PLAYER    # tờ đang gắn vào `_player` (KEY_PLAYER | KEY_AU_CO)
+var _player_key: String = KEY_PLAYER    # tờ đang gắn vào `_player` (KEY_PLAYER | KEY_AU_CO | KEY_THANH_GIONG)
+var _muc_tan_mat: ShaderMaterial          # 1.2: Gióng thua → tan thành mực (dựng khi cần)
 var _hr_total: float = 0.0               # Hình Rồng: thời lượng lần đang bật (vẽ cung còn lại)
 var _weapon: Sprite2D
 var _stick: Sprite2D                       # dùi trống (chương 3): thay vũ khí cầm tay suốt lúc vung
@@ -896,6 +906,7 @@ func _build_room(w: World) -> void:
 	var c2 := w.state != null and props_chapter(w.state.chapter) == 2
 	var c3 := w.state != null and props_chapter(w.state.chapter) == 3
 	var chum_room := w.state != null and w.state.chapter == 4 and frames.has(KEY_CHUM)
+	var tre_room := is_tre_room(w) and frames.has(KEY_TRE)
 	_c3_props.clear()
 	for y in Grid.H:
 		for x in Grid.W:
@@ -921,7 +932,9 @@ func _build_room(w: World) -> void:
 				Grid.SLUICE:
 					_add_prop(c, KEY_SLUICE, "cong")
 				Grid.DRUM:
-					if chum_room:
+					if tre_room:
+						_add_prop(c, KEY_TRE, "tre")     # 1.2 chương 5: bụi tre của Yêu Khói Binh (chặn đi, không bao giờ bị phá)
+					elif chum_room:
 						_add_prop(c, KEY_CHUM, "chum")   # 1.1 chương 4: chum mực của Giao Long (thiếu tờ → trống đồng như Mộc Tinh)
 					else:
 						_add_prop(c, KEY_DRUM, "trong")
@@ -1437,6 +1450,9 @@ func _update_props(w: World, delta: float) -> void:
 			"chum":
 				var cl: Array = anims.get(drum_state(drum_ai(w), w, c), anims.get("tat", [0]))
 				frame = int(cl[int(_t * 3.0) % cl.size()]) if not cl.is_empty() else 0
+			"tre":
+				var tl: Array = anims.get(tre_state(w, c), anims.get("tat", [0]))
+				frame = int(tl[int(_t * 3.0) % tl.size()]) if not tl.is_empty() else 0
 			"chieng":
 				frame = _anim_frame(anims, gong_state(pr, g.gong_cells.find(c)), 0)
 			"re":
@@ -1601,8 +1617,26 @@ func _apply_player_sheet(key: String) -> void:
 
 
 ## Tờ người chơi cho lượt (1.1): Âu Cơ nếu `player.is_au_co()` và tờ có trong khung_hinh.json, không thì Long Quân.
+## 1.2: Thánh Gióng → `thanh_giong.png` (tờ chưa có → Long Quân).
 func player_sheet_key(p: Player) -> String:
+	if p != null and p.is_thanh_giong() and frames.has(KEY_THANH_GIONG):
+		return KEY_THANH_GIONG
 	return KEY_AU_CO if p != null and p.is_au_co() and frames.has(KEY_AU_CO) else KEY_PLAYER
+
+
+## Gióng thua (1.2, docs/11 §2 #5): mức tan thành mực 0 → 1 theo giây từ lúc vào trạng thái DEAD (MUC_TAN_S). Ví dụ: `muc_tan_level(0.8)` → 0.5.
+static func muc_tan_level(seconds: float) -> float:
+	return clampf(seconds / MUC_TAN_S, 0.0, 1.0)
+
+
+## Material tan thành mực (shader `muc_tan`, tham số `tan`) — một bản dùng chung, dựng lần đầu Gióng thua.
+func muc_tan_material(level: float) -> ShaderMaterial:
+	if _muc_tan_mat == null and ResourceLoader.exists(MUC_TAN_SHADER):
+		_muc_tan_mat = ShaderMaterial.new()
+		_muc_tan_mat.shader = load(MUC_TAN_SHADER) as Shader
+	if _muc_tan_mat != null:
+		_muc_tan_mat.set_shader_parameter("tan", level)
+	return _muc_tan_mat
 
 
 func _update_player(w: World, lag: float) -> void:
@@ -1625,7 +1659,8 @@ func _update_player(w: World, lag: float) -> void:
 	var weapon_col := 0                  # 0 cầm, 1 ném (gồng), -1 ẩn (lao đã bay)
 	match p.state:
 		Player.State.DEAD:
-			var l: Array = anims.get("chet", [20])
+			# Gióng (1.2): `tan_muc` = dáng đứng tan thành mực, không ngã (docs/11 §2 #5); người khác: `chet`.
+			var l: Array = anims.get("tan_muc" if p.is_thanh_giong() else "chet", anims.get("chet", [20]))
 			frame = int(l[mini(int(el * float(fps.get("chet", 6))), l.size() - 1)])
 			weapon_col = -1
 		Player.State.WINDUP:
@@ -1673,7 +1708,9 @@ func _update_player(w: World, lag: float) -> void:
 	_player.modulate = Color(1, 1, 1, BLINK_ALPHA if blink and int(_t * 15.0) % 2 == 1 else 1.0)
 	# Trúng đòn: chớp "in bản trắng" 60 ms trước khi nhấp nháy bất tử — đòn trúng "đập" vào mắt người chơi (02 §12).
 	_player.material = _flash_mat if p.state != Player.State.DEAD and _t - _player_hit_t < 0.06 else \
-		(costume_material if not p.is_au_co() else null)
+		(costume_material if not p.is_au_co() and not p.is_thanh_giong() else null)
+	if p.state == Player.State.DEAD and p.is_thanh_giong():
+		_player.material = muc_tan_material(muc_tan_level(el))   # mờ dần thành mực (không cảnh chết)
 	_weapon_row = weapon_row(w.state.weapon_id if w.state != null else "lao_dong")
 	_update_weapon(pinfo, weapon_col)
 	_update_stick(w, pinfo)
@@ -1720,7 +1757,15 @@ func _update_weapon(pinfo: Dictionary, col: int) -> void:
 
 ## Chương của VẬT + nền (1.1, docs/10 §4 #14): chương 4 dùng lại bố cục, nền và lớp vỏ vật của chương 3 (`vat_the.json › theo_chuong.4`
 ## = chương 3: `t` là rễ, `n` là dây leo đã nướng, `o x z` là gốc mục / nấm / tổ ong). Ví dụ: `props_chapter(4)` → 3, `props_chapter(2)` → 2.
-static func props_chapter(ch: int) -> int:
+## 1.2 (docs/11 §2 #11): đọc `vat_the.json › theo_chuong.<ch>.vo_chuong` (số chương mượn lớp vỏ vật) nếu dữ liệu có; không có khóa thì
+## chương 4 → 3 (như 1.1), chương khác giữ nguyên (chương 5 dùng bố cục c1 → vỏ chương 1 khi luồng A chưa ghi khóa).
+static func props_chapter(ch: int, rules: RulesData = null) -> int:
+	var r := rules if rules != null else RulesData.get_default()
+	var tc: Variant = r.props.get("theo_chuong", {}) if r != null and r.props is Dictionary else {}
+	if tc is Dictionary:
+		var row: Variant = (tc as Dictionary).get(str(ch), null)
+		if row is Dictionary and (row as Dictionary).has("vo_chuong"):
+			return int((row as Dictionary)["vo_chuong"])
 	return 3 if ch == 4 else ch
 
 
@@ -1734,10 +1779,83 @@ static func art_source_id(art: Dictionary, map_id: String) -> String:
 	return map_id
 
 
-## AI Giao Long (chum mực + Hình Rồng: có `hinh_rong_active`) của trùm còn sống; null nếu không có.
+## AI Giao Long (chum mực + Hình Rồng: có `hinh_rong_active`) của trùm còn sống; null nếu không có. Trùm bụi tre (1.2) không tính.
 static func giao_long_ai(w: World) -> Object:
+	if tre_ai(w) != null:
+		return null
 	var a := drum_ai(w)
 	return a if a != null and a.has_method("hinh_rong_active") else null
+
+
+## AI trùm bụi tre (1.2 Yêu Khói Binh, luồng A — docs/11 §2 #9): AI có drum_cells / drum_until của trùm id `yeu_khoi_binh` (so chuỗi,
+## không cần lớp YeuKhoiBinhAI khi biên dịch) hoặc AI có hàm `tre_nga_active`; null nếu không có.
+static func tre_ai(w: World) -> Object:
+	if w == null:
+		return null
+	for e in w.enemies:
+		if not e.alive:
+			continue
+		for a in e.ai:
+			if a == null or a.get("drum_until") == null or a.get("drum_cells") == null:
+				continue
+			if a.has_method("tre_nga_active") or str(e.kind) == TRE_BOSS_ID or str(e.kind).begins_with(TRE_BOSS_ID):
+				return a
+	return null
+
+
+## Phòng có bụi tre (1.2): trùm của phòng là `yeu_khoi_binh` (RoomRunner.boss_id), hoặc phòng trùm chương 5 (`c5_*tru`) khi chưa rõ trùm.
+static func is_tre_room(w: World) -> bool:
+	if w == null or w.room == null:
+		return false
+	if w.room.boss_id.begins_with(TRE_BOSS_ID):
+		return true
+	return w.state != null and w.state.chapter == 5 and w.room.map_id.begins_with("c5_") and w.room.map_id.ends_with("tru")
+
+
+## Khung bụi tre ô c (`vat_the/bui_tre.png`): đang mang Tre Ngà và đây là bụi vừa nhổ → nho; bụi đang sáng → sang; còn lại tat.
+## Ví dụ: không có trùm → "tat".
+static func tre_state(w: World, c: Vector2i) -> String:
+	var a := tre_ai(w)
+	if a == null:
+		return "tat"
+	var i := (a.get("drum_cells") as Array).find(c)
+	if i >= 0 and tre_nga_on(w):
+		for f: String in ["tre_last", "chum_last"]:
+			if a.get(f) != null and int(a.get(f)) == i:
+				return "nho"
+	var st := drum_state(a, w, c)
+	return "sang" if st == "sang" or st == "rung" else "tat"
+
+
+## Đang mang Tre Ngà (1.2): AI trùm bụi tre `tre_nga_active(world)` (hoặc `hinh_rong_active` nếu A dùng lại tên của GiaoLongAI).
+static func tre_nga_on(w: World) -> bool:
+	var a := tre_ai(w)
+	if a == null:
+		return false
+	if a.has_method("tre_nga_active"):
+		return bool(a.call("tre_nga_active", w))
+	return a.has_method("hinh_rong_active") and bool(a.call("hinh_rong_active", w))
+
+
+## Giây Tre Ngà còn lại (0 khi không mang).
+static func tre_nga_left(w: World) -> float:
+	var a := tre_ai(w)
+	if a == null or not tre_nga_on(w):
+		return 0.0
+	for m: String in ["tre_nga_left", "hinh_rong_left"]:
+		if a.has_method(m):
+			return float(a.call(m, w))
+	return 0.0
+
+
+## Ô bụi tre đang sáng (chỗ cần tới) của AI `a` (trường `chum_lit` hoặc `tre_lit`); -1 nếu không có.
+static func tre_lit_index(a: Object) -> int:
+	if a == null:
+		return -1
+	for f: String in ["tre_lit", "chum_lit"]:
+		if a.get(f) != null:
+			return int(a.get(f))
+	return -1
 
 
 ## Đang mang Hình Rồng (GiaoLongAI.hinh_rong_active) — view vẽ vân mực chàm quanh người chơi.
@@ -2548,6 +2666,7 @@ func _draw_shadows() -> void:
 	if p.is_au_co() and p.state == Player.State.DRAGON:
 		_draw_ao_long_aura(p)
 	_draw_chum_lit(w)
+	_draw_tre_lit(w)
 	# Long Khí đầy: vòng sóng xoáy chàm quanh tâm hitbox (gợi ý chạm đúp).
 	if _lk_tex != null and p.state != Player.State.DEAD and p.state != Player.State.DRAGON and LongKhi.is_full(p):
 		var lm: Dictionary = frames.get(KEY_LONG_KHI, {})
@@ -2853,6 +2972,7 @@ func _draw_overlay() -> void:
 		_draw_lob_fruit(e)
 	_draw_bark_break(w)
 	_draw_hinh_rong(w)
+	_draw_tre_nga(w)
 	# Thanh máu nhỏ trên đầu Long Quân 16 × 2 khi máu < 100% (05 §3): khung mực, ruột son.
 	var pl := w.player
 	if pl.state != Player.State.DEAD and pl.state != Player.State.DRAGON and pl.hp < pl.hp_max and pl.hp_max > 0 and not _pending:
@@ -3072,6 +3192,21 @@ func _on_events(events: Array[Dictionary]) -> void:
 				fx_over.burst(at, [AO_LONG_RING, UiKit.TRANG, UiKit.MUC], 22, 1.8, 0.5)
 			Events.DRAGON_ENDED when str(e.get("kieu", "")) == LongKhi.KIEU_TIEN:
 				pass   # Âu Cơ không hiện lại ở chỗ khác (đi bộ suốt) — không dấu chỗ đáp
+			Events.DRAGON_STARTED when _giong_on():
+				# Ngựa Sắt (1.2): lửa bùng quanh Gióng — vòng nghệ + vụn nghệ / nhũ / mực (không sóng nước, không gầm rồng).
+				_lk_tip_left = 0.0
+				fx_over.ring(at, 6.0, 30.0, 0.35, Color(TRE_NGA_COL, 0.95), 2.0, 2)
+				fx_over.burst(at, [TRE_NGA_COL, UiKit.NHU_SANG, UiKit.MUC], 18, 1.6, 0.5)
+				fx_under.play("no", at, "than", 0.0, 0.9)
+			Events.DRAGON_WAVE when _giong_on():
+				# Kết Ngựa Sắt = "Cú Đáp Rồng" ở lõi: vòng lửa nghệ tỏa tới bán kính + vòng mực mảnh (không sóng nước).
+				var rg := float(e.get("radius", 40.0))
+				fx_under.ring(at, 6.0, rg, 0.4, TRE_NGA_COL, 4.0, 3)
+				fx_under.ring(at, 4.0, rg * 0.8, 0.3, Color(UiKit.MUC, 0.8), 1.5, 2)
+				fx_under.play("no", at, "than", 0.0, rg / 24.0)
+				fx_over.burst(at, [TRE_NGA_COL, UiKit.TRANG, UiKit.MUC], 24, 1.8, 0.5)
+			Events.DRAGON_ENDED when _giong_on():
+				_land_mark_until = _t + LAND_MARK_S
 			Events.DRAGON_STARTED:
 				fx_under.play("song", at, "", 0.0, 1.4, 0.9)
 				fx_over.play("no", at, "than", 0.0, 0.9)
@@ -3443,6 +3578,8 @@ func lk_tip_text() -> String:
 	var p := rc.world.player if rc != null and rc.world != null else null
 	if p != null and p.is_au_co():
 		return UiKit.tr_or("au_co.goi_y.cham_dup", "Chạm đúp để khoác Áo Lông Tiên")
+	if p != null and p.is_thanh_giong():
+		return UiKit.tr_or("thanh_giong.goi_y.cham_dup", "Chạm đúp để cưỡi Ngựa Sắt")
 	return UiKit.tr_or("ui.goi_y.cham_dup", "Chạm đúp để Hóa Rồng")
 
 
@@ -3466,6 +3603,61 @@ func _draw_chum_lit(w: World) -> void:
 		var q := c + d * (r + 4.0 + 3.0 * k)
 		_shadows.draw_colored_polygon(PackedVector2Array([q - d * 4.0, q + d.orthogonal() * 2.0, q + d * 1.0, q - d.orthogonal() * 2.0]),
 			AO_LONG_RING)
+
+
+## Lượt đang chơi Thánh Gióng (1.2) — chọn hiệu ứng lửa thay sóng nước cho sự kiện Hóa Rồng (lõi chung).
+func _giong_on() -> bool:
+	return rc != null and rc.world != null and rc.world.player != null and rc.world.player.is_thanh_giong()
+
+
+## Bụi tre đang sáng (1.2 trận Yêu Khói Binh): vòng in nghệ nhấp 2 Hz đúng bán kính nhổ tre (`chum_r` / `tre_r` của AI, 18 px) dưới
+## gốc bụi + 4 thoi chỉ vào (như chum mực). Chỉ hình — luật ở AI trùm của luồng A.
+func _draw_tre_lit(w: World) -> void:
+	var a := tre_ai(w)
+	if a == null or tre_nga_on(w):
+		return
+	var lit := tre_lit_index(a)
+	var cells: Array = a.get("drum_cells")
+	if lit < 0 or lit >= cells.size():
+		return
+	var c := Grid.cell_center(cells[lit])
+	var r := float(a.get("tre_r") if a.get("tre_r") != null else (a.get("chum_r") if a.get("chum_r") != null else 18.0))
+	var k := 0.5 + 0.5 * absf(sin(_t * TAU))
+	_shadows.draw_arc(c, r, 0.0, TAU, 40, Color(UiKit.MUC, 0.85), 3.5)
+	_shadows.draw_arc(c, r, 0.0, TAU, 40, Color(TRE_NGA_COL, 0.6 + 0.4 * k), 2.0)
+	for i in 4:
+		var d := Vector2.RIGHT.rotated(TAU * float(i) / 4.0 + PI / 4.0)
+		var q := c + d * (r + 4.0 + 3.0 * k)
+		_shadows.draw_colored_polygon(PackedVector2Array([q - d * 4.0, q + d.orthogonal() * 2.0, q + d * 1.0, q - d.orthogonal() * 2.0]),
+			TRE_NGA_COL)
+
+
+var _tn_total: float = 0.0   # Tre Ngà: giây còn lại lớn nhất từ lúc bật (cung thời gian)
+
+
+## Tre Ngà (1.2, docs/11 §2 #9): Gióng vác cây tre ngà — một thân tre nghệ chéo sau lưng (đốt khắc mực, ngọn lá) + cung thời gian còn
+## lại nghệ quanh người. Trên lớp Overlay (trên nhân vật), nét phẳng, không quầng.
+func _draw_tre_nga(w: World) -> void:
+	if not tre_nga_on(w) or w.player.state == Player.State.DEAD:
+		_tn_total = 0.0
+		return
+	var secs := tre_nga_left(w)
+	_tn_total = maxf(_tn_total, secs)
+	var left := clampf(secs / maxf(0.1, _tn_total), 0.0, 1.0) if _tn_total > 0.0 else 1.0
+	var c := _player_base + Vector2(0, -6)
+	var sway := sin(_t * 5.0) * 0.08
+	var d := Vector2(0.55, -1.0).normalized().rotated(sway)
+	var a0 := c - d * 9.0
+	var a1 := c + d * 17.0
+	_overlay.draw_line(a0, a1, UiKit.MUC, 3.4)
+	_overlay.draw_line(a0, a1, TRE_NGA_COL, 2.0)
+	for i in 4:
+		var q := a0.lerp(a1, 0.2 + 0.2 * float(i))
+		_overlay.draw_line(q - d.orthogonal() * 1.8, q + d.orthogonal() * 1.8, UiKit.MUC, 1.0)
+	for j in 3:
+		var la := d.rotated(-0.9 + 0.9 * float(j)) * 5.0
+		_overlay.draw_line(a1, a1 + la, UiKit.MUC, 1.6)
+	_overlay.draw_arc(c, 16.0, -PI / 2.0, -PI / 2.0 + TAU * left, 32, Color(TRE_NGA_COL, 0.9), 1.6)
 
 
 ## Hình Rồng (trận Giao Long): vân mực chàm xoắn quanh người chơi (hai cung xoay ngược + 3 lọn xoắn) và cung thời gian còn lại — "mực

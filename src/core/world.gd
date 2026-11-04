@@ -294,13 +294,21 @@ func _init_common() -> void:
 ## Số gốc của nhân vật đang chơi (1.1): bảng `nguoi_choi.json › nhan_vat.<id>` ghi đè khóa cùng đường dẫn của Long Quân (vd. "toc_chay",
 ## "mau_toi_da"); Long Quân / khóa không có trong bảng → `rules.p(path, default_value)` (y hệt 1.0).
 ## Ví dụ: lượt Âu Cơ `w.char_p("mau_toi_da", 100.0)` → 85.0; lượt Long Quân → 100.0.
+## 1.2: Thánh Gióng đọc `nhan_vat.thanh_giong` (`w.char_p("mau_toi_da", 100.0)` → 80.0; "long_khi/moi_ne" không có → của Long Quân).
 func char_p(path: String, default_value: float) -> float:
 	if state != null and state.nhan_vat != RunState.LAC_LONG_QUAN:
-		var t := LongKhi.tien_table(rules) if state.nhan_vat == RunState.AU_CO else {}
-		var v := RulesData.num(t, path, NAN)
+		var v := RulesData.num(char_table(rules, state.nhan_vat), path, NAN)
 		if not is_nan(v):
 			return v
 	return rules.p(path, default_value)
+
+
+## Bảng số của nhân vật `id` (`nguoi_choi.json › nhan_vat.<id>`); {} nếu thiếu / Long Quân.
+## Ví dụ: `World.char_table(RulesData.get_default(), "thanh_giong")["mau_toi_da"]` → 80.
+static func char_table(p_rules: RulesData, id: String) -> Dictionary:
+	var nv: Variant = p_rules.player.get("nhan_vat", {})
+	var t: Variant = (nv as Dictionary).get(id, {}) if nv is Dictionary else {}
+	return t if t is Dictionary else {}
 
 
 ## Tính lại chỉ số người chơi từ data + vũ khí (+ kỹ năng/Thần khí qua SkillEffects.modify_stats).
@@ -599,6 +607,8 @@ func step(f: InputFrame) -> Array[Dictionary]:
 
 func push_event(type: String, fields: Dictionary = {}) -> void:
 	_events.append(Events.make(type, fields))
+	if type == Events.ROOM_CLEARED and player != null and player.is_thanh_giong():
+		player.lon_bong(self, str(fields.get("room_type", "")))   # 1.2 Lớn Bổng (RoomRunner không đổi — móc ở sự kiện sạch phòng)
 
 
 ## Lấy (và xóa) sự kiện đang đọng — sinh bởi start/restore/apply_decision ngoài step().
