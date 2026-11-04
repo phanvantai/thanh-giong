@@ -116,6 +116,8 @@ var _room_label: Label
 var _chapter_label: Label
 var _shell_label: Label
 var _lk_hint: Label
+## 1.2 Thánh Gióng (docs/11 §2 #4): "Lớn Bổng +N" (N = `RunState.lon_bong`, máu tối đa đã thêm) cùng hàng chữ vùng, sát trái nút ≡.
+var _lon_bong_label: Label
 var _pause_btn: Button
 var _edge: Control
 var _dragon_band: Control
@@ -194,6 +196,9 @@ func _ready() -> void:
 	_root.add_child(_hp_label)
 	_lk_hint = UiKit.number_label("×2", UiKit.NGHE, "vang")
 	_root.add_child(_lk_hint)
+	_lon_bong_label = UiKit.label("", 7, UiKit.NGHE)
+	_lon_bong_label.visible = false
+	_root.add_child(_lon_bong_label)
 	# Thanh máu trùm vẽ SAU xà HUD (đè lên răng cưa; tên trùm có dấu không bị xà che).
 	_boss = _full_rect_control("BossBar")
 	_boss.draw.connect(_draw_boss)
@@ -272,6 +277,8 @@ func _layout() -> void:
 	_chapter_label.size = Vector2(ch_w, 10)
 	var pc := pause_icon_center(vp.x)
 	_pause_btn.position = Vector2(pc.x - 18.0, top + pc.y - 18.0)
+	if _lon_bong_label.visible:
+		_layout_lon_bong(vp, top, cx + ch_w / 2.0)
 	var sc := 1.0 + 0.35 * _shell_pop
 	var sh := shell_icon_center(vp.x)
 	_shell_label.pivot_offset = Vector2(0, 6)
@@ -279,6 +286,37 @@ func _layout() -> void:
 	_shell_label.position = Vector2(sh.x + 10.5, top + sh.y - 7.0)
 	if _banner.visible:
 		_layout_banner(vp)
+
+
+## Khoảng chữ Lớn Bổng: từ sau chữ vùng + LON_BONG_GAP tới trước nút ≡ − LON_BONG_GAP (cùng hàng chữ vùng, y + 17,5).
+const LON_BONG_GAP := 6.0
+
+
+## Chữ Lớn Bổng (chỉ khi chơi Gióng): "<tên> +N" phải-căn sát trái nút ≡; không đủ chỗ (bản en "Growing Mighty") thì chỉ "+N".
+## Chữ do `_process` đặt ở dạng dài; ở đây rút gọn khi cần rồi đặt chỗ.
+func _layout_lon_bong(vp: Vector2, top: float, chapter_end: float) -> void:
+	var right := vp.x - 36.0 + PAUSE_ICON / 2.0 - 18.0 - LON_BONG_GAP   # mép trái nút ≡ (pause_icon_center − 18) − khe
+	var room := right - (chapter_end + LON_BONG_GAP)
+	if _text_w(_lon_bong_label) > room:
+		_lon_bong_label.text = "+%d" % _lon_bong_n
+	var w := _text_w(_lon_bong_label)
+	_lon_bong_label.position = Vector2(right - w, top + 17.5)
+	_lon_bong_label.size = Vector2(w, 10)
+
+
+## Ô chữ Lớn Bổng (test bố cục); rỗng khi không hiện.
+func lon_bong_rect() -> Rect2:
+	if not _lon_bong_label.visible:
+		return Rect2()
+	return Rect2(_lon_bong_label.position, Vector2(_text_w(_lon_bong_label), 9))
+
+
+## Chữ đầy đủ của Lớn Bổng: "Lớn Bổng +N" (`thanh_giong.lon_bong.ten`).
+static func lon_bong_text(n: int) -> String:
+	return "%s +%d" % [UiKit.tr_or("thanh_giong.lon_bong.ten", "Lớn Bổng"), n]
+
+
+var _lon_bong_n: int = 0
 
 
 ## Story 007 (chơi thử trọn game 29/10 lỗi 7): dải "Vào Biển Đông" (bước `ra_cua`, hàng ≈ 92 px của phòng) đè lên Long Quân khi người chơi
@@ -392,6 +430,10 @@ func _process(delta: float) -> void:
 		_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
 	_chapter_label.text = UiKit.tr_or("ui.hud.chuong_%d" % w.state.chapter, "Chương %d" % w.state.chapter)
 	_shell_label.text = str(w.state.shells)
+	_lon_bong_label.visible = is_thanh_giong(w.state.nhan_vat)
+	if _lon_bong_label.visible:
+		_lon_bong_n = w.state.lon_bong
+		_lon_bong_label.text = lon_bong_text(_lon_bong_n)
 	_update_chips(delta, w)
 	_update_banner(delta)
 	sync_tutorial()
