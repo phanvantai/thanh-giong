@@ -129,6 +129,38 @@ Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương a
 
 The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
 
+## Có gì mới 1.1 "Bọc trăm trứng" — bản nháp (04/11/2026, luồng Q)
+
+Ô "Có gì mới" / "What's New" khi nộp 1.1 (Play ≤ 500 ký tự, App Store ≤ 4.000). Bản nháp chờ chủ dự án duyệt; số theo docs/10 và 03 §8.
+Đổi số (phòng, quái, tranh) thì sửa ở đây. Mô tả dài 1.0 / 1.0.1 ở trên **chưa** sửa cho 1.1 (vẫn "3 chương, 8 tranh, 30 trang") — xem ghi chú dưới.
+
+### vi (445 ký tự)
+
+```
+Bọc trăm trứng — chương 4 Phong Châu!
+• Chơi Âu Cơ: né sát đạn để bắn Lông Vũ, đầy Tiên Khí thì chạm đúp khoác Áo Lông Tiên.
+• Bến nước Phong Châu: 20 phòng mới, 5 loài thủy quái, trùm phụ Ngạc Ngư.
+• Trùm Giao Long: chạm chum mực để mang Hình Rồng, buộc nó nổi lên — như tích xăm mình thời Hùng Vương.
+• 4 tranh truyện mới (chia con, Văn Lang, xăm mình), 6 trang Thư Tịch, thành tựu mới, nhạc chương 4.
+• Ác Mộng chương 4 mở khi thắng chương 4.
+```
+
+### en (489 characters)
+
+```
+The Hundred Eggs — Chapter 4, Phong Châu!
+• Play as Âu Cơ: graze bullets to loose Feathers, then double-tap to don the Fairy Feather Cloak.
+• The waters of Phong Châu: 20 new rooms, 5 water beasts, and the Great Crocodile mini-boss.
+• Boss: the Flood Dragon. Touch the ink jars to bear the Dragon Mark and force it to surface, as in the legend of the first tattoos.
+• 4 new story panels, 6 Codex pages, new feats and chapter 4 music.
+• Chapter 4 Nightmare unlocks once you clear chapter 4.
+```
+
+- Tên en theo `localization/chuoi.csv`: `quai.ngac_ngu.ten` = Great Crocodile, `quai.giao_long.ten` = Flood Dragon; Áo Lông Tiên = Fairy Feather Cloak, Lông Vũ = Feather, Hình Rồng = Dragon Mark.
+- "The Hundred Eggs" là tên en đề nghị cho "Bọc trăm trứng" (game chưa có chuỗi en cho tên bản mở rộng); chủ dự án chốt.
+- Câu xăm mình có nguồn (LNCQ 「以墨刺畫其身，為龍君之形」, docs/10 §3); "buộc nó nổi lên" là cơ chế của game, viết như lối chơi.
+- Khi lên 1.1, mô tả dài vi/en phải sửa số: 4 chương, 12 tranh, 41 trang Thư Tịch, hai nhân vật (Long Quân, Âu Cơ).
+
 ## Ghi chú cho người nộp (không đăng)
 
 - "Long Nữ" là con gái Long Vương hồ Động Đình (N1 洞庭君龍王女). Bản en cũ ở 01 §1 ("dragon princess of the sea") sai chỗ "of the sea": Động Đình là hồ; đã thay bằng "a Dragon King's daughter".

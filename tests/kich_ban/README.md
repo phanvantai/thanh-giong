@@ -983,3 +983,83 @@ Mười kịch bản chỉ để **chụp** 32 màn của docs/05 §10 (không c
 `--anh`. Bản Anh `*_en.txt` (chỉ khác chữ nút) chạy kèm `--ngon-ngu=en`; cờ của từng kịch bản ở dòng `# Chạy:` đầu file. Cả mười (vi + en)
 chạy headless `--toc=4` mã 0, 0 `LỖI kịch bản` (30/10/2026). Ảnh: `production/qa/evidence/story-007/32-man/`, báo cáo
 `bao-cao/2026-10-30-duyet-32-man.md`.
+
+## Chương 4 (1.1 "Bọc trăm trứng", luồng Q, 04/11/2026)
+
+Bốn file mới cho buổi chơi thử Pixel 3 của chủ dự án (`bao-cao/choi-thu/2026-11-04-checklist-choi-thu-1.1.md`). Cả bốn chạy headless
+`--toc=4` mã 0, 0 `LỖI kịch bản`, số dưới đây (Linux headless 270 × 480). Cờ ở dòng `# Chạy:` đầu file. Ảnh để vào
+`production/qa/evidence/1.1-bo-trung/<tên>/`. Chưa có mục `kiem` cho chum mực / Hình Rồng / lông đã bắn — đọc gián tiếp (ghi ở đầu từng file).
+
+**c4_au_co_phong1.txt** — `--seed=5 --chuong=4 --phong=1 --long-khi=94 --bat-tu`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `phong` |
+| 13 | phong | `1` |
+| 14 | so_do | `c4_01` |
+| 15 | mau | `85/85` (Âu Cơ) |
+| 16 | long_khi | `95` |
+| 17 | vi_tri | `136,392` |
+| 22 | long_khi | `100` |
+| 23 | so_quai | `2` |
+| 29 | trang_thai | `dragon` (Áo Lông Tiên) |
+| 30 | long_khi | `0` |
+| 39 | trang_thai | `dragon` |
+| 40 | vi_tri | `136,309` (đi bộ ≈ 100 px/s) |
+| 44 | trang_thai | `attacking` (hết 3,0 s) |
+| 45 | long_khi | `0` |
+
+**c4_long_vu.txt** — `--seed=5 --chuong=4 --phong=4 --bat-tu`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | phong | `4` |
+| 12 | so_do | `c4_01` |
+| 13 | mau | `85/85` |
+| 14 | long_khi | `1` |
+| 15, 19 | so_ne | `0` |
+| 22 | so_ne | `1` |
+| 23 | long_khi | `17` (2/s đánh + 4 của một lần Né) |
+| 28 | so_ne | `1` |
+| 29 | long_khi | `23` |
+| 30 | mau | `85/85` |
+
+**c4_giao_long.txt** — `--seed=5 --bat-tu --chuong=4 --phong=20 --het-sau=0 --ky-nang=<12 thẻ như trum_moc_tinh>`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 13 | loai_phong | `trum` |
+| 14 | so_do | `c4_tru` |
+| 15 | trum_pha | `1` |
+| 16 | trum_mau | `6400/6400` |
+| 17 | mau | `85/85` |
+| 27 | vi_tri | `58,261` (13 px khỏi tâm chum 56,248 → Hình Rồng) |
+| 29 | trum_mau | `6318/6400` |
+| 34 | trum_mau | `5916/6400` (−402; đối chứng đứng ở P không chạm chum: −187 cùng quãng) |
+| 35 | trum_pha | `1` |
+| 36 | mau | `85/85` |
+| 45 | vi_tri | `187,247` (13 px khỏi chum 200,248) |
+| 49 | trum_mau | `5544/6400` |
+
+**c4_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | man_hinh | `lang` |
+| 15 | lua_chon | `the=4:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 21 | man_hinh | `tranh` |
+| 22 | tranh | `t9_chia_con:1/2,nhan=tuong_truyen,hinh=co` |
+| 26 | tranh | `t10_phong_chau:2/2,nhan=tuong_truyen,hinh=co` |
+| 30 | man_hinh | `hanh_trang` (ô Hành Trang của `day_du`) |
+| 33 | man_hinh | `phong` |
+| 34 | phong | `20` |
+| 35 | so_do | `c4_tru` |
+| 36 | mau | `121/121` |
+| 47 | man_hinh | `ket_qua` (hạ Giao Long) |
+| 51 | man_hinh | `tranh` |
+| 52 | tranh | `t11_ben_yen:1/3,nhan=sang_tao,hinh=co` |
+| 56 | tranh | `t12_xam_minh:2/3,nhan=tuong_truyen,hinh=co` |
+| 60 | man_hinh | `ket` |
+| 61 | tranh | `ket_2:3/3,nhan=sang_tao,hinh=khong` |
+| 65 | man_hinh | `lang` |
+| 66 | tranh_da_xem | `t9_chia_con,t10_phong_chau,t11_ben_yen,t12_xam_minh,ket_2` |

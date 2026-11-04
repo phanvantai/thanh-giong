@@ -1,0 +1,31 @@
+# c4_long_vu.txt — nội tại Lông Vũ của Âu Cơ (docs/10 §7): mỗi lần "Né!" bắn 1 lông tự tìm mục tiêu (60% ATK) và nạp +4 Tiên Khí; đứng
+# đánh nạp +2/s. Phòng 4 chương 4 (seed 5: sơ đồ c4_01, có quái bắn đạn — Cá Trê Gai / Cua Suối), vì phòng 1 chỉ có quái cận chiến. Luồng Q, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_long_vu.txt --seed=5 --chuong=4 --phong=4 --bat-tu
+# Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c4_long_vu.txt --seed=5 --chuong=4 --phong=4 --bat-tu --toc=4
+# --bat-tu để kịch bản không chết giữa chừng; "Né!" vẫn đếm (đạn sượt trong đệm 8 px mà không trúng hitbox 4 px). Muốn tự né bằng tay thì bỏ
+# kịch bản: `chay --seed=5 --chuong=4 --phong=4` rồi kéo cần sát đạn. Chưa có mục `kiem` đếm lông đã bắn — đọc gián tiếp qua `so_ne` và bước
+# nhảy +4 của Tiên Khí; ảnh Pixel 3 là bằng chứng chính. Giá trị mong đợi: tests/kich_ban/README.md (mục c4_long_vu).
+
+# --- 1. Vào phòng 4: Tiên Khí 0, chưa Né lần nào ---
+cho 1.0
+kiem phong               # 4
+kiem so_do               # c4_01
+kiem mau                 # 85/85
+kiem long_khi            # 1 (quái vừa hiện, mới đánh ~0,5 s)
+kiem so_ne               # 0
+
+# --- 2. Đứng tự đánh, quái bắn quanh → có "Né!" → lông bay ---
+cho 3.0
+kiem so_ne               # 0
+anh c4_long_vu_truoc.png
+cho 3.0
+kiem so_ne               # ≥ 1
+kiem long_khi            # 2/s × 7 s + 4 mỗi lần Né (≈ 18)
+anh c4_long_vu_sau.png   # chữ "Né!" / lông vũ tìm quái (ảnh có thể lệch một nhịp — xem cả chuỗi ảnh)
+
+# --- 3. Thêm 3 s nữa ---
+cho 3.0
+kiem so_ne
+kiem long_khi
+kiem mau                 # 85/85 (bất tử)
+thoat
