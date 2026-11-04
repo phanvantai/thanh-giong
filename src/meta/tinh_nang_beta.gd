@@ -2,7 +2,7 @@ class_name TinhNangBeta
 extends RefCounted
 ## Công tắc **tính năng beta**, mỗi bản mở rộng một công tắc (docs/10 §11). **Mặc định TẮT hết**: game chạy như 1.0.
 ##   "1.1" — "Bọc trăm trứng": chương 4 Phong Châu, Âu Cơ, tranh t9–t12, 11 trang Thư Tịch, tt26–tt28 (docs/10).
-##   "1.2" — chương 5 Thánh Gióng (docs/11).
+##   "1.2" — "Ngựa sắt": chương 5 Vũ Ninh, Thánh Gióng chơi được (docs/11).
 ##
 ## Mục dữ liệu thuộc một bản mang khóa `"beta": "<id>"` (chuong.json › chuong[], thu_tich.json › trang[], thanh_tuu.json › thanh_tuu[],
 ## truyen.json › tranh[]). Nơi nạp dữ liệu (Unlocks, ThuTich, ThanhTuu, TranhTruyen) lọc qua `cho_phep()`.
