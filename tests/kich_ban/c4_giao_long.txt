@@ -1,0 +1,50 @@
+# c4_giao_long.txt — Giao Long phòng 20 chương 4 (docs/10 §5, src/core/boss/giao_long.gd): Âu Cơ đi tới chum mực đang sáng → Hình Rồng 7 s
+# (Giao Long nổi hẳn, nhận ×1,5, bỏ đòn A) → chụp ảnh lúc có Hình Rồng → chum kế sáng sau 12 s → đi tới chum thứ hai → chụp lần hai. Luồng Q, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_giao_long.txt --seed=5 --bat-tu --chuong=4 --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu
+# Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c4_giao_long.txt <cờ trên> --toc=4
+# Sơ đồ c4_tru Bến Nước: khe nước hàng 2–8, chum `T` ở (3,15) (12,15) (8,20) — tâm (56,248) (200,248) (136,328); ô P (8,24) — tâm (136,392).
+# Chum sáng lần lượt theo thứ tự đó (chum đầu ~2 s sau gầm mở đầu 1,2 s), cách chum ≤ 18 px là mang Hình Rồng. Âu Cơ chạy 80 px/s.
+# Chưa có mục `kiem` cho chum / Hình Rồng (đề nghị `kiem giao_long` như `kiem moc_tinh` — bao-cao/choi-thu/2026-11-04-checklist-choi-thu-1.1.md);
+# đọc gián tiếp: vi_tri ≤ 18 px khỏi tâm chum, và máu trùm tụt nhanh gấp ≈ 2 lần so với đứng ở ô P (đo 04/11: 418 so với 187 trong 7 s).
+# Giá trị mong đợi: tests/kich_ban/README.md (mục c4_giao_long).
+
+# --- 1. Đầu trận: pha 1, máu đầy, đứng ở ô P ---
+cho 1.5
+kiem loai_phong          # trum
+kiem so_do               # c4_tru
+kiem trum_pha            # 1
+kiem trum_mau            # 6400/6400
+kiem mau                 # 85/85
+anh c4_giao_long_dau.png # Giao Long lặn mờ trong khe nước, chum chưa sáng
+
+# --- 2. Chờ chum đầu (56,248) sáng rồi đi tới: từ (136,392) hướng (−80, −144) ---
+cho 2.0
+anh c4_chum_sang.png     # chum trên trái đang sáng
+giu 135 330
+keo -15 -27 0.05
+cho 2.0
+nha
+kiem vi_tri              # ≈ 58,261 (≤ 18 px khỏi 56,248)
+cho 0.3
+kiem trum_mau            # mốc để so
+anh c4_hinh_rong.png     # Hình Rồng trên người Âu Cơ, Giao Long nổi hẳn
+
+# --- 3. Đứng tự đánh trong Hình Rồng ---
+cho 6.5
+kiem trum_mau            # tụt ≈ 400 sau mốc (×1,5; đứng ở P không Hình Rồng chỉ ≈ 190 trong cùng quãng)
+kiem trum_pha            # 1
+kiem mau                 # 85/85 (bất tử)
+
+# --- 4. Chum thứ hai (200,248) sáng sau 12 s kể từ lúc dùng chum đầu → đi sang phải ---
+cho 5.5
+anh c4_chum_2_sang.png
+giu 135 330
+keo 30 -3 0.05
+cho 1.8
+nha
+kiem vi_tri              # ≈ 187,247 (≤ 18 px khỏi 200,248)
+cho 0.3
+anh c4_hinh_rong_2.png
+cho 3.0
+kiem trum_mau            # tụt ≈ 370 trong 3,3 s (Hình Rồng lần 2)
+thoat
