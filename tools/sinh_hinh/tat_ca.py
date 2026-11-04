@@ -41,6 +41,7 @@ NHOM_D = [
     ("quai_c3", "kg_quai_c3", "sinh"),        # M4: 5 quái chương 3 + Mầm Gỗ (Rễ Quỷ thêm khung chui)
     ("trum_c3", "kg_trum_c3", "sinh"),        # M4: Rết Tinh (chuỗi chân bước), Mộc Tinh (thân phẳng + cành + giáp vỡ + rễ), trống đồng trên giá, dùi
     ("long_chau", "kg_long_chau", "sinh"),    # M4: Long Châu bay (4 khung xoáy); tay cầm ở kg_nhan_vat, ô lớn ở kgd_man, biểu tượng ở kgd_bieu_tuong
+    ("chum_muc", "kg_chum_muc", "sinh"),      # 1.1: chum mực trận Giao Long (ô T của c4_tru); Âu Cơ + lông bay ở kg_nhan_vat
 ]
 
 # Luồng D2 sửa danh sách này (đang là bộ pixel M0b/M1 cũ cho tile/UI/tranh tới khi D2 thay).

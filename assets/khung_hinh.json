@@ -7365,6 +7365,42 @@
   "ghi_chu": "lớp vỏ chương 3 của `z` (§4.1: tổ ong mật, bắn rơi hồi 5% máu). khep/he = tổ treo, ong bay; mo = ong vờn nhiều (lúc bắn được); mo_het_ngoc = tổ đã rơi vỡ dưới gốc, cọc VẪN ĐỨNG (vẫn chặn)",
   "don_vi": "px"
  },
+ "vat_the/chum_muc.png": {
+  "khung": [
+   176,
+   176
+  ],
+  "khung_px": [
+   176,
+   176
+  ],
+  "ti_le": 0.25,
+  "cot": 3,
+  "hang": 1,
+  "chan_px": [
+   88,
+   162
+  ],
+  "mieng_px": [
+   88,
+   64
+  ],
+  "hoat_canh": {
+   "tat": [
+    0
+   ],
+   "sang": [
+    1,
+    2
+   ]
+  },
+  "fps_goi_y": {
+   "sang": 3
+  },
+  "ti_hinh": 1.3,
+  "ghi_chu": "1.1 Chum mực (trận Giao Long, docs/10 §5; luồng B): ô `T` của c4_tru (chặn đi, không chặn đạn). Khung theo GiaoLongAI (cùng tên trường với trống Mộc Tinh — WorldView.drum_state): drum_lit(i) → sang (lặp 2 khung 3 fps: mực chàm sáng + vòng in nghệ quanh miệng), còn lại tat. mieng_px = tâm miệng chum. Gốc = chan_px ở đáy ô (WorldView._add_prop).",
+  "don_vi": "px"
+ },
  "vat_the/cua_trong.png": {
   "khung": [
    320,

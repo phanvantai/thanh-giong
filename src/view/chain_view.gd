@@ -124,6 +124,17 @@ static func dragon_piece(chuoi: Array, i: int, n: int, roaring: bool) -> String:
 	return "than_sau" if i > 1 else "than"
 
 
+## Giao Long (1.1, GiaoLongAI `surfaced`): lặn = chìm dưới nước — nhuộm chàm + mờ 0,55 (mọi mảnh nhận ×0,5); nổi (Hình Rồng) = màu in đủ.
+## AI khác / null → trắng (không đổi). Ví dụ: `ChainView.dive_mod(ai)` → Color(0.62, 0.74, 0.82, 0.55) khi `ai.surfaced` = false.
+const DIVE_MOD := Color(0.62, 0.74, 0.82, 0.55)
+
+
+static func dive_mod(ai: Object) -> Color:
+	if ai == null or ai.get("surfaced") == null:
+		return Color.WHITE
+	return Color.WHITE if bool(ai.get("surfaced")) else DIVE_MOD
+
+
 ## Cập nhật mỗi khung: gom mảnh cần vẽ của rồng + mọi trùm có chuỗi.
 func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -> void:
 	_t += delta
@@ -134,6 +145,10 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 		if e.alive and e.chain != null and e.chain.size() > 0:
 			var from := _items.size()
 			_add_boss(e, lag, delta, bool(flash_uids.get(e.uid, false)))
+			var dm := dive_mod(boss_ai_with(e, "hinh_rong_until"))
+			if dm != Color.WHITE:
+				for j in range(from, _items.size()):
+					_items[j]["mod"] = (_items[j].get("mod", Color.WHITE) as Color) * dm
 			_last_boss[e.uid] = _items.slice(from).filter(func(x: Dictionary) -> bool: return x.has("boss"))
 	_update_wreck(delta)
 	var p := w.player
@@ -755,7 +770,7 @@ func _draw_items(flash_layer: bool, dragon_layer: bool = false) -> void:
 			continue
 		if it.has("strip"):
 			layer.draw_set_transform(Vector2.ZERO)
-			RenderingServer.canvas_item_add_triangle_array(layer.get_canvas_item(), it["idx"], it["pts"], PackedColorArray([Color.WHITE]),
+			RenderingServer.canvas_item_add_triangle_array(layer.get_canvas_item(), it["idx"], it["pts"], PackedColorArray([it.get("mod", Color.WHITE)]),
 				it["uvs"], PackedInt32Array(), PackedFloat32Array(), (it["tex"] as Texture2D).get_rid())
 			continue
 		if it.has("circle"):
