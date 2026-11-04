@@ -16,6 +16,13 @@ const TRAIL_EVERY := 0.05
 const TRAIL_HEAD_EVERY := 0.1
 const ROAR_TIME := 0.3                 # dau_gam 0,3 s đầu Hóa Rồng và lúc sóng kết thúc
 const DRAGON_SHEET := "nhan_vat/rong_nuoc.png"
+## 1.2 Thánh Gióng (docs/11 §2 #3): tuyệt chiêu Ngựa Sắt = Hóa Rồng ở lõi; view vẽ ngựa sắt (khung `phi<i>`, đầu sang phải — sang trái lật
+## ngang, nghiêng ≤ HORSE_TILT theo hướng dọc) tại đầu chuỗi, lửa phun (`lua<j>`) ở `mieng`, vệt lửa (`vet_lua<j>`) thả ở đuôi chuỗi.
+const HORSE_SHEET := "nhan_vat/ngua_sat.png"
+const HORSE_TILT := 0.31               # rad (≈ 18°)
+const HORSE_FPS := 12.0
+const FIRE_TRAIL_EVERY := 0.06
+const FIRE_TRAIL_LIFE := 0.5
 const SHADOW_SHEET := "fx/bong_lan.png"
 
 var fx_under: FxView                   # vệt nước, sóng loang (WorldView gán)
@@ -152,7 +159,11 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 			_last_boss[e.uid] = _items.slice(from).filter(func(x: Dictionary) -> bool: return x.has("boss"))
 	_update_wreck(delta)
 	var p := w.player
-	if p.state == Player.State.DRAGON and p.dragon_chain != null and p.dragon_chain.size() > 0:
+	_age_fire_trail(delta)
+	if p.state == Player.State.DRAGON and p.dragon_chain != null and p.dragon_chain.size() > 0 and p.is_thanh_giong() \
+			and not _sheet(HORSE_SHEET).is_empty():
+		_add_horse(p, lag, delta)   # 1.2: ngựa sắt (không áp trang phục Long Quân — lớp Normal)
+	elif p.state == Player.State.DRAGON and p.dragon_chain != null and p.dragon_chain.size() > 0:
 		var from_d := _items.size()
 		_add_dragon(p, lag, delta)
 		for j in range(from_d, _items.size()):
@@ -165,6 +176,87 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 	_dragon_node.queue_redraw()
 	_fire.queue_redraw()
 	_flash.queue_redraw()
+
+
+var _fire_trail: Array[Dictionary] = []   # vệt lửa ngựa sắt: {pos, t, j}
+var _fire_trail_left: float = 0.0
+
+
+func _age_fire_trail(delta: float) -> void:
+	for f in _fire_trail:
+		f["t"] = float(f["t"]) + delta
+	while not _fire_trail.is_empty() and float(_fire_trail[0]["t"]) >= FIRE_TRAIL_LIFE:
+		_fire_trail.pop_front()
+
+
+## Số vệt lửa đang cháy (test).
+func fire_trail_count() -> int:
+	return _fire_trail.size()
+
+
+## Góc nghiêng + lật của ngựa sắt theo hướng `d`: [lật trái (bool), góc rad]. Ví dụ: `horse_pose(Vector2.LEFT)` → [true, 0.0].
+static func horse_pose(d: Vector2) -> Array:
+	if d.length_squared() < 0.0001:
+		d = Vector2.RIGHT
+	var left := d.x < -0.05
+	var tilt := clampf(atan2(d.y, absf(d.x)), -HORSE_TILT, HORSE_TILT)
+	return [left, -tilt if left else tilt]
+
+
+func _add_horse(p: Player, lag: float, delta: float) -> void:
+	var ch := p.dragon_chain
+	var sh := _sheet(HORSE_SHEET)
+	var meta: Dictionary = sh.get("meta", {})
+	var manh: Dictionary = sh.get("manh", {})
+	var shift := -p.vel * lag
+	var n := ch.size()
+	var head := ch.pos[0] + shift
+	# vệt lửa ở đuôi chuỗi (dưới ngựa)
+	_fire_trail_left -= delta
+	if _fire_trail_left <= 0.0:
+		_fire_trail_left = FIRE_TRAIL_EVERY
+		_fire_trail.append({"pos": ch.pos[n - 1] + shift, "t": 0.0, "j": _fire_trail.size() % 2})
+	for f in _fire_trail:
+		var m: Dictionary = manh.get("vet_lua%d" % int(f["j"]), {})
+		if m.is_empty():
+			continue
+		var a := 1.0 - float(f["t"]) / FIRE_TRAIL_LIFE
+		var kk := float(sh.get("k", 0.25)) * (0.6 + 0.5 * a)
+		_add_rot_piece(sh, m, f["pos"], Vector2.RIGHT, kk, false)
+		_items[_items.size() - 1]["mod"] = Color(1, 1, 1, clampf(a * 1.4, 0.0, 1.0))
+	# vùng chạm (như rồng): vòng chấm quanh đầu + đốt
+	for i in range(n - 1, -1, -1):
+		var hr := float(p.stats.get("dragon_radius", 14.0)) * (1.0 if i == 0 else 0.8)
+		_items.append({"halo": true, "center": ch.pos[i] + shift, "r": hr, "flash": false, "spin": _t * (1.6 if i % 2 == 0 else -1.6)})
+	var d := p.vel if p.vel.length_squared() > 1.0 else p.facing
+	var pose := horse_pose(d)
+	var left: bool = pose[0]
+	var rot: float = pose[1]
+	var k := float(sh.get("k", 0.25))
+	var body: Dictionary = manh.get("phi%d" % (int(_t * HORSE_FPS) % maxi(1, int(meta.get("so_phi", 4)))), {})
+	if body.is_empty():
+		_items.append({"circle": true, "center": head, "r": 14.0, "col": UiKit.MUC, "flash": false})
+		return
+	var sz := Vector2(float((body["khung"] as Array)[0]), float((body["khung"] as Array)[1]))
+	var tam := _vec2(body.get("tam", [sz.x / 2.0, sz.y / 2.0]))
+	_items.append({"tex": sh["tex"], "src": Rect2(float(body.get("x", 0)), float(body.get("y", 0)), sz.x, sz.y), "center": head,
+		"size": sz, "k": -k if left else k, "ky": k, "off": tam, "rot": rot, "flash": false})
+	# lửa phun phía trước miệng (nhịp 10 fps)
+	var lm: Dictionary = manh.get("lua%d" % (int(_t * 10.0) % 2), {})
+	if not lm.is_empty():
+		var mouth := (_vec2(meta.get("mieng", [0, 0])) - _vec2(meta.get("tam", [0, 0]))) * k
+		if left:
+			mouth.x = -mouth.x
+		var at := head + mouth.rotated(rot)
+		var lsz := Vector2(float((lm["khung"] as Array)[0]), float((lm["khung"] as Array)[1]))
+		_items.append({"tex": sh["tex"], "src": Rect2(float(lm.get("x", 0)), float(lm.get("y", 0)), lsz.x, lsz.y), "center": at,
+			"size": lsz, "k": -k if left else k, "ky": k, "off": _vec2(lm.get("tam", [0, lsz.y / 2.0])), "rot": rot, "flash": false})
+
+
+static func _vec2(a: Variant) -> Vector2:
+	if a is Array and (a as Array).size() >= 2:
+		return Vector2(float(a[0]), float(a[1]))
+	return Vector2.ZERO
 
 
 func _add_dragon(p: Player, lag: float, delta: float) -> void:

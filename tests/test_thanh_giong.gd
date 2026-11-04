@@ -1,5 +1,5 @@
 extends RefCounted
-## Trạng thái: LÕI XONG (RunState thanh_giong, char_p, Lớn Bổng, Ngựa Sắt = Hóa Rồng, băm). View/hình: xem các test "view"/"hinh" cuối file.
+## Trạng thái: LÕI + HÌNH + VIEW XONG (RunState, char_p, Lớn Bổng, Ngựa Sắt = Hóa Rồng, băm; tờ Gióng / ngựa sắt / bụi tre; tan mực; Tre Ngà). Chưa: ảnh Pixel 3.
 ## Test 1.2 Thánh Gióng chơi được (luồng B, docs/11 §2 #2–#5, §5): nhân vật suy từ chương 5, lưu / nạp, băm Long Quân + Âu Cơ không
 ## đổi, chỉ số Gióng (máu 80, tốc 84, hitbox 4, đệm Né 6), tuyệt chiêu Ngựa Sắt dùng đúng cơ chế Hóa Rồng, nội tại Lớn Bổng (+2 máu tối đa
 ## + hồi 2 mỗi phòng chiến đấu sạch, trần +30), tất định.
@@ -264,4 +264,107 @@ func test_lon_bong_qua_luot_that_va_tat_dinh(t: Object) -> bool:
 	var a := run_hash(21, {"nhan_vat": "thanh_giong", "go_loi": {"bat_tu": true, "long_khi": 100}}, 1500)
 	var b := run_hash(21, {"nhan_vat": "thanh_giong", "go_loi": {"bat_tu": true, "long_khi": 100}}, 1500)
 	t.eq(a, b, "cùng tiêu đề + cùng đầu vào → cùng băm")
+	return true
+
+
+# ---------------------------------------------------------------- hình + view (đọc lõi, không đổi trạng thái)
+
+func test_to_hinh_giong_cung_xuong_long_quan(t: Object) -> bool:
+	var fr: Dictionary = RulesData.read_json("res://assets/khung_hinh.json")
+	var tg: Dictionary = fr.get(WorldView.KEY_THANH_GIONG, {})
+	var lq: Dictionary = fr.get("nhan_vat/long_quan.png", {})
+	t.check(not tg.is_empty(), "khung_hinh.json có thanh_giong.png")
+	t.eq(tg.get("khung"), lq.get("khung"), "cùng cỡ khung")
+	t.eq(tg.get("chan"), lq.get("chan"), "cùng gốc chân")
+	t.eq(tg.get("tam_hitbox"), lq.get("tam_hitbox"), "cùng tâm hitbox")
+	var anims: Dictionary = tg.get("hoat_canh", {})
+	for k: String in (lq.get("hoat_canh", {}) as Dictionary).keys():
+		t.eq(anims.get(k), (lq["hoat_canh"] as Dictionary)[k], "cùng hoạt cảnh %s" % k)
+	t.check(anims.has("tan_muc"), "có khung tan thành mực")
+	t.eq((tg.get("neo_tay", []) as Array).size(), 24, "24 neo tay")
+	var img: Image = (load("res://assets/nhan_vat/thanh_giong.png") as Texture2D).get_image()
+	t.eq(img.get_width(), int(tg["cot"]) * int((tg["khung"] as Array)[0]), "bề rộng tờ khớp cot")
+	var ng: Dictionary = fr.get(ChainView.HORSE_SHEET, {})
+	var manh: Dictionary = ng.get("manh", {})
+	for nm: String in ["phi0", "phi1", "phi2", "phi3", "lua0", "lua1", "vet_lua0", "vet_lua1"]:
+		t.check(manh.has(nm), "ngựa sắt có mảnh %s" % nm)
+	t.check(ResourceLoader.exists("res://assets/" + ChainView.HORSE_SHEET), "có tờ ngua_sat.png")
+	t.check((fr.get(WorldView.KEY_TRE, {}) as Dictionary).get("hoat_canh", {}).has("sang"), "bụi tre có khung sang")
+	return true
+
+
+func test_view_chon_to_giong_va_tan_muc(t: Object) -> bool:
+	var v := WorldView.new()
+	v.frames = RulesData.read_json("res://assets/khung_hinh.json")
+	var w := sandbox(1, GIONG)
+	t.eq(v.player_sheet_key(w.player), WorldView.KEY_THANH_GIONG, "Gióng → tờ thanh_giong.png")
+	t.eq(v.player_sheet_key(sandbox(1, AU_CO).player), WorldView.KEY_AU_CO, "Âu Cơ giữ tờ au_co.png")
+	t.eq(v.player_sheet_key(sandbox(1).player), WorldView.KEY_PLAYER, "Long Quân giữ tờ long_quan.png")
+	t.near(WorldView.muc_tan_level(0.0), 0.0, 1e-6, "mới thua: chưa tan")
+	t.near(WorldView.muc_tan_level(WorldView.MUC_TAN_S * 0.5), 0.5, 1e-6, "nửa chừng")
+	t.near(WorldView.muc_tan_level(99.0), 1.0, 1e-6, "tan hẳn")
+	var m := v.muc_tan_material(0.25)
+	t.check(m != null and m.shader != null, "có shader muc_tan")
+	t.near(float(m.get_shader_parameter("tan")), 0.25, 1e-6, "đặt mức tan")
+	v.free()
+	return true
+
+
+func test_props_chapter_doc_vat_the(t: Object) -> bool:
+	t.eq(WorldView.props_chapter(4), 3, "chương 4 → vỏ chương 3 (như 1.1)")
+	for ch: int in [1, 2, 3]:
+		t.eq(WorldView.props_chapter(ch), ch, "chương %d giữ nguyên" % ch)
+	var r := RulesData.new()
+	r.props = {"theo_chuong": {"5": {"vo_chuong": 1}, "4": {"he_so_st": 1.5}}}
+	t.eq(WorldView.props_chapter(5, r), 1, "vat_the.json › theo_chuong.5.vo_chuong = 1")
+	t.eq(WorldView.props_chapter(4, r), 3, "thiếu vo_chuong → mặc định 4 → 3")
+	r.props = {}
+	t.eq(WorldView.props_chapter(5, r), 5, "chưa có chương 5 → giữ số (vỏ chương 1)")
+	return true
+
+
+func test_ngua_sat_ve_thay_rong_khong_doi_loi(t: Object) -> bool:
+	var fr: Dictionary = RulesData.read_json("res://assets/khung_hinh.json")
+	var cv := ChainView.new()
+	cv.setup(fr, null)
+	var w := sandbox(1, GIONG)
+	w.player.long_khi = 100.0
+	w.step(InputFrame.new(Vector2.ZERO, true))
+	t.eq(w.player.state, Player.State.DRAGON, "đang Ngựa Sắt")
+	for i in 20:
+		w.step(InputFrame.new(Vector2.LEFT))
+	var h := w.state_hash()
+	for i in 12:
+		cv.update_chains(w, 0.0, 0.016, {})
+	t.eq(w.state_hash(), h, "view không đổi lõi")
+	t.check(cv.drawn_count() > 0, "có mảnh vẽ")
+	t.check(cv.fire_trail_count() >= 1, "vệt lửa thả ở đuôi")
+	t.eq(cv._dr_on, false, "không dựng thân rồng")
+	var pose := ChainView.horse_pose(Vector2.LEFT)
+	t.check(bool(pose[0]) and is_zero_approx(float(pose[1])), "sang trái: lật, không nghiêng")
+	t.near(float(ChainView.horse_pose(Vector2(1, 1))[1]), ChainView.HORSE_TILT, 1e-6, "chéo xuống: nghiêng tối đa")
+	cv.free()
+	return true
+
+
+func test_bui_tre_va_tre_nga(t: Object) -> bool:
+	var w := sandbox(1, GIONG)
+	t.check(WorldView.tre_ai(w) == null and not WorldView.tre_nga_on(w), "không trùm → không bụi tre")
+	var e := dummy(w, w.player.pos + Vector2(0, -150), 1000.0)
+	e.kind = WorldView.TRE_BOSS_ID
+	var ai := GiaoLongAI.new()   # AI có cùng trường drum_* (luồng A dùng chung khuôn chum mực)
+	ai.drum_cells = [Vector2i(3, 20), Vector2i(8, 20), Vector2i(12, 20)]
+	ai.drum_until = PackedInt32Array([0, GiaoLongAI.LIT, 0])
+	ai.chum_lit = 1
+	e.ai.append(ai)
+	t.check(WorldView.tre_ai(w) == ai, "tìm được AI bụi tre theo id trùm")
+	t.check(WorldView.giao_long_ai(w) == null, "không vẽ chum / Hình Rồng cho trùm bụi tre")
+	t.eq(WorldView.tre_lit_index(ai), 1, "bụi đang sáng")
+	t.eq(WorldView.tre_state(w, Vector2i(8, 20)), "sang", "bụi sáng")
+	t.eq(WorldView.tre_state(w, Vector2i(3, 20)), "tat", "bụi khác tắt")
+	ai.hinh_rong_until = w.step_index + 60
+	ai.chum_last = 0
+	t.check(WorldView.tre_nga_on(w), "đang Tre Ngà")
+	t.check(WorldView.tre_nga_left(w) > 0.0, "còn giây Tre Ngà")
+	t.eq(WorldView.tre_state(w, Vector2i(3, 20)), "nho", "bụi vừa nhổ")
 	return true

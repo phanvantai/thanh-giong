@@ -3192,6 +3192,21 @@ func _on_events(events: Array[Dictionary]) -> void:
 				fx_over.burst(at, [AO_LONG_RING, UiKit.TRANG, UiKit.MUC], 22, 1.8, 0.5)
 			Events.DRAGON_ENDED when str(e.get("kieu", "")) == LongKhi.KIEU_TIEN:
 				pass   # Âu Cơ không hiện lại ở chỗ khác (đi bộ suốt) — không dấu chỗ đáp
+			Events.DRAGON_STARTED when _giong_on():
+				# Ngựa Sắt (1.2): lửa bùng quanh Gióng — vòng nghệ + vụn nghệ / nhũ / mực (không sóng nước, không gầm rồng).
+				_lk_tip_left = 0.0
+				fx_over.ring(at, 6.0, 30.0, 0.35, Color(TRE_NGA_COL, 0.95), 2.0, 2)
+				fx_over.burst(at, [TRE_NGA_COL, UiKit.NHU_SANG, UiKit.MUC], 18, 1.6, 0.5)
+				fx_under.play("no", at, "than", 0.0, 0.9)
+			Events.DRAGON_WAVE when _giong_on():
+				# Kết Ngựa Sắt = "Cú Đáp Rồng" ở lõi: vòng lửa nghệ tỏa tới bán kính + vòng mực mảnh (không sóng nước).
+				var rg := float(e.get("radius", 40.0))
+				fx_under.ring(at, 6.0, rg, 0.4, TRE_NGA_COL, 4.0, 3)
+				fx_under.ring(at, 4.0, rg * 0.8, 0.3, Color(UiKit.MUC, 0.8), 1.5, 2)
+				fx_under.play("no", at, "than", 0.0, rg / 24.0)
+				fx_over.burst(at, [TRE_NGA_COL, UiKit.TRANG, UiKit.MUC], 24, 1.8, 0.5)
+			Events.DRAGON_ENDED when _giong_on():
+				_land_mark_until = _t + LAND_MARK_S
 			Events.DRAGON_STARTED:
 				fx_under.play("song", at, "", 0.0, 1.4, 0.9)
 				fx_over.play("no", at, "than", 0.0, 0.9)
@@ -3588,6 +3603,11 @@ func _draw_chum_lit(w: World) -> void:
 		var q := c + d * (r + 4.0 + 3.0 * k)
 		_shadows.draw_colored_polygon(PackedVector2Array([q - d * 4.0, q + d.orthogonal() * 2.0, q + d * 1.0, q - d.orthogonal() * 2.0]),
 			AO_LONG_RING)
+
+
+## Lượt đang chơi Thánh Gióng (1.2) — chọn hiệu ứng lửa thay sóng nước cho sự kiện Hóa Rồng (lõi chung).
+func _giong_on() -> bool:
+	return rc != null and rc.world != null and rc.world.player != null and rc.world.player.is_thanh_giong()
 
 
 ## Bụi tre đang sáng (1.2 trận Yêu Khói Binh): vòng in nghệ nhấp 2 Hz đúng bán kính nhổ tre (`chum_r` / `tre_r` của AI, 18 px) dưới
