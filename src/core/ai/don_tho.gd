@@ -311,6 +311,8 @@ func _tick_burrow(enemy: Enemy, world: World) -> void:
 
 
 func _burrow_shot(enemy: Enemy, world: World) -> void:
+	if enemy.bullet_damage <= 0.0:   # 1.2 Mối Đất (`dan` null): chỉ trồi lên, không bắn
+		return
 	enemy.anim = "attack"
 	var facing_left := world.player.pos.x < enemy.pos.x
 	var muzzle := AIKit.muzzle_point(enemy, world, params, facing_left)
