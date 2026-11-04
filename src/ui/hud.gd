@@ -50,6 +50,8 @@ const HINT_TEXTS := {
 	"trum_ret_tinh": ["ui.goi_y.trum_ret_tinh", "Rết rẽ là 3 đốt cuối bắn ngang — đứng dọc theo thân; thấy vòng đỏ thì chạy ra"],
 	"trum_moc_tinh": ["ui.goi_y.trum_moc_tinh", "Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!"],
 	"trum_moc_tinh_pha_3": ["ui.goi_y.trum_moc_tinh_pha_3", "Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s"],
+	"trum_giao_long": ["ui.goi_y.trum_giao_long", "Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!"],
+	"trum_giao_long_pha_3": ["ui.goi_y.trum_giao_long_pha_3", "Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng"],
 	"cong": ["ui.goi_y.cong", "Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn"],
 }
 ## Story 007 (chơi thử chương 2 lượt 2 A lỗi 1): gợi ý pha 2 Hồ Tinh "Bản thật có lửa cáo sau lưng…" xếp sau dải "Hồ Tinh nổi giận!"

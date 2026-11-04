@@ -1,0 +1,279 @@
+{
+  "_ghi_chu": "Trùm chương 4 — Giao Long (docs/10 §4 #6–#7, §5). Con vật *tương truyền* (LNCQ › Hồng Bàng thị: 「往往為蛟龍所害」… 「以墨刺畫其身，為龍君之形」); trận đánh và cơ chế Chum mực → Hình Rồng là *sáng tạo của game*. Đầu + 9 đốt bơi vòng khe nước nửa trên c4_tru (duong_boi). Lặn: chỉ nhận ×0,5; người chơi chạm chum mực đang sáng (≤ 18 px) → Hình Rồng 7 s: nó nổi hẳn, nhận ×1,5, bỏ đòn A, đòn B thôi nhắm theo người chơi. Hết máu: lặn sâu bỏ đi (không có cảnh chết). Máu 4.700 (Ác Mộng ×1,6 = 7.520 do lõi nhân). Số khởi điểm — bot đo lại (§10 #4: trận 90–150 s, Hình Rồng trung vị ≥ 3 lần).",
+  "_luoc_do": {
+    "mau": "máu gốc (docs/10 §4 #6 ≈ 4.700)",
+    "v_tb": "hệ số V trung bình dự tính ≈ 0,70 (§5: lặn 0,5 / Hình Rồng 1,5) — bot đo lại",
+    "nguong_pha": "66% / 33%",
+    "giap": "lan (×0,5 khi lặn), noi (×1,5 khi người chơi đang mang Hình Rồng) — mọi mảnh, nhân với V mảnh",
+    "chum": "ban_kinh px (tâm người chơi – tâm ô `T`), hinh_rong s, dau s (chum đầu tiên sáng sau ngần này kể từ hết gầm mở đầu), sang_lai s (dùng xong → chum khác sáng sau), sang_lai_pha_3 s",
+    "goi_ran": "pha 3: quai (quái phụ), so_con, toi_da_song, chu_ky s, dau s (lần đầu sau khi vào pha 3), cach_nguoi_choi px",
+    "cho_sau_rong": "giây: người chơi đang tuyệt chiêu (Player.State.DRAGON) / vừa hết chưa đủ ngần này thì không ra đòn mới",
+    "manh": "Chain.from_parts: đầu (chính, hb 13, chạm 12) + 8 đốt + đuôi (×0,5, chạm 8) = đầu + 9 đốt",
+    "don": "A rinh_can: vòng ban_kinh dưới chân người chơi bao_truoc s → đầu vọt lên bờ cắn (lao_ra / lao_ve s), trong vòng nhận st; Hình Rồng thì bỏ · B/B2 loat_quat: so_loat loạt quạt so_vien viên xòe goc, cách nhip s, nhắm người chơi lúc bắt đầu (vạch báo mọi tia bao_truoc s — viên 16 > 15); Hình Rồng: hướng thẳng xuống, không nhắm · C song: dải rong px dọc mép nước bao_truoc s → st · D truon_bo: vạch rong px từ đầu về người chơi tới tường bao_truoc s → thân trườn qua (đầu vọt theo vạch), st · E (Ác Mộng pha 3) rinh_can hai lần (lan_can 2)",
+    "chu_ky_pha": "pha 1 A → B → C · pha 2 A → D → B2 → C · pha 3 A → B2 → D → C (Ác Mộng pha 3 E → B2 → D → C)"
+  },
+  "id": "giao_long",
+  "nhan": "tuong_truyen",
+  "nhan_tran_danh": "sang_tao",
+  "mau": 4700,
+  "v_tb": 0.7,
+  "nguong_pha": [
+    0.66,
+    0.33
+  ],
+  "ten_pha": [
+    "pha.giao_long.1",
+    "pha.giao_long.2",
+    "pha.giao_long.3"
+  ],
+  "bat_tu_chuyen_pha": 1.5,
+  "toc": 70,
+  "bay": false,
+  "cho_sau_rong": 1.0,
+  "nghi_giua_don": 1.1,
+  "dan_toi_da": 60,
+  "mo_dau": {
+    "gam": 1.2
+  },
+  "di_chuyen": {
+    "toc_boi": 70,
+    "toc_ve": 200,
+    "ve_toi_da": 3.0
+  },
+  "giap": {
+    "lan": 0.5,
+    "noi": 1.5
+  },
+  "chum": {
+    "ban_kinh": 18,
+    "hinh_rong": 7.0,
+    "dau": 2.0,
+    "sang_lai": 12.0,
+    "sang_lai_pha_3": 8.0
+  },
+  "goi_ran": {
+    "quai": "ran_suoi",
+    "so_con": 2,
+    "toi_da_song": 3,
+    "chu_ky": 12.0,
+    "dau": 2.0,
+    "cach_nguoi_choi": 48
+  },
+  "manh": [
+    {
+      "id": "dau",
+      "loai": "chinh",
+      "hinh": [
+        24,
+        24
+      ],
+      "hb": 13,
+      "he_so_nhan": 1.0,
+      "cham": 12
+    },
+    {
+      "id": "dot_1",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 12
+    },
+    {
+      "id": "dot_2",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_3",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_4",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_5",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_6",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_7",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_8",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "duoi",
+      "loai": "duoi",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    }
+  ],
+  "don": {
+    "A": {
+      "ten": "rinh_can",
+      "bao_truoc": 0.8,
+      "st": 26,
+      "ban_kinh": 20,
+      "lao_ra": 0.15,
+      "lao_ve": 0.4,
+      "lan_can": 1
+    },
+    "B": {
+      "ten": "loat_quat",
+      "bao_truoc": 0.6,
+      "st": 16,
+      "so_loat": 3,
+      "so_vien": 5,
+      "goc": 48,
+      "nhip": 0.3,
+      "toc_dan": 120,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0,
+      "dai_vach_toi_da": 200
+    },
+    "B2": {
+      "ten": "loat_quat",
+      "bao_truoc": 0.6,
+      "st": 16,
+      "so_loat": 4,
+      "so_vien": 5,
+      "goc": 48,
+      "nhip": 0.3,
+      "toc_dan": 120,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0,
+      "dai_vach_toi_da": 200
+    },
+    "C": {
+      "ten": "song",
+      "bao_truoc": 0.7,
+      "st": 22,
+      "rong": 32
+    },
+    "D": {
+      "ten": "truon_bo",
+      "bao_truoc": 0.8,
+      "st": 28,
+      "rong": 24,
+      "dai_toi_da": 320,
+      "lao_ra": 0.3,
+      "lao_ve": 0.5
+    }
+  },
+  "chu_ky_pha": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "A",
+      "D",
+      "B2",
+      "C"
+    ],
+    [
+      "A",
+      "B2",
+      "D",
+      "C"
+    ]
+  ],
+  "ac_mong_them": {
+    "chu_ky_pha": [
+      null,
+      null,
+      [
+        "E",
+        "B2",
+        "D",
+        "C"
+      ]
+    ],
+    "don": {
+      "E": {
+        "ten": "rinh_can",
+        "bao_truoc": 0.8,
+        "st": 26,
+        "ban_kinh": 20,
+        "lao_ra": 0.15,
+        "lao_ve": 0.4,
+        "lan_can": 2
+      }
+    },
+    "gan_vao": {},
+    "bi_dong": {}
+  }
+}

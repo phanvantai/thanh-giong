@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng. Duyệt RC 30/10 N8: quai.<id> cho 6 quái thường chương 1 (Tôm Binh, Cua Đá — don.kep \"kẹp càng\", Cá Kiếm, Ốc Mượn Hồn, Ốc Con; Sứa Lửa thêm don.cham) — mọi đòn có thể hạ người chơi có mẹo riêng (tests/test_bi_ha.gd).",
+  "_ghi_chu": "Mẹo theo nguyên nhân chết cho màn Kết quả (docs/05 §4.8). Luồng F giữ. Nhóm: vach_do (đòn có vạch/vòng đỏ báo trước), dan (đạn), cham (chạm thân), gai (ô gai, mây độc), trum.<id> (cơ chế của trùm). Mỗi nhóm {vi: [...], en: [...]}; xoay vòng. trum.<id>.don.<đòn> chọn theo `attack` của đòn trúng (chạm thân: `Enemy.contact_attack`, mặc định \"cham\"). Phòng Thuồng Luồng (c1_phu) không có tảng đá rời — chỉ có mỏm đá nhô ra hai bên vách. Story 005: quai.<id> (quái thường, cùng dạng trum.<id>: mẹo chung + don.<đòn>; chạm thân = don.cham) cho 5 quái chương 2; trum.cao_ba_duoi, trum.ho_tinh theo docs/03 §2.2, §4.2, §4.3. Bản giả `<id>_gia` dùng mẹo của bản thật. goi_y_trum.<id> = id gợi ý HUD (Hud.HINT_TEXTS, chữ ở chuoi.csv ui.goi_y.<id>) khi trùm hiện (mo_dau) và khi sang pha N (pha_N), mỗi gợi ý một lần (05 §7.3). vat.<nguồn> = mẹo cho đòn của vật thể không có chủ (source = id đòn: vo_dau, bay_kep, lau_chay). 29/10 (chơi thử B lỗi 4): trum.ngu_tinh (03 §3.3) — mọi đòn của trum/ngu_tinh.json + chạm thân; goi_y_trum.ngu_tinh (mo_dau, pha_2, pha_3 = sat_nung). Thêm trum.ho_tinh.don.cao_lua_doi, trum.moc_tinh.don.moc_cay / re_troi_chan: tests/test_bi_ha.gd::test_moi_don_cua_moi_trum_co_meo_rieng chốt mọi đòn của mọi trùm (rút từ assets/data/trum/*.json) có mẹo riêng. Duyệt RC 30/10 N8: quai.<id> cho 6 quái thường chương 1 (Tôm Binh, Cua Đá — don.kep \"kẹp càng\", Cá Kiếm, Ốc Mượn Hồn, Ốc Con; Sứa Lửa thêm don.cham) — mọi đòn có thể hạ người chơi có mẹo riêng (tests/test_bi_ha.gd). 1.1 (docs/10, chương 4 Phong Châu — luồng A): trum.ngac_ngu, trum.giao_long (mọi đòn + chạm thân), quai.<id> cho 6 quái chương 4; goi_y_trum.ngac_ngu = trum_phu (câu chung trùm phụ), goi_y_trum.giao_long = trum_giao_long / trum_giao_long_pha_3 (id gợi ý mới — chờ C thêm vào Hud.HINT_TEXTS; chữ ở chuoi.csv ui.goi_y.trum_giao_long*).",
   "vach_do": {
     "vi": [
       "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!",
@@ -405,6 +405,102 @@
           ],
           "en": [
             "Nightmare: a leaf-green ring under you is a binding root — step out within 0.6 s, or you stand rooted amid leaves and bursting roots."
+          ]
+        }
+      }
+    },
+    "ngac_ngu": {
+      "vi": [
+        "Ngạc Ngư bơi quanh mép hồ — đứng cách mép nước vài bước, nó chỉ với tới bằng cú đớp có vạch đỏ.",
+        "Thấy vạch đỏ từ đầu cá sấu là sắp đớp — bước ngang khỏi vạch rồi đánh vào đầu lúc nó rụt về."
+      ],
+      "en": [
+        "The Great Crocodile circles the pond's edge — stand a few steps back from the water; it only reaches you with a red-lined snap.",
+        "A red line from its head means a snap is coming — sidestep it, then hit the head as it pulls back."
+      ],
+      "don": {
+        "dop_bo": {
+          "vi": [
+            "Vạch đỏ từ mõm Ngạc Ngư là cú đớp bờ 0,6 s — bước ngang khỏi vạch, đừng lùi dọc theo vạch."
+          ],
+          "en": [
+            "The red line from the crocodile's snout is a bank snap in 0.6 s — step sideways off the line, not back along it."
+          ]
+        },
+        "quay_duoi": {
+          "vi": [
+            "Dải đỏ rộng từ đuôi là cú quẫy đuôi — ra khỏi dải trước 0,6 s."
+          ],
+          "en": [
+            "The wide red band from its tail is a tail lash — leave the band within 0.6 s."
+          ]
+        },
+        "phun_nuoc": {
+          "vi": [
+            "Ngạc Ngư há miệng là sắp phun quạt 7 tia nước — đứng xa thì khe giữa các tia rộng hơn."
+          ],
+          "en": [
+            "When the crocodile gapes it sprays a fan of 7 water shots — from farther away the gaps are wider."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Đứng sát mép hồ thì thân Ngạc Ngư bơi qua là chạm — lùi lên bờ một bước."
+          ],
+          "en": [
+            "Stand at the very edge and its swimming body touches you — step one pace back onto the shore."
+          ]
+        }
+      }
+    },
+    "giao_long": {
+      "vi": [
+        "Giao Long lặn thì chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng 7 s: nó nổi lên, chịu đòn gấp rưỡi và thôi rình cắn.",
+        "Dùng xong một chum, 12 s sau chum khác sáng (pha 3: 8 s) — đứng gần chum sắp sáng."
+      ],
+      "en": [
+        "Submerged, the Flood Dragon takes only half damage — touch the glowing ink jar to bear the Dragon Mark for 7 s: it surfaces, takes extra damage and stops lurking.",
+        "After you use a jar, another lights up 12 s later (phase 3: 8 s) — wait near the next one."
+      ],
+      "don": {
+        "rinh_can": {
+          "vi": [
+            "Vòng đỏ dưới chân là Giao Long sắp vọt lên cắn — chạy ra khỏi vòng trong 0,8 s; mang Hình Rồng thì nó không dám cắn."
+          ],
+          "en": [
+            "A red ring under your feet means the Flood Dragon is about to lunge and bite — leave it within 0.8 s; with the Dragon Mark it will not bite."
+          ]
+        },
+        "loat_quat": {
+          "vi": [
+            "Các vạch đỏ toả từ đầu là đường của mấy loạt quạt nước — đứng giữa hai vạch, đừng đứng trên vạch."
+          ],
+          "en": [
+            "The red lines from its head are the paths of the water volleys — stand between two lines, never on one."
+          ]
+        },
+        "song": {
+          "vi": [
+            "Dải đỏ dọc mép nước là sóng sắp vỗ — lùi xa bờ nước."
+          ],
+          "en": [
+            "The red band along the waterline is a wave about to crash — back away from the water."
+          ]
+        },
+        "truon_bo": {
+          "vi": [
+            "Vạch đỏ dài từ đầu xuống bờ là Giao Long sắp trườn lên — bước ngang khỏi vạch."
+          ],
+          "en": [
+            "A long red line from its head across the shore means it will crawl ashore — step sideways off the line."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Thân Giao Long chỉ chạm được khi đứng sát khe nước — lùi lên bờ."
+          ],
+          "en": [
+            "The Flood Dragon's body only touches you at the very edge of the channel — step back onto the shore."
           ]
         }
       }
@@ -844,6 +940,130 @@
           ]
         }
       }
+    },
+    "ran_suoi": {
+      "vi": [
+        "Rắn Suối vạch đường đỏ rồi lao — chỉ cú lao mới cắn được, chạy ngang khỏi vạch."
+      ],
+      "en": [
+        "A Stream Snake draws a red line, then lunges — only the lunge bites, so run sideways off the line."
+      ],
+      "don": {
+        "huc": {
+          "vi": [
+            "Rắn Suối lao theo vạch đỏ 0,6 s — chạy ngang khỏi vạch; đâm tường nó choáng, đánh lúc đó."
+          ],
+          "en": [
+            "The Stream Snake lunges along a red line after 0.6 s — run sideways; if it hits a wall it is stunned, strike then."
+          ]
+        }
+      }
+    },
+    "dia_trau": {
+      "vi": [
+        "Đỉa Trâu chết đứt làm hai Đỉa Con — đừng hạ nó ngay dưới chân."
+      ],
+      "en": [
+        "A Buffalo Leech splits into two Leechlings when it dies — don't finish it at your feet."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Đỉa Trâu bò chậm nhưng chạm là hút máu — giữ khoảng cách mà đánh."
+          ],
+          "en": [
+            "The Buffalo Leech crawls slowly but its touch drains you — keep your distance."
+          ]
+        }
+      }
+    },
+    "dia_con": {
+      "vi": [
+        "Đỉa Con chạy nhanh lao thẳng vào người — lùi vừa đánh."
+      ],
+      "en": [
+        "Leechlings rush straight at you — back off while you shoot."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Đỉa Con lao thẳng vào người — lùi vừa đánh, chúng yếu."
+          ],
+          "en": [
+            "Leechlings dash straight at you — back away and shoot, they are weak."
+          ]
+        }
+      }
+    },
+    "cua_suoi": {
+      "vi": [
+        "Cua Suối có vỏ cứng — đánh lúc nó giơ càng bắn, vỏ hở."
+      ],
+      "en": [
+        "The Stream Crab has a hard shell — hit it when it raises its claws to shoot."
+      ],
+      "don": {
+        "kep": {
+          "vi": [
+            "Cua Suối giơ hai càng là sắp kẹp — lùi khỏi vòng đỏ."
+          ],
+          "en": [
+            "When the Stream Crab raises both claws it will pinch — step out of the red ring."
+          ]
+        },
+        "ban": {
+          "vi": [
+            "Cua Suối bắn quạt ba viên ra hai bên — đứng trên hoặc dưới nó, không đứng ngang."
+          ],
+          "en": [
+            "The Stream Crab fires three-shot fans to both sides — stand above or below it, not level with it."
+          ]
+        }
+      }
+    },
+    "ca_tre_gai": {
+      "vi": [
+        "Cá Trê Gai xù gai là sắp bắn 8 gai tỏa tròn — đứng xa cho khe rộng."
+      ],
+      "en": [
+        "When the Spiny Catfish bristles it fires 8 spines in a ring — stay far so the gaps are wide."
+      ],
+      "don": {
+        "no_toa": {
+          "vi": [
+            "Cá Trê Gai xù gai 0,6 s rồi bắn 8 gai — đứng giữa hai gai, ở xa."
+          ],
+          "en": [
+            "The Spiny Catfish bristles for 0.6 s, then fires 8 spines — stand between two, far away."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Cá Trê Gai bò lại gần, chạm là mất máu — giữ khoảng cách."
+          ],
+          "en": [
+            "The Spiny Catfish crawls closer and its touch hurts — keep your distance."
+          ]
+        }
+      }
+    },
+    "chuon_chuon_ot": {
+      "vi": [
+        "Bầy Chuồn Chuồn Ớt bay vòng rồi từng con nháy và lao — thấy nháy thì bước ngang."
+      ],
+      "en": [
+        "A swarm of Red Dragonflies circles you, then each one flashes and darts — sidestep the flash."
+      ],
+      "don": {
+        "cham": {
+          "vi": [
+            "Chuồn Chuồn Ớt nháy 0,45 s rồi lao thẳng — bước ngang khỏi vạch của nó."
+          ],
+          "en": [
+            "A Red Dragonfly flashes for 0.45 s, then darts straight — step off its line."
+          ]
+        }
+      }
     }
   },
   "goi_y_trum": {
@@ -869,6 +1089,13 @@
     "moc_tinh": {
       "mo_dau": "trum_moc_tinh",
       "pha_3": "trum_moc_tinh_pha_3"
+    },
+    "ngac_ngu": {
+      "mo_dau": "trum_phu"
+    },
+    "giao_long": {
+      "mo_dau": "trum_giao_long",
+      "pha_3": "trum_giao_long_pha_3"
     }
   },
   "vat": {
