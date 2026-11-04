@@ -622,3 +622,28 @@ func test_tron_am(t: Object) -> bool:
 	var hu_db: float = linear_to_db(float(bh["mac_dinh"])) + float(bh.get("tron_db", 0.0))
 	t.check(nhac_db < hu_db - 3.0, "bus Nhac mặc định thấp hơn HieuUng ≥ 3 dB (%.1f / %.1f)" % [nhac_db, hu_db])
 	return true
+
+
+## Nhạc mỗi chương (chuong.json → `nhac`) có trong danh_sach.json và là bản lặp; chương 4 (bản 1.1, docs/10 §4 #15)
+## có bản riêng nh_c4, không mượn nh_c3. Trùm phụ / trùm chương 4 vẫn nh_trum (nhac_theo_phong).
+func test_nhac_chuong_co_ban_lap(t: Object) -> bool:
+	var m: Dictionary = _manifest()
+	var music: Dictionary = m.get("nhac", {}) as Dictionary
+	var rules := RulesData.get_default()
+	var mong: Array[String] = ["nh_c1", "nh_c2", "nh_c3", "nh_c4"]
+	for n: int in range(1, mong.size() + 1):
+		var ch: Dictionary = rules.chapter(n)
+		t.check(not ch.is_empty(), "chuong.json có chương %d" % n)
+		var id: String = str(ch.get("nhac", ""))
+		t.eq(id, mong[n - 1], "chương %d nhạc" % n)
+		t.check(music.has(id) and bool((music.get(id, {}) as Dictionary).get("lap", false)),
+			"chương %d: '%s' phải có trong danh_sach.json và là bản lặp" % [n, id])
+	var c4: Dictionary = music.get("nh_c4", {}) as Dictionary
+	t.eq(int(c4.get("so_o", 0)), 30, "nh_c4: 30 ô")
+	t.near(float(c4.get("nhip", 0)), 90.0, 0.001, "nh_c4: 90 BPM (30 ô = 80,0 s)")
+	var map: Dictionary = m.get("nhac_theo_phong", {}) as Dictionary
+	var quiet: Array = m.get("phong_yen", []) as Array
+	for loai: String in ["phu", "trum"]:
+		t.eq(AudioDirector.music_for_room(map, music, loai, "nh_c4", quiet), ["nh_trum", false], "chương 4 %s → nh_trum" % loai)
+	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c4", quiet), ["nh_c4", false], "chương 4 phòng thường → nh_c4")
+	return true
