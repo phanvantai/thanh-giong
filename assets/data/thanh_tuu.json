@@ -244,7 +244,7 @@
       }
     },
     {
-      "id": "tt26",
+      "id": "tt26", "beta": "1.1",
       "nhom": "truyen",
       "ngoc": 30,
       "dieu_kien": {
@@ -253,7 +253,7 @@
       }
     },
     {
-      "id": "tt27",
+      "id": "tt27", "beta": "1.1",
       "nhom": "ac_mong",
       "ngoc": 30,
       "dieu_kien": {
@@ -262,7 +262,7 @@
       }
     },
     {
-      "id": "tt28",
+      "id": "tt28", "beta": "1.1",
       "nhom": "trum",
       "ngoc": 20,
       "dieu_kien": {

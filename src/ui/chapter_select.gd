@@ -71,7 +71,7 @@ func _ready() -> void:
 	choice = choice.duplicate()
 	if Unlocks.chapter_state(Profile.data(), int(choice.get("chuong", 1))) != "mo":
 		choice["chuong"] = 1
-	_index = clampi(int(choice.get("chuong", 1)) - 1, 0, Unlocks.CHAPTER_COUNT - 1)
+	_index = clampi(int(choice.get("chuong", 1)) - 1, 0, Unlocks.chapter_count() - 1)
 	_build_top(vp)
 	_card_y = safe_top + 44.0 + roundf(maxf(0.0, vp.y - safe_top - 480.0) * 0.35)   # máy dài: dời khối xuống, bớt khoảng trống trên VÀO
 	_build_cards(vp)
@@ -125,7 +125,7 @@ func _build_cards(vp: Vector2) -> void:
 	_cards_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cards_root)
 	var profile := Profile.data()
-	for i in Unlocks.CHAPTER_COUNT:
+	for i in Unlocks.chapter_count():
 		var n := i + 1
 		var st := Unlocks.chapter_state(profile, n)
 		var b := Button.new()
@@ -237,7 +237,7 @@ func _on_card_pressed(i: int) -> void:
 
 ## Đổi thẻ ở giữa (vuốt / chạm thẻ bên / kịch bản `nut <tên chương>`).
 func set_index(i: int) -> void:
-	var j := clampi(i, 0, Unlocks.CHAPTER_COUNT - 1)
+	var j := clampi(i, 0, Unlocks.chapter_count() - 1)
 	if j == _index:
 		return
 	UiKit.ui_sound(self)

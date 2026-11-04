@@ -1041,7 +1041,7 @@ Bốn file mới cho buổi chơi thử Pixel 3 của chủ dự án (`bao-cao/c
 | 45 | vi_tri | `187,247` (13 px khỏi chum 200,248) |
 | 49 | trum_mau | `5544/6400` |
 
-**c4_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json`
+**c4_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json --beta` (đi từ Làng nên cần `--beta`; các kịch bản `--chuong=4` tự bật — docs/10 §11)
 
 | Dòng | Mục | Mong đợi |
 |---|---|---|

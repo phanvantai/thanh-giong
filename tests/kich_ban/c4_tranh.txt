@@ -1,7 +1,7 @@
 # c4_tranh.txt — tranh truyện chương 4 (docs/10 §4 #10, §8): Chọn chương › Phong Châu › VÀO lần đầu → t9 Chia con → t10 Phong Châu → lượt
 # (phòng 20, Giao Long) → hạ Giao Long (đi chum mực lấy Hình Rồng, rồi đứng tự đánh) → Kết quả → Về Làng → t11 Bến yên → t12 Xăm mình →
 # ket_2 → Làng. Hồ sơ mẫu day_du (đã thắng chương 1–3 → chương 4 mở; chưa xem tranh nào nên chuỗi chỉ có tranh chương 4). Luồng Q, 04/11/2026.
-# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_tranh.txt --seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu --ho-so=res://tests/ho_so/day_du.json
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_tranh.txt --seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu --ho-so=res://tests/ho_so/day_du.json --beta
 #       Tiếng Anh: thêm --ngon-ngu=en (nút đổi chữ: kịch bản này dùng chữ vi — chạy bản en bằng tay theo cùng đường, hoặc chép file đổi chữ nút).
 # Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c4_tranh.txt <cờ trên> --toc=4
 # Mục chính: chữ tranh vừa khung 4 dòng (docs/10 §8), nhãn đúng: t9, t10, t12 tuong_truyen; t11, ket_2 sang_tao. Giá trị mong đợi: tests/kich_ban/README.md.

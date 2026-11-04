@@ -29,8 +29,9 @@ static func clear_cache() -> void:
 	_data = {}
 
 
+## Thành tựu đang có. Mục mang khóa "beta" (tt26–tt28, bản 1.1) chỉ có khi tính năng beta bật (TinhNangBeta) — tắt thì 25 như 1.0.
 static func defs() -> Array:
-	return data().get("thanh_tuu", [])
+	return TinhNangBeta.loc(data().get("thanh_tuu", []))
 
 
 static func ids() -> PackedStringArray:

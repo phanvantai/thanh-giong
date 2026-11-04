@@ -60,13 +60,13 @@ static func _won(p: Dictionary, key: String, n: int) -> bool:
 static func pick_mode(p: Dictionary) -> Dictionary:
 	var built := Unlocks.built_chapters()
 	var last := 1
-	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
+	for n in range(1, Unlocks.chapter_count() + 1):
 		if not built.has(n):
 			continue
 		last = n
 		if not _won(p, "chuong_thang", n):
 			return {"chuong": n, "do_kho": "thuong"}
-	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
+	for n in range(1, Unlocks.chapter_count() + 1):
 		if built.has(n) and not _won(p, "ac_mong_thang", n):
 			return {"chuong": n, "do_kho": "ac_mong"}
 	return {"chuong": last, "do_kho": "ac_mong"}

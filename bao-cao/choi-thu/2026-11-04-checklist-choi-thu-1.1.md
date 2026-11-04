@@ -14,11 +14,21 @@ GODOT --headless --path . -s res://tools/phat_lai.gd     # mọi bản ghi c1–
 ```
 `GODOT` = `/Applications/Godot.app/Contents/MacOS/Godot`. **Chỉ `--headless` trên Mac**, không mở cửa sổ (`.claude/rules/llq-project-overrides.md` §1).
 
+## 0b. Bản mở rộng là TÍNH NĂNG BETA — mặc định TẮT (docs/10 §11)
+
+Bản build không cờ chạy y như 1.0 (3 chương, 30 trang Thư Tịch, 25 thành tựu). Cách bật:
+
+| Cách | Làm gì | Ghi chú |
+|---|---|---|
+| Trong game (mọi bản, kể cả release) | **Cài đặt → nhóm Giới thiệu → chạm 7 lần liên tiếp vào dòng "Phiên bản …"** (mỗi lần cách ≤ 1,5 s) | Hiện thông báo + dòng chàm "Tính năng beta: BẬT — chương 4 Phong Châu". Chạm 7 lần nữa để tắt. Lưu trong hồ sơ (`cai_dat.beta`); "Xóa dữ liệu" đưa về tắt |
+| Cờ thử (máy tính / bản debug qua pixel3.sh) | `--beta` bật · `--beta=0` tắt | `--chuong=4` tự bật. Cờ thắng thiết lập trong hồ sơ |
+| Bật sẵn cho mọi bản build | `project.godot` › `[llq]` `tinh_nang_beta=true` | Chỉ đổi khi chốt phát hành 1.1 |
+
 ## 1. Build, cài, chạy trên Pixel 3 (BUILD.md §6.1, `bao-cao/choi-thu/PIXEL3.md`)
 
 ```bash
 tools/pixel3.sh giu chu-du-an 90                          # giữ máy (dùng chung)
-LLQ_P3=chu-du-an tools/pixel3.sh choi --lang --ho-so=res://tests/ho_so/day_du.json   # build APK debug + cài + mở ở Làng
+LLQ_P3=chu-du-an tools/pixel3.sh choi --lang --ho-so=res://tests/ho_so/day_du.json --beta   # build APK debug + cài + mở ở Làng
 LLQ_P3=chu-du-an tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_au_co_phong1.txt --seed=5 --chuong=4 --phong=1 --long-khi=94 --bat-tu
 LLQ_P3=chu-du-an tools/pixel3.sh doi                      # chờ app tự thoát, in các dòng KIỂM
 LLQ_P3=chu-du-an tools/pixel3.sh lay_anh production/qa/evidence/1.1-bo-trung/c4_au_co/
@@ -31,7 +41,7 @@ Chỉ đụng gói `studio.boolery.laclongquan`; không gỡ / xóa `com.example
 
 | Cách | Cờ | Ghi chú |
 |---|---|---|
-| Đường người chơi (có tranh t9 → t10) | `--lang --ho-so=res://tests/ho_so/day_du.json` → Lên đường → thẻ IV Phong Châu → VÀO | `day_du` đã thắng chương 1–3 nên chương 4 mở (docs/10 §4 #3). Hồ sơ mạnh nhất (Mặt Trống đủ, vũ khí cấp 5) — chương 4 Thường sẽ dễ |
+| Đường người chơi (có tranh t9 → t10) | `--lang --ho-so=res://tests/ho_so/day_du.json --beta` → Lên đường → thẻ IV Phong Châu → VÀO | `day_du` đã thắng chương 1–3 nên chương 4 mở (docs/10 §4 #3). Hồ sơ mạnh nhất (Mặt Trống đủ, vũ khí cấp 5) — chương 4 Thường sẽ dễ |
 | Hồ sơ chuẩn cân bằng | thêm `--ho-so=res://tests/ho_so/giua_game.json --chuong=4` | Hồ sơ bot đo 32,0% Thường. `giua_game` chưa thắng chương 3 nên đi qua Chọn chương thì chương 4 còn khóa; cờ `--chuong=4` vào thẳng |
 | Vào thẳng một phòng | `--chuong=4 --phong=N [--the-tu-dong]` | **Cờ có sẵn** (`src/main.gd`, `--chuong` + `--phong`); `--the-tu-dong` cho N−2 thẻ như người thật (phòng 10 = 8 thẻ, phòng 20 = 18) |
 | Ngạc Ngư | `--chuong=4 --phong=10 --the-tu-dong --het-sau=0 --seed=3` | trùm phụ |

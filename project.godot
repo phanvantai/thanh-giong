@@ -124,6 +124,11 @@ pointing/emulate_touch_from_mouse=true
 locale/translations=PackedStringArray("res://localization/chuoi.vi.translation", "res://localization/chuoi.en.translation")
 locale/fallback="vi"
 
+[llq]
+
+; Tính năng beta (bản mở rộng 1.1 "Bọc trăm trứng", docs/10 §11). false = mặc định tắt, người chơi bật bằng 7 lần chạm vào dòng Phiên bản ở Cài đặt.
+tinh_nang_beta=false
+
 [physics]
 
 common/physics_ticks_per_second=60

@@ -10,7 +10,8 @@ extends RefCounted
 ##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
 
 const CHAPTERS_PATH := "res://assets/data/chuong.json"
-## Số chương có thẻ ở Chọn chương (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3). Chương chưa có hàng trong chuong.json → "sap_co".
+## Số chương tối đa (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3). Số thẻ thật ở Chọn chương = `chapter_count()` (tính năng
+## beta tắt → 3). Chương chưa có hàng trong chuong.json → "sap_co".
 const CHAPTER_COUNT := 4
 const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
 
@@ -60,17 +61,27 @@ static func forge_open(profile: Dictionary) -> bool:
 	return int(profile.get("vo_so", 0)) >= LO_DUC_SHELLS
 
 
-## Chương đã có nội dung chơi được (`assets/data/chuong.json` › chuong[].id). M2: [1].
+## Chương đã có nội dung chơi được (`assets/data/chuong.json` › chuong[].id). Chương mang khóa "beta" chỉ có khi tính năng beta bật
+## (TinhNangBeta, docs/10 §11) — tắt thì như 1.0: [1, 2, 3].
 static func built_chapters() -> Array:
 	if _built_cache.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTERS_PATH)) if FileAccess.file_exists(CHAPTERS_PATH) else null
 		if parsed is Dictionary:
 			for c: Variant in (parsed as Dictionary).get("chuong", []):
-				if c is Dictionary:
+				if c is Dictionary and TinhNangBeta.cho_phep(c):
 					_built_cache.append(int((c as Dictionary).get("id", 0)))
 		if _built_cache.is_empty():
 			_built_cache.append(1)
 	return _built_cache
+
+
+static func clear_cache() -> void:
+	_built_cache.clear()
+
+
+## Số thẻ ở Chọn chương: CHAPTER_COUNT (4) khi tính năng beta bật, 3 (như 1.0) khi tắt.
+static func chapter_count() -> int:
+	return CHAPTER_COUNT if TinhNangBeta.bat() else TinhNangBeta.SO_CHUONG_GOC
 
 
 ## Luật mở chương (02 §9): chương 1 có sẵn, chương n+1 mở khi thắng chương n ở Thường (chương 4: thắng chương 3 Thường; Ác Mộng

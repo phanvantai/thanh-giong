@@ -51,7 +51,7 @@ static func clear_cache() -> void:
 static func pictures() -> Array:
 	var out: Array = []
 	for p: Variant in data().get("tranh", []):
-		if p is Dictionary:
+		if p is Dictionary and TinhNangBeta.cho_phep(p):   # t9–t12 (bản 1.1) chỉ khi tính năng beta bật
 			out.append(p)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("thu_tu", 0)) < int(b.get("thu_tu", 0)))
 	return out

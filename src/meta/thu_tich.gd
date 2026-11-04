@@ -36,8 +36,9 @@ static func groups() -> Array:
 	return data().get("nhom", [])
 
 
+## Trang đang có. Trang mang khóa "beta" (bản 1.1) chỉ có khi tính năng beta bật (TinhNangBeta, docs/10 §11) — tắt thì 30 trang như 1.0.
 static func pages() -> Array:
-	return data().get("trang", [])
+	return TinhNangBeta.loc(data().get("trang", []))
 
 
 ## Trang mở đầu "Về những truyền thuyết này".

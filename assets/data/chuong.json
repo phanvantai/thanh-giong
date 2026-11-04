@@ -116,7 +116,7 @@
       "ac_mong": { "giam_bao_hoa": 0.2, "nhan": "#A4ACD8", "ap_quai": false }
     },
     {
-      "id": 4,
+      "id": 4, "beta": "1.1",
       "_ghi_chu": "Chương 4 Phong Châu (1.1 \"Bọc trăm trứng\", docs/10 §4, §6). Âu Cơ chơi (suy từ chương, §4 #2). 10 sơ đồ chiến đấu c4_01–c4_10 dùng lại bố cục + nền c3 (bỏ c3_06, c3_08): c4_01←c3_01, 02←02, 03←03, 04←04, 05←05, 06←07, 07←09, 08←10, 09←11, 10←12 — nhịp như chương 3 (c4_09 Thác Đồi, c4_10 Lối Rễ cấp 3 từ 12; c4_07 từ 16; c4_08 Vòng Đa Làng chỉ phòng 19 ×3). Luật c3_06 ×0 ở phòng 18 bỏ: chương 4 không còn sơ đồ vong_dao nào khác c4_08. Vật thể: vat_the.json › theo_chuong.4 (= chương 3). c4_phu = bố cục + nền hồ c1_phu (Ngạc Ngư), c4_tru Bến Nước (Giao Long, nền mới). Quái §6: Rắn Suối + Đỉa Trâu phòng 1, Chuồn Chuồn Ớt 2, Cá Trê Gai 3, Cua Suối 4. he_so_so 2,2, tran_dan 60 (§6). Nhạc: nh_c4 Bến Phong Châu (§4 #15, tools/sinh_am/nhac.py); trùm phụ / trùm vẫn nh_trum. `nhuom` = bảng màu nhuộm c4 lúc chạy (§4 #14, tiền lệ ac_mong.gd; view đọc — chờ luồng B). Máu / sát thương quái và máu Giao Long đã cân bằng bot 04/11/2026 (bao-cao/2026-11-04-can-bang-c4-1.1.md: trung_binh + giua_game thắng 32,0%, phòng chết trung vị 12).",
       "thu_tu_phong": ["chien_dau", "chien_dau", "chien_dau", "chien_dau", "mieu",
                        "chien_dau", "chien_dau", "chien_dau", "chien_dau", "phu",

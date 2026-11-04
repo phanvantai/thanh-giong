@@ -146,7 +146,7 @@
       "doi_chieu": "§9 bảng 9.2 dòng 12–15"
     },
     {
-      "id": "t9_chia_con",
+      "id": "t9_chia_con", "beta": "1.1",
       "thu_tu": 9,
       "luc_hien": "truoc_chuong_4",
       "hinh": "tranh/t9_chia_con.png",
@@ -162,7 +162,7 @@
       "doi_chieu": "§10 bảng 10.2 dòng 1–3"
     },
     {
-      "id": "t10_phong_chau",
+      "id": "t10_phong_chau", "beta": "1.1",
       "thu_tu": 10,
       "luc_hien": "sau_t9",
       "hinh": "tranh/t10_phong_chau.png",
@@ -178,7 +178,7 @@
       "doi_chieu": "§10 bảng 10.2 dòng 4–6"
     },
     {
-      "id": "t11_ben_yen",
+      "id": "t11_ben_yen", "beta": "1.1",
       "thu_tu": 11,
       "luc_hien": "thang_chuong_4",
       "hinh": "tranh/t11_ben_yen.png",
@@ -194,7 +194,7 @@
       "doi_chieu": "§10 bảng 10.2 dòng 7"
     },
     {
-      "id": "t12_xam_minh",
+      "id": "t12_xam_minh", "beta": "1.1",
       "thu_tu": 12,
       "luc_hien": "sau_t11",
       "hinh": "tranh/t12_xam_minh.png",

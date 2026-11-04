@@ -138,3 +138,15 @@ Thứ tự công việc: A, B, C làm song song → hợp nhất → bot học C
 5. Bot `hoan_hao` chết 0 lần ở chương 4.
 6. Không thiếu khóa dịch nào (vi và en). Không có từ cấm (§4 #12). Mọi mục mới đều có nhãn `tuong_truyen` hoặc `sang_tao`; không mục nào còn để `chua_doi_chieu`.
 7. Hình trên Pixel 3 và AAB ≤ 150 MB: **NOT ASSESSED** trong phiên này. Phải làm trước khi nộp store.
+
+## 11. Công tắc tính năng beta (04/11/2026, chủ dự án yêu cầu)
+
+Chủ dự án muốn gộp 1.1 vào `main` mà chưa mở cho người chơi. Toàn bộ bản mở rộng nằm sau công tắc **tính năng beta**, **mặc định tắt**.
+
+- **Code:** `src/meta/tinh_nang_beta.gd` (`TinhNangBeta.bat()`). Mục dữ liệu mới mang khóa `"beta": "1.1"`: chương 4 trong `chuong.json`, 11 trang `thu_tich.json`, tt26–tt28 `thanh_tuu.json`, t9–t12 `truyen.json`. Bốn nơi nạp lọc theo công tắc: `Unlocks.built_chapters()` / `chapter_count()`, `ThuTich.pages()`, `ThanhTuu.defs()`, `TranhTruyen.pictures()`.
+- **Tắt** (mặc định): như 1.0 — 3 thẻ chương, 30 trang Thư Tịch, 25 thành tựu, 8 tranh. Thử thách ngày vốn đã không có chương 4 (§4 #3).
+- **Thứ tự quyết định:** ép của test/tool → cờ lệnh `--beta` / `--beta=0` (`--chuong=4` tự bật) → hồ sơ `cai_dat.beta` → `project.godot` `llq/tinh_nang_beta` (false).
+- **Bật trong game:** Cài đặt → Giới thiệu → chạm 7 lần liên tiếp vào dòng "Phiên bản" (cách nhau ≤ 1,5 s). Chạm 7 lần nữa để tắt.
+- **Lượt chương 4 đang dở** khi tắt công tắc vẫn nạp và chơi tiếp được (dữ liệu chương không bị xóa, chỉ bị ẩn khỏi Chọn chương).
+- **Test:** `tests/run_tests.gd` ép bật trước mỗi test. `tests/test_tinh_nang_beta.gd` kiểm lúc tắt (như 1.0), lúc bật, cờ lệnh, hồ sơ, 7 lần chạm.
+- **Mở cho mọi người chơi (phát hành 1.1):** đặt `tinh_nang_beta=true` trong `project.godot`, hoặc xóa khóa `"beta"` khỏi dữ liệu.
