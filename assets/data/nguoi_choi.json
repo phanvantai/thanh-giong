@@ -81,7 +81,7 @@
   "trum_phu_hoi_mau": 0.2,
   "nhan_vat": {
     "_ghi_chu": "1.1 Bọc trăm trứng (docs/10 §4 #2 #9, §7; luồng B). Nhân vật SUY TỪ CHƯƠNG (`theo_chuong`): chương không có trong bảng = lac_long_quan (mọi số ở trên). Bảng của nhân vật khác ghi đè khóa cùng tên (World.char_p: mau_toi_da, toc_chay, hb_dan, dem_ne); `tien_khi` thay `long_khi.moi_*`; `ao_long_tien` thay Hóa Rồng (đi bộ, bất tử, lông tự bắn, kết Cánh Hạ); `long_vu` = lông tự tìm (nội tại mỗi \"Né!\" + lông của Áo Lông Tiên). Hệ số × ATK, không nhân W, không chí mạng.",
-    "theo_chuong": {"4": "au_co"},
+    "theo_chuong": {"4": "au_co", "5": "thanh_giong"},
     "au_co": {
       "mau_toi_da": 85,
       "toc_chay": 80,
@@ -114,6 +114,19 @@
         "canh_ha_he_so": 3.0,
         "canh_ha_day_lui": 24,
         "bat_tu_sau": 1.0
+      }
+    },
+    "thanh_giong": {
+      "_ghi_chu": "1.2 Ngựa sắt (docs/11 §2 #2–#5; luồng B). Vỏ mới, lõi rồng: tuyệt chiêu Ngựa Sắt dùng ĐÚNG Hóa Rồng (long_khi.* ở trên, cùng số, cùng băm) — chỉ ghi đè máu / tốc / hitbox / đệm Né qua World.char_p. Nội tại Lớn Bổng (兒身驟大, N1): mỗi phòng chiến đấu (chien_dau / tinh_anh) sạch +2 máu tối đa và hồi 2, trần +30 (96 ở phòng 10, 110 ở phòng 20).",
+      "beta": "1.2",
+      "mau_toi_da": 80,
+      "toc_chay": 84,
+      "hb_dan": 4,
+      "dem_ne": 6,
+      "lon_bong": {
+        "mau_moi_phong": 2,
+        "hoi_moi_phong": 2,
+        "tran": 30
       }
     }
   }

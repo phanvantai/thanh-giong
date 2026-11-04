@@ -13,6 +13,9 @@ const RULES_VERSION: int = 4
 ## tăng `save_version`. Tiêu đề / bản lưu chỉ ghi khóa `nhan_vat` khi KHÔNG phải Long Quân → băm mọi lượt Long Quân như bản 1.0.
 const LAC_LONG_QUAN := "lac_long_quan"
 const AU_CO := "au_co"
+## 1.2 (docs/11 §2 #2–#4): Thánh Gióng — vỏ mới, lõi rồng (tuyệt chiêu Ngựa Sắt = Hóa Rồng), chương 5.
+const THANH_GIONG := "thanh_giong"
+const NHAN_VAT_HOP_LE: PackedStringArray = [AU_CO, THANH_GIONG]
 
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
@@ -24,7 +27,7 @@ var rule_settings: Dictionary = {"hoa_rong_tu_dong": false, "luot_dau_tien": fal
 var profile: Dictionary = {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []}
 var weapon_id: String = "lao_dong"
 var debug: Dictionary = {}             # {"bat_tu": bool} — chỉ kiểm thử (--bat-tu); có trong tiêu đề vì đổi luật
-var nhan_vat: String = LAC_LONG_QUAN   # "lac_long_quan" | "au_co" (1.1) — tiêu đề có khóa thì theo khóa, không thì suy từ chương
+var nhan_vat: String = LAC_LONG_QUAN   # "lac_long_quan" | "au_co" (1.1) | "thanh_giong" (1.2) — tiêu đề có khóa thì theo khóa, không thì suy từ chương
 
 # --- Tiến trình trong lượt ---
 var room_index: int = 1
@@ -51,6 +54,7 @@ var rng_state: Dictionary = {}         # trạng thái RngStreams ở đầu ph�
 var awaiting_revive: bool = false      # `cho_hoi_sinh` (04 §8)
 var step_index: int = 0                # bước mô phỏng ở đầu phòng
 var shots_fired: int = 0
+var lon_bong: int = 0                  # 1.2 Thánh Gióng: máu tối đa đã thêm nhờ Lớn Bổng (trần `nhan_vat.thanh_giong.lon_bong.tran`); chỉ vào to_dict khi Gióng
 
 
 func weapon_level() -> int:
@@ -103,8 +107,13 @@ func is_au_co() -> bool:
 	return nhan_vat == AU_CO
 
 
+## Lượt này chơi Thánh Gióng (1.2).
+func is_thanh_giong() -> bool:
+	return nhan_vat == THANH_GIONG
+
+
 ## Nhân vật của chương (`nguoi_choi.json › nhan_vat.theo_chuong`, khóa là số chương dạng chuỗi). Không có dòng = Long Quân.
-## `rules` null = bản dữ liệu dùng chung. Ví dụ: `RunState.nhan_vat_cho_chuong(4)` → "au_co"; `(1)` → "lac_long_quan".
+## `rules` null = bản dữ liệu dùng chung. Ví dụ: `RunState.nhan_vat_cho_chuong(4)` → "au_co"; `(5)` → "thanh_giong"; `(1)` → "lac_long_quan".
 static func nhan_vat_cho_chuong(p_chapter: int, rules: RulesData = null) -> String:
 	var r := rules if rules != null else RulesData.get_default()
 	var nv: Variant = r.player.get("nhan_vat", {})
@@ -114,11 +123,12 @@ static func nhan_vat_cho_chuong(p_chapter: int, rules: RulesData = null) -> Stri
 	if not (tc is Dictionary):
 		return LAC_LONG_QUAN
 	var id := str((tc as Dictionary).get(str(p_chapter), LAC_LONG_QUAN))
-	return id if id == AU_CO else LAC_LONG_QUAN
+	return _valid_nhan_vat(id)
 
 
 static func _valid_nhan_vat(v: Variant) -> String:
-	return AU_CO if str(v) == AU_CO else LAC_LONG_QUAN
+	var id := str(v)
+	return id if NHAN_VAT_HOP_LE.has(id) else LAC_LONG_QUAN
 
 
 ## Tiêu đề lượt cho bản phát lại (docs/07 §7). Seed dạng chuỗi.
@@ -170,6 +180,8 @@ func to_dict() -> Dictionary:
 	var d := _dict_core()
 	if nhan_vat != LAC_LONG_QUAN:
 		d["nhan_vat"] = nhan_vat   # chỉ khi khác Long Quân: băm (`state_hash` gồm to_dict) + bản lưu Long Quân như 1.0
+	if nhan_vat == THANH_GIONG:
+		d["lon_bong"] = lon_bong   # chỉ khi Gióng: băm Long Quân / Âu Cơ không đổi
 	return d
 
 
@@ -263,4 +275,5 @@ static func from_dict(d: Dictionary) -> RunState:
 	s.step_index = int(d.get("buoc", 0))
 	s.shots_fired = int(d.get("so_don", 0))
 	s.nhan_vat = _valid_nhan_vat(d.get("nhan_vat", LAC_LONG_QUAN))   # bản lưu 1.0 (thiếu khóa) = Long Quân
+	s.lon_bong = maxi(0, int(d.get("lon_bong", 0))) if s.nhan_vat == THANH_GIONG else 0
 	return s

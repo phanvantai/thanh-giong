@@ -32,7 +32,7 @@ var shots_fired: int = 0        # số đòn chính đã bắn trong lượt (S�
 # --- M2 ---
 var shield_hits: int = 0        # Trống Hộ Mệnh (Mặt Trống): số đòn khiên còn chặn trong phòng trùm phụ / trùm
 var room_hit_taken: bool = false  # đã mất máu trong phòng này chưa (Rùa Che: đòn đầu tiên mỗi phòng giảm 50% / 100%)
-# --- 1.1 Âu Cơ (World._init_common đặt từ RunState.nhan_vat; chỉ vào băm khi là Âu Cơ) ---
+# --- 1.1 Âu Cơ / 1.2 Thánh Gióng (World._init_common đặt từ RunState.nhan_vat; chỉ vào băm khi là Âu Cơ — Gióng: RunState.lon_bong) ---
 var nhan_vat: String = RunState.LAC_LONG_QUAN
 var feather_cd: int = 0         # Áo Lông Tiên: số bước tới loạt lông kế (0 = bắn ở bước này)
 
@@ -57,6 +57,28 @@ func state_name() -> String:
 ## Lượt này là Âu Cơ (1.1).
 func is_au_co() -> bool:
 	return nhan_vat == RunState.AU_CO
+
+
+## Lượt này là Thánh Gióng (1.2, docs/11 §2 #3): tuyệt chiêu Ngựa Sắt = Hóa Rồng (`LongKhi.kieu` = "rong", `is_au_co()` false).
+func is_thanh_giong() -> bool:
+	return nhan_vat == RunState.THANH_GIONG
+
+
+## Lớn Bổng (1.2, docs/11 §2 #4 — 兒身驟大, N1): sạch một phòng chiến đấu (`RoomRunner.COMBAT_TYPES`) → +`mau_moi_phong` máu tối đa
+## (tới trần `tran` cộng dồn trong lượt, `RunState.lon_bong`) rồi hồi `hoi_moi_phong` (vẫn hồi khi đã chạm trần). World.push_event gọi
+## ở `room_cleared`. Trả số máu tối đa vừa thêm. Ví dụ: Gióng 80 máu sạch 8 phòng chiến đấu → 96 máu tối đa ở phòng 10.
+func lon_bong(world: World, room_type: String) -> int:
+	if not is_thanh_giong() or state == State.DEAD or not RoomRunner.COMBAT_TYPES.has(room_type):
+		return 0
+	var t := World.char_table(world.rules, nhan_vat)
+	var per := maxi(0, int(RulesData.num(t, "lon_bong/mau_moi_phong", 2.0)))
+	var cap := maxi(0, int(RulesData.num(t, "lon_bong/tran", 30.0)))
+	var add := clampi(cap - world.state.lon_bong, 0, per)
+	if add > 0:
+		world.state.lon_bong += add
+		hp_max += add
+	world.heal_player(maxi(0, int(RulesData.num(t, "lon_bong/hoi_moi_phong", 2.0))))
+	return add
 
 
 ## Cờ chung "đang tuyệt chiêu" (Hóa Rồng hoặc Áo Lông Tiên) — kỹ năng, AI, HUD, view đọc cờ này thay cho tên Hóa Rồng.
