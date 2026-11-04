@@ -456,3 +456,54 @@ không dục hóa Âu Cơ. Đã sửa theo rà chéo:
 - **`vu_khi_long_chau`:** "Yêu Binh" → "Yêu Binh Khiên" / "Demon Shieldbearers" cho khớp `chuoi.csv`.
 - **t5 en:** "Long Quân set out." → "Long Quân went to end it." (giữ nhân quả trừ yêu).
 - **Không sửa:** t5 vi (165 ký tự), t7 en (166), `ket` en (164) quá mức mềm ~160 ký tự, nhưng đo bằng font thật vẫn 4 dòng và test đạt.
+
+## 10. Bản 1.1 "Bọc trăm trứng" — chương 4 Phong Châu (04/11/2026, Agent C ký theo docs/10)
+
+Ký t9–t12, thẻ `ket_2`, 11 trang Thư Tịch chương 4 và 2 thành tựu (docs/10 §4 #10, #11). Nguồn mới: **`n1_hong_bang_11`** = bản raw Wikisource
+`嶺南摭怪/鴻龐氏傳` (`action=raw`), trưởng nhóm tải ngày **04/11/2026** (docs/10 §3); khóa có trong `nguon` của cả `truyen.json` và `thu_tich.json`.
+`n2_hong_bang` (Nguyễn Hữu Vinh) và `n6_con_rong_chau_tien` như §9.1. **Không mục nào của 1.1 để `chua_doi_chieu`.**
+
+### 10.1. Nguyên văn (chép nguyên từ bản raw, dòng 29, 31, 33)
+
+**Dòng 29 — bọc trăm trứng, chia con (có câu 「我是龍種」):**
+
+> 龍君與嫗姬居期年而生一胞，以為不祥，棄諸原野。過六、七日，胞中開出百卵，一卵生一男，乃取歸而養之。不勞乳哺，各自長成。秀麗奇異，智勇俱全，人人畏服，謂其非常之兆。龍君久居水國，兄弟母子獨居，思歸北國。行至境上，黃帝聞之懼，分兵御塞外。母子不得歸，回南國，呼龍君曰：「逋乎何在，使吾母子寡居，日夜悲傷。」龍君忽來，遇於曠野。嫗姬曰：「妾本北國人，與君相處，生百男。不同鞠育，使無夫無婦之人，徒自傷耳。」龍君曰：「我是龍種，水族之長；你是仙種，地上之人。雖陰陽氣合而有子，然水火相克，種類不同，難以久居。今相分別，吾將五十男歸水府，分治各處。五十男從汝居地上，分國而治。登山入水，有事相聞，無得相廢。」百男聽從，然後辭去。
+
+**Dòng 31 — Phong Châu, Hùng Vương, Văn Lang:**
+
+> 嫗姬與五十男居峰州（今白鶴縣是也），自相推服，尊其雄長者為主，號曰雄王，國號文郎國。東夾南海，西抵巴蜀，北至洞庭湖，南至狐猻精國（今占城是也）。分國中為十五部（一作郡）：曰越裳、曰交趾、曰朱鳶、曰武寧、曰福祿、日寧海（今南寧處是也）、曰陽泉（一作海）、曰陸海、曰懷驩、曰九真、曰日南、曰真定、曰文郎、曰桂林、曰象郡等部，分歸弟治之。置其次為將相，相曰貉侯，將曰貉將，王子曰官郎，女曰媢娘，百司曰蒲正，臣僕奴隸曰稍稱（一作奴婢）、臣曰瑰。世世以父傳子，曰逋導。世世相傳，號為雄王，而不易。
+
+**Dòng 33 — giao long, xăm mình:**
+
+> 時林麓之民漁於水，往往為蛟龍所害，言於王。王曰：「山蠻之種與水族實殊，彼好同惡異，故相侵害。」令人以墨刺畫其身，為龍君之形、水怪之狀，自是民免蛟傷之災。而百粵文身之俗，實始於此。
+
+Chữ 山蠻 ở dòng 33 **không vào game** (docs/10 §3). Lời game dịch ý câu của vua là "loài dưới nước khác giống người trên cạn" (trang `van_hoa_xam_minh`),
+không dịch hai chữ đó. Test: `tests/test_truyen.gd` (CHUOI_CAM thêm 山蠻, "man di", "mọi rợ", "vẽ mình") và `tests/test_mo_khoa_c4.gd`
+(từ cấm 1.1 khớp cả từ trên truyen.json, thu_tich.json, chuoi.csv: 山蠻, "man di", "mọi rợ", "người man"; "man" / "mọi" đứng một mình không cấm).
+
+### 10.2. Kết luận từng mục
+
+| # | Mục / câu (tranh, trang) | Căn cứ nguyên văn | Nhãn | Kết luận |
+|---|---|---|---|---|
+| 1 | t9: "Ta nòi rồng, nàng giống tiên, khó ở cùng nhau lâu." | 我是龍種，水族之長；你是仙種，地上之人。…水火相克，種類不同，難以久居 (dòng 29) | `tuong_truyen` | **Đúng.** Lời rút gọn, giữ ý 種類不同，難以久居 |
+| 2 | t9: "Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi." | 吾將五十男歸水府…五十男從汝居地上 (dòng 29); N6 "năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi" | `tuong_truyen` | **Đúng theo N6.** N1 ghi "ở trên đất" (居地上), câu sau 登山入水; "lên núi" là bản kể phổ biến (hạng 3) |
+| 3 | t9 hình, `van_hoa_chia_con`: bọc nở trăm trứng, mỗi trứng một con trai | 生一胞…胞中開出百卵，一卵生一男 (dòng 29) | `tuong_truyen` | **Đúng.** "đồng bào = cùng một bọc" là nghĩa chữ 同胞, ghi `n6` |
+| 4 | t10: "Âu Cơ cùng các con về Phong Châu." | 嫗姬與五十男居峰州（今白鶴縣是也） (dòng 31) | `tuong_truyen` | **Đúng.** Trang `van_hoa_van_lang` ghi "sách ghi đó là huyện Bạch Hạc thời người chép" (今 = thời người chép) |
+| 5 | t10: "Con trưởng làm vua, hiệu Hùng Vương, đặt tên nước là Văn Lang." | 尊其雄長者為主，號曰雄王，國號文郎國 (dòng 31) | `tuong_truyen` | **Đúng.** "đời nào cũng gọi là Hùng Vương" ← 世世相傳，號為雄王 |
+| 6 | t10: "Dân chân núi xuống nước bắt cá, hay bị giao long hại." | 時林麓之民漁於水，往往為蛟龍所害 (dòng 33) | `tuong_truyen` | **Đúng.** 林麓之民 = dân chân núi / ven rừng; en "those who fished" |
+| 7 | t11 "Bến yên": giao long khiếp hình rồng, lặn sâu bỏ đi; dân lại bắt cá | Dòng 33 chỉ có 自是民免蛟傷之災 (từ đó dân hết bị giao long hại); không có cảnh giao long lặn đi | `sang_tao` | **`sang_tao`** — cảnh kết trận của game (docs/10 §4 #6: trận chỉ đẩy lui). Giao long không chết, khớp tích |
+| 8 | t12: "Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái." | 令人以墨刺畫其身，為龍君之形、水怪之狀 (dòng 33) | `tuong_truyen` | **Đúng.** 刺 = châm (không phải "vẽ mình", docs/10 §2). Tên cơ chế "Hình Rồng" ← 為龍君之形 |
+| 9 | t12: "Từ đó giao long không hại người nữa." ; `van_hoa_xam_minh` "tục xăm mình của người Bách Việt bắt đầu từ đây" | 自是民免蛟傷之災。而百粵文身之俗，實始於此 (dòng 33) | `tuong_truyen` | **Đúng** |
+| 10 | `ket_2`: "Truyện họ Hồng Bàng xin tạm dừng ở đây." | Câu của game (không có trong nguồn); không hứa bản sau (docs/10 §4 #10) | `sang_tao` | **`sang_tao`.** Thẻ `ket` 1.0 giữ nguyên, kể cả câu "Còn tiếp: Bọc trăm trứng." |
+| 11 | `van_hoa_au_co`: Âu Cơ người phương Bắc, sinh bọc trăm trứng, dẫn năm mươi con về Phong Châu; trong tích không đánh nhau | 妾本北國人 (dòng 29); 生一胞…百卵 (dòng 29); 嫗姬與五十男居峰州 (dòng 31) | `tuong_truyen` | **Đúng.** Trang ghi rõ Áo Lông Tiên và Lông Vũ là của game (docs/10 §4 #11) |
+| 12 | `trum_giao_long` | Phần tích theo dòng 33; trận đánh (chum mực, Hình Rồng, lặn đi) ghi rõ "là của game" | `tuong_truyen` | **Đúng** (docs/10 §4 #6: con vật `tuong_truyen`, trận `sang_tao`, nói rõ trong chữ trang) |
+| 13 | `trum_phu_ngac_ngu`; quái `ran_suoi`, `dia_trau`, `cua_suoi`, `ca_tre_gai`, `chuon_chuon_ot` | Không có trong nguồn | `sang_tao` | **`sang_tao`.** Mỗi trang ghi "do game dựng nên"; hành vi theo docs/10 §6 |
+| 14 | Thành tựu tt26 "Bến nước yên", tt27 "Ác mộng bến nước" | Lời tt26 "Dân châm mực hình rồng, giao long khiếp sợ lặn sâu bỏ đi" = ý dòng 33 + cảnh game | — | Chữ thành tựu không mang nhãn (như tt01–tt25) |
+| 15 | Hình t9–t12 (`tools/sinh_hinh/kgd_tranh_c4.py`) | docs/10 §4 #13 | — | Các con là bóng nhỏ đi bình yên, không ai gặp nguy; Hùng Vương chỉ là bóng mực (t10, t12); giao long chỉ hiện khúc lưng lặn xuống, không máu, không chết (t11) |
+
+### 10.3. Lời đã khóa: t9–t12 và `ket_2`
+
+Lời vi đúng docs/10 §8. Bản en của **t11, t12 rút gọn** so với §8 để giữ tỉ lệ en/vi ≤ 1,30 của `tests/test_truyen.gd` (05 §9), giữ ý và nguồn:
+t11 "The landing was safe. Fearing the dragon image, the flood dragon sank into the deep. The people fished again."; t12 "Hùng Vương had the people
+prick ink into their skin: the Dragon Lord's form and water beasts. After that, flood dragons harmed no one." Mọi lời vừa 4 dòng 12 px ở 256 px
+(đo bằng font thật trong test). `ket_2` không có tên riêng (§8 "—"): dùng "Lời kết / Epilogue" như `ket`; dòng cảm ơn riêng `ui.ket.cam_on_2`.
