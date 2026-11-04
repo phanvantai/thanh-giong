@@ -1,0 +1,195 @@
+{
+  "_ghi_chu": "Trùm phụ chương 4 — Ngạc Ngư (docs/10 §4 #5; *sáng tạo của game*). Khuôn chuỗi đốt + vòng mép hồ của Thuồng Luồng (src/core/boss/ngac_ngu.gd extends ThuongLuongAI), sơ đồ c4_phu = bố cục + duong_boi + nền c1_phu. Máu 2.000 (Ác Mộng ×1,6 = 3.200 do lõi nhân). Đòn A Đớp bờ (vạch 0,6 s, 26), B Quẫy đuôi (dải 24 px báo 0,6 s, 20), C Phun nước (quạt 7 viên 100 px/s, 14); Ác Mộng D đớp hai lần. Số là khởi điểm — bot đo lại (§10 #4: trận 45–75 s).",
+  "_luoc_do": {
+    "mau": "máu gốc (docs/10 §4 #5 ≈ 2.000)",
+    "v_tb": "hệ số V trung bình — chỉ để kiểm cân bằng (đầu 1, đốt 0,5, bắn chủ yếu vào đầu)",
+    "mo_dau": "gam (giây): hiện xong trồi + gầm tại chỗ sinh rồi mới bơi ra mép hồ (ThuongLuongAI._tick_intro)",
+    "di_chuyen": "toc_boi (bơi vòng / nghỉ / vào vòng), toc_ve, ve_toi_da — như Thuồng Luồng",
+    "manh": "Chain.from_parts: đầu (chính, hb 13, chạm 12) + 6 đốt + đuôi (×0,5, chạm 8)",
+    "don": "A dop_bo: bơi theo mép (toc_luot, tối đa luot_toi_da s) tới điểm vòng gần người chơi → vạch dai × rong từ đầu về người chơi bao_truoc s → đớp: người chơi trong vạch nhận st, đầu vọt ra lao_ra s rồi về lao_ve s (đầu tắt chạm suốt lúc vọt) · B quay_duoi: lướt cho đuôi tới chỗ gần người chơi → dải dai × rong (24) từ đuôi bao_truoc s → quẫy: st · C phun_nuoc: há miệng bao_truoc s (≤ 15: không vạch) → quạt so_vien viên xòe goc độ, toc_dan · Ác Mộng D dop_kep: như A, đớp lan_dop lần, lần sau ngắm lại vạch mới bao_truoc s",
+    "chu_ky_pha": "C → A → B → A (Ác Mộng C → A → B → D)"
+  },
+  "id": "ngac_ngu",
+  "nhan": "sang_tao",
+  "mau": 2000,
+  "v_tb": 0.8,
+  "nguong_pha": [],
+  "ten_pha": [],
+  "bat_tu_chuyen_pha": 1.5,
+  "toc": 80,
+  "bay": false,
+  "nghi_giua_don": 1.2,
+  "dan_toi_da": 40,
+  "mo_dau": {
+    "gam": 1.0
+  },
+  "di_chuyen": {
+    "toc_boi": 80,
+    "toc_ve": 200,
+    "ve_toi_da": 3.0
+  },
+  "manh": [
+    {
+      "id": "dau",
+      "loai": "chinh",
+      "hinh": [
+        24,
+        24
+      ],
+      "hb": 13,
+      "he_so_nhan": 1.0,
+      "cham": 12
+    },
+    {
+      "id": "dot_1",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 12
+    },
+    {
+      "id": "dot_2",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_3",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_4",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_5",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "dot_6",
+      "loai": "dot",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    },
+    {
+      "id": "duoi",
+      "loai": "duoi",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 8,
+      "he_so_nhan": 0.5,
+      "cham": 8,
+      "khoang": 9
+    }
+  ],
+  "don": {
+    "A": {
+      "ten": "dop_bo",
+      "bao_truoc": 0.6,
+      "st": 26,
+      "dai": 64,
+      "rong": 20,
+      "toc_luot": 170,
+      "luot_toi_da": 1.2,
+      "lao_ra": 0.12,
+      "lao_ve": 0.3,
+      "lan_dop": 1
+    },
+    "B": {
+      "ten": "quay_duoi",
+      "bao_truoc": 0.6,
+      "st": 20,
+      "dai": 72,
+      "rong": 24,
+      "toc_luot": 170,
+      "luot_toi_da": 1.2
+    },
+    "C": {
+      "ten": "phun_nuoc",
+      "bao_truoc": 0.45,
+      "st": 14,
+      "so_vien": 7,
+      "goc": 70,
+      "toc_dan": 100,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0
+    }
+  },
+  "chu_ky_pha": [
+    [
+      "C",
+      "A",
+      "B",
+      "A"
+    ]
+  ],
+  "ac_mong_them": {
+    "chu_ky_pha": [
+      [
+        "C",
+        "A",
+        "B",
+        "D"
+      ]
+    ],
+    "don": {
+      "D": {
+        "ten": "dop_bo",
+        "bao_truoc": 0.6,
+        "st": 26,
+        "dai": 64,
+        "rong": 20,
+        "toc_luot": 170,
+        "luot_toi_da": 1.2,
+        "lao_ra": 0.12,
+        "lao_ve": 0.3,
+        "lan_dop": 2
+      }
+    },
+    "gan_vao": {},
+    "bi_dong": {}
+  }
+}
