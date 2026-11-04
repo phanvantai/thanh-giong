@@ -6,6 +6,7 @@
     python3 tools/sinh_am/tat_ca.py --chi=sfx    # chỉ hiệu ứng (nhanh)
     python3 tools/sinh_am/tat_ca.py --chi=nhac   # chỉ nhạc
     python3 tools/sinh_am/tat_ca.py --chi=sfx_hoa_rong,nh_c1   # chỉ vài id
+    python3 tools/sinh_am/tat_ca.py --chi=nh_c4                # chỉ một bản (file khác giữ nguyên byte; danh_sach.json + README.md ghi lại)
 
 Đầu ra:
     assets/am/hieu_ung/<id>.wav    WAV 16-bit 44,1 kHz mono
@@ -234,7 +235,7 @@ def ghi_readme(ds: dict) -> None:
     d.append("\nLặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, "
              "nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). "
              "Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. "
-             "**Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_trum 132 → "
+             "**Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_c4 90 → 85,0 BPM, nh_trum 132 → "
              "124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` "
              "(FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).\n")
     d.append(f"`{ds['nhac_lang']}` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở "
@@ -256,6 +257,12 @@ def ghi_readme(ds: dict) -> None:
              "đúng thang), trống đồng Đông Sơn (vệt đồng sáng), sáo dẫn, đàn đá điểm xuyết (06); thêm đàn bầu đáp và độc tấu trượt, "
              "dây gảy trầm, phách tre thưa, nền rừng (lá xào xạc, chim gọi). Chiêng con quãng 8 trên đỡ phách lẻ để ostinato còn "
              "nghe trên loa điện thoại. Trùm phụ/trùm chương 3 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.\n")
+    d.append("`nh_c4` (Bến Phong Châu, chương 4 — bản 1.1 \"Bọc trăm trứng\", docs/10 §4 #15; `chuong.json` → `nhac`): "
+             "90 BPM × 30 ô = 80,0 s = 2 ô mở (nước chảy + dây gảy) + 7 câu × 4 ô. Xoay quanh Cống (A) trên cùng ngũ cung "
+             "C D F G A. Sáo dẫn (Âu Cơ), trống đồng Đông Sơn (đất Văn Lang), dây gảy cao chạy móc như nước chảy + lướt ngũ cung "
+             "cuối câu căng, đàn bầu đáp và độc tấu trượt, chiêng Mường chỉ mở câu (không ostinato như nh_c3), cồng thưa, đàn đá "
+             "điểm xuyết, dây gảy trầm, phách tre ở câu có đà; nền sông (dòng nước + róc rách), chim, giọt nước. Trống đồng nén "
+             "đỉnh mềm để giữ −18 LUFS ở ≤ −1 dBTP. Trùm phụ (Ngạc Ngư) / trùm (Giao Long) vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.\n")
     d.append(f"`{ds['nhac_ket']}` (Rồng Tiên — tranh truyện, lời kết): 60 BPM × 18 ô = 72 s đúng 06 §7.2; **bản lặp** (06 xếp "
              "trong 6 bản lặp) nên màn lời kết đọc lâu bao nhiêu cũng không tắt giữa chừng. Đàn bầu độc tấu + sáo (06), dây gảy "
              "trầm ngân, trống đồng khẽ mở mỗi câu, cồng/chuông đồng, nền biển + gió núi rất khẽ; khép về Hò (C). Lớp ui gọi "

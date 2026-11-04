@@ -899,6 +899,15 @@
    "nhip": 60.0,
    "so_o": 18,
    "dai": 72.0
+  },
+  "nh_c4": {
+   "tep": "nhac/nh_c4.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Bến Phong Châu",
+   "nhip": 90.0,
+   "so_o": 30,
+   "dai": 80.0
   }
  },
  "su_kien": {

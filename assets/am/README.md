@@ -22,14 +22,17 @@ Cách dùng trong game: autoload `AmThanh` (`src/audio.gd`) **tự nghe** mọi 
 | `nhac/st_thua.ogg` | Thua (đoạn ngắn) | 80.0 | 1 | 3.00 | -17.9 | -5.7 | 16 | — (đoạn ngắn, không lặp) |
 | `nhac/nh_c3.ogg` | Rừng Thiêng | 104.0 | 34 | 78.46 | -18.0 | -1.6 | 544 | đạt |
 | `nhac/nh_ket.ogg` | Rồng Tiên | 60.0 | 18 | 72.00 | -18.0 | -3.6 | 425 | đạt |
+| `nhac/nh_c4.ogg` | Bến Phong Châu | 90.0 | 30 | 80.00 | -18.0 | -2.0 | 563 | đạt |
 
-Lặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. **Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_trum 132 → 124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` (FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).
+Lặp: độ dài = số nguyên ô nhịp, điểm lặp ở đầu ô 1; phần ngân vượt cuối bản được cộng vòng vào đầu bản, nền sóng tạo tuần hoàn → mẫu cuối nối mẫu đầu liền mạch (kiểm trên bản OGG đã giải mã). Ác Mộng dùng cùng bản: `AmThanh.set_nightmare(true)` hạ cao độ 1 nửa cung + lọc thông thấp nhẹ. **Cao độ hạ bằng `pitch_scale` 0,944 nên nhịp cũng chậm 5,6%** (nh_c1 110 → 103,8 BPM, nh_c2 96 → 90,6 BPM, nh_c3 104 → 98,2 BPM, nh_c4 90 → 85,0 BPM, nh_trum 132 → 124,6 BPM; lớp 2 vẫn đồng bộ) — cố ý: nặng nề hơn hợp Ác Mộng, không tốn CPU như `AudioEffectPitchShift` (FFT) trên điện thoại. Muốn giữ nhịp thì sinh sẵn bản Ác Mộng (thêm ~1 MB OGG mỗi bản).
 
 `nh_lang` dài 20 ô (66,7 s) chứ không 64 s như 06 §7.2: 64 s × 72 BPM = 19,2 ô, không đặt điểm lặp ở đầu ô được. Làng / Chọn chương (không có RunController) gọi `AmThanh.play_village_music()`; Miếu, Chợ tự đổi sang `nh_lang` theo `nhac_theo_phong`. Đoạn ngắn (`lap = false`, không lặp, mẫu cuối về 0): sự kiện `run_ended` → `thang` → `st_thang`, `het_lat_cat` → `st_thang`, `thua` → `st_thua` (thay cho tắt nhạc dần); `bo` (bỏ lượt) vẫn tắt nhạc dần. Nhịp của đoạn ngắn chỉ để đặt nốt (st_thang 120 BPM × 2 ô = 4 s, st_thua 80 BPM × 1 ô = 3 s).
 
 `nh_c2` (Hang Cáo Đêm, chương 2 — `chuong.json` → `nhac`): 96 BPM × 32 ô = 80 s đúng 06 §7.2. Cùng ngũ cung C D F G A nhưng hát theo **điệu Oán** (06 §7.1): mọi nốt Xự (D) và Cống (A) vào non −30 cent, nhấn lên rồi rung rộng ±30 cent 4,5 Hz (`giai_dieu(..., oan=True)`). Sáo điệu Oán dẫn, mõ hai tiếng so le, cồng trầm mở mỗi câu (06); thêm đàn bầu đáp và độc tấu trượt (chữ ký cả bộ), trống cơm "tùng" thưa, dây gảy trầm, nền đêm (gió hang, dế, giọt nước) thay sóng; sáo/đàn bầu có vang hang dội vòng (giữ lặp liền). Trùm phụ/trùm chương 2 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.
 
 `nh_c3` (Rừng Thiêng, chương 3 — `chuong.json` → `nhac`): 104 BPM × 34 ô = 78,5 s (06 §7.2 ghi 80 s: 80 s × 104 BPM = 34,67 ô, không đặt điểm lặp ở đầu ô được) = 2 ô mở (chiêng một mình) + 8 câu × 4 ô. Xoay quanh Xê (G) trên cùng ngũ cung C D F G A. Chiêng Mường ostinato so le (06 §7.1; bộ 6 chiếc A2 C3 D3 F3 G3 A3 — F3 thay E3 để giữ đúng thang), trống đồng Đông Sơn (vệt đồng sáng), sáo dẫn, đàn đá điểm xuyết (06); thêm đàn bầu đáp và độc tấu trượt, dây gảy trầm, phách tre thưa, nền rừng (lá xào xạc, chim gọi). Chiêng con quãng 8 trên đỡ phách lẻ để ostinato còn nghe trên loa điện thoại. Trùm phụ/trùm chương 3 vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.
+
+`nh_c4` (Bến Phong Châu, chương 4 — bản 1.1 "Bọc trăm trứng", docs/10 §4 #15; `chuong.json` → `nhac`): 90 BPM × 30 ô = 80,0 s = 2 ô mở (nước chảy + dây gảy) + 7 câu × 4 ô. Xoay quanh Cống (A) trên cùng ngũ cung C D F G A. Sáo dẫn (Âu Cơ), trống đồng Đông Sơn (đất Văn Lang), dây gảy cao chạy móc như nước chảy + lướt ngũ cung cuối câu căng, đàn bầu đáp và độc tấu trượt, chiêng Mường chỉ mở câu (không ostinato như nh_c3), cồng thưa, đàn đá điểm xuyết, dây gảy trầm, phách tre ở câu có đà; nền sông (dòng nước + róc rách), chim, giọt nước. Trống đồng nén đỉnh mềm để giữ −18 LUFS ở ≤ −1 dBTP. Trùm phụ (Ngạc Ngư) / trùm (Giao Long) vẫn `nh_trum`, Miếu/Chợ vẫn `nh_lang`.
 
 `nh_ket` (Rồng Tiên — tranh truyện, lời kết): 60 BPM × 18 ô = 72 s đúng 06 §7.2; **bản lặp** (06 xếp trong 6 bản lặp) nên màn lời kết đọc lâu bao nhiêu cũng không tắt giữa chừng. Đàn bầu độc tấu + sáo (06), dây gảy trầm ngân, trống đồng khẽ mở mỗi câu, cồng/chuông đồng, nền biển + gió núi rất khẽ; khép về Hò (C). Lớp ui gọi `AmThanh.play_ending_music()` (trộn chéo 2 s) — sau khi lượt cuối đã hết (`run_ended`) hoặc khi không có RunController; giữa lượt thì bị bỏ như `play_music`.
 
@@ -72,7 +75,7 @@ Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho 
 | `sfx_mieu` | Chuông đồng ngân + gió hương — vào Miếu (phòng 5, 15) | m1_them | HieuUng | 1 | 0 | 2 | 3.53 | -6.5 | -23.3 | 0.3 | room_started |
 | `sfx_ky_nang_quy` | Chuông ngọc 2 nốt — nhận kỹ năng bậc Quý | m1_them | GiaoDien | 1 | 0 | 2 | 2.47 | -7.0 | -24.7 | 0.0 | skill_taken |
 | `sfx_ky_nang_than` | Trống đồng + chuông ngũ cung đi lên — nhận kỹ năng bậc Thần / Song Kỹ / Thần khí | m1_them | GiaoDien | 1 | 0 | 3 | 3.90 | -3.0 | -21.6 | 0.5 | skill_taken, relic_gained |
-| `sfx_trong_danh` | Trống đồng "tùng" vang — Thần khí Trống Đồng (sóng âm mỗi 6 s); Mộc Tinh (M4) | m1_them | HieuUng | 2 | 150 | 2 | 2.20 | -4.0 | -21.8 | 4.7 | skill_proc |
+| `sfx_trong_danh` | Trống đồng "tùng" vang — Thần khí Trống Đồng (sóng âm mỗi 6 s); Mộc Tinh (M4) | m1_them | HieuUng | 2 | 150 | 2 | 2.20 | -4.0 | -21.8 | 4.7 | skill_proc, dragon_wave |
 | `sfx_can_chet` | Tim đập "thịch-thịch" lặp — cận chết (máu ≤ 25%) | m1_them | HieuUng | 1 | 0 | 3 | 0.72 | -6.0 | -27.7 | 4.6 |  |
 | `sfx_vo_go` | Cộc gốm sành — đạn trúng vò sành / vò dầu rái (chưa vỡ) | m1_vat_the | HieuUng | 3 | 45 | 1 | 0.25 | -9.0 | -26.9 | 0.6 | prop_hit |
 | `sfx_vo_vo` | Sành vỡ loảng xoảng — vò sành vỡ (rơi vỏ sò / Long Khí), vò dầu vỡ | m1_vat_the | HieuUng | 2 | 60 | 2 | 0.67 | -5.0 | -27.8 | 0.9 | prop_broken |
@@ -87,7 +90,7 @@ Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho 
 | `sfx_trieu_rut` | Nước rút rỉ rả + óc ách — triều rút (cả lúc sạch phòng) | m1_vat_the | HieuUng | 1 | 500 | 1 | 1.32 | -12.0 | -28.8 | 0.6 | tide_changed |
 | `sfx_so_mo` | Vỏ sò kẽo kẹt hé + bọt — sò tai tượng mở (2 s, bắn trúng nhả ngọc) | m1_vat_the | HieuUng | 1 | 500 | 0 | 0.36 | -13.0 | -29.2 | 0.4 | clam_changed |
 | `sfx_so_ngoc` | Ngọc trai lóc cóc + chuông ngọc — bắn trúng sò đang mở (+8 Long Khí) | m1_vat_the | HieuUng | 2 | 60 | 2 | 1.09 | -7.1 | -21.8 | 0.0 | clam_pearl |
-| `sfx_nhu_vang` | Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần | m1_vat_the | HieuUng | 2 | 150 | 2 | 1.29 | -9.0 | -26.1 | -0.0 |  |
+| `sfx_nhu_vang` | Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần | m1_vat_the | HieuUng | 2 | 150 | 2 | 1.29 | -9.0 | -26.1 | -0.0 | dragon_started |
 | `sfx_trum_chuyen_pha` | Cồng lớn — trùm chuyển pha | m2 | HieuUng | 1 | 0 | 3 | 3.65 | -3.0 | -22.5 | 4.2 | phase_changed |
 | `sfx_trum_gam` | Gầm (nhiễu + FM trầm) — trùm xuất hiện (Thuồng Luồng, Ngư Tinh), đòn có tiếng gầm | m1_them | HieuUng | 1 | 800 | 3 | 1.30 | -3.0 | -12.0 | 5.2 | boss_roar, boss_appeared, enemy_spawn_started |
 
@@ -143,4 +146,4 @@ Tự suy từ trạng thái World (audio.gd `_process`): lội nước nông m�
 
 Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`.
 
-Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 3.46 MB / 12 MB. Kiểm: 0 lỗi.
+Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 4.01 MB / 12 MB. Kiểm: 0 lỗi.
