@@ -10,7 +10,8 @@ extends SceneTree
 ##      tệp .json khác dưới thư mục dữ liệu có ít nhất một `nhan` là nhãn nguồn (chuong.json dùng `nhan` cho hệ số / màu → không tính).
 ##      Nhãn phải thuộc tuong_truyen | khao_co | sang_tao | chua_doi_chieu; `--release`: còn `chua_doi_chieu` → LỖI từng mục.
 ##      Lời kết `ket` (gốc truyen.json) và trang mở đầu (`nhan` null) được duyệt như mọi mục.
-##   2. Chuỗi cấm (01 §1, 08 §4: tên game khác, "South China Sea"), không phân biệt hoa thường: localization/chuoi.csv (mọi cột), mô tả
+##   2. Chuỗi cấm (01 §1, 08 §4: tên game khác, "South China Sea"; 1.1 docs/10 §4 #12: 山蠻, "man di", "mọi rợ", "người man" — ba cụm
+##      tiếng Việt so theo ranh giới chữ, `CAM_TU`), không phân biệt hoa thường: localization/chuoi.csv (mọi cột), mô tả
 ##      store, và chữ trong các tệp dữ liệu mang nhãn (bỏ khóa ghi chú "_...").
 ## Thiếu đầu vào (tệp bắt buộc, chuoi.csv, mô tả store) → KHÔNG ĐÁNH GIÁ cho phần đó — không bao giờ in ĐẠT cho phần chưa chạy được.
 ## Mô tả store: `--mo-ta-store=<tệp>`; không có cờ thì tìm lần lượt MO_TA_STORE_MAC_DINH.
@@ -18,7 +19,11 @@ extends SceneTree
 
 const LABELS: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 const DRAFT := "chua_doi_chieu"
-const CAM: PackedStringArray = ["South China Sea", "Archero"]
+const CAM: PackedStringArray = ["South China Sea", "Archero", "山蠻", "man di", "mọi rợ", "người man"]
+## Từ cấm so theo RANH GIỚI CHỮ (1.1, docs/10 §4 #12): khớp khi ký tự liền trước / liền sau không phải chữ cái — "người man" không bắt nhầm
+## "người mang", "man di" không bắt "man dì"… nhưng vẫn bắt "người man," / "Man di". "man", "mọi" đứng một mình KHÔNG cấm ("mọi nơi", "man" tiếng
+## Anh). Mục khác của CAM vẫn so chuỗi con như cũ.
+const CAM_TU: PackedStringArray = ["man di", "mọi rợ", "người man"]
 const DU_LIEU := "res://assets/data"
 const BAT_BUOC: PackedStringArray = ["truyen.json", "thu_tich.json"]
 const CHUOI := "res://localization/chuoi.csv"
@@ -177,9 +182,25 @@ static func _walk(v: Variant, path: String, found: Array, texts: Array) -> void:
 static func _banned_in(text: String, cam: PackedStringArray) -> String:
 	var low := text.to_lower()
 	for c in cam:
-		if low.find(c.to_lower()) >= 0:
+		var lc := c.to_lower()
+		var at := low.find(lc)
+		if at < 0:
+			continue
+		if not CAM_TU.has(c):
 			return c
+		while at >= 0:
+			if not _is_letter(low, at - 1) and not _is_letter(low, at + lc.length()):
+				return c
+			at = low.find(lc, at + 1)
 	return ""
+
+
+## Ký tự thứ i của s là chữ cái có hoa / thường (Latin, có dấu); ngoài chuỗi → false.
+static func _is_letter(s: String, i: int) -> bool:
+	if i < 0 or i >= s.length():
+		return false
+	var ch := s.substr(i, 1)
+	return ch.to_upper() != ch.to_lower()
 
 
 # --- 2. Tệp chữ: chuoi.csv, mô tả store --------------------------------------------------------------------------

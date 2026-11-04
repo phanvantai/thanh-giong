@@ -200,10 +200,16 @@ func test_giao_long_chum_muc_hinh_rong(t: Object) -> bool:
 	w.player.pos = cpos + Vector2(0, -14)
 	evs.append_array(w.step(InputFrame.new()))
 	var got := false
+	var taken := 0
 	for ev in evs:
 		if ev["type"] == Events.ENEMY_ACTION and str(ev.get("action", "")) == "hinh_rong":
 			got = true
+		if ev["type"] == Events.HINH_RONG_TAKEN:
+			taken += 1
+			t.eq(str(ev.get("kind", "")), "giao_long", "HINH_RONG_TAKEN: kind giao_long")
+			t.eq(int(ev.get("count", 0)), 1, "HINH_RONG_TAKEN: lần 1")
 	t.check(got, "chạm chum sáng → enemy_action hinh_rong")
+	t.eq(taken, 1, "chạm chum sáng → đúng 1 sự kiện HINH_RONG_TAKEN")
 	t.check(ai.hinh_rong_active(w), "đang mang Hình Rồng")
 	t.check(ai.surfaced, "Giao Long nổi lên")
 	t.near(ai.damage_factor(b, w, b.pos), 1.5, 0.0001, "Hình Rồng: ×1,5")
@@ -337,13 +343,19 @@ func test_giao_long_het_mau_lan_di(t: Object) -> bool:
 	for i in 200:
 		w.step(InputFrame.new())
 	var gone := false
+	var defeated := false
 	b.phase = 3
 	b.hp = 1.0
 	b.invuln_steps = 0
 	w.damage_enemy(b, 99999.0, false, "dan", b.pos)
-	for ev in w.take_events():
+	var evs: Array[Dictionary] = w.take_events()
+	evs.append_array(w.step(InputFrame.new()))
+	for ev in evs:
 		if ev["type"] == Events.ENEMY_ACTION and str(ev.get("action", "")) == "lan_sau":
 			gone = true
+		if ev["type"] == Events.BOSS_DEFEATED and str(ev.get("kind", "")) == "giao_long":
+			defeated = true
+	t.check(defeated, "BOSS_DEFEATED kind giao_long")
 	t.check(not b.alive, "Giao Long hết máu")
 	t.check(gone, "lặn sâu bỏ đi (lan_sau)")
 	var ai := b.ai[0] as GiaoLongAI
@@ -364,4 +376,24 @@ func test_trum_c4_tat_dinh(t: Object) -> bool:
 					w.step(InputFrame.new())
 				hs.append(w.state_hash())
 			t.eq(hs[0], hs[1], "phòng %d %s tất định" % [room, "Ác Mộng" if nm else "Thường"])
+	return true
+
+
+## Ngạc Ngư hết máu: lõi phát BOSS_DEFEATED kind ngac_ngu, sub_boss true (như trùm cũ).
+func test_ngac_ngu_het_mau_boss_defeated(t: Object) -> bool:
+	var w := world_at(10, 12)
+	var b := w.get_boss()
+	for i in 200:
+		w.step(InputFrame.new())
+	b.hp = 1.0
+	b.invuln_steps = 0
+	w.damage_enemy(b, 99999.0, false, "dan", b.pos)
+	var evs: Array[Dictionary] = w.take_events()
+	evs.append_array(w.step(InputFrame.new()))
+	var ok := false
+	for ev in evs:
+		if ev["type"] == Events.BOSS_DEFEATED and str(ev.get("kind", "")) == "ngac_ngu" and bool(ev.get("sub_boss", false)):
+			ok = true
+	t.check(not b.alive, "Ngạc Ngư hết máu")
+	t.check(ok, "BOSS_DEFEATED kind ngac_ngu, sub_boss")
 	return true

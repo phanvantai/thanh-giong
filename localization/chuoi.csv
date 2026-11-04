@@ -666,3 +666,26 @@ vk.riu_xeo.cap3,Cấp 3: tầm bay +24 px,Lv 3: flight range +24 px
 vk.riu_xeo.cap5,Cấp 5: lúc quay về nảy sang 1 quái gần,"Lv 5: on the way back, bounces to a nearby foe"
 vk.long_chau.cap3,Cấp 3: làm chậm 25%,Lv 3: slows foes by 25%
 vk.long_chau.cap5,Cấp 5: nảy thêm 2 quái (80% sát thương),Lv 5: bounces to 2 more foes (80% damage)
+quai.ran_suoi.ten,Rắn Suối,Stream Snake
+quai.dia_trau.ten,Đỉa Trâu,Buffalo Leech
+quai.dia_con.ten,Đỉa Con,Leechling
+quai.cua_suoi.ten,Cua Suối,Stream Crab
+quai.ca_tre_gai.ten,Cá Trê Gai,Spiny Catfish
+quai.chuon_chuon_ot.ten,Chuồn Chuồn Ớt,Red Dragonfly
+quai.ngac_ngu.ten,Ngạc Ngư,Great Crocodile
+quai.giao_long.ten,Giao Long,Flood Dragon
+don.dop_bo,đớp bờ,bank snap
+don.rinh_can,rình cắn,lurking bite
+don.loat_quat,loạt quạt nước,water volley
+don.song,sóng vỗ,crashing wave
+don.ran_suoi.cham,lao mình,snake lunge
+pha.giao_long.1,Giao Long rình bến!,The Flood Dragon lurks at the ford!
+pha.giao_long.2,Giao Long trườn lên bờ!,The Flood Dragon crawls ashore!
+pha.giao_long.3,Giao Long gọi rắn suối!,The Flood Dragon calls the stream snakes!
+ch4.chum_muc,Chum mực,Ink Jar
+ch4.hinh_rong,Hình Rồng,Dragon Mark
+ch4.goi_y.chum_muc,"Chạm chum mực đang sáng để mang Hình Rồng — Giao Long nổi lên, chịu đòn mạnh hơn","Touch the glowing ink jar to bear the Dragon Mark — the Flood Dragon surfaces and takes more damage"
+ch4.goi_y.ngac_ngu,"Ngạc Ngư đớp theo vạch đỏ — lùi khỏi mép nước","The Great Crocodile snaps along the red line — step back from the water's edge"
+ui.hud.chuong_4,Phong Châu,Peak Province
+ui.goi_y.trum_giao_long,"Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!","The submerged Flood Dragon takes half damage — touch the glowing ink jar to bear the Dragon Mark!"
+ui.goi_y.trum_giao_long_pha_3,"Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng","Stream Snakes swarm in — the ink jars relight faster, keep the Dragon Mark"

@@ -333,3 +333,22 @@ func test_chuong_4_bot_qua_phong_dau(t: Object) -> bool:
 		var r := BotSim.run(h, "trung_binh", 60 * 60 * 8, "no", false, BotSim.DEFAULT_ROOM_CAP_S, null, 5)
 		t.eq(str(r["ket_qua"]), "dung", "seed %d: tới phòng 5 (%s %s)" % [seed_v, str(r["ket_qua"]), str(r["loi"])])
 	return true
+
+
+## Từ cấm 1.1 (docs/10 §4 #12): 山蠻, "man di", "mọi rợ", "người man" bị bắt (không phân biệt hoa thường); "mọi" / "man" đứng một mình
+## và "người mang" không bị bắt nhầm. Dữ liệu + chuoi.csv hiện tại sạch.
+func test_tu_cam_1_1(t: Object) -> bool:
+	var KD: GDScript = load("res://tools/kiem_du_lieu.gd")
+	var cam: PackedStringArray = KD.get("CAM")
+	for w: String in ["山蠻", "man di", "mọi rợ", "người man"]:
+		t.check(cam.has(w), "CAM có '%s'" % w)
+	t.eq(str(KD.call("_banned_in", "giao long và 山蠻", cam)), "山蠻", "bắt 山蠻")
+	t.eq(str(KD.call("_banned_in", "Bọn Man Di ở đâu", cam)), "man di", "bắt 'Man Di' (hoa thường)")
+	t.eq(str(KD.call("_banned_in", "lũ mọi rợ", cam)), "mọi rợ", "bắt 'mọi rợ'")
+	t.eq(str(KD.call("_banned_in", "người man, ", cam)), "người man", "bắt 'người man,'")
+	t.eq(str(KD.call("_banned_in", "mọi nơi đều yên", cam)), "", "'mọi' đứng một mình không cấm")
+	t.eq(str(KD.call("_banned_in", "a man and a dragon", cam)), "", "'man' tiếng Anh không cấm")
+	t.eq(str(KD.call("_banned_in", "người mang Hình Rồng", cam)), "", "'người mang' không bắt nhầm")
+	var r: Dictionary = KD.call("kiem", {"release": false})
+	t.eq(int(r["loi"]), 0, "kiem_du_lieu: 0 lỗi với dữ liệu hiện tại")
+	return true

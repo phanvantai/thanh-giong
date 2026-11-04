@@ -642,7 +642,7 @@
       "id": "ca_tre_gai",
       "chuong": 4,
       "nhan": "sang_tao",
-      "hinh": [20, 14],
+      "hinh": [16, 16],
       "hb": 7,
       "mau": 65,
       "cham": 10,
@@ -664,16 +664,16 @@
         "loai_dan": 1,
         "hoi_dau": [1.0, 2.5],
         "ra_don": 0.2,
-        "neo_ban": [10, 5],
-        "tam": [10, 8],
-        "khung": [20, 14]
+        "neo_ban": [8, 8],
+        "tam": [8, 9],
+        "khung": [16, 16]
       }
     },
     {
       "id": "chuon_chuon_ot",
       "chuong": 4,
       "nhan": "sang_tao",
-      "hinh": [12, 10],
+      "hinh": [10, 10],
       "hb": 4,
       "mau": 16,
       "cham": 10,
@@ -697,8 +697,8 @@
         "hoi_cham": 0.8,
         "lui_cham": 0.3,
         "toc_lui": 80,
-        "tam": [6, 5],
-        "khung": [12, 10]
+        "tam": [5, 5],
+        "khung": [10, 10]
       }
     }
   ]

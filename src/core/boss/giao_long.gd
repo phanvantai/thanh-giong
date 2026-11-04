@@ -10,7 +10,7 @@ extends NgacNguAI
 ## **Chum mực** (`T` của sơ đồ = `grid.drum_cells`: ô chặn đi, không chặn đạn; do script trùm quản như trống của Mộc Tinh, **không** qua
 ## props.gd): 3 chum trên bờ, mỗi lúc **chỉ 1 chum sáng**. Chum đầu sáng sau `mo_dau.gam` + `chum.dau` s kể từ lúc hiện. Người chơi (tâm)
 ## cách tâm ô chum đang sáng ≤ `chum.ban_kinh` (18 px) → chum tắt, **Hình Rồng** `chum.hinh_rong` (7 s; `enemy_action "hinh_rong"`
-## {chum, pos, giay, lan}); dùng xong thì sau `chum.sang_lai` (12 s; pha 3 `sang_lai_pha_3` 8 s) chum kế tiếp (theo vòng 0 → 1 → 2) sáng
+## {chum, pos, giay, lan} + `Events.HINH_RONG_TAKEN` {uid, kind, chum, pos, seconds, count}); dùng xong thì sau `chum.sang_lai` (12 s; pha 3 `sang_lai_pha_3` 8 s) chum kế tiếp (theo vòng 0 → 1 → 2) sáng
 ## (`enemy_action "chum_sang"` {chum, pos}). Hết Hình Rồng → `enemy_action "het_hinh_rong"`. Trong Hình Rồng: **bỏ đòn A/E** (đòn A đang
 ## báo thì hủy), đòn B **thôi nhắm** theo người chơi (bắn thẳng xuống bờ).
 ##
@@ -177,6 +177,8 @@ func _tick_chum(enemy: Enemy, world: World) -> void:
 	surfaced = true
 	world.push_event(Events.ENEMY_ACTION, {"uid": enemy.uid, "kind": enemy.kind, "action": "hinh_rong", "chum": used, "pos": at,
 		"giay": float(cm.get("hinh_rong", 7.0)), "lan": hinh_rong_count})
+	world.push_event(Events.HINH_RONG_TAKEN, {"uid": enemy.uid, "kind": enemy.kind, "chum": used, "pos": at,
+		"seconds": float(cm.get("hinh_rong", 7.0)), "count": hinh_rong_count})
 	# Đòn A / E đang báo (chưa cắn) thì bỏ: Giao Long khiếp hình rồng, thôi rình.
 	if (current == "A" or current == "E") and (gstage == GStage.VONG or gstage == GStage.NONE):
 		_abort_attack(enemy, world, current)
