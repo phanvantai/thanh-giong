@@ -715,3 +715,19 @@ ui.cai_dat.beta_mo,Đã mở Tính năng beta,Beta features unlocked
 ui.cai_dat.beta_dong,Đã tắt mọi tính năng beta,All beta features turned off
 ui.cai_dat.beta.1_1,Bọc trăm trứng (chương 4),The Hundred Eggs (chapter 4)
 ui.cai_dat.beta.1_2,Ngựa sắt — Thánh Gióng (chương 5),The Iron Horse — Saint Gióng (chapter 5)
+ui.hud.chuong_5,Vũ Ninh,Vũ Ninh
+ui.ket.cam_on_3,Cảm ơn bạn đã cùng Gióng giữ yên Vũ Ninh.,Thank you for keeping Vũ Ninh safe with Gióng.
+ui.ket_qua.thua_giong,Trận chưa thành,The battle is not yet won
+ui.ket_qua.bi_can,Bị cản bởi: %s,Held back by: %s
+ui.goi_y.ngua_sat,Đủ sức rồi — chạm nhanh hai lần để cưỡi Ngựa Sắt,Ready — double-tap to ride the Iron Horse
+ui.hoa_rong.phu_trum_c5,ngựa sắt xông vào %s giữa khói,the iron horse charges the %s through the smoke
+ui.hoa_rong.phu_c5,lửa ngựa sắt quét khắp %s,the iron horse's fire sweeps across %s
+thanh_tuu.tt29.ten,Thiên Tướng,The Heavenly General
+thanh_tuu.tt29.mo_ta,Thắng chương 5,Win chapter 5
+thanh_tuu.tt29.loi,"Giặc tan chạy, kẻ còn lại quỳ xin hàng; khói binh đao tan trên núi Trâu Sơn.","The raiders fled and the rest knelt; the smoke of war cleared from Mount Trâu Sơn."
+thanh_tuu.tt30.ten,Ác mộng Vũ Ninh,Nightmare at Vũ Ninh
+thanh_tuu.tt30.mo_ta,Thắng chương 5 ở Ác Mộng,Win chapter 5 on Nightmare
+thanh_tuu.tt30.loi,"Đêm Vũ Ninh khói đặc như mực, lửa ngựa sắt vẫn rực.","Night at Vũ Ninh: smoke thick as ink, the iron horse's fire still blazing."
+thanh_tuu.tt31.ten,Tre đằng ngà,Ivory Bamboo
+thanh_tuu.tt31.mo_ta,Nhổ Tre Ngà 3 lần trong một lượt,Pull up Ivory Bamboo 3 times in one run
+thanh_tuu.tt31.loi,"Tre bên đường bị lửa ngựa sắt táp, ngả màu vàng ngà.","Scorched by the iron horse's fire, the roadside bamboo turned ivory-gold."

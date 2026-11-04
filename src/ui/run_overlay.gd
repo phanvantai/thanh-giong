@@ -57,6 +57,11 @@ var _panel: PanelContainer
 var _panel_deco: Control            # lớp in đè tờ bảng: răng cưa mép, nét đục, triện son (GĐMT lượt 1 T6 — bảng "kiểu web")
 var _panel_seal: int = -1           # ô của ui/dau_trien.png (0 vuông chim Lạc, 1 tròn mặt trời); −1 = không đóng triện
 var _panel_kind: String = ""        # "" | "tam_dung" | "hoi_sinh" | "ket_qua"
+## Bản 1.2 (docs/11 §2 #5): Kết quả khi Thánh Gióng thua — tiêu đề "Trận chưa thành", dòng nguyên nhân "Bị cản bởi: …" (không "chết" /
+## "bị hạ").
+const GIONG_DEFEAT_KEY := "ui.ket_qua.thua_giong"
+const GIONG_HELD_KEY := "ui.ket_qua.bi_can"
+
 var _last_hit: Dictionary = {}      # sự kiện player_hit cuối cùng ("Bị hạ bởi")
 var _last_hit_source: String = ""
 var _abandon_armed: bool = false
@@ -564,6 +569,12 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		Profile.data()["vo_so"] = int(Profile.data().get("vo_so", 0)) + _home_shells
 		Profile.save()
 	var title := tr({"thang": "ui.ket_qua.thang", "thua": "ui.ket_qua.thua", "bo": "ui.ket_qua.bo"}.get(result, "ui.ket_qua.thua") as String)
+	var title_size := 24
+	var giong_lost := result == "thua" and Hud.is_thanh_giong(w.state.nhan_vat)
+	if giong_lost:
+		# Bản 1.2 (docs/11 §2 #5): Gióng là Thánh — thua không ghi THUA / "Bị hạ", chỉ "Trận chưa thành" (cỡ nhỏ hơn cho vừa khung en).
+		title = UiKit.tr_or(GIONG_DEFEAT_KEY, "Trận chưa thành")
+		title_size = 16
 	var title_col := UiKit.MUC
 	if practice:
 		title = UiKit.tr_or("ui.ket_qua.luyen_xong", "LUYỆN XONG") if result == "thang" or _slice_done else title
@@ -573,7 +584,7 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 		title_col = UiKit.CHAM
 	elif result == "thua":
 		title_col = UiKit.SON
-	var box := _open_panel("ket_qua", title, 24, title_col)
+	var box := _open_panel("ket_qua", title, title_size, title_col)
 	if result == "thang" or _slice_done:
 		_panel_seal = 1   # thắng / qua lát cắt: triện tròn mặt trời (thua: vuông chim Lạc)
 	if practice:
@@ -612,7 +623,8 @@ func _on_finished(result: String, _record: Dictionary) -> void:
 	_count_label = _center(UiKit.label(UiKit.trf("ui.ket_qua.vo_so", "Vỏ sò: %d", [_count_target if _count_t >= 1.0 else 0]), 12, UiKit.MUC, true))
 	box.add_child(_count_label)
 	if result == "thua" and not _last_hit.is_empty():
-		var by := _center(UiKit.label(UiKit.trf("ui.ket_qua.bi_ha", "Bị hạ bởi: %s", [killer_text(_last_hit)]), 10, UiKit.SON, true))
+		var by_key := GIONG_HELD_KEY if giong_lost else "ui.ket_qua.bi_ha"
+		var by := _center(UiKit.label(UiKit.trf(by_key, "Bị hạ bởi: %s", [killer_text(_last_hit)]), 10, UiKit.SON, true))
 		box.add_child(by)
 		var tip := tip_for(_last_hit, w.step_index)
 		if tip != "":

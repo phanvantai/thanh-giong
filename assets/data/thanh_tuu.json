@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "28 thành tựu: 25 của 1.0 (docs/04 §5.2; story 007) + tt26 (thắng chương 4), tt27 (thắng chương 4 ở Ác Mộng), tt28 (mang Hình Rồng 3 lần trong một lượt — TheoDoiLuot đếm Events.HINH_RONG_TAKEN) của bản 1.1 (docs/10 §4 #3, §5). Chữ (tên, điều kiện, lời) ở localization/chuoi.csv: thanh_tuu.<id>.ten / .mo_ta / .loi. `nhom` = 1 trong 8 nhóm biểu tượng (05 §4.11, 06 §5 bieu_tuong_thanh_tuu; 09: 8 biểu tượng nhóm dùng chung). `dieu_kien.loai`: theo hồ sơ (huong_dan_xong, thang_chuong, thang_ac_mong, dem — hồ sơ `dem.<dem>` ≥ can, mat_trong_vong, mat_trong_du, vu_khi_cap, so_vu_khi, thu_tich) hoặc trong_luot (bản tổng kết lượt của TheoDoiLuot: `dem.<dem>` ≥ can hoặc cờ `co`). Luyện trùm không tính (02 §9). Tổng ngọc 455 (04 §2.2) ở 1.0; 1.1 thêm 80 → 535.",
+  "_ghi_chu": "31 thành tựu: 25 của 1.0 (docs/04 §5.2; story 007) + tt26 (thắng chương 4), tt27 (thắng chương 4 ở Ác Mộng), tt28 (mang Hình Rồng 3 lần trong một lượt — TheoDoiLuot đếm Events.HINH_RONG_TAKEN) của bản 1.1 (docs/10 §4 #3, §5) + tt29 (thắng chương 5), tt30 (thắng chương 5 ở Ác Mộng), tt31 (nhổ Tre Ngà 3 lần trong một lượt — TheoDoiLuot đếm sự kiện \"tre_nga_taken\" = Events.TRE_NGA_TAKEN) của bản 1.2 (docs/11 §2 #14), mang \"beta\": \"1.2\". Chữ (tên, điều kiện, lời) ở localization/chuoi.csv: thanh_tuu.<id>.ten / .mo_ta / .loi. `nhom` = 1 trong 8 nhóm biểu tượng (05 §4.11, 06 §5 bieu_tuong_thanh_tuu; 09: 8 biểu tượng nhóm dùng chung). `dieu_kien.loai`: theo hồ sơ (huong_dan_xong, thang_chuong, thang_ac_mong, dem — hồ sơ `dem.<dem>` ≥ can, mat_trong_vong, mat_trong_du, vu_khi_cap, so_vu_khi, thu_tich) hoặc trong_luot (bản tổng kết lượt của TheoDoiLuot: `dem.<dem>` ≥ can hoặc cờ `co`). Luyện trùm không tính (02 §9). Tổng ngọc 455 (04 §2.2) ở 1.0; 1.1 thêm 80 → 535; 1.2 thêm 80 → 615.",
   "nhom": [
     "truyen",
     "trum",
@@ -268,6 +268,34 @@
       "dieu_kien": {
         "loai": "trong_luot",
         "dem": "hinh_rong",
+        "can": 3
+      }
+    },
+    {
+      "id": "tt29", "beta": "1.2",
+      "nhom": "truyen",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_chuong",
+        "chuong": 5
+      }
+    },
+    {
+      "id": "tt30", "beta": "1.2",
+      "nhom": "ac_mong",
+      "ngoc": 30,
+      "dieu_kien": {
+        "loai": "thang_ac_mong",
+        "chuong": 5
+      }
+    },
+    {
+      "id": "tt31", "beta": "1.2",
+      "nhom": "trum",
+      "ngoc": 20,
+      "dieu_kien": {
+        "loai": "trong_luot",
+        "dem": "tre_nga",
         "can": 3
       }
     }

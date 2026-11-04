@@ -1,6 +1,6 @@
 extends RefCounted
-## Test lời truyện (luồng R): assets/data/truyen.json (12 tranh: 8 của 03 §1.3 + t9–t12 bản 1.1, docs/10 §8) và phần chữ của
-## assets/data/thu_tich.json (41 trang + trang mở đầu, 04 §5.1 + docs/10 §4 #11).
+## Test lời truyện (luồng R): assets/data/truyen.json (16 tranh: 8 của 03 §1.3 + t9–t12 bản 1.1, docs/10 §8 + t13–t16 bản 1.2, docs/11 §4)
+## và phần chữ của assets/data/thu_tich.json (53 trang + trang mở đầu, 04 §5.1 + docs/10 §4 #11 + docs/11 §2 #13).
 ## Kiểm: nhãn hợp lệ (03 §1.2); mọi mục chương 1–3 và lời kết đã đối chiếu (không còn chua_doi_chieu, đủ vi + en; tiêu chí M2 (6), docs/08 §1);
 ## lời tranh ≤ 40 chữ (03 §1.1) và ≤ 4 dòng 12 px ở bề rộng 256 px đo bằng font thật, cả vi và en (05 §4.13); bản en dài hơn bản vi tối đa 30% (05 §9); trang Thư Tịch 2–4 câu; đủ 30 trang đúng 5 nhóm;
 ## mã nguồn đều có trong khóa nguon; không có chuỗi cấm (07 §9.1). Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md.
@@ -8,14 +8,16 @@ extends RefCounted
 
 const NHAN: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 const TRANH: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao",
-	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh"]
+	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh",
+	"t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]
 ## Tranh đã ký: t1–t2 ở M2 (chương 1), t3–t4 ở M3 (chương 2), t5–t8 + lời kết ở M4 (chương 3, doi-chieu-lncq.md §9) — tức cả 8.
-## Bản 1.1: t9–t12 + ket_2 ký 04/11/2026 (doi-chieu-lncq.md §10).
+## Bản 1.1: t9–t12 + ket_2 ký 04/11/2026 (doi-chieu-lncq.md §10). Bản 1.2: t13–t16 + ket_3 ký 04/11/2026 (doi-chieu-lncq.md §11).
 const TRANH_C1: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao",
-	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh"]
+	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh",
+	"t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]
 ## Số trang mỗi nhóm (04 §5.1).
-## Bản 1.1 (docs/10 §4 #11): +5 quái, +1 trùm phụ, +1 trùm, +4 văn hóa.
-const SO_TRANG_NHOM: Dictionary = {"quai": 20, "trum_phu": 4, "trum": 4, "vu_khi": 4, "van_hoa": 9}
+## Bản 1.1 (docs/10 §4 #11): +5 quái, +1 trùm phụ, +1 trùm, +4 văn hóa. Bản 1.2 (docs/11 §2 #13): +5 quái, +1, +1, +5 văn hóa.
+const SO_TRANG_NHOM: Dictionary = {"quai": 25, "trum_phu": 5, "trum": 5, "vu_khi": 4, "van_hoa": 14}
 const CHU_TOI_DA_TRANH: int = 40
 ## Bản en / bản vi theo số ký tự: 05 §9 cho phép tiếng Anh dài hơn tới 30%.
 const TI_LE_EN_TOI_DA: float = 1.30
@@ -69,7 +71,7 @@ func test_truyen_tranh(t: Object) -> bool:
 		return true
 	var nguon: Dictionary = d.get("nguon", {})
 	var tranh: Array = d.get("tranh", [])
-	t.eq(tranh.size(), 12, "truyen.json có 12 tranh")
+	t.eq(tranh.size(), 16, "truyen.json có 16 tranh")
 	var font: Font = load(FONT_LOI) as Font
 	t.check(font != null, "nạp được font lời tranh %s" % FONT_LOI)
 	var ids: Array = []
@@ -107,7 +109,7 @@ func test_truyen_tranh(t: Object) -> bool:
 					"%s: bản en không dài hơn bản vi quá %d%%" % [id, roundi((TI_LE_EN_TOI_DA - 1.0) * 100.0)])
 		var en_cam: Variant = loi.get("en")
 		_kiem_chuoi_cam(t, id, vi + (" " + str(en_cam) if en_cam is String else ""))
-	t.eq(ids, Array(TRANH), "đủ 12 tranh đúng thứ tự 03 §1.3 + docs/10 §8")
+	t.eq(ids, Array(TRANH), "đủ 16 tranh đúng thứ tự 03 §1.3 + docs/10 §8 + docs/11 §4")
 	# Lời t2 theo kết quả đối chiếu (doi-chieu-lncq.md §3 dòng 9–10): Mạn Cầu, da phủ lên núi (không phải đảo).
 	var t2: Dictionary = tranh[1] if tranh.size() > 1 else {}
 	var loi2: String = str((t2.get("loi", {}) as Dictionary).get("vi", ""))
@@ -167,7 +169,7 @@ func test_thu_tich_chu(t: Object) -> bool:
 		nhom_ids.append(str((g as Dictionary).get("id", "")))
 	t.eq(nhom_ids, Array(SO_TRANG_NHOM.keys()), "5 nhóm đúng thứ tự 04 §5.1")
 	var trang: Array = d.get("trang", [])
-	t.eq(trang.size(), 41, "Thư Tịch có 41 trang (30 + 11 chương 4)")
+	t.eq(trang.size(), 53, "Thư Tịch có 53 trang (30 + 11 chương 4 + 12 chương 5)")
 	var dem: Dictionary = {}
 	var thay: Dictionary = {}
 	for x: Variant in trang:

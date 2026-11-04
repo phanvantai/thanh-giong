@@ -59,7 +59,11 @@ static func make_header(opts: Dictionary = {}) -> Dictionary:
 			dbg[k] = opts[k]
 	if not dbg.is_empty():
 		st.debug = dbg
-	return st.to_header()
+	var h := st.to_header()
+	if opts.has("nhan_vat") and str(opts["nhan_vat"]) != "":
+		# Ép nhân vật (--nhan-vat, bản 1.2): ghi rõ cả "lac_long_quan" để World không suy lại từ chương (vd. Long Quân ở chương 5).
+		h["nhan_vat"] = str(opts["nhan_vat"])
+	return h
 
 
 ## Build ngẫu nhiên như khi tới một phòng sau `picks` lần chọn thẻ (02 §9 "Luyện trùm": rút theo `trong_so_bot`): mỗi lần rút 3 thẻ

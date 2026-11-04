@@ -42,6 +42,24 @@ static func level_for(i: int, level: String, nguoi_moi: int) -> String:
 	return MUC_NGUOI_MOI if i < nguoi_moi else level
 
 
+## `--nhan-vat=<id>` (bản 1.2, docs/11 §5 — đo Gióng so với Long Quân): ghi id vào `opts` của BotSim.make_header; "" = không ép (suy từ
+## chương như người chơi). Trả bản sao, không sửa `opts`.
+static func ep_nhan_vat(opts: Dictionary, nhan_vat: String) -> Dictionary:
+	var o := opts.duplicate(true)
+	if nhan_vat != "":
+		o["nhan_vat"] = nhan_vat
+	return o
+
+
+## Id nhân vật có trong dữ liệu: Long Quân, hoặc một bảng `nguoi_choi.json › nhan_vat.<id>` (au_co; thanh_giong khi Agent B thêm).
+static func nhan_vat_hop_le(id: String, rules: RulesData = null) -> bool:
+	if id == RunState.LAC_LONG_QUAN:
+		return true
+	var rd := rules if rules != null else RulesData.get_default()
+	var nv: Variant = rd.player.get("nhan_vat", {})
+	return nv is Dictionary and not id.begins_with("_") and id != "theo_chuong" and (nv as Dictionary).get(id) is Dictionary
+
+
 ## Hồ sơ trống như lần đầu mở game (Profile.defaults) + bộ đếm của chuỗi (`da_tieu` = tổng vỏ sò đã tiêu).
 static func new_profile() -> Dictionary:
 	var p := Profile.defaults()

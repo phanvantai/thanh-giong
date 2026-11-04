@@ -16,6 +16,8 @@ extends SceneTree
 ##   --tong-phut=M      chạy tiếp các seed tới khi đủ M phút mô phỏng tổng (bỏ qua --lan; lượt cuối bị cắt cho vừa)
 ##   --bot=muc          de | trung_binh | gioi | hoan_hao (bot_profiles.gd)
 ##   --chuong=N, --do-kho=thuong|ac_mong, --vu-khi=id, --cap-vu-khi=N, --bat-tu
+##   --nhan-vat=<id>    ép nhân vật (lac_long_quan | au_co | thanh_giong — id có bảng trong nguoi_choi.json › nhan_vat) thay vì suy từ chương;
+##                      vd. --chuong=5 --nhan-vat=lac_long_quan để so Gióng với Long Quân (docs/11 §5). Dùng được cả với --chuoi-luot.
 ##   --ho-so=<file.json>  hồ sơ meta (lấy các khóa mat_trong, vu_khi, ky_nang_mo — ở gốc hoặc dưới "ho_so")
 ##   --hoi-sinh=no|ad|gem   chính sách bảng Hồi sinh? (mặc định no)
 ##   --dung-phong=N     dừng lượt khi vào phòng N (kết quả "dung"); M1: --dung-phong=11 (nội dung M1 hết ở phòng 10)
@@ -157,6 +159,7 @@ func _main(args: Dictionary) -> int:
 	}
 	if args.has("cap-vu-khi"):
 		opts["cap_vu_khi"] = int(str(args["cap-vu-khi"]))
+	opts = ChuoiLuot.ep_nhan_vat(opts, str(args.get("nhan-vat", "")))
 	if args.has("phong"):
 		opts["phong_dau"] = int(str(args["phong"]))
 	if args.has("ky-nang"):
@@ -223,6 +226,8 @@ func _main(args: Dictionary) -> int:
 		extra = ", từ phòng %d" % int(opts["phong_dau"])
 	if stop_room > 0:
 		extra += ", dừng ở phòng %d" % stop_room
+	if opts.has("nhan_vat"):
+		extra += ", nhân vật %s (ép)" % str(opts["nhan_vat"])
 	print("Mô phỏng: chương %d %s, bot %s, vũ khí %s%s%s, %s, seed từ %d" % [opts["chuong"], opts["do_kho"], level, opts["vu_khi"],
 		", bất tử" if opts["bat_tu"] else "", extra,
 		("tới khi đủ %.1f phút mô phỏng" % total_min) if total_min > 0.0 else ("%d lượt" % runs), seed0])
@@ -302,6 +307,7 @@ func _main(args: Dictionary) -> int:
 				"bat_tu": opts["bat_tu"], "seed_dau": seed0, "phut_moi_luot": per_run_min, "tong_phut": total_min,
 				"hoi_sinh": revive, "ho_so": opts.get("ho_so", {}), "phien_ban_luat": RunState.RULES_VERSION,
 				"dung_phong": stop_room, "luyen_trum": boss_room, "phong_dau": opts.get("phong_dau", 1),
+				"nhan_vat": opts.get("nhan_vat", ""),
 				"bot_tham_so": BotProfiles.tuning.duplicate()},
 			"tong_hop": summary,
 			"luot": reports,
@@ -421,6 +427,8 @@ func _check_options(opts: Dictionary, rules: RulesData) -> String:
 	for m: Variant in maps:
 		if not rules.has_room(str(m)):
 			return "--chuong=%d chưa có dữ liệu phòng (thiếu assets/data/phong/%s.json)" % [int(opts["chuong"]), str(m)]
+	if opts.has("nhan_vat") and not ChuoiLuot.nhan_vat_hop_le(str(opts["nhan_vat"]), rules):
+		return "--nhan-vat=%s lạ; có: lac_long_quan + bảng nguoi_choi.json › nhan_vat" % str(opts["nhan_vat"])
 	if opts.has("cap_vu_khi") and int(opts["cap_vu_khi"]) < 1:
 		return "--cap-vu-khi=%d: phải ≥ 1" % int(opts["cap_vu_khi"])
 	if opts.has("phong_dau") and (int(opts["phong_dau"]) < 1 or int(opts["phong_dau"]) > int(rules.b("so_phong", 20.0))):
