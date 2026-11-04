@@ -107,6 +107,10 @@ def loc_lua(tr, cx, cy, k=K, khung=0, seed=0):
         luoi.append((c[0] + ben * (w - 0.6), c[1], 0.75 + 0.1 * j, j % 3, goc))
     for x, y, s, nh, g in luoi:
         _lua(H, x, y, s, nh, goc=g)
+    # vương lửa trên miệng lốc (ba lưỡi chĩa lên; lao: ngả ra sau)
+    for j, (dx, g) in enumerate(((-3.2, -0.45), (0.2, 0.0), (3.4, 0.4))):
+        gg = -math.pi / 2 + g + (-0.7 if lao else 0.0)
+        _lua(H, dinh[0] + dx, dinh[1] - 0.4, 0.9 + (0.15 if j == 1 else 0.0), (j + khung) % 3, goc=gg)
     H.phan(vo, LUA_CAO)
     # lõi mực xoắn (hẹp hơn vỏ)
     loi_t, loi_p = [], []
@@ -127,9 +131,11 @@ def loc_lua(tr, cx, cy, k=K, khung=0, seed=0):
         w0, w1 = rong(h0) * 0.64, rong(min(1.0, h0 + 0.11)) * 0.64
         S = muot([(c0[0] - w0, c0[1] + 0.4), (c0[0], c0[1] - 0.9), (c1[0] + w1 * 0.9, c1[1] + 0.2)], 3)
         H.net(S, 0.9 + 0.2 * h0, 0.35)
-    # vòng xoắn đỉnh (miệng lốc) — cuộn khói mực, xoắn giấy
-    _cuon_khoi(H, dinh[0] - 2.2, dinh[1] + 0.6, 2.4, chieu=1, goc=pha)
-    _cuon_khoi(H, dinh[0] + 2.8, dinh[1] + 0.2, 2.0, chieu=-1, goc=-pha)
+    # miệng lốc: vành mực bầu dục, xoắn đục giấy (nhìn vào lòng phễu)
+    wd = rong(1.0)
+    H.khoi(tron(dinh[0], dinh[1] - 0.4, wd * 0.82, 1.5, n=18))
+    H.khac(cung(dinh[0] + 0.4, dinh[1] - 0.2, wd * 0.5, math.radians(200 + 40 * khung), math.radians(340 + 40 * khung), 10), 0.32, 0.12,
+           het=True)
     # mắt: hai mắt son trong khối mực giữa cột
     me = tam(0.6)
     H.khoi(muot([(me[0] - 3.6, me[1] + 0.4), (me[0] - 1.0, me[1] - 2.2), (me[0] + 3.6, me[1] - 1.6), (me[0] + 3.8, me[1] + 1.2),
@@ -264,7 +270,7 @@ def rom_chay(tr, cx, cy, k=K, khung=0, seed=0):
 
 # ---------------------------------------------------------------- Châu Chấu Lửa (bay vòng)
 
-def _chau_chau(H, R, ti, canh, lao=False, chua=False, nhip=0, chan_dat=False):
+def _chau_chau(H, R, ti, canh, lao=False, chua=False, nhip=0, chan_dat=False, buoc=0):
     """Châu chấu nhìn nghiêng (đầu +x) trong hệ R (hàm (x, y) → (x', y')). canh: 'len' / 'xuong' / 'xep' / None (không vẽ cánh)."""
     def P(pts):
         return [R(x * ti, y * ti) for x, y in pts]
@@ -343,8 +349,10 @@ def _chau_chau(H, R, ti, canh, lao=False, chua=False, nhip=0, chan_dat=False):
     rau = [(5.4, -2.0), (7.6, -4.6), (9.6, -5.4)] if not lao else [(5.4, -2.0), (8.0, -3.0), (10.4, -3.2)]
     H.net(P(muot(rau, 3)), 0.32, 0.12)
     # chân trước, chân giữa
-    for (a, b, c) in (((3.0, 1.0), (4.0, 2.4), (4.6, 3.4)), ((1.2, 1.0), (1.4, 2.6), (0.6, 3.4))):
-        H.net(P([a, b, c] if not lao else [a, (b[0] - 1.0, b[1] - 0.6), (c[0] - 2.4, c[1] - 1.6)]), 0.36, 0.18)
+    for j, (a, b, c) in enumerate((((3.0, 1.0), (4.0, 2.4), (4.6, 3.4)), ((1.2, 1.0), (1.4, 2.6), (0.6, 3.4)))):
+        d = (0.7 if j == 0 else -0.7) * buoc   # buoc 1: chân trước lùi, chân giữa tiến (bước đi)
+        H.net(P([a, (b[0] + d * 0.5, b[1]), (c[0] + d, c[1])] if not lao else [a, (b[0] - 1.0, b[1] - 0.6), (c[0] - 2.4, c[1] - 1.6)]),
+              0.36, 0.18)
 
 
 class _HR:
@@ -366,6 +374,9 @@ class _HR:
         self.H.sang_poly(self._p(pts), mau)
 
 
+CCL_TI = 0.85   # Châu Chấu Lửa: châu chấu chuẩn × 0,85 (≈ 16 logic dài, ×1,45 phóng thêm — như Chuồn Chuồn Ớt)
+
+
 def chau_chau_lua(tr, cx, cy, k=K, khung=0, seed=0):
     """Châu chấu lửa bay. 0/1 = đập cánh (lên / xuống); 2 = nháy + lao (cánh xếp, thân chúc tới, vệt tốc độ)."""
     T = Bien(cx, cy, k)
@@ -377,14 +388,15 @@ def chau_chau_lua(tr, cx, cy, k=K, khung=0, seed=0):
 
     def R(x, y):
         return (x * ca - y * sa, oy + x * sa + y * ca)
+    ti = CCL_TI
     if lao:
-        for j, y in enumerate((-3.0, 0.4)):
-            p0, p1 = R(-10.0 - j, y), R(-15.0 - j, y)
+        for j, y in enumerate((-2.4, 0.6)):
+            p0, p1 = R((-9.2 - j) * ti, y * ti), R((-13.0 - j) * ti, y * ti)
             H.net([p0, p1], 0.4, 0.12)
     else:   # đuôi lửa nhỏ ở chóp bụng
-        p = R(-8.4, 1.4)
-        _lua(H, p[0], p[1], 0.5, khung, goc=math.pi - 0.3)
-    _chau_chau(H, R, 0.62, "xep" if lao else ("len" if khung == 0 else "xuong"), lao=lao)
+        p = R(-7.6 * ti, 1.3 * ti)
+        _lua(H, p[0], p[1], 0.55, khung, goc=math.pi - 0.3)
+    _chau_chau(H, R, ti, "xep" if lao else ("len" if khung == 0 else "xuong"), lao=lao)
     H.in_len(tr)
 
 

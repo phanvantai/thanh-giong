@@ -4,10 +4,10 @@
 
   xem_<id>.png     cả tờ ở 100 % texture (×4 logic — "phóng to") trên nền giấy dó, khung ô kẻ mực mảnh + dưới đó cùng tờ ở cỡ màn
                    Pixel 3 (25 % texture = 1 px logic × 1, rồi phóng ×4 lân cận) để thấy hình còn đọc được ở 270 × 480.
-  man_270x480.png  một màn logic 270 × 480 (×4 = 1080 × 1920, đúng cỡ Pixel 3) nền giấy: 6 quái khung 0 + hai trùm ghép chuỗi thẳng
-                   (đầu + đốt + đuôi, khoảng đốt hb như lõi) ở đúng tỉ lệ hiển thị (ti_le 0,25) — kiểm "đọc được ở cỡ màn".
+  man_270x480.png  một màn logic 270 × 480 (×4 = 1080 × 1920, đúng cỡ Pixel 3) nền giấy: 6 quái khung 0 + hai trùm kiểu `cao` (thân di + đuôi
+                   xòe như CaoChungAI._lay_chain) ở đúng tỉ lệ hiển thị (ti_le 0,25) — kiểm "đọc được ở cỡ màn".
   man_33.png       cùng màn thu 33 % (luật 06 §0.1: tô đen vẫn nhận ra ở 33 %).
-Chỉ đọc assets + khung_hinh.json; không ghi assets. Chạy: python3 tools/sinh_hinh/kg_xem_c4.py
+Chỉ đọc assets + khung_hinh.json; không ghi assets. Chạy: python3 tools/sinh_hinh/kg_xem_c5.py
 """
 from __future__ import annotations
 
@@ -84,6 +84,53 @@ def _chuoi(dst, rel, info, x0, y0, s, so_dot):
         _ghep(dst, o, x0 - lui * s - m["tam"][0] * k, y0 - m["tam"][1] * k)
 
 
+def _cao(dst, rel, info, x0, y0, s, data):
+    """Ghép trùm kiểu `cao` nhìn phải ở (x0, y0) px màn ×s như CaoChungAI._lay_chain (t = 0): thân tư thế di khung 0; đuôi `so_duoi`
+    × `dot_moi_duoi` đốt cách `khoang` logic, xòe `goc_xoe`° quanh hướng (−1, −0,35) từ `neo`; đốt xoay theo vector tới cha; vẽ đuôi → thân."""
+    a = _doc(rel)
+    mh = info["manh"]
+    dm = info["duoi_manh"]
+    du = data["duoi"]
+    n, segs, gap = int(du["so_duoi"]), int(du["dot_moi_duoi"]), float(du["khoang"])
+    spread = math.radians(float(du["goc_xoe"]))
+    base = (float(du["neo"][0]), float(du["neo"][1]))
+    bl = math.hypot(1.0, 0.35)
+    back = (-1.0 / bl, -0.35 / bl)
+    k = 0.25 * s
+
+    def dan(ten, px, py, goc):
+        m = mh[ten]
+        o = a[m["y"]:m["y"] + m["khung"][1], m["x"]:m["x"] + m["khung"][0]]
+        im = Image.fromarray(o, "RGBA")
+        if m.get("lat") and math.cos(goc) < 0:
+            im = im.transpose(Image.FLIP_TOP_BOTTOM)
+            tx, ty = m["tam"][0], m["khung"][1] - m["tam"][1]
+        else:
+            tx, ty = m["tam"]
+        w, h = im.size
+        R = int(math.hypot(w, h)) + 4
+        c = Image.new("RGBA", (2 * R, 2 * R))
+        c.paste(im, (R - tx, R - ty))
+        c = c.rotate(-math.degrees(goc), resample=Image.BICUBIC)
+        c = c.resize((max(1, int(2 * R * k)), max(1, int(2 * R * k))), Image.LANCZOS)
+        _ghep(dst, np.asarray(c), x0 + px * s - R * k, y0 + py * s - R * k)
+    pts = {}
+    for i in range(n):
+        g = -spread * 0.5 + spread * i / (n - 1) if n > 1 else 0.0
+        d = (back[0] * math.cos(g) - back[1] * math.sin(g), back[0] * math.sin(g) + back[1] * math.cos(g))
+        for j in range(segs):
+            pts[(i, j)] = (base[0] + d[0] * gap * (j + 1), base[1] + d[1] * gap * (j + 1))
+    for i in range(n):
+        for j in range(segs - 1, -1, -1):
+            p = pts[(i, j)]
+            q = pts[(i, j - 1)] if j > 0 else (0.0, 0.0)
+            ten = dm["3_that"][0] if j == segs - 1 else dm[str(j + 1)]
+            dan(ten, p[0], p[1], math.atan2(q[1] - p[1], q[0] - p[0]))
+    m = mh[info["tu_the"]["di"][0]]
+    o = KK.thu_nho(a[m["y"]:m["y"] + m["khung"][1], m["x"]:m["x"] + m["khung"][0]], k)
+    _ghep(dst, o, x0 - m["tam"][0] * k, y0 - m["tam"][1] * k)
+
+
 def xem_man(kh):
     s = 4
     W, H = 270 * s, 480 * s
@@ -98,8 +145,10 @@ def xem_man(kh):
         k = 0.25 * s
         o = KK.thu_nho(a, k)
         _ghep(out, o, x * s - info["tam_px"][0] * k, y * s - info["tam_px"][1] * k)
-    _chuoi(out, "trum/ngac_ngu.png", kh["trum/ngac_ngu.png"], 205 * s, 320 * s, s, int(kh["trum/ngac_ngu.png"].get("so_dot", 6)))
-    _chuoi(out, "trum/giao_long.png", kh["trum/giao_long.png"], 225 * s, 420 * s, s, int(kh["trum/giao_long.png"].get("so_dot", 8)))
+    for ten, (x, y) in (("chau_chau_chua", (150, 320)), ("yeu_khoi_binh", (160, 420))):
+        with open(os.path.join(GOC, "assets", "data", "trum", f"{ten}.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        _cao(out, f"trum/{ten}.png", kh[f"trum/{ten}.png"], x * s, y * s, s, data)
     p = os.path.join(RA, "man_270x480.png")
     Image.fromarray(out, "RGBA").convert("RGB").save(p, optimize=True)
     p33 = os.path.join(RA, "man_33.png")

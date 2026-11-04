@@ -3173,7 +3173,7 @@
    10
   ],
   "khung_px": [
-   312,
+   240,
    128
   ],
   "ti_le": 0.25,
@@ -3181,12 +3181,12 @@
   "hang": 1,
   "huong_ve": "phai",
   "tam_px": [
-   156,
-   60
+   120,
+   59
   ],
   "chan_px": [
-   156,
-   127
+   120,
+   126
   ],
   "hoat_canh": {
    "di": [
@@ -3444,7 +3444,7 @@
   ],
   "khung_px": [
    248,
-   200
+   232
   ],
   "ti_le": 0.25,
   "cot": 3,
@@ -3452,11 +3452,11 @@
   "huong_ve": "phai",
   "tam_px": [
    124,
-   101
+   132
   ],
   "chan_px": [
    124,
-   173
+   204
   ],
   "hoat_canh": {
    "di": [
@@ -4297,6 +4297,234 @@
    "#1C1814"
   ],
   "ghi_chu": "Cáo Ba Đuôi (03 §4.2): thân 32 × 32 + 3 đuôi × 3 đốt 10 × 10. Đòn A (tụ lửa 0,5 s ở 3 đuôi) → than_tu_lua + duoi_chop_tu; B (vồ chéo, vạch 0,6 s) → than_vo; đâm tường choáng 1 s → than_choang; C (phân thân, khói 0,4 s) → bản giả vẽ y hệt nhưng chóp đuôi là duoi_chop (KHÔNG lửa). VIEW (ChainView, kieu_than 'cao'): thân KHÔNG xoay — lật ngang theo e.facing.x (vẽ nhìn phải), tư thế lấy theo thuộc tính AI `hinh` (chuỗi: di / vo / tu_lua / choang / gio_vuot / nguoi), không có thì theo e.anim (windup/attack → vo, stun → choang, còn lại di). Mảnh chuỗi (Chain): mảnh chính = thân; mỗi đuôi = 3 đốt liên tiếp, id `duoi_<k>_<j>` (j 1..3, 1 sát thân) hoặc thứ tự [thân, đuôi1 đốt1..3, đuôi2 đốt1..3, ...]. Đốt j xoay theo vector tới cha (j = 1 → thân, còn lại → đốt j − 1), lật dọc khi sang trái. Chóp (j = 3): bản thật duoi_chop_lua_<int(t × fps_lua) % 2>, tụ lửa duoi_chop_tu, bản giả (Enemy.vars.gia hoặc kind `<id>_gia`) duoi_chop. neo_duoi_logic = chỗ gốc đuôi trên mông (logic so với tâm thân, nhìn phải) — gợi ý cho AI đặt đốt 1. Vẽ: đuôi (chóp → gốc) → thân.",
+  "don_vi": "px"
+ },
+ "trum/chau_chau_chua.png": {
+  "kieu": "xoay",
+  "ti_le": 0.25,
+  "px_logic": 4.0,
+  "huong": "MỘT hướng: mảnh vẽ nhìn phải (+x = phía trước). View xoay theo hướng mảnh (draw_set_transform góc = atan2 hướng), scale (ti_le, ti_le) — lật dọc (ti_le, −ti_le) khi `lat` và hướng sang trái; ô (x, y, khung) px, gốc mảnh = tam px trong ô",
+  "manh": {
+   "than_di_a": {
+    "x": 652,
+    "y": 0,
+    "khung": [
+     224,
+     140
+    ],
+    "tam": [
+     111,
+     74
+    ],
+    "lat": false
+   },
+   "than_di_b": {
+    "x": 876,
+    "y": 0,
+    "khung": [
+     224,
+     140
+    ],
+    "tam": [
+     111,
+     77
+    ],
+    "lat": false
+   },
+   "than_vo": {
+    "x": 1100,
+    "y": 0,
+    "khung": [
+     264,
+     112
+    ],
+    "tam": [
+     139,
+     47
+    ],
+    "lat": false
+   },
+   "than_tu_lua": {
+    "x": 432,
+    "y": 0,
+    "khung": [
+     220,
+     144
+    ],
+    "tam": [
+     110,
+     80
+    ],
+    "lat": false
+   },
+   "than_choang": {
+    "x": 0,
+    "y": 0,
+    "khung": [
+     208,
+     168
+    ],
+    "tam": [
+     107,
+     93
+    ],
+    "lat": false
+   },
+   "than_goi_bay": {
+    "x": 208,
+    "y": 0,
+    "khung": [
+     224,
+     152
+    ],
+    "tam": [
+     111,
+     86
+    ],
+    "lat": false
+   },
+   "duoi_goc": {
+    "x": 1880,
+    "y": 0,
+    "khung": [
+     120,
+     76
+    ],
+    "tam": [
+     60,
+     39
+    ],
+    "lat": true
+   },
+   "duoi_chop": {
+    "x": 1488,
+    "y": 0,
+    "khung": [
+     124,
+     88
+    ],
+    "tam": [
+     64,
+     38
+    ],
+    "lat": true
+   },
+   "duoi_chop_lua_0": {
+    "x": 1612,
+    "y": 0,
+    "khung": [
+     124,
+     88
+    ],
+    "tam": [
+     64,
+     38
+    ],
+    "lat": true
+   },
+   "duoi_chop_lua_1": {
+    "x": 1364,
+    "y": 0,
+    "khung": [
+     124,
+     92
+    ],
+    "tam": [
+     64,
+     38
+    ],
+    "lat": true
+   },
+   "duoi_chop_tu": {
+    "x": 1736,
+    "y": 0,
+    "khung": [
+     144,
+     88
+    ],
+    "tam": [
+     83,
+     41
+    ],
+    "lat": true
+   },
+   "dau_ngam": {
+    "x": 652,
+    "y": 0,
+    "khung": [
+     224,
+     140
+    ],
+    "tam": [
+     111,
+     74
+    ],
+    "lat": false
+   },
+   "duoi_giua": {
+    "x": 1880,
+    "y": 0,
+    "khung": [
+     120,
+     76
+    ],
+    "tam": [
+     60,
+     39
+    ],
+    "lat": true
+   }
+  },
+  "kieu_than": "cao",
+  "than_khong_xoay": true,
+  "so_duoi": 2,
+  "so_dot_duoi": 2,
+  "khung_than_logic": [
+   32,
+   32
+  ],
+  "khung_dot_logic": [
+   10,
+   10
+  ],
+  "neo_duoi_logic": [
+   -10.0,
+   -4.0
+  ],
+  "tu_the": {
+   "di": [
+    "than_di_a",
+    "than_di_b"
+   ],
+   "vo": "than_vo",
+   "tu_lua": "than_tu_lua",
+   "choang": "than_choang",
+   "goi_bay": "than_goi_bay"
+  },
+  "fps_than": 6,
+  "duoi_manh": {
+   "1": "duoi_goc",
+   "2": "duoi_chop",
+   "3": "duoi_chop",
+   "3_that": [
+    "duoi_chop_lua_0",
+    "duoi_chop_lua_1"
+   ],
+   "3_tu": "duoi_chop_tu"
+  },
+  "fps_lua": 10,
+  "mau_hat": [
+   "son",
+   "muc",
+   "lua_cao"
+  ],
+  "mau_hat_hex": [
+   "#BE3A26",
+   "#1C1814",
+   "#D8642E"
+  ],
+  "beta": "1.2",
+  "ghi_chu": "Châu Chấu Chúa (trùm phụ chương 5, sáng tạo — docs/11 §2 #7; tools/sinh_hinh/kg_trum_c5.py): thân 32 × 32 + 2 cánh × 2 đốt 10 × 10 (đốt 1 = cánh trước, đốt 2 = mút cánh + quạt cánh sau lửa cáo; chóp đập 2 khung ở fps_lua). AI `hinh`: di (2 khung) / vo (vồ 26, báo 0,8 s) / tu_lua (quạt 7 viên, mút cánh tàn lửa duoi_chop_tu) / choang (đâm tường 1 s, vòng xoắn trên đầu) / goi_bay (rung cánh 0,5 s gọi bầy Châu Chấu Lửa — cung rung sau gốc cánh). VIEW (ChainView, kieu_than 'cao' — như Cáo Ba Đuôi): thân KHÔNG xoay, lật ngang theo e.facing.x (vẽ nhìn phải), tư thế theo thuộc tính AI `hinh`, không có thì theo e.anim. Mảnh chuỗi: mảnh chính = thân; mỗi đuôi = so_dot_duoi đốt, id `duoi_<k>_<j>` (j 1 sát thân). Đốt j xoay theo vector tới cha, lật dọc khi sang trái; duoi_manh[str(j)] chọn mảnh, chóp (j = so_dot_duoi) dùng 3_that (int(t × fps_lua) % 2) / 3_tu khi tụ lửa. neo_duoi_logic = gốc đuôi logic so với tâm thân nhìn phải (= duoi.neo của assets/data/trum/<id>.json). Vẽ: đuôi (chóp → gốc) → thân.",
   "don_vi": "px"
  },
  "trum/giao_long.png": {
@@ -5832,6 +6060,222 @@
    "#BE3A26"
   ],
   "ghi_chu": "chuỗi: đầu + 7 đốt + đuôi (03 §3.2). Vẽ đuôi → đốt (từ cuối lên) → đầu. Mỗi mảnh XOAY theo hướng của chính nó (vector tới mảnh trước), lật dọc khi hướng sang trái (lat) để vây lưng ở trên; gốc = tam. Lặn (đòn B): ẩn chuỗi, vẽ fx/bong_lan.png; trồi: dau_ha + fx/song_nuoc.png (bọt cuộn Đông Sơn). Chớp trắng: shader như quái. Hình to ti_hinh (1,5) lần bản lượt 1, đầu thêm ti_dau (2,5): đầu + mào ≈ 3,5–4 ô, thân ống ≈ 28 logic (hb 6), đuôi dài thêm TL_DUOI_DAI — cả con ≈ 9 ô. Chỉ là hình.",
+  "don_vi": "px"
+ },
+ "trum/yeu_khoi_binh.png": {
+  "kieu": "xoay",
+  "ti_le": 0.25,
+  "px_logic": 4.0,
+  "huong": "MỘT hướng: mảnh vẽ nhìn phải (+x = phía trước). View xoay theo hướng mảnh (draw_set_transform góc = atan2 hướng), scale (ti_le, ti_le) — lật dọc (ti_le, −ti_le) khi `lat` và hướng sang trái; ô (x, y, khung) px, gốc mảnh = tam px trong ô",
+  "manh": {
+   "than_di_a": {
+    "x": 468,
+    "y": 0,
+    "khung": [
+     220,
+     208
+    ],
+    "tam": [
+     109,
+     115
+    ],
+    "lat": false
+   },
+   "than_di_b": {
+    "x": 688,
+    "y": 0,
+    "khung": [
+     220,
+     208
+    ],
+    "tam": [
+     108,
+     115
+    ],
+    "lat": false
+   },
+   "than_tu_lua": {
+    "x": 240,
+    "y": 0,
+    "khung": [
+     228,
+     220
+    ],
+    "tam": [
+     117,
+     116
+    ],
+    "lat": false
+   },
+   "than_vo": {
+    "x": 908,
+    "y": 0,
+    "khung": [
+     236,
+     200
+    ],
+    "tam": [
+     123,
+     115
+    ],
+    "lat": false
+   },
+   "than_choang": {
+    "x": 0,
+    "y": 0,
+    "khung": [
+     240,
+     228
+    ],
+    "tam": [
+     117,
+     131
+    ],
+    "lat": false
+   },
+   "duoi_goc": {
+    "x": 1144,
+    "y": 0,
+    "khung": [
+     108,
+     96
+    ],
+    "tam": [
+     54,
+     46
+    ],
+    "lat": true
+   },
+   "duoi_giua": {
+    "x": 1252,
+    "y": 0,
+    "khung": [
+     100,
+     88
+    ],
+    "tam": [
+     50,
+     43
+    ],
+    "lat": true
+   },
+   "duoi_chop": {
+    "x": 1468,
+    "y": 0,
+    "khung": [
+     116,
+     80
+    ],
+    "tam": [
+     66,
+     41
+    ],
+    "lat": true
+   },
+   "duoi_chop_lua_0": {
+    "x": 1584,
+    "y": 0,
+    "khung": [
+     116,
+     80
+    ],
+    "tam": [
+     66,
+     41
+    ],
+    "lat": true
+   },
+   "duoi_chop_lua_1": {
+    "x": 1700,
+    "y": 0,
+    "khung": [
+     116,
+     80
+    ],
+    "tam": [
+     67,
+     38
+    ],
+    "lat": true
+   },
+   "duoi_chop_tu": {
+    "x": 1352,
+    "y": 0,
+    "khung": [
+     116,
+     88
+    ],
+    "tam": [
+     66,
+     43
+    ],
+    "lat": true
+   },
+   "dau_ngam": {
+    "x": 468,
+    "y": 0,
+    "khung": [
+     220,
+     208
+    ],
+    "tam": [
+     109,
+     115
+    ],
+    "lat": false
+   }
+  },
+  "kieu_than": "cao",
+  "than_khong_xoay": true,
+  "so_duoi": 3,
+  "so_dot_duoi": 3,
+  "khung_than_logic": [
+   40,
+   40
+  ],
+  "khung_dot_logic": [
+   10,
+   10
+  ],
+  "neo_duoi_logic": [
+   -12.0,
+   2.0
+  ],
+  "tu_the": {
+   "di": [
+    "than_di_a",
+    "than_di_b"
+   ],
+   "tu_lua": "than_tu_lua",
+   "vo": "than_vo",
+   "choang": "than_choang",
+   "tu_khoi": "than_tu_lua",
+   "phun": "than_tu_lua"
+  },
+  "fps_than": 6,
+  "duoi_manh": {
+   "1": "duoi_goc",
+   "2": "duoi_giua",
+   "3": "duoi_chop",
+   "3_that": [
+    "duoi_chop_lua_0",
+    "duoi_chop_lua_1"
+   ],
+   "3_tu": "duoi_chop_tu"
+  },
+  "fps_lua": 4,
+  "mau_hat": [
+   "muc",
+   "giay_toi",
+   "son"
+  ],
+  "mau_hat_hex": [
+   "#1C1814",
+   "#D9C9A3",
+   "#BE3A26"
+  ],
+  "beta": "1.2",
+  "ghi_chu": "Yêu Khói Binh (trùm chương 5, sáng tạo — docs/11 §2 #8–#9, #16; tools/sinh_hinh/kg_trum_c5.py): khối khói đen cuộn, hai mắt lửa, hình mơ hồ — không thành hình người lính hay vua. Thân 40 × 40 + 3 dải khói × 3 đốt 10 × 10 (gốc búp mực, giữa búp giấy ố, chóp hai búp loãng + sợi xoắn, tàn son; tụ = tàn lửa cáo). AI `hinh` (YeuKhoiBinhAI._pose): di (2 khung) / tu_lua (báo vòng khói A, quạt B/B2, sóng khói D, loạt — khói phồng, mắt mở to, lưỡi lửa) / vo (lao khói C — dồn trước, mắt nheo) / choang (tản khói sau lao — búp rời, mắt tàn). Khoá tu_khoi / phun trỏ cùng mảnh cho thuộc tính `tu_the` của AI. Hết máu tan thành khói (enemy_action tan_khoi) — không khung chết. VIEW (ChainView, kieu_than 'cao' — như Cáo Ba Đuôi): thân KHÔNG xoay, lật ngang theo e.facing.x (vẽ nhìn phải), tư thế theo thuộc tính AI `hinh`, không có thì theo e.anim. Mảnh chuỗi: mảnh chính = thân; mỗi đuôi = so_dot_duoi đốt, id `duoi_<k>_<j>` (j 1 sát thân). Đốt j xoay theo vector tới cha, lật dọc khi sang trái; duoi_manh[str(j)] chọn mảnh, chóp (j = so_dot_duoi) dùng 3_that (int(t × fps_lua) % 2) / 3_tu khi tụ lửa. neo_duoi_logic = gốc đuôi logic so với tâm thân nhìn phải (= duoi.neo của assets/data/trum/<id>.json). Vẽ: đuôi (chóp → gốc) → thân.",
   "don_vi": "px"
  },
  "ui/bang_tieu_de.png": {
