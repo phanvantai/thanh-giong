@@ -83,7 +83,7 @@ Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho 
 | `sfx_vo_go` | Cộc gốm sành — đạn trúng vò sành / vò dầu rái (chưa vỡ) | m1_vat_the | HieuUng | 3 | 45 | 1 | 0.25 | -9.0 | -26.9 | 0.6 | prop_hit |
 | `sfx_vo_vo` | Sành vỡ loảng xoảng — vò sành vỡ (rơi vỏ sò / Long Khí), vò dầu vỡ | m1_vat_the | HieuUng | 2 | 60 | 2 | 0.67 | -5.0 | -27.8 | 0.9 | prop_broken |
 | `sfx_dau_chay` | Xèo dầu rái bắt lửa (0,6 s, dâng dần tới lúc nổ) — vò dầu cháy âm ỉ | m1_vat_the | HieuUng | 3 | 50 | 2 | 0.60 | -7.0 | -23.5 | 0.0 | prop_ignited |
-| `sfx_vo_dau_no` | Nổ dầu rái "ầm — phừng" + mảnh sành — vò dầu nổ (hai phe) | m1_vat_the | HieuUng | 3 | 70 | 3 | 1.40 | -3.8 | -23.0 | 2.9 | prop_exploded |
+| `sfx_vo_dau_no` | Nổ dầu rái "ầm — phừng" + mảnh sành — vò dầu nổ (hai phe) | m1_vat_the | HieuUng | 3 | 70 | 3 | 1.40 | -3.8 | -23.0 | 2.9 | prop_exploded, dragon_wave |
 | `sfx_luoi_rach` | Dây gai đứt phựt phựt — Hóa Rồng xé lưới chài | m1_vat_the | HieuUng | 2 | 90 | 1 | 0.40 | -7.0 | -25.7 | 0.0 | prop_broken |
 | `sfx_coc` | Cốc gỗ + kẽo kẹt — Cá Kiếm húc trúng cọc đáy (choáng; cọc không gãy) | m1_vat_the | HieuUng | 2 | 100 | 2 | 0.35 | -5.0 | -22.6 | 2.3 | enemy_action |
 | `sfx_dam_da` | Rầm đục + sỏi lăn — Cá Kiếm húc vào đá / vách / cửa đóng (choáng) | m1_vat_the | HieuUng | 2 | 100 | 1 | 0.45 | -6.0 | -25.2 | 4.5 | enemy_action |
@@ -96,6 +96,7 @@ Nhóm `m1` = 20 hiệu ứng ưu tiên của M1 (08 §1); `m1_them` = cần cho 
 | `sfx_nhu_vang` | Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần | m1_vat_the | HieuUng | 2 | 150 | 2 | 1.29 | -9.0 | -26.1 | -0.0 | dragon_started |
 | `sfx_trum_chuyen_pha` | Cồng lớn — trùm chuyển pha | m2 | HieuUng | 1 | 0 | 3 | 3.65 | -3.0 | -22.5 | 4.2 | phase_changed |
 | `sfx_trum_gam` | Gầm (nhiễu + FM trầm) — trùm xuất hiện (Thuồng Luồng, Ngư Tinh), đòn có tiếng gầm | m1_them | HieuUng | 1 | 800 | 3 | 1.30 | -3.0 | -12.0 | 5.2 | boss_roar, boss_appeared, enemy_spawn_started |
+| `sfx_vo_ngua` | Vó ngựa sắt phi "cộc-cộc-CỘC" + lửa phụt — Thánh Gióng cưỡi Ngựa Sắt (thay tiếng gầm Hóa Rồng) | m1_them | HieuUng | 1 | 0 | 3 | 1.99 | -3.1 | -21.8 | 0.7 | dragon_started |
 
 Nhóm `m2` = sinh sẵn cho Ngư Tinh (M2), chưa dùng ở M1. Trùm phụ (Thuồng Luồng) và trùm chết → `sfx_trum_chet` (sự kiện `enemy_killed` có `boss = true`); Tinh Anh chết → `sfx_tinh_anh_chet`.
 
@@ -110,7 +111,7 @@ Luật im lặng (khớp thì không phát, đứng trước luật chung): `ene
 ### Trộn âm (06 §7.4)
 
 - Bus (dB cộng vào thanh âm lượng): `Nhac` mặc định 70% -2 dB, `HieuUng` mặc định 90% +0 dB, `GiaoDien` mặc định 90% -2 dB.
-- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): `sfx_trum_chet` -8 dB 3 s, `sfx_tinh_anh_chet` -3 dB 1 s, `sfx_nguoi_trung` -3 dB 0.3 s, `sfx_hoa_rong` -5 dB 1.6 s, `sfx_nuoc_troi` -3 dB 0.8 s, `sfx_ky_nang_than` -4 dB 1.4 s, `sfx_vo_dau_no` -4 dB 0.5 s, `sfx_trum_chuyen_pha` -4 dB 1.5 s, `sfx_trum_gam` -5 dB 1.2 s. Sạch phòng −6 dB trong 2 s; Miếu/Chợ phát `nh_lang` (khi thiếu file thì nhạc chương −6 dB).
+- Nhạc nhường (bus Nhac lùi khi tiếng lớn phát): `sfx_trum_chet` -8 dB 3 s, `sfx_tinh_anh_chet` -3 dB 1 s, `sfx_nguoi_trung` -3 dB 0.3 s, `sfx_hoa_rong` -5 dB 1.6 s, `sfx_nuoc_troi` -3 dB 0.8 s, `sfx_ky_nang_than` -4 dB 1.4 s, `sfx_vo_dau_no` -4 dB 0.5 s, `sfx_trum_chuyen_pha` -4 dB 1.5 s, `sfx_trum_gam` -5 dB 1.2 s, `sfx_vo_ngua` -5 dB 1.6 s. Sạch phòng −6 dB trong 2 s; Miếu/Chợ phát `nh_lang` (khi thiếu file thì nhạc chương −6 dB).
 - Cận chết: máu ≤ 25% bật `sfx_can_chet` lặp (-5 dB), nhạc -3 dB; tắt khi máu > 32%, chết, hết lượt.
 - Nhạc theo phòng: `phu` → `nh_trum`, `trum` → `nh_trum`, `mieu` → `nh_lang`, `cho` → `nh_lang`; còn lại nhạc chương (`chuong.json` → `nhac`, mặc định `nh_c1`). Chết: nhạc tắt dần; hồi sinh: phát lại. Trùm < 30% máu: lớp 2.
 - Thẻ theo bậc (`AmThanh.play_card_flip(bac)`): thuong: `sfx_the_lat` +0 dB; quy: `sfx_the_lat` +0 dB + `sfx_the_quy` +0 dB; than: `sfx_the_lat` +0 dB + `sfx_the_hiem` +0 dB + `sfx_nhu_vang` -6 dB. Nhận kỹ năng Quý/Thần (sự kiện `skill_taken`): thêm `sfx_ky_nang_quy` / `sfx_ky_nang_than`.
@@ -140,13 +141,14 @@ Luật im lặng (khớp thì không phát, đứng trước luật chung): `ene
 - `sfx_nhu_vang` ±0% — rải chuông ngũ cung C6–F7 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; phát kèm tiếng chính (đã đổi cao độ riêng)
 - `sfx_trum_chuyen_pha` ±0% — cồng A2/A3 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; một lần mỗi pha
 - `sfx_trum_gam` ±3% — gầm của trùm, một lần mỗi đòn; giữ ±3%
+- `sfx_vo_ngua` ±3% — keng vó sắt + trống đồng; một lần mỗi Ngựa Sắt; giữ ±3%
 
 Id mới ngoài danh sách 42 của 06 §7.3 (đề nghị thêm vào tài liệu): `sfx_nuoc_lan`, `sfx_nuoc_troi`, `sfx_rong_trung`, `sfx_mieu`, `sfx_ky_nang_quy`, `sfx_ky_nang_than`, `sfx_can_chet`, `sfx_the_quy`; vật tương tác (THIET_KE_MAN §3.4): `sfx_vo_go`, `sfx_vo_vo`, `sfx_dau_chay`, `sfx_vo_dau_no`, `sfx_luoi_rach`, `sfx_coc`, `sfx_dam_da`, `sfx_loi_nuoc`, `sfx_trieu_bao`, `sfx_trieu_dang`, `sfx_trieu_rut`, `sfx_so_mo`, `sfx_so_ngoc`, `sfx_nhu_vang`.
 
-Tiếng kèm (`kem`, phát cùng lúc mỗi lần tiếng chính phát): `sfx_hoa_rong` + `sfx_nhu_vang` -1 dB; `sfx_ky_nang_than` + `sfx_nhu_vang` -4 dB.
+Tiếng kèm (`kem`, phát cùng lúc mỗi lần tiếng chính phát): `sfx_hoa_rong` + `sfx_nhu_vang` -1 dB; `sfx_ky_nang_than` + `sfx_nhu_vang` -4 dB; `sfx_vo_ngua` + `sfx_nhu_vang` -4 dB.
 
 Tự suy từ trạng thái World (audio.gd `_process`): lội nước nông mỗi 20 px → `player_waded`. Quái húc đâm vật chặn: AI (huc.gd) phát `enemy_action` "dam" + `tile` = ô chặn trước mặt (`coc` → `sfx_coc`, `nuoc_sau` → `sfx_rong_trung`, còn lại → `sfx_dam_da`). Tiếng kèm phát ở bus của tiếng chính; `play_card_flip` phát mọi lớp ở bus GiaoDien. Đòn làm vỡ vò (`prop_hit` hp 0) im — chỉ tiếng vỡ.
 
 Còn lại theo 06 §7.3 (làm ở mốc sau): `sfx_no_ban`, `sfx_riu_xoay`, `sfx_long_chau`, `sfx_khien_chan`, `sfx_tho_dat`, `sfx_ong`, `sfx_ma_troi`, `sfx_sat_nung_nhat`, `sfx_sat_nung_trung`, `sfx_pha_giap`, `sfx_nuoc_dang`, `sfx_duoi_rung`, `sfx_ui_khac`, `sfx_ui_thieu`, `sfx_ui_thuong`.
 
-Dung lượng: hiệu ứng 4.96 MB / 6 MB · nhạc 4.52 MB / 12 MB. Kiểm: 0 lỗi.
+Dung lượng: hiệu ứng 5.12 MB / 6 MB · nhạc 4.52 MB / 12 MB. Kiểm: 0 lỗi.
