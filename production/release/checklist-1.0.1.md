@@ -15,20 +15,20 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | [x] | Một file cấu hình `assets/data/kiem_tien.json`; `kiem_tien_that` = true, `iap_tat_o_vn` = false | đang là **mã THỬ** của Google |
 | [x] | Phiên bản 1.0.1, mã build Android 3, iOS 3 (mã 2 đã dùng cho 1.0.0) | `export_presets.cfg`, `project.godot` |
 | [x] | APK THỬ release trên Pixel 3: quảng cáo thử của Google xem hết → hồi sinh; UMP EEA; Cài đặt có Khôi phục + Lựa chọn quảng cáo | `production/qa/evidence/story-008/kiem-tien-that/` |
-| [ ] CHỦ | Điền App ID + ad unit rewarded thật (Android, iOS) vào `kiem_tien.json` | `tools/build_phat_hanh.sh aab/ios` từ chối khi còn mã thử |
+| [x] | Điền App ID + ad unit rewarded thật (Android, iOS) vào `kiem_tien.json` (05/11, AdMob `pub-8555407335287438`; bản thử `thu`/`thu_qc`/`ios_thu` tự đổi về mã thử của Google) | `tools/build_phat_hanh.sh aab/ios` từ chối khi còn mã thử |
 | [ ] CHỦ | `tools/build_phat_hanh.sh aab` (upload key) → track **thử nghiệm nội bộ** → cài từ Play → thử mua bằng tài khoản license tester (thẻ thử, "luôn chấp nhận", "chậm" = PENDING, "từ chối") | mua thật chưa thử được (app chưa có trên Play) |
 | [x] | iOS StoreKit: plugin `IOSInAppPurchase` (hrk4649 v0.4.0, bản dựng Godot 4.7.2 của Mistmarch) + StoreKitStore viết lại, test plugin giả | 07 §14.2 |
-| [ ] AGENT | Mua thử sandbox trên iPhone 15 (cần 3 IAP trên ASC + tài khoản sandbox) | |
-| [ ] AGENT | `tools/build_phat_hanh.sh ios` với plugin Poing iOS (SPM GoogleMobileAds) — chưa chạy | cần `xcodebuild` tải gói |
+| [x] | Mua thử sandbox trên iPhone 15 (05/11): Ấn Thủy Phủ, 120, 650 Ngọc thành công; Apple báo trùng giao dịch qua updateTask (chống cấp trùng theo transactionId); Khôi phục hủy mật khẩu → lỗi đúng luồng | `production/qa/evidence/story-008/ios-storekit/` |
+| [x] | Build iOS với plugin Poing iOS (SPM GoogleMobileAds) + IOSInAppPurchase: `ios_thu` 05/11 chạy trên iPhone 15, quảng cáo thưởng thử tải được | `ios` (nộp store) chưa chạy |
 | [ ] CHỦ | TestFlight: quảng cáo thử trên iPhone, form UMP (thiết bị thử EEA) | |
 | [ ] CHỦ | Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
-| [ ] CHỦ | `app-ads.txt` ở gốc trang nhà phát triển (`https://laclongquan.taiphanvan.dev/app-ads.txt`, dòng do AdMob cấp; trang web nhà phát triển trong store listing phải trùng tên miền) | |
+| [x] | `app-ads.txt` (05/11, đã deploy; AdMob xác minh có thể mất tới 24 giờ) ở gốc trang nhà phát triển (`https://laclongquan.taiphanvan.dev/app-ads.txt`, dòng do AdMob cấp; trang web nhà phát triển trong store listing phải trùng tên miền) | |
 
 ## 2. AdMob (console)
 
 | | Mục |
 |---|---|
-| [ ] CHỦ | Tạo 2 app (Android `studio.boolery.laclongquan`, iOS) → App ID; mỗi app 1 ad unit **Rewarded** (tùy chọn tách theo điểm đặt `hoi_sinh`, `thuong_them`, `doi_the`, `ruong_ngay` → `rewarded_theo_diem`) |
+| [x] | (05/11: Android `~8159816681` /3037976198, iOS `~2031007126` /4295575363) Tạo 2 app (Android `studio.boolery.laclongquan`, iOS) → App ID; mỗi app 1 ad unit **Rewarded** (tùy chọn tách theo điểm đặt `hoi_sinh`, `thuong_them`, `doi_the`, `ruong_ngay` → `rewarded_theo_diem`) |
 | [ ] CHỦ | Privacy & messaging › **European regulations (GDPR)**: tạo + xuất bản thông điệp cho cả 2 app (không có thì form UMP không hiện ở EEA/UK/CH và không được phục vụ quảng cáo ở đó). US state regulations: tùy chọn |
 | [ ] CHỦ | Blocking controls › Sensitive categories: chặn cờ bạc / cá cược, hẹn hò, rượu bia, vay tiêu dùng, chính trị, tôn giáo, gợi dục (04 §7.1); Max ad content rating **PG** (game cũng gửi PG bằng code) |
 | [ ] CHỦ | Sau khi app lên store: liên kết app AdMob ↔ store; thanh toán AdMob (thuế, ngân hàng) |
@@ -50,7 +50,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | | Mục | Ghi chú |
 |---|---|---|
 | [ ] CHỦ | Agreements, Tax, and Banking: **Paid Apps Agreement** | bắt buộc để bán IAP |
-| [ ] CHỦ | In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | StoreKit đã có (07 §14.2) |
+| [~] | (05/11: đã tạo 3 IAP, tên vi + en, giá US$2.99 / 0.99 / 4.99, ghi chú xét duyệt; còn ảnh xét duyệt + gắn vào 1.0.1) In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | StoreKit đã có (07 §14.2) |
 | [ ] CHỦ | **App Privacy** — làm lại | mục 6 dưới |
 | [ ] CHỦ | Age Rating — làm lại | thêm: "Advertising" / quảng cáo: có (quảng cáo PG, không nhắm trẻ em); "In-App Purchases": có. Kết quả dự kiến vẫn ≈ 13+ |
 | [ ] CHỦ | App Review Information › Notes | "Rewarded ads only appear when the player taps an ad button (revive, +50% shells, daily chest, card reroll); max 8/day. Non-personalised ads, no ATT prompt (no tracking). Restore Purchases: Settings › Purchases and Shop." |

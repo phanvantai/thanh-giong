@@ -47,23 +47,50 @@ dong_bo() {   # $1 = "" | android | ios (nộp store: chặn mã thử)
 	(( rc == 0 )) || die "kiem_tien.json chưa sẵn sàng để nộp store (mã $rc) — xem dòng dong_bo_kiem_tien ở trên"
 }
 
+# Bản THỬ (thu_qc, ios_thu) KHÔNG BAO GIỜ dùng mã AdMob thật: tự xem / bấm quảng cáo thật của mình là vi phạm chính sách AdMob.
+# ma_thu_bat tạm thay mã trong kiem_tien.json bằng mã thử của Google (bản gốc giữ ở export/); ma_thu_tat trả lại rồi đồng bộ lại project.godot.
+KT="$GD/assets/data/kiem_tien.json"
+KT_GOC="$GD/export/.kiem_tien.json.goc"
+ma_thu_bat() {
+	cp "$KT" "$KT_GOC"
+	python3 - "$KT" <<'PY'
+import json, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+thu = {"android": ("ca-app-pub-3940256099942544~3347511713", "ca-app-pub-3940256099942544/5224354917"),
+       "ios": ("ca-app-pub-3940256099942544~1458002511", "ca-app-pub-3940256099942544/1712485313")}
+for nen, (app, rew) in thu.items():
+    q = d["quang_cao"][nen]
+    q["app_id"], q["rewarded_id"], q["rewarded_theo_diem"] = app, rew, {}
+with open(p, "w", encoding="utf-8") as f:
+    json.dump(d, f, ensure_ascii=False, indent="\t")
+    f.write("\n")
+PY
+}
+ma_thu_tat() {
+	[[ -f "$KT_GOC" ]] || return 0
+	mv "$KT_GOC" "$KT"
+	dong_bo
+}
+
 xuat_android() {   # $1 = đường ra, $2 = định dạng (0 APK, 1 AAB)
 	local ra="$1" fmt="$2"
 	cp export_presets.cfg "$OUT/.export_presets.cfg.goc"
-	trap 'mv "$OUT/.export_presets.cfg.goc" "$GD/export_presets.cfg"' EXIT   # khôi phục cả khi lỗi giữa chừng
+	trap 'mv "$OUT/.export_presets.cfg.goc" "$GD/export_presets.cfg"; ma_thu_tat' EXIT   # khôi phục cả khi lỗi giữa chừng
 	# Chỉ đổi định dạng của preset "Android Release" (preset.2) cho lần xuất này; khôi phục file khi xong.
 	awk -v f="$fmt" '/^\[preset\.2\.options\]/{p=1} /^\[preset\.3\]/{p=0} p && /^gradle_build\/export_format=/{$0="gradle_build/export_format=" f} {print}' \
 		"$OUT/.export_presets.cfg.goc" > export_presets.cfg
 	local rc=0
 	"$GODOT" --headless --path . ${TEMPLATE[@]+"${TEMPLATE[@]}"} --export-release "Android Release" "$ra" || rc=$?
 	mv "$OUT/.export_presets.cfg.goc" "$GD/export_presets.cfg"
-	trap - EXIT
+	trap ma_thu_tat EXIT
 	TEMPLATE=()
 	(( rc == 0 )) || die "Godot xuất lỗi (mã $rc)"
 	[[ -s "$ra" ]] || die "không xuất được $ra"
 	ls -l "$ra"
 }
 
+trap ma_thu_tat EXIT   # bản thử: luôn trả mã thật về kiem_tien.json, kể cả khi lỗi
 case "$MODE" in
 	aab)
 		: "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:=$HOME/keys/laclongquan-upload.jks}"
@@ -86,9 +113,11 @@ case "$MODE" in
 		[[ -f "$DKS" ]] || die "không thấy debug.keystore (chạy tools/pixel3.sh build một lần)"
 		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$DKS" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey \
 			GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+		ma_thu_bat
 		dong_bo
 		xuat_android "$OUT/KHONG_NOP_STORE_lac_long_quan_release.aab" 1
 		xuat_android "$OUT/KHONG_NOP_STORE_lac_long_quan_release.apk" 0
+		ma_thu_tat
 		echo "Xong (KHÔNG NỘP STORE — ký bằng khóa debug): $OUT/KHONG_NOP_STORE_lac_long_quan_release.{aab,apk}"
 		;;
 	thu_qc)
@@ -97,10 +126,12 @@ case "$MODE" in
 		[[ -f "$DKS" ]] || die "không thấy debug.keystore (chạy tools/pixel3.sh build một lần)"
 		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$DKS" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey \
 			GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+		ma_thu_bat
 		dong_bo
 		ra="$OUT/KHONG_NOP_STORE_kiem_tien_thu.apk"
 		rc=0
 		"$GODOT" --headless --path . ${TEMPLATE[@]+"${TEMPLATE[@]}"} --export-release "Android KiemTienThu" "$ra" || rc=$?
+		ma_thu_tat
 		(( rc == 0 )) || die "Godot xuất lỗi (mã $rc)"
 		[[ -s "$ra" ]] || die "không xuất được $ra"
 		ls -l "$ra"
@@ -115,16 +146,18 @@ case "$MODE" in
 	ios_thu)
 		# Bản THỬ iOS (release + StoreKit sandbox + quảng cáo THỬ của Google), ký Development để cài thẳng lên iPhone — KHÔNG NỘP STORE.
 		# Chỉ đổi export_method_release của preset "iOS" (preset.3) thành 1 (Development) cho lần xuất này; khôi phục file khi xong.
+		ma_thu_bat
 		dong_bo
 		mkdir -p "$GD/export/ios_thu"
 		cp export_presets.cfg "$GD/export/ios_thu/.export_presets.cfg.goc"
-		trap 'mv "$GD/export/ios_thu/.export_presets.cfg.goc" "$GD/export_presets.cfg"' EXIT
+		trap 'mv "$GD/export/ios_thu/.export_presets.cfg.goc" "$GD/export_presets.cfg"; ma_thu_tat' EXIT
 		awk '/^\[preset\.3\.options\]/{p=1} /^\[preset\.4\]/{p=0} p && /^application\/export_method_release=/{$0="application/export_method_release=1"} {print}' \
 			"$GD/export/ios_thu/.export_presets.cfg.goc" > export_presets.cfg
 		rc=0
 		"$GODOT" --headless --path . --export-release "iOS" "$GD/export/ios_thu/KHONG_NOP_STORE_LacLongQuan.ipa" || rc=$?
 		mv "$GD/export/ios_thu/.export_presets.cfg.goc" "$GD/export_presets.cfg"
-		trap - EXIT
+		trap ma_thu_tat EXIT
+		ma_thu_tat
 		(( rc == 0 )) || die "Godot xuất lỗi (mã $rc)"
 		ls -l "$GD/export/ios_thu/"
 		echo "Xong (KHÔNG NỘP STORE): xcrun devicectl device install app --device <UDID> export/ios_thu/KHONG_NOP_STORE_LacLongQuan.ipa"

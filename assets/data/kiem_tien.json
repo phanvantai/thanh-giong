@@ -9,13 +9,13 @@
 		"khong_ca_nhan_hoa": true,
 		"thu_lai_giay": [15, 30, 60, 120, 300],
 		"android": {
-			"app_id": "ca-app-pub-3940256099942544~3347511713",
-			"rewarded_id": "ca-app-pub-3940256099942544/5224354917",
+			"app_id": "ca-app-pub-8555407335287438~8159816681",
+			"rewarded_id": "ca-app-pub-8555407335287438/3037976198",
 			"rewarded_theo_diem": {}
 		},
 		"ios": {
-			"app_id": "ca-app-pub-3940256099942544~1458002511",
-			"rewarded_id": "ca-app-pub-3940256099942544/1712485313",
+			"app_id": "ca-app-pub-8555407335287438~2031007126",
+			"rewarded_id": "ca-app-pub-8555407335287438/4295575363",
 			"rewarded_theo_diem": {}
 		}
 	},

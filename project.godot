@@ -12,12 +12,12 @@ config_version=5
 ; (tools/build_phat_hanh.sh tự chạy; tests/test_kiem_tien_that.gd báo lỗi nếu lệch). Android: plugin Poing TẮT (general/android/enabled=false)
 ; — addons/llq_kiem_tien tự gắn AAR + APPLICATION_ID cho preset Gradle release khi `kiem_tien_that` bật (bản debug Pixel 3 không đổi).
 general/android/enabled=false
-general/android/app_id="ca-app-pub-3940256099942544~3347511713"
+general/android/app_id="ca-app-pub-8555407335287438~8159816681"
 general/android/enable_r8_optimization=false
 general/android/disable_initialization_optimization=false
 general/android/disable_ad_loading_optimization=false
 general/ios/enabled=true
-general/ios/app_id="ca-app-pub-3940256099942544~1458002511"
+general/ios/app_id="ca-app-pub-8555407335287438~2031007126"
 mediation/applovin=false
 mediation/bidmachine=false
 mediation/chartboost=false

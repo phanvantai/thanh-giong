@@ -248,11 +248,12 @@ func test_cau_hinh_file_that_dung_luat_04(t: Object) -> bool:
 	t.eq(c.max_ad_content_rating, "PG", "max_ad_content_rating PG (04 §7.1)")
 	t.check(c.khong_ca_nhan_hoa and not c.child_directed, "không cá nhân hóa, không hướng trẻ em")
 	t.eq(c.san_pham, CuaHang.ids(), "sản phẩm = CuaHang (04 §7.2)")
+	# Mã AdMob thật (05/11/2026, tài khoản pub-8555407335287438): cùng một nhà xuất bản cho cả hai nền tảng, khớp app-ads.txt của trang giới thiệu.
 	for p: String in ["android", "ios"]:
 		t.check(c.app_id(p).contains("~") and c.ad_unit(p).contains("/"), "%s: app id ~ và ad unit /" % p)
-		t.check(c.dung_ma_thu(p), "%s: còn mã thử của Google (chưa nộp store được)" % p)
-	t.eq(c.app_id("android"), CauHinhKiemTien.THU["android"]["app_id"], "app id thử Android chính thức")
-	t.eq(c.ad_unit("ios", "hoi_sinh"), CauHinhKiemTien.THU["ios"]["rewarded_id"], "rewarded thử iOS chính thức")
+		t.check(not c.dung_ma_thu(p), "%s: mã thật (nộp store được)" % p)
+		t.check(c.app_id(p).begins_with("ca-app-pub-8555407335287438~") and c.ad_unit(p).begins_with("ca-app-pub-8555407335287438/"),
+			"%s: đúng nhà xuất bản của app-ads.txt" % p)
 	return true
 
 

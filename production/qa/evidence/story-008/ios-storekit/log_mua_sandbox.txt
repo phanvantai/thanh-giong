@@ -1,0 +1,47 @@
+# iPhone 15 (iOS 27.2), bản ios_thu (release, StoreKit sandbox, quảng cáo mã thử), 05/11/2026 19:12–19:15
+# Trích log plugin IOSInAppPurchase (xcrun devicectl --console). Khôi phục: chủ dự án hủy hộp thoại mật khẩu sandbox → appStoreSync lỗi.
+requestStartUpdateTask
+requestProducts
+2026-11-05 19:12:09.671 KHONG_NOP_STORE_LacLongQuan[25439:2323367] success to load RewardedAd
+        "type" : "buy"
+  "type" : "in-apps"
+        "type" : "buy"
+  "type" : "in-apps"
+        "type" : "buy"
+  "type" : "in-apps"
+requestTransactionCurrentEntitlements: transactions: []
+requestPurchase
+        "type" : "buy"
+  "type" : "in-apps"
+updateTask: {
+    "environment" : "Sandbox",
+    "productId" : "llq_an_thuy_phu",
+    "transactionId" : "2000001262026621",
+    "type" : "Non-Consumable"
+requestPurchase:purchase:success({
+    "environment" : "Sandbox",
+    "productId" : "llq_an_thuy_phu",
+    "transactionId" : "2000001262026621",
+    "type" : "Non-Consumable"
+requestPurchase
+        "type" : "buy"
+  "type" : "in-apps"
+requestPurchase:purchase:success({
+    "environment" : "Sandbox",
+    "productId" : "llq_ngoc_120",
+    "transactionId" : "2000001262027242",
+    "type" : "Consumable"
+requestPurchase
+        "type" : "buy"
+  "type" : "in-apps"
+requestPurchase:purchase:success({
+    "environment" : "Sandbox",
+    "productId" : "llq_ngoc_650",
+    "transactionId" : "2000001262027284",
+    "type" : "Consumable"
+updateTask: {
+    "environment" : "Sandbox",
+    "productId" : "llq_ngoc_650",
+    "transactionId" : "2000001262027284",
+    "type" : "Consumable"
+requestAppStoreSync
