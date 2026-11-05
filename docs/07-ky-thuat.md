@@ -474,7 +474,7 @@ của Google**, đổi ở MỘT file), bán IAP cả ở Việt Nam (`iap_tat_o
 |---|---|---|---|---|---|
 | AdMob quảng cáo thưởng + UMP (Android + iOS) | **poingstudios/godot-admob-plugin** → `addons/admob/` (bỏ thư mục `csharp/`, giữ `csharp/.gdignore`) + nhị phân `android-template-v4.7.2.zip` → `addons/admob/android/bin/` (chỉ `ads/`), `ios-template-v4.7.2.zip` → `addons/admob/ios/bin/` (chỉ `ads/`) | **v5.1.0** (13/9/2026) | MIT | **Có** — release notes: "minimum Godot export version to 4.4+ (testing through 4.7.2)"; có gói nhị phân riêng `*-template-v4.7.2.zip`. Đã chạy thật trên Pixel 3 (§14.6) | Android: Google Mobile Ads **Next-Gen SDK 1.4.0** (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`, kéo theo UMP); iOS: GoogleMobileAds 13.9.0 qua Swift Package Manager |
 | Google Play Billing | **godot-sdk-integrations/godot-google-play-billing** (chính thức) → `addons/GodotGooglePlayBilling/` | **3.3.0** (27/7/2026) | MIT | **Có** — "supports Godot 4.2 and above" (plugin Android v2 = AAR, không phụ thuộc header engine). Đã kết nối thật trên Pixel 3 (§14.6) | Play Billing Library **9.1.0** (`billing-ktx`) |
-| StoreKit (iOS) | **godot-sdk-integrations/godot-storekit2** — **CHƯA vendor** | v0.2 (18/9/2025) | MIT | **KHÔNG** — bản dựng sẵn chỉ tới Godot 4.6.2 (`godot-storekit2-v0.2-Godot-4.6.2.zip`); plugin iOS kiểu `.gdip` biên dịch theo header của đúng bản engine (Godot 4.6 đổi API iOS, PR godotengine/godot#109974) → không dùng bản 4.6.2 cho 4.7.2. API còn "draft", không trả mã giao dịch | StoreKit 2 |
+| StoreKit (iOS) | **hrk4649/godot_ios_plugin_iap** (`IOSInAppPurchase`) — vendor ở `ios/plugins/ios-in-app-purchase/` (05/11/2026) | v0.4.0 | MIT | **CÓ** — bản dựng từ mã nguồn theo header Godot 4.7.2, iOS 15, chép từ dự án Mistmarch (cùng chủ, đã mua thử sandbox trên iPhone 15, 23/10/2026). Thay godot-storekit2 (chỉ dựng tới 4.6.2) | StoreKit 2 |
 
 Phương án đã cân nhắc và bỏ: **godot-sdk-integrations/godot-admob v7.0** (MIT, "tested against Godot 4.7", AAR + xcframework gọn hơn) — không có
 `showPrivacyOptionsForm` / `getPrivacyOptionsRequirementStatus` của UMP (chỉ form đồng ý ban đầu), trong khi Google yêu cầu điểm vào "tùy
@@ -488,12 +488,11 @@ Mã băm SHA-256 các gói đã tải (30/10): `poing-godot-admob-v5.1.0.zip` `8
 
 ### 14.2. Khoảng trống (chưa làm được)
 
-- **StoreKit iOS**: `src/monetization/storekit_store.gd` (StoreKitStore) viết sẵn theo API `GodotStoreKit2` (request_product_info,
-  purchase_product, sync; TransactionState FAILED…CANCELED), có test với singleton giả, nhưng bản iOS 1.0.1 **không có plugin** → `KiemTien.chon`
-  cho store = "tat" → Cửa hàng iOS ghi "Sắp có" (ghi chú "Mua trong game sắp có"), Khôi phục giao dịch ẩn; **quảng cáo iOS vẫn chạy**.
-  Để bật: dựng godot-storekit2 với header Godot 4.7.2 (`scripts/generate_headers.sh` + `scripts/make_release.sh` của plugin — cần mã nguồn
-  Godot 4.7.2 và scons, nặng cho máy chung → hỏi chủ dự án) hoặc chờ bản phát hành 4.7; chép vào `ios/plugins/`, bật plugin trong preset iOS.
-  Plugin không trả mã giao dịch → không chống cấp trùng theo giao dịch như Play (StoreKitStore cấp mỗi lần nhận PURCHASED).
+- **StoreKit iOS** (đã có plugin từ 05/11/2026): StoreKitStore dùng singleton `IOSInAppPurchase` — `request(tên, dict)`, trả lời qua tín hiệu
+  `response` từ luồng nền Swift (nối CONNECT_DEFERRED). Plugin `finish()` giao dịch trước khi báo → game cấp ngay, chống cấp trùng theo
+  `transactionId` (trong `json`), chung danh sách `giao_dich_da_cap` với Play. Mở app: `startUpdateTask` (Hỏi mua được duyệt, hoàn tiền),
+  `proceedUnfinishedTransactions`, `transactionCurrentEntitlements` (trả Ấn Thủy Phủ cho máy mới, không hỏi đăng nhập). Khôi phục:
+  `appStoreSync` → quyền hiện hành. Test với plugin giả; **chưa mua thử sandbox trên iPhone** (cần 3 IAP trên App Store Connect).
 - **AdMob iOS**: plugin Poing iOS 4.7.2 đã vendor và bật (`admob/general/ios/enabled`), export iOS thêm GADApplicationIdentifier,
   SKAdNetworkItems (danh sách của Google trong `addons/admob/ios/bin/ads/poing_godot_admob_ads.gd`), SDK qua SPM — **chưa build / chưa chạy
   thử** (không có iPhone chạy bản build; simulator iOS 27 không chạy template chính thức, §12). Cần `xcodebuild` tải gói SPM lúc archive.
@@ -526,7 +525,7 @@ Mã băm SHA-256 các gói đã tải (30/10): `poing-godot-admob-v5.1.0.zip` `8
 
 - **Chọn provider** (`KiemTien.chon`, `Monetization._init`): debug → Stub giả lập; release + cờ tắt → Stub tắt (1.0); release + cờ bật → AdMobAds
   nếu đủ 4 singleton `PoingGodotAdMob`, `…RewardedAd`, `…ConsentInformation`, `…UserMessagingPlatform`; PlayBillingStore nếu có singleton
-  `GodotGooglePlayBilling` (Android); StoreKitStore nếu `ClassDB.class_exists("GodotStoreKit2")` (iOS). Thiếu phần nào → phần đó tắt,
+  `GodotGooglePlayBilling` (Android); StoreKitStore nếu có singleton `IOSInAppPurchase` (iOS). Thiếu phần nào → phần đó tắt,
   **không bao giờ rơi về giả lập** ở bản phát hành. `kiem kiem_tien` (kịch bản) in chế độ + trạng thái AdMob.
 - **UMP trước quảng cáo** (AdMobAds): `ConsentInformation.update` → REQUIRED + có form → `load_consent_form` → `show` → đóng → nếu
   NOT_REQUIRED / OBTAINED → `set_request_configuration(PG, child_directed)` → `initialize` → tải 1 rewarded (`npa=1`). Không được yêu cầu
@@ -584,5 +583,5 @@ Mã băm SHA-256 các gói đã tải (30/10): `poing-godot-admob-v5.1.0.zip` `8
 2. Play Console: sản phẩm trong ứng dụng `llq_an_thuy_phu` (một lần, không tiêu hao — game tự acknowledge), `llq_ngoc_120`, `llq_ngoc_650`
    (tiêu hao — game consume), giá 79.000đ / 25.000đ / 129.000đ (US$2.99 / 0.99 / 4.99); license tester để thử mua.
 3. App Store Connect: In-App Purchases cùng 3 id (Non-Consumable / Consumable ×2), ảnh xét duyệt + mô tả; Paid Apps Agreement + thuế / ngân hàng.
-4. Quyết định cho iOS StoreKit (§14.2): cho phép dựng plugin từ mã nguồn Godot 4.7.2 trên máy này, hay phát hành 1.0.1 iOS chỉ có quảng cáo.
+4. iOS StoreKit (§14.2): đã có plugin `IOSInAppPurchase` (05/11/2026); còn mua thử sandbox trên iPhone sau khi tạo IAP.
 5. Data Safety / App Privacy / chính sách quyền riêng tư mới: `production/release/checklist-1.0.1.md`, bản nháp `laclongquan-landing/privacy-1.0.1.html`.

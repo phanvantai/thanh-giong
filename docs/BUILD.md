@@ -168,7 +168,7 @@ tools/build_phat_hanh.sh aab      # store: từ chối (mã 2) khi kiem_tien.jso
 ```
 Mã AdMob / sản phẩm ở **một** file `assets/data/kiem_tien.json`; `kiem_tien_that: false` = bản như 1.0 (không SDK, không quảng cáo). Android: AAR +
 APPLICATION_ID do `addons/llq_kiem_tien` gắn khi preset Gradle + release + cờ bật (preset debug Pixel 3 không đổi). iOS: plugin `addons/admob`
-(Poing) thêm GoogleMobileAds qua SPM + `GADApplicationIdentifier` + `SKAdNetworkItems`; StoreKit chưa có plugin cho 4.7 (07 §14.2).
+(Poing) thêm GoogleMobileAds qua SPM + `GADApplicationIdentifier` + `SKAdNetworkItems`; StoreKit 2: plugin `ios/plugins/ios-in-app-purchase/` (`IOSInAppPurchase`, bật trong preset "iOS", 07 §14.2).
 Thử trên Pixel 3 (bản release không `run-as`): đẩy kịch bản lên thư mục ngoài của app rồi ghi file cờ —
 ```bash
 adb push tests/kich_ban/quang_cao_that.txt /sdcard/Android/data/studio.boolery.laclongquan/files/kich_ban/

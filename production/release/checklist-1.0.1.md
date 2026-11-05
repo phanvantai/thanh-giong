@@ -11,13 +11,14 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 
 | | Mục | Ghi chú |
 |---|---|---|
-| [x] | Provider thật: AdMobAds (Poing 5.1.0, GMA Next-Gen 1.4.0, UMP), PlayBillingStore (Billing 9.1.0), StoreKitStore (chờ plugin) | `src/monetization/`, `tests/test_kiem_tien_that.gd` |
+| [x] | Provider thật: AdMobAds (Poing 5.1.0, GMA Next-Gen 1.4.0, UMP), PlayBillingStore (Billing 9.1.0), StoreKitStore (plugin IOSInAppPurchase v0.4.0, 05/11) | `src/monetization/`, `tests/test_kiem_tien_that.gd` |
 | [x] | Một file cấu hình `assets/data/kiem_tien.json`; `kiem_tien_that` = true, `iap_tat_o_vn` = false | đang là **mã THỬ** của Google |
 | [x] | Phiên bản 1.0.1, mã build Android 3, iOS 3 (mã 2 đã dùng cho 1.0.0) | `export_presets.cfg`, `project.godot` |
 | [x] | APK THỬ release trên Pixel 3: quảng cáo thử của Google xem hết → hồi sinh; UMP EEA; Cài đặt có Khôi phục + Lựa chọn quảng cáo | `production/qa/evidence/story-008/kiem-tien-that/` |
 | [ ] CHỦ | Điền App ID + ad unit rewarded thật (Android, iOS) vào `kiem_tien.json` | `tools/build_phat_hanh.sh aab/ios` từ chối khi còn mã thử |
 | [ ] CHỦ | `tools/build_phat_hanh.sh aab` (upload key) → track **thử nghiệm nội bộ** → cài từ Play → thử mua bằng tài khoản license tester (thẻ thử, "luôn chấp nhận", "chậm" = PENDING, "từ chối") | mua thật chưa thử được (app chưa có trên Play) |
-| [ ] CHỦ / AGENT | iOS StoreKit: plugin godot-storekit2 chưa có bản 4.7.x (07 §14.2) — quyết định: dựng từ mã nguồn Godot 4.7.2, hay 1.0.1 iOS chỉ quảng cáo (Cửa hàng iOS "Sắp có") | |
+| [x] | iOS StoreKit: plugin `IOSInAppPurchase` (hrk4649 v0.4.0, bản dựng Godot 4.7.2 của Mistmarch) + StoreKitStore viết lại, test plugin giả | 07 §14.2 |
+| [ ] AGENT | Mua thử sandbox trên iPhone 15 (cần 3 IAP trên ASC + tài khoản sandbox) | |
 | [ ] AGENT | `tools/build_phat_hanh.sh ios` với plugin Poing iOS (SPM GoogleMobileAds) — chưa chạy | cần `xcodebuild` tải gói |
 | [ ] CHỦ | TestFlight: quảng cáo thử trên iPhone, form UMP (thiết bị thử EEA) | |
 | [ ] CHỦ | Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
@@ -49,7 +50,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | | Mục | Ghi chú |
 |---|---|---|
 | [ ] CHỦ | Agreements, Tax, and Banking: **Paid Apps Agreement** | bắt buộc để bán IAP |
-| [ ] CHỦ | In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | chỉ dùng được khi có StoreKit (07 §14.2) |
+| [ ] CHỦ | In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | StoreKit đã có (07 §14.2) |
 | [ ] CHỦ | **App Privacy** — làm lại | mục 6 dưới |
 | [ ] CHỦ | Age Rating — làm lại | thêm: "Advertising" / quảng cáo: có (quảng cáo PG, không nhắm trẻ em); "In-App Purchases": có. Kết quả dự kiến vẫn ≈ 13+ |
 | [ ] CHỦ | App Review Information › Notes | "Rewarded ads only appear when the player taps an ad button (revive, +50% shells, daily chest, card reroll); max 8/day. Non-personalised ads, no ATT prompt (no tracking). Restore Purchases: Settings › Purchases and Shop." |

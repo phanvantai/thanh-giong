@@ -6,7 +6,7 @@ extends RefCounted
 ##   - Bản phát hành (thẻ `release` / `template_release`) KHÔNG có đường giả lập nào. Theo `kiem_tien_that` trong assets/data/kiem_tien.json:
 ##       tắt (1.0): không nút quảng cáo (hồi sinh, +50% vỏ sò, rương, đổi thẻ trả phí), Cửa hàng chỉ "Sắp có" + liên kết chính sách,
 ##         ẩn "Khôi phục giao dịch", ẩn "Lựa chọn quảng cáo";
-##       bật (1.0.1): AdMob thật (AdMobAds) + Play Billing (PlayBillingStore) / StoreKit 2 (StoreKitStore) — mỗi phần chỉ khi plugin của
+##       bật (1.0.1): AdMob thật (AdMobAds) + Play Billing (PlayBillingStore) / StoreKit 2 (StoreKitStore, plugin IOSInAppPurchase) — mỗi phần chỉ khi plugin của
 ##         nó có mặt trong bản build (Engine singleton / ClassDB); thiếu plugin thì phần đó tắt như 1.0. `chon()` là luật, thuần, có test.
 ## Liên kết chính sách / hỗ trợ (trang của chủ dự án) mở bằng `mo_lien_ket` ở MỌI bản.
 ##

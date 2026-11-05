@@ -107,17 +107,16 @@ class FakeBilling extends RefCounted:
 		return calls.filter(func(c: Array) -> bool: return c[0] == n)
 
 
+## Plugin IOSInAppPurchase giả: `request(tên, dữ liệu)` ghi lại và trả `ket_qua`; câu trả lời phát bằng tín hiệu `response`.
 class FakeStoreKit extends RefCounted:
-	signal transaction_state_changed(t: Dictionary)
-	signal product_info_received(info: Dictionary)
-	signal synchronized(err: String)
+	signal response(ten: String, d: Dictionary)
 	var calls: Array = []
-	func request_product_info(id: String) -> void:
-		calls.append(["info", id])
-	func purchase_product(id: String, q: int) -> void:
-		calls.append(["buy", id, q])
-	func sync() -> void:
-		calls.append(["sync"])
+	var ket_qua: int = 0
+	func request(ten: String, d: Dictionary) -> int:
+		calls.append([ten, d])
+		return ket_qua
+	func named(n: String) -> Array:
+		return calls.filter(func(c: Array) -> bool: return c[0] == n)
 
 
 func _fake_ads() -> Dictionary:
@@ -287,7 +286,7 @@ func test_chon_provider_khong_bao_gio_gia_lap_o_ban_phat_hanh(t: Object) -> bool
 	t.eq(KiemTien.chon(true, false, "android", true, true), {"ads": "tat", "store": "tat"}, "release + tắt → như 1.0")
 	t.eq(KiemTien.chon(true, true, "android", true, true), {"ads": "admob", "store": "play_billing"}, "Android thật")
 	t.eq(KiemTien.chon(true, true, "ios", true, true), {"ads": "admob", "store": "storekit"}, "iOS thật")
-	t.eq(KiemTien.chon(true, true, "ios", true, false), {"ads": "admob", "store": "tat"}, "iOS chưa có plugin StoreKit 4.7 → store tắt")
+	t.eq(KiemTien.chon(true, true, "ios", true, false), {"ads": "admob", "store": "tat"}, "iOS thiếu plugin IOSInAppPurchase → store tắt")
 	t.eq(KiemTien.chon(true, true, "android", false, false), {"ads": "tat", "store": "tat"}, "thiếu plugin → tắt, không Stub")
 	t.eq(KiemTien.ump_tu_co(PackedStringArray(["--phong=4", "--ump-eea", "--ump-thiet-bi=ABC123"])),
 		{"geo": AdMobAds.DebugGeo.EEA, "ids": PackedStringArray(["ABC123"])}, "cờ gỡ lỗi UMP")
@@ -617,55 +616,129 @@ func test_play_billing_cho_thanh_toan_huy_va_loi(t: Object) -> bool:
 	return true
 
 
-# --- StoreKitStore (iOS — plugin chưa có bản 4.7: chỉ test với plugin giả) -------------------------------------------------
+# --- StoreKitStore (iOS — plugin IOSInAppPurchase, hrk4649 v0.4.0; ở đây dùng plugin giả) -------------------------------------
 
-func test_storekit_trang_thai_giao_dich(t: Object) -> bool:
+func _storekit(p: Dictionary) -> Array:
 	var sk := FakeStoreKit.new()
-	var p := _profile({"ngoc_trai": 0})
 	var s := StoreKitStore.new()
 	s.cau_hinh = _cfg()
 	s.plugin = sk
+	s.noi_tre = false
 	s.profile_override = p
 	s.save_profile = false
 	s.khoi_dong()
-	t.eq(sk.calls.size(), 3, "hỏi thông tin 3 sản phẩm")
-	sk.product_info_received.emit({"error": "", "product_id": "llq_ngoc_120", "localized_price": "25.000 ₫", "currency_code": "VND",
-		"is_purchased": false})
-	sk.product_info_received.emit({"error": "", "product_id": CuaHang.AN_THUY_PHU, "localized_price": "79.000 ₫", "currency_code": "VND",
-		"is_purchased": true})
+	return [s, sk]
+
+
+func _gd(id: String, ma_gd: String, ket_qua: String = "success") -> Dictionary:
+	return {"request": "purchase", "result": ket_qua, "productID": id, "json": JSON.stringify({"transactionId": ma_gd, "productId": id})}
+
+
+func _gia_sk(sk: FakeStoreKit) -> void:
+	sk.response.emit("products", {"result": "success", "products": [
+		{"id": "llq_ngoc_120", "displayPrice": "25.000 ₫"}, {"id": "llq_ngoc_650", "displayPrice": "129.000 ₫"},
+		{"id": CuaHang.AN_THUY_PHU, "displayPrice": "79.000 ₫"}]})
+
+
+func test_storekit_khoi_dong_hoi_gia_va_quyen_hien_hanh(t: Object) -> bool:
+	var p := _profile({"ngoc_trai": 0})
+	var r := _storekit(p)
+	var s: StoreKitStore = r[0]
+	var sk: FakeStoreKit = r[1]
+	var ten: Array = sk.calls.map(func(c: Array) -> String: return c[0])
+	t.eq(ten, ["startUpdateTask", "products", "proceedUnfinishedTransactions", "transactionCurrentEntitlements"], "thứ tự request lúc mở")
+	t.eq(sk.named("products")[0][1], {"productIDs": ["llq_an_thuy_phu", "llq_ngoc_120", "llq_ngoc_650"]}, "hỏi giá 3 sản phẩm một lần")
+	_gia_sk(sk)
 	t.eq(s.price_text("llq_ngoc_120"), "25.000 ₫", "giá StoreKit")
-	t.check(s.owns(CuaHang.AN_THUY_PHU) and int(p["ngoc_trai"]) == 300, "quyền hiện hành của Apple → cấp về máy")
+	t.eq(s.storefront_country(), "VN", "₫ → VN")
+	sk.response.emit("transactionCurrentEntitlements", {"result": "success", "transactions": [
+		{"productID": CuaHang.AN_THUY_PHU}, {"productID": "llq_ngoc_120"}]})
+	t.check(s.owns(CuaHang.AN_THUY_PHU) and int(p["ngoc_trai"]) == 300, "quyền hiện hành của Apple → cấp Ấn Thủy Phủ về máy")
+	t.eq(int(p["ngoc_trai"]), 300, "hàng tiêu hao trong danh sách quyền không cấp lại")
+	s.free()
+	return true
+
+
+func test_storekit_mua_tieu_hao_cap_mot_lan_moi_giao_dich(t: Object) -> bool:
+	var p := _profile({"ngoc_trai": 0})
+	var r := _storekit(p)
+	var s: StoreKitStore = r[0]
+	var sk: FakeStoreKit = r[1]
 	s.purchase("llq_ngoc_650")
 	t.eq(s.ly_do_cuoi, "chua_san_sang", "chưa có giá → không mua")
+	_gia_sk(sk)
+	var fin: Array = []
+	s.purchase_finished.connect(func(id: String, ok: bool) -> void: fin.append([id, ok, s.ly_do_cuoi]))
+	s.purchase("llq_ngoc_120")
+	t.eq(sk.calls[-1], ["purchase", {"productID": "llq_ngoc_120"}], "request purchase")
+	t.check(s.is_pending(), "đang mua")
+	sk.response.emit("purchase", _gd("llq_ngoc_120", "2000000001"))
+	t.eq(fin[0], ["llq_ngoc_120", true, ""], "success → true")
+	t.eq(int(p["ngoc_trai"]), 120, "+120")
+	sk.response.emit("purchase", _gd("llq_ngoc_120", "2000000001"))
+	t.eq(int(p["ngoc_trai"]), 120, "cùng transactionId báo lại (updates / unfinished) → không cấp lần hai")
+	sk.response.emit("purchase", _gd("llq_ngoc_120", "2000000002"))
+	t.eq(int(p["ngoc_trai"]), 240, "giao dịch mới ngoài lúc bấm mua (Hỏi mua được duyệt) → cấp")
+	t.eq(fin.size(), 1, "giao dịch ngoài lúc bấm không báo purchase_finished")
+	s.free()
+	return true
+
+
+func test_storekit_cho_huy_loi_hoan_tien(t: Object) -> bool:
+	var p := _profile({"ngoc_trai": 0})
+	var r := _storekit(p)
+	var s: StoreKitStore = r[0]
+	var sk: FakeStoreKit = r[1]
+	_gia_sk(sk)
 	var fin: Array = []
 	var pend: Array = []
 	s.purchase_finished.connect(func(id: String, ok: bool) -> void: fin.append([id, ok, s.ly_do_cuoi]))
 	s.purchase_pending.connect(func(id: String) -> void: pend.append(id))
 	s.purchase("llq_ngoc_120")
-	t.eq(sk.calls[-1], ["buy", "llq_ngoc_120", 1], "purchase_product")
-	sk.transaction_state_changed.emit({"error": "", "product_id": "llq_ngoc_120", "transaction_state": StoreKitStore.TS.PURCHASED})
-	t.eq(fin[0], ["llq_ngoc_120", true, ""], "PURCHASED → true")
-	t.eq(int(p["ngoc_trai"]), 420, "+120")
-	s.purchase("llq_ngoc_120")
-	sk.transaction_state_changed.emit({"error": "", "product_id": "llq_ngoc_120", "transaction_state": StoreKitStore.TS.DEFERRED})
+	sk.response.emit("purchase", {"request": "purchase", "productID": "llq_ngoc_120", "result": "pending"})
 	t.eq(pend, ["llq_ngoc_120"], "Hỏi mua (Ask to Buy) → chờ")
+	t.check(not s.is_pending(), "chờ duyệt không khóa nút mua")
 	s.purchase("llq_ngoc_120")
-	sk.transaction_state_changed.emit({"error": "", "product_id": "llq_ngoc_120", "transaction_state": StoreKitStore.TS.CANCELED})
-	t.eq(fin[1], ["llq_ngoc_120", false, "huy"], "CANCELED → hủy")
+	sk.response.emit("purchase", {"request": "purchase", "productID": "llq_ngoc_120", "result": "userCancelled"})
+	t.eq(fin[0], ["llq_ngoc_120", false, "huy"], "userCancelled → hủy")
 	s.purchase("llq_ngoc_120")
-	sk.transaction_state_changed.emit({"error": "Network"})
-	t.eq(fin[2], ["llq_ngoc_120", false, "loi"], "lỗi")
-	t.eq(int(p["ngoc_trai"]), 420, "không cấp khi chờ / hủy / lỗi")
+	sk.response.emit("purchase", {"request": "purchase", "result": "error", "error": "Network"})
+	t.eq(fin[1], ["llq_ngoc_120", false, "loi"], "lỗi không kèm productID → gán cho món đang mua")
+	sk.ket_qua = 1
+	s.purchase("llq_ngoc_120")
+	t.eq(fin[2], ["llq_ngoc_120", false, "loi"], "plugin từ chối request → lỗi ngay")
+	t.check(not s.is_pending(), "không kẹt trạng thái đang mua")
+	t.eq(int(p["ngoc_trai"]), 0, "không cấp khi chờ / hủy / lỗi")
+	sk.ket_qua = 0
+	sk.response.emit("purchase", _gd(CuaHang.AN_THUY_PHU, "2000000009"))
+	t.check(s.owns(CuaHang.AN_THUY_PHU), "mua Ấn Thủy Phủ")
+	sk.response.emit("purchase", _gd(CuaHang.AN_THUY_PHU, "2000000009", "revoked"))
+	t.check(not s.owns(CuaHang.AN_THUY_PHU), "hoàn tiền → bỏ quyền")
+	s.free()
+	return true
+
+
+func test_storekit_khoi_phuc_qua_app_store_sync(t: Object) -> bool:
+	var p := _profile({"ngoc_trai": 0})
+	var r := _storekit(p)
+	var s: StoreKitStore = r[0]
+	var sk: FakeStoreKit = r[1]
 	var rest: Array = []
 	s.restored.connect(func(ids: Array) -> void: rest.append(ids))
 	s.restore()
-	t.eq(sk.calls[-1], ["sync"], "Khôi phục = AppStore.sync")
-	sk.synchronized.emit("")
-	t.eq(sk.calls[-1], ["info", CuaHang.AN_THUY_PHU], "hỏi lại quyền không tiêu hao")
-	sk.product_info_received.emit({"error": "", "product_id": CuaHang.AN_THUY_PHU, "localized_price": "79.000 ₫", "is_purchased": true})
+	t.eq(sk.calls[-1][0], "appStoreSync", "Khôi phục = AppStore.sync")
+	s.restore()
+	t.eq(sk.named("appStoreSync").size(), 1, "bấm hai lần không gọi sync hai lần")
+	sk.response.emit("appStoreSync", {"result": "success"})
+	t.eq(sk.calls[-1][0], "transactionCurrentEntitlements", "sync xong → hỏi quyền hiện hành")
+	sk.response.emit("transactionCurrentEntitlements", {"result": "success", "transactions": [
+		{"productID": CuaHang.AN_THUY_PHU}]})
 	t.eq(rest, [[CuaHang.AN_THUY_PHU]], "restored")
-	sk.transaction_state_changed.emit({"error": "", "product_id": CuaHang.AN_THUY_PHU, "transaction_state": StoreKitStore.TS.REFUNDED})
-	t.check(not s.owns(CuaHang.AN_THUY_PHU), "hoàn tiền → bỏ quyền")
+	t.check(s.owns(CuaHang.AN_THUY_PHU), "cấp lại về máy")
+	s.restore()
+	sk.response.emit("appStoreSync", {"result": "error", "error": "userCancelled"})
+	t.eq(rest[-1], [], "sync lỗi → restored rỗng")
+	t.eq(s.ly_do_cuoi, "loi", "lý do lỗi")
 	s.free()
 	return true
 
