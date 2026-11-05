@@ -21,7 +21,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | [x] | Mua thử sandbox trên iPhone 15 (05/11): Ấn Thủy Phủ, 120, 650 Ngọc thành công; Apple báo trùng giao dịch qua updateTask (chống cấp trùng theo transactionId); Khôi phục hủy mật khẩu → lỗi đúng luồng | `production/qa/evidence/story-008/ios-storekit/` |
 | [x] | (05/11: `ios` nộp store đã build + tải lên App Store Connect, 1.0.1 build 3, mã AdMob iOS thật, có IOSInAppPurchase) Build iOS với plugin Poing iOS (SPM GoogleMobileAds) + IOSInAppPurchase: `ios_thu` 05/11 chạy trên iPhone 15, quảng cáo thưởng thử tải được | `ios` (nộp store) chưa chạy |
 | [ ] CHỦ | TestFlight: quảng cáo thử trên iPhone, form UMP (thiết bị thử EEA) | |
-| [ ] CHỦ | Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
+| [x] | (05/11: đã đăng + deploy, hiệu lực 05/11/2026) Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
 | [x] | `app-ads.txt` (05/11, đã deploy; AdMob xác minh có thể mất tới 24 giờ) ở gốc trang nhà phát triển (`https://laclongquan.taiphanvan.dev/app-ads.txt`, dòng do AdMob cấp; trang web nhà phát triển trong store listing phải trùng tên miền) | |
 
 ## 2. AdMob (console)
@@ -39,7 +39,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 |---|---|---|
 | [x] | (05/11: đã tạo + ACTIVE cả 3, tên/mô tả vi + en-US, giá VND 79.000 / 25.000 / 129.000) Kiếm tiền › Sản phẩm › **Sản phẩm trong ứng dụng** | `llq_an_thuy_phu` — Ấn Thủy Phủ — 79.000đ (US$2.99) — một lần (game **acknowledge**, không consume); `llq_ngoc_120` — 120 Ngọc Trai — 25.000đ (US$0.99) — game **consume**; `llq_ngoc_650` — 650 Ngọc Trai — 129.000đ (US$4.99) — consume. Tên / mô tả vi + en lấy từ `localization/chuoi.csv` (`ui.cua_hang.sp.*`, `ui.cua_hang.atp.*`) |
 | [x] | (05/11: đã có — Play cho tạo + bật sản phẩm có giá) Hồ sơ thanh toán (merchant) | bắt buộc trước khi tạo sản phẩm có giá |
-| [ ] CHỦ | Nội dung ứng dụng › **Quảng cáo** | "Ứng dụng có chứa quảng cáo không?" → **Có** (nhãn "Có quảng cáo" trên store) |
+| [x] | (05/11: đã lưu Có, chờ gửi duyệt cùng 1.0.1) Nội dung ứng dụng › **Quảng cáo** | "Ứng dụng có chứa quảng cáo không?" → **Có** (nhãn "Có quảng cáo" trên store) |
 | [x] | (05/11: đã lưu; nằm trong Publishing overview chờ gửi xét duyệt cùng 1.0.1) Nội dung ứng dụng › **Mã nhận dạng quảng cáo** (Advertising ID) | **Có dùng**; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận / bảo mật (do SDK AdMob) |
 | [ ] CHỦ | **Phân loại nội dung (IARC)** — làm lại | như 1.0, đổi: **Có quảng cáo: có**; **Mua hàng kỹ thuật số: có** (không loot box, không tiền ảo mua vật phẩm ngẫu nhiên) → store hiện "Mua hàng trong ứng dụng" |
 | [ ] CHỦ | **Đối tượng mục tiêu** | giữ 13+ (không nhắm trẻ em) → không thuộc chính sách Gia đình; AdMob `child_directed` = false |
@@ -50,10 +50,10 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | | Mục | Ghi chú |
 |---|---|---|
 | [ ] CHỦ | Agreements, Tax, and Banking: **Paid Apps Agreement** | bắt buộc để bán IAP |
-| [~] | (05/11: đã tạo 3 IAP, tên vi + en, giá US$2.99 / 0.99 / 4.99, ghi chú xét duyệt; còn ảnh xét duyệt + gắn vào 1.0.1) In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | StoreKit đã có (07 §14.2) |
-| [ ] CHỦ | **App Privacy** — làm lại | mục 6 dưới |
-| [ ] CHỦ | Age Rating — làm lại | thêm: "Advertising" / quảng cáo: có (quảng cáo PG, không nhắm trẻ em); "In-App Purchases": có. Kết quả dự kiến vẫn ≈ 13+ |
-| [ ] CHỦ | App Review Information › Notes | "Rewarded ads only appear when the player taps an ad button (revive, +50% shells, daily chest, card reroll); max 8/day. Non-personalised ads, no ATT prompt (no tracking). Restore Purchases: Settings › Purchases and Shop." |
+| [x] | (05/11: ảnh xét duyệt 1179×2556, Availability mọi nước, gom cùng 1.0.1 trong đợt nộp) (05/11: đã tạo 3 IAP, tên vi + en, giá US$2.99 / 0.99 / 4.99, ghi chú xét duyệt; còn ảnh xét duyệt + gắn vào 1.0.1) In-App Purchases: `llq_an_thuy_phu` (**Non-Consumable**), `llq_ngoc_120`, `llq_ngoc_650` (**Consumable**); bậc giá tương đương 79.000đ / 25.000đ / 129.000đ; tên hiển thị + mô tả vi / en; ảnh chụp màn Cửa hàng cho xét duyệt; gắn vào phiên bản 1.0.1 khi nộp | StoreKit đã có (07 §14.2) |
+| [x] | (05/11: đã publish theo mục 6) **App Privacy** — làm lại | mục 6 dưới |
+| [x] | (05/11: advertising = có, lootBox = không) Age Rating — làm lại | thêm: "Advertising" / quảng cáo: có (quảng cáo PG, không nhắm trẻ em); "In-App Purchases": có. Kết quả dự kiến vẫn ≈ 13+ |
+| [x] | (05/11: đã viết lại toàn bộ ghi chú 1.0.1) App Review Information › Notes | "Rewarded ads only appear when the player taps an ad button (revive, +50% shells, daily chest, card reroll); max 8/day. Non-personalised ads, no ATT prompt (no tracking). Restore Purchases: Settings › Purchases and Shop." |
 | [x] | ATT | **Không xin** — preset `privacy/tracking_enabled=false`, không `NSUserTrackingUsageDescription` (07 §14.4) |
 | [ ] CHỦ | Privacy manifest | GoogleMobileAds (SPM) có `PrivacyInfo.xcprivacy` riêng; Godot tự sinh của app — kiểm trong IPA sau khi build iOS 1.0.1 |
 
