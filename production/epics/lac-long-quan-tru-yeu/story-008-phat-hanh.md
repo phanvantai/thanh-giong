@@ -6,7 +6,11 @@
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-04
+> **Last Updated**: 2026-11-05
+
+## Trạng thái 05/11/2026
+
+**1.0.1 đã nộp duyệt cả hai store** (iOS 1.0.1 (3) + 3 IAP: Waiting for Review; Play production 1.0.1 versionCode 3 + IARC / Ads / Data safety: in review). Mã AdMob thật, StoreKit qua IOSInAppPurchase, chính sách quyền riêng tư 1.0.1 đã đăng. Story đóng khi: (1) hai store duyệt xong và 1.0.1 lên; (2) mua thử Play bằng license tester từ track nội bộ; (3) kiểm template simulator arm64 (hoặc chủ dự án bỏ mục này).
 
 ## Trạng thái 04/11/2026
 
@@ -41,9 +45,9 @@
 - [x] Mô tả ngắn (≤ 80 ký tự) và dài, vi + en, không nhắc tên game khác (kể cả "Archero"), đã khóa lời sau đối chiếu truyền thuyết; chính sách quyền riêng tư có URL công khai và email hỗ trợ.
 - [x] Phân loại nội dung IARC / App Store ≈ 12+; Google Play khai đối tượng 13+; Data Safety và App Privacy + privacy manifest khai đúng.
 - [x] Android: `package/unique_name` thật (`studio.boolery.laclongquan`), keystore phát hành cất ngoài repo có sao lưu, AAB 64-bit, target API theo yêu cầu hiện hành, Play App Signing; lên track thử nghiệm nội bộ.
-- [ ] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(1.0.1; có ảnh Pixel 3 ngày 30/10 từ trước khi gộp, cần chạy lại trên `main`)*
-- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(1.0.1; có ảnh Pixel 3 ngày 30/10 từ trước khi gộp, cần chạy lại trên `main`)*
-- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(Build, TestFlight và nộp duyệt đã xong với 1.0.0; template simulator chưa kiểm lại.)*
+- [x] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(05/11: Pixel 3 trên `main` — `production/qa/evidence/story-008/sau-gop-1.1-1.2/quang-cao/`; iPhone 15 bản `ios_thu` tải được quảng cáo thưởng thử)*
+- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(iOS xong 05/11: 3 gói sandbox, chống cấp trùng, khôi phục — `production/qa/evidence/story-008/ios-storekit/`. Android: sản phẩm Play đã ACTIVE, còn mua thử license tester từ track nội bộ)*
+- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(1.0.0 và 1.0.1 (3) đã build, TestFlight, nộp duyệt; template simulator arm64 chưa kiểm lại.)*
 - [x] Game có mặt trên Google Play và App Store.
 
 ---
@@ -83,7 +87,7 @@
 **Story Type**: Integration
 **Required evidence**: báo cáo trong `bao-cao/` cho từng mục: quảng cáo thử, mua sandbox, TestFlight, track nội bộ Play; ảnh chụp trang store khi đã lên.
 
-**Status**: [ ] Một phần: `production/qa/evidence/story-008/` (bản release trên Pixel 3). Còn thiếu quảng cáo thử, mua sandbox, ảnh chụp trang store.
+**Status**: [ ] Gần đủ: `production/qa/evidence/story-008/` (Pixel 3 release + quảng cáo thử sau gộp, mua sandbox iOS). Còn thiếu mua thử Play (license tester) và ảnh chụp trang store 1.0.1 sau khi lên.
 
 ---
 
