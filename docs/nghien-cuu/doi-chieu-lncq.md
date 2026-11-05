@@ -456,3 +456,135 @@ không dục hóa Âu Cơ. Đã sửa theo rà chéo:
 - **`vu_khi_long_chau`:** "Yêu Binh" → "Yêu Binh Khiên" / "Demon Shieldbearers" cho khớp `chuoi.csv`.
 - **t5 en:** "Long Quân set out." → "Long Quân went to end it." (giữ nhân quả trừ yêu).
 - **Không sửa:** t5 vi (165 ký tự), t7 en (166), `ket` en (164) quá mức mềm ~160 ký tự, nhưng đo bằng font thật vẫn 4 dòng và test đạt.
+
+## 10. Bản 1.1 "Bọc trăm trứng" — chương 4 Phong Châu (04/11/2026, Agent C ký theo docs/10)
+
+Ký t9–t12, thẻ `ket_2`, 11 trang Thư Tịch chương 4 và 2 thành tựu (docs/10 §4 #10, #11). Nguồn mới: **`n1_hong_bang_11`** = bản raw Wikisource
+`嶺南摭怪/鴻龐氏傳` (`action=raw`), trưởng nhóm tải ngày **04/11/2026** (docs/10 §3); khóa có trong `nguon` của cả `truyen.json` và `thu_tich.json`.
+`n2_hong_bang` (Nguyễn Hữu Vinh) và `n6_con_rong_chau_tien` như §9.1. **Không mục nào của 1.1 để `chua_doi_chieu`.**
+
+### 10.1. Nguyên văn (chép nguyên từ bản raw, dòng 29, 31, 33)
+
+**Dòng 29 — bọc trăm trứng, chia con (có câu 「我是龍種」):**
+
+> 龍君與嫗姬居期年而生一胞，以為不祥，棄諸原野。過六、七日，胞中開出百卵，一卵生一男，乃取歸而養之。不勞乳哺，各自長成。秀麗奇異，智勇俱全，人人畏服，謂其非常之兆。龍君久居水國，兄弟母子獨居，思歸北國。行至境上，黃帝聞之懼，分兵御塞外。母子不得歸，回南國，呼龍君曰：「逋乎何在，使吾母子寡居，日夜悲傷。」龍君忽來，遇於曠野。嫗姬曰：「妾本北國人，與君相處，生百男。不同鞠育，使無夫無婦之人，徒自傷耳。」龍君曰：「我是龍種，水族之長；你是仙種，地上之人。雖陰陽氣合而有子，然水火相克，種類不同，難以久居。今相分別，吾將五十男歸水府，分治各處。五十男從汝居地上，分國而治。登山入水，有事相聞，無得相廢。」百男聽從，然後辭去。
+
+**Dòng 31 — Phong Châu, Hùng Vương, Văn Lang:**
+
+> 嫗姬與五十男居峰州（今白鶴縣是也），自相推服，尊其雄長者為主，號曰雄王，國號文郎國。東夾南海，西抵巴蜀，北至洞庭湖，南至狐猻精國（今占城是也）。分國中為十五部（一作郡）：曰越裳、曰交趾、曰朱鳶、曰武寧、曰福祿、日寧海（今南寧處是也）、曰陽泉（一作海）、曰陸海、曰懷驩、曰九真、曰日南、曰真定、曰文郎、曰桂林、曰象郡等部，分歸弟治之。置其次為將相，相曰貉侯，將曰貉將，王子曰官郎，女曰媢娘，百司曰蒲正，臣僕奴隸曰稍稱（一作奴婢）、臣曰瑰。世世以父傳子，曰逋導。世世相傳，號為雄王，而不易。
+
+**Dòng 33 — giao long, xăm mình:**
+
+> 時林麓之民漁於水，往往為蛟龍所害，言於王。王曰：「山蠻之種與水族實殊，彼好同惡異，故相侵害。」令人以墨刺畫其身，為龍君之形、水怪之狀，自是民免蛟傷之災。而百粵文身之俗，實始於此。
+
+Chữ 山蠻 ở dòng 33 **không vào game** (docs/10 §3). Lời game dịch ý câu của vua là "loài dưới nước khác giống người trên cạn" (trang `van_hoa_xam_minh`),
+không dịch hai chữ đó. Test: `tests/test_truyen.gd` (CHUOI_CAM thêm 山蠻, "man di", "mọi rợ", "vẽ mình") và `tests/test_mo_khoa_c4.gd`
+(từ cấm 1.1 khớp cả từ trên truyen.json, thu_tich.json, chuoi.csv: 山蠻, "man di", "mọi rợ", "người man"; "man" / "mọi" đứng một mình không cấm).
+
+### 10.2. Kết luận từng mục
+
+| # | Mục / câu (tranh, trang) | Căn cứ nguyên văn | Nhãn | Kết luận |
+|---|---|---|---|---|
+| 1 | t9: "Ta nòi rồng, nàng giống tiên, khó ở cùng nhau lâu." | 我是龍種，水族之長；你是仙種，地上之人。…水火相克，種類不同，難以久居 (dòng 29) | `tuong_truyen` | **Đúng.** Lời rút gọn, giữ ý 種類不同，難以久居 |
+| 2 | t9: "Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi." | 吾將五十男歸水府…五十男從汝居地上 (dòng 29); N6 "năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi" | `tuong_truyen` | **Đúng theo N6.** N1 ghi "ở trên đất" (居地上), câu sau 登山入水; "lên núi" là bản kể phổ biến (hạng 3) |
+| 3 | t9 hình, `van_hoa_chia_con`: bọc nở trăm trứng, mỗi trứng một con trai | 生一胞…胞中開出百卵，一卵生一男 (dòng 29) | `tuong_truyen` | **Đúng.** "đồng bào = cùng một bọc" là nghĩa chữ 同胞, ghi `n6` |
+| 4 | t10: "Âu Cơ cùng các con về Phong Châu." | 嫗姬與五十男居峰州（今白鶴縣是也） (dòng 31) | `tuong_truyen` | **Đúng.** Trang `van_hoa_van_lang` ghi "sách ghi đó là huyện Bạch Hạc thời người chép" (今 = thời người chép) |
+| 5 | t10: "Con trưởng làm vua, hiệu Hùng Vương, đặt tên nước là Văn Lang." | 尊其雄長者為主，號曰雄王，國號文郎國 (dòng 31) | `tuong_truyen` | **Đúng.** "đời nào cũng gọi là Hùng Vương" ← 世世相傳，號為雄王 |
+| 6 | t10: "Dân chân núi xuống nước bắt cá, hay bị giao long hại." | 時林麓之民漁於水，往往為蛟龍所害 (dòng 33) | `tuong_truyen` | **Đúng.** 林麓之民 = dân chân núi / ven rừng; en "those who fished" |
+| 7 | t11 "Bến yên": giao long khiếp hình rồng, lặn sâu bỏ đi; dân lại bắt cá | Dòng 33 chỉ có 自是民免蛟傷之災 (từ đó dân hết bị giao long hại); không có cảnh giao long lặn đi | `sang_tao` | **`sang_tao`** — cảnh kết trận của game (docs/10 §4 #6: trận chỉ đẩy lui). Giao long không chết, khớp tích |
+| 8 | t12: "Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái." | 令人以墨刺畫其身，為龍君之形、水怪之狀 (dòng 33) | `tuong_truyen` | **Đúng.** 刺 = châm (không phải "vẽ mình", docs/10 §2). Tên cơ chế "Hình Rồng" ← 為龍君之形 |
+| 9 | t12: "Từ đó giao long không hại người nữa." ; `van_hoa_xam_minh` "tục xăm mình của người Bách Việt bắt đầu từ đây" | 自是民免蛟傷之災。而百粵文身之俗，實始於此 (dòng 33) | `tuong_truyen` | **Đúng** |
+| 10 | `ket_2`: "Truyện họ Hồng Bàng xin tạm dừng ở đây." | Câu của game (không có trong nguồn); không hứa bản sau (docs/10 §4 #10) | `sang_tao` | **`sang_tao`.** Thẻ `ket` 1.0 giữ nguyên, kể cả câu "Còn tiếp: Bọc trăm trứng." |
+| 11 | `van_hoa_au_co`: Âu Cơ người phương Bắc, sinh bọc trăm trứng, dẫn năm mươi con về Phong Châu; trong tích không đánh nhau | 妾本北國人 (dòng 29); 生一胞…百卵 (dòng 29); 嫗姬與五十男居峰州 (dòng 31) | `tuong_truyen` | **Đúng.** Trang ghi rõ Áo Lông Tiên và Lông Vũ là của game (docs/10 §4 #11) |
+| 12 | `trum_giao_long` | Phần tích theo dòng 33; trận đánh (chum mực, Hình Rồng, lặn đi) ghi rõ "là của game" | `tuong_truyen` | **Đúng** (docs/10 §4 #6: con vật `tuong_truyen`, trận `sang_tao`, nói rõ trong chữ trang) |
+| 13 | `trum_phu_ngac_ngu`; quái `ran_suoi`, `dia_trau`, `cua_suoi`, `ca_tre_gai`, `chuon_chuon_ot` | Không có trong nguồn | `sang_tao` | **`sang_tao`.** Mỗi trang ghi "do game dựng nên"; hành vi theo docs/10 §6 |
+| 14 | Thành tựu tt26 "Bến nước yên", tt27 "Ác mộng bến nước" | Lời tt26 "Dân châm mực hình rồng, giao long khiếp sợ lặn sâu bỏ đi" = ý dòng 33 + cảnh game | — | Chữ thành tựu không mang nhãn (như tt01–tt25) |
+| 15 | Hình t9–t12 (`tools/sinh_hinh/kgd_tranh_c4.py`) | docs/10 §4 #13 | — | Các con là bóng nhỏ đi bình yên, không ai gặp nguy; Hùng Vương chỉ là bóng mực (t10, t12); giao long chỉ hiện khúc lưng lặn xuống, không máu, không chết (t11) |
+
+### 10.3. Lời đã khóa: t9–t12 và `ket_2`
+
+Lời vi đúng docs/10 §8. Bản en của **t11, t12 rút gọn** so với §8 để giữ tỉ lệ en/vi ≤ 1,30 của `tests/test_truyen.gd` (05 §9), giữ ý và nguồn:
+t11 "The landing was safe. Fearing the dragon image, the flood dragon sank into the deep. The people fished again."; t12 "Hùng Vương had the people
+prick ink into their skin: the Dragon Lord's form and water beasts. After that, flood dragons harmed no one." Mọi lời vừa 4 dòng 12 px ở 256 px
+(đo bằng font thật trong test). `ket_2` không có tên riêng (§8 "—"): dùng "Lời kết / Epilogue" như `ket`; dòng cảm ơn riêng `ui.ket.cam_on_2`.
+
+## 11. Bản 1.2 "Ngựa sắt" — chương 5 Vũ Ninh (04/11/2026, Agent C ký theo docs/11)
+
+Ký t13–t16, thẻ `ket_3`, 12 trang Thư Tịch chương 5 và 3 thành tựu (docs/11 §2 #12–#14, §4). Nguồn mới, khóa có trong `nguon` của cả
+`truyen.json` và `thu_tich.json`:
+
+- **`n1_dong_thien_vuong`** = bản raw Wikisource `嶺南摭怪/董天王傳` (`action=raw`), trưởng nhóm tải ngày **04/11/2026** (docs/11 §1 N1).
+- **`n7_nguyen_dong_chi`** = Nguyễn Đổng Chi, *Kho tàng truyện cổ tích Việt Nam*, truyện Thánh Gióng, đọc qua bản chép ở vi.wikipedia
+  "Thánh Gióng", mục "Ghi chép của Nguyễn Đổng Chi" (docs/11 §1 N7; chưa đối chiếu bản in). **`n7_vi_wiki_giong`** = cùng trang, đoạn về hội Gióng.
+
+**Không mục nào của 1.2 để `chua_doi_chieu`.**
+
+### 11.1. Nguyên văn
+
+**N1 — đoạn 1 (Long Quân báo trước):**
+
+> 雄王以天下之富，缺朝覲之禮。殷王將托巡狩以侵之。雄王聞之，召群臣問攻守之策。有方士進言曰：「莫若求龍君以陰相之。」王從之。遂築壇，有金銀幣帛置於上，齋戒焚香，敬禱三日。天大雷雨，忽見一老人，高九尺餘，方面大腹，鬚眉皓白，坐於歧路，談笑歌舞。見者知其非常人，入告王。王親行拜之，迎入壇。老人不飲食，不言語。王因問曰：「聞見北兵將來侵，勝負如何？有所見聞，事其佑我。」老人良久索取筵籌肅卜，謂王曰：「三年之後，北賊將來。當嚴整器械，精練士卒，為國威勢。且遍求天下奇才，能破賊者，分封爵邑，傳之無窮。若得其人，賊可平矣。」言畢，騰空而去。乃知其龍君也。
+
+**N1 — đoạn 2 (cậu bé làng Đổng, ra trận, về trời):**
+
+> 三年，邊人告急，有殷軍來。王如老人言，遣使遍求天下。行至仙遊縣董鄉，有富家翁，年六十餘，於正月初七日生一男，三歲不能言語起坐。其母聞使者至，戲之曰：「生得此男，徒能飲食，不能拿賊，以受朝廷之賞，報乳哺之功。」男聞母言，勃然言曰：「母呼使者來！」母大驚異，告鄰人。鄰人亦驚喜，即召使者來。使者問曰：「爾如小兒，方得能言，呼我來何如？」（缺文）鐵笠一頂，兒騎戴以戰，賊必驚敗，王何憂焉？」使者喜，馳回告王。王且驚且喜曰：「吾無憂矣。」群臣曰：「一人拿賊，如何可敗？」王怒曰：「前年龍君之言，的不虛說。諸公勿疑。」命搜鐵五十斤，煉成鐵馬、劍、笠。使者齎至，母驚恐懼，返以告兒，兒大笑曰：「母但多具酒食兒吃。拿賊之事，母無憂矣。」兒身驟大，飲食多費，其母供給不足，鄰人以燒爨牛酒，饌果之需，吃不能克腹。布帛錦纊之物，衣不能蔽形。至取茸蘆花續之，以蔽身體。及殷王兵至武寧鄒山下，兒伸足而立，長十餘尺（一作文）。仰鼻而嚏，連十餘聲，拔劍厲曰：「我是天將！」遂戴笠騎馬，踴躍長呼，馳走如飛，瞬息間到王軍前，揮劍前進，官軍後從，進逼賊壘。賊眾奔走，餘黨皆羅拜，呼曰天將，皆來降服。殷王死陣前。至安越金華朔山，乃脫衣騎馬升天，時四月初九日也。留跡於山石上。
+
+**N1 — đoạn 3 (thờ phụng):**
+
+> 原雄王思其功，尊為扶董天王，立祠於本鄉宅，賜田一百頃，晨昏享祭。殷世世凡六百四十四年，不敢加兵。後李太祖封沖天神王，廟在扶董鄉建初寺側，塑像在術靈山，仲奉享祭焉。
+
+Ba chỗ **không vào game** (docs/11 §1): 「缺朝覲之禮」, 「殷王死陣前」, hai chữ 北兵 / 北賊. Lời t13 dịch 北賊將來 là "giặc tới" (không có
+phương hướng). Câu 「殷世世凡六百四十四年，不敢加兵」 cũng không đưa vào. `tests/test_mo_khoa_c5.gd` quét từ cấm §2 #15 (khớp cả từ).
+
+**N7 — mục "Ghi chép của Nguyễn Đổng Chi" (các câu dùng, chép nguyên):**
+
+> Bỗng bà cảm thấy rùng mình khi đưa bàn chân ướm thử vào dấu chân lạ. Từ đó bà mang thai.
+
+> Mẹ vội thổi cơm cho con ăn, nhưng nấu lên được nồi nào Gióng ngốn hết ngay nồi ấy.
+
+> Gióng bước ra khỏi nhà vươn vai một cái, người bỗng cao to sừng sững, chân dài hơn trượng, hét lên một tiếng như tiếng sấm: "Ta là tướng nhà Trời!"
+
+> Ngựa sắt bỗng chồm lên, phun thẳng ra đằng trước một luồng lửa đỏ rực.
+
+> Bỗng chốc gươm gãy. Không bối rối, Gióng thuận tay nhổ những bụi tre hai bên đường quật tới tấp vào các toán giặc
+
+> Khu rừng bị ngựa sắt phun lửa thiêu cháy nay còn mang cái tên là làng Cháy. Những cây tre mà Gióng nhổ quật vào giặc bị lửa đốt màu xanh ngả thành màu vàng và có những vết cháy lốm đốm, ngày nay giống ấy vẫn còn, người ta gọi là tre là ngà (hay đằng ngà).
+
+> Ngày nay chúng ta còn thấy dấu vết những dãy ao tròn nối nhau kéo dài suốt từ Kim Anh, Đa Phúc cho đến Sóc Sơn, người ta bảo đó là những vết chân ngựa của Thánh Gióng.
+
+N7 có "gươm gãy" (không phải "roi sắt gãy" — docs/11 §1 đúng: cả N1 lẫn N7 **không có roi sắt**). N7 còn tả "thây giặc nằm ngổn ngang", "Ân vương bị quật
+chết": **không đưa vào game** (docs/11 §2 #6, #16).
+
+### 11.2. Kết luận từng mục
+
+| # | Mục / câu (tranh, trang) | Căn cứ nguyên văn | Nhãn | Kết luận |
+|---|---|---|---|---|
+| 1 | t13: "Vua Hùng lập đàn cầu Long Quân." | 莫若求龍君以陰相之…遂築壇…敬禱三日 (N1 đ.1) | `tuong_truyen` | **Đúng** |
+| 2 | t13: "Một ông lão hiện ra báo: ba năm nữa giặc tới, hãy tìm người tài." | 忽見一老人…三年之後，北賊將來…且遍求天下奇才…若得其人，賊可平矣 (N1 đ.1) | `tuong_truyen` | **Đúng.** 北賊 dịch "giặc", bỏ phương hướng |
+| 3 | t13: "Nói xong bay lên trời — ấy là Long Quân." | 言畢，騰空而去。乃知其龍君也 (N1 đ.1) | `tuong_truyen` | **Đúng.** Chỗ nối có nguồn với chương 1–4; trang `van_hoa_giac_an` nhắc lại |
+| 4 | t14: "Ở làng Đổng có cậu bé lên ba chưa biết nói." ; `van_hoa_thanh_giong` "làng Đổng, huyện Tiên Du" | 行至仙遊縣董鄉…三歲不能言語起坐 (N1 đ.2) | `tuong_truyen` | **Đúng** |
+| 5 | t14: "Nghe sứ giả tới, cậu bỗng cất tiếng: 'Mẹ gọi sứ giả vào!'" | 其母聞使者至…男聞母言，勃然言曰：「母呼使者來！」 (N1 đ.2) | `tuong_truyen` | **Đúng** |
+| 6 | t14: "Vua đúc ngựa sắt, nón sắt"; `van_hoa_ngua_sat` "năm mươi cân sắt… ngựa sắt, gươm sắt và nón sắt" | 命搜鐵五十斤，煉成鐵馬、劍、笠 (N1 đ.2) | `tuong_truyen` | **Đúng.** Tranh không nhắc gươm (docs/11 §2 #12); trang Thư Tịch nói đủ ba thứ |
+| 7 | t14: "xóm giềng góp cơm nuôi cậu lớn bổng" | 兒身驟大…鄰人以燒爨牛酒，饌果之需 (N1 đ.2); N7 "Mọi người nô nức đem gạo khoai, trâu rượu…" | `tuong_truyen` | **Đúng** (N1 + N7). Nội tại Lớn Bổng ← 兒身驟大, trang ghi "là của game" |
+| 8 | t15: "Giặc kéo tới chân núi Trâu Sơn." ; `van_hoa_giac_an` "chân núi Trâu Sơn, đất Vũ Ninh" | 及殷王兵至武寧鄒山下 (N1 đ.2) | `tuong_truyen` | **Đúng.** Tên chương 5 "Vũ Ninh" ← 武寧 |
+| 9 | t15: "Cậu vươn mình đứng dậy, hô: 'Ta là Thiên Tướng!', cưỡi ngựa sắt xông lên." | 兒伸足而立…拔劍厲曰：「我是天將！」遂戴笠騎馬…馳走如飛 (N1 đ.2); N7 "vươn vai" | `tuong_truyen` | **Đúng.** Bỏ 拔劍 (tranh không nhắc vũ khí); "vươn mình" gộp 伸足而立 và N7 |
+| 10 | t15: "Giặc tan chạy, kẻ còn lại quỳ xin hàng." | 賊眾奔走，餘黨皆羅拜，呼曰天將，皆來降服 (N1 đ.2) | `tuong_truyen` | **Đúng.** Bỏ 殷王死陣前. Hình: giặc là bóng không mặt, chạy / quỳ, không ai ngã |
+| 11 | t16: "Tới núi Sóc, Gióng cởi áo, cưỡi ngựa bay về trời." ; `van_hoa_den_giong` "ngày mồng 9 tháng 4" | 至安越金華朔山，乃脫衣騎馬升天，時四月初九日也 (N1 đ.2) | `tuong_truyen` | **Đúng.** Tên "Gióng" theo N7 (N1 không đặt tên). Hình sáng, không giống cảnh chết |
+| 12 | t16: "Vua nhớ công, tôn là Phù Đổng Thiên Vương, lập đền thờ ở quê nhà." | 雄王思其功，尊為扶董天王，立祠於本鄉宅 (N1 đ.3) | `tuong_truyen` | **Đúng** |
+| 13 | `van_hoa_den_giong`: "Lý Thái Tổ phong là Xung Thiên Thần Vương"; "hội Gióng vẫn mở ở đền Sóc và đền Phù Đổng" | 後李太祖封沖天神王 (N1 đ.3); hội Gióng: `n7_vi_wiki_giong` | `tuong_truyen` | **Đúng** |
+| 14 | `ket_3`: "Truyện Thánh Gióng xin dừng ở đây." | Câu của game, không hứa bản sau | `sang_tao` | **`sang_tao`**, dòng cảm ơn riêng `ui.ket.cam_on_3` |
+| 15 | `van_hoa_thanh_giong`: mẹ ướm vết chân lạ mà có mang; ăn nồi nào hết nồi ấy | N7 "đưa bàn chân ướm thử vào dấu chân lạ. Từ đó bà mang thai"; "nồi nào Gióng ngốn hết ngay nồi ấy" | `tuong_truyen` | **Đúng theo N7**, trang ghi "bản kể phổ biến" |
+| 16 | `van_hoa_ngua_sat`: ngựa sắt phun lửa, làng Cháy, ao tròn là vết chân ngựa | N7 "phun thẳng ra đằng trước một luồng lửa đỏ rực"; "làng Cháy"; "dãy ao tròn… vết chân ngựa" | `tuong_truyen` | **Đúng theo N7**, trang ghi "bản kể phổ biến"; tuyệt chiêu Ngựa Sắt "là của game" |
+| 17 | `van_hoa_tre_nga`: "LNCQ chép Gióng ra trận bằng gươm sắt; sách không có tre ngà… gươm gãy, Gióng nhổ tre… tre đằng ngà" | N1 拔劍…揮劍前進 (không có tre); N7 "gươm gãy… nhổ những bụi tre"; "tre là ngà (hay đằng ngà)" | `tuong_truyen` | **Đúng** (docs/11 §2 #13). Bụi tre sáng / Tre Ngà là cơ chế của game |
+| 18 | `van_hoa_giac_an`: "Đây là truyền thuyết, không phải sử chép."; kẻ thù trên màn là yêu vật | N1 殷 (giặc Ân); docs/11 §2 #6, #13 | `tuong_truyen` | **Đúng.** Không dùng tên triều đại ngoài "Ân" của nguồn; không có từ cấm §2 #15 |
+| 19 | `trum_yeu_khoi_binh`, `trum_phu_chau_chau_chua`; quái `loc_lua`, `bu_nhin_rom`, `chau_chau_lua`, `qua_khoi`, `moi_dat` | Không có trong nguồn (docs/11 §3) | `sang_tao` | **`sang_tao`.** Mỗi trang ghi "do game dựng nên"; trang Yêu Khói Binh ghi "trong tích, Gióng dẹp giặc chứ không đánh yêu" |
+| 20 | Thành tựu tt29 "Thiên Tướng", tt30 "Ác mộng Vũ Ninh", tt31 "Tre đằng ngà" | tt29 ← 我是天將 / 賊眾奔走 (N1); tt31 ← N7 tre ngà | — | Chữ thành tựu không mang nhãn (như tt01–tt28) |
+| 21 | Hình t13–t16 (`tools/sinh_hinh/kgd_tranh_c5.py`) | docs/11 §2 #16 | — | Hùng Vương (t13) và sứ giả (t14) chỉ là bóng; giặc (t15) là bóng mờ không mặt đang chạy / quỳ; dân làng bình yên; t16 trời sáng, quầng nghệ; không cảnh chết |
+
+### 11.3. Lời đã khóa: t13–t16 và `ket_3`
+
+Lời vi đúng docs/11 §4. Bản en của **t14, t15, t16 rút gọn** so với §4 để vừa 4 dòng 12 px ở 256 px và giữ tỉ lệ en/vi ≤ 1,30
+(`tests/test_truyen.gd`), giữ ý và nguồn: t14 "A boy of three in Đổng had never spoken. Hearing of the envoy, he cried: “Mother, call him in!” The
+king cast an iron horse and hat; fed by neighbours, he grew tall."; t15 "Raiders reached Mount Trâu Sơn. The boy rose tall — “I am a heavenly
+general!” — and charged on the iron horse. The raiders fled; the rest knelt and surrendered."; t16 "At Mount Sóc, Gióng shed his tunic and rode his
+horse into the sky. The king named him Phù Đổng Thiên Vương and built him a shrine in his village." `ket_3`: "Lời kết / Epilogue" như `ket_2`.

@@ -1,0 +1,67 @@
+# c4_tranh.txt — tranh truyện chương 4 (docs/10 §4 #10, §8): Chọn chương › Phong Châu › VÀO lần đầu → t9 Chia con → t10 Phong Châu → lượt
+# (phòng 20, Giao Long) → hạ Giao Long (đi chum mực lấy Hình Rồng, rồi đứng tự đánh) → Kết quả → Về Làng → t11 Bến yên → t12 Xăm mình →
+# ket_2 → Làng. Hồ sơ mẫu day_du (đã thắng chương 1–3 → chương 4 mở; chưa xem tranh nào nên chuỗi chỉ có tranh chương 4). Luồng Q, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_tranh.txt --seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang,tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu --ho-so=res://tests/ho_so/day_du.json --beta
+#       Tiếng Anh: thêm --ngon-ngu=en (nút đổi chữ: kịch bản này dùng chữ vi — chạy bản en bằng tay theo cùng đường, hoặc chép file đổi chữ nút).
+# Headless (chỉ phần kiem): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c4_tranh.txt <cờ trên> --toc=4
+# Mục chính: chữ tranh vừa khung 4 dòng (docs/10 §8), nhãn đúng: t9, t10, t12 tuong_truyen; t11, ket_2 sang_tao. Giá trị mong đợi: tests/kich_ban/README.md.
+
+# --- 1. Làng → Chọn chương → Phong Châu ---
+kiem man_hinh            # lang
+nut Lên đường
+nut Long Biên
+nut Rừng Thiêng
+nut Phong Châu
+kiem lua_chon            # the=4:mo,do_kho=thuong,vu_khi=lao_dong
+cho 0.6
+anh c4_chon_chuong_4.png
+
+# --- 2. VÀO lần đầu → t9 → t10 ---
+nut VÀO
+kiem man_hinh            # tranh
+kiem tranh               # t9_chia_con:1/2,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c4_t9.png
+nut Tiếp
+kiem tranh               # t10_phong_chau:2/2,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c4_t10.png
+nut Tiếp
+kiem man_hinh            # hanh_trang (day_du có ô Mặt Trống "Hành Trang": chọn 1 phép đầu lượt)
+chon 1
+cho 0.5
+kiem man_hinh            # phong
+kiem phong               # 20
+kiem so_do               # c4_tru
+kiem mau                 # 121/121 (Âu Cơ 85 + Mặt Trống đủ của day_du)
+
+# --- 3. Giao Long: lấy Hình Rồng ở chum đầu (như c4_giao_long.txt) rồi đứng tự đánh tới khi hạ ---
+cho 3.5
+giu 135 330
+keo -15 -27 0.05
+cho 2.0
+nha
+cho 200.0
+cho_ket_qua
+cho 4
+kiem man_hinh            # ket_qua
+nut Về Làng
+
+# --- 4. Tranh thắng chương 4: t11 → t12 → ket_2 ---
+kiem man_hinh            # tranh
+kiem tranh               # t11_ben_yen:1/3,nhan=sang_tao,hinh=co
+cho 0.6
+anh c4_t11.png
+nut Tiếp
+kiem tranh               # t12_xam_minh:2/3,nhan=tuong_truyen,hinh=co
+cho 0.6
+anh c4_t12.png
+nut Tiếp
+kiem man_hinh            # ket
+kiem tranh               # ket_2:3/3,nhan=sang_tao,hinh=khong
+cho 0.6
+anh c4_ket_2.png
+nut Về Làng
+kiem man_hinh            # lang
+kiem tranh_da_xem        # t9_chia_con,t10_phong_chau,t11_ben_yen,t12_xam_minh,ket_2
+thoat

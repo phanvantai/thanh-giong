@@ -23,8 +23,12 @@ extends EnemyAI
 ## "cham" ngoài lúc đó (lõi đọc trong `World._contact_damage`, API §2).
 ## Chậm: tốc tiến/húc × speed_mult(); hồi theo tempo_mult(). Thời gian ngắm theo bước thật (khớp vạch).
 ##
+## **Chỉ chạm khi đang húc** (1.1, Rắn Suối chương 4 — docs/10 §6: chạm 16 > 15 nên chỉ được gây chạm trong cú húc đã có vạch 0,6 s):
+## `chi_cham_khi_huc` = true → `enemy.contact_enabled` chỉ bật lúc HUC (TIEN / NGAM / choáng: thân không chạm). Mặc định false = như cũ
+## (Cá Kiếm chương 1 không đổi gì, không rút thêm RNG — băm bản ghi c1–c3 giữ nguyên).
+##
 ## tham_so_ai: bao_truoc s · toc_huc px/s · dai_huc px · choang s · nghi s · tam_huc px · hoi_dau [min, max] s · rong_vach px ·
-##   giu_khoang px.
+##   giu_khoang px · chi_cham_khi_huc bool.
 
 enum Mode { TIEN, NGAM, HUC }
 
@@ -41,6 +45,7 @@ const DEFAULTS := {
 	"hoi_dau": [0.5, 1.5],
 	"rong_vach": 12.0,
 	"giu_khoang": 24.0,
+	"chi_cham_khi_huc": false,
 }
 
 var mode: int = Mode.TIEN
@@ -61,6 +66,7 @@ var rest_steps: int = 90
 var trigger_range: float = 120.0
 var line_width: float = 12.0
 var keep_gap: float = 24.0
+var contact_only_dash: bool = false   # `chi_cham_khi_huc` (Rắn Suối, 1.1) — dữ liệu, không vào băm
 
 
 func p(key: String) -> Variant:
@@ -76,13 +82,22 @@ func setup(enemy: Enemy, world: World) -> void:
 	trigger_range = float(p("tam_huc"))
 	line_width = float(p("rong_vach"))
 	keep_gap = float(p("giu_khoang"))
+	contact_only_dash = bool(p("chi_cham_khi_huc"))
 	mode = Mode.TIEN
 	timer = AIKit.random_steps(world.rng.ai, p("hoi_dau"), 1.0)
 	enemy.contact_attack = "cham"
 	enemy.anim = "idle"
+	if contact_only_dash:
+		enemy.contact_enabled = false
 
 
 func tick(enemy: Enemy, world: World) -> void:
+	_tick_mode(enemy, world)
+	if contact_only_dash:
+		enemy.contact_enabled = mode == Mode.HUC
+
+
+func _tick_mode(enemy: Enemy, world: World) -> void:
 	var resumed := last_step >= 0 and world.step_index - last_step > 1
 	last_step = world.step_index
 	match mode:

@@ -546,7 +546,8 @@
    "nhom": "m1_them",
    "uu_tien": 2,
    "su_kien": [
-    "skill_proc"
+    "skill_proc",
+    "dragon_wave"
    ],
    "cao_do_ly_do": "trống đồng — cao độ thân trống trùng bộ gõ trong nhạc; giữ ±2%",
    "dai": 2.2
@@ -621,7 +622,8 @@
    "nhom": "m1_vat_the",
    "uu_tien": 3,
    "su_kien": [
-    "prop_exploded"
+    "prop_exploded",
+    "dragon_wave"
    ],
    "nhuong_nhac": {
     "db": -4.0,
@@ -775,7 +777,9 @@
    "lap": false,
    "nhom": "m1_vat_the",
    "uu_tien": 2,
-   "su_kien": [],
+   "su_kien": [
+    "dragon_started"
+   ],
    "cao_do_ly_do": "rải chuông ngũ cung C6–F7 — mang cao độ ngũ cung; ±5% (≈ ±0,85 nửa cung) làm lệch thang và đánh nhau với nhạc nền; phát kèm tiếng chính (đã đổi cao độ riêng)",
    "dai": 1.293
   },
@@ -820,6 +824,33 @@
    },
    "cao_do_ly_do": "gầm của trùm, một lần mỗi đòn; giữ ±3%",
    "dai": 1.298
+  },
+  "sfx_vo_ngua": {
+   "tep": "hieu_ung/sfx_vo_ngua.wav",
+   "mo_ta": "Vó ngựa sắt phi \"cộc-cộc-CỘC\" + lửa phụt — Thánh Gióng cưỡi Ngựa Sắt (thay tiếng gầm Hóa Rồng)",
+   "bus": "HieuUng",
+   "toi_da": 1,
+   "cach_ms": 0,
+   "cao_do": 0.03,
+   "lap": false,
+   "nhom": "m1_them",
+   "uu_tien": 3,
+   "su_kien": [
+    "dragon_started"
+   ],
+   "nhuong_nhac": {
+    "db": -5.0,
+    "giay": 1.6
+   },
+   "kem": [
+    [
+     "sfx_nhu_vang",
+     -4.0,
+     1.0
+    ]
+   ],
+   "cao_do_ly_do": "keng vó sắt + trống đồng; một lần mỗi Ngựa Sắt; giữ ±3%",
+   "dai": 1.986
   }
  },
  "nhac": {
@@ -896,6 +927,24 @@
    "nhip": 60.0,
    "so_o": 18,
    "dai": 72.0
+  },
+  "nh_c4": {
+   "tep": "nhac/nh_c4.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Bến Phong Châu",
+   "nhip": 90.0,
+   "so_o": 30,
+   "dai": 80.0
+  },
+  "nh_c5": {
+   "tep": "nhac/nh_c5.ogg",
+   "lap": true,
+   "lop": {},
+   "ten": "Trâu Sơn",
+   "nhip": 96.0,
+   "so_o": 32,
+   "dai": 80.0
   }
  },
  "su_kien": {
@@ -1103,11 +1152,38 @@
   ],
   "dragon_started": [
    {
+    "id": "sfx_nhu_vang",
+    "khi": {
+     "kieu": "tien"
+    },
+    "db": 4.0
+   },
+   {
+    "id": "sfx_vo_ngua",
+    "khi": {
+     "nhan_vat": "thanh_giong"
+    }
+   },
+   {
     "id": "sfx_hoa_rong",
     "khi": {}
    }
   ],
   "dragon_wave": [
+   {
+    "id": "sfx_trong_danh",
+    "khi": {
+     "kieu": "tien"
+    },
+    "cao_do": 1.15
+   },
+   {
+    "id": "sfx_vo_dau_no",
+    "khi": {
+     "nhan_vat": "thanh_giong"
+    },
+    "cao_do": 0.9
+   },
    {
     "id": "sfx_hoa_rong_ket",
     "khi": {}

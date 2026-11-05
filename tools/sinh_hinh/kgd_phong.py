@@ -808,7 +808,24 @@ class Nuong:
         if L.chuong == 3:
             self._diem_nhan_c3()
         if L.loai == "trum":
-            {2: self._bai_trum_c2, 3: self._bai_trum_c3}.get(L.chuong, self._bai_trum)()
+            {2: self._bai_trum_c2, 3: self._bai_trum_c3, 5: self._bai_trum_c5}.get(L.chuong, self._bai_trum)()
+
+    def _bai_trum_c5(self):
+        """Phòng trùm chương 5 (c5_tru Chân Núi Trâu Sơn, 1.2 docs/11 §2 #8, #11): bãi đất chân núi không vật chặn ngoài 4 bụi tre `T`
+        (view vẽ bụi tre — B). Trang trí BẸP kể chuyện khói lửa binh đao: vệt cháy sém chấm in quanh sân, hai bếp tàn ở hai mép, không
+        người, không ngựa, không xác (luật hình §2 #16); tương phản thấp (HUONG §6.6). Phần còn lại theo nền ban ngày chương 1."""
+        L = self.L
+        san = [(x, y) for y in range(GH) for x in range(GW) if L.o(x, y) == "."]
+        if not san:
+            return
+        for (gx, gy, r0, r1) in ((4.0, 6.5, 30, 70), (12.0, 7.5, 26, 62), (8.0, 10.5, 34, 80), (3.5, 17.0, 26, 58),
+                                 (12.5, 17.5, 28, 64), (8.0, 22.5, 24, 54)):
+            cx, cy = self.P(gx, gy)
+            self._vong_cham(cx, cy, r0, r1, MUC, a=0.28, seed=int(gx * 10 + gy))
+        for (gx, gy) in ((2.2, 9.6), (13.8, 20.0)):
+            cx, cy = self.P(gx, gy)
+            D.bep_tan(self.tr, cx, cy, K * 1.2, seed=self.seed + int(gx * 7 + gy))
+        self.ghi_chu.append("bãi trùm c5: vệt cháy sém chấm in, hai bếp tàn (khói lửa binh đao), bụi tre do view vẽ")
 
     def _bai_trum(self):
         """Phòng trùm (c1_tru): bãi rộng không vật chặn (luật trận trùm) — trang trí BẸP kể chuyện Ngư Tinh: xương cá khổng lồ vùi cát

@@ -72,8 +72,8 @@ func test_moi_so_do_co_nen(t: Object) -> bool:
 		for r: Variant in d["luoi"] as Array:
 			if str(r).contains("t"):
 				co_t = true
-		if int(d.get("chuong", 1)) == 3:
-			t.eq(str(m.get("trieu", "")), "", "%s: chương 3 — ô t là đất rễ, không lớp bãi triều" % id)
+		if int(d.get("chuong", 1)) in [3, 4]:   # chương 4 (1.1) dùng lại bố cục + luật vật chương 3 (vat_the theo_chuong.4: rễ trồi)
+			t.eq(str(m.get("trieu", "")), "", "%s: chương 3/4 — ô t là đất rễ, không lớp bãi triều" % id)
 		else:
 			t.eq(str(m.get("trieu", "")) != "", co_t, "%s: lớp bãi triều khớp ô t" % id)
 		# mọi ảnh trong thư mục phòng phải được phong.json dùng (lớp cũ còn sót bị đóng gói + bị kiem_mau quét)

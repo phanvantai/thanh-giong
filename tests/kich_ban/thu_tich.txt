@@ -9,7 +9,7 @@
 
 cho 0.5
 kiem man_hinh            # lang
-kiem thu_tich            # 6/30,moi:5
+kiem thu_tich            # 6/41,moi:5
 cho 0.3
 anh thu_tich_lang.png
 nut Thư Tịch
@@ -25,13 +25,13 @@ nut Đóng
 kiem trang_tt            # -
 nut Thuồng Luồng
 kiem trang_tt            # trum_phu_thuong_luong:mo,nhan=sang_tao
-kiem thu_tich            # 6/30,moi:4
+kiem thu_tich            # 6/41,moi:4
 cho 0.3
 anh thu_tich_thuong_luong.png
 nut Đóng
 nut quai_cao_lua
 kiem trang_tt            # quai_cao_lua:khoa,nhan=sang_tao (28/10: trang chương 2 đã ký)
-kiem thu_tich            # 6/30,moi:4
+kiem thu_tich            # 6/41,moi:4
 cho 0.3
 anh thu_tich_chua_mo.png
 nut Đóng

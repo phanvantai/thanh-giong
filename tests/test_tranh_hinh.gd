@@ -6,7 +6,7 @@ extends RefCounted
 
 const CO := Vector2i(1024, 768)
 const CO_HINH: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao", "t5_cay_quy", "t6_chieng_trong",
-		"t7_day_dan", "t8_au_co"]
+		"t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh"]   # t9–t12: bản 1.1, kgd_tranh_c4.py
 const MAU_IMPORT := "res://assets/tranh/t1_len_bo.png.import"
 const KHOA_IMPORT: PackedStringArray = ["compress/mode", "mipmaps/generate", "process/fix_alpha_border", "detect_3d/compress_to"]
 

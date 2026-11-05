@@ -164,7 +164,9 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	# Đóng cửa sổ cũng đi qua _quit (nhả âm thanh, chờ 0,1 s) — không thì rò AudioStreamPlaybackWAV khi thoát.
 	get_tree().auto_accept_quit = false
-	args = parse_args(CoThu.gop(OS.get_cmdline_user_args()))   # + user://co_thu.txt ở bản debug trên điện thoại (src/co_thu.gd)
+	var co_gop := CoThu.gop(OS.get_cmdline_user_args())   # + user://co_thu.txt ở bản debug trên điện thoại (src/co_thu.gd)
+	TinhNangBeta.nap_co(co_gop)   # --beta / --beta=0 / --chuong=4 (docs/10 §11)
+	args = parse_args(co_gop)
 	Lich.ngay_gia = str(args.get("ngay", args.get("thu-thach", "")))
 	if _is_test_run():
 		prepare_save_dir(args, save_dir_for(args))   # trước mọi lần đọc Profile

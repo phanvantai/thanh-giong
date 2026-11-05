@@ -1,0 +1,70 @@
+{
+  "_ghi_chu": "Lối Rễ Ra Bến — Phong Châu (docs/10 §4 #14, 1.1 \"Bọc trăm trứng\"). Dùng lại NGUYÊN bố cục và nền nướng của c3_12 (Lối Rễ): lưới, khuôn, cấp, yếu tố giữ nguyên; vật thể chạy luật chương 3 qua vat_the.json › theo_chuong.4. Nền: assets/nen_phong/c4_10/phong.json trỏ tệp ảnh ../c3_12/. Ghi chú gốc: Lối Rễ — Rừng Thiêng (docs/03 §5.1, story 006 — 29/10). Lớp vỏ chương 3 (THIET_KE_MAN §4.1, §4.4; luật src/core/props.gd, số vat_the.json › theo_chuong.3): o gốc cây mục, x nấm phấn (vỡ → mây độc 24 px 3 s), | rễ phụ cây đa buông, n dây leo, , suối cạn, t rễ trồi theo nhịp (vạch nứt 0,8 s rồi tường rễ 3 s), z tổ ong mật (bắn rơi hồi 5% máu), ^ bụi gai, G chiêng rừng trên giá (tới gần thì đánh: sóng âm 48 px đẩy lùi + choáng 1 s, nghỉ 12 s). Kiểm: tests/test_phong.gd (luật 07 §6 + THIET_KE_MAN) và tests/test_chuong_3.gd (lối ≥ 3 ô, điểm s đứng vừa Mộc Nhân hb 9, rễ trồi không cắt phòng). Lớp trang trí (san, toi, diem_nhan) chờ bộ nướng nền chương 3..",
+  "id": "c4_10",
+  "chuong": 4,
+  "loai": "chien_dau",
+  "ten": "Lối Rễ Ra Bến",
+  "cap": 3,
+  "khuon": "dong_ho_cat",
+  "yeu_to": [
+    "o",
+    "x",
+    "|"
+  ],
+  "san": "co",
+  "toi": 0.7,
+  "mot_cau": {
+    "hinh_bong": "Hành lang rễ ziczac: bốn bức rễ cái chắn so le trái phải, lối đi uốn chữ chi rộng ba ô trở lên.",
+    "co_che": "Mỗi khúc quanh là một chỗ nấp và một chỗ phục: rễ phụ buông chặn bước ở khúc rộng, Khỉ ngồi trên mỏm rễ ném quả; không quá một Mộc Nhân.",
+    "diem_nhan": "Khúc rễ cái xoắn thừng lớn nhất chắn khúc quanh trên, có hốc rắn bỏ trống."
+  },
+  "diem_nhan": [
+    {
+      "loai": "re_xoan",
+      "x": 1,
+      "y": 4,
+      "w": 5,
+      "h": 2,
+      "chinh": true
+    },
+    {
+      "loai": "re_xoan",
+      "x": 10,
+      "y": 10,
+      "w": 5,
+      "h": 2
+    }
+  ],
+  "luoi": [
+    "##########DDD###",
+    "#..............#",
+    "#.s......s...h.#",
+    "#..............#",
+    "##########.....#",
+    "##########..s..#",
+    "#..|||.........#",
+    "#.....s....h...#",
+    "#..........b...#",
+    "#..............#",
+    "#.....##########",
+    "#.s...##########",
+    "#.........|||..#",
+    "#..h.......o...#",
+    "#....b......s..#",
+    "#..x...........#",
+    "#########......#",
+    "#########......#",
+    "#~~|||.....s...#",
+    "#~~............#",
+    "#~~......x..o..#",
+    "#..s...o.......#",
+    "#....o.........#",
+    "##............##",
+    "##......P.....##",
+    "################"
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {},
+  "nen_tu": "c3_12"
+}

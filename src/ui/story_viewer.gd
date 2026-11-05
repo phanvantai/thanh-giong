@@ -171,7 +171,7 @@ func current_id() -> String:
 
 ## `kiem man_hinh`: "ket" ở thẻ lời kết, còn lại "tranh".
 func screen_name() -> String:
-	return "ket" if current_id() == TranhTruyen.ENDING_ID else "tranh"
+	return "ket" if TranhTruyen.is_ending(current_id()) else "tranh"
 
 
 ## `kiem tranh`: "<id>:<i>/<n>,nhan=<nhãn|->,hinh=co|khong" — vd. "t5_cay_quy:1/1,nhan=chua_doi_chieu,hinh=khong".
@@ -228,10 +228,10 @@ func _show(i: int) -> void:
 		_card.queue_free()
 	var id := ids[i]
 	var e := TranhTruyen.entry(id)
-	_card = _build_ending(e) if id == TranhTruyen.ENDING_ID else _build_picture(e)
+	_card = _build_ending(e) if TranhTruyen.is_ending(id) else _build_picture(e)
 	add_child(_card)
 	move_child(_card, _skip.get_index())   # trên lớp chạm (chỉ nút của thẻ nhận chạm), dưới nút Bỏ qua
-	_skip.visible = id != TranhTruyen.ENDING_ID
+	_skip.visible = not TranhTruyen.is_ending(id)
 	card_shown.emit(id)
 
 
@@ -338,7 +338,8 @@ func _footer(vp: Vector2) -> Control:
 	return foot
 
 
-## Lời kết (gặp Âu Cơ): tên + hình (nếu có) + lời của luồng R (khóa `ket` truyen.json) + cảm ơn + ghi công + nút cuối.
+## Lời kết (gặp Âu Cơ; `ket_2` sau chương 4, bản 1.1): tên + hình (nếu có) + lời của luồng R (khóa `ket` / `ket_2` truyen.json) + cảm ơn
+## (khóa `khoa_cam_on` của mục, mặc định `ui.ket.cam_on`) + ghi công + nút cuối.
 func _build_ending(e: Dictionary) -> Control:
 	var vp := UiKit.view_size(self)
 	var root := Control.new()
@@ -367,7 +368,9 @@ func _build_ending(e: Dictionary) -> Control:
 		cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cap.custom_minimum_size = Vector2(PIC.x, 0)
 		col.add_child(cap)
-	var thanks := UiKit.label(UiKit.tr_or("ui.ket.cam_on", "Cảm ơn bạn đã cùng Long Quân trừ yêu."), 12, UiKit.NGHE_NHAT, true)
+	var thanks_key := str(e.get("khoa_cam_on", "ui.ket.cam_on"))
+	var thanks := UiKit.label(UiKit.tr_or(thanks_key, UiKit.tr_or("ui.ket.cam_on", "Cảm ơn bạn đã cùng Long Quân trừ yêu.")), 12,
+		UiKit.NGHE_NHAT, true)
 	thanks.name = "CamOn"
 	thanks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -17,6 +17,9 @@ const F_AXE := 16
 const F_AXE_BACK := 1 << 10
 const F_AXE_HOP := 1 << 11
 const F_AXE_HOPPED := 1 << 12
+## Lông Vũ / Áo Lông Tiên (1.1 Âu Cơ, LongKhi.fire_feathers / steer_feathers): lông tự tìm mục tiêu (`owner` = uid đích), `damage` = hệ số
+## × ATK (World._collide_player_bullets gọi `damage_enemy_other`, không nhân W, không chí mạng). Chỉ lượt Âu Cơ có viên mang bit này.
+const F_LONG_VU := 1 << 13
 ## Bit 4 dùng cho Rìu (trên); **bit 5–8 dành cho luồng C** (SkillEffects: F_XUYEN_GIAP = 1 << 5, F_SAT_NUNG = 1 << 6, F_LIEN_XA = 1 << 7) —
 ## đọc lại ở `Damage.Hit.flags` (World chép cờ viên đạn vào đòn).
 
