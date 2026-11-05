@@ -1,5 +1,6 @@
 extends RefCounted
-## Test lời truyện (luồng R): assets/data/truyen.json (8 tranh, 03 §1.3) và phần chữ của assets/data/thu_tich.json (30 trang + trang mở đầu, 04 §5.1).
+## Test lời truyện (luồng R): assets/data/truyen.json (16 tranh: 8 của 03 §1.3 + t9–t12 bản 1.1, docs/10 §8 + t13–t16 bản 1.2, docs/11 §4)
+## và phần chữ của assets/data/thu_tich.json (53 trang + trang mở đầu, 04 §5.1 + docs/10 §4 #11 + docs/11 §2 #13).
 ## Kiểm: nhãn hợp lệ (03 §1.2); mọi mục chương 1–3 và lời kết đã đối chiếu (không còn chua_doi_chieu, đủ vi + en; tiêu chí M2 (6), docs/08 §1);
 ## lời tranh ≤ 40 chữ (03 §1.1) và ≤ 4 dòng 12 px ở bề rộng 256 px đo bằng font thật, cả vi và en (05 §4.13); bản en dài hơn bản vi tối đa 30% (05 §9); trang Thư Tịch 2–4 câu; đủ 30 trang đúng 5 nhóm;
 ## mã nguồn đều có trong khóa nguon; không có chuỗi cấm (07 §9.1). Đối chiếu: docs/nghien-cuu/doi-chieu-lncq.md.
@@ -7,12 +8,16 @@ extends RefCounted
 
 const NHAN: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 const TRANH: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao",
-	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co"]
+	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh",
+	"t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]
 ## Tranh đã ký: t1–t2 ở M2 (chương 1), t3–t4 ở M3 (chương 2), t5–t8 + lời kết ở M4 (chương 3, doi-chieu-lncq.md §9) — tức cả 8.
+## Bản 1.1: t9–t12 + ket_2 ký 04/11/2026 (doi-chieu-lncq.md §10). Bản 1.2: t13–t16 + ket_3 ký 04/11/2026 (doi-chieu-lncq.md §11).
 const TRANH_C1: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao",
-	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co"]
+	"t5_cay_quy", "t6_chieng_trong", "t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh",
+	"t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]
 ## Số trang mỗi nhóm (04 §5.1).
-const SO_TRANG_NHOM: Dictionary = {"quai": 15, "trum_phu": 3, "trum": 3, "vu_khi": 4, "van_hoa": 5}
+## Bản 1.1 (docs/10 §4 #11): +5 quái, +1 trùm phụ, +1 trùm, +4 văn hóa. Bản 1.2 (docs/11 §2 #13): +5 quái, +1, +1, +5 văn hóa.
+const SO_TRANG_NHOM: Dictionary = {"quai": 25, "trum_phu": 5, "trum": 5, "vu_khi": 4, "van_hoa": 14}
 const CHU_TOI_DA_TRANH: int = 40
 ## Bản en / bản vi theo số ký tự: 05 §9 cho phép tiếng Anh dài hơn tới 30%.
 const TI_LE_EN_TOI_DA: float = 1.30
@@ -28,7 +33,9 @@ const CHUOI_CAM: PackedStringArray = ["South China Sea", "Archero", "Mạn Cấu
 	"giữa Hà Nội",
 	# Chương 3 (doi-chieu-lncq.md §9): tên pháp sư theo N1 là Văn Du Tường; không có "Ngài dặn" (ghép nguồn), không gặp Âu Cơ "giữa núi rừng"
 	# (không có nguồn), không "dựng đền thờ" ở lời kết (đền thờ yêu bằng tế người, 03 §1.3); không dịch 蠻 thành từ miệt thị (06 §4).
-	"Du Văn Tường", "Ngài dặn", "giữa núi rừng", "dựng đền thờ", "người mọi", "dân mọi", "savage", "Savage", "barbarian", "Barbarian"]
+	"Du Văn Tường", "Ngài dặn", "giữa núi rừng", "dựng đền thờ", "người mọi", "dân mọi", "savage", "Savage", "barbarian", "Barbarian",
+	# Bản 1.1 (docs/10 §3, §4 #12–#13): chữ 山蠻 của nguyên văn không vào game; sửa chữ dùng "vẽ mình" → châm mực / xăm mình.
+	"山蠻", "man di", "mọi rợ", "vẽ mình"]
 
 
 func _doc(duong_dan: String) -> Dictionary:
@@ -64,7 +71,7 @@ func test_truyen_tranh(t: Object) -> bool:
 		return true
 	var nguon: Dictionary = d.get("nguon", {})
 	var tranh: Array = d.get("tranh", [])
-	t.eq(tranh.size(), 8, "truyen.json có 8 tranh")
+	t.eq(tranh.size(), 16, "truyen.json có 16 tranh")
 	var font: Font = load(FONT_LOI) as Font
 	t.check(font != null, "nạp được font lời tranh %s" % FONT_LOI)
 	var ids: Array = []
@@ -102,7 +109,7 @@ func test_truyen_tranh(t: Object) -> bool:
 					"%s: bản en không dài hơn bản vi quá %d%%" % [id, roundi((TI_LE_EN_TOI_DA - 1.0) * 100.0)])
 		var en_cam: Variant = loi.get("en")
 		_kiem_chuoi_cam(t, id, vi + (" " + str(en_cam) if en_cam is String else ""))
-	t.eq(ids, Array(TRANH), "đủ 8 tranh đúng thứ tự 03 §1.3")
+	t.eq(ids, Array(TRANH), "đủ 16 tranh đúng thứ tự 03 §1.3 + docs/10 §8 + docs/11 §4")
 	# Lời t2 theo kết quả đối chiếu (doi-chieu-lncq.md §3 dòng 9–10): Mạn Cầu, da phủ lên núi (không phải đảo).
 	var t2: Dictionary = tranh[1] if tranh.size() > 1 else {}
 	var loi2: String = str((t2.get("loi", {}) as Dictionary).get("vi", ""))
@@ -125,6 +132,29 @@ func test_truyen_tranh(t: Object) -> bool:
 				_kiem_chuoi_cam(t, "ket", str(ks))
 		for m: Variant in ket.get("nguon", []):
 			t.check(nguon.has(m), "ket: mã nguồn %s có trong nguon" % m)
+	t.check(str(ket.get("loi", {}).get("vi", "")).ends_with("Còn tiếp: Bọc trăm trứng."), "ket 1.0 giữ nguyên câu Còn tiếp")
+	# Lời kết chương 4 (ket_2, docs/10 §4 #10, §8): sang_tao, vi + en, ≤ 4 dòng, không hứa bản sau.
+	var k2: Dictionary = d.get("ket_2", {}) if d.get("ket_2") is Dictionary else {}
+	t.check(not k2.is_empty(), "truyen.json có ket_2")
+	if not k2.is_empty():
+		t.eq(str(k2.get("nhan", "")), "sang_tao", "ket_2: sang_tao")
+		var l2: Dictionary = k2.get("loi", {}) if k2.get("loi") is Dictionary else {}
+		for ngu: String in ["vi", "en"]:
+			var s2: Variant = l2.get(ngu)
+			t.check(s2 is String and not str(s2).is_empty(), "ket_2: có lời %s" % ngu)
+			if s2 is String:
+				t.check(not str(s2).contains("Còn tiếp") and not str(s2).contains("continued"), "ket_2: không hứa bản sau (%s)" % ngu)
+				_kiem_chuoi_cam(t, "ket_2", str(s2))
+				if font != null:
+					t.check(_so_dong(font, str(s2)) <= DONG_TOI_DA, "ket_2: lời %s ≤ %d dòng" % [ngu, DONG_TOI_DA])
+		for m: Variant in k2.get("nguon", []):
+			t.check(nguon.has(m), "ket_2: mã nguồn %s có trong nguon" % m)
+	# Nhãn chương 4 (docs/10 §4 #10).
+	var want_nhan := {"t9_chia_con": "tuong_truyen", "t10_phong_chau": "tuong_truyen", "t11_ben_yen": "sang_tao", "t12_xam_minh": "tuong_truyen"}
+	for x: Variant in tranh:
+		var id2 := str((x as Dictionary).get("id", ""))
+		if want_nhan.has(id2):
+			t.eq(str((x as Dictionary).get("nhan", "")), want_nhan[id2], "%s: nhãn theo docs/10 §4 #10" % id2)
 	return true
 
 
@@ -139,7 +169,7 @@ func test_thu_tich_chu(t: Object) -> bool:
 		nhom_ids.append(str((g as Dictionary).get("id", "")))
 	t.eq(nhom_ids, Array(SO_TRANG_NHOM.keys()), "5 nhóm đúng thứ tự 04 §5.1")
 	var trang: Array = d.get("trang", [])
-	t.eq(trang.size(), 30, "Thư Tịch có 30 trang")
+	t.eq(trang.size(), 53, "Thư Tịch có 53 trang (30 + 11 chương 4 + 12 chương 5)")
 	var dem: Dictionary = {}
 	var thay: Dictionary = {}
 	for x: Variant in trang:
@@ -155,7 +185,7 @@ func test_thu_tich_chu(t: Object) -> bool:
 		for m: Variant in e.get("nguon", []):
 			t.check(nguon.has(m) or str(m).begins_with("docs/"), "%s: mã nguồn %s có trong nguon" % [id, m])
 		var chu: Variant = e.get("chu")
-		if int(e.get("chuong", 0)) in [1, 2, 3]:
+		if int(e.get("chuong", 0)) in [1, 2, 3, 4]:
 			t.check(nhan != "chua_doi_chieu", "%s (chương %d): đã đối chiếu" % [id, int(e["chuong"])])
 			t.check(chu is Dictionary, "%s (chương %d): có chữ" % [id, int(e["chuong"])])
 		if chu is Dictionary:

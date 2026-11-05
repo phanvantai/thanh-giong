@@ -8,15 +8,16 @@ extends RefCounted
 ##   `chim_lac.ky_nang` ← SKILL_TAKEN.id.
 ## - Theo trạng thái hồ sơ (`sync`, Làng / Thư Tịch gọi khi mở màn): `mo_vu_khi` ← `vu_khi` có khóa (Lao Đồng có sẵn → mở từ đầu);
 ##   `xem_tranh` ← `tranh_da_xem`; `khac_mat_trong` ← có ô Mặt Trống cấp ≥ 1; `chim_lac.vong_mat_trong` ← vòng đó đã mở (MatTrong.ring_open).
-## Trang mở đầu `mo_dau` luôn mở, không tính vào 30 trang, không vào hồ sơ.
+## Trang mở đầu `mo_dau` luôn mở, không tính vào số trang (`total()`), không vào hồ sơ.
 ## Chữ trang đọc theo ngôn ngữ từ chính dữ liệu ({vi, en}; en null → vi). Nhãn nguồn đọc theo từng trang (03 §1.2).
 ##
 ## Ví dụ:
 ##   ThuTich.sync(Profile.data())                       # ["vu_khi_lao_dong"] lần đầu — trang mới mở
 ##   ThuTich.record_events(Profile.data(), events)      # ["quai_tom_binh"] khi Tôm Binh hiện lần đầu
-##   ThuTich.summary(Profile.data())                    # "2/30,moi:2"
+##   ThuTich.summary(Profile.data())                    # "2/41,moi:2"
 
 const PATH := "res://assets/data/thu_tich.json"
+## Số trang 1.0 (giữ làm hằng cho mã cũ đọc); số thật = `total()` (bản 1.1: 41 — docs/10 §4 #11).
 const TOTAL := 30
 const LABELS: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 
@@ -35,8 +36,9 @@ static func groups() -> Array:
 	return data().get("nhom", [])
 
 
+## Trang đang có. Trang mang khóa "beta" (bản 1.1) chỉ có khi tính năng beta bật (TinhNangBeta, docs/10 §11) — tắt thì 30 trang như 1.0.
 static func pages() -> Array:
-	return data().get("trang", [])
+	return TinhNangBeta.loc(data().get("trang", []))
 
 
 ## Trang mở đầu "Về những truyền thuyết này".
@@ -213,9 +215,14 @@ static func label_text(nhan: Variant, dev: bool = OS.is_debug_build()) -> String
 	return UiKit.tr_or("ui.thu_tich.nhan." + n, str(fb.get(n, n)))
 
 
-## `kiem thu_tich`: "<đã mở>/30,moi:<chưa xem>".
+## Số trang (không kể trang mở đầu) = số mục `trang[]` của dữ liệu.
+static func total() -> int:
+	return pages().size()
+
+
+## `kiem thu_tich`: "<đã mở>/<số trang>,moi:<chưa xem>".
 static func summary(profile: Dictionary) -> String:
-	return "%d/%d,moi:%d" % [count(profile), TOTAL, new_count(profile)]
+	return "%d/%d,moi:%d" % [count(profile), total(), new_count(profile)]
 
 
 static func clear_cache() -> void:

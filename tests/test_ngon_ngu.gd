@@ -18,9 +18,13 @@ const VI_CHARS := "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê
 ## Tên riêng giữ dấu trong bản tiếng Anh (05 §9: "Lạc Long Quân giữ dấu", địa danh giữ dấu). Dài trước ngắn (thay lần lượt).
 ## "Tiếng Việt" là tên tự gọi của ngôn ngữ trên nút chọn ngôn ngữ ở Cài đặt (05 §5) — luôn hiện đúng chữ đó.
 const PROPER_NAMES: PackedStringArray = ["Tiếng Việt", "Lạc Long Quân", "Lĩnh Nam chích quái", "Đầm Xác Cáo", "Long Quân", "Long Biên", "Hồ Tây",
-	"Đông Sơn", "Lĩnh Nam", "Âu Cơ", "Lạc"]
+	"Đông Sơn", "Lĩnh Nam", "Âu Cơ", "Lạc",
+	"Phong Châu", "Hùng Vương", "Văn Lang", "Hồng Bàng", "Bạch Hạc", "Bách Việt",   # bản 1.1 (chương 4, docs/10)
+	"Phù Đổng Thiên Vương", "Xung Thiên Thần Vương", "Lý Thái Tổ", "Thánh Gióng", "Trâu Sơn", "Vũ Ninh", "Phù Đổng", "Tiên Du",
+	"Gióng", "Đổng", "Sóc", "Cháy", "Ân"]   # bản 1.2 (chương 5, docs/11)
 ## Khóa mà vi == en là đúng ý: mẫu chữ kiểm phông (05 §8), địa danh giữ nguyên.
-const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
+const SAME_OK: PackedStringArray = ["ui.kiem_chu.mau", "ui.hud.chuong_2", "ui.chon_the.song_ky_ngan", "ui.hud.chuong_4",
+	"ui.hud.chuong_5"]   # "» %s": chỉ dấu + tên Song Kỹ đã dịch
 ## Chữ nháp / chỗ trống bị cấm trong mọi cột (không phân biệt hoa thường).
 const PLACEHOLDER_WORDS: PackedStringArray = ["TODO", "TBD", "FIXME", "XXX", "???", "lorem", "[en]", "[vi]", "(dịch)", "chưa dịch",
 	"untranslated"]
@@ -246,6 +250,10 @@ static func dynamic_keys() -> Dictionary:
 	out["ui.hud.chuong_%d"] = each.call("ui.hud.chuong_%s", rules.chapters.keys())
 	out["ui.cho.thoai_%d"] = each.call("ui.cho.thoai_%s", range(1, MarketPick.LINES + 1))
 	out["ui.do_kho."] = each.call("ui.do_kho.%s", ["thuong", "ac_mong"])
+	var beta_ids: Array = []
+	for id in TinhNangBeta.BAN:
+		beta_ids.append(id.replace(".", "_"))
+	out["ui.cai_dat.beta."] = each.call("ui.cai_dat.beta.%s", beta_ids)   # công tắc từng bản beta (settings.gd, docs/10 §11)
 	var elements := ["kim", "thuy", "moc", "hoa", "tho", "trung_tinh"]
 	out["hanh."] = each.call("hanh.%s", elements)
 	out["hanh.%s"] = out["hanh."]
@@ -383,8 +391,9 @@ func test_du_lieu_vi_en_day_du(t: Object) -> bool:
 	var entries: Array = []
 	if story is Dictionary:
 		entries.append_array((story as Dictionary).get("tranh", []))
-		if (story as Dictionary).has("ket"):
-			entries.append(story["ket"])
+		for k: String in ["ket", "ket_2", "ket_3"]:
+			if (story as Dictionary).has(k):
+				entries.append(story[k])
 	var refs := 0
 	for e: Variant in entries:
 		if not (e is Dictionary and (e as Dictionary).get("khoa") is Dictionary):
@@ -395,7 +404,7 @@ func test_du_lieu_vi_en_day_du(t: Object) -> bool:
 			var inline: Variant = (e as Dictionary).get(str(field))
 			var ok := keys.has(str(kh[field])) or (inline is Dictionary and not _blank(inline.get("vi")) and not _blank(inline.get("en")))
 			t.check(ok, "truyen.json %s.khoa.%s = '%s': không có trong csv và không có chữ tại chỗ" % [e.get("id", "?"), field, kh[field]])
-	t.check(refs >= 18, "truyen.json: 9 mục × khoa ten / loi (%d)" % refs)
+	t.check(refs >= 26, "truyen.json: 13 mục × khoa ten / loi (%d)" % refs)
 	return true
 
 

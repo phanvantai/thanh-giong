@@ -16,6 +16,9 @@ extends Node
 ##     khung sau WorldView._process (nút con xử lý sau cha). Tinh Anh: tinh_anh.gdshader nhuộm phần hình bằng `ac_mong_giam`/`ac_mong_nhan`,
 ##     viền son/khe/mực giữ nguyên (06 §2: viền Tinh Anh "giữ nguyên").
 ## Thường: không gắn gì → từng pixel như trước. Thông số theo chương: `assets/data/chuong.json › ac_mong {giam_bao_hoa, nhan, ap_quai}`.
+## **1.1 Nhuộm chương** (docs/10 §4 #14): chương có `nhuom {giam_bao_hoa, nhan, ap_quai}` (chương 4 Phong Châu mượn nền / vật chương 3)
+##   được nhuộm bằng CÙNG shader ở độ Thường. Ác Mộng dùng `ac_mong` của chương (A đã chọn số đêm cho nền c4 — không chồng hai lượt nhuộm:
+##   shader nhân một lần, chồng hai lần làm nền tối gấp đôi và lệch luật màu kiem_mau). `che_do(row, do_kho)` chọn khóa.
 ## `ap_quai: false` (chương 2, duyệt mỹ thuật 28/10 mục 1, 06 §0.2 "ánh sáng chỉ nhân vào nền"): CHỈ nhuộm nền — sprite quái, lớp Chains
 ##   (trùm) và Tinh Anh giữ màu in (thân Hồ Tinh giữ ngà); vật trên sàn trong Entities (mảnh đạo cụ, vò, cửa, lửa) vẫn nhuộm cùng nền.
 
@@ -33,6 +36,7 @@ const NHAN_MAC_DINH := "#6E7FB0"
 var wv: WorldView
 var bat: bool = false                    # đang nhuộm
 var chuong: int = 0
+var khoa: String = ""                    # khóa thông số đang áp: "ac_mong" | "nhuom" | "" (tắt)
 var ap_quai: bool = true                 # thông số chương: nhuộm cả quái / trùm (false = chỉ nền)
 var material: ShaderMaterial              # material gắn lên WorldView khi bật
 var _bo_qua: Array[Node] = []
@@ -51,33 +55,42 @@ func _exit_tree() -> void:
 
 
 ## {giam_bao_hoa: float, nhan: Color, ap_quai: bool} của chương từ hàng chuong.json (thiếu khóa → giá trị 06 §2, ap_quai = true).
-static func thong_so(chapter_row: Dictionary) -> Dictionary:
-	var am: Variant = chapter_row.get("ac_mong", {})
+static func thong_so(chapter_row: Dictionary, p_khoa: String = "ac_mong") -> Dictionary:
+	var am: Variant = chapter_row.get(p_khoa, {})
 	var d: Dictionary = am if am is Dictionary else {}
 	return {"giam_bao_hoa": float(d.get("giam_bao_hoa", GIAM_MAC_DINH)), "nhan": Color(str(d.get("nhan", NHAN_MAC_DINH))),
 		"ap_quai": bool(d.get("ap_quai", true))}
+
+
+## Khóa thông số nhuộm của lượt: Ác Mộng → "ac_mong"; Thường mà hàng chương có `nhuom` (Dictionary) → "nhuom"; còn lại "" (không nhuộm).
+## Ví dụ: `AcMong.che_do(rules.chapters[4], "thuong")` → "nhuom"; `(rules.chapters[1], "thuong")` → "".
+static func che_do(chapter_row: Dictionary, do_kho: String) -> String:
+	if do_kho == DO_KHO:
+		return DO_KHO
+	return "nhuom" if chapter_row.get("nhuom") is Dictionary else ""
 
 
 func _process(_delta: float) -> void:
 	if wv == null or wv.rc == null or wv.rc.world == null or wv.rc.world.state == null:
 		return
 	var st := wv.rc.world.state
-	var muon := st.difficulty == DO_KHO
-	if muon != bat or (muon and st.chapter != chuong):
-		var row: Dictionary = wv.rc.world.rules.chapters.get(st.chapter, {}) if wv.rc.world.rules != null else {}
-		ap_dung(muon, st.chapter, row)
+	var row: Dictionary = wv.rc.world.rules.chapters.get(st.chapter, {}) if wv.rc.world.rules != null else {}
+	var muon_khoa := che_do(row, st.difficulty)
+	if muon_khoa != khoa or (muon_khoa != "" and st.chapter != chuong):
+		ap_dung(muon_khoa != "", st.chapter, row, muon_khoa if muon_khoa != "" else DO_KHO)
 	if bat:
 		for s in wv._enemy_sprites:
 			s.use_parent_material = ap_quai and s.material == null
 
 
-## Bật / tắt bảng màu đêm cho chương `n` (hàng chuong.json `row`). Gọi được trực tiếp trong test.
-func ap_dung(on: bool, n: int, row: Dictionary = {}) -> void:
+## Bật / tắt bảng màu đêm cho chương `n` (hàng chuong.json `row`; `p_khoa` = "ac_mong" | "nhuom"). Gọi được trực tiếp trong test.
+func ap_dung(on: bool, n: int, row: Dictionary = {}, p_khoa: String = DO_KHO) -> void:
 	bat = on
 	chuong = n if on else 0
+	khoa = p_khoa if on else ""
 	if wv == null:
 		return
-	var ts := thong_so(row)
+	var ts := thong_so(row, p_khoa)
 	ap_quai = bool(ts["ap_quai"]) or not on
 	_bo_qua.clear()
 	for p in BO_QUA:

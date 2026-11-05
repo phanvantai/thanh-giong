@@ -15,9 +15,51 @@ extends RefCounted
 ## 16 px quanh đầu; +1,0 s bất tử sau khi kết thúc (`long_khi.bat_tu_sau_hoa_rong`) + 0,5 s sau khi đáp (`long_khi.bat_tu_sau_dap`). Không tự đánh bằng vũ khí; hộ vệ (SkillEffects.tick) vẫn chạy.
 ## "Hóa Rồng tự động" (`cai_dat_luat.hoa_rong_tu_dong`): tự kích hoạt khi đầy và có ≥ 3 quái trong 96 px hoặc đang đánh trùm.
 ## Số liệu: `nguoi_choi.json › long_khi {...}` (đệm vào `player.stats` ở World._recompute_stats — kỹ năng/meta sửa được).
+##
+## 1.1 Âu Cơ (docs/10 §7): **rẽ nhánh kiểu một chỗ** — `kieu(p)` = "rong" | "tien" (từ `player.nhan_vat`), ba hàm `*_ultimate` dưới gọi
+## nhánh rồng (start/tick/end_dragon — giữ nguyên từng dòng) hoặc nhánh tiên (mục "Áo Lông Tiên" cuối file). Âu Cơ: thanh **Tiên Khí** dùng
+## chỗ Long Khí (`player.long_khi`, cùng đầy / cùng chạm đúp / cùng "tự kích hoạt"), nạp +2/s khi đánh, +4 mỗi "Né!", +4 mỗi Tinh Anh;
+## nội tại **Lông Vũ** (mỗi "Né!" 1 lông tự tìm 60% ATK); **Áo Lông Tiên** 3,0 s: đi bộ 100 px/s, bất tử, mỗi 0,3 s 2 lông 100% ATK (mục
+## tiêu khác nhau nếu có), kết **Cánh Hạ** (r 72, phòng trùm 120, 300% ATK, đẩy lùi 24, xóa đạn) + 1,0 s bất tử. Số: `nguoi_choi.json ›
+## nhan_vat.au_co` (đệm vào cùng khóa `dragon_*` / `lk_*` của `stats` ở `apply_tien_stats`, nên Hơi Rồng / Rồng Lâu cộng giây cho cả hai).
 
 const SRC_DRAGON := "hoa_rong"
 const SRC_WAVE := "song_rong"
+const SRC_FEATHER := "long_vu"     # lông (nội tại "Né!" + loạt của Áo Lông Tiên)
+const SRC_CANH_HA := "canh_ha"     # Cánh Hạ (kết Áo Lông Tiên)
+const KIEU_RONG := "rong"
+const KIEU_TIEN := "tien"
+
+
+# ------------------------------------------------------------------ rẽ nhánh kiểu (1.1) — chỗ DUY NHẤT chọn rồng / tiên
+
+## Kiểu tuyệt chiêu của người chơi: "tien" khi là Âu Cơ, không thì "rong".
+static func kieu(p: Player) -> String:
+	return KIEU_TIEN if p.is_au_co() else KIEU_RONG
+
+
+## Kích hoạt tuyệt chiêu (đã kiểm đầy) — Player._try_ultimate.
+static func start_ultimate(world: World, p: Player) -> void:
+	if kieu(p) == KIEU_TIEN:
+		_start_tien(world, p)
+	else:
+		start_dragon(world, p)
+
+
+## Một bước tuyệt chiêu — Player.tick (thay cho đi + tự đánh).
+static func tick_ultimate(world: World, p: Player, move: Vector2) -> void:
+	if kieu(p) == KIEU_TIEN:
+		_tick_tien(world, p, move)
+	else:
+		tick_dragon(world, p, move)
+
+
+## Kết thúc tuyệt chiêu; `finish = false` khi bị cắt ngang (chuyển phòng — World._build_room).
+static func end_ultimate(world: World, p: Player, finish: bool) -> void:
+	if kieu(p) == KIEU_TIEN:
+		_end_tien(world, p, finish)
+	else:
+		end_dragon(world, p, finish)
 
 
 static func is_full(p: Player) -> bool:
@@ -52,7 +94,7 @@ static func wants_auto(world: World) -> bool:
 	return n >= need
 
 
-## Kích hoạt (đã kiểm đầy). Long Khí về 0.
+## Kích hoạt Hóa Rồng (đã kiểm đầy). Long Khí về 0.
 static func start_dragon(world: World, p: Player) -> void:
 	var s := p.stats
 	p.long_khi = 0.0
@@ -814,3 +856,194 @@ static func _hit_enemies(world: World, p: Player) -> void:
 			continue
 		hits[e.uid] = every
 		world.damage_enemy_other(e, coef, false, SRC_DRAGON, at, part)
+
+
+# =====================================================================================================
+# Áo Lông Tiên + Lông Vũ (1.1 Âu Cơ, docs/10 §7) — chỉ chạy khi `kieu(p) == KIEU_TIEN`
+# =====================================================================================================
+
+## Bảng số của Âu Cơ (`nguoi_choi.json › nhan_vat.au_co`); {} nếu thiếu.
+static func tien_table(rules: RulesData) -> Dictionary:
+	var nv: Variant = rules.player.get("nhan_vat", {})
+	var t: Variant = (nv as Dictionary).get(RunState.AU_CO, {}) if nv is Dictionary else {}
+	return t if t is Dictionary else {}
+
+
+## Ghi đè chỉ số tuyệt chiêu / thanh nạp cho Âu Cơ (World._recompute_stats gọi TRƯỚC Mặt Trống + kỹ năng, nên Hơi Rồng / Rồng Lâu cộng
+## vào `dragon_steps` = thời gian Áo Lông Tiên, Nước Lách / Lông Chim Lạc sửa `lk_*` như với Long Khí). Khóa mới: `ult_kind`, `lk_per_elite`,
+## `tien_*` (loạt lông), `feather_*` (lông tự tìm).
+static func apply_tien_stats(world: World, s: Dictionary) -> void:
+	var t := tien_table(world.rules)
+	s["ult_kind"] = KIEU_TIEN
+	s["lk_max"] = RulesData.num(t, "tien_khi/toi_da", float(s.get("lk_max", 100.0)))
+	s["lk_per_s"] = RulesData.num(t, "tien_khi/moi_giay_danh", 2.0)
+	s["lk_per_near"] = RulesData.num(t, "tien_khi/moi_ne", 4.0)
+	s["lk_per_elite"] = RulesData.num(t, "tien_khi/moi_tinh_anh", 4.0)
+	s["dragon_steps"] = World.steps(RulesData.num(t, "ao_long_tien/thoi_gian", 3.0))
+	s["dragon_speed"] = RulesData.num(t, "ao_long_tien/toc", 100.0)
+	s["dragon_invuln_steps"] = World.steps(RulesData.num(t, "ao_long_tien/bat_tu_sau", 1.0))
+	s["dragon_land_invuln_steps"] = 0
+	s["dragon_wave_radius"] = RulesData.num(t, "ao_long_tien/canh_ha_ban_kinh", 72.0)
+	s["dragon_wave_radius_boss"] = RulesData.num(t, "ao_long_tien/canh_ha_ban_kinh_trum", 120.0)
+	s["dragon_wave_coef"] = RulesData.num(t, "ao_long_tien/canh_ha_he_so", 3.0)
+	s["dragon_wave_knockback"] = RulesData.num(t, "ao_long_tien/canh_ha_day_lui", 24.0)
+	s["tien_volley_steps"] = maxi(1, World.steps(RulesData.num(t, "ao_long_tien/nhip_long", 0.3)))
+	s["tien_volley_count"] = maxi(1, int(RulesData.num(t, "ao_long_tien/so_long", 2.0)))
+	s["tien_feather_coef"] = RulesData.num(t, "ao_long_tien/he_so_long", 1.0)
+	s["feather_near_coef"] = RulesData.num(t, "long_vu/he_so_ne", 0.6)
+	s["feather_speed"] = RulesData.num(t, "long_vu/toc", 200.0)
+	s["feather_radius"] = RulesData.num(t, "long_vu/ban_kinh", 3.0)
+	s["feather_turn"] = deg_to_rad(RulesData.num(t, "long_vu/quay", 360.0))
+	s["feather_seek"] = RulesData.num(t, "long_vu/tam_tim", 220.0)
+	s["feather_life"] = RulesData.num(t, "long_vu/song_toi_da", 2.5)
+	s["feather_kind"] = int(RulesData.num(t, "long_vu/hinh", 4.0))
+	s["feather_spread"] = RulesData.num(t, "long_vu/lech_cung_dich", 0.3)
+
+
+## Kích hoạt Áo Lông Tiên (đã kiểm đầy). Tiên Khí về 0; loạt lông đầu bắn ngay bước kích hoạt kế (`feather_cd` = 0).
+static func _start_tien(world: World, p: Player) -> void:
+	var s := p.stats
+	p.long_khi = 0.0
+	p.state = Player.State.DRAGON
+	p.windup_steps = 0
+	p.vel = Vector2.ZERO
+	p.dragon_steps = int(s["dragon_steps"])
+	p.feather_cd = 0
+	world.push_event(Events.DRAGON_STARTED, {"pos": p.pos, "seconds": float(p.dragon_steps) * World.DT, "kieu": KIEU_TIEN})
+
+
+## Một bước Áo Lông Tiên: đi bộ theo cần ở `dragon_speed` (không tăng tốc; va tường như đi bộ — không qua nước sâu), mỗi `tien_volley_steps`
+## một loạt `tien_volley_count` lông. Thả cần thì đứng yên (lông vẫn tự bắn).
+static func _tick_tien(world: World, p: Player, move: Vector2) -> void:
+	var s := p.stats
+	p.vel = move * float(s.get("dragon_speed", 100.0))
+	if p.vel != Vector2.ZERO:
+		p.pos = world.grid.move_circle(p.pos, p.vel * World.DT, float(s.get("hb_wall", 5.0)), false)
+		p.facing = move.normalized()
+	if p.feather_cd <= 0:
+		p.feather_cd = int(s.get("tien_volley_steps", 18))
+		fire_feathers(world, p, int(s.get("tien_volley_count", 2)), float(s.get("tien_feather_coef", 1.0)))
+	p.feather_cd -= 1
+	p.dragon_steps -= 1
+	if p.dragon_steps <= 0:
+		_end_tien(world, p, true)
+
+
+## Hết Áo Lông Tiên: `blast` = true thì nổ **Cánh Hạ** ở chỗ đứng (bán kính `dragon_wave_radius`, có trùm sống thì `dragon_wave_radius_boss`;
+## `dragon_wave_coef` × ATK, không chí mạng; đẩy lùi quái thường `dragon_wave_knockback`; xóa đạn địch trong bán kính). Không có luật chỗ
+## đáp (nàng đi bộ). Sau đó bất tử `dragon_invuln_steps` (1,0 s). `blast` = false khi bị cắt ngang (chuyển phòng).
+static func _end_tien(world: World, p: Player, blast: bool) -> void:
+	var s := p.stats
+	p.state = Player.State.STANDING
+	if blast:
+		var r := float(s.get("dragon_wave_radius", 72.0))
+		for e in world.enemies:
+			if e.boss and e.alive:
+				r = float(s.get("dragon_wave_radius_boss", 120.0))
+				break
+		world.push_event(Events.DRAGON_WAVE, {"pos": p.pos, "radius": r, "kieu": KIEU_TIEN})
+		var coef := float(s.get("dragon_wave_coef", 3.0))
+		var knock := float(s.get("dragon_wave_knockback", 24.0))
+		for e in world.enemies:
+			if not e.is_targetable():
+				continue
+			var part := e.overlap(p.pos, r)
+			if part >= 0:
+				world.damage_enemy_other(e, coef, false, SRC_CANH_HA, e.part_pos(part), part)
+				if e.alive and not e.boss and e.chain == null and knock > 0.0:
+					var d := e.pos - p.pos
+					e.pos = world.grid.move_circle(e.pos, (d.normalized() if d.length() > 0.01 else Vector2.UP) * knock, e.radius, e.flying)
+		_clear_bullets(world, p.pos, r, SRC_CANH_HA)
+	p.stand_steps = 0
+	p.vel = Vector2.ZERO
+	p.dragon_steps = 0
+	p.feather_cd = 0
+	p.invuln_steps = maxi(p.invuln_steps, int(s.get("dragon_invuln_steps", 60)))
+	world.push_event(Events.DRAGON_ENDED, {"pos": p.pos, "wave": blast, "head": p.pos, "landed": false, "kieu": KIEU_TIEN})
+
+
+## Nội tại Lông Vũ: mỗi "Né!" (World._near_miss) bắn 1 lông `feather_near_coef` × ATK. Long Quân: không làm gì.
+static func on_near_miss(world: World, p: Player) -> void:
+	if kieu(p) != KIEU_TIEN:
+		return
+	fire_feathers(world, p, 1, float(p.stats.get("feather_near_coef", 0.6)))
+
+
+## Bắn `n` lông tự tìm từ người chơi, hệ số `coef` × ATK mỗi lông (cờ BulletManager.F_LONG_VU; `damage` = hệ số, `owner` = uid mục tiêu).
+## Mục tiêu: các quái nhắm được gần nhất (hòa: uid nhỏ trước), mỗi lông một quái khác nhau; ít quái hơn số lông thì quay vòng và lệch
+## góc ±`feather_spread` rad cho khỏi chồng hình. Không còn quái nhắm được thì không bắn. Tất định, không rút RNG. Trả số lông đã bắn.
+## Ví dụ: `LongKhi.fire_feathers(world, world.player, 2, 1.0)` → 2 (hai quái gần nhất mỗi con một lông).
+static func fire_feathers(world: World, p: Player, n: int, coef: float) -> int:
+	var cand: Array[Enemy] = []
+	for e in world.enemies:
+		if e.is_targetable():
+			cand.append(e)
+	if cand.is_empty() or n <= 0:
+		return 0
+	var from := p.pos
+	cand.sort_custom(func(a: Enemy, b: Enemy) -> bool:
+		var da := a.aim_point().distance_squared_to(from)
+		var db := b.aim_point().distance_squared_to(from)
+		return da < db or (da == db and a.uid < b.uid))
+	var s := p.stats
+	var spd := float(s.get("feather_speed", 200.0))
+	var rad := float(s.get("feather_radius", 3.0))
+	var kind := int(s.get("feather_kind", 4))
+	var spread := float(s.get("feather_spread", 0.3))
+	var pb := world.player_bullets
+	var fired := 0
+	for k in n:
+		var t: Enemy = cand[k % cand.size()]
+		var to := t.aim_point_from(world.grid, from) - from
+		var dir := to.normalized() if to.length_squared() > 0.0001 else p.facing
+		var lap := k / cand.size()
+		if lap > 0:
+			dir = dir.rotated(spread * float((lap + 1) / 2) * (1.0 if lap % 2 == 1 else -1.0))
+		var i := pb.spawn(from, dir * spd, rad, coef, kind, 0, BulletManager.F_LONG_VU, t.uid)
+		if i >= 0:
+			fired += 1
+	if fired > 0:
+		world.push_event(Events.BULLET_SPAWNED, {"side": "player", "count": fired, "long_vu": true})
+	return fired
+
+
+## Mỗi bước (World.step, chỉ khi là Âu Cơ): lông lái về mục tiêu (`owner`; mất / đã trúng → quái nhắm được gần nhất trong `feather_seek` px
+## có tầm nhìn), quay tối đa `feather_turn` rad/s (gần mục tiêu ×3 như Long Châu); sống quá `feather_life` s thì tan.
+static func steer_feathers(world: World) -> void:
+	var pb := world.player_bullets
+	var s := world.player.stats
+	var turn := float(s.get("feather_turn", TAU)) * World.DT
+	var life := float(s.get("feather_life", 2.5))
+	var i := pb.count - 1
+	while i >= 0:
+		if (pb.flags[i] & BulletManager.F_LONG_VU) == 0:
+			i -= 1
+			continue
+		if pb.age[i] > life:
+			pb.remove_at(i)
+			i -= 1
+			continue
+		var t := world.find_enemy(pb.owner[i])
+		if t == null or not t.is_targetable() or pb.has_hit(i, t.uid):
+			t = _feather_target(world, pb, i, float(s.get("feather_seek", 220.0)))
+			pb.owner[i] = t.uid if t != null else 0
+		if t != null:
+			var v := pb.vel[i]
+			var want := t.aim_point_from(world.grid, pb.pos[i]) - pb.pos[i]
+			if want.length_squared() > 0.0001 and v.length_squared() > 0.0001:
+				var lim := turn * (3.0 if want.length() < v.length() * World.DT / maxf(turn, 0.0001) * 1.2 else 1.0)
+				pb.vel[i] = v.rotated(clampf(v.angle_to(want), -lim, lim))
+		i -= 1
+
+
+static func _feather_target(world: World, pb: BulletManager, i: int, seek: float) -> Enemy:
+	var best: Enemy = null
+	var best_d := seek
+	for e in world.enemies:
+		if not e.is_targetable() or pb.has_hit(i, e.uid):
+			continue
+		var d := e.aim_point().distance_to(pb.pos[i])
+		if d <= best_d and world.grid.line_of_sight(pb.pos[i], e.aim_point()):
+			best_d = d
+			best = e
+	return best

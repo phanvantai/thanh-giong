@@ -701,7 +701,8 @@ static func music_for_room(map: Dictionary, music_meta: Dictionary, room_type: S
 ## Bổ sung trường đọc từ World cho bảng luật (thuần, test được; không sửa `e`):
 ## quái (enemy_hit, enemy_spawn_started, enemy_dash, enemy_action, boss_roar, phase_changed, status_applied):
 ##   kind, boss, elite (nếu sự kiện chưa có) + hp_ratio khi là trùm;
-## telegraph_started: soft, owner_kind, owner_boss; skill_taken: bac, than_khi; player_hit/healed/revived: hp, hp_max.
+## telegraph_started: soft, owner_kind, owner_boss; skill_taken: bac, than_khi; player_hit/healed/revived: hp, hp_max;
+## dragon_started/wave/ended: nhan_vat (chỉ khi không phải Long Quân — 1.2 Ngựa Sắt của Thánh Gióng).
 static func enrich_event(e: Dictionary, w: Object) -> Dictionary:   # w: World
 	if w == null:
 		return e
@@ -751,6 +752,12 @@ static func enrich_event(e: Dictionary, w: Object) -> Dictionary:   # w: World
 				add["hp_max"] = w.player.hp_max
 				if not e.has("hp"):
 					add["hp"] = w.player.hp
+		"dragon_started", "dragon_wave", "dragon_ended":
+			# 1.2 (docs/11 §2 #3): Ngựa Sắt của Thánh Gióng dùng đúng lõi Hóa Rồng (`kieu` "rong") nên sự kiện không phân
+			# biệt được — thêm `nhan_vat` để luật `{"nhan_vat": "thanh_giong"}` (vó ngựa sắt, lửa) thắng tiếng gầm rồng.
+			# Long Quân không thêm gì (sự kiện giữ nguyên như bản 1.0).
+			if w.player != null and str(w.player.nhan_vat) != RunState.LAC_LONG_QUAN:
+				add["nhan_vat"] = str(w.player.nhan_vat)
 	if add.is_empty():
 		return e
 	var out: Dictionary = e.duplicate()

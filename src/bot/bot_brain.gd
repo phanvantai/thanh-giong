@@ -113,7 +113,8 @@ func think(world: World) -> InputFrame:
 	if p.state == Player.State.DEAD:
 		last_dir = Vector2.ZERO
 		return InputFrame.new()
-	if p.state == Player.State.DRAGON:
+	# Long Quân hóa rồng: thả cần cho lõi lái. Âu Cơ khoác Áo Lông Tiên vẫn đi bộ (docs/10 §7) → né / đánh như lúc thường.
+	if p.state == Player.State.DRAGON and not p.is_au_co():
 		return InputFrame.new(_dragon_dir(world))
 	var ult := _want_ultimate(world)
 	_update_lapse(world)

@@ -31,6 +31,10 @@ const BANNER_BIG_TIME := 2.0
 ## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
 const HINT_TIME := {"phong_1": 5.0, "sat_nung": 3.0}   # sat_nung: "dải chữ 3 s" (03 §3.3)
 const DENY_TIME := 0.15
+## Chương có dòng phụ riêng ở băng tuyệt chiêu (`ui.hoa_rong.phu_c<n>` / `phu_trum_c<n>`); chương khác dùng khóa gốc (subtitle_key).
+const SUBTITLE_CHAPTERS: Array[int] = [2, 3, 4, 5]
+## Id nhân vật Thánh Gióng (bản 1.2, `RunState.nhan_vat` của Agent B).
+const THANH_GIONG := "thanh_giong"
 ## Gợi ý theo ngữ cảnh (05 §7.3) — khóa dịch + chữ dự phòng; Tạm dừng › Gợi ý liệt kê lại những gợi ý đã hiện theo bảng này.
 const HINT_TEXTS := {
 	"phong_1": ["ui.goi_y.phong_1", "Thả tay là phóng lao. Kéo để chạy, né đạn hồng."],
@@ -50,6 +54,11 @@ const HINT_TEXTS := {
 	"trum_ret_tinh": ["ui.goi_y.trum_ret_tinh", "Rết rẽ là 3 đốt cuối bắn ngang — đứng dọc theo thân; thấy vòng đỏ thì chạy ra"],
 	"trum_moc_tinh": ["ui.goi_y.trum_moc_tinh", "Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!"],
 	"trum_moc_tinh_pha_3": ["ui.goi_y.trum_moc_tinh_pha_3", "Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s"],
+	"trum_giao_long": ["ui.goi_y.trum_giao_long", "Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!"],
+	"trum_giao_long_pha_3": ["ui.goi_y.trum_giao_long_pha_3", "Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng"],
+	"trum_yeu_khoi_binh": ["ui.goi_y.trum_yeu_khoi_binh", "Tới bụi tre đang sáng để nhổ Tre Ngà — có Tre Ngà, Yêu Khói Binh chịu đòn gấp rưỡi!"],
+	"trum_yeu_khoi_binh_pha_2": ["ui.goi_y.trum_yeu_khoi_binh_pha_2", "Khói dày — Yêu Khói Binh chỉ chịu nửa đòn, trừ khi có Tre Ngà"],
+	"trum_yeu_khoi_binh_pha_3": ["ui.goi_y.trum_yeu_khoi_binh_pha_3", "Lốc Lửa kéo tới — bụi tre sáng lại nhanh hơn, giữ Tre Ngà"],
 	"cong": ["ui.goi_y.cong", "Bắn vỡ cống để nước tràn ruộng — đứng ruộng ngập đánh nhanh hơn"],
 }
 ## Story 007 (chơi thử chương 2 lượt 2 A lỗi 1): gợi ý pha 2 Hồ Tinh "Bản thật có lửa cáo sau lưng…" xếp sau dải "Hồ Tinh nổi giận!"
@@ -107,6 +116,8 @@ var _room_label: Label
 var _chapter_label: Label
 var _shell_label: Label
 var _lk_hint: Label
+## 1.2 Thánh Gióng (docs/11 §2 #4): "Lớn Bổng +N" (N = `RunState.lon_bong`, máu tối đa đã thêm) cùng hàng chữ vùng, sát trái nút ≡.
+var _lon_bong_label: Label
 var _pause_btn: Button
 var _edge: Control
 var _dragon_band: Control
@@ -185,6 +196,9 @@ func _ready() -> void:
 	_root.add_child(_hp_label)
 	_lk_hint = UiKit.number_label("×2", UiKit.NGHE, "vang")
 	_root.add_child(_lk_hint)
+	_lon_bong_label = UiKit.label("", 7, UiKit.NGHE)
+	_lon_bong_label.visible = false
+	_root.add_child(_lon_bong_label)
 	# Thanh máu trùm vẽ SAU xà HUD (đè lên răng cưa; tên trùm có dấu không bị xà che).
 	_boss = _full_rect_control("BossBar")
 	_boss.draw.connect(_draw_boss)
@@ -263,6 +277,8 @@ func _layout() -> void:
 	_chapter_label.size = Vector2(ch_w, 10)
 	var pc := pause_icon_center(vp.x)
 	_pause_btn.position = Vector2(pc.x - 18.0, top + pc.y - 18.0)
+	if _lon_bong_label.visible:
+		_layout_lon_bong(vp, top, cx + ch_w / 2.0)
 	var sc := 1.0 + 0.35 * _shell_pop
 	var sh := shell_icon_center(vp.x)
 	_shell_label.pivot_offset = Vector2(0, 6)
@@ -270,6 +286,37 @@ func _layout() -> void:
 	_shell_label.position = Vector2(sh.x + 10.5, top + sh.y - 7.0)
 	if _banner.visible:
 		_layout_banner(vp)
+
+
+## Khoảng chữ Lớn Bổng: từ sau chữ vùng + LON_BONG_GAP tới trước nút ≡ − LON_BONG_GAP (cùng hàng chữ vùng, y + 17,5).
+const LON_BONG_GAP := 6.0
+
+
+## Chữ Lớn Bổng (chỉ khi chơi Gióng): "<tên> +N" phải-căn sát trái nút ≡; không đủ chỗ (bản en "Growing Mighty") thì chỉ "+N".
+## Chữ do `_process` đặt ở dạng dài; ở đây rút gọn khi cần rồi đặt chỗ.
+func _layout_lon_bong(vp: Vector2, top: float, chapter_end: float) -> void:
+	var right := vp.x - 36.0 + PAUSE_ICON / 2.0 - 18.0 - LON_BONG_GAP   # mép trái nút ≡ (pause_icon_center − 18) − khe
+	var room := right - (chapter_end + LON_BONG_GAP)
+	if _text_w(_lon_bong_label) > room:
+		_lon_bong_label.text = "+%d" % _lon_bong_n
+	var w := _text_w(_lon_bong_label)
+	_lon_bong_label.position = Vector2(right - w, top + 17.5)
+	_lon_bong_label.size = Vector2(w, 10)
+
+
+## Ô chữ Lớn Bổng (test bố cục); rỗng khi không hiện.
+func lon_bong_rect() -> Rect2:
+	if not _lon_bong_label.visible:
+		return Rect2()
+	return Rect2(_lon_bong_label.position, Vector2(_text_w(_lon_bong_label), 9))
+
+
+## Chữ đầy đủ của Lớn Bổng: "Lớn Bổng +N" (`thanh_giong.lon_bong.ten`).
+static func lon_bong_text(n: int) -> String:
+	return "%s +%d" % [UiKit.tr_or("thanh_giong.lon_bong.ten", "Lớn Bổng"), n]
+
+
+var _lon_bong_n: int = 0
 
 
 ## Story 007 (chơi thử trọn game 29/10 lỗi 7): dải "Vào Biển Đông" (bước `ra_cua`, hàng ≈ 92 px của phòng) đè lên Long Quân khi người chơi
@@ -383,6 +430,10 @@ func _process(delta: float) -> void:
 		_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
 	_chapter_label.text = UiKit.tr_or("ui.hud.chuong_%d" % w.state.chapter, "Chương %d" % w.state.chapter)
 	_shell_label.text = str(w.state.shells)
+	_lon_bong_label.visible = is_thanh_giong(w.state.nhan_vat)
+	if _lon_bong_label.visible:
+		_lon_bong_n = w.state.lon_bong
+		_lon_bong_label.text = lon_bong_text(_lon_bong_n)
 	_update_chips(delta, w)
 	_update_banner(delta)
 	sync_tutorial()
@@ -450,7 +501,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 			Events.LONG_KHI_FULL:
 				# Phòng 0: dải hướng dẫn bước 4 đã nói chạm đúp.
 				if not _in_tutorial():
-					hint_once("hoa_rong", UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng"))
+					hint_once("hoa_rong", ultimate_full_hint())
 			Events.DRAGON_STARTED:
 				_drop_hint("hoa_rong")
 			Events.BOSS_APPEARED:
@@ -1091,11 +1142,47 @@ func dragon_subtitle() -> String:
 	return UiKit.trf(subtitle_key(ch, false), "cuộn sóng %s", [UiKit.tr_or("ui.hud.chuong_%d" % ch, "Biển Đông")])
 
 
-## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương lạ) → khóa gốc; 2, 3 → khóa `_c2` / `_c3`.
-## Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3".
+## Khóa dịch dòng phụ băng HÓA RỒNG theo chương: chương 1 (và chương chưa có câu riêng) → khóa gốc; chương n ≥ 2 có trong
+## SUBTITLE_CHAPTERS → khóa `_c<n>` (chương 4: Âu Cơ, lời Áo Lông Tiên — bản 1.1; chương 5: Gióng, lời Ngựa Sắt — bản 1.2, docs/11).
+## Ví dụ: `subtitle_key(3, true)` → "ui.hoa_rong.phu_trum_c3"; `subtitle_key(9, false)` → "ui.hoa_rong.phu".
 static func subtitle_key(chapter: int, boss: bool) -> String:
 	var base := "ui.hoa_rong.phu_trum" if boss else "ui.hoa_rong.phu"
-	return base + "_c%d" % chapter if chapter == 2 or chapter == 3 else base
+	return base + "_c%d" % chapter if SUBTITLE_CHAPTERS.has(chapter) else base
+
+
+## Lượt đang chơi Thánh Gióng (bản 1.2, docs/11 §2 #2–#5) — tuyệt chiêu NGỰA SẮT (cùng cơ chế Hóa Rồng), thua ghi "Trận chưa thành".
+## Đọc `RunState.nhan_vat` (Agent B thêm id "thanh_giong"); chuỗi id viết ở đây để HUD chịu được khi RunState chưa có hằng.
+func _thanh_giong() -> bool:
+	return rc != null and rc.world != null and rc.world.state != null and is_thanh_giong(rc.world.state.nhan_vat)
+
+
+## Id nhân vật là Thánh Gióng.
+static func is_thanh_giong(nhan_vat: String) -> bool:
+	return nhan_vat == THANH_GIONG
+
+
+## Lượt đang chơi Âu Cơ (bản 1.1, docs/10 §4 #2) — HUD đổi chữ Long Khí / HÓA RỒNG sang Tiên Khí / ÁO LÔNG TIÊN.
+func _au_co() -> bool:
+	return rc != null and rc.world != null and rc.world.player != null and rc.world.player.is_au_co()
+
+
+## Tên tuyệt chiêu trên băng đáy màn: "HÓA RỒNG" (Long Quân) | "ÁO LÔNG TIÊN" (Âu Cơ, `au_co.ao_long_tien.ten`) | "NGỰA SẮT" (Thánh
+## Gióng, `thanh_giong.ngua_sat.ten` của Agent B — chưa có khóa thì chữ dự phòng).
+func ultimate_name() -> String:
+	if _thanh_giong():
+		return UiKit.tr_or("thanh_giong.ngua_sat.ten", "NGỰA SẮT")
+	if _au_co():
+		return UiKit.tr_or("au_co.ao_long_tien.ten", "ÁO LÔNG TIÊN")
+	return UiKit.tr_or("ui.hoa_rong.ten", "HÓA RỒNG")
+
+
+## Dải gợi ý lúc thanh tuyệt chiêu đầy: Long Khí (`ui.goi_y.hoa_rong`) | Tiên Khí (`au_co.goi_y.tien_khi_day`) | Gióng (`ui.goi_y.ngua_sat`).
+func ultimate_full_hint() -> String:
+	if _thanh_giong():
+		return UiKit.tr_or("ui.goi_y.ngua_sat", "Đủ sức rồi — chạm nhanh hai lần để cưỡi Ngựa Sắt")
+	if _au_co():
+		return UiKit.tr_or("au_co.goi_y.tien_khi_day", "Tiên Khí đầy — chạm nhanh hai lần để khoác Áo Lông Tiên")
+	return UiKit.tr_or("ui.goi_y.hoa_rong", "Long Khí đầy — chạm nhanh hai lần để Hóa Rồng")
 
 
 ## Băng "HÓA RỒNG" (mockup_trum): dải giấy điệp mép trên rách + nét mực, chữ khắc mực đậm, gạch nhũ mảnh dưới chữ (nhũ chỉ ở đây,
@@ -1124,7 +1211,7 @@ func _draw_dragon_band() -> void:
 	c.draw_colored_polygon(poly, UiKit.GIAY)
 	c.draw_polyline(edge, UiKit.MUC, 2.0)
 	var f := UiKit.bold()
-	var text := UiKit.tr_or("ui.hoa_rong.ten", "HÓA RỒNG")
+	var text := ultimate_name()
 	var seal_x := vp.x - DRAGON_SEAL - 12.0
 	var sub := dragon_subtitle()
 	var fr := UiKit.regular()

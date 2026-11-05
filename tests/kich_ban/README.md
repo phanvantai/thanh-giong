@@ -991,3 +991,152 @@ ngoài của app (docs/BUILD.md §6.5). Đạt 30/10/2026 08:56–08:58: dòng 1
 dòng 26 `hoi_sinh`, dòng 27 `… tai=co`, (quảng cáo thử của Google — người thử chạm nút đóng sau "Reward granted"), dòng 30 `phong`,
 dòng 31 `mau = 50/100`, dòng 32 `hoi_sinh = tra_phi:co long_mach:chua`, dòng 33 `quang_cao = hom_nay:1`, dòng 43 `lang`, dòng 45 `cua_hang`.
 Ảnh: `production/qa/evidence/story-008/kiem-tien-that/`.
+
+## Chương 4 (1.1 "Bọc trăm trứng", luồng Q, 04/11/2026)
+
+Bốn file mới cho buổi chơi thử Pixel 3 của chủ dự án (`bao-cao/choi-thu/2026-11-04-checklist-choi-thu-1.1.md`). Cả bốn chạy headless
+`--toc=4` mã 0, 0 `LỖI kịch bản`, số dưới đây (Linux headless 270 × 480). Cờ ở dòng `# Chạy:` đầu file. Ảnh để vào
+`production/qa/evidence/1.1-bo-trung/<tên>/`. Chưa có mục `kiem` cho chum mực / Hình Rồng / lông đã bắn — đọc gián tiếp (ghi ở đầu từng file).
+
+**c4_au_co_phong1.txt** — `--seed=5 --chuong=4 --phong=1 --long-khi=94 --bat-tu`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `phong` |
+| 13 | phong | `1` |
+| 14 | so_do | `c4_01` |
+| 15 | mau | `85/85` (Âu Cơ) |
+| 16 | long_khi | `95` |
+| 17 | vi_tri | `136,392` |
+| 22 | long_khi | `100` |
+| 23 | so_quai | `2` |
+| 29 | trang_thai | `dragon` (Áo Lông Tiên) |
+| 30 | long_khi | `0` |
+| 39 | trang_thai | `dragon` |
+| 40 | vi_tri | `136,309` (đi bộ ≈ 100 px/s) |
+| 44 | trang_thai | `attacking` (hết 3,0 s) |
+| 45 | long_khi | `0` |
+
+**c4_long_vu.txt** — `--seed=5 --chuong=4 --phong=4 --bat-tu`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 11 | phong | `4` |
+| 12 | so_do | `c4_01` |
+| 13 | mau | `85/85` |
+| 14 | long_khi | `1` |
+| 15, 19 | so_ne | `0` |
+| 22 | so_ne | `1` |
+| 23 | long_khi | `17` (2/s đánh + 4 của một lần Né) |
+| 28 | so_ne | `1` |
+| 29 | long_khi | `23` |
+| 30 | mau | `85/85` |
+
+**c4_giao_long.txt** — `--seed=5 --bat-tu --chuong=4 --phong=20 --het-sau=0 --ky-nang=<12 thẻ như trum_moc_tinh>`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 13 | loai_phong | `trum` |
+| 14 | so_do | `c4_tru` |
+| 15 | trum_pha | `1` |
+| 16 | trum_mau | `6400/6400` |
+| 17 | mau | `85/85` |
+| 27 | vi_tri | `58,261` (13 px khỏi tâm chum 56,248 → Hình Rồng) |
+| 29 | trum_mau | `6318/6400` |
+| 34 | trum_mau | `5916/6400` (−402; đối chứng đứng ở P không chạm chum: −187 cùng quãng) |
+| 35 | trum_pha | `1` |
+| 36 | mau | `85/85` |
+| 45 | vi_tri | `187,247` (13 px khỏi chum 200,248) |
+| 49 | trum_mau | `5544/6400` |
+
+**c4_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json --beta` (đi từ Làng nên cần `--beta`; các kịch bản `--chuong=4` tự bật — docs/10 §11)
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 10 | man_hinh | `lang` |
+| 15 | lua_chon | `the=4:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 21 | man_hinh | `tranh` |
+| 22 | tranh | `t9_chia_con:1/2,nhan=tuong_truyen,hinh=co` |
+| 26 | tranh | `t10_phong_chau:2/2,nhan=tuong_truyen,hinh=co` |
+| 30 | man_hinh | `hanh_trang` (ô Hành Trang của `day_du`) |
+| 33 | man_hinh | `phong` |
+| 34 | phong | `20` |
+| 35 | so_do | `c4_tru` |
+| 36 | mau | `121/121` |
+| 47 | man_hinh | `ket_qua` (hạ Giao Long) |
+| 51 | man_hinh | `tranh` |
+| 52 | tranh | `t11_ben_yen:1/3,nhan=sang_tao,hinh=co` |
+| 56 | tranh | `t12_xam_minh:2/3,nhan=tuong_truyen,hinh=co` |
+| 60 | man_hinh | `ket` |
+| 61 | tranh | `ket_2:3/3,nhan=sang_tao,hinh=khong` |
+| 65 | man_hinh | `lang` |
+| 66 | tranh_da_xem | `t9_chia_con,t10_phong_chau,t11_ben_yen,t12_xam_minh,ket_2` |
+
+## Chương 5 (1.2 "Ngựa sắt", luồng cân bằng + QA, 04/11/2026)
+
+Ba file mới cho buổi chơi thử Pixel 3 của chủ dự án (`bao-cao/choi-thu/2026-11-04-checklist-choi-thu-1.2.md`). Cả ba chạy headless
+`--toc=4` mã 0, 0 `LỖI kịch bản`, số dưới đây (Linux headless 270 × 480). Đổi máu / đòn Yêu Khói Binh (`bao-cao/2026-11-04-can-bang-c5-1.2.md`)
+thì dòng `trum_mau` đổi. Cờ ở dòng `# Chạy:` đầu file. Ảnh để vào `production/qa/evidence/1.2-ngua-sat/<tên>/`.
+Chưa có mục `kiem` cho Lớn Bổng / bụi tre / Tre Ngà — đọc gián tiếp qua `mau` (máu tối đa) và `vi_tri` + `trum_mau` (ghi ở đầu từng file).
+`--chuong=5` tự bật bản 1.2; `c5_tranh` đi từ Làng nên cần `--beta=1.2` (chỉ 1.2: chương 4 ẩn, chương 5 mở nhờ thắng chương 3).
+
+**c5_giong_phong1.txt** — `--seed=5 --chuong=5 --phong=1 --long-khi=94 --bat-tu`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `phong` |
+| 13 | phong | `1` |
+| 14 | so_do | `c5_01` |
+| 15 | mau | `80/80` (Gióng) |
+| 16 | long_khi | `96` |
+| 17 | vi_tri | `136,392` |
+| 22 | long_khi | `100` |
+| 23 | so_quai | `2` |
+| 29 | trang_thai | `dragon` (Ngựa Sắt = lõi Hóa Rồng) |
+| 30 | long_khi | `0` |
+| 38 | trang_thai | `attacking` (hết 3,0 s) |
+| 39 | mau | `82/82` (Ngựa Sắt quét sạch phòng 1 → Lớn Bổng +2, hồi 2) |
+| 43 | man_hinh | `chon_the` |
+| 44, 48 | mau | `82/82` |
+| 47 | man_hinh | `phong` |
+
+**c5_yeu_khoi_binh.txt** — `--seed=5 --bat-tu --chuong=5 --phong=20 --het-sau=0 --ky-nang=<12 thẻ như trum_moc_tinh>`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 14 | loai_phong | `trum` |
+| 15 | so_do | `c5_tru` |
+| 16 | trum_pha | `1` |
+| 17 | trum_mau | `7000/7000` (máu sau cân bằng; khởi điểm 6.000) |
+| 18 | mau | `80/80` |
+| 26 | vi_tri | `71,392` |
+| 33 | vi_tri | `70,198` (14 px khỏi tâm bụi 56,200 → nhổ tre) |
+| 35 | trum_mau | `6853/7000` |
+| 40 | trum_mau | `6300/7000` (−553; đối chứng đứng ở P không nhổ tre: −290 cùng quãng) |
+| 41 | trum_pha | `1` |
+| 42 | mau | `80/80` |
+| 51 | vi_tri | `187,197` (13 px khỏi tâm bụi 200,200) |
+| 55 | trum_mau | `5832/7000` |
+
+**c5_tranh.txt** — `--seed=5 --bat-tu --lang --phong=20 --het-sau=0 --ky-nang=<12 thẻ> --ho-so=res://tests/ho_so/day_du.json --beta=1.2`
+
+| Dòng | Mục | Mong đợi |
+|---|---|---|
+| 12 | man_hinh | `lang` |
+| 17 | lua_chon | `the=5:mo,do_kho=thuong,vu_khi=lao_dong` |
+| 23 | man_hinh | `tranh` |
+| 24 | tranh | `t13_ong_lao:1/2,nhan=tuong_truyen,hinh=co` |
+| 28 | tranh | `t14_cau_be:2/2,nhan=tuong_truyen,hinh=co` |
+| 32 | man_hinh | `hanh_trang` |
+| 35 | man_hinh | `phong` |
+| 36 | phong | `20` |
+| 37 | so_do | `c5_tru` |
+| 38 | mau | `115/115` |
+| 54 | man_hinh | `ket_qua` (Yêu Khói Binh tan thành khói) |
+| 59 | man_hinh | `tranh` |
+| 60 | tranh | `t15_thien_tuong:1/3,nhan=tuong_truyen,hinh=co` |
+| 64 | tranh | `t16_nui_soc:2/3,nhan=tuong_truyen,hinh=co` |
+| 68 | man_hinh | `ket` |
+| 69 | tranh | `ket_3:3/3,nhan=sang_tao,hinh=khong` |
+| 73 | man_hinh | `lang` |
+| 74 | tranh_da_xem | `t13_ong_lao,t14_cau_be,t15_thien_tuong,t16_nui_soc,ket_3` |

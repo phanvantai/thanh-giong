@@ -1,0 +1,160 @@
+{
+  "_ghi_chu": "Bến Nước — trùm chương 4 Phong Châu (docs/10 §4 #6–#7, §5). Khe nước `~` nửa trên phòng (hàng 2–8): Giao Long (src/core/boss/giao_long.gd) bơi vòng theo duong_boi (chữ nhật bo góc, chiều kim đồng hồ, mọi điểm trên ô `~`). Bờ (hàng 9–24) cho người chơi; 3 chum mực `T` (ô chặn đi, không chặn đạn — cùng loại ô với trống đồng của Mộc Tinh, do script trùm quản: mỗi lúc 1 chum sáng, tới ≤ 18 px thì được Hình Rồng 7 s). Nền mới assets/nen_phong/c4_tru (nền duy nhất mới của chương 4, §4 #14); chưa nướng thì WorldView vẽ tile dự phòng.",
+  "id": "c4_tru",
+  "chuong": 4,
+  "loai": "trum",
+  "ten": "Bến Nước",
+  "yeu_to": [],
+  "san": "cat",
+  "toi": 0.8,
+  "mot_cau": {
+    "hinh_bong": "Bến sông Phong Châu: khe nước sâu nửa trên, bãi cát bồi nửa dưới, ba chum mực xăm đặt trên bờ.",
+    "co_che": "Giao Long lặn trong khe chỉ chịu nửa đòn; chạm chum mực đang sáng để mang Hình Rồng — nó nổi hẳn lên, chịu đòn gấp rưỡi và thôi rình cắn.",
+    "diem_nhan": "Ba chum sành đựng mực xăm, miệng chum loang mực, ánh lên khi tới lượt."
+  },
+  "diem_nhan": [
+    {
+      "loai": "chum_muc",
+      "x": 2,
+      "y": 14,
+      "w": 3,
+      "h": 3,
+      "chinh": true
+    }
+  ],
+  "luoi": [
+    "################",
+    "################",
+    "##~~~~~~~~~~~~##",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~B~~~~~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "#~~~~~~~~~~~~~~#",
+    "##~~~~~~~~~~~~##",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..T........T..#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#..............#",
+    "#.......T......#",
+    "#..............#",
+    "#..............#",
+    "##............##",
+    "###.....P....###",
+    "################"
+  ],
+  "duong_boi": [
+    [
+      58.0,
+      60.0
+    ],
+    [
+      128.0,
+      60.0
+    ],
+    [
+      198.0,
+      60.0
+    ],
+    [
+      204.9,
+      61.4
+    ],
+    [
+      210.7,
+      65.3
+    ],
+    [
+      214.6,
+      71.1
+    ],
+    [
+      216.0,
+      78.0
+    ],
+    [
+      216.0,
+      98.0
+    ],
+    [
+      214.6,
+      104.9
+    ],
+    [
+      210.7,
+      110.7
+    ],
+    [
+      204.9,
+      114.6
+    ],
+    [
+      198.0,
+      116.0
+    ],
+    [
+      128.0,
+      116.0
+    ],
+    [
+      58.0,
+      116.0
+    ],
+    [
+      51.1,
+      114.6
+    ],
+    [
+      45.3,
+      110.7
+    ],
+    [
+      41.4,
+      104.9
+    ],
+    [
+      40.0,
+      98.0
+    ],
+    [
+      40.0,
+      78.0
+    ],
+    [
+      41.4,
+      71.1
+    ],
+    [
+      45.3,
+      65.3
+    ],
+    [
+      51.1,
+      61.4
+    ]
+  ],
+  "chum_muc": [
+    [
+      3,
+      15
+    ],
+    [
+      12,
+      15
+    ],
+    [
+      8,
+      20
+    ]
+  ],
+  "quai_cho_phep": [],
+  "gioi_han": {},
+  "uu_tien": {}
+}

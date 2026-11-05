@@ -18,7 +18,7 @@ nut Bỏ qua
 kiem man_hinh            # phong
 kiem phong               # 0
 kiem tranh_da_xem        # t1_len_bo
-kiem thu_tich            # 2/30,moi:2 (văn hóa Lạc Long Quân + Lao Đồng có sẵn)
+kiem thu_tich            # 2/41,moi:2 (văn hóa Lạc Long Quân + Lao Đồng có sẵn)
 nut ≡
 nut Bỏ lượt
 nut Chắc chắn bỏ lượt

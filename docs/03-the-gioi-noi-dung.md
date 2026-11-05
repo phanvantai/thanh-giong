@@ -385,3 +385,84 @@ Cột "Nhãn" là nhãn đã ký (M2 chương 1, M3 chương 2, M4 chương 3 v�
 Việc của agent đối chiếu (luồng R, 08 §2): lập `docs/nghien-cuu/doi-chieu-lncq.md` trích nguyên văn (nguồn theo thứ tự ưu tiên ở §1.3: bản in có số trang,
 hoặc bản điện tử có URL + người dịch) cho mỗi dòng ⚠, đề xuất lời sửa cho t1–t8, 30 trang Thư Tịch và mô tả store (01 §1). Dòng nào không tìm được
 nguồn thì đổi sang `sang_tao` và viết lại lời theo §1.3 — không chặn M4.
+
+## 8. Chương 4 — Phong Châu (bản 1.1 "Bọc trăm trứng", 04/11/2026)
+
+Biên bản đầy đủ: `docs/10-ban-mo-rong-1-1.md`. Ở đây chỉ tóm phần nội dung, như §3–§5. **Nhân vật suy từ chương**: chương 4 luôn là **Âu Cơ**
+(85 máu, Tiên Khí, nội tại Lông Vũ, tuyệt chiêu Áo Lông Tiên — 10 §7), chương 1–3 luôn là Long Quân. Mở khi thắng chương 3 Thường; Ác Mộng
+chương 4 mở khi thắng chương 4. Thử thách ngày vẫn chọn chương `1 + seed % 3` (không rơi vào chương 4).
+
+**Bối cảnh**: bến sông Phong Châu (Bạch Hạc), đất trung du, sau khi chia con. *Tương truyền*: Âu Cơ đưa năm mươi con về Phong Châu, con trưởng làm
+Hùng Vương; dân chân núi xuống nước bắt cá hay bị giao long hại (LNCQ › Hồng Bàng thị, 10 §3). Chữ 山蠻 trong nguyên văn **không bao giờ** vào game.
+
+### 8.1. Sơ đồ phòng
+
+10 sơ đồ chiến đấu `c4_01`–`c4_10` **dùng lại bố cục và nền** của `c3_01`–`c3_12` (bỏ `c3_06`, `c3_08`), nhuộm bảng màu `c4` lúc chạy (10 §4 #14).
+`c4_phu` dùng lại bố cục + nền hồ của `c1_phu`. Chỉ `c4_tru` **Bến Nước** có nền mới: khe nước sâu nửa trên, bãi cát nửa dưới, 3 chum mực `T` ở
+(3,15), (12,15), (8,20). Nhịp phòng như chương 3. Hệ số vỏ sò 2,2, trần đạn 60.
+
+### 8.2. Quái thường
+
+Mọi quái chương 4 gắn `sang_tao`, chỉ dùng AI có sẵn. Số đã cân bằng bot 04/11 (`bao-cao/2026-11-04-can-bang-c4-1.1.md`: `trung_binh` +
+`giua_game` thắng 32,0%, phòng chết trung vị 12); số ở 10 §6 là số khởi điểm.
+
+| id | Tên vi / en | AI | Máu | Chạm / Đạn | Tốc | Giá | Hành vi |
+|---|---|---|---|---|---|---|---|
+| `ran_suoi` | Rắn Suối / Stream Snake | `huc` | 72 | 20 **chỉ khi lao** / — | 30 | 2 | Vạch báo 0,6 s, lao 170 px/s dài 120 px; đâm tường choáng 0,8 s |
+| `dia_trau` | Đỉa Trâu / Buffalo Leech | `tach` | 84 | 13 / — | 22 | 2 | Chết thì đứt làm 2 `dia_con` (17 máu, chạm 7, tốc 45, `lao`) |
+| `cua_suoi` | Cua Suối / Stream Crab | `khien` | 140 | 15 / 22 | 26 | 3 | Vỏ chịu ×0,6; mỗi 4 s giơ càng 0,5 s rồi quạt 3 viên mỗi bên 90 px/s |
+| `ca_tre_gai` | Cá Trê Gai / Spiny Catfish | `lao` + `ban_toa` | 85 | 12 / 20 | 20 | 2 | Mỗi 3,5 s xù gai 0,6 s rồi 8 gai tỏa 85 px/s |
+| `chuon_chuon_ot` | Chuồn Chuồn Ớt / Red Dragonfly | `bay` | 19 | 12 / — | 70 | 2 (bầy 3) | Lượn vòng 60 px, nháy 0,45 s, lao 130 px/s; không tính vào trần quái sống |
+
+Giới thiệu: Rắn Suối + Đỉa Trâu phòng 1, Chuồn Chuồn Ớt 2, Cá Trê Gai 3, Cua Suối 4. Danh sách cấm (10 §1): rùa, cóc, hạc, chim Lạc, hổ, voi, trứng,
+con của Âu Cơ — không bao giờ là quái.
+
+### 8.3. Trùm phụ — Ngạc Ngư (phòng 10)
+
+*Sáng tạo của game* (không lấy Hổ Núi: hổ được thờ nhiều nơi, trận bến nước nên là thủy quái). Khuôn chuỗi đốt của Thuồng Luồng: đầu + 6 đốt + đuôi.
+**Máu 2.000** (Ác Mộng 3.200). Chu kỳ C → A → B → A (Ác Mộng C → A → B → D).
+
+| Đòn | Báo trước | Chi tiết |
+|---|---|---|
+| A. Đớp bờ | Vạch 0,6 s | Lướt theo mép tới gần người chơi rồi đớp, 26 |
+| B. Quẫy đuôi | Dải 24 px 0,6 s | 20 |
+| C. Phun nước | Báo 0,45 s (14 ≤ 15, 02 §5) | Quạt 7 viên 100 px/s xòe 70°, 14 |
+| Ác Mộng D | Vạch 0,6 s | Đớp bờ hai lần liền |
+
+### 8.4. Trùm — Giao Long (phòng 20)
+
+Con vật *tương truyền* (「往往為蛟龍所害」); trận đánh và cơ chế Chum mực → Hình Rồng là *sáng tạo của game*, dựa trên tích xăm mình
+(「以墨刺畫其身，為龍君之形」 — có nguồn cho tên "Hình Rồng"). Đầu + 9 đốt bơi trong khe nước nửa trên. **Máu 6.400** (cân bằng bot 04/11, khởi
+điểm 4.700; Ác Mộng 10.240). Chuyển pha ở 66% và 33%.
+
+**Chum mực**: mỗi lúc 1 trong 3 chum sáng; tới cách chum đang sáng ≤ 18 px là mang **Hình Rồng 7 s**: Giao Long nổi hẳn, nhận ×1,5, bỏ đòn A, đòn B
+thôi nhắm. Ngoài lúc đó nó lặn, chỉ nhận ×0,5. Dùng xong một chum thì 12 s sau chum kế sáng (pha 3: 8 s).
+
+| Pha | Đòn (mọi đòn > 15 báo trước ≥ 0,6 s) |
+|---|---|
+| 1 (100–66%) | A **Rình cắn**: vòng bán kính 20 dưới chân, báo 0,8 s, 26 · B 3 loạt quạt 5 viên 120 px/s, 16 · C **Sóng**: dải 32 px dọc mép nước, báo 0,7 s, 22 |
+| 2 (66–33%) | D **Trườn lên bờ**: vạch 0,8 s, thân quét qua, 28 · B lên 4 loạt |
+| 3 (< 33%) | Mỗi 12 s gọi 2 Rắn Suối (tối đa 3); chum sáng lại sau 8 s · Ác Mộng E: cắn hai lần liên tiếp |
+
+Hết máu thì Giao Long **lặn sâu bỏ đi**, không có cảnh chết (trong tích giao long không bị giết). Bọc trứng và các con không bao giờ là mục tiêu
+của đòn đánh; Hùng Vương chỉ hiện bằng bóng; không con nào chết trên màn (10 §4 #13).
+
+### 8.5. Tranh truyện chương 4
+
+Chuỗi `truoc_chuong_4` = t9 → t10 (VÀO chương 4 lần đầu); `thang_chuong_4` = t11 → t12 → `ket_2` (thắng chương 4). Thẻ `ket` của 1.0 giữ nguyên.
+Chữ vi / en đủ ở 10 §8 (vừa khung 4 dòng, test `test_truyen`).
+
+| id | Tiêu đề vi / en | Nhãn | Nội dung |
+|---|---|---|---|
+| `t9_chia_con` | Chia con / The Parting | tuong_truyen | "Ta nòi rồng, nàng giống tiên…"; năm mươi con theo cha xuống biển, năm mươi theo mẹ lên núi |
+| `t10_phong_chau` | Phong Châu | tuong_truyen | Con trưởng làm Hùng Vương, nước Văn Lang; giao long hại người bắt cá |
+| `t11_ben_yen` | Bến yên / Safe Waters | sang_tao | Giao long khiếp hình rồng, lặn sâu; dân lại xuống nước |
+| `t12_xam_minh` | Xăm mình / Ink Marks | tuong_truyen | Hùng Vương bảo dân lấy mực **châm** lên mình hình Long Quân và thủy quái (không phải "vẽ mình") |
+| `ket_2` | — | sang_tao | "Truyện họ Hồng Bàng xin tạm dừng ở đây." — không hứa bản 2.0 |
+
+### 8.6. Thư Tịch và nhãn
+
+Thêm 6 trang (41 trang): `van_hoa_au_co`, `van_hoa_chia_con`, `van_hoa_van_lang`, `van_hoa_xam_minh` (`tuong_truyen`); `trum_giao_long`
+(`tuong_truyen`, ghi rõ trận đánh là của game); `trum_phu_ngac_ngu` (`sang_tao`). Trang Âu Cơ nói rõ: trong tích nàng không đánh nhau; Áo Lông Tiên và
+Lông Vũ là của game (`sang_tao`). Âu Cơ không có trang phục riêng; hình cánh là áo lông chim xòe, không phải cánh bướm / chuồn kiểu tiên phương Tây.
+Đối chiếu nguồn: `docs/nghien-cuu/doi-chieu-lncq.md` §10. Từ cấm thêm (test): 山蠻, "man di", "mọi rợ", "người man".

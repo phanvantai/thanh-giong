@@ -528,7 +528,7 @@ thanh_tuu.tt21.ten,Đủ binh khí,Full Armoury
 thanh_tuu.tt21.mo_ta,Mở cả 4 vũ khí,Unlock all 4 weapons
 thanh_tuu.tt21.loi,"Lao, nỏ, rìu, ngọc: mỗi thứ một tích, đủ cả bốn mới đủ chuyện.","Javelin, crossbow, axe and pearl: four tales, and the story is whole."
 thanh_tuu.tt22.ten,Người mê truyền thuyết,Lorekeeper
-thanh_tuu.tt22.mo_ta,Mở đủ 30 trang Thư Tịch,Unlock all 30 Codex pages
+thanh_tuu.tt22.mo_ta,Mở 30 trang Thư Tịch,Unlock 30 Codex pages
 thanh_tuu.tt22.loi,"Truyện Lĩnh Nam chép trên giấy, sống trong lời kể bên bếp lửa.","Lĩnh Nam's tales were set down on paper, but they live by the hearth."
 thanh_tuu.tt23.ten,Bảy ngày thử thách,Seven Days of Trials
 thanh_tuu.tt23.mo_ta,Thắng 7 thử thách ngày (không cần liền),Win 7 Daily Trials (need not be in a row)
@@ -671,3 +671,106 @@ vk.riu_xeo.cap3,Cấp 3: tầm bay +24 px,Lv 3: flight range +24 px
 vk.riu_xeo.cap5,Cấp 5: lúc quay về nảy sang 1 quái gần,"Lv 5: on the way back, bounces to a nearby foe"
 vk.long_chau.cap3,Cấp 3: làm chậm 25%,Lv 3: slows foes by 25%
 vk.long_chau.cap5,Cấp 5: nảy thêm 2 quái (80% sát thương),Lv 5: bounces to 2 more foes (80% damage)
+ui.hud.chuong_4,Phong Châu,Phong Châu
+ui.ket.cam_on_2,Cảm ơn bạn đã cùng Âu Cơ giữ yên bến nước.,Thank you for keeping the waters safe with Âu Cơ.
+thanh_tuu.tt26.ten,Bến nước yên,Safe Waters
+thanh_tuu.tt26.mo_ta,Thắng chương 4,Win chapter 4
+thanh_tuu.tt26.loi,"Dân châm mực hình rồng, giao long khiếp sợ lặn sâu bỏ đi.","Inked with the dragon's form, the people sent the flood dragon into the deep."
+thanh_tuu.tt27.ten,Ác mộng bến nước,Nightmare Landing
+thanh_tuu.tt27.mo_ta,Thắng chương 4 ở Ác Mộng,Win chapter 4 on Nightmare
+thanh_tuu.tt27.loi,"Đêm bến Phong Châu nước đen như mực, mắt giao long vẫn sáng.","Night at Phong Châu: the water ink-black, the dragon's eyes still bright."
+au_co.ten,Âu Cơ,Lady Âu Cơ
+au_co.tien_khi,Tiên Khí,Fairy Qi
+au_co.goi_y.tien_khi_day,Tiên Khí đầy — chạm nhanh hai lần để khoác Áo Lông Tiên,Fairy Qi full — double-tap for the Fairy Feather Cloak
+au_co.goi_y.cham_dup,Chạm đúp để khoác Áo Lông Tiên,Double-tap for the Fairy Feather Cloak
+au_co.ao_long_tien.ten,ÁO LÔNG TIÊN,FAIRY FEATHER CLOAK
+au_co.ao_long_tien.mo_ta,"3 giây bất tử, tự bắn lông vũ, kết bằng Cánh Hạ","3 seconds unharmed, feathers fly on their own, ending in a Wing Strike"
+au_co.long_vu.ten,Lông Vũ,Feather
+au_co.long_vu.mo_ta,"Mỗi lần Né!, một chiếc lông tự tìm quái","Each Dodge! sends a feather homing on a foe"
+au_co.canh_ha.ten,Cánh Hạ,Wing Strike
+quai.ran_suoi.ten,Rắn Suối,Stream Snake
+quai.dia_trau.ten,Đỉa Trâu,Buffalo Leech
+quai.dia_con.ten,Đỉa Con,Leechling
+quai.cua_suoi.ten,Cua Suối,Stream Crab
+quai.ca_tre_gai.ten,Cá Trê Gai,Spiny Catfish
+quai.chuon_chuon_ot.ten,Chuồn Chuồn Ớt,Red Dragonfly
+quai.ngac_ngu.ten,Ngạc Ngư,Great Crocodile
+quai.giao_long.ten,Giao Long,Flood Dragon
+don.dop_bo,đớp bờ,bank snap
+don.rinh_can,rình cắn,lurking bite
+don.loat_quat,loạt quạt nước,water volley
+don.song,sóng vỗ,crashing wave
+don.ran_suoi.cham,lao mình,snake lunge
+pha.giao_long.1,Giao Long rình bến!,The Flood Dragon lurks at the ford!
+pha.giao_long.2,Giao Long trườn lên bờ!,The Flood Dragon crawls ashore!
+pha.giao_long.3,Giao Long gọi rắn suối!,The Flood Dragon calls the stream snakes!
+ch4.chum_muc,Chum mực,Ink Jar
+ch4.hinh_rong,Hình Rồng,Dragon Mark
+ch4.goi_y.chum_muc,"Chạm chum mực đang sáng để mang Hình Rồng — Giao Long nổi lên, chịu đòn mạnh hơn","Touch the glowing ink jar to bear the Dragon Mark — the Flood Dragon surfaces and takes more damage"
+ch4.goi_y.ngac_ngu,"Ngạc Ngư đớp theo vạch đỏ — lùi khỏi mép nước","The Great Crocodile snaps along the red line — step back from the water's edge"
+ui.goi_y.trum_giao_long,"Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!","The submerged Flood Dragon takes half damage — touch the glowing ink jar to bear the Dragon Mark!"
+ui.goi_y.trum_giao_long_pha_3,"Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng","Stream Snakes swarm in — the ink jars relight faster, keep the Dragon Mark"
+ui.hoa_rong.phu_trum_c4,lông tiên vây %s bên bến nước,feathers swarm the %s at the landing
+ui.hoa_rong.phu_c4,lông tiên bay khắp %s,feathers fly across %s
+thanh_tuu.tt28.ten,Hình Rồng,The Dragon's Image
+thanh_tuu.tt28.mo_ta,Mang Hình Rồng 3 lần trong một lượt,Bear the Dragon Mark 3 times in one run
+thanh_tuu.tt28.loi,"Mực châm hình rồng, giao long nhìn thấy mà lặn mất.","Pricked in ink, the dragon's form sends the flood dragon diving."
+ui.cai_dat.beta,Tính năng beta,Beta features
+ui.cai_dat.beta_mo,Đã mở Tính năng beta,Beta features unlocked
+ui.cai_dat.beta_dong,Đã tắt mọi tính năng beta,All beta features turned off
+ui.cai_dat.beta.1_1,Bọc trăm trứng (chương 4),The Hundred Eggs (chapter 4)
+ui.cai_dat.beta.1_2,Ngựa sắt — Thánh Gióng (chương 5),The Iron Horse — Saint Gióng (chapter 5)
+ui.hud.chuong_5,Vũ Ninh,Vũ Ninh
+ui.ket.cam_on_3,Cảm ơn bạn đã cùng Gióng giữ yên Vũ Ninh.,Thank you for keeping Vũ Ninh safe with Gióng.
+ui.ket_qua.thua_giong,Trận chưa thành,The battle is not yet won
+ui.ket_qua.bi_can,Bị cản bởi: %s,Held back by: %s
+ui.goi_y.ngua_sat,Đủ sức rồi — chạm nhanh hai lần để cưỡi Ngựa Sắt,Ready — double-tap to ride the Iron Horse
+ui.hoa_rong.phu_trum_c5,ngựa sắt xông vào %s giữa khói,the iron horse charges the %s through the smoke
+ui.hoa_rong.phu_c5,lửa ngựa sắt quét khắp %s,the iron horse's fire sweeps across %s
+thanh_tuu.tt29.ten,Thiên Tướng,The Heavenly General
+thanh_tuu.tt29.mo_ta,Thắng chương 5,Win chapter 5
+thanh_tuu.tt29.loi,"Giặc tan chạy, kẻ còn lại quỳ xin hàng; khói binh đao tan trên núi Trâu Sơn.","The raiders fled and the rest knelt; the smoke of war cleared from Mount Trâu Sơn."
+thanh_tuu.tt30.ten,Ác mộng Vũ Ninh,Nightmare at Vũ Ninh
+thanh_tuu.tt30.mo_ta,Thắng chương 5 ở Ác Mộng,Win chapter 5 on Nightmare
+thanh_tuu.tt30.loi,"Đêm Vũ Ninh khói đặc như mực, lửa ngựa sắt vẫn rực.","Night at Vũ Ninh: smoke thick as ink, the iron horse's fire still blazing."
+thanh_tuu.tt31.ten,Tre đằng ngà,Ivory Bamboo
+thanh_tuu.tt31.mo_ta,Nhổ Tre Ngà 3 lần trong một lượt,Pull up Ivory Bamboo 3 times in one run
+thanh_tuu.tt31.loi,"Tre bên đường bị lửa ngựa sắt táp, ngả màu vàng ngà.","Scorched by the iron horse's fire, the roadside bamboo turned ivory-gold."
+thanh_giong.ten,Thánh Gióng,Saint Gióng
+thanh_giong.ngua_sat.ten,NGỰA SẮT,IRON HORSE
+thanh_giong.ngua_sat.mo_ta,"Cưỡi ngựa sắt phun lửa lao vào quân yêu, kết bằng cú dậm lửa","Ride the fire-breathing iron horse into the fiends, ending in a fiery stomp"
+thanh_giong.lon_bong.ten,Lớn Bổng,Growing Mighty
+thanh_giong.lon_bong.mo_ta,"Mỗi phòng chiến đấu xong: +2 máu tối đa và hồi 2 máu (tối đa +30)","Each battle room cleared: +2 max health and heal 2 (up to +30)"
+thanh_giong.goi_y.cham_dup,Chạm đúp để cưỡi Ngựa Sắt,Double-tap to ride the Iron Horse
+thanh_giong.goi_y.ngua_sat_day,Khí đầy — chạm nhanh hai lần để cưỡi Ngựa Sắt,Energy full — double-tap to ride the Iron Horse
+thanh_giong.tre_nga.ten,Tre Ngà,Ivory Bamboo
+quai.loc_lua.ten,Lốc Lửa,Fire Whirl
+quai.bu_nhin_rom.ten,Bù Nhìn Rơm,Straw Effigy
+quai.rom_chay.ten,Rơm Cháy,Burning Straw
+quai.chau_chau_lua.ten,Châu Chấu Lửa,Fire Locust
+quai.qua_khoi.ten,Quạ Khói,Smoke Crow
+quai.moi_dat.ten,Mối Đất,Earth Termite
+quai.chau_chau_chua.ten,Châu Chấu Chúa,Locust King
+quai.yeu_khoi_binh.ten,Yêu Khói Binh,War Smoke Demon
+don.quat_lua,quạt lửa,fire fan
+don.goi_bay,gọi bầy,swarm call
+don.vong_khoi,khói sập,collapsing smoke
+don.quat_khoi,loạt quạt khói,smoke volley
+don.lao_khoi,lao khói,smoke charge
+don.song_khoi,sóng khói,smoke wave
+don.loc_lua.cham,xoáy lửa,fire spin
+don.rom_chay.cham,lửa rơm,straw flame
+don.chau_chau_lua.cham,lao cắn,diving bite
+don.qua_khoi.no_toa,khói tỏa,smoke burst
+don.moi_dat.cham,cắn,bite
+pha.yeu_khoi_binh.1,Gươm sắt xông lên!,The iron sword charges!
+pha.yeu_khoi_binh.2,Khói binh dày đặc — tìm bụi tre!,The war smoke thickens — find the bamboo!
+pha.yeu_khoi_binh.3,Ta là Thiên Tướng!,I am a heavenly general!
+ch5.bui_tre,Bụi tre,Bamboo Clump
+ch5.tre_nga,Tre Ngà,Ivory Bamboo
+ch5.thien_tuong,Ta là Thiên Tướng!,I am a heavenly general!
+ch5.goi_y.bui_tre,"Tới bụi tre đang sáng để nhổ Tre Ngà — Yêu Khói Binh chịu đòn mạnh hơn","Reach the glowing bamboo clump to pull up Ivory Bamboo — the War Smoke Demon takes more damage"
+ch5.goi_y.chau_chau_chua,"Châu Chấu Chúa vồ theo vạch đỏ — nấp sau tảng đá cho nó đâm vào","The Locust King pounces along the red line — hide behind a boulder so it crashes"
+ui.goi_y.trum_yeu_khoi_binh,"Tới bụi tre đang sáng để nhổ Tre Ngà — có Tre Ngà, Yêu Khói Binh chịu đòn gấp rưỡi!","Reach the glowing bamboo clump for Ivory Bamboo — with it, the War Smoke Demon takes half again more damage!"
+ui.goi_y.trum_yeu_khoi_binh_pha_2,"Khói dày — Yêu Khói Binh chỉ chịu nửa đòn, trừ khi có Tre Ngà","Thick smoke — the War Smoke Demon takes half damage unless you hold Ivory Bamboo"
+ui.goi_y.trum_yeu_khoi_binh_pha_3,"Lốc Lửa kéo tới — bụi tre sáng lại nhanh hơn, giữ Tre Ngà","Fire Whirls rush in — the bamboo relights faster, keep the Ivory Bamboo"

@@ -73,6 +73,23 @@ Mọi quyết định khi phân vân đều so với bốn trụ cột này, the
 **Để sau 1.0**: Âu Cơ chơi được và chương 4 "Bọc trăm trứng" (1.1); chế độ vô tận "Tháp Trống Đồng" (1.2); Thánh Gióng, Sơn Tinh – Thủy Tinh
 (2.0); bảng xếp hạng trực tuyến. Mạch truyện nối tiếp được vì lời kết 1.0 là cảnh Long Quân gặp Âu Cơ.
 
+**1.1 "Bọc trăm trứng" — đã làm (04/11/2026, biên bản `docs/10-ban-mo-rong-1-1.md`)**. Thêm vào bảng trên, phần còn lại giữ nguyên:
+
+| Hạng mục | 1.1 thêm | Chi tiết ở |
+|---|---|---|
+| Chương | Chương 4 **Phong Châu** (20 phòng, nhịp cũ); mở khi thắng chương 3 Thường. Thử thách ngày vẫn `1 + seed % 3` | 03 §8, 10 §4 |
+| Sơ đồ | 10 sơ đồ `c4_01`–`c4_10` dùng lại bố cục / nền c3 (nhuộm `c4`), `c4_phu` dùng lại nền `c1_phu`, nền mới duy nhất `c4_tru` Bến Nước | 03 §8.1 |
+| Quái | 5 quái nước (+ Đỉa Con), đều `sang_tao` | 03 §8.2 |
+| Trùm phụ / trùm | **Ngạc Ngư** (phòng 10) / **Giao Long** + chum mực → Hình Rồng (phòng 20; lặn đi, không chết) | 03 §8.3–8.4 |
+| Nhân vật | **Âu Cơ** chơi được, suy từ chương (chương 4 luôn là Âu Cơ; không màn chọn nhân vật, không `save_version` mới): Tiên Khí, Lông Vũ, Áo Lông Tiên | 10 §7 |
+| Tranh truyện | 8 → **12** + lời kết `ket_2` (t9–t12) | 03 §8.5 |
+| Thư Tịch / thành tựu | 30 → **41** trang (6 trang chương 4 + quái); thành tựu chương 4 (tt26–tt28) | 03 §8.6, 04 §5 |
+| Nhạc | `nh_c4` (sinh bằng `tools/sinh_am`, hợp nhất ở nhánh chính; thiếu thì dùng `nh_c3` — 10 §4 #15) | 06 §7 |
+
+Không đổi: Hóa Rồng của Long Quân (giữ nguyên từng dòng — bản phát lại 1.0 khớp băm), số chương 1–3, `src/monetization/` (1.0.1 làm riêng).
+"Gọi Bố ơi" cắt khỏi 1.1. Hình trên Pixel 3 và AAB ≤ 150 MB: chờ buổi chơi thử của chủ dự án
+(`bao-cao/choi-thu/2026-11-04-checklist-choi-thu-1.1.md`).
+
 ## 6. Điều không làm ở 1.0
 
 Không máy chủ, không tài khoản, không PvP, không thể lực, không gacha/hộp may rủi, không lịch đăng nhập, không nhiệm vụ hằng ngày, không

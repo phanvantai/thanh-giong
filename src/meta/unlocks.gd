@@ -10,7 +10,9 @@ extends RefCounted
 ##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
 
 const CHAPTERS_PATH := "res://assets/data/chuong.json"
-const CHAPTER_COUNT := 3
+## Số chương tối đa (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3; bản 1.2: 5 — chương 5 "Vũ Ninh", docs/11 §2 #1). Số thẻ thật
+## ở Chọn chương = `chapter_count()` (tính năng beta tắt → 3). Chương chưa có hàng trong chuong.json → "sap_co".
+const CHAPTER_COUNT := 5
 const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
 
 ## Tính năng của Làng theo thứ tự hiện (nhà trong cảnh trước, ô lưới dưới sau) và số lượt đã chơi cần có (05 §7.2).
@@ -59,24 +61,56 @@ static func forge_open(profile: Dictionary) -> bool:
 	return int(profile.get("vo_so", 0)) >= LO_DUC_SHELLS
 
 
-## Chương đã có nội dung chơi được (`assets/data/chuong.json` › chuong[].id). M2: [1].
+## Chương đã có nội dung chơi được (`assets/data/chuong.json` › chuong[].id). Chương mang khóa "beta" chỉ có khi tính năng beta bật
+## (TinhNangBeta, docs/10 §11) — tắt thì như 1.0: [1, 2, 3].
 static func built_chapters() -> Array:
 	if _built_cache.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHAPTERS_PATH)) if FileAccess.file_exists(CHAPTERS_PATH) else null
 		if parsed is Dictionary:
 			for c: Variant in (parsed as Dictionary).get("chuong", []):
-				if c is Dictionary:
+				if c is Dictionary and TinhNangBeta.cho_phep(c):
 					_built_cache.append(int((c as Dictionary).get("id", 0)))
 		if _built_cache.is_empty():
 			_built_cache.append(1)
 	return _built_cache
 
 
-## Luật mở chương (02 §9): chương 1 có sẵn, chương n+1 mở khi thắng chương n ở Thường.
+static func clear_cache() -> void:
+	_built_cache.clear()
+
+
+## Thẻ ở Chọn chương = các chương có nội dung theo thứ tự (beta tắt hết → [1, 2, 3] như 1.0; chỉ bật "1.2" → [1, 2, 3, 5]).
+static func card_chapters() -> Array:
+	var out := built_chapters().duplicate()
+	out.sort()
+	return out
+
+
+## Số thẻ ở Chọn chương (= card_chapters().size()).
+static func chapter_count() -> int:
+	return card_chapters().size()
+
+
+## Chương có nội dung liền trước chương `n` (0 nếu không có). Chương mở khi thắng chương này ở Thường.
+static func previous_chapter(n: int) -> int:
+	var prev := 0
+	for c: Variant in card_chapters():
+		if int(c) < n and int(c) > prev:
+			prev = int(c)
+	return prev
+
+
+## Luật mở chương (02 §9): chương 1 có sẵn, mỗi chương mở khi thắng ở Thường chương CÓ NỘI DUNG liền trước (beta tắt bản 1.1
+## mà bật 1.2 → chương 5 mở khi thắng chương 3; docs/10 §11) (chương 4: thắng chương 3 Thường; Ác Mộng
+## chương 4 mở khi thắng chương 4 — `nightmare_available`, docs/10 §4 #3). Bản 1.2 (docs/11 §2 #10): chương ĐÃ THẮNG thì luôn mở — tắt
+## bản 1.1 sau khi đã thắng chương 5 qua chương 4 vẫn giữ chương 5 mở (hai bản bật / tắt độc lập).
 static func chapter_unlocked(profile: Dictionary, n: int) -> bool:
-	if n <= 1:
+	if n <= 1 or chapter_won(profile, n):
 		return true
-	return _has_int(profile.get("chuong_thang", []), n - 1)
+	var prev := previous_chapter(n)
+	if prev == 0 or not built_chapters().has(n):
+		prev = n - 1   # chương chưa có nội dung (sap_co) / không có chương trước: luật gốc
+	return _has_int(profile.get("chuong_thang", []), prev)
 
 
 ## "mo" chơi được · "khoa" chưa thắng chương trước (thẻ tối + "Thắng chương trước để mở") · "sap_co" đã mở theo luật nhưng chưa có nội dung.

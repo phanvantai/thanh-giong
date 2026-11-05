@@ -9,6 +9,9 @@ extends Control
 ## Công tắc Thường / Ác Mộng chỉ hiện khi chương đã thắng Thường. Hàng vũ khí 4 ô (02 §6): đã mở có cấp và chọn được, chưa mở là bóng
 ## (`ui/man/vu_khi_lon.png › <id>_khoa`; chạm thì dòng mô tả nói điều kiện mở). Nút **VÀO** → `start_requested({chuong, do_kho, vu_khi})`.
 ##
+## Thẻ = Unlocks.card_chapters() (chương có nội dung, lọc theo công tắc beta — docs/10 §11). Bản 1.1: thẻ IV dùng lại hình thẻ III nhuộm
+## chàm; bản 1.2: thẻ V dùng lại hình thẻ I nhuộm ấm (CARD_REUSE). Chương chưa có hàng trong chuong.json → không có thẻ.
+##
 ## Ví dụ (main.gd):
 ##   var cs := ChapterSelect.new(); cs.safe_top = _safe_top; cs.choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
 ##   cs.start_requested.connect(func(c: Dictionary) -> void: ...); cs.back_requested.connect(...); add_child(cs)
@@ -27,7 +30,12 @@ const CARD := Vector2(160, 240)
 const SIDE_SCALE := 0.82
 const SIDE_DX := 122.0                  # tâm thẻ bên cách tâm thẻ giữa (px logic) — thẻ bên lộ ≈ 1/3 ở màn 270
 const SWIPE_PX := 24.0
-const ROMAN: PackedStringArray = ["I", "II", "III"]
+const ROMAN: PackedStringArray = ["I", "II", "III", "IV", "V", "VI"]
+## Tờ thẻ chỉ có 3 hình (chuong_1..3 + bản _khoa). Chương sau dùng lại hình của chương có sẵn, nhuộm khác (bản 1.1, docs/10 §4 #14:
+## Phong Châu là đất trung du nên dùng lại thẻ rừng chương 3, nhuộm chàm — không thêm hình mới; bản 1.2, docs/11 §2 #11: Vũ Ninh ban
+## ngày dùng lại thẻ biển chương 1, nhuộm ấm lửa binh đao). n → [ô gốc 0-based, màu nhuộm]. Số La Mã theo số chương (thẻ V cả khi 1.1 tắt).
+const CARD_ART_COUNT := 3
+const CARD_REUSE := {4: [2, Color(0.74, 0.86, 1.0)], 5: [0, Color(1.0, 0.84, 0.66)]}
 const SLOT := Vector2(44, 44)
 
 var safe_top: float = 0.0
@@ -64,7 +72,7 @@ func _ready() -> void:
 	choice = choice.duplicate()
 	if Unlocks.chapter_state(Profile.data(), int(choice.get("chuong", 1))) != "mo":
 		choice["chuong"] = 1
-	_index = clampi(int(choice.get("chuong", 1)) - 1, 0, Unlocks.CHAPTER_COUNT - 1)
+	_index = maxi(0, Unlocks.card_chapters().find(int(choice.get("chuong", 1))))
 	_build_top(vp)
 	_card_y = safe_top + 44.0 + roundf(maxf(0.0, vp.y - safe_top - 480.0) * 0.35)   # máy dài: dời khối xuống, bớt khoảng trống trên VÀO
 	_build_cards(vp)
@@ -118,8 +126,9 @@ func _build_cards(vp: Vector2) -> void:
 	_cards_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cards_root)
 	var profile := Profile.data()
-	for i in Unlocks.CHAPTER_COUNT:
-		var n := i + 1
+	var cards := Unlocks.card_chapters()
+	for i in cards.size():
+		var n: int = cards[i]
 		var st := Unlocks.chapter_state(profile, n)
 		var b := Button.new()
 		b.name = "The_%d" % n
@@ -131,12 +140,21 @@ func _build_cards(vp: Vector2) -> void:
 		b.tooltip_text = chapter_name(n)
 		b.size = CARD
 		b.pivot_offset = CARD / 2.0
-		var cell := UiKit.cell(THE, i + (3 if st == "khoa" else 0))
+		var art := i
+		var tint := Color.WHITE
+		if i >= CARD_ART_COUNT:
+			var reuse: Array = CARD_REUSE.get(n, [CARD_ART_COUNT - 1, Color.WHITE])
+			art = int(reuse[0])
+			tint = reuse[1]
+		var cell := UiKit.cell(THE, art + (CARD_ART_COUNT if st == "khoa" else 0))
 		if cell != null:
-			b.add_child(UiKit.icon_rect(cell, CARD))
+			var art_rect := UiKit.icon_rect(cell, CARD)
+			art_rect.name = "HinhThe"
+			art_rect.self_modulate = tint
+			b.add_child(art_rect)
 		var meta := UiKit.meta_of(THE)
 		var o := _r2(meta.get("o_so_px", [44, 44, 110, 106]))
-		var num := UiKit.label(ROMAN[i], 14, UiKit.GIAY, true)
+		var num := UiKit.label(ROMAN[n - 1] if n - 1 < ROMAN.size() else str(n), 14, UiKit.GIAY, true)
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		num.position = o.position * K
@@ -221,7 +239,7 @@ func _on_card_pressed(i: int) -> void:
 
 ## Đổi thẻ ở giữa (vuốt / chạm thẻ bên / kịch bản `nut <tên chương>`).
 func set_index(i: int) -> void:
-	var j := clampi(i, 0, Unlocks.CHAPTER_COUNT - 1)
+	var j := clampi(i, 0, Unlocks.chapter_count() - 1)
 	if j == _index:
 		return
 	UiKit.ui_sound(self)
@@ -344,7 +362,7 @@ func _on_weapon(id: String) -> void:
 func _refresh(animate: bool) -> void:
 	_layout_cards(animate)
 	var profile := Profile.data()
-	var n := _index + 1
+	var n := _chuong_giua()
 	var st := Unlocks.chapter_state(profile, n)
 	_toggle_row.visible = st == "mo" and Unlocks.nightmare_available(profile, n)
 	var nightmare := str(choice.get("do_kho", "thuong")) == "ac_mong"
@@ -374,24 +392,30 @@ func _refresh(animate: bool) -> void:
 
 
 func _on_go() -> void:
-	if Unlocks.chapter_state(Profile.data(), _index + 1) != "mo":
+	if Unlocks.chapter_state(Profile.data(), _chuong_giua()) != "mo":
 		return
 	UiKit.ui_sound(self)
 	var c := choice.duplicate()
-	c["chuong"] = _index + 1
+	c["chuong"] = _chuong_giua()
 	start_requested.emit(c)
 
 
 ## Lựa chọn hiện tại cho kịch bản `kiem lua_chon`: thẻ đang ở giữa + trạng thái (Unlocks.chapter_state), độ khó, vũ khí —
 ## "the=1:mo,do_kho=thuong,vu_khi=lao_dong"; thẻ chương 2 chưa mở: "the=2:khoa,...".
 func choice_text() -> String:
-	var n := _index + 1
+	var n := _chuong_giua()
 	return "the=%d:%s,do_kho=%s,vu_khi=%s" % [n, Unlocks.chapter_state(Profile.data(), n), str(choice.get("do_kho", "thuong")),
 		str(choice.get("vu_khi", "lao_dong"))]
 
 
 func centered_chapter() -> int:
-	return _index + 1
+	return _chuong_giua()
+
+
+## Chương của thẻ đang ở giữa (thẻ theo Unlocks.card_chapters(): tính năng beta tắt có thể bỏ trống số, vd [1, 2, 3, 5]).
+func _chuong_giua() -> int:
+	var cards := Unlocks.card_chapters()
+	return int(cards[clampi(_index, 0, cards.size() - 1)]) if not cards.is_empty() else 1
 
 
 static func chapter_name(n: int) -> String:

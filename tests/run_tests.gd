@@ -36,6 +36,7 @@ func _init() -> void:
 			if not name.begins_with("test_"):
 				continue
 			current = "%s::%s" % [f, name]
+			TinhNangBeta.ep(true)   # bộ test chạy với tính năng beta (bản 1.1) bật; test_tinh_nang_beta.gd kiểm cả lúc tắt (docs/10 §11)
 			if filter != "" and current.find(filter) < 0:
 				continue
 			var ok: Variant = obj.call(name, self)

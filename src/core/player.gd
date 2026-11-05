@@ -4,6 +4,8 @@ extends RefCounted
 ## thả tay 0,08 s thì tự đánh, mỗi đòn 0,10 s ra tay (di chuyển thì hủy, không tốn hồi đòn), hồi đòn chạy cả khi chạy.
 ## Mọi số lấy từ assets/data/nguoi_choi.json + vu_khi.json qua `World.rules`; chỉ số dẫn xuất ở `stats` (kỹ năng sửa qua SkillEffects).
 ## Hóa Rồng (02 §3): logic ở `LongKhi` (src/core/long_khi.gd); thân rồng là `dragon_chain` (Chain 4 đốt, view vẽ).
+## 1.1 (docs/10 §7): `nhan_vat` = "au_co" → cùng thân này là Âu Cơ: thanh `long_khi` là **Tiên Khí**, trạng thái `DRAGON` là **tuyệt chiêu**
+## chung (Hóa Rồng của Long Quân / Áo Lông Tiên của Âu Cơ — `is_ultimate()`), LongKhi rẽ nhánh theo `LongKhi.kieu(p)`.
 
 enum State { STANDING, MOVING, WINDUP, ATTACKING, DRAGON, DEAD }
 
@@ -30,6 +32,9 @@ var shots_fired: int = 0        # số đòn chính đã bắn trong lượt (S�
 # --- M2 ---
 var shield_hits: int = 0        # Trống Hộ Mệnh (Mặt Trống): số đòn khiên còn chặn trong phòng trùm phụ / trùm
 var room_hit_taken: bool = false  # đã mất máu trong phòng này chưa (Rùa Che: đòn đầu tiên mỗi phòng giảm 50% / 100%)
+# --- 1.1 Âu Cơ / 1.2 Thánh Gióng (World._init_common đặt từ RunState.nhan_vat; chỉ vào băm khi là Âu Cơ — Gióng: RunState.lon_bong) ---
+var nhan_vat: String = RunState.LAC_LONG_QUAN
+var feather_cd: int = 0         # Áo Lông Tiên: số bước tới loạt lông kế (0 = bắn ở bước này)
 
 # --- Hóa Rồng (LongKhi) ---
 var dragon_chain: Chain = null  # thân rồng nước (đốt 0 = đầu = pos); null khi không hóa
@@ -47,6 +52,38 @@ var stats: Dictionary = {}
 
 func state_name() -> String:
 	return STATE_NAMES[state]
+
+
+## Lượt này là Âu Cơ (1.1).
+func is_au_co() -> bool:
+	return nhan_vat == RunState.AU_CO
+
+
+## Lượt này là Thánh Gióng (1.2, docs/11 §2 #3): tuyệt chiêu Ngựa Sắt = Hóa Rồng (`LongKhi.kieu` = "rong", `is_au_co()` false).
+func is_thanh_giong() -> bool:
+	return nhan_vat == RunState.THANH_GIONG
+
+
+## Lớn Bổng (1.2, docs/11 §2 #4 — 兒身驟大, N1): sạch một phòng chiến đấu (`RoomRunner.COMBAT_TYPES`) → +`mau_moi_phong` máu tối đa
+## (tới trần `tran` cộng dồn trong lượt, `RunState.lon_bong`) rồi hồi `hoi_moi_phong` (vẫn hồi khi đã chạm trần). World.push_event gọi
+## ở `room_cleared`. Trả số máu tối đa vừa thêm. Ví dụ: Gióng 80 máu sạch 8 phòng chiến đấu → 96 máu tối đa ở phòng 10.
+func lon_bong(world: World, room_type: String) -> int:
+	if not is_thanh_giong() or state == State.DEAD or not RoomRunner.COMBAT_TYPES.has(room_type):
+		return 0
+	var t := World.char_table(world.rules, nhan_vat)
+	var per := maxi(0, int(RulesData.num(t, "lon_bong/mau_moi_phong", 2.0)))
+	var cap := maxi(0, int(RulesData.num(t, "lon_bong/tran", 30.0)))
+	var add := clampi(cap - world.state.lon_bong, 0, per)
+	if add > 0:
+		world.state.lon_bong += add
+		hp_max += add
+	world.heal_player(maxi(0, int(RulesData.num(t, "lon_bong/hoi_moi_phong", 2.0))))
+	return add
+
+
+## Cờ chung "đang tuyệt chiêu" (Hóa Rồng hoặc Áo Lông Tiên) — kỹ năng, AI, HUD, view đọc cờ này thay cho tên Hóa Rồng.
+func is_ultimate() -> bool:
+	return state == State.DRAGON
 
 
 func is_vulnerable() -> bool:
@@ -162,9 +199,9 @@ func _tick_attack(world: World, move: Vector2) -> void:
 				cooldown = 0.0  # mục tiêu chết và hết quái: hủy đòn như khi di chuyển (không tốn hồi đòn, không tính đòn)
 
 
-## Hóa Rồng (02 §3): thân rồng, chạm quái, xóa đạn, sóng nước — LongKhi.tick_dragon.
+## Tuyệt chiêu: Hóa Rồng (02 §3 — thân rồng, chạm quái, xóa đạn, sóng nước) hoặc Áo Lông Tiên (docs/10 §7) — LongKhi.tick_ultimate.
 func _tick_dragon(world: World, move: Vector2) -> void:
-	LongKhi.tick_dragon(world, self, move)
+	LongKhi.tick_ultimate(world, self, move)
 
 
 func _try_ultimate(world: World) -> void:
@@ -176,7 +213,7 @@ func _try_ultimate(world: World) -> void:
 	if state == State.WINDUP:
 		world.push_event(Events.ATTACK_CANCELLED, {"reason": "dragon"})
 		cooldown = 0.0
-	LongKhi.start_dragon(world, self)
+	LongKhi.start_ultimate(world, self)
 
 
 ## Cộng Long Khí (nhân `(1 + Σ%nhanh)` = stats.lk_mult). Đầy thì báo một lần. Không tích khi đang Hóa Rồng / đã chết (02 §14).
@@ -213,10 +250,14 @@ func reset_for_room(start: Vector2) -> void:
 	dragon_hits = {}
 	dragon_retarget = 0
 	dragon_has_goal = false
+	feather_cd = 0
 
 
 func hash_parts() -> Array:
-	return [pos, vel, state, hp, hp_max, long_khi, stand_steps, windup_steps, cooldown, invuln_steps,
+	var parts: Array = [pos, vel, state, hp, hp_max, long_khi, stand_steps, windup_steps, cooldown, invuln_steps,
 		dragon_steps, near_miss_cd_steps, spike_steps, shots_fired, facing, target_uid, target_cell,
 		dragon_chain.hash_parts() if dragon_chain != null else null, World.canonical(dragon_hits), dragon_retarget,
 		dragon_goal, dragon_has_goal, shield_hits, room_hit_taken]
+	if is_au_co():
+		parts.append_array([nhan_vat, feather_cd])   # chỉ Âu Cơ: băm Long Quân như 1.0
+	return parts

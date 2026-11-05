@@ -128,6 +128,8 @@ func modify_stats(w: World, s: Dictionary) -> void:
 		s["crit_chance"] = float(s["crit_chance"]) + float(n) * pv(tp, "ti_le", n, 0.1)
 		s["crit_bonus"] = float(s["crit_bonus"]) + float(n) * pv(tp, "st", n, 0.25)
 	# Σ%nhanh Long Khí: Hơi Rồng 40%/lần, Lông Chim Lạc 50%. Hóa Rồng +0,5 s mỗi Hơi Rồng (lõi không tự cộng — API.md §1).
+	# 1.1: `dragon_steps` / `lk_mult` là khóa CHUNG của tuyệt chiêu — Âu Cơ (LongKhi.apply_tien_stats) đệm thời gian Áo Lông Tiên và Tiên Khí
+	# vào cùng khóa, nên Hơi Rồng / Lông Chim Lạc / Vảy Rồng Mẹ áp nguyên cho Áo Lông Tiên. Trạng thái đọc qua cờ chung `player.is_ultimate()`.
 	n = _n(w, "tr_hoi_rong")
 	if n > 0:
 		var tp := params(w, "tr_hoi_rong")
@@ -175,7 +177,7 @@ static func _weapon_trait(s: Dictionary, tr: Variant) -> void:
 func on_pick(w: World, id: String) -> void:
 	match id:
 		"moc_mau_cay":
-			var base := float(MetaEffects.start_hp_max(w.rules, w.state, int(w.rules.p("mau_toi_da", 100.0))))
+			var base := float(MetaEffects.start_hp_max(w.rules, w.state, int(w.char_p("mau_toi_da", 100.0))))   # 1.1: máu gốc của nhân vật
 			var add := roundi(base * pv(params(w, id), "mau_toi_da", _n(w, id), 0.2))
 			_raise_hp(w, add)
 		"tho_nui_vung":
@@ -582,7 +584,7 @@ func tick(w: World) -> void:
 func _tick_lien_xa(w: World, fighting: bool) -> void:
 	if _lien_xa.is_empty():
 		return
-	if not fighting or w.player.state == Player.State.DRAGON:
+	if not fighting or w.player.is_ultimate():
 		_lien_xa.clear()
 		return
 	var i := 0
@@ -792,7 +794,7 @@ func _tick_quake(w: World, fighting: bool) -> void:
 	if _rung_cd > 0:
 		_rung_cd -= 1
 	var p := w.player
-	if not fighting or p.state == Player.State.DRAGON or _rung_cd > 0:
+	if not fighting or p.is_ultimate() or _rung_cd > 0:
 		return
 	var tp := params(w, "tho_rung_dat")
 	if p.stand_steps < World.steps(float(tp.get("dung_yen", 1.5))):

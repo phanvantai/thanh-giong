@@ -612,6 +612,8 @@ def _ky_nang_than(rng):
           dinh_db=-4.0, toi_da=2, cach_ms=150, cao_do=0.02, nhom="m1_them", uu_tien=2,
           su_kien=[("skill_proc", {"id": "tk_trong_dong"}),
                    # Chiêng Đồng: tiếng chiêng mỗi 10 s (cùng họ chiêng cửa mở, nhỏ hơn) — xem luật của sfx_cua_mo
+                   # 1.1 Cánh Hạ (kết Áo Lông Tiên của Âu Cơ, sự kiện dragon_wave kieu "tien"): "tùng" đồng cao hơn — không tiếng sóng rồng
+                   ("dragon_wave", {"kieu": "tien"}, {"cao_do": 1.15}),
                    ])
 def _trong_danh(rng):
     tung = nc.trong_dong(1.0, 72.0, 1.6, f_kl=300.0, rng=rng, tat=0.55)
@@ -731,7 +733,11 @@ def _dau_chay(rng):
 
 
 @hieu_ung("sfx_vo_dau_no", "Nổ dầu rái \"ầm — phừng\" + mảnh sành — vò dầu nổ (hai phe)", dinh_db=-3.0, cach_ms=70, toi_da=3,
-          uu_tien=3, nhuong_nhac=(-4.0, 0.5), nhom="m1_vat_the", su_kien=[("prop_exploded", {})])
+          uu_tien=3, nhuong_nhac=(-4.0, 0.5), nhom="m1_vat_the",
+          su_kien=[("prop_exploded", {}),
+                   # 1.2 kết Ngựa Sắt của Thánh Gióng (dragon_wave nhan_vat "thanh_giong"): lửa "ầm — phừng", trầm hơn —
+                   # không tiếng sóng vỡ của Hóa Rồng
+                   ("dragon_wave", {"nhan_vat": "thanh_giong"}, {"cao_do": 0.9})])
 def _vo_dau_no(rng):
     dai = 1.4
     n = so_mau(dai)
@@ -914,7 +920,9 @@ def _so_ngoc(rng):
 
 
 @hieu_ung("sfx_nhu_vang", "Nhũ vàng: lá kim nhũ sột soạt + rải chuông đồng lấp lánh — kèm Hóa Rồng, kỹ năng Thần, thẻ Thần",
-          dinh_db=-9.0, toi_da=2, cach_ms=150, cao_do=0.0, uu_tien=2, nhom="m1_vat_the")
+          dinh_db=-9.0, toi_da=2, cach_ms=150, cao_do=0.0, uu_tien=2, nhom="m1_vat_the",
+          # 1.1 Áo Lông Tiên (dragon_started kieu "tien"): nhũ vàng một mình, to hơn — Âu Cơ không gầm rồng
+          su_kien=[("dragon_started", {"kieu": "tien"}, {"db": 4.0})])
 def _nhu_vang(rng):
     # Khác sfx_quai_hien (sin cao ngẫu nhiên): rải 8 nốt ngũ cung đi lên C6 → F7 nhanh (25 ms) bằng chuông đồng có bội
     # không điều hòa (ấm, "vàng"), + lá nhũ sột soạt (xung thưa 4–10 kHz), + đuôi hai bội lệch nhau đập 6 Hz (lung linh, không
@@ -1040,6 +1048,56 @@ def _trum_gam(rng):
 
 
 # ---------------------------------------------------------------------------
+# Bản 1.2 "Ngựa sắt" (docs/11 §2 #3): Ngựa Sắt của Thánh Gióng dùng đúng lõi Hóa Rồng (`kieu` "rong") nên sự kiện
+# giống hệt — audio.gd thêm trường `nhan_vat` (đọc từ World) vào dragon_started / dragon_wave khi KHÔNG phải Long Quân,
+# luật `{"nhan_vat": "thanh_giong"}` đứng trước luật chung → Gióng không gầm rồng, không sóng vỡ.
+# ---------------------------------------------------------------------------
+@hieu_ung("sfx_vo_ngua", "Vó ngựa sắt phi \"cộc-cộc-CỘC\" + lửa phụt — Thánh Gióng cưỡi Ngựa Sắt (thay tiếng gầm Hóa Rồng)",
+          dinh_db=-3.0, toi_da=1, cao_do=0.03, nhom="m1_them", uu_tien=3, nhuong_nhac=(-5.0, 1.6),
+          su_kien=[("dragon_started", {"nhan_vat": "thanh_giong"})],
+          kem=[["sfx_nhu_vang", -4.0, 1.0]])   # 06 §0: khoảnh khắc "đã" = in nhũ vàng, như Hóa Rồng
+def _vo_ngua(rng):
+    dai = 2.0
+    n = so_mau(dai)
+    t = thoi_gian(n)
+    ra = np.zeros(n)
+    # 3 nhịp phi nước đại (mỗi nhịp 3 vó so le "cộc-cộc-CỘC"), dồn nhanh dần; vó sắt = thịch trầm + keng sắt không điều
+    # hòa (gang đúc: bội 1 : 2,3 : 3,9 : 5,6) + tách giòn — phần nghe được trên loa điện thoại là keng và tách
+    vt = 0.0
+    for nhip, cach in enumerate((0.30, 0.26, 0.22)):
+        for k, luc in enumerate((0.55, 0.7, 1.0)):
+            f_keng = 1450.0 + 180.0 * float(rng.uniform(-1, 1)) - 120.0 * k
+            vo = tron((thich(150.0, 55.0, 0.05, 0.3), 0.9),
+                      (kim_loai(f_keng, 0.06, (1.0, 2.3, 3.9, 5.6), (1.0, 0.55, 0.3, 0.15)), 0.55),
+                      (tach(rng, 900.0, 4000.0, 0.008, 0.05), 0.6))
+            dat(ra, vo * luc * (0.8 + 0.1 * nhip), so_mau(vt + k * cach * 0.28))
+        vt += cach
+    # lửa phụt (miệng ngựa sắt phun lửa — N7): dải nhiễu quét 500 → 3200 → 900 Hz bùng ở 0,75 s + lép bép tắt dần
+    t0 = 0.72
+    k = so_mau(dai - t0)
+    tk = thoi_gian(k)
+    fc = 500.0 + 2700.0 * np.exp(-((tk - 0.1) / 0.14) ** 2) + 400.0 * np.exp(-tk / 0.5)
+    phut = svf(nhieu(k, rng), fc, 0.9, "dai") * np.clip(tk / 0.04, 0, 1) * np.exp(-np.maximum(tk - 0.18, 0) / 0.35)
+    phut /= np.max(np.abs(phut)) + 1e-9
+    gam = loc_dai(nhieu(k, rng), 150.0, 600.0) * np.clip(tk / 0.05, 0, 1) * np.exp(-tk / 0.4)
+    gam /= np.max(np.abs(gam)) + 1e-9
+    lep = np.zeros(k)
+    for _ in range(45):
+        v = int(abs(rng.normal(0.25, 0.3)) * SR)
+        m = 25 + int(rng.integers(0, 70))
+        if v + m < k:
+            lep[v:v + m] += rng.uniform(0.3, 1.0) * loc_cao(nhieu(m, rng), 1500.0) * np.hanning(m)
+    lep *= np.exp(-tk / 0.5)
+    lep /= np.max(np.abs(lep)) + 1e-9
+    lua = tron((phut, 0.8), (gam, 0.35), (lep, 0.35))
+    dat(ra, lua, so_mau(t0))
+    trong = nc.trong_dong(0.9, 60.0, 1.6, rng=rng)   # một "tùng" đồng cùng lúc lửa bùng: ngựa sắt nặng, đúc đồng
+    dat(ra, trong * 0.55, so_mau(t0))
+    ra /= np.max(np.abs(ra)) + 1e-9
+    return ra * bao_nha(n, 0.2)
+
+
+# ---------------------------------------------------------------------------
 # Ngoại lệ đổi cao độ (06 §7.4 quy định ±5%) — lý do in vào README và danh_sach.json (`cao_do_ly_do`).
 # kiem_am.py báo lỗi nếu một id có cao_do < 0,05 mà không có lý do ở đây.
 # ---------------------------------------------------------------------------
@@ -1064,6 +1122,7 @@ CAO_DO_LY_DO: dict[str, str] = {
     "sfx_trong_danh": "trống đồng — cao độ thân trống trùng bộ gõ trong nhạc; giữ ±2%",
     "sfx_can_chet": "nhịp tim lặp liên tục — đổi cao độ mỗi lần bật nghe như đổi người; giữ nguyên",
     "sfx_so_ngoc": "chuông G6–C7 — " + _NGU_CUNG + "; giữ ±2%",
+    "sfx_vo_ngua": "keng vó sắt + trống đồng; một lần mỗi Ngựa Sắt; giữ ±3%",
     "sfx_nhu_vang": "rải chuông ngũ cung C6–F7 — " + _NGU_CUNG + "; phát kèm tiếng chính (đã đổi cao độ riêng)",
 }
 

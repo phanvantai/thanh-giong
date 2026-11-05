@@ -42,6 +42,24 @@ static func level_for(i: int, level: String, nguoi_moi: int) -> String:
 	return MUC_NGUOI_MOI if i < nguoi_moi else level
 
 
+## `--nhan-vat=<id>` (bản 1.2, docs/11 §5 — đo Gióng so với Long Quân): ghi id vào `opts` của BotSim.make_header; "" = không ép (suy từ
+## chương như người chơi). Trả bản sao, không sửa `opts`.
+static func ep_nhan_vat(opts: Dictionary, nhan_vat: String) -> Dictionary:
+	var o := opts.duplicate(true)
+	if nhan_vat != "":
+		o["nhan_vat"] = nhan_vat
+	return o
+
+
+## Id nhân vật có trong dữ liệu: Long Quân, hoặc một bảng `nguoi_choi.json › nhan_vat.<id>` (au_co; thanh_giong khi Agent B thêm).
+static func nhan_vat_hop_le(id: String, rules: RulesData = null) -> bool:
+	if id == RunState.LAC_LONG_QUAN:
+		return true
+	var rd := rules if rules != null else RulesData.get_default()
+	var nv: Variant = rd.player.get("nhan_vat", {})
+	return nv is Dictionary and not id.begins_with("_") and id != "theo_chuong" and (nv as Dictionary).get(id) is Dictionary
+
+
 ## Hồ sơ trống như lần đầu mở game (Profile.defaults) + bộ đếm của chuỗi (`da_tieu` = tổng vỏ sò đã tiêu).
 static func new_profile() -> Dictionary:
 	var p := Profile.defaults()
@@ -56,14 +74,16 @@ static func _won(p: Dictionary, key: String, n: int) -> bool:
 	return false
 
 
+## Chỉ chương đã có nội dung (Unlocks.built_chapters — bản 1.1: chương 4 chỉ vào khi chuong.json có hàng 4).
 static func pick_mode(p: Dictionary) -> Dictionary:
-	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
-		if not _won(p, "chuong_thang", n):
-			return {"chuong": n, "do_kho": "thuong"}
-	for n in range(1, Unlocks.CHAPTER_COUNT + 1):
-		if not _won(p, "ac_mong_thang", n):
-			return {"chuong": n, "do_kho": "ac_mong"}
-	return {"chuong": Unlocks.CHAPTER_COUNT, "do_kho": "ac_mong"}
+	var cards := Unlocks.card_chapters()
+	for n: Variant in cards:
+		if not _won(p, "chuong_thang", int(n)):
+			return {"chuong": int(n), "do_kho": "thuong"}
+	for n: Variant in cards:
+		if not _won(p, "ac_mong_thang", int(n)):
+			return {"chuong": int(n), "do_kho": "ac_mong"}
+	return {"chuong": int(cards[cards.size() - 1]) if not cards.is_empty() else 1, "do_kho": "ac_mong"}
 
 
 ## Phần hồ sơ vào tiêu đề lượt (như Profile.run_profile).

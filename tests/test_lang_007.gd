@@ -126,7 +126,7 @@ func test_man_thanh_tuu_nhan(t: Object) -> bool:
 	var old := _with_profile({"so_luot": 2, "huong_dan_xong": true})
 	var a := Achievements.new()
 	_add(t, a)
-	t.eq(a.find_child("DanhSach", true, false).get_child_count(), 25, "25 thẻ")
+	t.eq(a.find_child("DanhSach", true, false).get_child_count(), ThanhTuu.ids().size(), "mỗi thành tựu một thẻ (28 ở bản 1.1)")
 	t.check(ThanhTuu.is_done(Profile.data(), "tt01"), "mở màn: sync xong Lên bờ")
 	var b := _button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt01")]))
 	t.check(b != null, "nút Nhận Lên bờ")

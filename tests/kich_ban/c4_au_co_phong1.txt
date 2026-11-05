@@ -1,0 +1,47 @@
+# c4_au_co_phong1.txt — Âu Cơ ở chương 4 phòng 1 (1.1 "Bọc trăm trứng", docs/10 §7): HUD Tiên Khí thay Long Khí, đứng tự đánh nạp Tiên Khí
+# (+2/s khi đánh), đầy thì chạm đúp → Áo Lông Tiên 3,0 s (bất tử, đi bộ 100 px/s, tự bắn lông) → kết bằng Cánh Hạ. Luồng Q, 04/11/2026.
+# Chạy: LLQ_P3=<tên> tools/pixel3.sh chay --kich-ban=res://tests/kich_ban/c4_au_co_phong1.txt --seed=5 --chuong=4 --phong=1 --long-khi=94 --bat-tu
+#       rồi LLQ_P3=<tên> tools/pixel3.sh doi && LLQ_P3=<tên> tools/pixel3.sh lay_anh production/qa/evidence/1.1-bo-trung/c4_au_co/
+# Headless (chỉ phần kiem; `anh` tự bỏ qua): GODOT --headless --path . -- --kich-ban=res://tests/kich_ban/c4_au_co_phong1.txt <cờ trên> --toc=4
+# Phòng 1 chương 4 = sơ đồ c4_01 cố định (bố cục c3_01, nhuộm c4), 2 quái cận chiến (Rắn Suối, Đỉa Trâu) — KHÔNG có đạn địch nên ở đây không
+# có "Né!" / Lông Vũ; phần đó ở c4_long_vu.txt (phòng 4). --long-khi=94 để Tiên Khí đầy trong ~3 s, trước khi phòng sạch (phòng sạch thì
+# màn chọn thẻ nuốt cú chạm đúp). Giá trị mong đợi: tests/kich_ban/README.md (mục c4_au_co_phong1).
+
+# --- 1. Vào phòng 1: Âu Cơ 85 máu, Tiên Khí 94 (cờ), đứng ở ô P ---
+cho 1.0
+kiem man_hinh            # phong
+kiem phong               # 1
+kiem so_do               # c4_01
+kiem mau                 # 85/85 (Âu Cơ; Long Quân 100)
+kiem long_khi            # 95 (Tiên Khí dùng chỗ Long Khí)
+kiem vi_tri              # 136,392
+anh c4_p1_dau.png
+
+# --- 2. Đứng tự đánh 3 s → Tiên Khí đầy ---
+cho 3.0
+kiem long_khi            # 100
+kiem so_quai             # ≥ 1 (phòng chưa sạch)
+anh c4_p1_tien_khi_day.png
+
+# --- 3. Chạm đúp → Áo Lông Tiên (trạng thái chung `dragon` = tuyệt chiêu), Tiên Khí về 0 ---
+cham_dup 135 300
+cho 0.05
+kiem trang_thai          # dragon
+kiem long_khi            # 0
+cho 0.6
+anh c4_ao_long_tien.png  # áo lông chim xòe (KHÔNG phải cánh bướm / chuồn — docs/10 §4 #9), lông tự bắn
+
+# --- 4. Đi bộ trong lúc khoác áo (100 px/s, không bay) ---
+giu 135 330
+keo 0 -30 0.05
+cho 0.8
+nha
+kiem trang_thai          # dragon
+kiem vi_tri              # đã đi lên khỏi 136,392
+
+# --- 5. Hết 3,0 s → Cánh Hạ (vòng 72 px, xóa đạn), trở lại bình thường ---
+cho 1.7
+kiem trang_thai          # không còn dragon
+kiem long_khi            # 0–2
+anh c4_canh_ha.png
+thoat
