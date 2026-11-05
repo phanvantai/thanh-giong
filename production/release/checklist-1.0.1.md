@@ -41,9 +41,9 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | [x] | (05/11: đã có — Play cho tạo + bật sản phẩm có giá) Hồ sơ thanh toán (merchant) | bắt buộc trước khi tạo sản phẩm có giá |
 | [x] | (05/11: đã lưu Có, chờ gửi duyệt cùng 1.0.1) Nội dung ứng dụng › **Quảng cáo** | "Ứng dụng có chứa quảng cáo không?" → **Có** (nhãn "Có quảng cáo" trên store) |
 | [x] | (05/11: đã lưu; nằm trong Publishing overview chờ gửi xét duyệt cùng 1.0.1) Nội dung ứng dụng › **Mã nhận dạng quảng cáo** (Advertising ID) | **Có dùng**; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận / bảo mật (do SDK AdMob) |
-| [ ] CHỦ | **Phân loại nội dung (IARC)** — làm lại | như 1.0, đổi: **Có quảng cáo: có**; **Mua hàng kỹ thuật số: có** (không loot box, không tiền ảo mua vật phẩm ngẫu nhiên) → store hiện "Mua hàng trong ứng dụng" |
+| [x] | (05/11: chủ nộp lại bảng hỏi; Mua hàng số + Quảng cáo = có) **Phân loại nội dung (IARC)** — làm lại | như 1.0, đổi: **Có quảng cáo: có**; **Mua hàng kỹ thuật số: có** (không loot box, không tiền ảo mua vật phẩm ngẫu nhiên) → store hiện "Mua hàng trong ứng dụng" |
 | [ ] CHỦ | **Đối tượng mục tiêu** | giữ 13+ (không nhắm trẻ em) → không thuộc chính sách Gia đình; AdMob `child_directed` = false |
-| [ ] CHỦ | **Bảo mật dữ liệu (Data Safety)** — làm lại | mục 5 dưới |
+| [x] | (05/11: đã lưu theo mục 5) **Bảo mật dữ liệu (Data Safety)** — làm lại | mục 5 dưới |
 
 ## 4. App Store Connect
 
@@ -104,3 +104,9 @@ ATT, không IDFA, quảng cáo không cá nhân hóa → đề xuất **không "
 | [ ] CHỦ | `mo-ta-store.md`: câu "Không thể lực, không quảng cáo bắt buộc, không bán chỉ số" vẫn đúng (quảng cáo tự chọn, không bán chỉ số); bỏ mọi câu "không quảng cáo" tuyệt đối nếu có |
 | [ ] CHỦ | Trang giới thiệu: thêm "Quảng cáo thưởng tùy chọn · Mua trong ứng dụng không bán chỉ số" khi 1.0.1 phát hành |
 | [x] | Bản nháp chính sách quyền riêng tư 1.0.1 (vi + en) | `laclongquan-landing/privacy-1.0.1.html` |
+
+
+## Nộp 1.0.1 (05/11/2026)
+
+- iOS: 1.0.1 (3) + 3 IAP gom một đợt nộp (IAP đầu tiên phải đi cùng bản app — API Shipdeck nộp riêng bị Apple từ chối; làm qua web App Review › Draft Submission) → **Waiting for Review**.
+- Play: production 1.0.1 (versionCode 3, toàn bộ) + IARC + Ads + Data safety (+ Advertising ID đã publish trước) → **Changes in review** (Managed publishing tắt: duyệt xong là lên).
