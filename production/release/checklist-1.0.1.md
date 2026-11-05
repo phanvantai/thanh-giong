@@ -16,10 +16,10 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | [x] | Phiên bản 1.0.1, mã build Android 3, iOS 3 (mã 2 đã dùng cho 1.0.0) | `export_presets.cfg`, `project.godot` |
 | [x] | APK THỬ release trên Pixel 3: quảng cáo thử của Google xem hết → hồi sinh; UMP EEA; Cài đặt có Khôi phục + Lựa chọn quảng cáo | `production/qa/evidence/story-008/kiem-tien-that/` |
 | [x] | Điền App ID + ad unit rewarded thật (Android, iOS) vào `kiem_tien.json` (05/11, AdMob `pub-8555407335287438`; bản thử `thu`/`thu_qc`/`ios_thu` tự đổi về mã thử của Google) | `tools/build_phat_hanh.sh aab/ios` từ chối khi còn mã thử |
-| [ ] CHỦ | `tools/build_phat_hanh.sh aab` (upload key) → track **thử nghiệm nội bộ** → cài từ Play → thử mua bằng tài khoản license tester (thẻ thử, "luôn chấp nhận", "chậm" = PENDING, "từ chối") | mua thật chưa thử được (app chưa có trên Play) |
+| [~] | (05/11: AAB 1.0.1 build 3 đã lên track nội bộ, completed; track chưa có người thử — CHỦ thêm email + license tester rồi thử mua) `tools/build_phat_hanh.sh aab` (upload key) → track **thử nghiệm nội bộ** → cài từ Play → thử mua bằng tài khoản license tester (thẻ thử, "luôn chấp nhận", "chậm" = PENDING, "từ chối") | mua thật chưa thử được (app chưa có trên Play) |
 | [x] | iOS StoreKit: plugin `IOSInAppPurchase` (hrk4649 v0.4.0, bản dựng Godot 4.7.2 của Mistmarch) + StoreKitStore viết lại, test plugin giả | 07 §14.2 |
 | [x] | Mua thử sandbox trên iPhone 15 (05/11): Ấn Thủy Phủ, 120, 650 Ngọc thành công; Apple báo trùng giao dịch qua updateTask (chống cấp trùng theo transactionId); Khôi phục hủy mật khẩu → lỗi đúng luồng | `production/qa/evidence/story-008/ios-storekit/` |
-| [x] | Build iOS với plugin Poing iOS (SPM GoogleMobileAds) + IOSInAppPurchase: `ios_thu` 05/11 chạy trên iPhone 15, quảng cáo thưởng thử tải được | `ios` (nộp store) chưa chạy |
+| [x] | (05/11: `ios` nộp store đã build + tải lên App Store Connect, 1.0.1 build 3, mã AdMob iOS thật, có IOSInAppPurchase) Build iOS với plugin Poing iOS (SPM GoogleMobileAds) + IOSInAppPurchase: `ios_thu` 05/11 chạy trên iPhone 15, quảng cáo thưởng thử tải được | `ios` (nộp store) chưa chạy |
 | [ ] CHỦ | TestFlight: quảng cáo thử trên iPhone, form UMP (thiết bị thử EEA) | |
 | [ ] CHỦ | Đăng `privacy-1.0.1.html` thành `privacy.html` (bỏ noindex + dải BẢN NHÁP, điền ngày) **cùng ngày** 1.0.1 lên store | bản nháp: `laclongquan-landing/privacy-1.0.1.html` |
 | [x] | `app-ads.txt` (05/11, đã deploy; AdMob xác minh có thể mất tới 24 giờ) ở gốc trang nhà phát triển (`https://laclongquan.taiphanvan.dev/app-ads.txt`, dòng do AdMob cấp; trang web nhà phát triển trong store listing phải trùng tên miền) | |
@@ -37,10 +37,10 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 
 | | Mục | Trả lời / ghi chú |
 |---|---|---|
-| [ ] CHỦ | Kiếm tiền › Sản phẩm › **Sản phẩm trong ứng dụng** | `llq_an_thuy_phu` — Ấn Thủy Phủ — 79.000đ (US$2.99) — một lần (game **acknowledge**, không consume); `llq_ngoc_120` — 120 Ngọc Trai — 25.000đ (US$0.99) — game **consume**; `llq_ngoc_650` — 650 Ngọc Trai — 129.000đ (US$4.99) — consume. Tên / mô tả vi + en lấy từ `localization/chuoi.csv` (`ui.cua_hang.sp.*`, `ui.cua_hang.atp.*`) |
-| [ ] CHỦ | Hồ sơ thanh toán (merchant) | bắt buộc trước khi tạo sản phẩm có giá |
+| [x] | (05/11: đã tạo + ACTIVE cả 3, tên/mô tả vi + en-US, giá VND 79.000 / 25.000 / 129.000) Kiếm tiền › Sản phẩm › **Sản phẩm trong ứng dụng** | `llq_an_thuy_phu` — Ấn Thủy Phủ — 79.000đ (US$2.99) — một lần (game **acknowledge**, không consume); `llq_ngoc_120` — 120 Ngọc Trai — 25.000đ (US$0.99) — game **consume**; `llq_ngoc_650` — 650 Ngọc Trai — 129.000đ (US$4.99) — consume. Tên / mô tả vi + en lấy từ `localization/chuoi.csv` (`ui.cua_hang.sp.*`, `ui.cua_hang.atp.*`) |
+| [x] | (05/11: đã có — Play cho tạo + bật sản phẩm có giá) Hồ sơ thanh toán (merchant) | bắt buộc trước khi tạo sản phẩm có giá |
 | [ ] CHỦ | Nội dung ứng dụng › **Quảng cáo** | "Ứng dụng có chứa quảng cáo không?" → **Có** (nhãn "Có quảng cáo" trên store) |
-| [ ] CHỦ | Nội dung ứng dụng › **Mã nhận dạng quảng cáo** (Advertising ID) | **Có dùng**; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận / bảo mật (do SDK AdMob) |
+| [x] | (05/11: đã lưu; nằm trong Publishing overview chờ gửi xét duyệt cùng 1.0.1) Nội dung ứng dụng › **Mã nhận dạng quảng cáo** (Advertising ID) | **Có dùng**; mục đích: Quảng cáo hoặc tiếp thị, Phân tích, Ngăn chặn gian lận / bảo mật (do SDK AdMob) |
 | [ ] CHỦ | **Phân loại nội dung (IARC)** — làm lại | như 1.0, đổi: **Có quảng cáo: có**; **Mua hàng kỹ thuật số: có** (không loot box, không tiền ảo mua vật phẩm ngẫu nhiên) → store hiện "Mua hàng trong ứng dụng" |
 | [ ] CHỦ | **Đối tượng mục tiêu** | giữ 13+ (không nhắm trẻ em) → không thuộc chính sách Gia đình; AdMob `child_directed` = false |
 | [ ] CHỦ | **Bảo mật dữ liệu (Data Safety)** — làm lại | mục 5 dưới |
