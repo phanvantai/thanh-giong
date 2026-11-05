@@ -11,6 +11,8 @@
 #                                      → export/android/KHONG_NOP_STORE_kiem_tien_thu.apk (docs/07 §14.6)
 #   tools/build_phat_hanh.sh ios       project Xcode + archive + IPA (preset "iOS", team K6GZTHQ9Z5, ký tự động) → export/ios/
 #                                      Không tải lên App Store Connect (việc của chủ dự án: BUILD.md §6.4).
+#   tools/build_phat_hanh.sh ios_thu   bản THỬ iOS: release + StoreKit sandbox + MÃ THỬ quảng cáo, ký Development (cài thẳng iPhone) — KHÔNG NỘP STORE
+#                                      → export/ios_thu/KHONG_NOP_STORE_LacLongQuan.ipa
 #
 # Upload key: biến môi trường GODOT_ANDROID_KEYSTORE_RELEASE_PATH / _USER / _PASSWORD; thiếu thì lấy ~/keys/laclongquan-upload.jks,
 # alias "upload", mật khẩu trong Keychain service "laclongquan-android-upload" (tạo bằng tools/tao_keystore.sh). Không mật khẩu nào
@@ -109,6 +111,23 @@ case "$MODE" in
 		kiem_test
 		"$GODOT" --headless --path . --export-release "iOS" "$GD/export/ios/LacLongQuan.ipa"
 		ls -l "$GD/export/ios/"
+		;;
+	ios_thu)
+		# Bản THỬ iOS (release + StoreKit sandbox + quảng cáo THỬ của Google), ký Development để cài thẳng lên iPhone — KHÔNG NỘP STORE.
+		# Chỉ đổi export_method_release của preset "iOS" (preset.3) thành 1 (Development) cho lần xuất này; khôi phục file khi xong.
+		dong_bo
+		mkdir -p "$GD/export/ios_thu"
+		cp export_presets.cfg "$GD/export/ios_thu/.export_presets.cfg.goc"
+		trap 'mv "$GD/export/ios_thu/.export_presets.cfg.goc" "$GD/export_presets.cfg"' EXIT
+		awk '/^\[preset\.3\.options\]/{p=1} /^\[preset\.4\]/{p=0} p && /^application\/export_method_release=/{$0="application/export_method_release=1"} {print}' \
+			"$GD/export/ios_thu/.export_presets.cfg.goc" > export_presets.cfg
+		rc=0
+		"$GODOT" --headless --path . --export-release "iOS" "$GD/export/ios_thu/KHONG_NOP_STORE_LacLongQuan.ipa" || rc=$?
+		mv "$GD/export/ios_thu/.export_presets.cfg.goc" "$GD/export_presets.cfg"
+		trap - EXIT
+		(( rc == 0 )) || die "Godot xuất lỗi (mã $rc)"
+		ls -l "$GD/export/ios_thu/"
+		echo "Xong (KHÔNG NỘP STORE): xcrun devicectl device install app --device <UDID> export/ios_thu/KHONG_NOP_STORE_LacLongQuan.ipa"
 		;;
 	*)
 		sed -n '2,16p' "$0"; exit 1 ;;
