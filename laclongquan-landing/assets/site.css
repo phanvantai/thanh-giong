@@ -211,7 +211,6 @@ section { position: relative; }
 .ingame p { margin: 0 0 10px; font-size: 17px; }
 .ingame .note { font-size: 14.5px; color: var(--giay-toi); border-left: 3px solid var(--c-nhan); padding-left: 12px; margin-top: 14px; }
 .c2 .ingame .note { border-color: #F0A08A; }
-.ingame.solo { grid-template-columns: 1fr; }
 .ingame .phone { width: 190px; border-width: 7px; border-radius: 20px; box-shadow: 6px 6px 0 rgba(0,0,0,.45); }
 @media (max-width: 760px) { .ingame { grid-template-columns: 1fr; } .ingame .phone { justify-self: center; } }
 
