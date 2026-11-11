@@ -1,7 +1,7 @@
 # Story 009: Mở Âu Cơ và chương 4 cho người chơi — bản 1.0.2
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương (story thêm sau phát hành)
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
@@ -32,26 +32,26 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 
 **Mở nội dung 1.1**
 
-- [ ] Bản release bật sẵn "1.1": `project.godot` `llq/tinh_nang_beta="1.1"`; "1.2" vẫn tắt. Người chơi mới và người chơi 1.0.1 nâng cấp đều thấy thẻ chương 4 (khóa tới khi thắng chương 3 Thường, theo `Unlocks.chapter_unlocked`).
-- [ ] Hồ sơ 1.0.1 nạp lên 1.0.2 không mất gì (sò, ngọc, Mặt Trống, vũ khí, chương đã thắng, trang phục, mua hàng). Ai đã thắng chương 3 thì chương 4 mở ngay.
-- [ ] Nhóm "Tính năng beta" ẩn (7 lần chạm "Phiên bản") không còn tắt được "1.1" ở bản release. Hồ sơ đã ghi `cai_dat.beta["1.1"] = false` từ trước cũng không làm ẩn chương 4.
-- [ ] Lời kết chương 3 ("Còn tiếp: Bọc trăm trứng", `truyen.json`) dẫn được sang chương 4 khi 1.1 bật: không còn hứa "còn tiếp" cho nội dung đã có.
-- [ ] `tests/test_tinh_nang_beta.gd` cập nhật theo mặc định mới; `tests/run_tests.gd` 0 lỗi; các bản ghi `tests/phat_lai/*` c1–c3 phát lại khớp băm.
-- [ ] `kiem_du_lieu --release` đạt với dữ liệu 1.1: không thiếu khóa dịch vi / en, không còn `chua_doi_chieu`, không từ cấm (`docs/10 §10` #6).
+- [x] Bản release bật sẵn "1.1": `project.godot` `llq/tinh_nang_beta="1.1"`; "1.2" vẫn tắt. Người chơi mới và người chơi 1.0.1 nâng cấp đều thấy thẻ chương 4 (khóa tới khi thắng chương 3 Thường, theo `Unlocks.chapter_unlocked`). *(11/11: `TinhNangBeta.da_phat_hanh()`; `test_du_an_phat_hanh_1_1`)*
+- [x] Hồ sơ 1.0.1 nạp lên 1.0.2 không mất gì. Ai đã thắng chương 3 thì chương 4 mở ngay. *(Không đổi `save_version`, không đổi lược đồ hồ sơ; `test_ban_da_phat_hanh_luon_bat`: hồ sơ `chuong_thang [1,2,3]` → chương 4 "mo")*
+- [x] Nhóm "Tính năng beta" ẩn không còn tắt được "1.1". Hồ sơ đã ghi `cai_dat.beta["1.1"] = false` (hoặc bool cũ) cũng không làm ẩn chương 4. *(Thứ tự mới: ép test → cờ lệnh → project.godot (bản đã phát hành) → hồ sơ; menu ẩn chỉ còn công tắc 1.2 — `TinhNangBeta.ban_menu()`; `test_cai_dat_khong_co_cong_tac_ban_da_phat_hanh`)*
+- [x] Lời kết chương 3 dẫn sang chương 4: vi "Truyện còn tiếp ở chương 4: Phong Châu.", en "Continued in Chapter 4: Phong Châu." (`truyen.json`, `test_truyen.gd`, docs/03).
+- [x] `tests/test_tinh_nang_beta.gd` cập nhật; `tests/run_tests.gd` **972 test, 0 lỗi**; `tools/phat_lai.gd` 3 bản ghi (m0b, m1, m2 — chỉ có c1) khớp băm 3/3 lần.
+- [x] `kiem_du_lieu --release` ĐẠT: 0 lỗi, 0 cảnh báo (gồm `truyen.json` 19 mục, `chuoi.csv` 778 dòng, `mo-ta-store.md`).
 
 **Gộp các thay đổi đang có**
 
-- [ ] Email hỗ trợ `hello@taiphanvan.dev` (thay `taipv.swe@gmail.com`) trong game (`KiemTien.SUPPORT_EMAIL`), landing, tài liệu. Landing deploy lại; App Store Connect và Play Console sửa email liên hệ.
-- [ ] *(Đề xuất 11/11, chủ dự án duyệt hoặc bỏ)* Chọn chương: chạm vũ khí chưa mở mà **đã đủ điều kiện** thì dòng mô tả nói "vào Lò Đúc để mở", không lặp lại "thắng chương 1 để mở" (`src/ui/chapter_select.gd:352`). Phát hiện khi chủ dự án chơi xong chương 1 mà không biết mở Nỏ Đồng ở đâu.
+- [x] Email hỗ trợ `hello@taiphanvan.dev` trong game, landing, tài liệu (commit 1b33ca3); landing deploy 11/11, site thật đã hiện email mới (trang chủ, support, privacy). **Còn CHỦ:** sửa email liên hệ ở App Store Connect và Play Console.
+- [x] *(Chủ dự án duyệt cùng story 11/11)* Chọn chương: chạm vũ khí chưa mở mà **đã đủ điều kiện** thì dòng mô tả nói "vào Lò Đúc để mở", không lặp lại "thắng chương 1 để mở" Phát hiện khi chủ dự án chơi xong chương 1 mà không biết mở Nỏ Đồng ở đâu. *(`ChapterSelect.locked_weapon_hint`, khóa `ui.chon_chuong.vk_mo_duoc`; `test_lang.gd::test_chon_chuong_goi_y_mo_vu_khi`)*
 
 **Kiểm trên máy thật và phát hành**
 
-- [ ] Pixel 3, bản release 1.0.2: chơi chương 4 bằng Âu Cơ (phòng 1, Lông Vũ, Áo Lông Tiên, Ngạc Ngư, Giao Long, tranh t9–t12). Ảnh lưu ở `production/qa/evidence/story-009/`. Đây là `docs/10 §10` tiêu chí 7.
-- [ ] AAB 1.0.2 ≤ 150 MB; hiệu năng chương 4 trên Pixel 3 trong ngân sách story 007 (p99 khung hình, PSS ≤ 400 MB).
-- [ ] Mua thử Google Play bằng license tester từ track nội bộ (chuyển từ story 008 AC6).
-- [ ] Phiên bản 1.0.2, mã build 4 (`export_presets.cfg`: Android `version/code` 3 → 4, iOS `application/version` 3 → 4, `version/name` / `short_version` "1.0.2").
-- [ ] Cửa hàng: What's New vi + en giới thiệu chương 4 và Âu Cơ; cân nhắc thêm 1–2 ảnh store có Âu Cơ; landing nhắc chương 4. Nộp duyệt cả hai store (**chỉ khi chủ dự án cho phép nộp**).
-- [ ] *(Không chặn, chuyển từ story 008 AC7)* Template iOS simulator arm64: kiểm lại, hoặc chủ dự án bỏ mục này.
+- [ ] Pixel 3, bản release 1.0.2: chơi chương 4 bằng Âu Cơ (phòng 1, Lông Vũ, Áo Lông Tiên, Ngạc Ngư, Giao Long, tranh t9–t12). Ảnh lưu ở `production/qa/evidence/story-009/`. Đây là `docs/10 §10` tiêu chí 7. *(11/11: **NOT ASSESSED** — `adb devices` trống, Pixel 3 chưa cắm)*
+- [~] AAB 1.0.2 ≤ 150 MB; hiệu năng chương 4 trên Pixel 3 trong ngân sách story 007. *(11/11: AAB ký upload key 152.497.811 byte = **145,4 MiB / 152,5 MB** — dưới trần nếu tính MiB, vượt 2,5 MB nếu tính MB thập phân. Gói base nén 57,9 MiB, asset pack install-time 87,0 MiB, xa giới hạn base 200 MB của Play. Phần lớn chênh so với 1.0 (131,5) là tài nguyên chương 5 / Thánh Gióng (1.2) vẫn nằm trong gói dù đang tắt. Hiệu năng Pixel 3: NOT ASSESSED.)*
+- [x] Phiên bản 1.0.2, mã build 4 (`export_presets.cfg` mọi preset "1.0.2"; Android Release `version/code` 4; iOS `application/version` 4; `project.godot` `config/version`).
+- [~] Cửa hàng: What's New vi (446 ký tự) + en (490) và mô tả dài 1.0.2 trong `production/release/mo-ta-store.md` (chờ chủ duyệt chữ); landing có mục chương 4 + số mới (4 chương, 12 tranh, 41 trang), đã deploy. Ảnh store có Âu Cơ: cần Pixel 3. Nộp duyệt: **chỉ khi chủ dự án cho phép**.
+
+*Bỏ theo chủ dự án 11/11: mua thử Play bằng license tester, template iOS simulator arm64 ("tập trung vào nội dung").*
 
 ---
 
@@ -85,9 +85,9 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 ## Test Evidence
 
 **Story Type**: Integration
-**Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; mua thử Play license tester; trang store 1.0.2 sau khi lên.
+**Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; trang store 1.0.2 sau khi lên.
 
-**Status**: [ ] Chưa bắt đầu
+**Status**: [~] Test + dữ liệu xong (11/11); thiếu ảnh Pixel 3 chương 4 (máy chưa cắm) và trang store 1.0.2
 
 ---
 

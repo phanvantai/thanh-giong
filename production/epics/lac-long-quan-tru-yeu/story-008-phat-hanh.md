@@ -10,7 +10,7 @@
 
 ## Trạng thái 11/11/2026 — đóng story
 
-**1.0.1 đã lên cả hai store.** App Store: 1.0.1 phát hành 06/11 (iTunes lookup app 6828667077, 11/11). Google Play: chủ dự án xác nhận 11/11 là đã lên. Chủ dự án yêu cầu đóng story 11/11. Hai mục còn mở chuyển sang story 009 (bản 1.0.2): mua thử Play bằng license tester, và template simulator arm64 (không chặn).
+**1.0.1 đã lên cả hai store.** App Store: 1.0.1 phát hành 06/11 (iTunes lookup app 6828667077, 11/11). Google Play: chủ dự án xác nhận 11/11 là đã lên. Chủ dự án yêu cầu đóng story 11/11. Hai mục còn mở (mua thử Play bằng license tester, template simulator arm64) chủ dự án **bỏ** 11/11.
 
 ## Trạng thái 05/11/2026
 
@@ -50,8 +50,8 @@
 - [x] Phân loại nội dung IARC / App Store ≈ 12+; Google Play khai đối tượng 13+; Data Safety và App Privacy + privacy manifest khai đúng.
 - [x] Android: `package/unique_name` thật (`studio.boolery.laclongquan`), keystore phát hành cất ngoài repo có sao lưu, AAB 64-bit, target API theo yêu cầu hiện hành, Play App Signing; lên track thử nghiệm nội bộ.
 - [x] Plugin AdMob + UMP: quảng cáo thử (ad unit test) trả thưởng chạy trên Android và iOS; `max_ad_content_rating = PG`. *(05/11: Pixel 3 trên `main` — `production/qa/evidence/story-008/sau-gop-1.1-1.2/quang-cao/`; iPhone 15 bản `ios_thu` tải được quảng cáo thưởng thử)*
-- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(iOS xong 05/11: 3 gói sandbox, chống cấp trùng, khôi phục — `production/qa/evidence/story-008/ios-storekit/`. Android: sản phẩm Play đã ACTIVE, còn mua thử license tester từ track nội bộ → **chuyển story 009**)*
-- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(1.0.0 và 1.0.1 (3) đã build, TestFlight, nộp duyệt; template simulator arm64 chưa kiểm lại → **chuyển story 009**, không chặn.)*
+- [ ] Mua trong app `llq_an_thuy_phu`, `llq_ngoc_120`, `llq_ngoc_650`: mua sandbox và khôi phục giao dịch chạy trên cả hai nền tảng. *(iOS xong 05/11: 3 gói sandbox, chống cấp trùng, khôi phục — `production/qa/evidence/story-008/ios-storekit/`. Android: sản phẩm Play đã ACTIVE, còn mua thử license tester từ track nội bộ → **chủ dự án bỏ 11/11**)*
+- [ ] Build iOS (Xcode) + template simulator arm64; TestFlight; nộp duyệt. *(1.0.0 và 1.0.1 (3) đã build, TestFlight, nộp duyệt; template simulator arm64 chưa kiểm lại → **chủ dự án bỏ 11/11**.)*
 - [x] Game có mặt trên Google Play và App Store.
 
 ---
@@ -91,7 +91,7 @@
 **Story Type**: Integration
 **Required evidence**: báo cáo trong `bao-cao/` cho từng mục: quảng cáo thử, mua sandbox, TestFlight, track nội bộ Play; ảnh chụp trang store khi đã lên.
 
-**Status**: [x] Đủ để đóng (11/11): `production/qa/evidence/story-008/` (Pixel 3 release + quảng cáo thử sau gộp, mua sandbox iOS). Mua thử Play (license tester) chuyển story 009; trang store 1.0.1 đã lên (App Store 06/11, Play chủ dự án xác nhận 11/11).
+**Status**: [x] Đủ để đóng (11/11): `production/qa/evidence/story-008/` (Pixel 3 release + quảng cáo thử sau gộp, mua sandbox iOS). Mua thử Play (license tester) chủ dự án bỏ 11/11; trang store 1.0.1 đã lên (App Store 06/11, Play chủ dự án xác nhận 11/11).
 
 ---
 
@@ -113,6 +113,6 @@
 | AC3 phân loại, Data Safety, App Privacy | Play IARC / Data safety, ASC App Privacy (05/11) | COVERED |
 | AC4 Android phát hành | AAB 1.0.1 build 3 trên Play production | COVERED |
 | AC5 AdMob + UMP | `production/qa/evidence/story-008/sau-gop-1.1-1.2/quang-cao/`, iPhone 15 | COVERED |
-| AC6 mua trong app hai nền tảng | iOS sandbox: `production/qa/evidence/story-008/ios-storekit/` | PARTIAL: Android license tester → story 009 |
-| AC7 iOS build, TestFlight, nộp duyệt | 1.0.0 và 1.0.1 (3) đã duyệt, đang bán | PARTIAL: template simulator arm64 → story 009 (không chặn) |
+| AC6 mua trong app hai nền tảng | iOS sandbox: `production/qa/evidence/story-008/ios-storekit/` | PARTIAL: Android license tester — chủ dự án bỏ 11/11 |
+| AC7 iOS build, TestFlight, nộp duyệt | 1.0.0 và 1.0.1 (3) đã duyệt, đang bán | PARTIAL: template simulator arm64 — chủ dự án bỏ 11/11 |
 | AC8 có mặt trên hai store | App Store 1.0.1 (06/11), Google Play 1.0.1 | COVERED |

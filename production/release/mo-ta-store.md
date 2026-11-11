@@ -129,30 +129,73 @@ Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương a
 
 The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
 
-## Có gì mới 1.1 "Bọc trăm trứng" — bản nháp (04/11/2026, luồng Q)
+## Bản 1.0.2 — chương 4 Phong Châu, Âu Cơ (story 009, soạn 11/11/2026)
+
+Chờ chủ dự án duyệt trước khi dán vào store. Số theo dữ liệu khi bật 1.1: 4 chương, 12 tranh, 41 trang Thư Tịch (10 Tương truyền, 6 Theo khảo cổ, 25 Sáng tạo).
+
+### Mô tả dài 1.0.2 — tiếng Việt
+
+Lạc Long Quân: Trừ Yêu là game hành động chơi một tay, dựa theo truyền thuyết Việt Nam.
+
+Lạc Long Quân (Lac Long Quan) là con trai Kinh Dương Vương và Long Nữ, thuộc nòi rồng, vốn quen sống dưới thủy phủ. Bấy giờ có ba yêu tinh hại dân: Ngư Tinh ở Biển Đông, Hồ Tinh chín đuôi ở đất Long Biên và Mộc Tinh trong Rừng Thiêng. Ngài bèn lên bờ trừ yêu. Về sau, Âu Cơ đưa các con về Phong Châu, nơi giao long hay hại người xuống nước bắt cá.
+
+• Chơi một tay: rê tay để né, dừng tay là Long Quân tự ra đòn.
+• Bốn chương, mỗi chương 20 phòng, không lượt nào giống lượt nào.
+• Mới: chương 4 Phong Châu, chơi Âu Cơ với Lông Vũ và tuyệt chiêu Áo Lông Tiên.
+• Ghép kỹ năng theo Ngũ hành tương sinh để mở Song Kỹ. Long Khí đầy thì Hóa Rồng.
+• Trùm theo tích xưa: ném sắt nung đỏ vào miệng Ngư Tinh, dâng nước phá hang Hồ Tinh. Ở Rừng Thiêng, đánh đủ bốn trống đồng để phá giáp Mộc Tinh. Ở bến Phong Châu, mang Hình Rồng để buộc Giao Long nổi lên.
+• Khắc Mặt Trống Đồng để mạnh dần qua từng lượt. Bốn vũ khí: Lao Đồng, Nỏ Đồng, Rìu Xéo, Long Châu.
+• 12 tranh truyện và 41 trang Thư Tịch, trang nào cũng ghi rõ là Tương truyền, Theo khảo cổ hay Sáng tạo của game.
+• Thắng một chương thì mở chế độ Ác Mộng của chương đó.
+• Chơi offline, không cần mạng, không cần tài khoản.
+• Không thể lực, không quảng cáo bắt buộc, không bán chỉ số: không tốn một đồng vẫn phá được cả Ác Mộng.
+
+Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Con Rồng cháu Tiên". Truyền thuyết không phải là lịch sử: game giữ cốt truyện và thêm nhiều phần để phục vụ lối chơi.
+
+### Long description 1.0.2 — English
+
+Lạc Long Quân: Dragon Legend is a one-handed action roguelite rooted in Vietnamese myth and folklore.
+
+Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương and a Dragon King's daughter, is of the dragon line and at home in the Water Palace. He comes ashore to rid the land of three demons: the Fish Demon of the East Sea, the Nine-Tailed Fox of Long Biên and the Tree Demon of the Sacred Forest. Later, Âu Cơ leads her sons to Phong Châu, where flood dragons prey on those who fish.
+
+• One hand: drag to dodge, stop and Long Quân strikes on his own.
+• 4 chapters of 20 rooms each; no two runs alike.
+• New: Chapter 4, Phong Châu. Play as Âu Cơ, with homing Feathers and the Fairy Feather Cloak.
+• Combine Five Elements skills to unlock Twin Arts; when Dragon Qi is full, take Dragon Form.
+• Bosses from the legends: hurl red-hot iron into the Fish Demon's mouth and raise the waters on the Fox's cave. In the Sacred Forest, strike all four bronze drums to break the Tree Demon's bark armour. At Phong Châu, bear the Dragon Mark to force the Flood Dragon to surface.
+• Carve the Bronze Drum to grow stronger run after run; four weapons: Bronze Javelin, Bronze Crossbow, Crescent Axe, Dragon Pearl.
+• 12 story paintings and a 41-page Codex; every page is marked Legend says, Archaeology, or Created for the game.
+• Clear a chapter to unlock its Nightmare mode.
+• Plays offline: no internet, no account.
+• No energy, no forced ads, no stats for sale: even Nightmare can be beaten without paying.
+
+The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
+
+
+## Có gì mới 1.0.2 (nội dung 1.1 "Bọc trăm trứng") — bản nháp (04/11/2026, luồng Q; sửa 11/11 cho 1.0.2)
 
 Ô "Có gì mới" / "What's New" khi nộp 1.1 (Play ≤ 500 ký tự, App Store ≤ 4.000). Bản nháp chờ chủ dự án duyệt; số theo docs/10 và 03 §8.
-Đổi số (phòng, quái, tranh) thì sửa ở đây. Mô tả dài 1.0 / 1.0.1 ở trên **chưa** sửa cho 1.1 (vẫn "3 chương, 8 tranh, 30 trang") — xem ghi chú dưới.
+Đổi số (phòng, quái, tranh) thì sửa ở đây. Mô tả dài cho 1.0.2 ở mục "Bản 1.0.2" bên trên (4 chương, 12 tranh, 41 trang). 11/11: sửa "6 trang Thư Tịch" thành 11 theo dữ liệu (`thu_tich.json`, mục `"beta": "1.1"`).
 
-### vi (445 ký tự)
+### vi (446 ký tự)
 
 ```
 Bọc trăm trứng — chương 4 Phong Châu!
 • Chơi Âu Cơ: né sát đạn để bắn Lông Vũ, đầy Tiên Khí thì chạm đúp khoác Áo Lông Tiên.
 • Bến nước Phong Châu: 20 phòng mới, 5 loài thủy quái, trùm phụ Ngạc Ngư.
 • Trùm Giao Long: chạm chum mực để mang Hình Rồng, buộc nó nổi lên — như tích xăm mình thời Hùng Vương.
-• 4 tranh truyện mới (chia con, Văn Lang, xăm mình), 6 trang Thư Tịch, thành tựu mới, nhạc chương 4.
+• 4 tranh truyện mới (chia con, Văn Lang, xăm mình), 11 trang Thư Tịch, thành tựu mới, nhạc chương 4.
 • Ác Mộng chương 4 mở khi thắng chương 4.
 ```
 
-### en (489 characters)
+### en (490 characters)
 
 ```
 The Hundred Eggs — Chapter 4, Phong Châu!
 • Play as Âu Cơ: graze bullets to loose Feathers, then double-tap to don the Fairy Feather Cloak.
 • The waters of Phong Châu: 20 new rooms, 5 water beasts, and the Great Crocodile mini-boss.
 • Boss: the Flood Dragon. Touch the ink jars to bear the Dragon Mark and force it to surface, as in the legend of the first tattoos.
-• 4 new story panels, 6 Codex pages, new feats and chapter 4 music.
+• 4 new story panels, 11 Codex pages, new feats and chapter 4 music.
 • Chapter 4 Nightmare unlocks once you clear chapter 4.
 ```
 
