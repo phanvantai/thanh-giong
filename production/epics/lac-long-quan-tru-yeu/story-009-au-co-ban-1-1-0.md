@@ -49,7 +49,7 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 - [x] Pixel 3 (11/11, bản debug 1.1.0 cài sau khi gỡ bản Play 1.0.1 theo đồng ý của chủ dự án): 4 kịch bản chạm, ảnh ở `production/qa/evidence/story-009/`. `c4_au_co_phong1` 14/14 khớp (Tiên Khí, Áo Lông Tiên, Cánh Hạ); `c4_long_vu` 11/11 (Né! → Lông Vũ, +4 Tiên Khí); `c4_giao_long` 11/12, dòng 49 máu trùm 5534 so với 5544 trong README (lệch 10 = một đòn, chạy thời gian thực trên máy); `c4_tranh` **chạy KHÔNG có `--beta`** 18/18: thẻ IV "mo" từ Làng, t9 → t10 → hạ Giao Long → t11 → t12 → ket_2 → Làng. Đây là `docs/10 §10` tiêu chí 7.
 - [~] AAB 1.1.0 ≤ 150 MB; hiệu năng chương 4 trên Pixel 3. *(11/11: AAB 1.1.0 có thẻ IV mới, ký upload key 153.059.849 byte = **146,0 MiB / 153,1 MB** (base nén 57,9 MiB, asset pack 87,0 MiB) — dưới trần nếu tính MiB, vượt 3,1 MB nếu tính MB thập phân; phần chênh so với 1.0 chủ yếu là tài nguyên 1.2 vẫn trong gói. Hiệu năng bản release đo, phòng 1 → 10 chương 4: SurfaceFlinger **p99 16,49 ms**, 60,5 fps, 0,32% khung rớt (ngân sách ≤ 20 ms: ĐẠT, bằng chương 1 ở story 007); PSS lúc đánh Giao Long **401.295 kB** (391,9 MiB / 401,3 MB) — sát trần 400 như chương 1 (391 MB ở story 007). `production/qa/evidence/story-009/hieu-nang-c4.txt`.)*
 - [x] Phiên bản 1.1.0, mã build 4 (`export_presets.cfg` mọi preset "1.1.0"; Android Release `version/code` 4; iOS `application/version` 4; `project.godot` `config/version`).
-- [x] Cửa hàng (11/11, chủ dự án duyệt chữ và cho nộp, qua Shipdeck): **Google Play** — AAB 1.1.0 (versionCode 4) lên production (completed, chờ Google duyệt), ghi chú phát hành vi + en, mô tả dài vi + en-US mới, email liên hệ `hello@taiphanvan.dev`. **App Store** — tạo phiên bản 1.1.0, IPA 1.1.0 (4) tải lên không lỗi, What's New / mô tả / chữ quảng bá vi + en-US, email liên hệ App Review, ghi chú xét duyệt có mục "HOW TO REACH CHAPTER 4" (bài học từ lần từ chối 2.1(b) của 1.0.1). Landing có chương 4, đã deploy. Ảnh store chưa thêm Âu Cơ (giữ 8 ảnh cũ).
+- [x] Cửa hàng (11/11, chủ dự án duyệt chữ và cho nộp, qua Shipdeck): **Google Play** — AAB 1.1.0 (versionCode 4) lên production (completed, chờ Google duyệt), ghi chú phát hành vi + en, mô tả dài vi + en-US mới, email liên hệ `hello@taiphanvan.dev`. **App Store** — tạo phiên bản 1.1.0, IPA 1.1.0 (4) tải lên không lỗi, What's New / mô tả / chữ quảng bá vi + en-US, email liên hệ App Review, ghi chú xét duyệt có mục "HOW TO REACH CHAPTER 4" (bài học từ lần từ chối 2.1(b) của 1.0.1). Landing có chương 4, đã deploy. Ảnh store chưa thêm Âu Cơ (giữ 8 ảnh cũ). **Đã nộp 11/11:** App Store 1.1.0 (build 4) WAITING_FOR_REVIEW, phát hành tự động khi duyệt xong (AFTER_APPROVAL); Play production 1.1.0 (4) completed, chờ Google duyệt.
 
 *Bỏ theo chủ dự án 11/11: mua thử Play bằng license tester, template iOS simulator arm64 ("tập trung vào nội dung").*
 
@@ -89,7 +89,7 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 **Story Type**: Integration
 **Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; trang store 1.1.0 sau khi lên.
 
-**Status**: [~] Test, dữ liệu, ảnh Pixel 3 chương 4 xong (11/11); còn trang store 1.1.0 sau khi lên
+**Status**: [~] Đã nộp cả hai store 11/11; còn ảnh trang store 1.1.0 sau khi lên rồi đóng story
 
 ---
 
