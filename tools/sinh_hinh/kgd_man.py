@@ -18,7 +18,7 @@ Xuất assets/ui/man/ (×4, `ti_le` 0,25; mọi toạ độ trong khung_hinh.jso
   cho.png           Chợ trong lượt: bảng hàng (thúng + mẹt), ô món 3 trạng thái, thẻ giá, Ông Lão Chài cỡ bảng.
   ket_qua.png       băng THẮNG (chàm + nhũ) / THUA (son + mực), tờ giấy dó kết quả 9-slice, dòng số, thẻ nhỏ "mới".
   hoi_sinh.png      tranh Hồi sinh: Long Quân quỳ giữa nước dâng (3 khung gợn) 816 × 640 (204 × 160 logic), 3 khung xếp dọc.
-  chon_chuong.png   3 thẻ chương (giấy theo chương + bóng trùm) × (mo / khoa), dấu ✓ Thường / Ác Mộng, công tắc Thường/Ác Mộng, ô vũ khí.
+  chon_chuong.png   3 thẻ chương (giấy theo chương + trùm) × (mo / khoa); chon_chuong_them.png thẻ 4 (1.1.0), dấu ✓ Thường / Ác Mộng, công tắc Thường/Ác Mộng, ô vũ khí.
   thu_tich.png      khung Thư Tịch: trang giấy 9-slice (gáy khâu chỉ), ô trang 3 trạng thái, 5 dải đánh dấu nhóm, 3 nhãn nguồn, khung tranh trang.
   khoi_dong.png     màn khởi động 1080 × 2400: giấy dó + triện son "LẠC LONG QUÂN" + "đang in…" (boot splash; dùng cả cho splash Android).
   khoi_dong_trong.png  cùng ảnh không chữ "đang in…" (F vẽ chữ dịch được khi đã chạy).
@@ -1667,6 +1667,9 @@ def sinh_ket_qua() -> list:
 # ================================================================ Chọn chương (05 §4.3)
 
 CC_W, CC_H = 640, 960
+## Thẻ chương 4 Phong Châu (bản 1.1.0, story 009): giấy = màu nhuộm chương 4 (chuong.json › nhuom.nhan), nền = chàm lục bến sông trung du.
+## Để riêng ở đây, không thêm vào kg_mau.CHUONG (bảng đó do các tờ chương 1–3 dùng).
+CHUONG_THE_4 = {"giay": "#E6E2C8", "nen": "#2E4A44", "nhan": "#E7A321", "ten": "Bến nước Phong Châu"}
 
 
 def _bong_trum(tr, chuong, cx, cy, k):
@@ -1722,11 +1725,12 @@ def _bong_trum(tr, chuong, cx, cy, k):
 
 
 def the_chuong(tr, chuong: int, khoa=False):
-    """Thẻ chương 160 × 240 logic: giấy theo chương (06 §0.2), cảnh nền chương (sóng / đầm đêm / rừng), trùm (chương 1: Ngư Tinh thật của
-    luồng D; 2–3: bóng mực), khung mực + mộc son số chương; khoa = chỉ còn bóng mực + gạch (05 §4.3 'Thắng chương trước để mở')."""
+    """Thẻ chương 160 × 240 logic: giấy theo chương (06 §0.2), cảnh nền chương (sóng / đầm đêm / rừng / bến sông dưới đồi trung du), trùm
+    (chương 1: Ngư Tinh thật của luồng D; 4: Giao Long thật của kg_trum_c4; 2–3: bóng mực), khung mực + mộc son số chương; khoa = chỉ còn
+    bóng mực + gạch (05 §4.3 'Thắng chương trước để mở')."""
     from kg_mau import CHUONG
     w, h = CC_W, CC_H
-    g = CHUONG[chuong]
+    g = CHUONG[chuong] if chuong in CHUONG else CHUONG_THE_4
     box = run([(6, 6), (w - 6, 6), (w - 6, h - 6), (6, h - 6)], 1.8, 12, chuong)
     _phu(tr, lambda v: v.poly(box), (0, 0, w, h), MUC, 1.0, mep=0.4)
     inner = [(26, 26), (w - 26, 26), (w - 26, h - 26), (26, h - 26)]
@@ -1747,13 +1751,33 @@ def the_chuong(tr, chuong: int, khoa=False):
         for i in range(7):
             x = 50 + i * 90
             sub.muc(lambda v, x=x: v.net([(x, 900), (x + 8, 690 - (i % 3) * 30)], 4, 1.5), (x - 20, 620, x + 30, 910), a=0.9)
+    elif chuong == 4:
+        # bến sông Phong Châu (docs/10 §4): trời chàm lục nhạt, hai lớp đồi bát úp trung du, mặt trống lặn sau đồi, sông sóng chàm, lau
+        C.in_vung(sub, mm, g["nen"], 0.30, van=0.4)
+        D.mat_trong(sub, w * 0.27, 176, 48, sang=0.3, quang=False)
+        # hai dải đồi bát úp liền nhau (trung du Phong Châu): xa nhạt, gần đậm; mỗi dải = đường viền các bướu nửa elip nối liền
+        for y0, buou, a in ((560, ((60, 120, 70), (220, 150, 92), (400, 130, 80), (590, 140, 96)), 0.36),
+                            (590, ((0, 110, 52), (150, 120, 66), (330, 110, 58), (500, 130, 74), (660, 120, 60)), 0.68)):
+            vien = []
+            for xi in range(16, 626, 6):
+                cao = max(A * math.sqrt(max(0.0, 1 - ((xi - c) / r) ** 2)) for c, r, A in buou)
+                vien.append((xi, y0 - cao))
+            pts = vien + [(626, 650), (16, 650)]
+            sub.muc(lambda v, pts=pts: v.poly(pts), (0, 380, w, 660), a=a)
+        song = mm * (yy > 600)
+        duc = C.hoa_van_song(sub, 13, 70.0, 28.0, vong_day=True)
+        C.in_vung(sub, song * (1 - duc * 0.8), CHAM, 0.9, van=0.3)
+        for i in range(6):
+            x = 40 + i * 22
+            sub.muc(lambda v, x=x, i=i: v.net([(x, 650), (x + 6 - (i % 2) * 10, 548 + (i % 3) * 20)], 6, 2), (x - 20, 520, x + 24, 660), a=0.95)
     else:
         C.in_vung(sub, mm, g["nen"], 0.42, van=0.4)
         for i in range(5):
             x = 40 + i * 140
             sub.muc(lambda v, x=x: v.net([(x, 940), (x + 20, 300), (x + 4, 0)], 26, 10), (x - 40, 0, x + 60, 940), a=0.85)
     lop = Tranh(w, h, ss=2, seed=300 + chuong, giay=None, toi_mep=0.0)
-    if not (chuong == 1 and _ngu_tinh_tranh(lop, w / 2 - 10, 470)):
+    trum_that = (chuong == 1 and _ngu_tinh_tranh(lop, w / 2 - 10, 470)) or (chuong == 4 and _giao_long_tranh(lop))
+    if not trum_that:
         _bong_trum(lop, chuong, w / 2, 610, 5.6)
     else:
         # sóng trước thân (thân trồi khỏi nước): dải bọt + sóng chàm đè chân
@@ -1799,19 +1823,52 @@ def dau_tick(tr, ac_mong: bool, S=128):
     tr.nhan(np.clip(m - km, 0, 1), x0, y0, SON if ac_mong else CHAM, 0.95, mep=0.6, lo=0.7, van=0.3)
 
 
+def _giu_the_cu(to: np.ndarray, giu: tuple) -> np.ndarray:
+    """Giữ nguyên ô của các thẻ đã phát hành (`giu`, cả hai hàng mo / khoa) từ tờ chon_chuong.png đang có (3 hoặc 4 cột).
+    Lý do (story 009, 11/11/2026): thẻ I trong tờ 1.0 sinh lúc tờ trum/ngu_tinh.png còn cỡ cũ — chạy lại ra Ngư Tinh nhỏ hơn hẳn. Thêm thẻ IV
+    không được đổi thẻ người chơi đã quen. Muốn vẽ lại hết thì đặt LLQ_VE_LAI_THE=1."""
+    if os.environ.get("LLQ_VE_LAI_THE") == "1":
+        return to
+    p = os.path.join(chung.DIR_ASSETS, "ui/man/chon_chuong.png")
+    if not os.path.exists(p):
+        return to
+    cu = np.asarray(Image.open(p).convert("RGBA"))
+    cot_cu = cu.shape[1] // CC_W
+    if cu.shape[0] != 2 * CC_H or cot_cu < max(giu):
+        return to
+    to = to.copy()
+    cot_moi = to.shape[1] // CC_W
+    for hang in (0, 1):
+        for ch in giu:
+            o_cu = cu[hang * CC_H:(hang + 1) * CC_H, (ch - 1) * CC_W:ch * CC_W]
+            if cot_moi >= ch:
+                to[hang * CC_H:(hang + 1) * CC_H, (ch - 1) * CC_W:ch * CC_W] = o_cu
+    return to
+
+
 def sinh_chon_chuong() -> list:
     fr = []
     for kh in (False, True):
         for ch in (1, 2, 3):
             fr.append(KK.khung(CC_W, CC_H, lambda t, ch=ch, kh=kh: the_chuong(t, ch, kh), seed=160 + ch))
     to = KK.to(fr, 3)
+    to = _giu_the_cu(to, (1, 2, 3))
     chung.luu(to, "ui/man/chon_chuong.png")
     dang_ky("ui/man/chon_chuong.png", ti_le=TI, khung=[CC_W, CC_H], khung_px=[CC_W, CC_H], cot=3, hang=2,
             thu_tu=["chuong_1", "chuong_2", "chuong_3", "chuong_1_khoa", "chuong_2_khoa", "chuong_3_khoa"],
             o_so_px=[44, 44, 110, 106], vung_chu_px=[26, CC_H - 210, CC_W - 52, 184],
             ghi_chu="Chọn chương (05 §4.3): thẻ 160 × 240 logic, vuốt ngang (thẻ giữa 1×, hai bên 0,82× lệch). Số chương (I, II, III / 1 2 3) chữ "
                     "GIAY trong o_so_px (mộc son); tên chương + 'Xa nhất: phòng n' chữ GIAY trong vung_chu_px (băng mực); dấu ✓ "
-                    "(ui/man/chon_chuong_phu.png) góc trên-phải. *_khoa: chưa mở + dòng 'Thắng chương trước để mở'.")
+                    "(ui/man/chon_chuong_phu.png) góc trên-phải. *_khoa: chưa mở + dòng 'Thắng chương trước để mở'. Thẻ IV trở đi: "
+                    "ui/man/chon_chuong_them.png (tờ này đã 1920 px, thêm cột sẽ vượt trần 2048 px).")
+    # Thẻ chương 4 trở đi (story 009, 1.1.0): tờ riêng, cùng cỡ ô và cùng vùng chữ; một cột mỗi thẻ, hàng 0 mo / hàng 1 khoa.
+    them = [KK.khung(CC_W, CC_H, lambda t, kh=kh: the_chuong(t, 4, kh), seed=164) for kh in (False, True)]
+    to2 = KK.to(them, 1)
+    chung.luu(to2, "ui/man/chon_chuong_them.png")
+    dang_ky("ui/man/chon_chuong_them.png", ti_le=TI, khung=[CC_W, CC_H], khung_px=[CC_W, CC_H], cot=1, hang=2,
+            thu_tu=["chuong_4", "chuong_4_khoa"], o_so_px=[44, 44, 110, 106], vung_chu_px=[26, CC_H - 210, CC_W - 52, 184],
+            ghi_chu="Thẻ chương 4 Phong Châu (1.1.0, story 009): Giao Long thật (trum/giao_long.png) trồi khỏi bến sông dưới đồi trung du. "
+                    "Cùng bố cục ô với ui/man/chon_chuong.png; thêm chương sau thì thêm cột (≤ 3 cột để không vượt 2048 px).")
     ct = [KK.khung(360, 120, lambda t, a=a: cong_tac(t, a), seed=170) for a in (False, True)]
     dt = [KK.khung(128, 128, lambda t, a=a: dau_tick(t, a), seed=171) for a in (False, True)]
     ph = np.zeros((120 + 128, 720, 4), np.uint8)
@@ -1825,7 +1882,7 @@ def sinh_chon_chuong() -> list:
                   "tick_ac_mong": [128, 120, 128, 128]},
             ghi_chu="công tắc Thường / Ác Mộng 90 × 30 logic (chỉ hiện khi chương đã thắng Thường; chữ hai bên do F); dấu ✓ đã thắng 32 logic. "
                     "Hàng vũ khí: ui/khung_9.png + ui/bieu_tuong_vu_khi.png (luồng D).")
-    return [("ui/man/chon_chuong.png", to, 0.25), ("ui/man/chon_chuong_phu.png", ph, 1)]
+    return [("ui/man/chon_chuong.png", to, 0.25), ("ui/man/chon_chuong_them.png", to2, 0.25), ("ui/man/chon_chuong_phu.png", ph, 1)]
 
 
 # ================================================================ Thư Tịch (05 §4.11, §4.13)
@@ -2035,6 +2092,56 @@ def _dan_manh(dst_img, dst_a, src: Image.Image, x, y, goc_deg, ti, tam):
     al = sub[..., 3:4]
     dst_img[ya:yb, xa:xb] = dst_img[ya:yb, xa:xb] * (1 - al) + sub[..., :3] * al
     dst_a[ya:yb, xa:xb] = np.maximum(dst_a[ya:yb, xa:xb], al[..., 0])
+
+
+def _giao_long_tranh(tr, ti=0.6) -> bool:
+    """Thẻ chương 4: ghép Giao Long THẬT từ tờ kg_trum_c4 (trum/giao_long.png: dau_ha, dot, duoi — vẽ nhìn phải, gốc mảnh = tâm hitbox)
+    dọc một đường cong đi lên sang phải: đuôi chìm dưới sông bên trái, thân uốn trồi lên, đầu há trên phải. Đường cong luôn tiến sang phải
+    (dx > 0) nên lưng mảnh luôn ở trên, không cần lật. Không có tờ thì trả False (vẽ bóng thay)."""
+    p = os.path.join(chung.DIR_ASSETS, "trum/giao_long.png")
+    k = chung._KHUNG.get("trum/giao_long.png")
+    if k is None:
+        import json
+        with open(chung.FILE_KHUNG, encoding="utf-8") as f:
+            k = json.load(f).get("trum/giao_long.png")
+    if not os.path.exists(p) or not k:
+        return False
+    sh = Image.open(p).convert("RGBA")
+    M = k["manh"]
+
+    def manh(ten):
+        e = M[ten]
+        w, h = e["khung"]
+        return sh.crop((e["x"], e["y"], e["x"] + w, e["y"] + h)), e["tam"]
+    S = muot([(40, 730), (120, 676), (210, 668), (290, 640), (330, 580), (330, 510), (360, 450), (430, 412), (476, 360), (488, 300)], 8)
+    L = [0.0]
+    for a, b in zip(S, S[1:]):
+        L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+
+    def tai(d):
+        for i in range(1, len(L)):
+            if L[i] >= d:
+                t = (d - L[i - 1]) / max(1e-6, L[i] - L[i - 1])
+                a, b = S[i - 1], S[i]
+                return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        a, b = S[-2], S[-1]
+        return b[0], b[1], math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    tong = L[-1]
+    kd = k.get("khoang_dot_goi_y", {})
+    buoc = float(kd.get("dot_dot", 9) if isinstance(kd, dict) else kd) * float(k.get("px_logic", 4.0)) * ti   # khoảng đốt (logic) → px thẻ
+    duoi, tduoi = manh("duoi")
+    x, y, g = tai(10)
+    _dan_manh(tr.img, tr.a, duoi, x, y, -g, ti, tduoi)
+    d = 10 + buoc
+    while d < tong - buoc * 0.8:
+        x, y, g = tai(d)
+        im, tm = manh("dot")
+        _dan_manh(tr.img, tr.a, im, x, y, -g, ti * (0.95 + 0.1 * d / tong), tm)
+        d += buoc
+    x, y, g = tai(tong)
+    dau, td = manh("dau_ha")
+    _dan_manh(tr.img, tr.a, dau, x, y, -g * 0.6, ti * 1.08, td)
+    return True
 
 
 def _ngu_tinh_tranh(tr, cx, cy, ti=0.62) -> bool:

@@ -113,7 +113,13 @@ func test_chon_chuong_bon_the_the_iv_dung_lai_hinh(t: Object) -> bool:
 	t.check(cs.find_child("The_4", true, false) != null, "có thẻ chương 4")
 	t.check(cs.find_child("The_5", true, false) == null, "không có thẻ chương 5")
 	var art := cs.find_child("The_4", true, false).find_child("HinhThe", false, false) as TextureRect
-	t.check(art != null and art.self_modulate != Color.WHITE, "thẻ IV: hình thẻ có sẵn, nhuộm khác")
+	t.check(art != null and art.self_modulate == Color.WHITE, "thẻ IV: hình riêng (1.1.0), không nhuộm")
+	var at := art.texture as AtlasTexture if art != null else null
+	t.check(at != null and at.atlas != null and at.atlas.resource_path == ChapterSelect.THE_THEM and at.region.position == Vector2.ZERO,
+		"thẻ IV: ô đầu của chon_chuong_them.png")
+	var khoa := ChapterSelect.card_cell(3, true) as AtlasTexture
+	t.check(khoa != null and khoa.atlas.resource_path == ChapterSelect.THE_THEM and is_equal_approx(khoa.region.position.y, 960.0),
+		"thẻ IV khóa: hàng dưới của chon_chuong_them.png")
 	cs.set_index(3)
 	t.eq(cs.choice_text(), "the=4:mo,do_kho=thuong,vu_khi=lao_dong", "thẻ 4 ở giữa, mở")
 	t.check(not (cs.find_child("CongTac", true, false) as Control).visible, "chưa thắng chương 4: không công tắc Ác Mộng")

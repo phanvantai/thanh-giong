@@ -9,8 +9,9 @@ extends Control
 ## Công tắc Thường / Ác Mộng chỉ hiện khi chương đã thắng Thường. Hàng vũ khí 4 ô (02 §6): đã mở có cấp và chọn được, chưa mở là bóng
 ## (`ui/man/vu_khi_lon.png › <id>_khoa`; chạm thì dòng mô tả nói điều kiện mở). Nút **VÀO** → `start_requested({chuong, do_kho, vu_khi})`.
 ##
-## Thẻ = Unlocks.card_chapters() (chương có nội dung, lọc theo công tắc beta — docs/10 §11). Bản 1.1: thẻ IV dùng lại hình thẻ III nhuộm
-## chàm; bản 1.2: thẻ V dùng lại hình thẻ I nhuộm ấm (CARD_REUSE). Chương chưa có hàng trong chuong.json → không có thẻ.
+## Thẻ = Unlocks.card_chapters() (chương có nội dung, lọc theo công tắc beta — docs/10 §11). Thẻ IV có hình riêng từ 1.1.0 (story 009:
+## Giao Long trên bến sông Phong Châu, ô 4 của chon_chuong.png); bản 1.2: thẻ V dùng lại hình thẻ I nhuộm ấm (CARD_REUSE). Chương chưa có
+## hàng trong chuong.json → không có thẻ.
 ##
 ## Ví dụ (main.gd):
 ##   var cs := ChapterSelect.new(); cs.safe_top = _safe_top; cs.choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
@@ -21,6 +22,7 @@ signal back_requested
 
 const NEN := "res://assets/ui/man/man_nen.png"
 const THE := "res://assets/ui/man/chon_chuong.png"
+const THE_THEM := "res://assets/ui/man/chon_chuong_them.png"   # thẻ IV trở đi (1.1.0, story 009), cùng bố cục ô với THE
 const PHU := "res://assets/ui/man/chon_chuong_phu.png"
 const VK_NHO := "res://assets/ui/bieu_tuong_vu_khi.png"
 const VK_LON := "res://assets/ui/man/vu_khi_lon.png"
@@ -31,11 +33,12 @@ const SIDE_SCALE := 0.82
 const SIDE_DX := 122.0                  # tâm thẻ bên cách tâm thẻ giữa (px logic) — thẻ bên lộ ≈ 1/3 ở màn 270
 const SWIPE_PX := 24.0
 const ROMAN: PackedStringArray = ["I", "II", "III", "IV", "V", "VI"]
-## Tờ thẻ chỉ có 3 hình (chuong_1..3 + bản _khoa). Chương sau dùng lại hình của chương có sẵn, nhuộm khác (bản 1.1, docs/10 §4 #14:
-## Phong Châu là đất trung du nên dùng lại thẻ rừng chương 3, nhuộm chàm — không thêm hình mới; bản 1.2, docs/11 §2 #11: Vũ Ninh ban
-## ngày dùng lại thẻ biển chương 1, nhuộm ấm lửa binh đao). n → [ô gốc 0-based, màu nhuộm]. Số La Mã theo số chương (thẻ V cả khi 1.1 tắt).
-const CARD_ART_COUNT := 3
-const CARD_REUSE := {4: [2, Color(0.74, 0.86, 1.0)], 5: [0, Color(1.0, 0.84, 0.66)]}
+## Có 4 hình thẻ: chuong_1..3 ở THE (3 cột), chuong_4 ở THE_THEM (vẽ riêng ở 1.1.0, story 009 — trước đó dùng lại thẻ rừng chương 3
+## nhuộm chàm, docs/10 §4 #14); mỗi tờ hàng 0 mở, hàng 1 _khoa. Hình chọn theo SỐ CHƯƠNG, không theo vị trí thẻ. Chương sau dùng lại hình của chương có sẵn, nhuộm khác (bản 1.2, docs/11 §2 #11: Vũ Ninh ban ngày dùng lại thẻ biển
+## chương 1, nhuộm ấm lửa binh đao). n → [ô gốc 0-based, màu nhuộm]. Số La Mã theo số chương (thẻ V cả khi 1.1 tắt).
+const CARD_ART_COUNT := 4
+const CARD_ART_MAIN := 3                 # số hình trong THE; hình thứ CARD_ART_MAIN trở đi ở THE_THEM
+const CARD_REUSE := {5: [0, Color(1.0, 0.84, 0.66)]}
 const SLOT := Vector2(44, 44)
 
 var safe_top: float = 0.0
@@ -140,13 +143,13 @@ func _build_cards(vp: Vector2) -> void:
 		b.tooltip_text = chapter_name(n)
 		b.size = CARD
 		b.pivot_offset = CARD / 2.0
-		var art := i
+		var art := n - 1
 		var tint := Color.WHITE
-		if i >= CARD_ART_COUNT:
+		if CARD_REUSE.has(n) or art >= CARD_ART_COUNT:
 			var reuse: Array = CARD_REUSE.get(n, [CARD_ART_COUNT - 1, Color.WHITE])
 			art = int(reuse[0])
 			tint = reuse[1]
-		var cell := UiKit.cell(THE, art + (CARD_ART_COUNT if st == "khoa" else 0))
+		var cell := card_cell(art, st == "khoa")
 		if cell != null:
 			var art_rect := UiKit.icon_rect(cell, CARD)
 			art_rect.name = "HinhThe"
@@ -428,6 +431,14 @@ static func locked_weapon_hint(profile: Dictionary, id: String) -> String:
 		return UiKit.trf("ui.chon_chuong.vk_mo_duoc", "%s · vào Lò Đúc ở Làng để mở", [weapon_name(id)])
 	var n := int(LoDuc.unlock_rule(id).get("thang_chuong", maxi(1, Unlocks.WEAPONS.find(id))))
 	return UiKit.trf("ui.chon_chuong.vk_khoa", "%s · thắng chương %d (Thường) để mở", [weapon_name(id), n])
+
+
+## Ô hình thẻ thứ `art` (0-based theo chương: 0 = chương 1): 0–2 ở THE, 3 trở đi ở THE_THEM; `khoa` = hàng dưới (bản chưa mở).
+static func card_cell(art: int, khoa: bool) -> Texture2D:
+	if art < CARD_ART_MAIN:
+		return UiKit.cell(THE, art + (CARD_ART_MAIN if khoa else 0))
+	var cols := maxi(1, int(UiKit.meta_of(THE_THEM).get("cot", 1)))
+	return UiKit.cell(THE_THEM, art - CARD_ART_MAIN + (cols if khoa else 0))
 
 
 static func weapon_name(id: String) -> String:

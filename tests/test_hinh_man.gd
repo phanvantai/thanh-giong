@@ -8,7 +8,7 @@ const KHUNG_JSON := "res://assets/khung_hinh.json"
 const TO := ["ui/man/lang_nen.png", "ui/man/lang_nha.png", "ui/man/lang_bien.png", "ui/man/lang_dai.png", "ui/man/lang_o.png",
 		"ui/man/man_nen.png", "ui/man/mat_trong.png", "ui/man/mat_trong_o.png", "ui/man/mat_trong_phu.png", "ui/man/lo_duc_nen.png",
 		"ui/man/vu_khi_lon.png", "ui/man/lo_duc.png", "ui/man/cho.png", "ui/man/cho_ong_lao.png", "ui/man/ket_qua.png",
-		"ui/man/hoi_sinh.png", "ui/man/chon_chuong.png", "ui/man/chon_chuong_phu.png", "ui/man/thu_tich.png", "ui/man/khoi_dong.png",
+		"ui/man/hoi_sinh.png", "ui/man/chon_chuong.png", "ui/man/chon_chuong_them.png", "ui/man/chon_chuong_phu.png", "ui/man/thu_tich.png", "ui/man/khoi_dong.png",
 		"ui/man/khoi_dong_trong.png", "nhan_vat/ong_lao_chai.png"]
 ## 04 §3: id theo vòng (ngoài → trong)
 const MT_VONG := {
