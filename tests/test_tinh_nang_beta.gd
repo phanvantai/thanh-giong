@@ -4,7 +4,8 @@ extends RefCounted
 ## - Tắt hết: game như 1.0 — chương [1, 2, 3], 3 thẻ, Thư Tịch 30 trang, 25 thành tựu, 8 tranh, bot phá đảo Thường 1–3 → Ác Mộng 1.
 ## - Bật "1.1": chương 4, 41 trang, 28 thành tựu, 12 tranh.
 ## - Mỗi bản độc lập: tắt "1.1" không đụng "1.2" và ngược lại; chương mở khi thắng chương CÓ NỘI DUNG liền trước.
-## - Mặc định của dự án (project.godot `llq/tinh_nang_beta`) là "" (tắt hết).
+## - project.godot `llq/tinh_nang_beta` = "1.1" từ 1.0.2 (story 009): "1.1" đã phát hành → luôn bật, hồ sơ không tắt được, không có công tắc
+##   ở nhóm beta ẩn; "1.2" chưa phát hành → vẫn theo hồ sơ / menu ẩn. Test luật hồ sơ giả project = "" qua `ep_du_an`.
 ## - Cờ lệnh: --beta / --beta=0 / --beta=1.1,1.2 / --chuong=4.
 ## - Hồ sơ cũ ghi `cai_dat.beta = true` (một công tắc, 04/11) = bật "1.1".
 ## - Cài đặt: 7 lần chạm liên tiếp vào dòng phiên bản mở nhóm "Tính năng beta" (một công tắc mỗi bản); 7 lần nữa đóng nhóm và tắt hết.
@@ -27,6 +28,7 @@ func _restore(old: String) -> void:
 			DirAccess.remove_absolute(DIR.path_join(f))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR))
 	SaveIO.base_dir = old
+	TinhNangBeta.ep_du_an(null)
 	TinhNangBeta.ep(true)
 
 
@@ -108,8 +110,46 @@ func test_dao_xoa_bo_dem(t: Object) -> bool:
 	return true
 
 
-func test_mac_dinh_du_an_la_tat(t: Object) -> bool:
-	t.eq(str(ProjectSettings.get_setting(TinhNangBeta.CAI_DAT_DU_AN, "x")), "", "project.godot llq/tinh_nang_beta = \"\"")
+## 1.0.2 (story 009): project.godot phát hành "1.1", "1.2" chưa.
+func test_du_an_phat_hanh_1_1(t: Object) -> bool:
+	t.eq(str(ProjectSettings.get_setting(TinhNangBeta.CAI_DAT_DU_AN, "x")), "1.1", "project.godot llq/tinh_nang_beta = \"1.1\"")
+	TinhNangBeta.ep_du_an(null)
+	t.check(TinhNangBeta.da_phat_hanh("1.1"), "1.1 đã phát hành")
+	t.check(not TinhNangBeta.da_phat_hanh("1.2"), "1.2 chưa phát hành")
+	t.eq(TinhNangBeta.ban_menu(), PackedStringArray(["1.2"]), "menu ẩn chỉ còn công tắc 1.2")
+	TinhNangBeta.ep_du_an("")
+	t.eq(TinhNangBeta.ban_menu(), PackedStringArray(["1.1", "1.2"]), "chưa phát hành bản nào: đủ hai công tắc")
+	TinhNangBeta.ep_du_an(true)
+	t.eq(TinhNangBeta.ban_menu(), PackedStringArray(), "true = phát hành hết: không còn công tắc")
+	TinhNangBeta.ep_du_an(null)
+	return true
+
+
+## Bản đã phát hành luôn bật: hồ sơ ghi tắt (từ menu ẩn, hoặc bool cũ 04/11) không làm ẩn chương 4; người đã thắng chương 3 có chương 4 mở
+## ngay; nhóm beta không tự hiện chỉ vì 1.1 bật. Ép của test và cờ lệnh vẫn tắt được (đo như 1.0).
+func test_ban_da_phat_hanh_luon_bat(t: Object) -> bool:
+	if _co_co_lenh():
+		return true
+	var old := _with_profile()
+	TinhNangBeta.ep_bo()
+	TinhNangBeta.ep_du_an("1.1")
+	t.check(TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "hồ sơ mới: 1.1 bật, 1.2 tắt")
+	t.check(Unlocks.built_chapters().has(4) and not Unlocks.built_chapters().has(5), "có chương 4, không có chương 5")
+	t.check(not TinhNangBeta.menu_hien(), "nhóm beta không hiện chỉ vì 1.1 đã phát hành")
+	Profile.set_setting("beta", {"1.1": false})
+	TinhNangBeta.xoa_dem()
+	t.check(TinhNangBeta.bat("1.1"), "hồ sơ ghi 1.1 = false: vẫn bật")
+	Profile.set_setting("beta", false)
+	TinhNangBeta.xoa_dem()
+	t.check(TinhNangBeta.bat("1.1"), "hồ sơ bool cũ false: vẫn bật")
+	t.check(TinhNangBeta.dat("1.1", false), "dat(1.1, false) không tắt được bản đã phát hành")
+	var p := Profile.defaults()
+	t.eq(Unlocks.chapter_state(p, 4), "khoa", "chưa thắng chương 3: thẻ chương 4 khóa")
+	p["chuong_thang"] = [1, 2, 3]
+	t.eq(Unlocks.chapter_state(p, 4), "mo", "hồ sơ đã thắng chương 3 (vd từ 1.0.1): chương 4 mở ngay")
+	TinhNangBeta.ep_mot("1.1", false)
+	t.check(not TinhNangBeta.bat("1.1"), "ép của test vẫn tắt được")
+	_restore(old)
 	return true
 
 
@@ -131,7 +171,8 @@ func test_ho_so_quyet_dinh(t: Object) -> bool:
 		return true
 	var old := _with_profile()
 	TinhNangBeta.ep_bo()
-	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "hồ sơ mới: theo project.godot = tắt")
+	TinhNangBeta.ep_du_an("")   # luật hồ sơ của bản CHƯA phát hành
+	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "hồ sơ mới, chưa phát hành bản nào: tắt")
 	t.check(TinhNangBeta.dat("1.2", true), "dat(1.2, true)")
 	t.check(not TinhNangBeta.bat("1.1"), "1.1 vẫn tắt")
 	t.eq(Profile.setting("beta"), {"1.2": true}, "ghi cai_dat.beta theo bản")
@@ -152,6 +193,7 @@ func test_cai_dat_bay_cham(t: Object) -> bool:
 		return true
 	var old := _with_profile()
 	TinhNangBeta.ep_bo()
+	TinhNangBeta.ep_du_an("")   # menu ẩn lúc chưa phát hành bản nào (đủ hai công tắc)
 	var s := Settings.new()
 	(t as SceneTree).root.add_child(s)
 	if not s.is_node_ready():
@@ -187,6 +229,40 @@ func test_cai_dat_bay_cham(t: Object) -> bool:
 		s.beta_tap(ms)
 	t.check(not nhom.visible, "7 chạm nữa → đóng nhóm")
 	t.check(not TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "đóng nhóm tắt hết")
+	(t as SceneTree).root.remove_child(s)
+	s.free()
+	_restore(old)
+	return true
+
+
+## 1.0.2: "1.1" đã phát hành → menu ẩn chỉ có công tắc 1.2; đóng nhóm (tắt mọi bản beta) không đụng chương 4.
+func test_cai_dat_khong_co_cong_tac_ban_da_phat_hanh(t: Object) -> bool:
+	if _co_co_lenh():
+		return true
+	var old := _with_profile()
+	TinhNangBeta.ep_bo()
+	TinhNangBeta.ep_du_an("1.1")
+	var s := Settings.new()
+	(t as SceneTree).root.add_child(s)
+	if not s.is_node_ready():
+		s.call("_ready")
+	var nhom := s.find_child("NhomBeta", true, false) as Control
+	t.check(nhom != null and not nhom.visible, "chưa chạm: nhóm beta ẩn dù 1.1 bật")
+	t.check(s.find_child("CongTacBeta_1_1", true, false) == null, "không có công tắc 1.1")
+	t.check(s.find_child("CongTacBeta_1_2", true, false) != null, "còn công tắc 1.2")
+	var ms := 10000
+	for i in 7:
+		s.beta_tap(ms)
+		ms += 300
+	t.check(nhom.visible, "7 chạm: mở nhóm")
+	(s.find_child("CongTacBeta_1_2", true, false) as Button).pressed.emit()
+	t.check(TinhNangBeta.bat("1.2"), "bật thử 1.2")
+	ms += 3000
+	for i in 7:
+		s.beta_tap(ms)
+		ms += 300
+	t.check(not nhom.visible, "7 chạm nữa: đóng nhóm")
+	t.check(TinhNangBeta.bat("1.1") and not TinhNangBeta.bat("1.2"), "đóng nhóm: 1.2 tắt, 1.1 vẫn bật")
 	(t as SceneTree).root.remove_child(s)
 	s.free()
 	_restore(old)

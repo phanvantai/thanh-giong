@@ -123,7 +123,8 @@ func _build() -> void:
 		UiKit.CHU_CHAN, true)
 	vl.name = "PhienBan"
 	g.add_child(vl)
-	# Tính năng beta (bản mở rộng 1.1, docs/10 §11): chạm 7 lần liên tiếp vào dòng phiên bản để bật / tắt. Không có nút thấy được.
+	# Tính năng beta (docs/10 §11): chạm 7 lần liên tiếp vào dòng phiên bản để bật / tắt. Không có nút thấy được. Chỉ bản chưa phát
+	# hành có công tắc (TinhNangBeta.ban_menu(); 1.0.2: chỉ "1.2" — "1.1" đã phát hành, luôn bật).
 	vl.mouse_filter = Control.MOUSE_FILTER_STOP
 	vl.gui_input.connect(_on_version_input)
 	_beta_box = VBoxContainer.new()
@@ -131,7 +132,7 @@ func _build() -> void:
 	_beta_box.add_theme_constant_override("separation", 4)
 	g.add_child(_beta_box)
 	_beta_box.add_child(UiKit.label(UiKit.tr_or("ui.cai_dat.beta", "Tính năng beta"), 8, UiKit.CHAM, true))
-	for id in TinhNangBeta.BAN:
+	for id in TinhNangBeta.ban_menu():
 		var khoa := "ui.cai_dat.beta." + id.replace(".", "_")
 		var ten := UiKit.tr_or(khoa, "Bản %s" % id)
 		var row := _row(_beta_box, ten)
@@ -374,7 +375,7 @@ func beta_tap(now_ms: int) -> bool:
 	_beta_taps = 0
 	var mo := not TinhNangBeta.menu_hien()
 	if not mo:
-		for id in TinhNangBeta.BAN:
+		for id in TinhNangBeta.ban_menu():
 			TinhNangBeta.dat(id, false)
 	TinhNangBeta.dat_menu_hien(mo)
 	Profile.save()

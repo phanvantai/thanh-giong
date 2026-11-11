@@ -216,3 +216,18 @@ func test_lang_mui_ten_buoc_6_chi_mat_trong_sau_luot_dau(t: Object) -> bool:
 	_free(t, v)
 	_restore(old)
 	return true
+
+
+## Story 009: chạm vũ khí chưa mở ở Chọn chương — đã đủ điều kiện thì chỉ tới Lò Đúc (mở bằng tay, miễn phí), chưa đủ thì nói điều kiện.
+func test_chon_chuong_goi_y_mo_vu_khi(t: Object) -> bool:
+	var p := Profile.defaults()
+	t.check(ChapterSelect.locked_weapon_hint(p, "no_dong").contains("1"), "chưa thắng chương 1: nói điều kiện chương 1")
+	t.check(not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Lò Đúc") and not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Forge"),
+		"chưa đủ điều kiện: không chỉ tới Lò Đúc")
+	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("2"), "Rìu: chương 2")
+	p["chuong_thang"] = [1]
+	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 1: Nỏ mở được")
+	var h := ChapterSelect.locked_weapon_hint(p, "no_dong")
+	t.check(h.contains("Lò Đúc") or h.contains("Forge"), "thắng chương 1: chỉ tới Lò Đúc (%s)" % h)
+	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("2"), "Rìu vẫn chờ chương 2")
+	return true

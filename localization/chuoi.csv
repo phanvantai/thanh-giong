@@ -248,6 +248,7 @@ ui.chon_chuong.vao,VÀO,GO
 ui.chon_chuong.quay_lai,Quay lại,Back
 ui.chon_chuong.cap,Cấp %d,Lv %d
 ui.chon_chuong.vk_khoa,%s · thắng chương %d (Thường) để mở,%s · win chapter %d (Normal) to unlock
+ui.chon_chuong.vk_mo_duoc,%s · vào Lò Đúc ở Làng để mở,%s · unlock it at the Forge in the village
 ui.chuong.so,Chương %d,Chapter %d
 vk.lao_dong.ten,Lao Đồng,Bronze Javelin
 vk.no_dong.ten,Nỏ Đồng,Bronze Crossbow

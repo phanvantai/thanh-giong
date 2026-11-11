@@ -53,7 +53,7 @@ Việc **Long Quân** diệt Mộc Tinh là của bản kể phổ biến "Con R
 `trum_moc_tinh` (móc truyện, viết nhẹ cho 12+). **Không** dùng câu "dân dựng đền thờ" ở lời kết (đền ấy là nơi thờ chính con yêu bằng tế người).
 
 Lời kết chương 3 = t6 → t7 → t8 → thẻ **`ket`** (khóa `ket` ở gốc `truyen.json`, cùng lược đồ một tranh, không hình: "Từ cuộc gặp ấy mà có bọc trăm
-trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Còn tiếp: Bọc trăm trứng.", `tuong_truyen`). Hiện ở lần thắng
+trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Truyện còn tiếp ở chương 4: Phong Châu.", `tuong_truyen`; tới 1.0.1 là "Còn tiếp: Bọc trăm trứng.", đổi ở 1.0.2 khi chương 4 phát hành, story 009). Hiện ở lần thắng
 chương 3 đầu tiên (`TranhTruyen.chain`); xem lại được trong Thư Tịch.
 
 ### 1.4. Nhân vật

@@ -350,8 +350,7 @@ func _on_weapon(id: String) -> void:
 	UiKit.ui_sound(self)
 	var profile := Profile.data()
 	if Unlocks.weapon_level(profile, id) <= 0:
-		var n := Unlocks.WEAPONS.find(id)   # Nỏ: thắng chương 1, Rìu: chương 2, Long Châu: chương 3 (02 §6)
-		_desc.text = UiKit.trf("ui.chon_chuong.vk_khoa", "%s · thắng chương %d (Thường) để mở", [weapon_name(id), maxi(1, n)])
+		_desc.text = locked_weapon_hint(profile, id)
 		return
 	choice["vu_khi"] = id
 	_refresh(false)
@@ -420,6 +419,15 @@ func _chuong_giua() -> int:
 
 static func chapter_name(n: int) -> String:
 	return UiKit.tr_or("ui.hud.chuong_%d" % n, UiKit.trf("ui.chuong.so", "Chương %d", [n]))
+
+
+## Dòng mô tả khi chạm vũ khí chưa mở. Đã đủ điều kiện (LoDuc "mo_duoc") thì chỉ tới Lò Đúc — vũ khí mở bằng tay ở đó, miễn phí
+## (story 009: người chơi thắng chương 1 mà không biết mở Nỏ ở đâu); chưa đủ thì nói điều kiện (Nỏ: thắng chương 1, Rìu: 2, Long Châu: 3 — 02 §6).
+static func locked_weapon_hint(profile: Dictionary, id: String) -> String:
+	if LoDuc.state(profile, id) == LoDuc.CAN_UNLOCK:
+		return UiKit.trf("ui.chon_chuong.vk_mo_duoc", "%s · vào Lò Đúc ở Làng để mở", [weapon_name(id)])
+	var n := int(LoDuc.unlock_rule(id).get("thang_chuong", maxi(1, Unlocks.WEAPONS.find(id))))
+	return UiKit.trf("ui.chon_chuong.vk_khoa", "%s · thắng chương %d (Thường) để mở", [weapon_name(id), n])
 
 
 static func weapon_name(id: String) -> String:
