@@ -98,7 +98,7 @@
 ## Dependencies
 
 - Depends on: `production/epics/lac-long-quan-tru-yeu/story-007-hoan-thien.md`
-- Unlocks: `production/epics/lac-long-quan-tru-yeu/story-009-au-co-ban-1-0-2.md`
+- Unlocks: `production/epics/lac-long-quan-tru-yeu/story-009-au-co-ban-1-1-0.md`
 
 ---
 

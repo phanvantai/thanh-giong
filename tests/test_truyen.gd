@@ -132,7 +132,7 @@ func test_truyen_tranh(t: Object) -> bool:
 				_kiem_chuoi_cam(t, "ket", str(ks))
 		for m: Variant in ket.get("nguon", []):
 			t.check(nguon.has(m), "ket: mã nguồn %s có trong nguon" % m)
-	# 1.0.2 (story 009): chương 4 đã phát hành → câu "Còn tiếp" chỉ sang chương 4 có thật, không hứa một bản chưa có.
+	# 1.1.0 (story 009): chương 4 đã phát hành → câu "Còn tiếp" chỉ sang chương 4 có thật, không hứa một bản chưa có.
 	t.check(str(ket.get("loi", {}).get("vi", "")).ends_with("Truyện còn tiếp ở chương 4: Phong Châu."), "ket: còn tiếp ở chương 4 (vi)")
 	t.check(str(ket.get("loi", {}).get("en", "")).ends_with("Continued in Chapter 4: Phong Châu."), "ket: còn tiếp ở chương 4 (en)")
 	# Lời kết chương 4 (ket_2, docs/10 §4 #10, §8): sang_tao, vi + en, ≤ 4 dòng, không hứa bản sau.

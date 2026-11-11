@@ -4,7 +4,7 @@ extends RefCounted
 ## - Tắt hết: game như 1.0 — chương [1, 2, 3], 3 thẻ, Thư Tịch 30 trang, 25 thành tựu, 8 tranh, bot phá đảo Thường 1–3 → Ác Mộng 1.
 ## - Bật "1.1": chương 4, 41 trang, 28 thành tựu, 12 tranh.
 ## - Mỗi bản độc lập: tắt "1.1" không đụng "1.2" và ngược lại; chương mở khi thắng chương CÓ NỘI DUNG liền trước.
-## - project.godot `llq/tinh_nang_beta` = "1.1" từ 1.0.2 (story 009): "1.1" đã phát hành → luôn bật, hồ sơ không tắt được, không có công tắc
+## - project.godot `llq/tinh_nang_beta` = "1.1" từ 1.1.0 (story 009): "1.1" đã phát hành → luôn bật, hồ sơ không tắt được, không có công tắc
 ##   ở nhóm beta ẩn; "1.2" chưa phát hành → vẫn theo hồ sơ / menu ẩn. Test luật hồ sơ giả project = "" qua `ep_du_an`.
 ## - Cờ lệnh: --beta / --beta=0 / --beta=1.1,1.2 / --chuong=4.
 ## - Hồ sơ cũ ghi `cai_dat.beta = true` (một công tắc, 04/11) = bật "1.1".
@@ -110,7 +110,7 @@ func test_dao_xoa_bo_dem(t: Object) -> bool:
 	return true
 
 
-## 1.0.2 (story 009): project.godot phát hành "1.1", "1.2" chưa.
+## 1.1.0 (story 009): project.godot phát hành "1.1", "1.2" chưa.
 func test_du_an_phat_hanh_1_1(t: Object) -> bool:
 	t.eq(str(ProjectSettings.get_setting(TinhNangBeta.CAI_DAT_DU_AN, "x")), "1.1", "project.godot llq/tinh_nang_beta = \"1.1\"")
 	TinhNangBeta.ep_du_an(null)
@@ -235,7 +235,7 @@ func test_cai_dat_bay_cham(t: Object) -> bool:
 	return true
 
 
-## 1.0.2: "1.1" đã phát hành → menu ẩn chỉ có công tắc 1.2; đóng nhóm (tắt mọi bản beta) không đụng chương 4.
+## 1.1.0: "1.1" đã phát hành → menu ẩn chỉ có công tắc 1.2; đóng nhóm (tắt mọi bản beta) không đụng chương 4.
 func test_cai_dat_khong_co_cong_tac_ban_da_phat_hanh(t: Object) -> bool:
 	if _co_co_lenh():
 		return true

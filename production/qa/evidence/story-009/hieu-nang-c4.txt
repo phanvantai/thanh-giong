@@ -1,0 +1,12 @@
+# Hiệu năng chương 4 trên Pixel 3, bản release đo (build_do) 1.1.0, 11/11/2026
+# tools/pixel3.sh hieu_nang 600 --seed=1 --chuong=4 (bot trung_binh bất tử phòng 1 → 10)
+== nhiệt lúc đầu: cpu=48.7 gpu=39.2 vo=34.7 throttle=0
+HN-PHONG phong=5 map=chung_mieu giay=4.8 khung=283 fps=59.2 tb=16.88 p99=35.19 max=126.96 tre20=16 tre33=3 dan_dich_max=0 quai_max=3
+HN-PHONG phong=6 map=c4_06 giay=39.6 khung=2400 fps=60.6 tb=16.50 p99=21.90 max=101.19 tre20=127 tre33=3 dan_dich_max=8 quai_max=5
+HN-PHONG phong=7 map=c4_05 giay=34.5 khung=2051 fps=59.5 tb=16.80 p99=25.61 max=53.15 tre20=170 tre33=2 dan_dich_max=20 quai_max=6
+HN-PHONG phong=8 map=c4_01 giay=42.7 khung=2582 fps=60.4 tb=16.55 p99=22.74 max=55.67 tre20=138 tre33=4 dan_dich_max=19 quai_max=8
+HN-PHONG phong=9 map=c4_02 giay=54.3 khung=3297 fps=60.7 tb=16.48 p99=21.67 max=116.74 tre20=171 tre33=3 dan_dich_max=8 quai_max=6
+HN-PHONG phong=10 map=c4_phu giay=110.5 khung=6719 fps=60.8 tb=16.45 p99=21.01 max=49.70 tre20=214 tre33=1 dan_dich_max=7 quai_max=1
+HN-TONG het_luot=bo giay=404.7 khung=24508 fps=60.6 tb=16.51 p99=22.06 max=126.96 tre20=1260 tre33=29 dan_dich_max=20 dan_ta_max=10 quai_max=8 hat_max=50 dc_max=85 rong_giay=19.2 xl=4.07/7.91 ve=8.97/12.85
+SF-TONG khung=23520 fps=60.5 tb=16.52 p99=16.49 max=164.56 tre25=76 tre33=8 (0.32% khung rớt vsync)
+# PSS lúc đánh Giao Long (phòng 20, --tu-dong=gioi, ~45 s): TOTAL PSS 401295 kB

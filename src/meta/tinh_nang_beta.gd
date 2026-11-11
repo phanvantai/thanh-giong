@@ -1,7 +1,7 @@
 class_name TinhNangBeta
 extends RefCounted
 ## Công tắc **tính năng beta**, mỗi bản mở rộng một công tắc (docs/10 §11). Bản nào chưa phát hành thì mặc định tắt.
-## **Bản đã phát hành** = bản `project.godot` `llq/tinh_nang_beta` bật (1.0.2, 11/11/2026: "1.1"): luôn bật cho người chơi, hồ sơ không tắt
+## **Bản đã phát hành** = bản `project.godot` `llq/tinh_nang_beta` bật (1.1.0, 11/11/2026: "1.1"): luôn bật cho người chơi, hồ sơ không tắt
 ## được, không có công tắc ở nhóm beta ẩn (`ban_menu()`). Chỉ ép của test / tool và cờ dòng lệnh còn tắt được (vd `--beta=0` để đo như 1.0).
 ##   "1.1" — "Bọc trăm trứng": chương 4 Phong Châu, Âu Cơ, tranh t9–t12, 11 trang Thư Tịch, tt26–tt28 (docs/10).
 ##   "1.2" — "Ngựa sắt": chương 5 Vũ Ninh, Thánh Gióng chơi được (docs/11).

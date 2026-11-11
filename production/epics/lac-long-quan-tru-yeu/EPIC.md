@@ -32,9 +32,9 @@ Brief MVP feature 1–7 (không có TR-ID ở tier này).
 | 006 | Chương 3 — Rừng Thiêng (M4) | Integration | Complete | N/A |
 | 007 | Hoàn thiện nội dung và chất lượng (M4–M5) | UI | Complete | N/A |
 | 008 | Phát hành Android + iOS (M6) | Integration | Complete | N/A |
-| 009 | Mở Âu Cơ và chương 4 cho người chơi — bản 1.0.2 | Integration | Ready | N/A |
+| 009 | Mở Âu Cơ và chương 4 cho người chơi — bản 1.1.0 | Integration | Ready | N/A |
 
 ## Definition of Done
 
-- Cả 8 story của bản 1.0 đạt tiêu chí (xong 11/11/2026). Story 009 (bản 1.0.2, Âu Cơ) thêm sau, không chặn DoD của 1.0.
+- Cả 8 story của bản 1.0 đạt tiêu chí (xong 11/11/2026). Story 009 (bản 1.1.0, Âu Cơ) thêm sau, không chặn DoD của 1.0.
 - Game có mặt trên Google Play và App Store (story 008).

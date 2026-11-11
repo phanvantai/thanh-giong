@@ -1,4 +1,4 @@
-# Story 009: Mở Âu Cơ và chương 4 cho người chơi — bản 1.0.2
+# Story 009: Mở Âu Cơ và chương 4 cho người chơi — bản 1.1.0
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương (story thêm sau phát hành)
 > **Status**: In Progress
@@ -10,17 +10,17 @@
 
 ## Context
 
-Chủ dự án yêu cầu 11/11/2026: thêm story về Âu Cơ để phát hành cùng bản 1.0.2, gộp các thay đổi đang có.
+Chủ dự án yêu cầu 11/11/2026: thêm story về Âu Cơ để phát hành cùng bản 1.1.0, gộp các thay đổi đang có.
 
 Nội dung bản mở rộng 1.1 "Bọc trăm trứng" đã nằm trong `main` từ 04–05/11 nhưng **ẩn sau công tắc tính năng beta, mặc định tắt**
 (`docs/10 §11`, `src/meta/tinh_nang_beta.gd`). Gồm: chương 4 Phong Châu (20 phòng, trùm Ngạc Ngư và Giao Long), Âu Cơ chơi được (Tiên Khí,
 Lông Vũ, tuyệt chiêu Áo Lông Tiên, suy từ chương: chương 4 luôn là Âu Cơ), tranh t9–t12, 11 trang Thư Tịch, thành tựu tt26–tt28.
 Cân bằng đã đạt `docs/10 §10` tiêu chí 3–5 (`bao-cao/2026-11-04-can-bang-c4-1.1.md`: thắng 32,0%, phòng chết trung vị 12).
-Tiêu chí 7 (hình trên Pixel 3, AAB ≤ 150 MB) còn **NOT ASSESSED**.
+Tiêu chí 7 (hình trên Pixel 3, AAB ≤ 150 MB) lúc đó còn NOT ASSESSED; story này kiểm 11/11 (mục Kiểm trên máy thật).
 
 Story này là việc **mở** nội dung đó cho mọi người chơi, không viết lại. Bản 1.2 (chương 5, Thánh Gióng) **vẫn tắt**.
 
-**Tên phiên bản:** chủ dự án gọi bản này là **1.0.2** (mã build 4). Tài liệu thiết kế gọi bản mở rộng là "1.1". Hai tên chỉ cùng một nội dung.
+**Tên phiên bản:** **1.1.0** (mã build 4). Ban đầu gọi là 1.0.2; chủ dự án đổi thành 1.1.0 ngày 11/11 vì đây là bản cập nhật nội dung lớn. Khớp với tên bản mở rộng "1.1" trong tài liệu thiết kế.
 
 **GDD**: `docs/10-ban-mo-rong-1-1.md` (nội dung 1.1), `docs/03 §8` (tóm tắt nội dung)
 **ADR Governing Implementation**: N/A (minimal — no ADRs)
@@ -33,7 +33,7 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 **Mở nội dung 1.1**
 
 - [x] Bản release bật sẵn "1.1": `project.godot` `llq/tinh_nang_beta="1.1"`; "1.2" vẫn tắt. Người chơi mới và người chơi 1.0.1 nâng cấp đều thấy thẻ chương 4 (khóa tới khi thắng chương 3 Thường, theo `Unlocks.chapter_unlocked`). *(11/11: `TinhNangBeta.da_phat_hanh()`; `test_du_an_phat_hanh_1_1`)*
-- [x] Hồ sơ 1.0.1 nạp lên 1.0.2 không mất gì. Ai đã thắng chương 3 thì chương 4 mở ngay. *(Không đổi `save_version`, không đổi lược đồ hồ sơ; `test_ban_da_phat_hanh_luon_bat`: hồ sơ `chuong_thang [1,2,3]` → chương 4 "mo")*
+- [x] Hồ sơ 1.0.1 nạp lên 1.1.0 không mất gì. Ai đã thắng chương 3 thì chương 4 mở ngay. *(Không đổi `save_version`, không đổi lược đồ hồ sơ; `test_ban_da_phat_hanh_luon_bat`: hồ sơ `chuong_thang [1,2,3]` → chương 4 "mo")*
 - [x] Nhóm "Tính năng beta" ẩn không còn tắt được "1.1". Hồ sơ đã ghi `cai_dat.beta["1.1"] = false` (hoặc bool cũ) cũng không làm ẩn chương 4. *(Thứ tự mới: ép test → cờ lệnh → project.godot (bản đã phát hành) → hồ sơ; menu ẩn chỉ còn công tắc 1.2 — `TinhNangBeta.ban_menu()`; `test_cai_dat_khong_co_cong_tac_ban_da_phat_hanh`)*
 - [x] Lời kết chương 3 dẫn sang chương 4: vi "Truyện còn tiếp ở chương 4: Phong Châu.", en "Continued in Chapter 4: Phong Châu." (`truyen.json`, `test_truyen.gd`, docs/03).
 - [x] `tests/test_tinh_nang_beta.gd` cập nhật; `tests/run_tests.gd` **972 test, 0 lỗi**; `tools/phat_lai.gd` 3 bản ghi (m0b, m1, m2 — chỉ có c1) khớp băm 3/3 lần.
@@ -46,14 +46,16 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 
 **Kiểm trên máy thật và phát hành**
 
-- [ ] Pixel 3, bản release 1.0.2: chơi chương 4 bằng Âu Cơ (phòng 1, Lông Vũ, Áo Lông Tiên, Ngạc Ngư, Giao Long, tranh t9–t12). Ảnh lưu ở `production/qa/evidence/story-009/`. Đây là `docs/10 §10` tiêu chí 7. *(11/11: **NOT ASSESSED** — `adb devices` trống, Pixel 3 chưa cắm)*
-- [~] AAB 1.0.2 ≤ 150 MB; hiệu năng chương 4 trên Pixel 3 trong ngân sách story 007. *(11/11: AAB ký upload key 152.497.811 byte = **145,4 MiB / 152,5 MB** — dưới trần nếu tính MiB, vượt 2,5 MB nếu tính MB thập phân. Gói base nén 57,9 MiB, asset pack install-time 87,0 MiB, xa giới hạn base 200 MB của Play. Phần lớn chênh so với 1.0 (131,5) là tài nguyên chương 5 / Thánh Gióng (1.2) vẫn nằm trong gói dù đang tắt. Hiệu năng Pixel 3: NOT ASSESSED.)*
-- [x] Phiên bản 1.0.2, mã build 4 (`export_presets.cfg` mọi preset "1.0.2"; Android Release `version/code` 4; iOS `application/version` 4; `project.godot` `config/version`).
-- [~] Cửa hàng: What's New vi (446 ký tự) + en (490) và mô tả dài 1.0.2 trong `production/release/mo-ta-store.md` (chờ chủ duyệt chữ); landing có mục chương 4 + số mới (4 chương, 12 tranh, 41 trang), đã deploy. Ảnh store có Âu Cơ: cần Pixel 3. Nộp duyệt: **chỉ khi chủ dự án cho phép**.
+- [x] Pixel 3 (11/11, bản debug 1.1.0 cài sau khi gỡ bản Play 1.0.1 theo đồng ý của chủ dự án): 4 kịch bản chạm, ảnh ở `production/qa/evidence/story-009/`. `c4_au_co_phong1` 14/14 khớp (Tiên Khí, Áo Lông Tiên, Cánh Hạ); `c4_long_vu` 11/11 (Né! → Lông Vũ, +4 Tiên Khí); `c4_giao_long` 11/12, dòng 49 máu trùm 5534 so với 5544 trong README (lệch 10 = một đòn, chạy thời gian thực trên máy); `c4_tranh` **chạy KHÔNG có `--beta`** 18/18: thẻ IV "mo" từ Làng, t9 → t10 → hạ Giao Long → t11 → t12 → ket_2 → Làng. Đây là `docs/10 §10` tiêu chí 7.
+- [~] AAB 1.1.0 ≤ 150 MB; hiệu năng chương 4 trên Pixel 3. *(11/11: AAB 1.1.0 ký upload key 152.497.813 byte = **145,4 MiB / 152,5 MB** (base nén 57,9 MiB, asset pack 87,0 MiB) — dưới trần nếu tính MiB, vượt 2,5 MB nếu tính MB thập phân; phần chênh so với 1.0 chủ yếu là tài nguyên 1.2 vẫn trong gói. Hiệu năng bản release đo, phòng 1 → 10 chương 4: SurfaceFlinger **p99 16,49 ms**, 60,5 fps, 0,32% khung rớt (ngân sách ≤ 20 ms: ĐẠT, bằng chương 1 ở story 007); PSS lúc đánh Giao Long **401.295 kB** (391,9 MiB / 401,3 MB) — sát trần 400 như chương 1 (391 MB ở story 007). `production/qa/evidence/story-009/hieu-nang-c4.txt`.)*
+- [x] Phiên bản 1.1.0, mã build 4 (`export_presets.cfg` mọi preset "1.1.0"; Android Release `version/code` 4; iOS `application/version` 4; `project.godot` `config/version`).
+- [~] Cửa hàng: What's New vi (446 ký tự) + en (490) và mô tả dài 1.1.0 trong `production/release/mo-ta-store.md` (chờ chủ duyệt chữ); landing có mục chương 4 + số mới (4 chương, 12 tranh, 41 trang), đã deploy. Ảnh store có Âu Cơ: chọn từ ảnh Pixel 3 trong `production/qa/evidence/story-009/` (chủ duyệt). Nộp duyệt: **chỉ khi chủ dự án cho phép**.
 
 *Bỏ theo chủ dự án 11/11: mua thử Play bằng license tester, template iOS simulator arm64 ("tập trung vào nội dung").*
 
 ---
+
+**Phát hiện khi chơi thử Pixel 3 (11/11, chưa sửa, chờ chủ dự án):** thẻ chương IV ở Chọn chương dùng lại hình thẻ III (cây Mộc Tinh mắt đỏ) nhuộm chàm — `CARD_REUSE` trong `src/ui/chapter_select.gd`, cách làm rẻ đã chọn ở `docs/10`. Với bản cập nhật lớn, nên vẽ thẻ riêng (bến nước Phong Châu + bóng Giao Long) trong `tools/sinh_hinh/kgd_man.py › the_chuong`. Ảnh: `production/qa/evidence/story-009/c4_tranh/c4_chon_chuong_4.png`.
 
 ## Implementation Notes
 
@@ -61,7 +63,7 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 - Thứ tự quyết định của `TinhNangBeta.bat()` hiện tại: hồ sơ (`cai_dat.beta`) **thắng** `project.godot`. Phải có thứ tự ưu tiên mới cho bản release (vd bản đã phát hành coi như luôn bật, hoặc bỏ "1.1" khỏi `TinhNangBeta.BAN` ở menu ẩn), nếu không thì người từng tắt "1.1" bằng menu ẩn sẽ không thấy chương 4.
 - Thử thách ngày không có chương 4 (`docs/10 §4 #3`); kiểm lại là các ngày cũ vẫn cho ra cùng chương và cùng seed.
 - Tài khoản AdMob: chủ dự án cần bấm tay GDPR message và chặn danh mục nhạy cảm (việc còn treo từ story 008).
-- Nhánh hotfix 1.0.0 rẽ từ `3d484b7` không còn cần nếu 1.0.2 đi từ `main`.
+- Nhánh hotfix 1.0.0 rẽ từ `3d484b7` không còn cần nếu 1.1.0 đi từ `main`.
 
 ---
 
@@ -78,16 +80,16 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 - `project.godot` (`llq/tinh_nang_beta`), `src/meta/tinh_nang_beta.gd`, `src/ui/settings.gd` (nhóm beta ẩn), `tests/test_tinh_nang_beta.gd`
 - `assets/data/truyen.json` (lời kết chương 3), `src/ui/chapter_select.gd` (gợi ý mở vũ khí)
 - `export_presets.cfg` (phiên bản, mã build)
-- `src/monetization/kiem_tien.gd`, `laclongquan-landing/*`, `production/release/` (What's New, checklist 1.0.2)
+- `src/monetization/kiem_tien.gd`, `laclongquan-landing/*`, `production/release/` (What's New, checklist 1.1.0)
 
 ---
 
 ## Test Evidence
 
 **Story Type**: Integration
-**Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; trang store 1.0.2 sau khi lên.
+**Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; trang store 1.1.0 sau khi lên.
 
-**Status**: [~] Test + dữ liệu xong (11/11); thiếu ảnh Pixel 3 chương 4 (máy chưa cắm) và trang store 1.0.2
+**Status**: [~] Test, dữ liệu, ảnh Pixel 3 chương 4 xong (11/11); còn trang store 1.1.0 sau khi lên
 
 ---
 

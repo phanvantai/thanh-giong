@@ -129,11 +129,11 @@ Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương a
 
 The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
 
-## Bản 1.0.2 — chương 4 Phong Châu, Âu Cơ (story 009, soạn 11/11/2026)
+## Bản 1.1.0 — chương 4 Phong Châu, Âu Cơ (story 009, soạn 11/11/2026)
 
 Chờ chủ dự án duyệt trước khi dán vào store. Số theo dữ liệu khi bật 1.1: 4 chương, 12 tranh, 41 trang Thư Tịch (10 Tương truyền, 6 Theo khảo cổ, 25 Sáng tạo).
 
-### Mô tả dài 1.0.2 — tiếng Việt
+### Mô tả dài 1.1.0 — tiếng Việt
 
 Lạc Long Quân: Trừ Yêu là game hành động chơi một tay, dựa theo truyền thuyết Việt Nam.
 
@@ -152,7 +152,7 @@ Lạc Long Quân (Lac Long Quan) là con trai Kinh Dương Vương và Long Nữ
 
 Truyện dựa theo sách Lĩnh Nam chích quái và bản kể phổ biến "Con Rồng cháu Tiên". Truyền thuyết không phải là lịch sử: game giữ cốt truyện và thêm nhiều phần để phục vụ lối chơi.
 
-### Long description 1.0.2 — English
+### Long description 1.1.0 — English
 
 Lạc Long Quân: Dragon Legend is a one-handed action roguelite rooted in Vietnamese myth and folklore.
 
@@ -172,10 +172,10 @@ Lạc Long Quân (Lac Long Quan), the Dragon Lord, son of Kinh Dương Vương a
 The story follows the Lĩnh Nam chích quái tales and the popular telling "Children of the Dragon and the Fairy". Legends are not history; the game keeps the core story and adds a great deal for play.
 
 
-## Có gì mới 1.0.2 (nội dung 1.1 "Bọc trăm trứng") — bản nháp (04/11/2026, luồng Q; sửa 11/11 cho 1.0.2)
+## Có gì mới 1.1.0 (nội dung 1.1 "Bọc trăm trứng") — bản nháp (04/11/2026, luồng Q; sửa 11/11 cho 1.1.0)
 
 Ô "Có gì mới" / "What's New" khi nộp 1.1 (Play ≤ 500 ký tự, App Store ≤ 4.000). Bản nháp chờ chủ dự án duyệt; số theo docs/10 và 03 §8.
-Đổi số (phòng, quái, tranh) thì sửa ở đây. Mô tả dài cho 1.0.2 ở mục "Bản 1.0.2" bên trên (4 chương, 12 tranh, 41 trang). 11/11: sửa "6 trang Thư Tịch" thành 11 theo dữ liệu (`thu_tich.json`, mục `"beta": "1.1"`).
+Đổi số (phòng, quái, tranh) thì sửa ở đây. Mô tả dài cho 1.1.0 ở mục "Bản 1.1.0" bên trên (4 chương, 12 tranh, 41 trang). 11/11: sửa "6 trang Thư Tịch" thành 11 theo dữ liệu (`thu_tich.json`, mục `"beta": "1.1"`).
 
 ### vi (446 ký tự)
 

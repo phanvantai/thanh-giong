@@ -124,7 +124,7 @@ func _build() -> void:
 	vl.name = "PhienBan"
 	g.add_child(vl)
 	# Tính năng beta (docs/10 §11): chạm 7 lần liên tiếp vào dòng phiên bản để bật / tắt. Không có nút thấy được. Chỉ bản chưa phát
-	# hành có công tắc (TinhNangBeta.ban_menu(); 1.0.2: chỉ "1.2" — "1.1" đã phát hành, luôn bật).
+	# hành có công tắc (TinhNangBeta.ban_menu(); 1.1.0: chỉ "1.2" — "1.1" đã phát hành, luôn bật).
 	vl.mouse_filter = Control.MOUSE_FILTER_STOP
 	vl.gui_input.connect(_on_version_input)
 	_beta_box = VBoxContainer.new()
