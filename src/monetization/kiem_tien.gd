@@ -17,7 +17,7 @@ extends RefCounted
 
 const PRIVACY_URL := "https://laclongquan.taiphanvan.dev/privacy.html"
 const SUPPORT_URL := "https://laclongquan.taiphanvan.dev/support.html"
-const SUPPORT_EMAIL := "taipv.swe@gmail.com"
+const SUPPORT_EMAIL := "hello@taiphanvan.dev"
 
 ## Thẻ tính năng của một bản release Android / iOS (OS.has_feature) — test dùng để ép.
 const THE_RELEASE: PackedStringArray = ["mobile", "android", "template", "release", "template_release"]

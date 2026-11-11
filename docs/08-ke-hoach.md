@@ -116,5 +116,5 @@ Mọi câu hỏi thiết kế đã chốt (09). Còn lại chỉ những việc 
 1. Mã ứng dụng: `studio.boolery.laclongquan` (Android package + iOS bundle id), nhà phát triển hiển thị như các app khác của chủ dự án.
 2. Apple Developer: có, team `K6GZTHQ9Z5` — làm iOS + TestFlight song song Android.
 3. Kiếm tiền 1.0: **phát hành với Stub** (không quảng cáo, Cửa hàng "sắp có"); AdMob + IAP thật ở 1.0.1.
-6. Trang chính sách quyền riêng tư: trang giới thiệu riêng theo mẫu các app khác của chủ dự án (thư mục landing `index` / `privacy` / `support`, GitHub Pages, tên miền con `*.taiphanvan.dev`, email hỗ trợ `taipv.swe@gmail.com`).
+6. Trang chính sách quyền riêng tư: trang giới thiệu riêng theo mẫu các app khác của chủ dự án (thư mục landing `index` / `privacy` / `support`, GitHub Pages, tên miền con `*.taiphanvan.dev`, email hỗ trợ `hello@taiphanvan.dev`).
 4, 5, 7: chưa cần cho 1.0 Stub (IAP, NĐ 147); keystore: agent soạn lệnh, chủ dự án giữ file.

@@ -5,7 +5,7 @@ Story 008 (`production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md`). So�
 
 Quyết định của chủ dự án (docs/08 §6, 30/10): mã ứng dụng `studio.boolery.laclongquan`; team Apple `K6GZTHQ9Z5`; **1.0 không quảng cáo, không
 mua trong app** (Cửa hàng "Sắp có"; AdMob + IAP ở 1.0.1); trang chính sách / hỗ trợ ở `laclongquan.taiphanvan.dev`; email hỗ trợ
-`taipv.swe@gmail.com`.
+`hello@taiphanvan.dev`.
 
 Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài khoản / quyết định / tải lên của chủ dự án · **[ ] AGENT** = agent làm được, chưa làm.
 
@@ -37,7 +37,7 @@ Ký hiệu: **[x] đã xong (agent)** · **[ ] CHỦ** = việc cần tài kho�
 | [x] | Giá | Miễn phí, không mua trong app (1.0) |
 | [x] | Chính sách quyền riêng tư (URL) | https://laclongquan.taiphanvan.dev/privacy.html (game mở link này ở Cài đặt và Cửa hàng) |
 | [x] | Hỗ trợ (URL) | https://laclongquan.taiphanvan.dev/support.html (nút Hỗ trợ trong Cài đặt) |
-| [x] | Email hỗ trợ / liên hệ | taipv.swe@gmail.com |
+| [x] | Email hỗ trợ / liên hệ | hello@taiphanvan.dev |
 | [x] | Trang web | https://laclongquan.taiphanvan.dev |
 | [x] | **Trang web chạy được trước khi nộp** | Chạy trên VPS examino-dev (`trien-khai-web/deploy.sh`), https://laclongquan.taiphanvan.dev |
 | [x] | Bản quyền (App Store "Copyright") | `© 2026 Tai Phan Van` (sửa nếu nhà phát triển hiển thị là tên khác — "như các app khác của chủ dự án") |
@@ -95,7 +95,7 @@ Mặt Trống Đồng; Hồ Tinh hóa người; chọn kỹ năng Ngũ hành; tr
 | [x] | Tạo app: tên "Lạc Long Quân: Trừ Yêu", ngôn ngữ mặc định Tiếng Việt, **Trò chơi**, **Miễn phí** | khai báo chính sách nhà phát triển, luật xuất khẩu Mỹ |
 | [x] | Bản dịch cửa hàng: vi (mặc định) + en-US — tên, mô tả ngắn, mô tả dài từ `mo-ta-store.md` | |
 | [x] | Đồ họa: biểu tượng 512, feature graphic, ảnh điện thoại (mục 5) | |
-| [x] | Thông tin liên hệ: email `taipv.swe@gmail.com`, trang web, URL chính sách | |
+| [x] | Thông tin liên hệ: email `hello@taiphanvan.dev`, trang web, URL chính sách | |
 | [x] | Nội dung ứng dụng: chính sách quyền riêng tư, quyền truy cập, quảng cáo **không**, phân loại IARC, đối tượng mục tiêu 13+, Data Safety **không thu thập** (mục 3–4) | |
 | [x] | Play App Signing: chọn **Google tạo và quản lý khóa ký app** (mặc định); tải AAB ký bằng upload key | |
 | [x] | Thử nghiệm nội bộ: tạo bản phát hành, tải `export/android/lac_long_quan.aab`, ghi chú phát hành, thêm người thử | story 008: "lên track thử nghiệm nội bộ" |
