@@ -1,12 +1,12 @@
 # Story 009: Mở Âu Cơ và chương 4 cho người chơi — bản 1.1.0
 
 > **Epic**: Lạc Long Quân: Trừ Yêu — bản 1.0 đủ 3 chương (story thêm sau phát hành)
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-11-11
+> **Last Updated**: 2026-11-13
 
 ## Context
 
@@ -89,7 +89,7 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 **Story Type**: Integration
 **Required evidence**: `tests/run_tests.gd` 0 lỗi; ảnh Pixel 3 chương 4 / Âu Cơ trong `production/qa/evidence/story-009/`; trang store 1.1.0 sau khi lên.
 
-**Status**: [~] Đã nộp cả hai store 11/11; còn ảnh trang store 1.1.0 sau khi lên rồi đóng story
+**Status**: [x] 1.1.0 đã lên cả hai store (kiểm 13/11): `production/qa/evidence/story-009/store/app-store-lookup.json` (App Store, phát hành 2026-11-11T23:29:08Z), `production/qa/evidence/story-009/store/google-play.txt` (trang Play có ghi chú "Bọc trăm trứng"). Bằng chứng trang store ở dạng chữ, không phải ảnh chụp.
 
 ---
 
@@ -97,3 +97,32 @@ Story này là việc **mở** nội dung đó cho mọi người chơi, không 
 
 - Depends on: `production/epics/lac-long-quan-tru-yeu/story-008-phat-hanh.md` (1.0.1 đã lên), nội dung 1.1 trong `main` (`docs/10`)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-11-13 · **Verdict**: COMPLETE WITH NOTES · **Đóng theo**: job Shipdeck "Đóng story 009 khi 1.1.0 lên cả App Store và Google Play" (1.1.0 đã lên cả hai store)
+
+| Tiêu chí | Bằng chứng | Trạng thái |
+|---|---|---|
+| AC1 bản release bật sẵn "1.1", "1.2" vẫn tắt | `project.godot` `llq/tinh_nang_beta="1.1"`; `test_du_an_phat_hanh_1_1` | COVERED |
+| AC2 hồ sơ 1.0.1 nạp lên 1.1.0 không mất gì | `test_ban_da_phat_hanh_luon_bat` | COVERED |
+| AC3 menu beta ẩn không tắt được "1.1" | `test_cai_dat_khong_co_cong_tac_ban_da_phat_hanh` | COVERED |
+| AC4 lời kết chương 3 dẫn sang chương 4 | `truyen.json`, `test_truyen.gd` | COVERED |
+| AC5 test và phát lại | `tests/run_tests.gd` 972 test 0 lỗi; `tools/phat_lai.gd` khớp băm 3/3 | COVERED |
+| AC6 `kiem_du_lieu --release` | ĐẠT, 0 lỗi, 0 cảnh báo (11/11) | COVERED |
+| AC7 email hỗ trợ `hello@taiphanvan.dev` | commit 1b33ca3; landing đã deploy; email liên hệ trên hai store đã sửa khi nộp 11/11 | COVERED |
+| AC8 gợi ý "vào Lò Đúc để mở" ở Chọn chương | `test_lang.gd::test_chon_chuong_goi_y_mo_vu_khi` | COVERED |
+| AC9 Pixel 3: 4 kịch bản chương 4 / Âu Cơ | `production/qa/evidence/story-009/` (`c4_au_co_phong1`, `c4_long_vu`, `c4_giao_long`, `c4_tranh`) | COVERED |
+| AC10 AAB ≤ 150 MB; hiệu năng chương 4 | `production/qa/evidence/story-009/hieu-nang-c4.txt` (p99 16,49 ms, PSS 401.295 kB) | PARTIAL: AAB 146,0 MiB = 153,1 MB, vượt 3,1 MB nếu tính MB thập phân (tài nguyên 1.2 còn trong gói); PSS sát trần 400 |
+| AC11 phiên bản 1.1.0, mã build 4 | `export_presets.cfg`, `project.godot` | COVERED |
+| AC12 có mặt trên hai store | App Store 1.1.0 phát hành 2026-11-11T23:29:08Z (12/11 06:29 giờ Việt Nam): `production/qa/evidence/story-009/store/app-store-lookup.json`; Google Play 1.1.0: `production/qa/evidence/story-009/store/google-play.txt` | COVERED |
+| AC13 thẻ chương IV có hình riêng | `production/qa/evidence/story-009/the-iv/`; `test_mo_khoa_c4`, `test_hinh_man` | COVERED |
+
+**Ghi chú:**
+
+- Bằng chứng trang store là chữ (kết quả lookup của Apple, đoạn trích trang Play công khai kiểm 13/11 02:15), không có ảnh chụp trang store.
+- Ảnh store chưa thêm Âu Cơ (giữ 8 ảnh cũ).
+- Còn treo cho chủ dự án (từ story 008): AdMob GDPR message và chặn danh mục nhạy cảm.
+- Bỏ theo chủ dự án 11/11: mua thử Play bằng license tester, template iOS simulator arm64.

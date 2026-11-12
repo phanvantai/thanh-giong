@@ -1,0 +1,13 @@
+Kiểm trang Google Play công khai — story 009 (bản 1.1.0)
+
+Ngày giờ kiểm: 2026-11-13 02:15 (+07)
+Lệnh: curl -s -A "Mozilla/5.0" "https://play.google.com/store/apps/details?id=studio.boolery.laclongquan&hl=vi&gl=VN"
+Kết quả: ĐẠT — trang có ghi chú phát hành 1.1.0 ("Bọc trăm trứng") và số phiên bản "1.1.0".
+
+Dòng chứa "Bọc trăm trứng" (mục Tính năng mới, cắt bớt):
+<div itemprop="description">Bọc trăm trứng — chương 4 Phong Châu!<br>• Chơi Âu Cơ: né sát đạn để bắn Lông Vũ, đầy Tiên Khí thì chạm đúp khoác Áo Lông Tiên.<br>• Bến nước Phong Châu: 20 phòng m…
+
+Dữ liệu nhúng trong trang (cắt bớt):
+[[["1.1.0"]],[[[36]],[[[24,"7.0"]]]]],null,null,null,[null,[null,"Bọc trăm trứng — chương 4 Phong Châu!<br>• Chơi Âu Cơ: né sát đạn để bắn Lông Vũ, đầy Tiên Khí thì chạm đúp khoác Áo Lông Tiên.<br>• Bến nước Ph…
+
+App Store (cùng lần kiểm, xem app-store-lookup.json): version 1.1.0, currentVersionReleaseDate 2026-11-11T23:29:08Z (12/11/2026 06:29 giờ Việt Nam).
