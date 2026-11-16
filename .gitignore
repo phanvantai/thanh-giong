@@ -40,3 +40,23 @@ export_credentials.cfg
 *.jks
 *.p12
 *.mobileprovision
+# Ảnh chỉ giữ trên máy, không commit (16/11/2026: đã xoá khỏi lịch sử git bằng git filter-repo; bản đầy đủ trước khi xoá
+# ở ~/backups/lac-long-quan-full-2026-11-16.bundle trên mini PC). Báo cáo .md và script vẫn commit bình thường.
+#   - ảnh dẫn chứng kiểm thử (Pixel 3)       - ảnh trong báo cáo        - ảnh store (sinh lại bằng anh-store/kich_ban/chup_store.sh)
+production/qa/evidence/**/*.png
+production/qa/evidence/**/*.PNG
+production/qa/evidence/**/*.jpg
+production/qa/evidence/**/*.jpeg
+production/qa/evidence/**/*.webp
+production/qa/evidence/**/*.gif
+bao-cao/**/*.png
+bao-cao/**/*.PNG
+bao-cao/**/*.jpg
+bao-cao/**/*.jpeg
+bao-cao/**/*.webp
+bao-cao/**/*.gif
+production/release/anh-store/**/*.png
+production/release/anh-store/**/*.PNG
+production/release/anh-store/**/*.jpg
+production/release/anh-store/**/*.jpeg
+production/release/anh-store/**/*.webp
