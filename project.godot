@@ -44,7 +44,7 @@ config/name_localized={
 "vi": "Lạc Long Quân"
 }
 config/description="Roguelite hành động màn dọc chơi một tay theo truyền thuyết Lạc Long Quân."
-config/version="1.1.0"
+config/version="1.1.1"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/bieu_tuong_app/icon_1024.png"
 run/max_fps=0
