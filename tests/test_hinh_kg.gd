@@ -759,3 +759,25 @@ func test_kiem_mau_hd(t: Object) -> bool:
 			ten.append(str((m as Dictionary).get("ten", "")))
 		t.check(ten.has("tach_nen"), "kiem_mau.py thiếu luật tách nền HD")
 	return true
+
+
+## perf/giat-khung (16/11): mỗi tờ mảnh đạo cụ có mặt nạ che nướng sẵn `dao_cu_che.res` (tools/sinh_mat_na_che.gd), cùng cỡ và md5 PNG
+## khớp bản hiện hành — đổi dao_cu.png mà quên chạy lại thì WorldView đo độ che bằng mặt nạ cũ.
+func test_mat_na_che_khop(t: Object) -> bool:
+	var goc := "res://assets/nen_phong/"
+	var dem := 0
+	for d: String in DirAccess.get_directories_at(goc):
+		var png := goc + d + "/dao_cu.png"
+		if not FileAccess.file_exists(png):
+			continue
+		dem += 1
+		var mp := goc + d + "/dao_cu_che.res"
+		var bm := load(mp) as BitMap if ResourceLoader.exists(mp) else null
+		t.check(bm != null, "%s có dao_cu_che.res (chạy tools/sinh_mat_na_che.gd)" % d)
+		if bm == null:
+			continue
+		t.eq(str(bm.get_meta("md5", "")), FileAccess.get_md5(png), "%s: mặt nạ che khớp md5 dao_cu.png" % d)
+		var tex := load(png) as Texture2D
+		t.eq(bm.get_size(), Vector2i(tex.get_size()), "%s: mặt nạ che cùng cỡ tờ" % d)
+	t.check(dem > 40, "có tờ mảnh đạo cụ để kiểm (%d)" % dem)
+	return true

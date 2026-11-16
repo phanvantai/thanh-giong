@@ -75,7 +75,14 @@ func _fx_src(anim: String) -> Rect2:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	# Perf: không báo trước nào (và khung trước cũng không) thì không vẽ lại — _draw chỉ vẽ từ `world.telegraphs`.
+	var has := world != null and not world.telegraphs.is_empty()
+	if has or _drew:
+		queue_redraw()
+	_drew = has
+
+
+var _drew: bool = true
 
 
 ## Alpha của lớp "đầy" vẽ đè lên nền để tổng đạt `full` (bg + a·(1 − bg) = full), nhân nhịp nhấp (0..1).

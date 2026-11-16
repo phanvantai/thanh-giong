@@ -88,9 +88,9 @@ func tick(enemy: Enemy, world: World) -> void:
 		Mode.CHO:
 			_face_player(enemy, world)
 			enemy.anim = "idle"
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-			tempo_acc = tk[1]
-			timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+			tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+			timer -= tk0
 			if timer <= 0:
 				_begin_throw(enemy, world)
 		Mode.NEM:

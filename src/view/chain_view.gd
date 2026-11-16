@@ -156,7 +156,11 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 			if dm != Color.WHITE:
 				for j in range(from, _items.size()):
 					_items[j]["mod"] = (_items[j].get("mod", Color.WHITE) as Color) * dm
-			_last_boss[e.uid] = _items.slice(from).filter(func(x: Dictionary) -> bool: return x.has("boss"))
+			var mine: Array[Dictionary] = []
+			for j in range(from, _items.size()):
+				if _items[j].has("boss"):
+					mine.append(_items[j])
+			_last_boss[e.uid] = mine
 	_update_wreck(delta)
 	var p := w.player
 	_age_fire_trail(delta)
@@ -172,10 +176,18 @@ func update_chains(w: World, lag: float, delta: float, flash_uids: Dictionary) -
 	elif _dr_on:
 		_dr_on = false
 		_dr_path.clear()
-	_normal.queue_redraw()
-	_dragon_node.queue_redraw()
-	_fire.queue_redraw()
-	_flash.queue_redraw()
+	# Perf: không có mảnh nào (không trùm chuỗi / rồng / mảnh vỡ — phần lớn các phòng) thì bốn lớp không vẽ lại; khung trước còn mảnh thì
+	# vẽ lại một lần để xoá.
+	var has := not _items.is_empty()
+	if has or _drew_any:
+		_normal.queue_redraw()
+		_dragon_node.queue_redraw()
+		_fire.queue_redraw()
+		_flash.queue_redraw()
+	_drew_any = has
+
+
+var _drew_any: bool = true
 
 
 var _fire_trail: Array[Dictionary] = []   # vệt lửa ngựa sắt: {pos, t, j}

@@ -159,6 +159,11 @@ static func save() -> bool:
 	return SaveIO.write_text_safe(path(), JSON.stringify(data(), "\t"), parse_profile)
 
 
+## Ghi hồ sơ ở luồng nền (giữa trận: mở trang Thư Tịch, gợi ý lần đầu) — khỏi khựng khung (perf/giat-khung).
+static func save_async() -> void:
+	SaveIO.write_async(path(), JSON.stringify(data(), "\t"), parse_profile)
+
+
 ## Nạp hồ sơ mẫu (cờ --ho-so=<file>, 07 §9.5; vd. res://tests/ho_so/trong.json): thay hồ sơ trong bộ nhớ (bù khóa thiếu bằng
 ## mặc định, bỏ khóa chú thích "_...", chuyển đổi save_version cũ) rồi ghi vào thư mục lưu hiện tại — main.gd chỉ gọi khi đã chuyển SaveIO
 ## sang thư mục riêng của lần chạy có --ho-so (main.gd::save_dir_for → user://kiem_thu_ho_so/, xóa sạch đầu mỗi lần chạy), nên mẫu

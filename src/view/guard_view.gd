@@ -51,7 +51,7 @@ func update_guards(w: World, delta: float, shift: Vector2 = Vector2.ZERO) -> voi
 	_items.clear()
 	var se: Variant = w.get("skill_effects") if w != null else null
 	if se == null or not (se as Object).has_method("visuals"):
-		queue_redraw()
+		_redraw_gated()
 		return
 	var vis: Array = se.call("visuals", w)
 	var counters := {}
@@ -68,7 +68,18 @@ func update_guards(w: World, delta: float, shift: Vector2 = Vector2.ZERO) -> voi
 		_prev[key] = pos
 		var d: Vector2 = _dir.get(key, Vector2.RIGHT)
 		_items.append({"id": id, "pos": pos, "dir": d, "v": v})
-	queue_redraw()
+	_redraw_gated()
+
+
+var _drew: bool = true
+
+
+## Perf: _draw chỉ vẽ `_items` — rỗng cả khung trước thì không vẽ lại (không có hộ vệ / vùng kỹ năng: phần lớn thời gian).
+func _redraw_gated() -> void:
+	var has := not _items.is_empty()
+	if has or _drew:
+		queue_redraw()
+	_drew = has
 
 
 func _frame_of(sh: Dictionary, anim: String) -> int:

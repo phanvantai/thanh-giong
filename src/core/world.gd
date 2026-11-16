@@ -674,13 +674,21 @@ func _tick_enemies() -> void:
 ## Quái đẩy nhau nhẹ (tách tâm), không qua tường. Trùm và quái ghép mảnh không bị đẩy.
 func _separate_enemies() -> void:
 	var n := enemies.size()
+	# Cờ "được đẩy" của từng quái tính một lần (vòng dưới chỉ đổi `pos` — không đổi alive / spawn_steps / boss / chain).
+	var movable := PackedByteArray()
+	movable.resize(n)
 	for i in n:
-		var a := enemies[i]
-		if not a.is_active() or a.boss or a.chain != null:
+		var e := enemies[i]
+		movable[i] = 1 if e.is_active() and not e.boss and e.chain == null else 0
+	for i in n:
+		if movable[i] == 0:
 			continue
+		var a := enemies[i]
 		for j in range(i + 1, n):
+			if movable[j] == 0:
+				continue
 			var b := enemies[j]
-			if not b.is_active() or b.boss or b.chain != null or a.flying != b.flying:
+			if a.flying != b.flying:
 				continue
 			var d := b.pos - a.pos
 			var min_d := a.radius + b.radius
@@ -1164,10 +1172,17 @@ func _collide_player_bullets() -> void:
 			continue
 		var r := pb.radius[i]
 		for e in enemies:
-			if not e.is_targetable() or pb.has_hit(i, e.uid):
-				continue
-			var part := e.overlap(p, r)
+			# Chồng hình trước (= `e.overlap(p, r)` viết thẳng cho quái thường; thuần như is_targetable / has_hit → đổi thứ tự lọc
+			# không đổi kết quả): phần lớn cặp đạn–quái bị loại ở phép so khoảng cách rẻ nhất.
+			var part := -1
+			if e.chain != null:
+				part = e.chain.overlap(p, r)
+			else:
+				var rr := r + e.radius
+				part = 0 if p.distance_squared_to(e.pos) <= rr * rr else -1
 			if part < 0:
+				continue
+			if not e.is_targetable() or pb.has_hit(i, e.uid):
 				continue
 			e.last_hit_part = part
 			var blocked := false
@@ -1217,10 +1232,15 @@ func _collide_axe(pb: BulletManager, i: int, p: Vector2, pc: Vector2i) -> void:
 		return
 	var r := pb.radius[i]
 	for e in enemies:
-		if not e.is_targetable() or pb.has_hit(i, e.uid):
-			continue
-		var part := e.overlap(p, r)
+		var part := -1   # chồng hình trước, như `_collide_player_bullets`
+		if e.chain != null:
+			part = e.chain.overlap(p, r)
+		else:
+			var rr := r + e.radius
+			part = 0 if p.distance_squared_to(e.pos) <= rr * rr else -1
 		if part < 0:
+			continue
+		if not e.is_targetable() or pb.has_hit(i, e.uid):
 			continue
 		e.last_hit_part = part
 		var blocked := false
@@ -1554,25 +1574,42 @@ func _collide_enemy_bullets() -> void:
 	var s := player.stats
 	var hb: float = s["hb_bullet"]
 	var pad: float = s["near_pad"]
+	# Bản đọc cục bộ cho vòng nóng (256 viên mỗi bước). Mọi lời gọi có thể đổi lưới / cửa / vị trí người chơi (props.on_bullet: vò vỡ;
+	# damage_player, _near_miss: kỹ năng) → đọc lại ngay sau đó (`_refresh` bên dưới), nên mỗi viên thấy đúng trạng thái như bản cũ.
+	var cells := grid.cells
+	var door := grid.door_open
+	var ppos := player.pos
 	var i := eb.count - 1
 	while i >= 0:
 		var p := eb.pos[i]
 		var fl := eb.flags[i]
-		var pc := Grid.cell_of(p)
-		if grid.blocks_bullet(pc):
+		# = `Grid.cell_of(p)` + `grid.blocks_bullet(pc)` viết thẳng.
+		var pc := Vector2i(floori(p.x / Grid.TILE), floori(p.y / Grid.TILE))
+		var blocked := true
+		if pc.x >= 0 and pc.y >= 0 and pc.x < Grid.W and pc.y < Grid.H:
+			var k: int = Grid.BULLET_BLOCK[cells[pc.y * Grid.W + pc.x]]
+			blocked = k != 0 and (k == 1 or not door)
+		if blocked:
 			if grid.is_prop(pc):
 				props.on_bullet(self, pc, "enemy")
 			if (fl & BulletManager.F_NEAR) != 0 and (fl & BulletManager.F_NEAR_DONE) == 0:
 				_near_miss(i)
 			push_event(Events.BULLET_BLOCKED, {"side": "enemy", "pos": p, "cell": pc, "tile": grid.tile(pc)})
 			eb.remove_at(i)
+			cells = grid.cells
+			door = grid.door_open
+			ppos = player.pos
 			i -= 1
 			continue
 		var hit_r := hb + eb.radius[i]
-		var d2 := p.distance_squared_to(player.pos)
+		var d2 := p.distance_squared_to(ppos)
 		if d2 <= hit_r * hit_r:
 			var atk_id := attack_ids[eb.tag[i]] if eb.tag[i] < attack_ids.size() else ""
-			if player.is_vulnerable() and damage_player(eb.damage[i], "dan", p, eb.owner[i], atk_id):
+			var took := player.is_vulnerable() and damage_player(eb.damage[i], "dan", p, eb.owner[i], atk_id)
+			cells = grid.cells
+			door = grid.door_open
+			ppos = player.pos
+			if took:
 				eb.remove_at(i)
 				i -= 1
 				continue
@@ -1582,6 +1619,9 @@ func _collide_enemy_bullets() -> void:
 				eb.flags[i] = fl | BulletManager.F_NEAR
 		elif (fl & BulletManager.F_NEAR) != 0 and (fl & BulletManager.F_NEAR_DONE) == 0:
 			_near_miss(i)
+			cells = grid.cells
+			door = grid.door_open
+			ppos = player.pos
 		i -= 1
 
 

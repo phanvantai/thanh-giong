@@ -131,6 +131,7 @@ func play(key: String, at: Vector2, anim: String = "", rot: float = 0.0, scale_k
 		_anims.pop_front()
 	_anims.append({"key": key, "frames": fr, "fps": float(sh["fps"]), "pos": at, "t": 0.0, "rot": rot, "scale": sk,
 		"alpha": alpha, "loop": loop_s, "nhu": an == "than"})
+	queue_redraw()
 	return true
 
 
@@ -139,6 +140,7 @@ func play(key: String, at: Vector2, anim: String = "", rot: float = 0.0, scale_k
 func ring(at: Vector2, r0: float, r1: float, seconds: float, col: Color, width: float = 2.0, rings: int = 1, ink: bool = true) -> void:
 	_rings.append({"pos": at, "r0": r0, "r1": r1, "t": 0.0, "total": maxf(0.01, seconds), "col": col, "width": width,
 		"rings": rings, "ink": ink})
+	queue_redraw()
 
 
 ## Nổ `n` hạt màu `cols` tại `at` (trần PARTICLE_CAP hạt đang sống trên màn — vượt thì bớt số hạt). Chọn nút đã hết đời trước;
@@ -277,6 +279,7 @@ func active_count() -> int:
 func clear() -> void:
 	_anims.clear()
 	_rings.clear()
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -306,7 +309,14 @@ func _process(delta: float) -> void:
 			_particle_n[j] = 0
 	if _with_particles:
 		_step_particles(delta)
-	queue_redraw()
+	# Perf: _draw chỉ vẽ `_rings` + `_anims` (hạt là MultiMesh con) — rỗng cả khung trước thì không vẽ lại. play / ring / clear tự xin vẽ.
+	var has := not _anims.is_empty() or not _rings.is_empty()
+	if has or _drew:
+		queue_redraw()
+	_drew = has
+
+
+var _drew: bool = true
 
 
 ## Vòng tròn nét dày `width` bằng `segments` tứ giác draw_primitive — gom lô được (draw_arc dày là một polyline = một draw call riêng;

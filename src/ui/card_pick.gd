@@ -235,6 +235,8 @@ func _process(delta: float) -> void:
 		_collect_preload()
 	if not visible or _title == null:
 		return
+	if not _build_queue.is_empty():
+		_build_card(_build_queue.pop_front())
 	var row := SHINE_ROW if int(_clock * SHINE_HZ * 2.0) % 2 == 1 else int(TIER_ROW["than"])
 	for at in _shine:
 		at.region = Rect2(0, row * at.region.size.y, at.region.size.x, at.region.size.y)
@@ -283,25 +285,16 @@ func open(options: PackedStringArray, p_kind: String = RunDecision.CARD) -> void
 	_title.size = Vector2(vp.x, 24)
 	_subtitle.position = Vector2(0, top - 23.0)
 	_subtitle.size = Vector2(vp.x, 10)
-	for i in options.size():
-		var card := make_card(options[i], rc.world if rc != null else null)
-		card.position = Vector2(roundf((vp.x - CARD_SIZE.x) / 2.0), top + i * (CARD_SIZE.y + CARD_GAP))
-		card.pivot_offset = CARD_SIZE / 2.0
-		card.scale = Vector2(0.0, 1.0)
-		card.pressed.connect(_on_card.bind(i))
-		add_child(card)
-		_cards.append(card)
-		var bg := card.get_node_or_null("Nen") as TextureRect
-		if bg != null and bool(card.get_meta("than", false)) and bg.texture is AtlasTexture:
-			_shine.append(bg.texture as AtlasTexture)
-		if is_inside_tree():
-			var twn := create_tween()
-			twn.tween_interval(FLIP_GAP * i)
-			twn.tween_callback(_flip_sound.bind(options[i]))
-			twn.tween_property(card, "scale", Vector2.ONE, FLIP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			_flip_tweens.append(twn)
-		else:
-			card.scale = Vector2.ONE
+	# perf/giat-khung (Pixel 3 16/11: mở bảng 11–19 ms lúc sạch phòng): dựng thẻ đầu ngay, các thẻ sau mỗi khung một thẻ — thẻ i lật sau
+	# FLIP_GAP·i (≥ 80 ms) nên dựng trễ 1–2 khung không đổi gì trên màn. Mọi đường cần đủ thẻ (`choose`, `card_index`, đổi thẻ) gọi
+	# `_finish_build()` trước.
+	_build_queue.clear()
+	_build_top = top
+	_build_vp = vp
+	_open_clock = _clock
+	_build_card(0)
+	for i in range(1, options.size()):
+		_build_queue.append(i)
 	_rays_center = Vector2(vp.x / 2.0, top + block_h - CARD_SIZE.y / 2.0)
 	_ready_at = _clock + FLIP_GAP * maxi(0, options.size() - 1) + FLIP_TIME + GUARD_TIME
 	_reroll.size = Vector2(100, 36)
@@ -316,7 +309,43 @@ func open(options: PackedStringArray, p_kind: String = RunDecision.CARD) -> void
 	visible = true
 
 
+var _build_queue: Array[int] = []
+var _build_top: float = 0.0
+var _build_vp: Vector2 = Vector2.ZERO
+var _open_clock: float = 0.0
+
+
+func _build_card(i: int) -> void:
+	if i >= _options.size():
+		return
+	var card := make_card(_options[i], rc.world if rc != null else null)
+	card.position = Vector2(roundf((_build_vp.x - CARD_SIZE.x) / 2.0), _build_top + i * (CARD_SIZE.y + CARD_GAP))
+	card.pivot_offset = CARD_SIZE / 2.0
+	card.scale = Vector2(0.0, 1.0)
+	card.pressed.connect(_on_card.bind(i))
+	add_child(card)
+	_cards.append(card)
+	var bg := card.get_node_or_null("Nen") as TextureRect
+	if bg != null and bool(card.get_meta("than", false)) and bg.texture is AtlasTexture:
+		_shine.append(bg.texture as AtlasTexture)
+	if is_inside_tree():
+		var twn := create_tween()
+		twn.tween_interval(maxf(0.0, FLIP_GAP * i - (_clock - _open_clock)))
+		twn.tween_callback(_flip_sound.bind(_options[i]))
+		twn.tween_property(card, "scale", Vector2.ONE, FLIP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_flip_tweens.append(twn)
+	else:
+		card.scale = Vector2.ONE
+
+
+## Dựng nốt các thẻ còn chờ (theo thứ tự) — trước khi chọn / tìm thẻ / đóng.
+func _finish_build() -> void:
+	while not _build_queue.is_empty():
+		_build_card(_build_queue.pop_front())
+
+
 func close() -> void:
+	_build_queue.clear()
 	visible = false
 	_reroll_queued = false
 	_kill_flips()
@@ -339,6 +368,7 @@ func _kill_flips() -> void:
 func choose(i: int, force: bool = false) -> bool:
 	if not visible or i < 0 or i >= _options.size():
 		return false
+	_finish_build()
 	if not force and _clock < _ready_at:
 		return false
 	if rc != null and rc.submit_decision(kind, i):
@@ -418,6 +448,7 @@ func time_until_ready() -> float:
 
 ## Chỉ số của nút thẻ đang hiện (0..n-1), −1 nếu `b` không phải thẻ của màn này.
 func card_index(b: Button) -> int:
+	_finish_build()
 	return _cards.find(b) if visible else -1
 
 

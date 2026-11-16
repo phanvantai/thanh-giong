@@ -109,6 +109,7 @@ func test_chon_the_chi_nhan_cham_that(t: Object) -> bool:
 		_free_run(t, rc)
 		return true
 	# ngón đặt xuống lúc thẻ vừa mở (đang né), nhấc sau khi thẻ đã sẵn sàng
+	cp._finish_build()   # perf/giat-khung: thẻ sau dựng trễ 1–2 khung (lật sau FLIP_GAP·i) — lấy vị trí thẻ 3 ngay
 	var held := InputEventScreenTouch.new()
 	held.pressed = true
 	held.position = cp._cards[2].position + Vector2(20, 70)

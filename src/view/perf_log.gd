@@ -52,9 +52,11 @@ class Moc:
 
 	func _process(_delta: float) -> void:
 		log_node.set("_proc_t0", Time.get_ticks_usec())
+		SpikeTrace.reset()
 
 
 func _ready() -> void:
+	SpikeTrace.on = true
 	process_priority = 1000
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var all := OS.get_cmdline_user_args()
@@ -112,6 +114,10 @@ func _process(_delta: float) -> void:
 		var pm := float(now - _proc_t0) / 1000.0
 		_win_proc.append(pm)
 		_all_proc.append(pm)
+		if pm > 20.0:
+			var rcg := _rc()
+			var wg: World = rcg.world if rcg != null else null
+			print("HN-GIAT t=%.1f phong=%d quai=%d xl=%.1f %s" % [_t, wg.state.room_index if wg != null else -1, wg.enemies.size() if wg != null else 0, pm, SpikeTrace.text()])
 	var rc := _rc()
 	var w: World = rc.world if rc != null else null
 	if ms > 0.0 and _frames_seen > WARMUP_FRAMES:

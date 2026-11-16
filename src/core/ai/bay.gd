@@ -254,9 +254,9 @@ func _tick_orbit(enemy: Enemy, world: World) -> void:
 				if blind_steps >= unstick_steps:
 					blind_steps = 0
 					flow_steps = unstick_steps * GO_KET_MAX
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc_orbit)
-			tempo_acc_orbit = tk[1]
-			orbit_timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc_orbit)
+			tempo_acc_orbit = AIKit.tempo_frac(enemy, tempo_acc_orbit)
+			orbit_timer -= tk0
 			if orbit_timer <= 0 and flow_steps == 0:
 				_begin_flash(enemy, world)
 		Orbit.NHAY:

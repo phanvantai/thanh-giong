@@ -1092,6 +1092,7 @@ func _quit(code: int) -> void:
 	if _quitting:
 		return
 	_quitting = true
+	SaveIO.flush()
 	var a := _audio()
 	set_process(false)
 	if run != null:
@@ -1137,6 +1138,7 @@ func _notification(what: int) -> void:
 				# không rời game: không bật Tạm dừng đè lên bảng Hồi sinh (thưởng về khi quảng cáo đóng).
 				if overlay != null and not overlay.is_paused_open() and not _ad_dang_hien():
 					overlay.open_pause()
+				SaveIO.flush()
 				Profile.save()
 
 

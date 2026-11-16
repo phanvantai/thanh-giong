@@ -175,6 +175,14 @@ func set_tile(c: Vector2i, t: int) -> void:
 const _WALK_BLOCK: Array[int] =      [0,    1,   2,   0,   0,    3,   0,    1,   1,     1,     1,    1,  2,    0,  0,   1,   1,     0,   1,   1]
 const _BULLET_BLOCK: Array[int] =    [0,    1,   0,   0,   0,    3,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1,   1,     0,   1,   0]
 const _PROP: Array[int] =            [0,    0,   0,   0,   0,    0,   0,    0,   0,     0,     1,    1,  0,    0,  0,   1,   1,     0,   0,   0]
+## `_BULLET_BLOCK` / `_WALK_BLOCK` công khai cho vòng nóng viết thẳng (World._collide_enemy_bullets, NavField._sync).
+const BULLET_BLOCK: Array[int] = _BULLET_BLOCK
+const WALK_BLOCK: Array[int] = _WALK_BLOCK
+## Ô **không bao giờ** chặn đi bộ / bay (= `_WALK_BLOCK` 0 / (0 hoặc 2); cửa — 3 — không tính vì theo `door_open`): 1 = hình tròn đứng
+## trong hộp toàn ô này thì `_push_out` không đẩy gì (đường nhanh `_box_clear`, `AIKit.move_circle_fast`). Đổi `_WALK_BLOCK` → sửa cả đây
+## (test_grid_bang_tra_ro_rang kiểm khớp).
+const CLEAR_WALK: Array[int] =      [1,    0,   0,   1,   1,    0,   1,    0,   0,     0,     0,    0,  0,    1,  1,   0,   0,     1,   0,   0]
+const CLEAR_FLY: Array[int] =       [1,    0,   1,   1,   1,    0,   1,    0,   0,     0,     0,    0,  1,    1,  1,   0,   0,     1,   0,   0]
 
 
 ## Ô chặn đi bộ / bay. Cửa đóng chặn; cửa mở đi qua được (chạm cửa là sang phòng). Ngoài lưới = tường.
@@ -250,8 +258,11 @@ static func cell_center(c: Vector2i) -> Vector2:
 ## Đường bắn thẳng từ a tới b không cắt ô chặn đạn (DDA trên lưới). Ô chứa a không tính; `ignore_end` = ô chứa b cũng không tính
 ## (ngắm một vật chặn đạn: vò, vò dầu, sò).
 func line_of_sight(a: Vector2, b: Vector2, ignore_end: bool = false) -> bool:
-	var c := cell_of(a)
-	var end_c := cell_of(b)
+	# Ô hiện tại / ô cuối giữ ở biến int (= `cell_of(a)`, `cell_of(b)`) — cùng phép tính, khỏi dựng Vector2i mỗi ô.
+	var cx := floori(a.x / TILE)
+	var cy := floori(a.y / TILE)
+	var ex := floori(b.x / TILE)
+	var ey := floori(b.y / TILE)
 	var d := b - a
 	var step_x := 1 if d.x > 0.0 else -1
 	var step_y := 1 if d.y > 0.0 else -1
@@ -260,29 +271,33 @@ func line_of_sight(a: Vector2, b: Vector2, ignore_end: bool = false) -> bool:
 	var t_delta_x := INF
 	var t_delta_y := INF
 	if d.x != 0.0:
-		var next_x := float((c.x + (1 if d.x > 0.0 else 0)) * TILE)
+		var next_x := float((cx + (1 if d.x > 0.0 else 0)) * TILE)
 		t_max_x = (next_x - a.x) / d.x
 		t_delta_x = absf(TILE / d.x)
 	if d.y != 0.0:
-		var next_y := float((c.y + (1 if d.y > 0.0 else 0)) * TILE)
+		var next_y := float((cy + (1 if d.y > 0.0 else 0)) * TILE)
 		t_max_y = (next_y - a.y) / d.y
 		t_delta_y = absf(TILE / d.y)
 	for _i in W + H + 4:
-		if c == end_c:
+		if cx == ex and cy == ey:
 			return true
 		if t_max_x < t_max_y:
 			if t_max_x > 1.0:
 				return true
-			c.x += step_x
+			cx += step_x
 			t_max_x += t_delta_x
 		else:
 			if t_max_y > 1.0:
 				return true
-			c.y += step_y
+			cy += step_y
 			t_max_y += t_delta_y
-		if ignore_end and c == end_c:
+		if ignore_end and cx == ex and cy == ey:
 			return true
-		if blocks_bullet(c):
+		# = `blocks_bullet(Vector2i(cx, cy))` viết thẳng (tia này chạy hàng trăm lần mỗi lần dựng ô bắn của Tôm Binh).
+		if cx < 0 or cy < 0 or cx >= W or cy >= H:
+			return false
+		var k: int = _BULLET_BLOCK[cells[cy * W + cx]]
+		if k != 0 and (k == 1 or not door_open):
 			return false
 	return true
 
@@ -291,10 +306,10 @@ func line_of_sight(a: Vector2, b: Vector2, ignore_end: bool = false) -> bool:
 ## Đoạn dài được chia nhỏ (≤ 4 px mỗi phần) để không xuyên tường. Mỗi phần: cộng cả bước rồi đẩy hình tròn ra khỏi ô chặn
 ## theo pháp tuyến từ điểm gần nhất trên ô (`_push_out`): chạm mặt ô → đẩy vuông góc mặt (trượt dọc tường), chạm góc ô →
 ## đẩy xuyên tâm từ góc (lệch vào góc vài px thì trượt qua góc thay vì kẹt).
-## Đường nhanh: bước ≤ 4 px mà hộp bao đường đi chỉ gồm sàn / nước nông / gai → `pos + motion` (đúng bằng đường chậm, vì
+## Đường nhanh: bước ≤ 4 px mà hộp bao đường đi chỉ gồm ô không chặn loại này (`_box_clear`) → `pos + motion` (đúng bằng đường chậm, vì
 ## không có ô nào để đẩy). `AIKit.move_circle_fast` giữ cùng điều kiện nên vẫn cho đúng bằng.
 func move_circle(pos: Vector2, motion: Vector2, r: float, flying: bool = false) -> Vector2:
-	if absf(motion.x) <= 4.0 and absf(motion.y) <= 4.0 and _box_clear(pos, pos + motion, r):
+	if absf(motion.x) <= 4.0 and absf(motion.y) <= 4.0 and _box_clear(pos, pos + motion, r, flying):
 		return pos + motion
 	var p := pos
 	var parts := maxi(1, ceili(maxf(absf(motion.x), absf(motion.y)) / 4.0))
@@ -361,19 +376,20 @@ func find_path(from: Vector2i, to: Vector2i, flying: bool = false) -> Array[Vect
 	return out
 
 
-## Hộp bao (a, b) nới bán kính r nằm trong lưới và chỉ gồm ô đi được với mọi loại (sàn, nước nông, gai, lưới, bãi triều).
-func _box_clear(a: Vector2, b: Vector2, r: float) -> bool:
+## Hộp bao (a, b) nới bán kính r nằm trong lưới và chỉ gồm ô không bao giờ chặn loại quái này (`CLEAR_WALK` / `CLEAR_FLY`: sàn, nước
+## nông, gai, lưới, bãi triều, lò rèn, bẫy kẹp; quái bay thêm nước sâu, cọc đáy) → `_push_out` không có ô nào để đẩy.
+func _box_clear(a: Vector2, b: Vector2, r: float, flying: bool = false) -> bool:
 	var x0 := floori((minf(a.x, b.x) - r) / TILE)
 	var y0 := floori((minf(a.y, b.y) - r) / TILE)
 	var x1 := floori((maxf(a.x, b.x) + r) / TILE)
 	var y1 := floori((maxf(a.y, b.y) + r) / TILE)
 	if x0 < 0 or y0 < 0 or x1 >= W or y1 >= H:
 		return false
+	var clear := CLEAR_FLY if flying else CLEAR_WALK
 	for cy in range(y0, y1 + 1):
 		var row := cy * W
 		for cx in range(x0, x1 + 1):
-			var t := cells[row + cx]
-			if t != FLOOR and t != SHALLOW and t != SPIKE and t != NET and t != TIDE:
+			if clear[cells[row + cx]] == 0:
 				return false
 	return true
 

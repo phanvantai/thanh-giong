@@ -194,10 +194,10 @@ func tick(enemy: Enemy, world: World) -> void:
 
 func _tick_move(enemy: Enemy, world: World) -> void:
 	# Chậm (02 §4.4): hồi giữa hai phát đếm theo tempo_mult(); không Chậm → đúng 1 bước mỗi bước (diễn biến như trước).
-	var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-	tempo_acc = tk[1]
+	var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+	tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
 	if timer > 0:
-		timer -= int(tk[0])
+		timer -= tk0
 	var target := world.player.pos
 	var to_p := target - enemy.pos
 	var dist := to_p.length()
@@ -241,7 +241,7 @@ func _tick_move(enemy: Enemy, world: World) -> void:
 			nav_cell = here
 			nav_los = los
 		var tilt := PI * 0.25 * float(strafe_sign)
-		moved = AIKit.move_first_free(enemy, world, [nav_fwd, nav_fwd.rotated(tilt), nav_fwd.rotated(-tilt), side, -side], spd, 0.5, 1)
+		moved = AIKit.move_fwd_tilt_side(enemy, world, nav_fwd, tilt, side, spd, 0.5, 1)
 		if moved.dot(nav_fwd) < 0.999:
 			nav_steps = 0   # hướng chính không đi được → bước sau tính lại
 	elif strafe_frac > 0.0:

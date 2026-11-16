@@ -34,6 +34,166 @@ func test_move_circle_fast_equals_move_circle(t: Object) -> bool:
 	return true
 
 
+## Bảng `Grid.CLEAR_WALK / CLEAR_FLY` khớp `blocks_walk` (mọi loại ô, cửa đóng lẫn mở), và đường nhanh (move_circle, move_circle_fast)
+## cho đúng bằng đường chậm `_push_out` — cả quái bay trên nước sâu / cọc, quái đi bộ trên lò rèn / bẫy kẹp.
+func test_grid_bang_tra_ro_rang(t: Object) -> bool:
+	var g := Grid.new()
+	for tt in Grid.TILE_NAMES.size():
+		g.cells[0] = tt
+		for fl: bool in [false, true]:
+			var clear: Array[int] = Grid.CLEAR_FLY if fl else Grid.CLEAR_WALK
+			if clear[tt] != 0:
+				for door: bool in [false, true]:
+					g.door_open = door
+					t.check(not g.blocks_walk(Vector2i(0, 0), fl), "ô %s (bay %s) trong bảng CLEAR nhưng chặn" % [Grid.TILE_NAMES[tt], fl])
+	var rows: Array = RulesData.get_default().room("c1_01").get("luoi", []).duplicate()
+	rows[6] = "#~~~~||LLkk~~~.#"
+	rows[7] = "#~~~~||LLkk~~~.#"
+	rows[12] = "#~~~~~~##^^^^^.#"
+	var g2 := Grid.from_rows(rows)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777
+	var mismatch := 0
+	var fast_hits := 0
+	for i in 6000:
+		var p := Vector2(rng.randf_range(-4.0, 260.0), rng.randf_range(-4.0, 420.0))
+		var m := Vector2(rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0))
+		var r := 4.0 if i % 3 == 0 else 6.0
+		var fl := i % 2 == 0
+		var slow: Vector2 = g2._push_out(p + m, r, fl, m)   # = nhánh chậm của move_circle khi bước ≤ 4 px (1 phần)
+		var a := g2.move_circle(p, m, r, fl)
+		var b := AIKit.move_circle_fast(g2, p, m, r, fl)
+		if a != slow or b != slow:
+			mismatch += 1
+		if g2._box_clear(p, p + m, r, fl):
+			fast_hits += 1
+	t.eq(mismatch, 0, "đường nhanh = _push_out trên 6000 mẫu")
+	t.check(fast_hits > 1500, "nhiều mẫu đi đường nhanh (%d)" % fast_hits)
+	return true
+
+
+## NavField._build (bản viết thẳng) = bản Dial gốc (`_build_goc` dưới, chép nguyên văn trước tối ưu) trên mọi sơ đồ phòng, cả bay / đi bộ,
+## một nguồn và đa nguồn (kể cả nguồn ngoài lưới, trùng, trên ô chặn) — trường dòng quyết định đường quái nên phải khớp từng ô.
+func test_truong_dong_khop_ban_goc(t: Object) -> bool:
+	var rules := RulesData.get_default()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var nav := NavField.new()
+	nav.configure(rules)
+	var mismatch := 0
+	var cases := 0
+	for id: String in rules.room_ids():
+		var rows: Array = rules.room(id).get("luoi", [])
+		if rows.size() != Grid.H:
+			continue
+		var g := Grid.from_rows(rows)
+		g.tide_wet = rng.randi_range(0, 1) == 1
+		for fl: bool in [false, true]:
+			var cost := nav.costs(g, fl)
+			for k in 3:
+				var srcs: Array[Vector2i] = []
+				for m in (1 if k == 0 else rng.randi_range(2, 40)):
+					srcs.append(Vector2i(rng.randi_range(-1, Grid.W), rng.randi_range(-1, Grid.H)))
+				if k == 2 and not srcs.is_empty():
+					srcs.append(srcs[0])
+				cases += 1
+				if nav._build(cost, srcs) != _build_goc(cost, srcs, nav.slow_cost, nav.spike_cost):
+					mismatch += 1
+	t.eq(mismatch, 0, "trường dòng = bản gốc trên %d ca" % cases)
+	t.check(cases > 50, "đủ ca (%d)" % cases)
+	return true
+
+
+static func _build_goc(cost: PackedByteArray, targets: Array[Vector2i], slow_cost: int, spike_cost: int) -> PackedInt32Array:
+	var w := Grid.W
+	var n := w * Grid.H
+	var dist := PackedInt32Array()
+	dist.resize(n)
+	dist.fill(-1)
+	var head := PackedInt32Array()
+	head.resize(n * maxi(slow_cost, spike_cost) + 2)
+	head.fill(-1)
+	var node_cell := PackedInt32Array()
+	var node_next := PackedInt32Array()
+	var max_d := 0
+	for tg in targets:
+		if tg.x < 0 or tg.y < 0 or tg.x >= w or tg.y >= Grid.H:
+			continue
+		var i := tg.y * w + tg.x
+		if dist[i] == 0:
+			continue
+		dist[i] = 0
+		node_cell.append(i)
+		node_next.append(head[0])
+		head[0] = node_cell.size() - 1
+	var d := 0
+	while d <= max_d:
+		var k := head[d]
+		var order := PackedInt32Array()
+		while k >= 0:
+			order.append(node_cell[k])
+			k = node_next[k]
+		for j in range(order.size() - 1, -1, -1):
+			var cur := order[j]
+			if dist[cur] != d:
+				continue
+			var x := cur % w
+			for step in 4:
+				var ni := -1
+				match step:
+					0:
+						if x > 0:
+							ni = cur - 1
+					1:
+						if x < w - 1:
+							ni = cur + 1
+					2:
+						if cur >= w:
+							ni = cur - w
+					3:
+						if cur + w < n:
+							ni = cur + w
+				if ni < 0:
+					continue
+				var c := int(cost[ni])
+				if c == 0:
+					continue
+				var nd := d + c
+				if dist[ni] >= 0 and dist[ni] <= nd:
+					continue
+				dist[ni] = nd
+				node_cell.append(ni)
+				node_next.append(head[nd])
+				head[nd] = node_cell.size() - 1
+				if nd > max_d:
+					max_d = nd
+		d += 1
+	return dist
+
+
+## NavField._sync (bảng chi phí viết thẳng) = `Grid.walk_cost` từng ô: mọi loại ô × cửa đóng/mở × triều khô/dâng × bay/đi bộ.
+func test_chi_phi_truong_dong_khop_walk_cost(t: Object) -> bool:
+	var nav := NavField.new()
+	nav.configure(RulesData.get_default())
+	var mismatch := 0
+	for door: bool in [false, true]:
+		for wet: bool in [false, true]:
+			var g := Grid.new()
+			for i in Grid.W * Grid.H:
+				g.cells[i] = i % Grid.TILE_NAMES.size()
+			g.door_open = door
+			g.tide_wet = wet
+			g.version += 1
+			for fl: bool in [false, true]:
+				var cost := nav.costs(g, fl)
+				for y in Grid.H:
+					for x in Grid.W:
+						if int(cost[y * Grid.W + x]) != g.walk_cost(Vector2i(x, y), fl, nav.slow_cost, nav.spike_cost):
+							mismatch += 1
+	t.eq(mismatch, 0, "chi phí trường dòng = walk_cost")
+	return true
+
+
 func test_fan_and_ray(t: Object) -> bool:
 	var one := AIKit.fan_dirs(Vector2(0, 2), 1, 12.0)
 	t.eq(one.size(), 1, "1 hướng")

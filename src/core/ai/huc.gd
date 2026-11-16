@@ -129,10 +129,10 @@ func _tick_mode(enemy: Enemy, world: World) -> void:
 
 
 func _tick_approach(enemy: Enemy, world: World) -> void:
-	var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-	tempo_acc = tk[1]
+	var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+	tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
 	if timer > 0:
-		timer -= int(tk[0])
+		timer -= tk0
 	var target := world.player.pos
 	var dist := enemy.pos.distance_to(target)
 	los_steps -= 1

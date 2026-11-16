@@ -28,7 +28,7 @@ var _version: int = -1
 var _grid_id: int = 0
 var _cost_walk: PackedByteArray = PackedByteArray()
 var _cost_fly: PackedByteArray = PackedByteArray()
-var _fields: Dictionary = {}       # "f|x|y" → PackedInt32Array
+var _fields: Dictionary = {}       # field_key(f, x, y) (int) → PackedInt32Array
 var builds: int = 0                # số trường đã dựng (đo hiệu năng, test)
 
 
@@ -57,11 +57,30 @@ func _sync(grid: Grid) -> void:
 	var n := Grid.W * Grid.H
 	_cost_walk.resize(n)
 	_cost_fly.resize(n)
-	for y in Grid.H:
-		for x in Grid.W:
-			var c := Vector2i(x, y)
-			_cost_walk[y * Grid.W + x] = grid.walk_cost(c, false, slow_cost, spike_cost)
-			_cost_fly[y * Grid.W + x] = grid.walk_cost(c, true, slow_cost, spike_cost)
+	# = `grid.walk_cost(c, false / true, slow_cost, spike_cost)` từng ô, viết thẳng theo bảng `Grid.WALK_BLOCK` (một lần dựng lại mỗi
+	# phiên bản lưới — triều lên/rút, vò vỡ, cửa mở; bản gọi hàm ≈ 0,5 ms). test_chi_phi_truong_dong_khop_walk_cost kiểm khớp.
+	var cells := grid.cells
+	var door := grid.door_open
+	var wet := grid.tide_wet
+	for i in n:
+		var t: int = cells[i]
+		var k: int = Grid.WALK_BLOCK[t]
+		var shut := k == 3 and not door
+		if k == 1 or shut:
+			_cost_walk[i] = 0
+			_cost_fly[i] = 0
+			continue
+		_cost_fly[i] = 1
+		if k == 2:
+			_cost_walk[i] = 0
+		elif t == Grid.SHALLOW or t == Grid.NET:
+			_cost_walk[i] = slow_cost
+		elif t == Grid.TIDE:
+			_cost_walk[i] = slow_cost if wet else 1
+		elif t == Grid.SPIKE or t == Grid.TRAP:
+			_cost_walk[i] = spike_cost
+		else:
+			_cost_walk[i] = 1
 
 
 ## Mảng chi phí ô hiện tại (0 = chặn) — chỉ đọc.
@@ -73,7 +92,7 @@ func costs(grid: Grid, flying: bool) -> PackedByteArray:
 ## Trường khoảng cách có trọng số từ mọi ô tới `target` (−1 = không tới được / ô chặn). Đệm theo phiên bản lưới.
 func field(grid: Grid, target: Vector2i, flying: bool) -> PackedInt32Array:
 	_sync(grid)
-	var key := "%d|%d|%d" % [1 if flying else 0, target.x, target.y]
+	var key := field_key(flying, target)
 	var hit: Variant = _fields.get(key)
 	if hit is PackedInt32Array:
 		return hit
@@ -85,6 +104,11 @@ func field(grid: Grid, target: Vector2i, flying: bool) -> PackedInt32Array:
 	return f
 
 
+## Khóa đệm trường (thay chuỗi "f|x|y" — khỏi cấp phát chuỗi mỗi lần hỏi): một int duy nhất cho mỗi (bay, x, y) với |x|, |y| < 2^19.
+static func field_key(flying: bool, target: Vector2i) -> int:
+	return ((1 if flying else 0) << 40) | ((target.y + (1 << 19)) << 20) | (target.x + (1 << 19))
+
+
 ## Trường đa nguồn: khoảng cách tới ô gần nhất trong `targets` (không đệm — bên gọi tự giữ nếu cần).
 func field_multi(grid: Grid, targets: Array[Vector2i], flying: bool) -> PackedInt32Array:
 	_sync(grid)
@@ -92,7 +116,9 @@ func field_multi(grid: Grid, targets: Array[Vector2i], flying: bool) -> PackedIn
 
 
 ## Dial: thùng theo khoảng cách (chi phí ô 1..spike_cost), mỗi thùng là danh sách móc nối trong hai mảng phẳng (`head` theo khoảng cách,
-## `node_cell / node_next` theo mục) — không mảng con nào phải chép. Nguồn nằm trên ô chặn vẫn được nhận (người chơi đứng sát tường).
+## `node_cell / node_next` theo mục, cấp sẵn đủ chỗ) — không mảng con nào phải chép. Nguồn nằm trên ô chặn vẫn được nhận (người chơi đứng
+## sát tường). Kết quả là khoảng cách ngắn nhất (duy nhất) nên không phụ thuộc thứ tự duyệt trong thùng: duyệt thẳng ngăn xếp móc nối,
+## bốn ô kề viết thẳng (đo: ≈ 2× nhanh hơn bản `match` + mảng `order`; test_truong_dong_khop_ban_goc so với bản gốc).
 func _build(cost: PackedByteArray, targets: Array[Vector2i]) -> PackedInt32Array:
 	builds += 1
 	var w := Grid.W
@@ -103,8 +129,13 @@ func _build(cost: PackedByteArray, targets: Array[Vector2i]) -> PackedInt32Array
 	var head := PackedInt32Array()
 	head.resize(n * maxi(slow_cost, spike_cost) + 2)
 	head.fill(-1)
+	# Mỗi lần đẩy là một lần giảm dist của ô, qua một trong ≤ 4 cạnh vào → ≤ 4n + số nguồn.
+	var cap := 4 * n + targets.size() + 1
 	var node_cell := PackedInt32Array()
+	node_cell.resize(cap)
 	var node_next := PackedInt32Array()
+	node_next.resize(cap)
+	var nc := 0
 	var max_d := 0
 	for t in targets:
 		if t.x < 0 or t.y < 0 or t.x >= w or t.y >= Grid.H:
@@ -113,52 +144,80 @@ func _build(cost: PackedByteArray, targets: Array[Vector2i]) -> PackedInt32Array
 		if dist[i] == 0:
 			continue
 		dist[i] = 0
-		node_cell.append(i)
-		node_next.append(head[0])
-		head[0] = node_cell.size() - 1
+		node_cell[nc] = i
+		node_next[nc] = head[0]
+		head[0] = nc
+		nc += 1
 	var d := 0
 	while d <= max_d:
 		var k := head[d]
-		# Thùng d có thể nhận thêm mục trong lúc duyệt? Không: chi phí ≥ 1 nên mục mới luôn vào thùng > d.
-		var order := PackedInt32Array()
+		# Thùng d không nhận thêm mục trong lúc duyệt: chi phí ≥ 1 nên mục mới luôn vào thùng > d.
 		while k >= 0:
-			order.append(node_cell[k])
+			var cur := node_cell[k]
 			k = node_next[k]
-		# Móc nối là ngăn xếp: duyệt ngược để giữ thứ tự chèn (tất định, giống hàng đợi BFS).
-		for j in range(order.size() - 1, -1, -1):
-			var cur := order[j]
 			if dist[cur] != d:
 				continue
 			var x := cur % w
-			for step in 4:
-				var ni := -1
-				match step:
-					0:
-						if x > 0:
-							ni = cur - 1
-					1:
-						if x < w - 1:
-							ni = cur + 1
-					2:
-						if cur >= w:
-							ni = cur - w
-					3:
-						if cur + w < n:
-							ni = cur + w
-				if ni < 0:
-					continue
-				var c := int(cost[ni])
-				if c == 0:
-					continue
-				var nd := d + c
-				if dist[ni] >= 0 and dist[ni] <= nd:
-					continue
-				dist[ni] = nd
-				node_cell.append(ni)
-				node_next.append(head[nd])
-				head[nd] = node_cell.size() - 1
-				if nd > max_d:
-					max_d = nd
+			var ni := 0
+			var c := 0
+			var nd := 0
+			var od := 0
+			if x > 0:
+				ni = cur - 1
+				c = cost[ni]
+				if c != 0:
+					nd = d + c
+					od = dist[ni]
+					if od < 0 or od > nd:
+						dist[ni] = nd
+						node_cell[nc] = ni
+						node_next[nc] = head[nd]
+						head[nd] = nc
+						nc += 1
+						if nd > max_d:
+							max_d = nd
+			if x < w - 1:
+				ni = cur + 1
+				c = cost[ni]
+				if c != 0:
+					nd = d + c
+					od = dist[ni]
+					if od < 0 or od > nd:
+						dist[ni] = nd
+						node_cell[nc] = ni
+						node_next[nc] = head[nd]
+						head[nd] = nc
+						nc += 1
+						if nd > max_d:
+							max_d = nd
+			if cur >= w:
+				ni = cur - w
+				c = cost[ni]
+				if c != 0:
+					nd = d + c
+					od = dist[ni]
+					if od < 0 or od > nd:
+						dist[ni] = nd
+						node_cell[nc] = ni
+						node_next[nc] = head[nd]
+						head[nd] = nc
+						nc += 1
+						if nd > max_d:
+							max_d = nd
+			if cur + w < n:
+				ni = cur + w
+				c = cost[ni]
+				if c != 0:
+					nd = d + c
+					od = dist[ni]
+					if od < 0 or od > nd:
+						dist[ni] = nd
+						node_cell[nc] = ni
+						node_next[nc] = head[nd]
+						head[nd] = nc
+						nc += 1
+						if nd > max_d:
+							max_d = nd
 		d += 1
 	return dist
 
@@ -227,10 +286,13 @@ static func clear_line(cost: PackedByteArray, a: Vector2, b: Vector2, r: float, 
 		var c := Grid.cell_of(a)
 		return _ok(cost, c.x, c.y, max_cost)
 	var side := Vector2(-d.y, d.x) / l * maxf(0.0, r - 0.5)
-	for off: Vector2 in [Vector2.ZERO, side, -side]:
-		if not _segment_ok(cost, a + off, b + off, max_cost):
-			return false
-	return true
+	# Ba tia theo đúng thứ tự cũ (giữa, +side, −side), dừng ở tia hỏng đầu tiên — không cấp phát mảng mỗi lần gọi.
+	if not _segment_ok(cost, a, b, max_cost):
+		return false
+	if not _segment_ok(cost, a + side, b + side, max_cost):
+		return false
+	var ns := -side
+	return _segment_ok(cost, a + ns, b + ns, max_cost)
 
 
 static func _ok(cost: PackedByteArray, x: int, y: int, max_cost: int) -> bool:
@@ -260,11 +322,19 @@ static func _segment_ok(cost: PackedByteArray, a: Vector2, b: Vector2, max_cost:
 	if absf(dy) > 0.000001:
 		tmy = (float(cy + 1) * t - a.y) / dy if dy > 0.0 else (a.y - float(cy) * t) / -dy
 	for _guard in 64:
-		if not _ok(cost, cx, cy, max_cost):
+		# Vòng nóng (mỗi quái mỗi bước): `_ok(cost, cx, cy, max_cost)`, `minf(tmx, tmy)` (= tmx < tmy ? tmx : tmy) và
+		# `absf(tmx - tmy) < ε` (= −ε < hiệu < ε, NaN → false như cũ) viết thẳng — cùng phép so, khỏi gọi hàm.
+		if cx < 0 or cy < 0 or cx >= Grid.W or cy >= Grid.H:
 			return false
-		if (cx == ex and cy == ey) or minf(tmx, tmy) > 1.0:
+		var v: int = cost[cy * Grid.W + cx]
+		if v == 0 or v > max_cost:
+			return false
+		if cx == ex and cy == ey:
 			return true
-		if absf(tmx - tmy) < 0.000001:
+		if (tmx if tmx < tmy else tmy) > 1.0:
+			return true
+		var dtm := tmx - tmy
+		if dtm < 0.000001 and dtm > -0.000001:
 			if not _ok(cost, cx + sx, cy, max_cost) or not _ok(cost, cx, cy + sy, max_cost):
 				return false
 			cx += sx

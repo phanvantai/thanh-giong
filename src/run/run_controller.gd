@@ -100,7 +100,9 @@ func resume(snapshot: Dictionary, rules: RulesData = null) -> void:
 
 
 func _process(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
 	advance(delta)
+	SpikeTrace.add("rc_advance", Time.get_ticks_usec() - t0)
 
 
 func _input(ev: InputEvent) -> void:
@@ -130,7 +132,9 @@ func advance(delta: float) -> int:
 	if _save_pending:
 		_save_pending = false
 		if save_enabled and world != null and not world.room_snapshot.is_empty() and not world.is_over():
-			SaveIO.save_run(world.room_snapshot)
+			var ts := Time.get_ticks_usec()
+			SaveIO.save_run_async(world.room_snapshot)
+			SpikeTrace.add("save_run", Time.get_ticks_usec() - ts)
 	if world == null or paused or is_script_held():
 		_stall_s = 0.0
 		return 0
@@ -206,9 +210,16 @@ func _watch_stall(delta: float) -> void:
 
 ## Một bước mô phỏng: lấy InputFrame, ghi, step, xử lý sự kiện.
 func _sim_step() -> void:
+	var t0 := Time.get_ticks_usec()
 	var f := _gather_input()
 	recorder.record_input(world.step_index, f)
-	_after_events(world.step(f))
+	var t1 := Time.get_ticks_usec()
+	var evs := world.step(f)
+	var t2 := Time.get_ticks_usec()
+	SpikeTrace.add("input", t1 - t0)
+	SpikeTrace.add("core", t2 - t1)
+	_after_events(evs)
+	SpikeTrace.add("events_all", Time.get_ticks_usec() - t2)
 
 
 func _gather_input() -> InputFrame:
@@ -262,7 +273,9 @@ func _after_events(events: Array[Dictionary]) -> void:
 					# Đầu lượt chờ Hành Trang (chưa có phòng nào): lưu bản "trước lượt rút" như đầu phòng — tắt app / "Lưu và về Làng" lúc đang
 					# chọn thì Làng có thẻ "Tiếp tục" và hỏi lại đúng bộ thẻ (World._begin_start_bonus; chơi thử 29/10 mất lượt).
 					_on_room_started()
+				var tdq := Time.get_ticks_usec()
 				decision_requested.emit(str(e["kind"]), e["options"])
+				SpikeTrace.add("decision_emit", Time.get_ticks_usec() - tdq)
 			Events.TUTORIAL_HINT:
 				_freeze_left = maxf(_freeze_left, float(e.get("pause", 0.0)))
 			Events.ROOM_EXITED:
@@ -270,7 +283,9 @@ func _after_events(events: Array[Dictionary]) -> void:
 					_mark_tutorial_done()
 			Events.RUN_ENDED:
 				_on_run_ended(str(e["result"]))
+	var tee := Time.get_ticks_usec()
 	events_emitted.emit(events)
+	SpikeTrace.add("events_emit", Time.get_ticks_usec() - tee)
 
 
 ## Hết phòng 0 (05 §7.1): hồ sơ ghi `huong_dan_xong` — lần mở app sau (dù lượt này chưa hết) không chiếu lại phòng 0.

@@ -115,7 +115,7 @@ func _ready() -> void:
 	if rc != null:
 		rc.decision_requested.connect(_on_decision)
 		rc.run_finished.connect(_on_finished)
-		rc.events_emitted.connect(_on_events)
+		rc.events_emitted.connect(SpikeTrace.wrap("ev_overlay", _on_events))
 
 
 ## Tên màn hiện tại cho lệnh kịch bản `kiem man_hinh`.
@@ -212,7 +212,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 		var got := ThuTich.record_events(Profile.data(), events)
 		if not got.is_empty():
 			_new_pages.append_array(got)
-			Profile.save()
+			Profile.save_async()
 	for e in events:
 		match str(e["type"]):
 			Events.PLAYER_HIT:

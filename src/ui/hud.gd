@@ -152,6 +152,7 @@ func _ready() -> void:
 		rc = get_parent() as RunController
 	if world_view == null and rc != null:
 		world_view = rc.get_node_or_null("WorldView") as WorldView
+	boss_hint_id("", "")   # đọc meo.json (56 KB) lúc dựng màn, không phải lúc trùm hiện (perf/giat-khung)
 	_bar_meta = UiKit.meta_of(KEY_BAR)
 	_atlas = UiKit._res(KEY_ATLAS) as Texture2D
 	_atlas_vung = UiKit.meta_of(KEY_ATLAS).get("vung", {}) as Dictionary if _atlas != null else {}
@@ -224,7 +225,7 @@ func _ready() -> void:
 	joystick_view.rc = rc
 	add_child(joystick_view)
 	if rc != null:
-		rc.events_emitted.connect(_on_events)
+		rc.events_emitted.connect(SpikeTrace.wrap("ev_hud", _on_events))
 	_load_hint_memory()
 	_layout()
 
@@ -415,7 +416,6 @@ func _process(delta: float) -> void:
 	var p := w.player
 	_deny_left = maxf(0.0, _deny_left - delta)
 	_shell_pop = maxf(0.0, _shell_pop - delta * 5.0)
-	_hp_label.text = "%d/%d" % [maxi(0, p.hp), p.hp_max]
 	var lk_max := float(p.stats.get("lk_max", 100.0))
 	var full := p.long_khi >= lk_max - 0.001 and p.state != Player.State.DRAGON
 	_lk_hint.visible = full
@@ -424,16 +424,24 @@ func _process(delta: float) -> void:
 	var v := 1.0 if _calm else 0.55 + 0.45 * absf(sin(_t * 5.0))
 	_lk_hint.modulate = Color(v, v, v, 1.0)
 	var total := room_total if room_total > 0 else int(w.rules.b("so_phong", 20.0))
-	if w.state.room_index == 0:
-		_room_label.text = UiKit.tr_or("ui.hud.phong_0", "Bãi Biển")   # phòng 0 hướng dẫn (05 §7.1), không trong 20 phòng
-	else:
-		_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
-	_chapter_label.text = UiKit.tr_or("ui.hud.chuong_%d" % w.state.chapter, "Chương %d" % w.state.chapter)
-	_shell_label.text = str(w.state.shells)
-	_lon_bong_label.visible = is_thanh_giong(w.state.nhan_vat)
+	var lb_on := is_thanh_giong(w.state.nhan_vat)
+	# Perf: chữ HUD (định dạng + tra bản dịch) chỉ dựng lại khi số / ngôn ngữ đổi; đổi chữ thì đặt lại bố cục.
+	var tkey := [p.hp, p.hp_max, w.state.room_index, total, w.state.chapter, w.state.shells, lb_on, w.state.lon_bong,
+		TranslationServer.get_locale()]
+	var relayout := false
+	if tkey != _text_key:
+		_text_key = tkey
+		relayout = true
+		_hp_label.text = "%d/%d" % [maxi(0, p.hp), p.hp_max]
+		if w.state.room_index == 0:
+			_room_label.text = UiKit.tr_or("ui.hud.phong_0", "Bãi Biển")   # phòng 0 hướng dẫn (05 §7.1), không trong 20 phòng
+		else:
+			_room_label.text = UiKit.trf("ui.hud.phong", "Phòng %d/%d", [mini(w.state.room_index, total), total])
+		_chapter_label.text = UiKit.tr_or("ui.hud.chuong_%d" % w.state.chapter, "Chương %d" % w.state.chapter)
+		_shell_label.text = str(w.state.shells)
+	_lon_bong_label.visible = lb_on
 	if _lon_bong_label.visible:
 		_lon_bong_n = w.state.lon_bong
-		_lon_bong_label.text = lon_bong_text(_lon_bong_n)
 	_update_chips(delta, w)
 	_update_banner(delta)
 	sync_tutorial()
@@ -441,14 +449,53 @@ func _process(delta: float) -> void:
 		tutorial_strip.safe_top = safe_top
 		tutorial_strip.room_offset = strip_offset(world_view.room_offset if world_view != null else Vector2(7.0, safe_top + BAND_H), w)
 		tutorial_strip.lk_center = Vector2(LK_BAR.get_center().x, safe_top + LK_BAR.get_center().y)
-	_layout()
-	_bars.queue_redraw()
-	_boss.queue_redraw()
-	_edge.queue_redraw()
-	_screen_fx.queue_redraw()
-	_dragon_band.queue_redraw()
+	# Perf: bố cục chỉ khi chữ / màn / đệm an toàn / nhịp ốc tiền đổi (dải thông báo đang hiện: mỗi khung như cũ — nó bám băng Hóa Rồng).
+	var lkey := [UiKit.view_size(_root), safe_top, _shell_pop, _lk_hint.text, lb_on]
+	if relayout or _banner.visible or lkey != _layout_key:
+		_layout_key = lkey
+		if _lon_bong_label.visible:
+			_lon_bong_label.text = lon_bong_text(_lon_bong_n)   # _layout_lon_bong rút gọn lại khi không đủ chỗ (như trước: đặt dạng dài rồi bố cục)
+		_layout()
+	_redraw_bars_if_changed(p, lk_max)
+	var j: Juice = world_view.juice if world_view != null else null
+	_boss_drew = _redraw_if(_boss, current_boss() != null and world_view != null, _boss_drew)
+	_edge_drew = _redraw_if(_edge, j != null and (j.red_edge_left > 0.0 or j.white_left > 0.0), _edge_drew)
+	_fx_drew = _redraw_if(_screen_fx, j != null and (j.dark_left > 0.0 or j.near_death_k > 0.01), _fx_drew)
+	_band_drew = _redraw_if(_dragon_band, j != null and j.dragon_band_left > 0.0, _band_drew)
 	if _banner.visible:
 		_banner.queue_redraw()
+
+
+var _text_key: Array = []
+var _layout_key: Array = []
+var _bars_key: Array = []
+var _bars_anim: bool = true
+var _boss_drew: bool = true
+var _edge_drew: bool = true
+var _fx_drew: bool = true
+var _band_drew: bool = true
+
+
+## Vẽ lại `ci` khi khung này có thể vẽ gì (`need`) hoặc khung trước đã vẽ (`had` — vẽ lại để xoá). Trả `need`.
+static func _redraw_if(ci: CanvasItem, need: bool, had: bool) -> bool:
+	if need or had:
+		ci.queue_redraw()
+	return need
+
+
+## Xà HUD (_draw_bars): nhịp sáng (cận chết, thời gian rồng, Long Khí đầy, rung từ chối) → vẽ lại mỗi khung như cũ; còn lại chỉ khi
+## số đầu vào của hình đổi (máu, vệt máu, Long Khí, trạng thái, cỡ màn, đệm an toàn, Giảm chuyển động).
+func _redraw_bars_if_changed(p: Player, lk_max: float) -> void:
+	var dragon := p.state == Player.State.DRAGON
+	var hk := clampf(float(p.hp) / maxf(1.0, float(p.hp_max)), 0.0, 1.0)
+	var animated := _deny_left > 0.0 or (not _calm and ((hk <= Juice.NEAR_DEATH_RATIO and p.hp > 0) or dragon
+		or p.long_khi / maxf(1.0, lk_max) >= 0.999))
+	var key := [_bars.size, safe_top, p.hp, p.hp_max, p.long_khi, lk_max, p.state, p.dragon_steps, p.stats.get("dragon_steps", 120),
+		_hp_chip, _calm, _deny_left > 0.0]
+	if animated or _bars_anim or key != _bars_key:
+		_bars_key = key
+		_bars.queue_redraw()
+	_bars_anim = animated
 
 
 ## Vệt máu (người chơi, trùm): phần vừa mất đứng 0,35 s rồi tụt dần về tỉ lệ thật; hồi máu thì vệt theo ngay.
@@ -670,7 +717,7 @@ func mark_hint_seen(id: String) -> void:
 		if not arr.has(id):
 			arr.append(id)
 			d["goi_y_da_hien"] = arr
-			Profile.save()
+			Profile.save_async()
 
 
 ## Gợi ý đã hiện (theo thứ tự hiện) có trong `HINT_TEXTS` — Tạm dừng › Gợi ý (05 §7.3).

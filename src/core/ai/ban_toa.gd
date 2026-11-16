@@ -87,9 +87,9 @@ func tick(enemy: Enemy, world: World) -> void:
 			if attack_anim_steps > 0:
 				attack_anim_steps -= 1
 				enemy.anim = "attack"
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-			tempo_acc = tk[1]
-			timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+			tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+			timer -= tk0
 			if timer <= 0:
 				_begin_charge(enemy, world)
 		Mode.SANG:

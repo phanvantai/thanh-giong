@@ -11,6 +11,13 @@ const RUN_PATH := "user://luot_choi.txt"
 static var base_dir: String = "user://"
 ## Nguồn của lần read_safe gần nhất: "chinh" | "bak" | "moi" | "moi_hong" (test và log đọc).
 static var last_load_source: String = ""
+## Ghi nền (perf/giat-khung): ghi hồ sơ / lượt giữa trận trên luồng chính tốn 5–25 ms trên Pixel 3 (ghi .tmp, đọc + phân tích bản cũ, đổi
+## tên). `write_async` đưa phần đĩa sang WorkerThreadPool; chuỗi đã dựng sẵn trên luồng chính. `_io` giữ thứ tự: mọi lần ghi / đọc đồng bộ
+## cùng đường dẫn chờ lần ghi nền đang chạy và bỏ bản chờ cũ hơn → bản trên đĩa luôn là bản mới nhất.
+static var _io: Mutex = Mutex.new()
+static var _q: Mutex = Mutex.new()
+static var _pending: Dictionary = {}       # path → [text, parse]
+static var _task: int = -1
 
 
 static func run_path() -> String:
@@ -20,6 +27,67 @@ static func run_path() -> String:
 ## Ghi trạng thái lượt ở đầu phòng (World.room_snapshot) bằng var_to_str (giữ int 64 bit).
 static func save_run(snapshot: Dictionary) -> bool:
 	return write_text_safe(run_path(), var_to_str(snapshot), parse_run)
+
+
+## Như `save_run` nhưng ghi đĩa ở luồng nền (đầu phòng — khung ngay sau khung dựng phòng).
+static func save_run_async(snapshot: Dictionary) -> void:
+	write_async(run_path(), var_to_str(snapshot), parse_run)
+
+
+## Xếp lần ghi `text` vào `path` cho luồng nền (bản chờ cũ hơn của cùng path bị thay). Không có luồng (web) thì ghi ngay.
+static func write_async(path: String, text: String, parse: Callable = Callable()) -> void:
+	if not OS.has_feature("threads"):
+		write_text_safe(path, text, parse)
+		return
+	_q.lock()
+	_pending[path] = [text, parse]
+	var start := _task < 0 or WorkerThreadPool.is_task_completed(_task)
+	_q.unlock()
+	if start:
+		if _task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_task)
+		_task = WorkerThreadPool.add_task(_drain, false, "SaveIO")
+
+
+## Chờ mọi lần ghi nền xong (thoát app, xuống nền).
+static func flush() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	_q.lock()
+	var left := _pending.duplicate()
+	_pending.clear()
+	_q.unlock()
+	for path: String in left:
+		_io.lock()
+		_write_now(path, str(left[path][0]), left[path][1])
+		_io.unlock()
+
+
+static func _drain() -> void:
+	while true:
+		_io.lock()
+		_q.lock()
+		if _pending.is_empty():
+			_q.unlock()
+			_io.unlock()
+			return
+		var path: String = _pending.keys()[0]
+		var item: Array = _pending[path]
+		_pending.erase(path)
+		_q.unlock()
+		_write_now(path, str(item[0]), item[1])
+		_io.unlock()
+
+
+## Bản ghi nền đang chờ của `path` (chưa xuống đĩa) → ghi ngay, để lần đọc / ghi đồng bộ thấy đúng thứ tự.
+static func _settle(path: String) -> void:
+	_q.lock()
+	var item: Variant = _pending.get(path, null)
+	_pending.erase(path)
+	_q.unlock()
+	if item != null:
+		_write_now(path, str(item[0]), item[1])
 
 
 ## Đọc trạng thái lượt; {} nếu không có hoặc hỏng cả bản chính lẫn .bak (bản hỏng được cất sang `.hong`, xem read_safe).
@@ -40,6 +108,11 @@ static func has_run() -> bool:
 
 ## Xóa lượt (khi lượt kết thúc).
 static func clear_run() -> void:
+	_io.lock()
+	_q.lock()
+	_pending.erase(run_path())
+	_q.unlock()
+	_io.unlock()
 	for p: String in [run_path(), run_path() + ".bak", run_path() + ".tmp", run_path() + ".hong", run_path() + ".bak.hong"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
@@ -48,6 +121,16 @@ static func clear_run() -> void:
 ## Ghi tmp → giữ bản cũ thành .bak → đổi tên tmp thành bản chính. Có `parse` (bộ đọc trả null khi hỏng) thì bản chính đang hỏng
 ## KHÔNG được xoay thành .bak (sẽ đè bản .bak tốt bằng rác) — nó được cất sang `.hong`, .bak giữ nguyên.
 static func write_text_safe(path: String, text: String, parse: Callable = Callable()) -> bool:
+	_io.lock()
+	_q.lock()
+	_pending.erase(path)   # bản này mới hơn bản đang chờ
+	_q.unlock()
+	var ok := _write_now(path, text, parse)
+	_io.unlock()
+	return ok
+
+
+static func _write_now(path: String, text: String, parse: Callable) -> bool:
 	var dir := path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(dir):
 		DirAccess.make_dir_recursive_absolute(dir)
@@ -72,6 +155,9 @@ static func write_text_safe(path: String, text: String, parse: Callable = Callab
 ## Bản hỏng được cất sang `<file>.hong` / `<file>.bak.hong` (giữ để xem, không xóa mù) và không còn nằm ở chỗ cũ — nên lần ghi sau
 ## không xoay rác thành .bak. Ghi `last_load_source`: "chinh" | "bak" | "moi" (không có file) | "moi_hong" (hỏng cả hai) và cảnh báo.
 static func read_safe(path: String, parse: Callable) -> Variant:
+	_io.lock()
+	_settle(path)
+	_io.unlock()
 	var hong := PackedStringArray()
 	for p: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(p):

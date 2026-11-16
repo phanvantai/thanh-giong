@@ -78,7 +78,7 @@ static func elite_extra_fan(enemy: Enemy, world: World) -> int:
 
 
 ## Như `Grid.move_circle` nhưng nhanh khi quanh đường đi chắc chắn trống: bước ≤ 4 px (một phần) và mọi ô trong hộp bao
-## (vị trí đầu + cuối, nới bán kính) nằm trong lưới và là sàn / nước nông / gai / lưới / bãi triều (đi được với mọi quái, như
+## (vị trí đầu + cuối, nới bán kính) nằm trong lưới và không bao giờ chặn loại quái này (`Grid.CLEAR_WALK` / `CLEAR_FLY`, như
 ## `Grid._box_clear`) → `pos + motion` —
 ## **đúng bằng** kết quả move_circle (nó cộng x rồi y, không có ô nào để đẩy). Gặp ô khác (kể cả ô đi được như cửa mở) thì gọi
 ## move_circle. (move_circle ≈ 9 µs/lần trên M1 — 12 quái × 60 bước/s là đáng kể.)
@@ -93,11 +93,11 @@ static func move_circle_fast(grid: Grid, pos: Vector2, motion: Vector2, r: float
 	if x0 < 0 or y0 < 0 or x1 >= Grid.W or y1 >= Grid.H:
 		return grid.move_circle(pos, motion, r, flying)
 	var cells := grid.cells
+	var clear := Grid.CLEAR_FLY if flying else Grid.CLEAR_WALK
 	for cy in range(y0, y1 + 1):
 		var row := cy * Grid.W
 		for cx in range(x0, x1 + 1):
-			var t := cells[row + cx]
-			if t != Grid.FLOOR and t != Grid.SHALLOW and t != Grid.SPIKE and t != Grid.NET and t != Grid.TIDE:
+			if clear[cells[row + cx]] == 0:
 				return grid.move_circle(pos, motion, r, flying)
 	return dest
 
@@ -118,6 +118,19 @@ static func tempo_ticks(enemy: Enemy, acc: float) -> Array:
 	return [n, a - float(n)]
 
 
+## = `tempo_ticks(enemy, acc)[0]` không cấp phát mảng (mỗi quái mỗi bước). Dùng cặp với `tempo_frac` (gọi cả hai với acc **cũ**):
+##   var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+##   tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+static func tempo_n(enemy: Enemy, acc: float) -> int:
+	return floori(acc + enemy.tempo_mult())
+
+
+## = `tempo_ticks(enemy, acc)[1]` (acc mới).
+static func tempo_frac(enemy: Enemy, acc: float) -> float:
+	var a := acc + enemy.tempo_mult()
+	return a - float(floori(a))
+
+
 ## Đi `px_per_s` theo một trong các hướng (đầu tiên đi được ≥ 30% quãng), có nhân `enemy.speed_mult()` (Chậm/Trói/Choáng).
 ## Trả hướng đã đi (ZERO nếu đứng yên / kẹt).
 ## `safe_from`: như `move_first_free` (hướng phụ không bước lên gai).
@@ -133,8 +146,43 @@ static func chase_step(enemy: Enemy, world: World, target: Vector2, px_per_s: fl
 	if d == Vector2.ZERO:
 		enemy.vel = Vector2.ZERO
 		return Vector2.ZERO
-	return walk(enemy, world, [d, d.rotated(PI * 0.25), d.rotated(-PI * 0.25), d.rotated(PI * 0.5), d.rotated(-PI * 0.5)], px_per_s, 0.3,
-		1 << 30 if rush else 1)
+	return walk_fan(enemy, world, d, px_per_s, 0.3, 1 << 30 if rush else 1)
+
+
+## = `walk(enemy, world, [d, d.rotated(PI * 0.25), d.rotated(-PI * 0.25), d.rotated(PI * 0.5), d.rotated(-PI * 0.5)], ...)` nhưng
+## hướng lệch chỉ tính khi hướng trước không đi được (`rotated` thuần → cùng kết quả, khỏi cấp phát mảng 5 hướng mỗi quái mỗi bước).
+static func walk_fan(enemy: Enemy, world: World, d: Vector2, px_per_s: float, min_frac: float = 0.3, safe_from: int = 1 << 30) -> Vector2:
+	var stepd := px_per_s * enemy.speed_mult() * World.DT
+	if stepd <= 0.0:
+		enemy.vel = Vector2.ZERO
+		return Vector2.ZERO
+	var old := enemy.pos
+	var g := world.grid
+	var guard := not enemy.flying and safe_from < 5 and not g.is_hazard(Grid.cell_of(old))
+	for i in 5:
+		var di := d
+		match i:
+			1:
+				di = d.rotated(PI * 0.25)
+			2:
+				di = d.rotated(-PI * 0.25)
+			3:
+				di = d.rotated(PI * 0.5)
+			4:
+				di = d.rotated(-PI * 0.5)
+		if di == Vector2.ZERO:
+			continue
+		var n := di.normalized()
+		var np := move_circle_fast(g, old, n * stepd, enemy.radius, enemy.flying)
+		if guard and i >= safe_from and g.is_hazard(Grid.cell_of(np)):
+			continue
+		if (np - old).dot(n) >= stepd * min_frac:
+			enemy.pos = np
+			enemy.vel = (np - old) / World.DT
+			enemy.facing = n
+			return n
+	enemy.vel = Vector2.ZERO
+	return Vector2.ZERO
 
 
 # ---------------------------------------------------------------- tìm đường (docs/07 §8, THIET_KE_MAN §7.3: quái không kẹt tường)
@@ -153,6 +201,14 @@ const RUSH_MAX_COST := 255
 # lưới đổi là tính lại; dùng chung cho mọi Tôm Binh trong bước. Không vào băm (dẫn xuất), không đổi diễn biến (test).
 static var _spot_key: String = ""
 static var _spot_field: PackedInt32Array = PackedInt32Array()
+# Thành phần của `_spot_key` (so thẳng trước — khỏi dựng chuỗi "%d|...|%.2f" mỗi quái mỗi bước; cùng giá trị → cùng chuỗi → cùng nhánh).
+static var _spot_valid: bool = false
+static var _spot_gid: int = 0
+static var _spot_ver: int = 0
+static var _spot_fly: bool = false
+static var _spot_tc: Vector2i = Vector2i.ZERO
+static var _spot_near: float = 0.0
+static var _spot_far: float = 0.0
 
 
 ## Hướng đơn vị để tới `target` (ZERO nếu trùng điểm). Xem đầu mục: lối tắt theo `rush`, còn lại theo `world.nav.dir_toward`.
@@ -162,8 +218,12 @@ static func nav_dir(world: World, from: Vector2, target: Vector2, flying: bool, 
 	if to.length_squared() < 0.0001:
 		return Vector2.ZERO
 	var nav := world.nav
-	if rush and not force_flow and NavField.clear_line(nav.costs(world.grid, flying), from, target, r, RUSH_MAX_COST):
-		return to.normalized()
+	if rush and not force_flow:
+		if NavField.clear_line(nav.costs(world.grid, flying), from, target, r, RUSH_MAX_COST):
+			return to.normalized()
+		# Lối tắt thường (`clear_line(..., nav.slow_cost)`) chặt hơn lối RUSH_MAX_COST (ô chi phí là byte ≤ 255) → vừa hỏng thì chắc chắn
+		# hỏng: bỏ lần duyệt thứ hai (cùng kết quả).
+		return nav.dir_toward(world.grid, from, target, flying, r, false)
 	return nav.dir_toward(world.grid, from, target, flying, r, not force_flow)
 
 
@@ -175,8 +235,21 @@ static func shoot_spot_dir(world: World, enemy: Enemy, tc: Vector2i, near: float
 	var grid := world.grid
 	var nav := world.nav
 	var cost := nav.costs(grid, enemy.flying)
-	var key := "%d|%d|%d|%d|%d|%.2f|%.2f" % [grid.get_instance_id(), grid.version, 1 if enemy.flying else 0, tc.x, tc.y, near, far]
-	if key != _spot_key:
+	var gid := grid.get_instance_id()
+	var same := _spot_valid and gid == _spot_gid and grid.version == _spot_ver and enemy.flying == _spot_fly and tc == _spot_tc \
+		and near == _spot_near and far == _spot_far
+	var key := ""
+	if not same:
+		key = "%d|%d|%d|%d|%d|%.2f|%.2f" % [gid, grid.version, 1 if enemy.flying else 0, tc.x, tc.y, near, far]
+		same = key == _spot_key
+		_spot_valid = true
+		_spot_gid = gid
+		_spot_ver = grid.version
+		_spot_fly = enemy.flying
+		_spot_tc = tc
+		_spot_near = near
+		_spot_far = far
+	if not same:
 		var spots: Array[Vector2i] = []
 		var tcen := Grid.cell_center(tc)
 		var lo2 := maxf(0.0, near) * maxf(0.0, near)
@@ -218,6 +291,7 @@ static func shoot_spot_dir(world: World, enemy: Enemy, tc: Vector2i, near: float
 static func clear_spot_cache() -> void:
 	_spot_key = ""
 	_spot_field = PackedInt32Array()
+	_spot_valid = false
 
 
 ## Khoảng đi được từ `from` theo `dir` (bước 2 px, hình tròn bán kính r va như `Enemy.move`), tối đa `max_len` — vạch húc Cá Kiếm.
@@ -281,6 +355,43 @@ static func move_first_free(enemy: Enemy, world: World, dirs: Array[Vector2], px
 	return Vector2.ZERO
 
 
+## = `move_first_free(enemy, world, [fwd, fwd.rotated(tilt), fwd.rotated(-tilt), side, -side], px_per_s, min_frac, safe_from)`, hướng
+## lệch chỉ tính khi cần (Tôm Binh tiến theo trường dòng mỗi bước).
+static func move_fwd_tilt_side(enemy: Enemy, world: World, fwd: Vector2, tilt: float, side: Vector2, px_per_s: float,
+		min_frac: float = 0.5, safe_from: int = 1 << 30) -> Vector2:
+	var stepd := px_per_s * World.DT
+	if stepd <= 0.0:
+		enemy.vel = Vector2.ZERO
+		return Vector2.ZERO
+	var old := enemy.pos
+	var g := world.grid
+	var guard := not enemy.flying and safe_from < 5 and not g.is_hazard(Grid.cell_of(old))
+	for i in 5:
+		var di := fwd
+		match i:
+			1:
+				di = fwd.rotated(tilt)
+			2:
+				di = fwd.rotated(-tilt)
+			3:
+				di = side
+			4:
+				di = -side
+		if di == Vector2.ZERO:
+			continue
+		var n := di.normalized()
+		var np := move_circle_fast(g, old, n * stepd, enemy.radius, enemy.flying)
+		if guard and i >= safe_from and g.is_hazard(Grid.cell_of(np)):
+			continue
+		if (np - old).dot(n) >= stepd * min_frac:
+			enemy.pos = np
+			enemy.vel = (np - old) / World.DT
+			enemy.facing = n
+			return n
+	enemy.vel = Vector2.ZERO
+	return Vector2.ZERO
+
+
 # ---------------------------------------------------------------- hồi chạm thân + lùi lại (lượt thử 3, 19/10)
 #
 # Báo cáo người chơi thử 2 lượt 3: bot `de` bị `oc_con:cham` 46 lần, `oc_muon_hon:cham` 39 lần (kết liễu 4 lượt) — quái bò dính vào
@@ -326,8 +437,7 @@ class ContactRecoil extends RefCounted:
 			return false
 		recoil_steps -= 1
 		var d := recoil_dir
-		AIKit.walk(enemy, world, [d, d.rotated(PI * 0.25), d.rotated(-PI * 0.25), d.rotated(PI * 0.5), d.rotated(-PI * 0.5)],
-			recoil_speed, 0.3, 1)
+		AIKit.walk_fan(enemy, world, d, recoil_speed, 0.3, 1)
 		var to_p := world.player.pos - enemy.pos
 		if to_p.length_squared() > 0.0001:
 			enemy.facing = to_p.normalized()

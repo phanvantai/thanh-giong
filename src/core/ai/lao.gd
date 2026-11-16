@@ -80,9 +80,9 @@ func tick(enemy: Enemy, world: World) -> void:
 		Mode.CHASE:
 			_chase(enemy, world, enemy.speed)
 		Mode.REST:
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-			tempo_acc = tk[1]
-			timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+			tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+			timer -= tk0
 			_chase(enemy, world, rest_speed)
 			if timer <= 0:
 				_begin_windup(enemy, world)

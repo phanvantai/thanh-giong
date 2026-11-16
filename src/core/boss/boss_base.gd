@@ -96,10 +96,10 @@ func tick(enemy: Enemy, world: World) -> void:
 		if (passives[id] as PackedInt32Array).has(enemy.phase):
 			_tick_passive(enemy, world, id)
 	if current == "":
-		var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-		tempo_acc = tk[1]
+		var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+		tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
 		if rest_steps > 0:
-			rest_steps -= int(tk[0])
+			rest_steps -= tk0
 		if rest_steps > 0 or not _ready_for_next(enemy, world):
 			_tick_rest(enemy, world)
 			return

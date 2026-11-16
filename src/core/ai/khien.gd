@@ -191,11 +191,11 @@ func pinch_radius(enemy: Enemy) -> float:
 
 
 func _tick_walk(enemy: Enemy, world: World) -> void:
-	var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-	tempo_acc = tk[1]
-	timer -= int(tk[0])
+	var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+	tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+	timer -= tk0
 	if pinch_cd > 0:
-		pinch_cd -= int(tk[0])
+		pinch_cd -= tk0
 	if timer <= 0:
 		_begin_open(enemy, world)
 		return
@@ -405,9 +405,9 @@ func _tick_guard_body(enemy: Enemy, world: World) -> void:
 		enemy.facing = shield_dir
 		return
 	if thrust_cd > 0:
-		var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-		tempo_acc = tk[1]
-		thrust_cd -= int(tk[0])
+		var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+		tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+		thrust_cd -= tk0
 	_turn_shield(enemy, world)
 	if recoil.tick(enemy, world):
 		enemy.facing = shield_dir

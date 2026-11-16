@@ -417,7 +417,7 @@ func attach_run(rc: Node) -> void:   # RunController
 	_rc = rc
 	_run_over = false
 	if not rc.events_emitted.is_connected(_on_rc_events):
-		rc.events_emitted.connect(_on_rc_events)
+		rc.events_emitted.connect(SpikeTrace.wrap("ev_audio", _on_rc_events))
 	if not rc.tree_exiting.is_connected(_on_rc_exiting):
 		rc.tree_exiting.connect(_on_rc_exiting)
 	if rc.world != null:
@@ -666,10 +666,51 @@ func _track_state(ev: Dictionary, w: Object) -> void:
 				_play_music(sting, 0.01, STINGER_FADE_OUT)
 
 
+## Nạp nền nhạc của lượt (perf/giat-khung, Pixel 3 16/11): đổi nhạc vào Miếu / Chợ / phòng trùm nạp OGG đồng bộ lúc dựng phòng — vào
+## phòng trùm khựng 74 ms (nh_trum + nh_trum_lop2 ~1,1 MB). Lượt mới: xin nạp ở luồng nền mọi bản phòng của chương có thể đổi sang (nhạc
+## chương, `nhac_theo_phong`, nhạc kết quả, kèm lớp); `_collect_music` đưa vào `_cache` khi xong — `_load` về sau lấy ngay.
+var _music_pre_world: Object = null
+var _music_pre_req: PackedStringArray = PackedStringArray()
+
+
+func _prefetch_run_music(w: Object, chapter_music: String) -> void:
+	if w == _music_pre_world:
+		return
+	_music_pre_world = w
+	var ids: Array = [chapter_music]
+	ids.append_array(_music_map.values())
+	ids.append_array(_result_music.values())
+	for id: Variant in ids:
+		var meta: Variant = _music_meta.get(str(id), null)
+		if not meta is Dictionary:
+			continue
+		var files: Array = [str((meta as Dictionary).get("tep", ""))]
+		files.append_array(((meta as Dictionary).get("lop", {}) as Dictionary).values())
+		for rel: Variant in files:
+			var path: String = ASSET_ROOT + str(rel)
+			if str(rel) == "" or _cache.has(path) or _music_pre_req.has(path) or not ResourceLoader.exists(path):
+				continue
+			if ResourceLoader.load_threaded_request(path) == OK:
+				_music_pre_req.append(path)
+
+
+func _collect_music() -> void:
+	var i: int = _music_pre_req.size() - 1
+	while i >= 0:
+		var path: String = _music_pre_req[i]
+		var st: int = ResourceLoader.load_threaded_get_status(path)
+		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if st == ResourceLoader.THREAD_LOAD_LOADED and not _cache.has(path):
+				_cache[path] = ResourceLoader.load_threaded_get(path) as AudioStream
+			_music_pre_req.remove_at(i)
+		i -= 1
+
+
 func _enter_room_music(room_type: String, w: Object) -> void:
 	var chapter_music: String = _music_default
 	if w != null and w.rules != null:
 		chapter_music = str(w.rules.chapter(w.state.chapter).get("nhac", _music_default))
+	_prefetch_run_music(w, chapter_music)
 	var pick: Array = music_for_room(_music_map, _music_meta, room_type, chapter_music, _quiet_rooms)
 	_room_music = str(pick[0])
 	_set_boss_layer(false)
@@ -852,6 +893,8 @@ static func _player_state(p: Object, ten: String) -> int:
 
 
 func _process(_delta: float) -> void:
+	if not _music_pre_req.is_empty():
+		_collect_music()
 	var w: Object = _world()
 	if w == null:
 		_pending_tele.clear()

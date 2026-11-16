@@ -32,6 +32,8 @@ var errors: PackedStringArray = PackedStringArray()
 var data_dir: String = DATA_DIR
 
 static var _default: RulesData = null
+## Đường dẫn "a/b/c" → các phần đã tách (`num` gọi mỗi bước; chỉ đệm phép tách chuỗi, không đệm giá trị — dữ liệu có thể bị test sửa).
+static var _path_parts: Dictionary = {}
 
 
 ## Bản dùng chung, nạp một lần.
@@ -44,6 +46,7 @@ static func get_default() -> RulesData:
 ## Bỏ bản dùng chung (test đổi dữ liệu).
 static func reset_default() -> void:
 	_default = null
+	_path_parts.clear()
 
 
 static func load_dir(dir: String) -> RulesData:
@@ -195,7 +198,13 @@ func room_ids() -> PackedStringArray:
 ## Đọc số trong Dictionary lồng nhau theo đường dẫn "a/b/c", không có thì trả mặc định.
 static func num(d: Dictionary, path: String, default_value: float) -> float:
 	var cur: Variant = d
-	for part in path.split("/"):
+	var parts: Variant = _path_parts.get(path)
+	if parts == null:
+		if _path_parts.size() >= 4096:
+			_path_parts.clear()
+		parts = path.split("/")
+		_path_parts[path] = parts
+	for part: String in (parts as PackedStringArray):
 		if cur is Dictionary and (cur as Dictionary).has(part):
 			cur = (cur as Dictionary)[part]
 		else:

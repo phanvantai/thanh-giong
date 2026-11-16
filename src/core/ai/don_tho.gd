@@ -125,9 +125,9 @@ func tick(enemy: Enemy, world: World) -> void:
 				if shot_wait == 0:
 					_shoot(enemy, world)
 				return
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-			tempo_acc = tk[1]
-			timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+			tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+			timer -= tk0
 			enemy.anim = "idle"
 			_face_player(enemy, world)
 			if timer <= 0:
@@ -285,9 +285,9 @@ func _tick_burrow(enemy: Enemy, world: World) -> void:
 				if shot_wait == 0:
 					_shoot(enemy, world)
 				return
-			var tk := AIKit.tempo_ticks(enemy, tempo_acc)
-			tempo_acc = tk[1]
-			timer -= int(tk[0])
+			var tk0 := AIKit.tempo_n(enemy, tempo_acc)
+			tempo_acc = AIKit.tempo_frac(enemy, tempo_acc)
+			timer -= tk0
 			_face_player(enemy, world)
 			enemy.anim = "idle"
 			if not shot_done and timer <= shot_at:

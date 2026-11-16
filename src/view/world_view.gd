@@ -308,7 +308,9 @@ var _player_ghost_mode: String = ""       # "" | "tren" (đủ màu, quái/trùm
 ## Vò dầu đang cháy (bấc cháy, sắp nổ) rời lớp xếp theo y sang lớp này — trên Long Quân và quái (bot lượt 2: đứng sát vò thì hình người
 ## chơi che hết vò + ngọn lửa, chỉ còn vòng đỏ + "Nổ!"). Nổ xong mảnh vỡ về lớp sàn như cũ.
 var _lit_layer: Node2D
-var _piece_img: Image                     # ảnh CPU của tờ mảnh đạo cụ (đọc alpha để đo độ che thật, không theo bbox)
+var _piece_img: Image                     # ảnh CPU của tờ mảnh đạo cụ (đọc alpha để đo độ che thật, không theo bbox) — dự phòng
+var _piece_mask: BitMap                   # mặt nạ alpha > 0,5 nướng sẵn (`dao_cu_che.res`, tools/sinh_mat_na_che.gd) — khỏi đọc ngược GPU
+var _piece_isz: Vector2 = Vector2.ZERO
 var _piece_regions: Array[Rect2] = []     # vùng px texture của từng mảnh
 var _ghost: Dictionary = {}               # bóng Ngư Tinh {tex, vung, k, period, water: Array[Rect2]}
 var _sparkles: Array[Vector2] = []        # lấp lánh ngọc trai
@@ -386,8 +388,10 @@ func _ready() -> void:
 	_build_layers()
 	if not RenderingServer.frame_pre_draw.is_connected(_sync_bullet_layer):
 		RenderingServer.frame_pre_draw.connect(_sync_bullet_layer)
+	_warm_popup_fonts()
+	_warm_shaders()
 	if rc != null:
-		rc.events_emitted.connect(_on_events)
+		rc.events_emitted.connect(SpikeTrace.wrap("ev_wv", _on_events))
 
 
 ## Giữ tham chiếu mọi texture đã nạp: texture chỉ dùng trong lệnh `draw_*` (lưới ở `_draw_floor`) mà không ai giữ thì bị giải phóng
@@ -658,12 +662,19 @@ static func _vec(a: Variant, fb: Vector2 = Vector2.ZERO) -> Vector2:
 # =====================================================================================================
 
 func _process(delta: float) -> void:
+	if _warm_node != null:
+		_warm_frames -= 1
+		if _warm_frames <= 0:
+			_warm_node.queue_free()
+			_warm_node = null
 	if rc == null or rc.world == null:
 		return
 	_t += delta
 	_layout()
 	_collect_boss_sheet()
 	var w := rc.world
+	_preload_run_assets(w)
+	_collect_run_assets()
 	var pl := w.player
 	var ratio := -1.0
 	if pl.state != Player.State.DEAD and pl.hp_max > 0 and not w.is_over():
@@ -683,6 +694,7 @@ func _process(delta: float) -> void:
 		var t0 := Time.get_ticks_usec()
 		_build_room(w)
 		last_build_room_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+		SpikeTrace.add("wv_build_room", Time.get_ticks_usec() - t0)
 		max_build_room_ms = maxf(max_build_room_ms, last_build_room_ms)
 	var wf := int(_t * 6.0) % 4
 	if wf != _water_frame:
@@ -719,12 +731,53 @@ func _process(delta: float) -> void:
 	_update_popups(delta)
 	_update_orbs(delta)
 	_shadows.queue_redraw()
-	_player_bullets.queue_redraw()
-	_pickups.queue_redraw()
+	# Perf: các lớp dưới chỉ vẽ lại khi có gì để vẽ (hoặc khung trước có vẽ — để xoá); nội dung đứng yên thì giữ lệnh vẽ cũ.
+	_pb_drew = _redraw_if(_player_bullets, not _pending and w.player_bullets != null and w.player_bullets.count > 0, _pb_drew)
+	_pk_drew = _redraw_if(_pickups, not _pending and _shell_tex != null and w.pickups != null and w.pickups.count > 0, _pk_drew)
 	_overlay.queue_redraw()
-	_floor.queue_redraw()
-	_c3_layer.queue_redraw()
-	_popup_draw.queue_redraw()
+	_redraw_floor_if_changed()
+	_c3_drew = _redraw_if(_c3_layer, _c3_maybe(w), _c3_drew)
+	_pop_drew = _redraw_if(_popup_draw, _any_popup_alive(), _pop_drew)
+
+
+var _pb_drew: bool = true
+var _pk_drew: bool = true
+var _c3_drew: bool = true
+var _pop_drew: bool = true
+var _floor_sig: Array = []
+
+
+## Vẽ lại `ci` khi khung này có thể vẽ gì (`need`) hoặc khung trước đã vẽ (`had` — vẽ lại để xoá). Trả `need` (thành `had` khung sau).
+static func _redraw_if(ci: CanvasItem, need: bool, had: bool) -> bool:
+	if need or had:
+		ci.queue_redraw()
+	return need
+
+
+func _any_popup_alive() -> bool:
+	for i in _popup_age.size():
+		if _popup_age[i] < POPUP_LIFE:
+			return true
+	return false
+
+
+## Lớp chương 3 có thể vẽ gì (tập lớn hơn điều kiện thật của _draw_c3 — vẽ thì vẫn mỗi khung như cũ).
+func _c3_maybe(w: World) -> bool:
+	if _pending or w.grid == null or w.props == null:
+		return false
+	return _c3_room or w.props.root_walls or not _c3_props.is_empty() or not w.grid.gong_cells.is_empty() or not w.props.clouds.is_empty()
+
+
+## Lớp sàn: có phần chạy theo thời gian (bọt bùn nhấp, nước dâng, cột sắp ngập, bóng Ngư Tinh trôi) → vẽ lại mỗi khung như cũ; còn lại
+## (lưới nguyên / rách, bùn khi Giảm chuyển động) chỉ vẽ lại khi lưới / phòng đổi (`grid.version`, ô bùn / lưới / bóng / nước dâng).
+func _redraw_floor_if_changed() -> void:
+	var animated := (not _mud_cells.is_empty() and not reduced_motion) or not _rise_cells.is_empty() or flood_warn_drawn >= 0 \
+		or (not _ghost.is_empty() and not reduced_motion)
+	var sig := [_pending, _grid_ref, _grid_ref.version if _grid_ref != null else -1, _mud_cells.size(), _net_cells.size(),
+		_ghost.is_empty(), reduced_motion, _rise_cells.size(), flood_warn_drawn, _map_id]
+	if animated or sig != _floor_sig:
+		_floor_sig = sig
+		_floor.queue_redraw()
 
 
 ## Đặt phòng giữa ngang, mép trên dưới dải HUD (05 §1). Viewport có thể rộng/cao hơn 270 × 480 (aspect expand).
@@ -823,6 +876,7 @@ func _clear_room_nodes() -> void:
 	_piece_rects.clear()
 	_piece_regions.clear()
 	_piece_img = null
+	_piece_mask = null
 	_piece_static = PackedByteArray()
 	_ghost = {}
 	_sparkles.clear()
@@ -842,7 +896,9 @@ func _build_room(w: World) -> void:
 	if not _pending and _map_id != "":
 		var dir := ROOM_ART % _map_id
 		if FileAccess.file_exists(dir + "phong.json"):
-			var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir + "phong.json"))
+			var pj: Variant = _preload_json if _preload_json_id == _map_id else JSON.parse_string(FileAccess.get_file_as_string(dir + "phong.json"))
+			_preload_json = null
+			_preload_json_id = ""
 			if pj is Dictionary and baked_matches_grid(pj, w.room.room_row.get("luoi", [])):
 				_art = pj
 				_art_dir = dir
@@ -882,9 +938,21 @@ func _build_room(w: World) -> void:
 	# Mảnh đạo cụ xếp theo y (khoá xếp = y_sap; offset px texture trước scale)
 	var atlas := _room_tex(str(_art.get("dao_cu", ""))) if not _art.is_empty() else null
 	if atlas != null:
-		_piece_img = atlas.get_image()
-		if _piece_img != null and _piece_img.is_compressed():
-			_piece_img.decompress()
+		var mask_p := _art_dir + "dao_cu_che.res"
+		var mi := _preload_req.find(mask_p)
+		if mi >= 0:
+			_preload_req.remove_at(mi)
+			_piece_mask = ResourceLoader.load_threaded_get(mask_p) as BitMap
+		elif ResourceLoader.exists(mask_p):
+			_piece_mask = load(mask_p) as BitMap
+		if _piece_mask != null and _piece_mask.get_size() == Vector2i(atlas.get_size()):
+			_piece_isz = Vector2(_piece_mask.get_size())
+		else:
+			_piece_mask = null
+			_piece_img = atlas.get_image()
+			if _piece_img != null and _piece_img.is_compressed():
+				_piece_img.decompress()
+			_piece_isz = Vector2(_piece_img.get_size()) if _piece_img != null else Vector2.ZERO
 		for m: Dictionary in _art.get("manh", []):
 			var v: Array = m.get("vung", [0, 0, 0, 0])
 			var vt := _vec(m.get("vi_tri", [0, 0]))
@@ -1031,6 +1099,10 @@ func _room_tex(name: String) -> Texture2D:
 
 ## Cửa mở: lõi đoán sơ đồ phòng kế (`door_opened.next_map`, RoomRunner.predict_next_map) → nạp nền ảnh HD của phòng đó ở luồng
 ## nền (HUONG §11: chỉ giữ phòng hiện tại + kế tiếp). Đoán sai / không có ảnh thì `_room_tex` nạp đồng bộ như cũ.
+var _preload_json: Variant = null
+var _preload_json_id: String = ""
+
+
 func _preload_room_art(map_id: String) -> void:
 	_preload_next = map_id
 	if map_id == "" or map_id == _map_id:
@@ -1041,11 +1113,72 @@ func _preload_room_art(map_id: String) -> void:
 	var pj: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir + "phong.json"))
 	if not pj is Dictionary:
 		return
+	_preload_json = pj   # dựng phòng dùng lại, khỏi đọc + phân tích lần hai (perf/giat-khung)
+	_preload_json_id = map_id
 	for key: String in ["nen", "dao_cu", "truoc", "trieu", "trieu_bot"]:
 		var name := str((pj as Dictionary).get(key, ""))
 		var p := dir + name
 		if name != "" and ResourceLoader.exists(p) and ResourceLoader.load_threaded_request(p, "Texture2D") == OK:
 			_preload_req.append(p)
+	var mp := dir + "dao_cu_che.res"
+	if ResourceLoader.exists(mp) and ResourceLoader.load_threaded_request(mp, "BitMap") == OK:
+		_preload_req.append(mp)
+
+
+## Giật khung lần đầu gặp (perf/giat-khung, Pixel 3 16/11): tờ quái / rồng / ngựa / lửa lau trước đây chỉ nạp (Basis → chuyển mã trên CPU,
+## luồng chính) lúc chúng HIỆN lần đầu giữa trận — 8–30 ms mỗi tờ. Đầu lượt (World mới) xin nạp nền mọi tờ chương này có thể dùng (quái của
+## `chuong.json` + quái trùm / trùm phụ gọi ra + tờ biến hình của nhân vật) rồi giữ tham chiếu tới hết lượt: `load()` về sau lấy ngay từ bộ đệm.
+var _run_pre_world: Object = null
+var _run_pre_req: PackedStringArray = PackedStringArray()
+var _run_pre_hold: Array[Resource] = []
+
+
+func _preload_run_assets(w: World) -> void:
+	if w == _run_pre_world:
+		return
+	_run_pre_world = w
+	_run_pre_hold.clear()
+	var paths := PackedStringArray()
+	var row: Dictionary = w.rules.chapter(w.state.chapter)
+	var text := JSON.stringify(row)
+	for key: String in ["trum", "trum_phu"]:
+		var ids: Variant = row.get(key, [])
+		for id: Variant in (ids if ids is Array else [ids]):
+			var bp := "res://assets/data/trum/%s.json" % str(id)
+			if str(id) != "" and FileAccess.file_exists(bp):
+				text += FileAccess.get_file_as_string(bp)
+	for kind: Variant in w.rules.enemies.keys():
+		if text.find("\"%s\"" % str(kind)) < 0:
+			continue
+		for ch: String in ["c1_", "c2_", "c3_", ""]:
+			var qp := "res://assets/quai/%s%s.png" % [ch, str(kind)]
+			if ResourceLoader.exists(qp):
+				paths.append(qp)
+				break
+	var sheets: Array[String] = [ChainView.HORSE_SHEET if w.player.is_thanh_giong() else ChainView.DRAGON_SHEET]
+	if w.state.chapter == 2:
+		sheets.append_array([KEY_FIRE, KEY_REED_ASH])
+	for key: String in sheets:
+		if ResourceLoader.exists("res://assets/" + key):
+			paths.append("res://assets/" + key)
+	for p: String in paths:
+		if not _run_pre_req.has(p) and ResourceLoader.load_threaded_request(p, "Texture2D") == OK:
+			_run_pre_req.append(p)
+
+
+## Lấy kết quả nạp nền đầu lượt khi xong (không chờ) — mỗi khung.
+func _collect_run_assets() -> void:
+	var i := _run_pre_req.size() - 1
+	while i >= 0:
+		var p := _run_pre_req[i]
+		var st := ResourceLoader.load_threaded_get_status(p)
+		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				var r := ResourceLoader.load_threaded_get(p)
+				if r != null:
+					_run_pre_hold.append(r)
+			_run_pre_req.remove_at(i)
+		i -= 1
 
 
 ## Tồn M1 (Pixel 3: khung vào phòng Thuồng Luồng 145,8 ms — nạp + chuyển mã tờ trùm đồng bộ lúc trùm hiện): cửa mở mà phòng kế có trùm /
@@ -1108,7 +1241,9 @@ static func _sprite_rect(sp: Sprite2D) -> Rect2:
 func _update_pieces(w: World) -> void:
 	if _pieces.is_empty():
 		return
-	var movers: Array[Rect2] = []
+	_ensure_piece_grid()
+	var movers := _movers
+	movers.clear()
 	if _player.visible:
 		movers.append(_sprite_rect(_player).grow(2.0))
 	for s in _enemy_sprites:
@@ -1122,16 +1257,93 @@ func _update_pieces(w: World) -> void:
 	if p.state == Player.State.DRAGON and p.dragon_chain != null:
 		for i in p.dragon_chain.size():
 			movers.append(Rect2(p.dragon_chain.pos[i] - Vector2(24, 24), Vector2(48, 48)))
-	for i in _pieces.size():
-		var on := _piece_static[i] != 0 if i < _piece_static.size() else true
-		if not on:
-			var r := _piece_rects[i]
-			for m in movers:
-				if r.intersects(m):
-					on = true
-					break
+	# Perf: chỉ thử giao với mảnh nằm trong các ô lưới thô mà vật động phủ (kết quả y hệt thử mọi mảnh × mọi vật động).
+	var n := _pieces.size()
+	for i in n:
+		_piece_on[i] = 1 if (_piece_static[i] != 0 if i < _piece_static.size() else true) else 0
+	for m in movers:
+		var cr := _piece_cell_range(m)
+		for cy in range(cr.position.y, cr.end.y + 1):
+			for cx in range(cr.position.x, cr.end.x + 1):
+				for i: int in _piece_grid[cy * _pg_w + cx]:
+					if _piece_on[i] == 0 and _piece_rects[i].intersects(m):
+						_piece_on[i] = 1
+	for i in n:
+		var on := _piece_on[i] != 0
 		if _pieces[i].visible != on:
 			_pieces[i].visible = on
+
+
+## Perf (giật khung Pixel 3): lưới thô PIECE_CELL px chia mảnh đạo cụ theo ô — mỗi ô giữ chỉ số các mảnh có ô hình chạm ô đó (biên tính
+## cả hai đầu). Dựng lười khi bộ mảnh đổi (phòng mới: mảnh đầu là Sprite2D khác hoặc số mảnh khác). Chỉ lọc ứng viên — phép thử
+## `Rect2.intersects` giữ nguyên nên kết quả không đổi.
+const PIECE_CELL := 32.0
+var _pg_w: int = 1
+var _pg_h: int = 1
+var _piece_grid: Array[PackedInt32Array] = []
+var _piece_grid_key: Object = null
+var _piece_grid_n: int = -1
+var _piece_on: PackedByteArray = PackedByteArray()
+var _piece_seen: PackedInt32Array = PackedInt32Array()
+var _piece_seen_tag: int = 0
+var _movers: Array[Rect2] = []
+
+
+func _ensure_piece_grid() -> void:
+	var key: Object = _pieces[0] if not _pieces.is_empty() else null
+	if key == _piece_grid_key and _pieces.size() == _piece_grid_n and _piece_rects.size() == _piece_grid_n:
+		return
+	_piece_grid_key = key
+	_piece_grid_n = _pieces.size()
+	_pg_w = maxi(1, ceili(float(ROOM_W) / PIECE_CELL))
+	_pg_h = maxi(1, ceili(float(ROOM_H) / PIECE_CELL))
+	_piece_grid.clear()
+	_piece_grid.resize(_pg_w * _pg_h)
+	for j in _piece_grid.size():
+		_piece_grid[j] = PackedInt32Array()
+	for i in mini(_pieces.size(), _piece_rects.size()):
+		var cr := _piece_cell_range(_piece_rects[i])
+		for cy in range(cr.position.y, cr.end.y + 1):
+			for cx in range(cr.position.x, cr.end.x + 1):
+				var cell := _piece_grid[cy * _pg_w + cx]
+				cell.append(i)
+				_piece_grid[cy * _pg_w + cx] = cell
+	_piece_on.resize(_pieces.size())
+	_piece_seen.resize(_pieces.size())
+	_piece_seen.fill(0)
+	_piece_seen_tag = 0
+
+
+## Ô lưới thô (cột/hàng đầu → `position`, cuối → `end`, cả hai đầu tính) mà ô hình `r` phủ, kẹp vào lưới. Hai ô hình giao nhau luôn có chung
+## ít nhất một ô (kẹp đơn điệu), nên lưới chỉ bỏ những cặp chắc chắn không giao.
+func _piece_cell_range(r: Rect2) -> Rect2i:
+	var x0 := minf(r.position.x, r.end.x)
+	var x1 := maxf(r.position.x, r.end.x)
+	var y0 := minf(r.position.y, r.end.y)
+	var y1 := maxf(r.position.y, r.end.y)
+	var cx0 := clampi(floori(x0 / PIECE_CELL), 0, _pg_w - 1)
+	var cx1 := clampi(floori(x1 / PIECE_CELL), 0, _pg_w - 1)
+	var cy0 := clampi(floori(y0 / PIECE_CELL), 0, _pg_h - 1)
+	var cy1 := clampi(floori(y1 / PIECE_CELL), 0, _pg_h - 1)
+	return Rect2i(cx0, cy0, cx1 - cx0, cy1 - cy0)
+
+
+## Chỉ số các mảnh có thể giao `r` (lọc theo lưới thô, không trùng, tăng dần — cùng thứ tự với duyệt mọi mảnh).
+func _piece_candidates(r: Rect2) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if _pieces.is_empty():
+		return out
+	_ensure_piece_grid()
+	_piece_seen_tag += 1
+	var cr := _piece_cell_range(r)
+	for cy in range(cr.position.y, cr.end.y + 1):
+		for cx in range(cr.position.x, cr.end.x + 1):
+			for i: int in _piece_grid[cy * _pg_w + cx]:
+				if _piece_seen[i] != _piece_seen_tag:
+					_piece_seen[i] = _piece_seen_tag
+					out.append(i)
+	out.sort()
+	return out
 
 
 ## Tỉ lệ thân quái (sprite `s`) bị các mảnh đạo cụ đang bật và đứng TRƯỚC nó (y_sap lớn hơn chân) che — 0..1. Lấy mẫu lưới 7 × 7 trong
@@ -1149,26 +1361,34 @@ func piece_covers(s: Sprite2D, ratio: float) -> bool:
 
 ## `stop_at` < 0: tỉ lệ che đủ 49 mẫu; ≥ 0: trả ngay 1,0 khi số điểm che đủ đạt `stop_at`, 0,0 khi phần còn lại không đủ để đạt.
 func _piece_cover(s: Sprite2D, stop_at: float) -> float:
+	return _piece_cover_need(s, int(ceil(stop_at * float(COVER_N * COVER_N) - 0.0001)) if stop_at >= 0.0 else -1)
+
+
+const COVER_N := 7
+
+
+## Lõi của _piece_cover với ngưỡng số điểm `need` (−1 = đo đủ 49 mẫu). Mảnh phía trước lọc qua lưới thô (`_piece_candidates`, tăng dần
+## như duyệt mọi mảnh) — cùng tập, cùng thứ tự nên kết quả y hệt.
+func _piece_cover_need(s: Sprite2D, need: int) -> float:
 	var r := _sprite_rect(s)
 	if r.get_area() <= 0.0:
 		return 0.0
 	var front: Array[int] = []
-	for i in _pieces.size():
+	for i: int in _piece_candidates(r):
 		var pc := _pieces[i]
 		if pc.visible and pc.position.y > s.position.y and _piece_rects[i].intersects(r):
 			front.append(i)
 	if front.is_empty():
 		return 0.0
-	if _piece_img == null or _piece_regions.size() != _pieces.size():
+	if (_piece_mask == null and _piece_img == null) or _piece_regions.size() != _pieces.size():
 		var cov := 0.0
 		for i in front:
 			cov += r.intersection(_piece_rects[i]).get_area()
 		return clampf(cov / r.get_area(), 0.0, 1.0)
 	var inner := r.grow_individual(-r.size.x * 0.1, -r.size.y * 0.1, -r.size.x * 0.1, -r.size.y * 0.1)
-	var isz := Vector2(_piece_img.get_size())
+	var isz := _piece_isz
 	var hit := 0
-	const N := 7
-	var need := int(ceil(stop_at * float(N * N) - 0.0001)) if stop_at >= 0.0 else -1
+	const N := COVER_N
 	var seen := 0
 	for gy in N:
 		for gx in N:
@@ -1186,7 +1406,7 @@ func _piece_cover(s: Sprite2D, stop_at: float) -> float:
 				var tx := _piece_regions[i].position + (p - pr.position) / _k
 				if tx.x < 0.0 or tx.y < 0.0 or tx.x >= isz.x or tx.y >= isz.y:
 					continue
-				if _piece_img.get_pixel(int(tx.x), int(tx.y)).a > 0.5:
+				if _piece_mask.get_bit(int(tx.x), int(tx.y)) if _piece_mask != null else _piece_img.get_pixel(int(tx.x), int(tx.y)).a > 0.5:
 					hit += 1
 					break
 	return float(hit) / float(N * N)
@@ -1275,13 +1495,34 @@ func player_cover() -> float:
 	return clampf(cov, 0.0, 1.0)
 
 
+## `player_cover() >= ratio` khi đã biết `ec` = enemy_cover(): cùng biểu thức clampf(ec + che mảnh, 0, 1) >= ratio, nhưng lấy mẫu mảnh dừng
+## sớm ở số điểm tối thiểu `need` (tìm đúng bằng chính biểu thức đó nên không lệch làm tròn).
+func _player_covers(ec: float, ratio: float) -> bool:
+	if _player == null or not _player.visible or _player.texture == null:
+		return 0.0 >= ratio
+	if _pieces.is_empty():
+		return clampf(ec, 0.0, 1.0) >= ratio
+	var nn := COVER_N * COVER_N
+	var need := -1
+	for h in nn + 1:
+		if clampf(ec + float(h) / float(nn), 0.0, 1.0) >= ratio:
+			need = h
+			break
+	if need < 0:
+		return false
+	return clampf(ec + _piece_cover_need(_player, need), 0.0, 1.0) >= ratio
+
+
 func _update_player_ghost() -> void:
 	if _player_ghost == null:
 		return
 	var mode := ""
-	if enemy_cover() >= PLAYER_TOP_RATIO or (_t < _land_mark_until and _player.visible):
+	# Perf: enemy_cover đo MỘT lần mỗi khung (trước đây hai lần — lần nữa trong player_cover); độ che mảnh đạo cụ dừng sớm khi đã đủ /
+	# không thể đủ ngưỡng (_player_covers) — quyết định y hệt `player_cover() >= XUYEN_RATIO`.
+	var ec := enemy_cover()
+	if ec >= PLAYER_TOP_RATIO or (_t < _land_mark_until and _player.visible):
 		mode = "tren"
-	elif player_cover() >= XUYEN_RATIO:
+	elif _player_covers(ec, XUYEN_RATIO):
 		mode = "muc"
 	var on := mode != ""
 	if mode != _player_ghost_mode:
@@ -2002,8 +2243,14 @@ func _update_enemies(w: World, lag: float) -> void:
 		var k := float(info["k"])
 		var tam: Vector2 = info["tam"]
 		var chan: Vector2 = info["chan"]
-		s.texture = info["tex"]
-		s.hframes = int(info["cols"])
+		# Perf: chỉ gán khi đổi (mỗi phép gán thuộc tính Sprite2D là lệnh RenderingServer / tín hiệu dù giá trị như cũ).
+		var tex: Texture2D = info["tex"]
+		if s.texture != tex:
+			s.texture = tex
+		var cols := int(info["cols"])
+		if s.hframes != cols:
+			s.hframes = cols
+		var fw := float(info["w"])
 		var anims: Dictionary = info["anims"]
 		var frame := 0
 		if e.anim == "windup" and anims.has("chui") and _is_ambush(e):
@@ -2016,39 +2263,59 @@ func _update_enemies(w: World, lag: float) -> void:
 			if e.is_stunned() or e.is_rooted():
 				f = 0.0
 			frame = int(l[int((_t + float(e.uid) * 0.37) * f) % l.size()])
-		s.frame = clampi(frame, 0, s.hframes - 1)
+		var fr := clampi(frame, 0, s.hframes - 1)
+		if s.frame != fr:
+			s.frame = fr
+		var flip := s.flip_h
 		if absf(e.facing.x) > 0.05:
-			s.flip_h = (e.facing.x < 0.0) == bool(info["flip_right"])
+			flip = (e.facing.x < 0.0) == bool(info["flip_right"])
+			if s.flip_h != flip:
+				s.flip_h = flip
 		# Gốc sprite = chân (khóa xếp theo y); tâm hitbox = e.pos. Lật ngang: tâm khung giữa nên chân lật quanh tâm.
 		var cx := chan.x
-		if s.flip_h:
-			cx = float(info["w"]) - chan.x
-		var tx := tam.x if not s.flip_h else float(info["w"]) - tam.x
-		s.offset = -Vector2(cx, chan.y)
+		if flip:
+			cx = fw - chan.x
+		var tx := tam.x if not flip else fw - tam.x
+		var off := -Vector2(cx, chan.y)
+		if s.offset != off:
+			s.offset = off
 		s.position = at + Vector2(cx - tx, chan.y - tam.y) * k
 		s.set_meta("tam", at)
 		var sq := _t - float(_squash.get(e.uid, -10.0))
+		var sc := Vector2(k, k)
 		if sq < SQUASH_S:
 			var kk := 1.0 - sq / SQUASH_S
-			s.scale = Vector2(k * (1.0 + 0.18 * kk), k * (1.0 - 0.14 * kk))
-		else:
-			s.scale = Vector2(k, k)
+			sc = Vector2(k * (1.0 + 0.18 * kk), k * (1.0 - 0.14 * kk))
+		if s.scale != sc:
+			s.scale = sc
 		var a := 1.0
 		if e.spawn_steps > 0:
 			a = 0.25 + 0.75 * (1.0 - clampf(float(e.spawn_steps) / SPAWN_STEPS_FULL, 0.0, 1.0))
 		a *= _fade_alpha(e)
-		s.modulate = Color(_status_tint(e), a)
+		var mc := Color(_status_tint(e), a)
+		if s.modulate != mc:
+			s.modulate = mc
 		var flash := e.hit_flash_steps > 0 or float(_flash_until.get(e.uid, -1.0)) > _t
 		if e.elite and _elite_mat != null:
 			# Tinh Anh (06 §2, D 19/10): material dùng chung, chớp bằng instance uniform `chop`; `khung_px` = px TEXTURE.
-			s.material = _elite_mat
-			s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			s.set_instance_shader_parameter("khung_px", Vector2(float(info["w"]), float(info["h"])))
-			s.set_instance_shader_parameter("chop", 1.0 if flash else 0.0)
-			s.set_instance_shader_parameter("pha", float(e.uid % 7) * 0.13)
+			var fresh := s.material != _elite_mat
+			if fresh:
+				s.material = _elite_mat
+			if s.texture_filter != CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+				s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			# Tham số instance gửi lại khi vừa gán material hoặc khi giá trị đổi (ô pool đổi quái / đổi tờ / bật tắt chớp).
+			var ip := Vector4(fw, float(info["h"]), 1.0 if flash else 0.0, float(e.uid % 7) * 0.13)
+			if fresh or not s.has_meta("_ip") or Vector4(s.get_meta("_ip")) != ip:
+				s.set_meta("_ip", ip)
+				s.set_instance_shader_parameter("khung_px", Vector2(ip.x, ip.y))
+				s.set_instance_shader_parameter("chop", ip.z)
+				s.set_instance_shader_parameter("pha", ip.w)
 		else:
-			s.material = _flash_mat if flash else null
-		s.visible = true
+			var want: Material = _flash_mat if flash else null
+			if s.material != want:
+				s.material = want
+		if not s.visible:
+			s.visible = true
 	for i in range(idx, _enemy_sprites.size()):
 		_enemy_sprites[i].visible = false
 
@@ -3768,6 +4035,7 @@ func _popup(text: String, at: Vector2, kind: String = "thuong", uid: int = -1, s
 	_popup_born[i] = _t
 	l.position = _popup_from[i]
 	l.modulate = Color.WHITE
+	_popup_draw.queue_redraw()   # số hiện ngay khung này kể cả khi được gọi sau _process (lớp SoNoi chỉ vẽ lại khi có số sống)
 	return i
 
 
@@ -3848,9 +4116,80 @@ func _update_popups(delta: float) -> void:
 ## chung tờ MSDF nên gom một lô (đo: 13 → ~5 draw call cho 20 số trộn kiểu). Số không chồng nhau (`_stack_above_alive`) nên mộc son
 ## nằm dưới mọi chữ không che số nào. Tọa độ / tỉ lệ lấy từ Label ẩn của ô pool; vẽ như Label tự vẽ (chân chữ = đỉnh + ascent),
 ## nhân `modulate` (popup_tint). Trong mỗi lượt đi theo POPUP_KINDS để nhãn cùng cỡ viền liền nhau.
+## Làm nóng shader (perf/giat-khung): Compatibility biên dịch shader lúc vật đầu tiên dùng nó được VẼ — lần đầu quái Tinh Anh hiện, lần trúng
+## đòn đầu (chớp trắng), lần đầu nhìn xuyên đạo cụ… khựng 10–60 ms (nặng nhất ở lần mở đầu sau khi cài). Dựng view: vẽ 3 khung một chấm gần
+## như trong suốt với từng material rồi bỏ — biên dịch xong lúc màn đang dựng.
+var _warm_node: Node2D = null
+var _warm_frames: int = 0
+
+
+func _warm_shaders() -> void:
+	var mats: Array = [_flash_mat, _elite_mat, _xuyen_mat, _front_mat, _player_top_mat, muc_tan_material(0.0)]
+	var tex := _shadow_tex if _shadow_tex != null else _ring_tex
+	if tex == null:
+		return
+	_warm_node = Node2D.new()
+	_warm_node.name = "LamNongShader"
+	add_child(_warm_node)
+	for m: Variant in mats:
+		if not m is Material:
+			continue
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.material = m as Material
+		sp.centered = false
+		sp.position = Vector2(8, 8)
+		sp.scale = Vector2(0.02, 0.02)
+		sp.modulate = Color(1, 1, 1, 0.01)
+		_warm_node.add_child(sp)
+	_warm_frames = 3
+
+
+## Làm nóng phông số nổi (perf/giat-khung, Pixel 3 16/11): lần ĐẦU mỗi kiểu số / chữ hiện giữa trận (số sát thương đầu, "Né!", chí mạng)
+## nạp LabelSettings + phông, dựng hình glyph và viền glyph trên luồng chính — 20–35 ms một lần. Dựng view: nạp mọi kiểu, đo chữ qua Label
+## (dựng glyph) và khung vẽ đầu vẽ chữ + viền + bóng ở ngoài màn (dựng glyph viền) — sau đó số đầu tiên không còn khựng.
+var _warm_text: bool = true
+
+
+func _warm_popup_fonts() -> void:
+	var sample := "0123456789+-%s%s" % [UiKit.tr_or("ui.so.ne", "Né!"), UiKit.tr_or("ui.so.don", "Độn!")]
+	if _popup_labels.is_empty():
+		return
+	var l := _popup_labels[0]
+	var keep := l.label_settings
+	for kind: String in POPUP_KINDS:
+		var ls := UiKit.number_settings(kind)
+		if ls == null:
+			continue
+		l.label_settings = ls
+		l.text = sample
+		l.get_minimum_size()
+	l.text = ""
+	l.label_settings = keep
+	_popup_draw.queue_redraw()
+
+
+func _draw_warm_text(rid: RID) -> void:
+	_warm_text = false
+	var sample := "0123456789+-%s%s" % [UiKit.tr_or("ui.so.ne", "Né!"), UiKit.tr_or("ui.so.don", "Độn!")]
+	var far := Vector2(-4096, -4096)
+	var col := Color(1, 1, 1, 0.004)
+	for kind: String in POPUP_KINDS:
+		var ls := UiKit.number_settings(kind)
+		if ls == null or ls.font == null:
+			continue
+		if ls.shadow_size > 0:
+			ls.font.draw_string_outline(rid, far, sample, HORIZONTAL_ALIGNMENT_LEFT, -1, ls.font_size, ls.shadow_size, col)
+		if ls.outline_size > 0:
+			ls.font.draw_string_outline(rid, far, sample, HORIZONTAL_ALIGNMENT_LEFT, -1, ls.font_size, ls.outline_size, col)
+		ls.font.draw_string(rid, far, sample, HORIZONTAL_ALIGNMENT_LEFT, -1, ls.font_size, col)
+
+
 func _draw_popups() -> void:
 	var ci := _popup_draw
 	var rid := ci.get_canvas_item()
+	if _warm_text:
+		_draw_warm_text(rid)
 	var ids := PackedInt32Array()
 	var sets: Array[LabelSettings] = []
 	for kind in POPUP_KINDS:
