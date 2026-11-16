@@ -640,6 +640,11 @@ func drain_preloads() -> void:
 		_boss_req = ""
 	_boss_hold = null
 	_preload_next = ""
+	for p: String in _run_pre_req:
+		ResourceLoader.load_threaded_get(p)
+	_run_pre_req.clear()
+	_run_pre_hold.clear()
+	_run_pre_world = null
 
 
 ## Lớp đạn địch (CanvasLayer riêng) theo đúng biến đổi + ẩn/hiện của WorldView — gọi mỗi khung và ngay trước khi vẽ (rung màn do

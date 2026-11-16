@@ -384,6 +384,14 @@ func _new_player(bus: StringName) -> AudioStreamPlayer:
 
 func _load(rel: String) -> AudioStream:
 	var path: String = ASSET_ROOT + rel
+	var pi: int = _music_pre_req.find(path)
+	if pi >= 0 and not _cache.has(path):
+		# Đang nạp nền: chờ xong (không bơm vòng lặp chính — load_threaded_get lúc đang chờ thì bơm, hỏng khi gọi trong _ready), rồi lấy
+		# đúng lượt đó. Gọi load() chen vào lượt nạp nền cùng tệp thì rò LoadToken.
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			OS.delay_usec(500)
+		_music_pre_req.remove_at(pi)
+		_cache[path] = ResourceLoader.load_threaded_get(path) as AudioStream
 	if not _cache.has(path):
 		_cache[path] = load(path) as AudioStream if ResourceLoader.exists(path) else null
 	return _cache[path] as AudioStream
@@ -674,7 +682,7 @@ var _music_pre_req: PackedStringArray = PackedStringArray()
 
 
 func _prefetch_run_music(w: Object, chapter_music: String) -> void:
-	if w == _music_pre_world:
+	if w == _music_pre_world or _quitting:
 		return
 	_music_pre_world = w
 	var ids: Array = [chapter_music]
@@ -710,7 +718,6 @@ func _enter_room_music(room_type: String, w: Object) -> void:
 	var chapter_music: String = _music_default
 	if w != null and w.rules != null:
 		chapter_music = str(w.rules.chapter(w.state.chapter).get("nhac", _music_default))
-	_prefetch_run_music(w, chapter_music)
 	var pick: Array = music_for_room(_music_map, _music_meta, room_type, chapter_music, _quiet_rooms)
 	_room_music = str(pick[0])
 	_set_boss_layer(false)
@@ -719,6 +726,7 @@ func _enter_room_music(room_type: String, w: Object) -> void:
 		duck_music(true, 1.0)
 	else:
 		duck_music(false, 0.5)
+	_prefetch_run_music(w, chapter_music)   # sau _play_music: bản đang phát đã nạp đồng bộ (load() chen lượt nạp nền cùng tệp rò LoadToken)
 
 
 ## Nhạc cho một loại phòng (thuần, test được): [id, yên]. Loại phòng có bản riêng (trùm phụ/trùm → nh_trum, Miếu/Chợ →
@@ -1422,6 +1430,9 @@ func _notification(what: int) -> void:
 ## Dừng mọi âm, nhả stream, hủy tween. `final`: còn cắt luôn các khe nhạc (vòng tham chiếu khe ↔ tween ↔ lambda)
 ## và nhả RunController — chỉ dùng khi node rời cây.
 func _release_all(final: bool) -> void:
+	for path: String in _music_pre_req:
+		ResourceLoader.load_threaded_get(path)   # thả lượt nạp nền nhạc còn treo (khỏi rò LoadToken lúc thoát)
+	_music_pre_req.clear()
 	for tw: Variant in [_duck_tween, _yield_tween, _low_hp_tween]:
 		if tw != null:
 			(tw as Tween).kill()

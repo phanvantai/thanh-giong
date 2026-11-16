@@ -28,7 +28,7 @@ chuyển cảnh: dựng phòng mới (cắt cảnh tức thì, 30–45 ms = 1 kh
 | Dựng phòng: `get_image()` tờ đạo cụ | 6–16 ms (đọc ngược GPU) | Mặt nạ che nướng sẵn `dao_cu_che.res` (`tools/sinh_mat_na_che.gd`), nạp nền lúc mở cửa; khác ảnh GPU 0,026% px ở mép |
 | Dựng phòng: phong.json | 1,5–2 ms | dùng lại bản đã phân tích lúc mở cửa |
 | Lưu hồ sơ / lượt giữa trận | 5–25 ms | `SaveIO.write_async` (WorkerThreadPool, giữ thứ tự bằng mutex; `flush()` khi thoát / xuống nền) |
-| Mở bảng chọn thẻ | 11–19 ms | thẻ đầu dựng ngay, thẻ sau mỗi khung một thẻ (lật sau 80 ms) |
+| Mở bảng chọn thẻ | 11–19 ms | CHƯA sửa: dựng thẻ dần mỗi khung làm kịch bản `hanh_trang` không thấy nút thẻ 2 → đã bỏ (giữ như cũ) |
 | Shader lần đầu | 10–60 ms (lần đầu sau cài) | `_warm_shaders`: vẽ 3 khung chấm gần trong suốt với mọi material lúc dựng view |
 
 ## 3. Chi phí đều (agent phụ, kiểm bằng so sánh cũ/mới + replay)
@@ -40,10 +40,12 @@ chuyển cảnh: dựng phòng mới (cắt cảnh tức thì, 30–45 ms = 1 kh
 
 ## 4. Kiểm
 - `run_tests.gd`: 976 test, 136 256 kiểm tra, 3 lỗi — cả 3 có sẵn ở main (máy Linux thiếu numpy: test_ac_mong ×2, test_am_thanh).
-- Test mới: `test_hinh_kg::test_mat_na_che_khop`, `test_ai_kit` (bảng ô, trường dòng, chi phí). Kịch bản chạm headless 12 file: cùng 140 dòng KIỂM.
+- Test mới: `test_hinh_kg::test_mat_na_che_khop`, `test_ai_kit` (bảng ô, trường dòng, chi phí). Kịch bản chạm headless: cả 37 file trong docs/TESTING.md chạy trên main cũ (70a0e8c) và bản mới — mọi dòng KIỂM / LỖI / mã thoát giống hệt
+  (cho_nut lỗi sẵn có ở cả hai), không thêm cảnh báo rò khi thoát.
 - Công cụ: `src/view/spike_trace.gd` (chỉ bật cùng `--log-hieu-nang`, in `HN-GIAT` khi khung script > 20 ms).
 
 ## 5. Còn lại
 - Khung dựng phòng 30–45 ms (lõi dựng phòng ~9 ms + view ~15–20 ms) — cắt cảnh tức thì nên chỉ 1 khung; muốn hết phải dựng phòng kế trước
   ở luồng nền / qua nhiều khung.
+- Mở bảng chọn thẻ 11–19 ms (lúc sạch phòng, game đang chờ chọn).
 - Đổi `dao_cu.png` phải chạy lại `tools/sinh_mat_na_che.gd` (test chốt md5).
