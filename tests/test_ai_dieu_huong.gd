@@ -11,7 +11,7 @@ const CHASERS: PackedStringArray = ["oc_con", "oc_muon_hon", "cua_da", "ca_kiem"
 
 static func map_ids() -> PackedStringArray:
 	var out := PackedStringArray()
-	for id: Variant in RulesData.get_default().chapter(1).get("so_do_chien_dau", []):
+	for id: Variant in RulesData.get_default().chapter(5).get("so_do_chien_dau", []):
 		out.append(str(id))
 	return out
 

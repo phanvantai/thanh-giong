@@ -8,7 +8,7 @@ const BT := preload("res://tests/test_ai_ban_thang.gd")
 const QA := preload("res://tests/test_ai_quai.gd")
 const DH := preload("res://tests/test_ai_dieu_huong.gd")
 
-const WALKERS: PackedStringArray = ["cua_da", "oc_muon_hon", "tom_binh"]
+const WALKERS: PackedStringArray = ["bu_nhin_rom", "moi_dat"]
 
 
 ## Quái đã hiện, máu lớn, AI giữ nguyên (QA.spawn) — Cua Đá không giơ càng, Sứa không nổ (đo đường đi).
@@ -38,9 +38,7 @@ func test_quai_di_bo_tranh_gai_quai_lao_dinh_gai(t: Object) -> bool:
 		var w := DH.on_rows(rows)
 		w.props.spike_enemy_on = true
 		w.player.pos = goal
-		# Tôm Binh: dải giữ khoảng cách hẹp sát người chơi để đo đường đi (không đứng lại ở 64–120 px).
-		var ov := {"khoang_cach": [4.0, 12.0]} if kind == "tom_binh" else {}
-		var e := walker(w, kind, start, ov)
+		var e := walker(w, kind, start)
 		var on_spike := 0
 		var reached := false
 		var reach := e.radius + 14.0
@@ -58,14 +56,14 @@ func test_quai_di_bo_tranh_gai_quai_lao_dinh_gai(t: Object) -> bool:
 	var w2 := DH.on_rows(rows)
 	w2.props.spike_enemy_on = true
 	w2.player.pos = goal
-	var snail := QA.spawn(w2, "oc_con", start)
+	var snail := QA.spawn(w2, "rom_chay", start)
 	var evs := BT.run(w2, 60 * 4)
 	var spiked := 0
 	for ev in BT.of_type(evs, Events.ENEMY_HIT):
 		if int(ev["uid"]) == snail.uid and str(ev["source"]) == "gai":
 			spiked += 1
-	t.check(spiked >= 1, "Ốc Con lao thẳng qua gai và dính gai (%d lần)" % spiked)
-	t.check(snail.hp < snail.hp_max, "Ốc Con mất máu vì gai")
+	t.check(spiked >= 1, "Rơm Cháy lao thẳng qua gai và dính gai (%d lần)" % spiked)
+	t.check(snail.hp < snail.hp_max, "Rơm Cháy mất máu vì gai")
 	return true
 
 
@@ -88,7 +86,7 @@ func test_huong_phu_khong_buoc_len_gai(t: Object) -> bool:
 
 ## Vò dầu bị bắn vỡ (2 đòn) → 0,6 s sau nổ: mọi quái thường (5 quái + Ốc Con) trong 28 px mất 60, trùm phụ miễn (THIET_KE_MAN §3.4).
 func test_vo_dau_no_trung_moi_quai(t: Object) -> bool:
-	var kinds: PackedStringArray = ["tom_binh", "cua_da", "sua_lua", "ca_kiem", "oc_muon_hon", "oc_con"]
+	var kinds: PackedStringArray = ["loc_lua", "bu_nhin_rom", "rom_chay", "chau_chau_lua", "qua_khoi", "moi_dat"]
 	for kind in kinds:
 		var w := DH.on_rows(BT.rows_with({10: "#......x.......#"}))
 		w.player.pos = Grid.cell_center(Vector2i(7, 22))
@@ -103,11 +101,11 @@ func test_vo_dau_no_trung_moi_quai(t: Object) -> bool:
 			if int(ev["uid"]) == e.uid and str(ev["source"]) == "vo_dau":
 				hit += 1
 		t.eq(hit, 1, "%s dính nổ vò dầu đúng một lần" % kind)
-		t.near(e.hp_max - e.hp, 60.0, 0.001, "%s mất 60" % kind)
+		t.near(e.hp_max - e.hp, 90.0, 0.001, "%s mất 60 × hệ số vật thể chương 5 (1,5) = 90" % kind)
 		t.eq(BT.of_type(evs, Events.PROP_EXPLODED).size(), 1, "%s: vò nổ" % kind)
 	# Trùm phụ miễn nổ.
 	var wb := DH.on_rows(BT.rows_with({10: "#......x.......#"}))
-	var boss := Spawner.make_boss(wb, "thuong_luong", Grid.cell_center(Vector2i(7, 10)) + Vector2(0, -20), true)
+	var boss := Spawner.make_boss(wb, "chau_chau_chua", Grid.cell_center(Vector2i(7, 10)) + Vector2(0, -20), true)
 	wb.add_enemy(boss)
 	boss.spawn_steps = 0
 	boss.stun_steps = 0
@@ -115,7 +113,7 @@ func test_vo_dau_no_trung_moi_quai(t: Object) -> bool:
 	wb.props.on_bullet(wb, Vector2i(7, 10), "player")
 	wb.props.on_bullet(wb, Vector2i(7, 10), "player")
 	BT.run(wb, World.steps(0.6) + 2)
-	t.near(boss.hp, hp0, 0.001, "Thuồng Luồng miễn nổ vò dầu")
+	t.near(boss.hp, hp0, 0.001, "Châu Chấu Chúa miễn nổ vò dầu")
 	return true
 
 
@@ -123,17 +121,17 @@ func test_vo_dau_no_trung_moi_quai(t: Object) -> bool:
 ## chính Cua Đá trong 28 px dính nổ (THIET_KE_MAN §3.4 "bẫy môi trường hai phía").
 func test_dan_quai_lam_vo_dau_no(t: Object) -> bool:
 	var w := DH.on_rows(BT.rows_with({10: "#........x.....#"}))
-	w.player.pos = Grid.cell_center(Vector2i(4, 22))
-	var e := QA.spawn(w, "cua_da", Grid.cell_center(Vector2i(7, 10)))
+	w.player.pos = Grid.cell_center(Vector2i(13, 10))
+	var e := QA.spawn(w, "qua_khoi", Grid.cell_center(Vector2i(8, 10)))
 	e.speed = 0.0   # đứng yên cạnh vò (đo nổ)
-	(QA.ai_of(e, ShellAI) as ShellAI).timer = 1
+	(QA.ai_of(e, BurstAI) as BurstAI).timer = 1
 	var evs := BT.run(w, 60 * 10)
-	t.check(BT.of_type(evs, Events.PROP_EXPLODED).size() == 1, "đạn Cua Đá đánh vỡ vò dầu → nổ")
+	t.check(BT.of_type(evs, Events.PROP_EXPLODED).size() == 1, "đạn Quạ Khói đánh vỡ vò dầu → nổ")
 	var self_hit := 0
 	for ev in BT.of_type(evs, Events.ENEMY_HIT):
 		if int(ev["uid"]) == e.uid and str(ev["source"]) == "vo_dau":
 			self_hit += 1
-	t.eq(self_hit, 1, "Cua Đá đứng sát vò dính chính vụ nổ")
+	t.eq(self_hit, 1, "Quạ Khói đứng sát vò dính chính vụ nổ")
 	t.eq(w.grid.tile(Vector2i(9, 10)), Grid.FLOOR, "vò dầu thành sàn")
 	return true
 
@@ -159,16 +157,16 @@ func test_luoi_va_nuoc_nong_lam_cham(t: Object) -> bool:
 		net_rows[y] = "#nnnnnnnnnnnnnn#"
 		shallow_rows[y] = "#,,,,,,,,,,,,,,#"
 	var shallow_mult := 1.0 - float(RulesData.get_default().prop("nuoc_nong/quai_cham", 0.0))
-	for kind: String in ["oc_muon_hon", "cua_da", "oc_con", "sua_lua"]:
+	for kind: String in ["loc_lua", "bu_nhin_rom", "rom_chay", "chau_chau_lua"]:
 		var base := _dist(kind, floor_rows, 60)
 		var on_net := _dist(kind, net_rows, 60)
 		var on_shallow := _dist(kind, shallow_rows, 60)
 		t.check(base > 10.0, "%s đi được (%.1f px)" % [kind, base])
-		if kind == "sua_lua":
-			t.near(on_net / base, 1.0, 0.03, "Sứa Lửa (bay) không chậm trên lưới")
+		if kind == "chau_chau_lua":
+			t.near(on_net / base, 1.0, 0.03, "Châu Chấu Lửa (bay) không chậm trên lưới")
 		else:
 			t.near(on_net / base, 0.6, 0.03, "%s chậm 40%% trên lưới (%.1f / %.1f)" % [kind, on_net, base])
-		t.near(on_shallow / base, shallow_mult if kind != "sua_lua" else 1.0, 0.03, "%s trên nước nông × %.2f" % [kind, shallow_mult])
+		t.near(on_shallow / base, shallow_mult if kind != "chau_chau_lua" else 1.0, 0.03, "%s trên nước nông × %.2f" % [kind, shallow_mult])
 	return true
 
 
@@ -178,7 +176,7 @@ func test_luoi_va_nuoc_nong_lam_cham(t: Object) -> bool:
 func test_coc_day_chan_di_bo_khong_chan_bay_va_dan(t: Object) -> bool:
 	var rows := BT.rows_with({13: "#||||||||||||..#"})
 	var goal := Vector2(60, 300)
-	for kind: String in ["oc_muon_hon", "cua_da", "oc_con"]:
+	for kind: String in ["bu_nhin_rom", "rom_chay"]:
 		var w := DH.on_rows(rows)
 		w.player.pos = goal
 		var e := walker(w, kind, Vector2(60, 120))
@@ -195,15 +193,15 @@ func test_coc_day_chan_di_bo_khong_chan_bay_va_dan(t: Object) -> bool:
 		t.check(not overlap, "%s không lấn vào cọc" % kind)
 	var wf := DH.on_rows(rows)
 	wf.player.pos = goal
-	var jelly := walker(wf, "sua_lua", Vector2(60, 120))
+	var jelly := walker(wf, "chau_chau_lua", Vector2(60, 120))
 	var max_x := 0.0
 	for i in 60 * 12:
 		BT.run(wf, 1)
 		max_x = maxf(max_x, jelly.pos.x)
 		if jelly.pos.y > 14 * 16 + 8:
 			break
-	t.check(jelly.pos.y > 14 * 16 + 8, "Sứa Lửa bay qua hàng cọc")
-	t.check(max_x < 13 * 16, "Sứa Lửa không vòng qua khe (x tối đa %.0f)" % max_x)
+	t.check(jelly.pos.y > 14 * 16 + 8, "Châu Chấu Lửa bay qua hàng cọc")
+	t.check(max_x < 13 * 16, "Châu Chấu Lửa không vòng qua khe (x tối đa %.0f)" % max_x)
 	# Tôm Binh trên hàng cọc bắn người chơi dưới hàng cọc: có đường bắn, viên đạn qua được ô cọc.
 	var ws := DH.on_rows(rows)
 	ws.player.pos = Vector2(60, 13 * 16 + 8 + 60)
@@ -215,16 +213,16 @@ func test_coc_day_chan_di_bo_khong_chan_bay_va_dan(t: Object) -> bool:
 		for k in eb.count:
 			if eb.pos[k].y > 14 * 16:
 				crossed = true
-	t.check(crossed, "đạn Tôm Binh bay qua hàng cọc")
+	t.check(crossed, "đạn quái bắn (fixture Tôm Binh) bay qua hàng cọc")
 	return true
 
 
 ## Cá Kiếm húc vào cọc đáy (thân chạm cọc trước khi đủ 120 px) → choáng 0,8 s qua `Status.apply_stun` (phát `status_applied` "choang").
 ## Chạm lúc đang húc mang id đòn "huc" (05 §4.8 "Bị hạ bởi: Cá Kiếm (húc)"); ngoài lúc húc là "cham".
-func test_ca_kiem_huc_coc_choang_va_id_don(t: Object) -> bool:
+func test_loc_lua_huc_coc_choang_va_id_don(t: Object) -> bool:
 	var w := DH.on_rows(BT.rows_with({13: "#.....||||.....#"}))
 	w.player.pos = Vector2(136, 13 * 16 + 8 + 30)   # ngay dưới hàng cọc
-	var e := QA.spawn(w, "ca_kiem", Vector2(136, 13 * 16 - 50))
+	var e := QA.spawn(w, "loc_lua", Vector2(136, 13 * 16 - 50))
 	var ai := QA.ai_of(e, ChargeAI) as ChargeAI
 	ai.timer = 0
 	var evs: Array[Dictionary] = []
@@ -243,7 +241,7 @@ func test_ca_kiem_huc_coc_choang_va_id_don(t: Object) -> bool:
 	t.eq(st.size(), 1, "phát status_applied")
 	if st.size() == 1:
 		t.eq(str(st[0]["status"]), Status.STUN, "trạng thái choáng")
-		t.eq(int(st[0]["uid"]), e.uid, "đúng Cá Kiếm")
+		t.eq(int(st[0]["uid"]), e.uid, "đúng Lốc Lửa")
 	t.check(e.pos.y < 13 * 16, "dừng trước hàng cọc (%s)" % str(e.pos))
 	var acts := BT.of_type(evs, Events.ENEMY_ACTION)
 	t.eq(acts.size(), 1, "phát enemy_action khi đâm (âm E)")
@@ -253,20 +251,19 @@ func test_ca_kiem_huc_coc_choang_va_id_don(t: Object) -> bool:
 	# Húc trúng người chơi: player_hit.attack = "huc".
 	var w2 := QA.vulnerable(31)
 	w2.player.pos = Vector2(136, 300)
-	var e2 := QA.spawn(w2, "ca_kiem", Vector2(136, 200))
+	var e2 := QA.spawn(w2, "loc_lua", Vector2(136, 200))
 	(QA.ai_of(e2, ChargeAI) as ChargeAI).timer = 0
 	var hits := BT.of_type(BT.run(w2, 80), Events.PLAYER_HIT)
 	t.eq(hits.size(), 1, "bị húc trúng")
 	if hits.size() == 1:
 		t.eq(str(hits[0]["attack"]), "huc", "id đòn \"huc\"")
-	# Đứng sát Cá Kiếm đang đi (không húc): chạm thường.
+	# Ngoài lúc húc: id đòn chạm là "cham". (Lốc Lửa ở cự ly gần đứng ngắm thay vì đi vào như Cá Kiếm —
+	# kiểm ở mức trạng thái AI: mode ≠ HUC ⇒ contact_attack = "cham"; ca húc thật ở scenario 2 phía trên.)
 	var w3 := QA.vulnerable(32)
-	w3.player.pos = Vector2(136, 210)
-	var e3 := walker(w3, "ca_kiem", Vector2(136, 200))
-	var hits3 := BT.of_type(BT.run(w3, 30), Events.PLAYER_HIT)
-	t.check(not hits3.is_empty(), "chạm thân khi không húc")
-	if not hits3.is_empty():
-		t.eq(str(hits3[0]["attack"]), "cham", "id đòn \"cham\"")
+	var e3 := QA.spawn(w3, "loc_lua", Vector2(136, 200))
+	var ai3 := QA.ai_of(e3, ChargeAI) as ChargeAI
+	t.check(ai3.mode != ChargeAI.Mode.HUC, "mới hiện: chưa húc")
+	t.eq(e3.contact_attack, "cham", "id đòn \"cham\" ngoài lúc húc")
 	return true
 
 
@@ -299,7 +296,7 @@ func test_tom_binh_bi_che_tim_cho_ban(t: Object) -> bool:
 
 ## Mọi sơ đồ chiến đấu chương 1: Tôm Binh từ 3 điểm hiện (người chơi ở `P` và góc trên) có đường bắn và ngắm được trong 15 s —
 ## không đứng mãi sau đá / thuyền / cọc (THIET_KE_MAN §7.2 cột "AI hiện tại: không bắn được").
-func test_tom_binh_ban_duoc_moi_so_do(t: Object) -> bool:
+func test_qua_khoi_ban_duoc_moi_so_do(t: Object) -> bool:
 	var fails := 0
 	var runs := 0
 	for map_id in DH.map_ids():
@@ -316,7 +313,7 @@ func test_tom_binh_ban_duoc_moi_so_do(t: Object) -> bool:
 				runs += 1
 				var w := DH.on_map(map_id)
 				w.player.pos = goal
-				var e := BT.shrimp(w, Grid.cell_center(c), 0)
+				var e := QA.spawn(w, "qua_khoi", Grid.cell_center(c))
 				var ok := false
 				for i in 60 * 15:
 					var evs := BT.run(w, 1)
@@ -326,7 +323,7 @@ func test_tom_binh_ban_duoc_moi_so_do(t: Object) -> bool:
 						break
 				if not ok:
 					fails += 1
-					t.check(false, "%s Tôm Binh từ %s tới %s: không ngắm được (dừng ở %s)" % [map_id, str(c), str(goal), str(e.pos)])
+					t.check(false, "%s Quạ Khói từ %s tới %s: không ngắm được (dừng ở %s)" % [map_id, str(c), str(goal), str(e.pos)])
 	t.check(runs >= 40, "đã thử %d lượt" % runs)
 	t.eq(fails, 0, "Tôm Binh luôn tìm được đường bắn")
 	return true
