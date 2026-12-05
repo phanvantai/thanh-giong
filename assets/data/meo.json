@@ -1184,6 +1184,14 @@
           "en": [
             "The Fire Whirl charges along a red line after 0.6 s — run sideways; if it hits a wall it is stunned."
           ]
+        },
+        "cham": {
+          "vi": [
+            "Đứng sát Lốc Lửa lúc nó chưa lao cũng bị bỏng — giữ khoảng."
+          ],
+          "en": [
+            "Standing next to a Fire Whirl before it charges still burns — keep your distance."
+          ]
         }
       }
     },
@@ -1289,6 +1297,14 @@
           ],
           "en": [
             "Standing next to a surfaced Earth Termite gets you bitten — keep your distance."
+          ]
+        },
+        "ban": {
+          "vi": [
+            "Mối Đất trồi lên là phun đạn — nấp sau vật hoặc giữ khoảng."
+          ],
+          "en": [
+            "A surfaced Earth Termite spits shots — take cover or keep your distance."
           ]
         }
       }

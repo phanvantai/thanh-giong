@@ -70,21 +70,17 @@ static func _code_attacks(path: String) -> PackedStringArray:
 	return out
 
 
-## [[kind, attack], ...] mọi cặp quái/trùm chương 1–2 + vật thể ("" , id) có thể là nguyên nhân chết.
+## [[kind, attack], ...] mọi cặp quái/trùm của fork (chương 5) + vật thể ("" , id) có thể là nguyên nhân chết.
 static func death_causes() -> Array:
 	var out: Array = []
 	var chuong := _json("res://assets/data/chuong.json")
 	for c: Dictionary in chuong.get("chuong", []):
-		if int(c.get("id", 0)) > 2:
-			continue
 		for k: String in ["trum_phu", "trum"]:
 			if c.has(k):
 				for atk: String in _boss_attacks(str(c[k])):
 					out.append([str(c[k]), atk])
 	var quai: Dictionary = _json("res://assets/data/quai.json")
 	for q: Dictionary in quai.get("quai", []):
-		if int(q.get("chuong", 0)) > 2:
-			continue
 		var ais: Array = q["ai"] if q.get("ai") is Array else [q.get("ai")]
 		var ids := PackedStringArray(["cham"])
 		for ai: Variant in ais:
@@ -96,10 +92,10 @@ static func death_causes() -> Array:
 	return out
 
 
-func test_moi_don_gay_chet_chuong_1_2_co_ten_dich(t: Object) -> bool:
+func test_moi_don_gay_chet_co_ten_dich(t: Object) -> bool:
 	var keys := _csv_keys()
 	var causes := death_causes()
-	t.check(causes.size() > 30, "rút được đủ nguyên nhân chết từ dữ liệu + mã (%d)" % causes.size())
+	t.check(causes.size() > 25, "rút được đủ nguyên nhân chết từ dữ liệu + mã (%d)" % causes.size())
 	var seen := {}
 	for pair: Array in causes:
 		var kind := str(pair[0])
@@ -110,7 +106,7 @@ func test_moi_don_gay_chet_chuong_1_2_co_ten_dich(t: Object) -> bool:
 		t.check(keys.has("don.%s" % atk) or keys.has("don.%s.%s" % [kind, atk]),
 			"thiếu tên đòn don.%s (vi + en) trong chuoi.csv (của %s)" % [atk, kind if kind != "" else "vật thể"])
 	# Các đòn chơi thử thấy in mã thô phải có trong danh sách rút ra (danh sách không rỗng nhầm).
-	for must: String in ["lua_cao", "mua_lua", "dam_giao", "bong_no", "vo_cheo", "phan_than", "bao_lua", "bay_kep", "lau_chay"]:
+	for must: String in ["vo", "goi_bay", "quat_lua", "vong_khoi", "quat_khoi", "lao_khoi", "song_khoi", "huc", "no_toa", "troi_len", "bay_kep"]:
 		var found := false
 		for pair: Array in causes:
 			if str(pair[1]) == must:
@@ -134,20 +130,20 @@ func test_bi_ha_khong_in_ma_tho(t: Object) -> bool:
 		var miss := RunOverlay.killer_text({"source": "dan", "owner_kind": "ho_tinh_gia", "attack": "don_chua_co"})
 		t.check(miss.find("don_chua_co") < 0 and miss.find("ho_tinh_gia") < 0, "%s: thiếu khóa → tên chung (%s)" % [lang, miss])
 	TranslationServer.set_locale("vi")
-	t.eq(RunOverlay.killer_text({"source": "mua_lua", "owner_kind": "ho_tinh", "attack": "mua_lua"}), "Hồ Tinh (mưa lửa)", "vi: mưa lửa")
-	t.eq(RunOverlay.killer_text({"source": "cham:yeu_binh", "owner_kind": "yeu_binh", "attack": "dam_giao"}), "Yêu Binh Khiên (đâm giáo)",
-		"vi: đâm giáo")
+	t.eq(RunOverlay.killer_text({"source": "dan", "owner_kind": "yeu_khoi_binh", "attack": "song_khoi"}), "Yêu Khói Binh (sóng khói)", "vi: sóng khói")
+	t.eq(RunOverlay.killer_text({"source": "cham:loc_lua", "owner_kind": "loc_lua", "attack": "huc"}), "Lốc Lửa (húc)",
+		"vi: húc")
 	TranslationServer.set_locale(old)
 	return true
 
 
 ## Mẹo riêng (vi + en) cho mọi đòn có sát thương của Cáo Ba Đuôi / Hồ Tinh và cho chạm thân / đòn của 5 quái chương 2; tip_for chọn đúng mẹo đó.
-func test_meo_chuong_2_theo_tung_don(t: Object) -> bool:
+func test_meo_chuong_5_theo_tung_don(t: Object) -> bool:
 	var meo := _json(TIPS)
 	var chuong := _json("res://assets/data/chuong.json")
 	var c2: Dictionary = {}
 	for c: Dictionary in chuong.get("chuong", []):
-		if int(c.get("id", 0)) == 2:
+		if int(c.get("id", 0)) == 5:
 			c2 = c
 	var old := TranslationServer.get_locale()
 	for boss: String in [str(c2.get("trum_phu", "")), str(c2.get("trum", ""))]:
@@ -165,19 +161,19 @@ func test_meo_chuong_2_theo_tung_don(t: Object) -> bool:
 			t.check(not row.is_empty() and (row["vi"] as Array).has(tip), "%s/%s → mẹo riêng (%s)" % [boss, atk, tip])
 	var quai: Dictionary = _json("res://assets/data/quai.json")
 	for q: Dictionary in quai.get("quai", []):
-		if int(q.get("chuong", 0)) != 2:
+		if int(q.get("chuong", 0)) != 5:
 			continue
 		var id := str(q["id"])
 		var qk: Dictionary = (meo.get("quai", {}) as Dictionary).get(id, {})
 		t.check(not (qk.get("vi", []) as Array).is_empty() and not (qk.get("en", []) as Array).is_empty(), "meo.json › quai.%s (vi + en)" % id)
 		t.check((qk.get("don", {}) as Dictionary).has("cham"), "mẹo quai.%s.don.cham" % id)
 	TranslationServer.set_locale("vi")
-	var rain := RunOverlay.tip_for({"source": "mua_lua", "owner_kind": "ho_tinh", "attack": "mua_lua"}, 0)
-	t.check(rain.find("vòng") >= 0 and rain.find("vạch") < 0, "mưa lửa: mẹo nói vòng, không nói vạch (%s)" % rain)
-	var fox := RunOverlay.tip_for({"source": "dan", "owner_kind": "ho_tinh", "attack": "lua_cao"}, 1)
-	t.check(fox.find("lách giữa hai viên") < 0 and fox.find("quay chậm") >= 0, "lửa cáo: mẹo chạy vòng (%s)" % fox)
-	var spear := RunOverlay.tip_for({"source": "cham:yeu_binh", "owner_kind": "yeu_binh", "attack": "dam_giao"}, 0)
-	t.check(spear.find("40 px") >= 0, "đâm giáo: mẹo riêng (%s)" % spear)
+	var rain := RunOverlay.tip_for({"source": "dan", "owner_kind": "yeu_khoi_binh", "attack": "song_khoi"}, 0)
+	t.check(rain.find("sóng khói") >= 0 and rain.find("bước lên hoặc xuống") >= 0, "sóng khói: mẹo riêng (%s)" % rain)
+	var fox := RunOverlay.tip_for({"source": "dan", "owner_kind": "chau_chau_chua", "attack": "quat_lua"}, 0)
+	t.check(fox.find("quạt 7 viên") >= 0, "quạt lửa: mẹo riêng (%s)" % fox)
+	var spear := RunOverlay.tip_for({"source": "cham:loc_lua", "owner_kind": "loc_lua", "attack": "huc"}, 0)
+	t.check(spear.find("0,6 s") >= 0, "húc: mẹo riêng (%s)" % spear)
 	var trap := RunOverlay.tip_for({"source": "bay_kep", "owner_kind": "", "attack": "bay_kep"}, 0)
 	t.check(trap.find("bẫy kẹp") >= 0, "bẫy kẹp: mẹo riêng (%s)" % trap)
 	TranslationServer.set_locale(old)
@@ -188,17 +184,17 @@ func test_meo_chuong_2_theo_tung_don(t: Object) -> bool:
 ## Duyệt RC 30/10 N8: chết vì Cua Đá "kẹp càng" chỉ có mẹo chung ("Giữ khoảng cách…"). Mọi quái thường chương 1 (quai.json chuong 1): có mẹo
 ## chung vi + en ở meo.json › quai.<id> và mẹo riêng vi + en cho TỪNG đòn có thể hạ người chơi (death_causes: chạm thân "cham" + mọi id đòn
 ## trong mã AI của con đó, kể cả `contact_attack` như kep_cang); tip_for chọn đúng mẹo riêng đó ở cả hai ngôn ngữ.
-func test_moi_don_quai_chuong_1_co_meo_rieng(t: Object) -> bool:
+func test_moi_don_quai_chuong_5_co_meo_rieng(t: Object) -> bool:
 	var meo := _json(TIPS)
 	var quai: Dictionary = _json("res://assets/data/quai.json")
 	var c1 := {}
 	for q: Dictionary in quai.get("quai", []):
-		if int(q.get("chuong", 0)) == 1:
+		if int(q.get("chuong", 0)) == 5:
 			c1[str(q["id"])] = q.get("tham_so_ai", {})
 	# Đòn của AI dùng chung chỉ bật khi con đó có tham số bật (mặc định trong mã = tắt): đâm giáo (khien.gd, Yêu Binh `cung_khien`),
 	# bóng giả nổ (ban_thang.gd, Hồ Ly `bong_chu_ky` > 0), dậm đất (ban_toa.gd, Mộc Nhân `st_vong` > 0).
 	var gate := {"dam_giao": "cung_khien", "bong_no": "bong_chu_ky", "dam_dat": "st_vong"}
-	t.check(c1.has("cua_da"), "chương 1 có Cua Đá")
+	t.check(c1.has("loc_lua"), "chương 5 có Lốc Lửa")
 	var old := TranslationServer.get_locale()
 	var seen := 0
 	for pair: Array in death_causes():
@@ -222,10 +218,10 @@ func test_moi_don_quai_chuong_1_co_meo_rieng(t: Object) -> bool:
 			var hit := {"source": "cham:" + kind if atk == "cham" else "dan", "owner_kind": kind, "attack": "" if atk == "cham" else atk}
 			var tip := RunOverlay.tip_for(hit, 0)
 			t.check((row.get(lang, []) as Array).has(tip), "%s/%s/%s → mẹo riêng (%s)" % [lang, kind, atk, tip])
-	t.check(seen >= c1.size(), "đã soát mọi quái chương 1 (%d cặp)" % seen)
+	t.check(seen >= c1.size(), "đã soát mọi quái chương 5 (%d cặp)" % seen)
 	TranslationServer.set_locale("vi")
-	var crab := RunOverlay.tip_for({"source": "cham:cua_da", "owner_kind": "cua_da", "attack": "kep_cang"}, 0)
-	t.check(crab.find("càng") >= 0, "Cua Đá kẹp càng: mẹo nói về càng (%s)" % crab)
+	var crab := RunOverlay.tip_for({"source": "cham:loc_lua", "owner_kind": "loc_lua", "attack": "huc"}, 0)
+	t.check(crab.find("vạch đỏ") >= 0, "Lốc Lửa húc: mẹo nói về vạch đỏ (%s)" % crab)
 	TranslationServer.set_locale(old)
 	return true
 
@@ -238,7 +234,7 @@ func test_moi_don_cua_moi_trum_co_meo_rieng(t: Object) -> bool:
 	for f in DirAccess.get_files_at("res://assets/data/trum"):
 		if f.ends_with(".json"):
 			ids.append(f.get_basename())
-	t.check(ids.size() >= 6, "đủ trùm trong assets/data/trum (%d)" % ids.size())
+	t.check(ids.size() >= 2, "đủ trùm trong assets/data/trum (%d)" % ids.size())
 	var old := TranslationServer.get_locale()
 	TranslationServer.set_locale("vi")
 	for boss in ids:
