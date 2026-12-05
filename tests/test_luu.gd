@@ -306,16 +306,16 @@ func test_co_ho_so_khong_dinh(t: Object) -> bool:
 
 
 ## Chơi thử story 005 (người A, lỗi 3): lần chạy có `--tu-dong` (hoặc `--anh`) → Về Làng → Làng › Bỏ lượt hai lần mà thẻ "Tiếp tục ·
-## Chương 2 · Phòng 4" vẫn còn, "Lên đường" bị khóa. Gốc: main.gd::_start_run tắt `save_enabled` theo cờ của LẦN CHẠY cả khi đang nạp
-## lại lượt dở của hồ sơ → RunController bỏ lượt nhưng không SaveIO.clear_run(). Như main.gd::_abandon_saved_run: lượt dở chương 2 trên
+## Chương 5 · Phòng 4" vẫn còn, "Lên đường" bị khóa. Gốc: main.gd::_start_run tắt `save_enabled` theo cờ của LẦN CHẠY cả khi đang nạp
+## lại lượt dở của hồ sơ → RunController bỏ lượt nhưng không SaveIO.clear_run(). Như main.gd::_abandon_saved_run: lượt dở chương 5 trên
 ## đĩa → resume với save_enabled = main.run_saves(cờ, true) → QUIT abandon → bản lưu phải hết.
 func test_bo_luot_o_lang_khi_chay_co_bot_xoa_luot_do(t: Object) -> bool:
 	_vao()
 	var main: GDScript = load("res://src/main.gd") as GDScript
 	var T: GDScript = load(CORE)
 	var a := World.new()
-	a.start(T.call("header", 7, {"chuong": 2, "go_loi": {"bat_tu": true, "phong_dau": 4}}))
-	t.check(SaveIO.save_run(a.room_snapshot), "có lượt dở chương 2 trên đĩa")
+	a.start(T.call("header", 7, {"chuong": 5, "go_loi": {"bat_tu": true, "phong_dau": 4}}))
+	t.check(SaveIO.save_run(a.room_snapshot), "có lượt dở chương 5 trên đĩa")
 	for flags: Dictionary in [{"tu-dong": "gioi", "phong": "19"}, {"anh": "x.png"}, {}]:
 		if not SaveIO.has_run():
 			SaveIO.save_run(a.room_snapshot)
