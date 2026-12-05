@@ -1,21 +1,34 @@
+# Godot (sinh lại được, không commit)
+/.godot/
+/export/
+*.profraw
+# Android build template (cài lại bằng --install-android-build-template)
+/android/
+# Bí mật ký phát hành — không bao giờ commit
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+# Ảnh dẫn chứng kiểm thử / ảnh store (chỉ giữ trên máy)
+bao-cao/**/*.png
+bao-cao/**/*.jpg
+bao-cao/**/*.jpeg
+bao-cao/**/*.webp
+bao-cao/**/*.gif
+production/qa/evidence/**/*.png
+production/qa/evidence/**/*.jpg
+production/release/anh-store/**/*.png
+production/release/anh-store/**/*.jpg
 # Tờ tổng hợp, file trung gian của tools/ — sinh lại được
 tools/out/*
 !tools/out/.gdignore
 __pycache__/
-# Ảnh dẫn chứng của các lượt kiểm thử trung gian (nặng, chỉ giữ trên máy); repo giữ báo cáo .md và ảnh lượt cuối
-bao-cao/anh-*-lan[0-3]/
-bao-cao/anh-*-lan[0-3]-p3/
-bao-cao/anh-2026-10-19-m1-choi-thu-gdmt/
-bao-cao/anh-2026-10-19-m1-choi-thu-gdmt-pixel3/
-bao-cao/anh-2026-10-19-m1-choi-thu-nguoi-choi-1-lan1/
-bao-cao/anh-2026-10-19-m1-tich-hop/
-bao-cao/anh-2026-10-19-m1-tich-hop-pixel3/
 *.log
-# macOS, Python (trước đây nằm ở .gitignore gốc của asset-gamemaker)
+*.pyc
 .DS_Store
 ._*
-*.pyc
-# Claude Code Game Studios (CCGS) — file cục bộ, không commit
+# Claude Code Game Studios — file cục bộ, không commit
 .claude/settings.local.json
 CLAUDE.local.md
 project.local.yaml
@@ -25,38 +38,3 @@ production/session-state/
 .claude/agent-memory/
 .claude/worktrees/
 docs/consistency-failures.md
-# Godot (project nằm ở gốc repo từ 27/10; trước đây ở godot/.gitignore)
-# Bộ đệm import của Godot (sinh lại bằng `GODOT --headless --path . --import`)
-/.godot/
-# Bản xuất (APK/AAB/Xcode) — không commit
-/export/
-# File đo phủ mã của trình biên dịch, sinh lẫn khi chạy công cụ
-*.profraw
-# Gradle build template Android (sinh bằng `--install-android-build-template`, cài lại được) — không commit
-/android/
-# Bí mật ký phát hành (story 008): keystore ở ~/keys/ ngoài repo; Godot ghi mật khẩu vào .godot/export_credentials.cfg — không bao giờ commit
-export_credentials.cfg
-*.keystore
-*.jks
-*.p12
-*.mobileprovision
-# Ảnh chỉ giữ trên máy, không commit (16/11/2026: đã xoá khỏi lịch sử git bằng git filter-repo; bản đầy đủ trước khi xoá
-# ở ~/backups/lac-long-quan-full-2026-11-16.bundle trên mini PC). Báo cáo .md và script vẫn commit bình thường.
-#   - ảnh dẫn chứng kiểm thử (Pixel 3)       - ảnh trong báo cáo        - ảnh store (sinh lại bằng anh-store/kich_ban/chup_store.sh)
-production/qa/evidence/**/*.png
-production/qa/evidence/**/*.PNG
-production/qa/evidence/**/*.jpg
-production/qa/evidence/**/*.jpeg
-production/qa/evidence/**/*.webp
-production/qa/evidence/**/*.gif
-bao-cao/**/*.png
-bao-cao/**/*.PNG
-bao-cao/**/*.jpg
-bao-cao/**/*.jpeg
-bao-cao/**/*.webp
-bao-cao/**/*.gif
-production/release/anh-store/**/*.png
-production/release/anh-store/**/*.PNG
-production/release/anh-store/**/*.jpg
-production/release/anh-store/**/*.jpeg
-production/release/anh-store/**/*.webp

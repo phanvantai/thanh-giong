@@ -460,6 +460,12 @@ func _start_run(allow_resume: bool, choice: Dictionary = {}) -> void:
 		run.resume(SaveIO.load_run())
 	else:
 		run.start_new(_make_header(choice))
+	# Luyện trùm: lát cắt của overlay/HUD phải theo đúng tiêu đề lượt (trùm chính không có `het_sau` → 0; trùm phụ `het_sau` =
+	# phòng trùm phụ), không lấy mặc định M1 = 10 của `_slice_end()` — nếu không, ROOM_STARTED phòng 20 vượt 10 khiến overlay tưởng
+	# hết lát cắt và bỏ lượt ngay ở 0:00 (lỗi Luyện trùm Hồ Tinh 24/11).
+	if run.world != null and lop("LuyenTrum").is_practice(run.world.state.rule_settings):
+		overlay.slice_end_room = run.world.state.slice_end_room()
+		hud.room_total = overlay.slice_end_room
 	if args.has("do-hieu-nang"):
 		perf = lop("PerfProbe").new()
 		perf.rc = run
