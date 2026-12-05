@@ -182,7 +182,6 @@
     },
     {
       "id": "tt29",
-      "beta": "1.2",
       "nhom": "truyen",
       "ngoc": 30,
       "dieu_kien": {
@@ -192,7 +191,6 @@
     },
     {
       "id": "tt30",
-      "beta": "1.2",
       "nhom": "ac_mong",
       "ngoc": 30,
       "dieu_kien": {
@@ -202,7 +200,6 @@
     },
     {
       "id": "tt31",
-      "beta": "1.2",
       "nhom": "trum",
       "ngoc": 20,
       "dieu_kien": {

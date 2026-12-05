@@ -30,7 +30,8 @@ const KHOA_CAI_DAT := "beta"
 const KHOA_HIEN_MENU := "beta_hien"
 const CAI_DAT_DU_AN := "llq/tinh_nang_beta"
 ## Các bản beta theo thứ tự hiện ở Cài đặt; tên ở localization `ui.cai_dat.beta.<id thay "." bằng "_">`.
-const BAN: PackedStringArray = ["1.1", "1.2"]
+## Fork Thánh Gióng (05/12/2026): BAN = [] — đã gỡ gating (checklist fork §5); giữ code hệ beta cho chương sau.
+const BAN: PackedStringArray = []
 ## Số chương của bản không beta (1.0).
 const SO_CHUONG_GOC := 3
 const CHUONG_PATH := "res://assets/data/chuong.json"

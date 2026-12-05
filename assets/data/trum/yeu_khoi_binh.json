@@ -13,48 +13,268 @@
   },
   "id": "yeu_khoi_binh",
   "nhan": "sang_tao",
-  "beta": "1.2",
   "mau": 7000,
   "v_tb": 0.8,
-  "nguong_pha": [0.66, 0.33],
-  "ten_pha": ["pha.yeu_khoi_binh.1", "pha.yeu_khoi_binh.2", "pha.yeu_khoi_binh.3"],
+  "nguong_pha": [
+    0.66,
+    0.33
+  ],
+  "ten_pha": [
+    "pha.yeu_khoi_binh.1",
+    "pha.yeu_khoi_binh.2",
+    "pha.yeu_khoi_binh.3"
+  ],
   "bat_tu_chuyen_pha": 1.5,
   "hb_di": 12,
   "toc": 50,
   "bay": false,
-  "giu_khoang": [80, 140],
+  "giu_khoang": [
+    80,
+    140
+  ],
   "cho_sau_rong": 1.0,
   "nghi_giua_don": 1.1,
   "dan_toi_da": 60,
-  "mo_dau": {"gam": 1.2},
-  "duoi": {"so_duoi": 3, "dot_moi_duoi": 3, "khoang": 9, "goc_xoe": 80, "neo": [-12.0, 2.0]},
-  "giap": {"pha_1": 1.0, "khoi": 0.5, "tre_nga": 1.5},
-  "tre": {"ban_kinh": 18, "tre_nga": 7.0, "dau": 2.0, "sang_lai": 12.0, "sang_lai_pha_3": 8.0},
-  "goi": {"quai": "loc_lua", "so_con": 2, "toi_da_song": 3, "chu_ky": 12.0, "dau": 2.0, "cach_nguoi_choi": 48},
+  "mo_dau": {
+    "gam": 1.2
+  },
+  "duoi": {
+    "so_duoi": 3,
+    "dot_moi_duoi": 3,
+    "khoang": 9,
+    "goc_xoe": 80,
+    "neo": [
+      -12.0,
+      2.0
+    ]
+  },
+  "giap": {
+    "pha_1": 1.0,
+    "khoi": 0.5,
+    "tre_nga": 1.5
+  },
+  "tre": {
+    "ban_kinh": 18,
+    "tre_nga": 7.0,
+    "dau": 2.0,
+    "sang_lai": 12.0,
+    "sang_lai_pha_3": 8.0
+  },
+  "goi": {
+    "quai": "loc_lua",
+    "so_con": 2,
+    "toi_da_song": 3,
+    "chu_ky": 12.0,
+    "dau": 2.0,
+    "cach_nguoi_choi": 48
+  },
   "manh": [
-    {"id": "than", "loai": "chinh", "hinh": [40, 40], "hb": 15, "he_so_nhan": 1.0, "cham": 12},
-    {"id": "duoi_1_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_1_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_1_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_2_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_2_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_2_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_3_1", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_3_2", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9},
-    {"id": "duoi_3_3", "loai": "duoi", "hinh": [10, 10], "hb": 4, "he_so_nhan": 1.0, "cham": 0, "khoang": 9}
+    {
+      "id": "than",
+      "loai": "chinh",
+      "hinh": [
+        40,
+        40
+      ],
+      "hb": 15,
+      "he_so_nhan": 1.0,
+      "cham": 12
+    },
+    {
+      "id": "duoi_1_1",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_1_2",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_1_3",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_2_1",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_2_2",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_2_3",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_3_1",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_3_2",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    },
+    {
+      "id": "duoi_3_3",
+      "loai": "duoi",
+      "hinh": [
+        10,
+        10
+      ],
+      "hb": 4,
+      "he_so_nhan": 1.0,
+      "cham": 0,
+      "khoang": 9
+    }
   ],
   "don": {
-    "A": {"ten": "vong_khoi", "bao_truoc": 0.8, "st": 26, "ban_kinh": 20},
-    "B": {"ten": "quat_khoi", "bao_truoc": 0.6, "st": 16, "so_vien": 5, "goc": 48, "so_loat": 3, "nhip": 0.3, "toc_dan": 110, "ban_kinh_dan": 4, "loai_dan": 0, "dai_vach_toi_da": 200},
-    "B2": {"ten": "quat_khoi", "bao_truoc": 0.6, "st": 16, "so_vien": 5, "goc": 48, "so_loat": 4, "nhip": 0.3, "toc_dan": 110, "ban_kinh_dan": 4, "loai_dan": 0, "dai_vach_toi_da": 200},
-    "C": {"ten": "lao_khoi", "bao_truoc": 0.8, "st": 28, "toc_lao": 200, "dai_toi_da": 400, "tan": 0.6},
-    "D": {"ten": "song_khoi", "bao_truoc": 0.7, "st": 22, "rong": 28}
+    "A": {
+      "ten": "vong_khoi",
+      "bao_truoc": 0.8,
+      "st": 26,
+      "ban_kinh": 20
+    },
+    "B": {
+      "ten": "quat_khoi",
+      "bao_truoc": 0.6,
+      "st": 16,
+      "so_vien": 5,
+      "goc": 48,
+      "so_loat": 3,
+      "nhip": 0.3,
+      "toc_dan": 110,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0,
+      "dai_vach_toi_da": 200
+    },
+    "B2": {
+      "ten": "quat_khoi",
+      "bao_truoc": 0.6,
+      "st": 16,
+      "so_vien": 5,
+      "goc": 48,
+      "so_loat": 4,
+      "nhip": 0.3,
+      "toc_dan": 110,
+      "ban_kinh_dan": 4,
+      "loai_dan": 0,
+      "dai_vach_toi_da": 200
+    },
+    "C": {
+      "ten": "lao_khoi",
+      "bao_truoc": 0.8,
+      "st": 28,
+      "toc_lao": 200,
+      "dai_toi_da": 400,
+      "tan": 0.6
+    },
+    "D": {
+      "ten": "song_khoi",
+      "bao_truoc": 0.7,
+      "st": 22,
+      "rong": 28
+    }
   },
-  "chu_ky_pha": [["A", "B", "C"], ["A", "D", "B2", "C"], ["A", "B2", "D", "C"]],
+  "chu_ky_pha": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "A",
+      "D",
+      "B2",
+      "C"
+    ],
+    [
+      "A",
+      "B2",
+      "D",
+      "C"
+    ]
+  ],
   "ac_mong_them": {
-    "chu_ky_pha": [null, null, ["E", "B2", "D", "C"]],
+    "chu_ky_pha": [
+      null,
+      null,
+      [
+        "E",
+        "B2",
+        "D",
+        "C"
+      ]
+    ],
     "don": {
-      "E": {"ten": "vong_khoi", "bao_truoc": 0.8, "st": 26, "ban_kinh": 20, "lan_vong": 2}
+      "E": {
+        "ten": "vong_khoi",
+        "bao_truoc": 0.8,
+        "st": 26,
+        "ban_kinh": 20,
+        "lan_vong": 2
+      }
     },
     "gan_vao": {},
     "bi_dong": {}

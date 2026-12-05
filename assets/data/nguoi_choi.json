@@ -86,7 +86,6 @@
     },
     "thanh_giong": {
       "_ghi_chu": "1.2 Ngựa sắt (docs/11 §2 #2–#5; luồng B). Vỏ mới, lõi rồng: tuyệt chiêu Ngựa Sắt dùng ĐÚNG Hóa Rồng (long_khi.* ở trên, cùng số, cùng băm) — chỉ ghi đè máu / tốc / hitbox / đệm Né qua World.char_p. Nội tại Lớn Bổng (兒身驟大, N1): mỗi phòng chiến đấu (chien_dau / tinh_anh) sạch +2 máu tối đa và hồi 2, trần +30 (96 ở phòng 10, 110 ở phòng 20).",
-      "beta": "1.2",
       "mau_toi_da": 80,
       "toc_chay": 84,
       "hb_dan": 4,

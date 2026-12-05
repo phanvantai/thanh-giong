@@ -72,7 +72,6 @@
   "trang": [
     {
       "id": "quai_loc_lua",
-      "beta": "1.2",
       "nhom": "quai",
       "chuong": 5,
       "ten": {
@@ -99,7 +98,6 @@
     },
     {
       "id": "quai_bu_nhin_rom",
-      "beta": "1.2",
       "nhom": "quai",
       "chuong": 5,
       "ten": {
@@ -126,7 +124,6 @@
     },
     {
       "id": "quai_chau_chau_lua",
-      "beta": "1.2",
       "nhom": "quai",
       "chuong": 5,
       "ten": {
@@ -153,7 +150,6 @@
     },
     {
       "id": "quai_qua_khoi",
-      "beta": "1.2",
       "nhom": "quai",
       "chuong": 5,
       "ten": {
@@ -180,7 +176,6 @@
     },
     {
       "id": "quai_moi_dat",
-      "beta": "1.2",
       "nhom": "quai",
       "chuong": 5,
       "ten": {
@@ -207,7 +202,6 @@
     },
     {
       "id": "trum_phu_chau_chau_chua",
-      "beta": "1.2",
       "nhom": "trum_phu",
       "chuong": 5,
       "ten": {
@@ -234,7 +228,6 @@
     },
     {
       "id": "trum_yeu_khoi_binh",
-      "beta": "1.2",
       "nhom": "trum",
       "chuong": 5,
       "ten": {
@@ -263,7 +256,6 @@
     },
     {
       "id": "van_hoa_thanh_giong",
-      "beta": "1.2",
       "nhom": "van_hoa",
       "chuong": 5,
       "ten": {
@@ -291,7 +283,6 @@
     },
     {
       "id": "van_hoa_ngua_sat",
-      "beta": "1.2",
       "nhom": "van_hoa",
       "chuong": 5,
       "ten": {
@@ -319,7 +310,6 @@
     },
     {
       "id": "van_hoa_tre_nga",
-      "beta": "1.2",
       "nhom": "van_hoa",
       "chuong": 5,
       "ten": {
@@ -347,7 +337,6 @@
     },
     {
       "id": "van_hoa_giac_an",
-      "beta": "1.2",
       "nhom": "van_hoa",
       "chuong": 5,
       "ten": {
@@ -374,7 +363,6 @@
     },
     {
       "id": "van_hoa_den_giong",
-      "beta": "1.2",
       "nhom": "van_hoa",
       "chuong": 5,
       "ten": {

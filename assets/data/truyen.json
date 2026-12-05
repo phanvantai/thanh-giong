@@ -20,7 +20,6 @@
   "tranh": [
     {
       "id": "t13_ong_lao",
-      "beta": "1.2",
       "thu_tu": 13,
       "luc_hien": "truoc_chuong_5",
       "hinh": "tranh/t13_ong_lao.png",
@@ -45,7 +44,6 @@
     },
     {
       "id": "t14_cau_be",
-      "beta": "1.2",
       "thu_tu": 14,
       "luc_hien": "sau_t13",
       "hinh": "tranh/t14_cau_be.png",
@@ -71,7 +69,6 @@
     },
     {
       "id": "t15_thien_tuong",
-      "beta": "1.2",
       "thu_tu": 15,
       "luc_hien": "thang_chuong_5",
       "hinh": "tranh/t15_thien_tuong.png",
@@ -96,7 +93,6 @@
     },
     {
       "id": "t16_nui_soc",
-      "beta": "1.2",
       "thu_tu": 16,
       "luc_hien": "sau_t15",
       "hinh": "tranh/t16_nui_soc.png",
@@ -122,7 +118,6 @@
   ],
   "ket_3": {
     "id": "ket_3",
-    "beta": "1.2",
     "luc_hien": "thang_chuong_5",
     "hinh": null,
     "ten": {

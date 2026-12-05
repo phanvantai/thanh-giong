@@ -38,12 +38,12 @@ mediation/vungle=false
 
 [application]
 
-config/name="Lạc Long Quân: Trừ Yêu"
+config/name="Thánh Gióng"
 config/name_localized={
-"en": "Lạc Long Quân",
-"vi": "Lạc Long Quân"
+"en": "Thánh Gióng",
+"vi": "Thánh Gióng"
 }
-config/description="Roguelite hành động màn dọc chơi một tay theo truyền thuyết Lạc Long Quân."
+config/description="Roguelite hành động màn dọc chơi một tay theo truyền thuyết Thánh Gióng."
 config/version="1.1.1"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/bieu_tuong_app/icon_1024.png"
@@ -160,10 +160,10 @@ locale/fallback="vi"
 
 [llq]
 
-; Bản mở rộng ĐÃ PHÁT HÀNH (docs/10 §11, src/meta/tinh_nang_beta.gd): "1.1" Bọc trăm trứng (chương 4, Âu Cơ), "1.2" Thánh Gióng (chương 5).
-; Bản ghi ở đây luôn bật cho người chơi, không tắt được ở menu ẩn. Bản chưa ghi: tắt, bật thử qua Cài đặt → chạm 7 lần vào dòng Phiên bản.
-; 1.1.0 (11/11/2026, story 009): phát hành "1.1".
-tinh_nang_beta="1.1"
+; Fork Thánh Gióng (05/12/2026): đã GỠ hệ beta (checklist fork §5) — game chỉ có chương 5, không còn bản mở rộng
+; chưa phát hành nên không mục dữ liệu nào mang khóa "beta" và giá trị này để trống (không bản nào cần bật).
+; Cơ chế TinhNangBeta vẫn giữ cho chương sau (BAN = [] ở src/meta/tinh_nang_beta.gd).
+tinh_nang_beta=""
 
 [physics]
 
