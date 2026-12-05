@@ -167,12 +167,12 @@ func test_tam_dung_ky_nang(t: Object) -> bool:
 
 ## Kết quả khi thua (05 §4.8): "Bị hạ bởi: <quái> (<đòn>)" từ player_hit cuối + mẹo theo nguyên nhân (assets/data/meo.json).
 func test_ket_qua_bi_ha_boi(t: Object) -> bool:
-	var hit := {"source": "dan", "owner_kind": "tom_binh", "attack": ""}
-	t.eq(RunOverlay.killer_text(hit), "%s (%s)" % [UiKit.monster_name("tom_binh"), UiKit.tr_or("nguon.dan", "đạn")], "đạn Tôm Binh")
-	var dash := {"source": "huc", "owner_kind": "ca_kiem", "attack": "huc"}
-	t.check(RunOverlay.killer_text(dash).find(UiKit.monster_name("ca_kiem")) >= 0, "Cá Kiếm (húc): %s" % RunOverlay.killer_text(dash))
-	t.check(RunOverlay.killer_text({"source": "cham:cua_da"}).find(UiKit.monster_name("cua_da")) >= 0, "chạm thân → tên quái")
-	for h: Dictionary in [hit, dash, {"source": "gai"}, {"source": "cham:cua_da"}, {"source": "x", "owner_kind": "thuong_luong", "attack": "quay_duoi"}]:
+	var hit := {"source": "dan", "owner_kind": "qua_khoi", "attack": ""}
+	t.eq(RunOverlay.killer_text(hit), "%s (%s)" % [UiKit.monster_name("qua_khoi"), UiKit.tr_or("nguon.dan", "đạn")], "đạn Quạ Khói")
+	var dash := {"source": "huc", "owner_kind": "loc_lua", "attack": "huc"}
+	t.check(RunOverlay.killer_text(dash).find(UiKit.monster_name("loc_lua")) >= 0, "Lốc Lửa (húc): %s" % RunOverlay.killer_text(dash))
+	t.check(RunOverlay.killer_text({"source": "cham:loc_lua"}).find(UiKit.monster_name("loc_lua")) >= 0, "chạm thân → tên quái")
+	for h: Dictionary in [hit, dash, {"source": "gai"}, {"source": "cham:loc_lua"}, {"source": "dan", "owner_kind": "yeu_khoi_binh", "attack": "song_khoi"}]:
 		t.check(RunOverlay.tip_for(h, 3) != "", "có mẹo cho %s" % h)
 	t.check(RunOverlay.tip_for(hit, 0) != RunOverlay.tip_for(dash, 0), "mẹo khác nhau theo nguyên nhân")
 	# Chết thật → bảng Kết quả có dòng Bị hạ bởi
@@ -196,7 +196,8 @@ func test_ket_qua_bi_ha_boi(t: Object) -> bool:
 	for n in ov.find_children("*", "Label", true, false):
 		texts.append((n as Label).text)
 	var joined := " | ".join(texts)
-	t.check(joined.find(UiKit.trf("ui.ket_qua.bi_ha", "Bị hạ bởi: %s", [""]).strip_edges()) >= 0, "có dòng Bị hạ bởi: %s" % joined)
+	# Fork: nhân vật là Gióng → dòng thua dùng khóa ui.ket_qua.bi_can ("Bị cản bởi") thay cho bi_ha của Long Quân.
+	t.check(joined.find(UiKit.trf("ui.ket_qua.bi_can", "Bị cản bởi: %s", [""]).strip_edges()) >= 0, "có dòng Bị cản bởi: %s" % joined)
 	_free_run(t, rc)
 	return true
 
@@ -214,7 +215,7 @@ func test_het_lat_cat_phong_10(t: Object) -> bool:
 	var ov := rc.get_node("Overlay") as RunOverlay
 	t.eq(ov.slice_end_room, 10, "mặc định hết sau phòng 10")
 	rc.override_source = DemoPilot.new()
-	for i in 60 * 240:
+	for i in 60 * 600:   # fork: trùm phụ chương 5 dày máu theo hệ số 2,4 — pilot cần tới ~600 s (đo thực tế ở test_thu_tich)
 		_frame(rc)
 		if rc.world.is_over() or ov.is_slice_done():
 			break
@@ -391,7 +392,7 @@ func test_khoa_dich_m1(t: Object) -> bool:
 		t.check(keys.has("sk.%s.ten" % id) and keys.has("sk.%s.mo_ta" % id), "Song Kỹ %s" % id)
 	for id: String in ["tk_trong_dong", "tk_vay_rong", "tk_chieng_dong", "tk_long_chim_lac", "tk_ngoc_bien"]:
 		t.check(keys.has("tk.%s.ten" % id) and keys.has("tk.%s.mo_ta" % id), "Thần khí %s" % id)
-	for k: String in ["tom_binh", "cua_da", "sua_lua", "ca_kiem", "oc_muon_hon", "oc_con", "thuong_luong"]:
+	for k: String in ["loc_lua", "bu_nhin_rom", "rom_chay", "chau_chau_lua", "qua_khoi", "moi_dat", "chau_chau_chua", "yeu_khoi_binh"]:
 		t.check(keys.has("quai.%s.ten" % k), "tên quái %s" % k)
 	for k: String in ["ui.mieu.tieu_de", "ui.mieu.hoi_mau", "ui.ket_qua.qua_phong", "ui.ket_qua.vo_so", "ui.goi_y.hoa_rong",
 			"ui.thong_bao.than_khi", "ui.chon_the.song_ky", "ui.tam_dung.ky_nang"]:
@@ -545,7 +546,7 @@ func test_quai_sau_dao_cu_nhin_xuyen(t: Object) -> bool:
 	w.room.card_delay_steps = -1
 	var pr: Rect2 = wv._piece_rects[best]
 	var ys: float = wv._pieces[best].position.y
-	var e := Spawner.make_enemy(w, "tom_binh", Vector2(pr.get_center().x, minf(ys - 6.0, pr.end.y - 6.0)), false)
+	var e := Spawner.make_enemy(w, "loc_lua", Vector2(pr.get_center().x, minf(ys - 6.0, pr.end.y - 6.0)), false)
 	e.spawn_steps = 0
 	e.hp = 1.0e9
 	e.hp_max = 1.0e9
