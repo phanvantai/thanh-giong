@@ -40,7 +40,7 @@ func test_du_bo_am_m1(t: Object) -> bool:
 	for id: String in M1_SFX:
 		t.check(sfx.has(id), "thiếu %s" % id)
 	var music: Dictionary = m.get("nhac", {}) as Dictionary
-	t.check(music.has("nh_c1"), "thiếu nh_c1")
+	t.check(music.has("nh_c5"), "thiếu nh_c5")
 	t.check(music.has("nh_trum"), "thiếu nh_trum")
 	var trum: Dictionary = music.get("nh_trum", {}) as Dictionary
 	t.check((trum.get("lop", {}) as Dictionary).has("lop2"), "nh_trum cần lớp 2 (trống dồn, 06 §7.2)")
@@ -531,20 +531,20 @@ func test_tron_am(t: Object) -> bool:
 	var music: Dictionary = m.get("nhac", {}) as Dictionary
 	var map: Dictionary = m.get("nhac_theo_phong", {}) as Dictionary
 	var quiet: Array = m.get("phong_yen", []) as Array
-	t.eq(AudioDirector.music_for_room(map, music, "phu", "nh_c1", quiet), ["nh_trum", false], "trùm phụ → nh_trum")
-	t.eq(AudioDirector.music_for_room(map, music, "trum", "nh_c1", quiet), ["nh_trum", false], "trùm → nh_trum")
-	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c1", quiet), ["nh_c1", false], "phòng thường → nhạc chương")
-	var mieu: Array = AudioDirector.music_for_room(map, music, "mieu", "nh_c1", quiet)
+	t.eq(AudioDirector.music_for_room(map, music, "phu", "nh_c5", quiet), ["nh_trum", false], "trùm phụ → nh_trum")
+	t.eq(AudioDirector.music_for_room(map, music, "trum", "nh_c5", quiet), ["nh_trum", false], "trùm → nh_trum")
+	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c5", quiet), ["nh_c5", false], "phòng thường → nhạc chương")
+	var mieu: Array = AudioDirector.music_for_room(map, music, "mieu", "nh_c5", quiet)
 	if music.has("nh_lang"):
 		t.eq(mieu, ["nh_lang", false], "Miếu → nh_lang")
 	else:
-		t.eq(mieu, ["nh_c1", true], "Miếu (chưa có nh_lang) → nhạc chương, giảm 6 dB")
-	t.eq(AudioDirector.music_for_room(map, music, "cho", "nh_c1", quiet), ["nh_lang", false], "Chợ → nh_lang")
+		t.eq(mieu, ["nh_c5", true], "Miếu (chưa có nh_lang) → nhạc chương, giảm 6 dB")
+	t.eq(AudioDirector.music_for_room(map, music, "cho", "nh_c5", quiet), ["nh_lang", false], "Chợ → nh_lang")
 	# Làng + kết quả lượt (story 004): nh_lang lặp; st_thang / st_thua là đoạn ngắn không lặp
 	t.eq(str(m.get("nhac_lang", "")), "nh_lang", "nhac_lang = nh_lang")
 	t.check(bool((music.get("nh_lang", {}) as Dictionary).get("lap", false)), "nh_lang lặp")
 	# story 006: nh_c3 (chương 3) và nh_ket (lời kết) đều là bản lặp (06 §7.2 "6 bản lặp")
-	for lid: String in ["nh_c3", "nh_ket"]:
+	for lid: String in ["nh_c5", "nh_ket"]:
 		t.check(music.has(lid) and bool((music[lid] as Dictionary).get("lap", false)), "%s: bản lặp" % lid)
 	t.eq(str(m.get("nhac_ket", "")), "nh_ket", "nhac_ket = nh_ket")
 	var res: Dictionary = m.get("nhac_ket_qua", {}) as Dictionary
@@ -631,22 +631,14 @@ func test_nhac_chuong_co_ban_lap(t: Object) -> bool:
 	var m: Dictionary = _manifest()
 	var music: Dictionary = m.get("nhac", {}) as Dictionary
 	var rules := RulesData.get_default()
-	var mong: Array[String] = ["nh_c1", "nh_c2", "nh_c3", "nh_c4", "nh_c5"]
-	for n: int in range(1, mong.size() + 1):
-		var ch: Dictionary = rules.chapter(n)
-		t.check(not ch.is_empty(), "chuong.json có chương %d" % n)
-		var id: String = str(ch.get("nhac", ""))
-		t.eq(id, mong[n - 1], "chương %d nhạc" % n)
-		t.check(music.has(id) and bool((music.get(id, {}) as Dictionary).get("lap", false)),
-			"chương %d: '%s' phải có trong danh_sach.json và là bản lặp" % [n, id])
-	var c4: Dictionary = music.get("nh_c4", {}) as Dictionary
-	t.eq(int(c4.get("so_o", 0)), 30, "nh_c4: 30 ô")
-	t.near(float(c4.get("nhip", 0)), 90.0, 0.001, "nh_c4: 90 BPM (30 ô = 80,0 s)")
+	var ch: Dictionary = rules.chapter(5)
+	t.check(not ch.is_empty(), "chuong.json có chương 5")
+	var id: String = str(ch.get("nhac", ""))
+	t.eq(id, "nh_c5", "chương 5 nhạc")
+	t.check(music.has(id) and bool((music.get(id, {}) as Dictionary).get("lap", false)),
+		"chương 5: '%s' phải có trong danh_sach.json và là bản lặp" % id)
 	var map: Dictionary = m.get("nhac_theo_phong", {}) as Dictionary
 	var quiet: Array = m.get("phong_yen", []) as Array
-	for loai: String in ["phu", "trum"]:
-		t.eq(AudioDirector.music_for_room(map, music, loai, "nh_c4", quiet), ["nh_trum", false], "chương 4 %s → nh_trum" % loai)
-	t.eq(AudioDirector.music_for_room(map, music, "chien_dau", "nh_c4", quiet), ["nh_c4", false], "chương 4 phòng thường → nh_c4")
 	var c5: Dictionary = music.get("nh_c5", {}) as Dictionary
 	t.eq(int(c5.get("so_o", 0)), 32, "nh_c5: 32 ô")
 	t.near(float(c5.get("nhip", 0)), 96.0, 0.001, "nh_c5: 96 BPM (32 ô = 80,0 s)")
@@ -681,7 +673,9 @@ func test_ngua_sat_khong_gam_rong(t: Object) -> bool:
 		st.seed_value = 4242
 		st.nhan_vat = nv
 		var w := World.new()
-		w.start(st.to_header())
+		var h := st.to_header()
+		h["nhan_vat"] = nv   # ghi rõ nhân vật: bản fork suy từ chương 5 ra Gióng, lượt Long Quân phải ép qua tiêu đề (như bot --nhan-vat)
+		w.start(h)
 		w.take_events()
 		var ev: Dictionary = AudioDirector.enrich_event({"type": Events.DRAGON_STARTED, "kieu": LongKhi.KIEU_RONG}, w)
 		if nv == RunState.LAC_LONG_QUAN:

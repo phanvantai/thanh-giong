@@ -53,9 +53,9 @@ func _run() -> void:
 	var base_db: float = a.bus_target_db(AudioDirector.BUS_MUSIC)   # thanh âm lượng + trộn bus (tron_db), chưa giảm
 
 	# --- sạch phòng → nhạc giảm 6 dB trong 2 s; vào phòng mới → trả lại ---
-	a.play_music("nh_c1", 0.1)
+	a.play_music("nh_c5", 0.1)
 	await _wait(0.3)
-	_ok(a.current_music() == "nh_c1", "phat_nhac", "current_music = '%s'" % a.current_music())
+	_ok(a.current_music() == "nh_c5", "phat_nhac", "current_music = '%s'" % a.current_music())
 	var slot: AudioDirector.MusicSlot = a._slots[a._cur_slot]
 	_ok(slot.base.playing and is_equal_approx(slot.base.volume_db, 0.0), "nhac_len_0db",
 		"playing=%s volume_db=%.2f" % [slot.base.playing, slot.base.volume_db])
@@ -157,12 +157,12 @@ func _run() -> void:
 	_ok(a._yield_db < -1.0, "nhac_nhuong_trum_chet", "_yield_db = %.2f sau sfx_trum_chet" % a._yield_db)
 	a.handle_run_event({"type": "room_started", "room": 5, "map_id": "chung_mieu", "room_type": "mieu"}, null)
 	await _wait(1.3)
-	var mieu_music: String = "nh_lang" if a._music_meta.has("nh_lang") else "nh_c1"
+	var mieu_music: String = "nh_lang" if a._music_meta.has("nh_lang") else "nh_c5"
 	_ok(a.current_music() == mieu_music, "phong_mieu_nhac", "current_music = '%s'" % a.current_music())
 	_ok(mieu_music == "nh_lang" or a._duck_db < -5.0, "phong_mieu_yen", "_duck_db = %.2f" % a._duck_db)
 	a.handle_run_event({"type": "room_started", "room": 6, "map_id": "c1_01", "room_type": "chien_dau"}, null)
 	await _wait(0.8)
-	_ok(a.current_music() == "nh_c1" and is_equal_approx(a._duck_db, 0.0), "phong_thuong_tra_nhac",
+	_ok(a.current_music() == "nh_c5" and is_equal_approx(a._duck_db, 0.0), "phong_thuong_tra_nhac",
 		"current_music = '%s', _duck_db = %.2f" % [a.current_music(), a._duck_db])
 
 	# --- hết lượt: đoạn ngắn không lặp thay nhạc phòng; Làng: nh_lang lặp ---
@@ -188,7 +188,7 @@ func _run() -> void:
 	_ok(a.current_music() == "nh_ket" and ket != null and ket.loop, "nhac_ket_lap", "current_music = '%s'" % a.current_music())
 	a.handle_run_event({"type": "room_started", "room": 6, "map_id": "c1_01", "room_type": "chien_dau"}, null)
 	await _wait(0.8)
-	_ok(a.current_music() == "nh_c1", "luot_moi_nhac_chuong", "current_music = '%s'" % a.current_music())
+	_ok(a.current_music() == "nh_c5", "luot_moi_nhac_chuong", "current_music = '%s'" % a.current_music())
 
 	# --- cận chết: tim đập lặp + nhạc lùi; hồi máu qua ngưỡng ra thì tắt ---
 	a.handle_run_event({"type": "player_hit", "amount": 30, "hp": 20, "hp_max": 100}, null)
@@ -271,15 +271,15 @@ func _run() -> void:
 	var ph0: int = int(a.stats["phat"])
 	rc.start_new(st.to_header())
 	await _wait(0.3)
-	_ok(a.current_music() == "nh_c1", "rc_nhac_chuong", "current_music = '%s'" % a.current_music())
+	_ok(a.current_music() == "nh_c5", "rc_nhac_chuong", "current_music = '%s'" % a.current_music())
 	# đã gắn RC: lệnh nhạc từ ngoài (view cũ) bị bỏ — AmThanh là nơi duy nhất điều khiển nhạc trong lượt
 	var bo0: int = int(a.stats["bo_goi_tay"])
 	a.play_music("nh_trum", 0.05)
 	a.set_boss_layer(true)
 	await _wait(0.2)
-	_ok(a.current_music() == "nh_c1" and not a.is_boss_layer_on() and int(a.stats["bo_goi_tay"]) - bo0 == 2,
+	_ok(a.current_music() == "nh_c5" and not a.is_boss_layer_on() and int(a.stats["bo_goi_tay"]) - bo0 == 2,
 		"nhac_ngoai_bi_bo", "current_music = '%s', lớp 2 = %s" % [a.current_music(), a.is_boss_layer_on()])
-	_ok(not a.play_ending_music() and a.current_music() == "nh_c1" and int(a.stats["bo_goi_tay"]) - bo0 == 3,
+	_ok(not a.play_ending_music() and a.current_music() == "nh_c5" and int(a.stats["bo_goi_tay"]) - bo0 == 3,
 		"nhac_ket_giua_luot_bi_bo", "current_music = '%s'" % a.current_music())
 	await _wait(4.0)
 	_ok(int(a.stats["su_kien"]) - ev0 > 5, "rc_nghe_su_kien", "chỉ %d sự kiện" % (int(a.stats["su_kien"]) - ev0))
@@ -358,9 +358,9 @@ func _run() -> void:
 			any_stream = any_stream or p.stream != null
 	_ok(not any_playing and not any_stream, "shutdown", "playing=%s stream=%s" % [any_playing, any_stream])
 	_ok(a.current_music() == "", "shutdown_het_nhac", "current_music = '%s'" % a.current_music())
-	a.play_music("nh_c1", 0.05)
+	a.play_music("nh_c5", 0.05)
 	await _wait(0.2)
-	_ok(a.current_music() == "nh_c1" and (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.playing,
+	_ok(a.current_music() == "nh_c5" and (a._slots[a._cur_slot] as AudioDirector.MusicSlot).base.playing,
 		"dung_lai_sau_shutdown", "không phát lại được nhạc sau shutdown")
 	a.shutdown()
 	_finish()

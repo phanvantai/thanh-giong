@@ -85,7 +85,7 @@ var _sfx: Dictionary = {}          # id -> siêu dữ liệu
 var _music_meta: Dictionary = {}   # id -> siêu dữ liệu
 var _events: Dictionary = {}       # tên sự kiện -> mảng luật {id, khi, db?, cao_do?}
 var _music_map: Dictionary = {}    # loại phòng -> id nhạc
-var _music_default: String = "nh_c1"
+var _music_default: String = "nh_c5"
 var _quiet_rooms: Array = []       # loại phòng yên (Miếu, Chợ) khi chưa có nhạc riêng → nhạc chương giảm 6 dB
 var _village_music: String = ""    # `nhac_lang`: bản của Làng / Chọn chương / Khởi động (play_village_music)
 var _ending_music: String = ""     # `nhac_ket`: bản của tranh truyện / lời kết (play_ending_music)
@@ -197,7 +197,7 @@ func reload_manifest() -> void:
 	_music_meta = _manifest.get("nhac", {}) as Dictionary
 	_events = _manifest.get("su_kien", {}) as Dictionary
 	_music_map = _manifest.get("nhac_theo_phong", {}) as Dictionary
-	_music_default = str(_manifest.get("nhac_mac_dinh", "nh_c1"))
+	_music_default = str(_manifest.get("nhac_mac_dinh", "nh_c5"))
 	_quiet_rooms = _manifest.get("phong_yen", []) as Array
 	_village_music = str(_manifest.get("nhac_lang", ""))
 	_ending_music = str(_manifest.get("nhac_ket", ""))
