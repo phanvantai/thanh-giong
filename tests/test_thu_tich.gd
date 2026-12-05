@@ -16,11 +16,11 @@ func _profile(extra: Dictionary = {}) -> Dictionary:
 
 ## 04 §5.1: 30 trang, 5 nhóm 15/3/3/4/5, trang mở đầu không đánh số; chương 1–3 đã ký (có chữ, nhãn khác chua_doi_chieu;
 ## chương 3 ký ở M4, doi-chieu-lncq.md §9); mọi trang có gợi ý.
-func test_du_lieu_41_trang_5_nhom(t: Object) -> bool:
-	t.eq(ThuTich.pages().size(), 53, "53 trang (bản 1.1: +11 trang chương 4, docs/10 §4 #11; bản 1.2: +12 trang chương 5, docs/11 §2 #13)")
-	t.eq(ThuTich.total(), 53, "total() theo dữ liệu")
-	var want := {"quai": 25, "trum_phu": 5, "trum": 5, "vu_khi": 4, "van_hoa": 14}
-	t.eq(ThuTich.groups().size(), 5, "5 nhóm")
+func test_du_lieu_12_trang_4_nhom(t: Object) -> bool:
+	t.eq(ThuTich.pages().size(), 12, "12 trang (chương 5 của fork, docs/11 §2 #13)")
+	t.eq(ThuTich.total(), 12, "total() theo dữ liệu")
+	var want := {"quai": 5, "trum_phu": 1, "trum": 1, "van_hoa": 5, "vu_khi": 0}
+	t.eq(ThuTich.groups().size(), 5, "5 nhóm định nghĩa (nhóm vũ khí không còn trang nào)")
 	for g: String in want:
 		t.eq(ThuTich.group_pages(g).size(), want[g], "nhóm %s: %d trang" % [g, want[g]])
 	t.eq(str(ThuTich.intro().get("id", "")), "mo_dau", "trang mở đầu")
@@ -57,22 +57,16 @@ func test_nhan_nguon(t: Object) -> bool:
 ## mở vòng 2 Mặt Trống → Chim Lạc. Mỗi trang mở một lần, vào cả `thu_tich_moi`.
 func test_mo_theo_ho_so(t: Object) -> bool:
 	var p := _profile()
-	t.eq(ThuTich.sync(p), PackedStringArray(["vu_khi_lao_dong"]), "hồ sơ trống: chỉ Lao Đồng")
-	t.eq(ThuTich.sync(p), PackedStringArray(), "lần 2: không mở lại")
-	t.eq(ThuTich.summary(p), "1/53,moi:1", "1/53, 1 mới")
-	(p["vu_khi"] as Dictionary)["no_dong"] = 1
-	(p["mat_trong"] as Dictionary)["mt_mau"] = 1
-	(p["tranh_da_xem"] as Array).append("t1_len_bo")
+	t.eq(ThuTich.sync(p), PackedStringArray(), "hồ sơ trống: chưa mở trang nào (fork không có trang vũ khí)")
+	t.eq(ThuTich.summary(p), "0/12,moi:0", "0/12, 0 mới")
+	(p["tranh_da_xem"] as Array).append("t14_cau_be")
 	var got := ThuTich.sync(p)
-	t.check(got.has("vu_khi_no_dong"), "mở Nỏ → trang Nỏ Đồng")
-	t.check(got.has("van_hoa_trong_dong"), "khắc ô → Trống đồng")
-	t.check(got.has("van_hoa_lac_long_quan"), "xem tranh t1 → Lạc Long Quân")
-	t.check(not got.has("van_hoa_chim_lac"), "vòng 2 chưa mở → chưa Chim Lạc")
-	var full := _profile()
-	for id in MatTrong.ring_ids(1):
-		(full["mat_trong"] as Dictionary)[id] = MatTrong.max_level(id)
-	t.check(MatTrong.ring_open(full, 2), "đủ vòng 1 → vòng 2 mở")
-	t.check(ThuTich.sync(full).has("van_hoa_chim_lac"), "mở vòng 2 Mặt Trống → Chim Lạc")
+	t.check(got.has("van_hoa_thanh_giong"), "xem tranh t14 → Thánh Gióng")
+	t.check(got.has("van_hoa_ngua_sat"), "xem tranh t14 → Ngựa sắt")
+	t.check(not got.has("van_hoa_tre_nga"), "chưa xem t15 → chưa Tre ngà")
+	(p["tranh_da_xem"] as Array).append("t13_ong_lao")
+	t.check(ThuTich.sync(p).has("van_hoa_giac_an"), "xem tranh t13 → Giặc Ân")
+	t.eq(ThuTich.sync(p), PackedStringArray(), "sync lại: không mở lại")
 	return true
 
 
@@ -80,24 +74,24 @@ func test_mo_theo_ho_so(t: Object) -> bool:
 func test_mo_theo_su_kien(t: Object) -> bool:
 	var p := _profile()
 	var ev: Array = [
-		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "tom_binh"},
-		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "tom_binh"},
-		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "oc_con"},          # quái phụ không có trang
-		{"type": Events.BOSS_APPEARED, "kind": "thuong_luong", "sub_boss": true},
+		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "loc_lua"},
+		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "loc_lua"},
+		{"type": Events.ENEMY_SPAWN_STARTED, "kind": "rom_chay"},          # quái phụ không có trang
+		{"type": Events.BOSS_APPEARED, "kind": "chau_chau_chua", "sub_boss": true},
 		{"type": Events.PICKUP_COLLECTED, "kind": "vo_so", "amount": 3},
 	]
-	t.eq(ThuTich.record_events(p, ev), PackedStringArray(["quai_tom_binh", "van_hoa_oc_tien"]), "Tôm Binh + Ốc tiền; gặp trùm chưa mở")
-	t.eq(ThuTich.record_events(p, [{"type": Events.BOSS_DEFEATED, "kind": "thuong_luong", "sub_boss": true}]),
-		PackedStringArray(["trum_phu_thuong_luong"]), "hạ Thuồng Luồng → trang trùm phụ")
-	t.eq(ThuTich.record_events(p, [{"type": Events.BOSS_DEFEATED, "kind": "ngu_tinh", "sub_boss": false}]),
-		PackedStringArray(["trum_ngu_tinh"]), "hạ Ngư Tinh → trang trùm")
+	t.eq(ThuTich.record_events(p, ev), PackedStringArray(["quai_loc_lua"]), "gặp Lốc Lửa mở trang quái; gặp trùm chưa mở")
+	t.eq(ThuTich.record_events(p, [{"type": Events.BOSS_DEFEATED, "kind": "chau_chau_chua", "sub_boss": true}]),
+		PackedStringArray(["trum_phu_chau_chau_chua"]), "hạ Châu Chấu Chúa → trang trùm phụ")
+	t.eq(ThuTich.record_events(p, [{"type": Events.BOSS_DEFEATED, "kind": "yeu_khoi_binh", "sub_boss": false}]),
+		PackedStringArray(["trum_yeu_khoi_binh"]), "hạ Yêu Khói Binh → trang trùm")
 	t.eq(ThuTich.record_events(p, [{"type": Events.SKILL_TAKEN, "id": "hoa_chim_lac", "stacks": 1}]),
-		PackedStringArray(["van_hoa_chim_lac"]), "lấy Chim Lạc Lửa → trang Chim Lạc")
+		PackedStringArray(), "kỹ năng không mở trang nào trong fork")
 	t.eq(ThuTich.record_events(p, ev), PackedStringArray(), "lặp lại: không mở thêm")
-	t.eq(ThuTich.summary(p), "5/53,moi:5", "5 trang, 5 mới")
-	t.check(ThuTich.mark_seen(p, "quai_tom_binh"), "xem trang → bỏ mới")
-	t.check(not ThuTich.mark_seen(p, "quai_tom_binh"), "xem lần 2: không đổi")
-	t.check(ThuTich.is_unlocked(p, "quai_tom_binh") and not ThuTich.is_new(p, "quai_tom_binh"), "vẫn mở, hết mới")
+	t.eq(ThuTich.summary(p), "3/12,moi:3", "3 trang, 3 mới")
+	t.check(ThuTich.mark_seen(p, "quai_loc_lua"), "xem trang → bỏ mới")
+	t.check(not ThuTich.mark_seen(p, "quai_loc_lua"), "xem lần 2: không đổi")
+	t.check(ThuTich.is_unlocked(p, "quai_loc_lua") and not ThuTich.is_new(p, "quai_loc_lua"), "vẫn mở, hết mới")
 	t.check(not ThuTich.unlock(p, "khong_co"), "id lạ không mở")
 	return true
 
@@ -115,7 +109,7 @@ func test_luot_that_mo_trang_quai(t: Object) -> bool:
 		opened.append_array(ThuTich.record_events(p, w.step(InputFrame.new())))
 	t.check(not opened.is_empty(), "phòng 1 mở ít nhất một trang quái (%s)" % ",".join(opened))
 	for id in opened:
-		t.check(id.begins_with("quai_") or id == "van_hoa_oc_tien", "%s: trang quái / ốc tiền" % id)
+		t.check(id.begins_with("quai_"), "%s: trang quái" % id)
 	return true
 
 
@@ -160,32 +154,32 @@ func _button(root: Node, text: String) -> Button:
 ## Lưới: trang mở đầu, 30 ô; trang đã mở có tên (tooltip) + khung o_moi; chạm → trang có tên, nhãn, chữ; bỏ chấm mới, lưu hồ sơ.
 ## Trang chưa mở: "?", tên nhóm, gợi ý; Back đóng trang trước rồi mới về Làng.
 func test_man_thu_tich(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 1, "thu_tich": ["quai_tom_binh"], "thu_tich_moi": ["quai_tom_binh"]})
+	var old := _with_profile({"so_luot": 1, "thu_tich": ["quai_loc_lua"], "thu_tich_moi": ["quai_loc_lua"]})
 	var c := Codex.new()
 	_add(t, c)
 	t.check(c.find_child("TrangMoDau", true, false) != null, "có trang mở đầu")
-	t.eq(c.find_children("O_*", "Button", true, false).size(), 53, "53 ô")
-	t.eq(ThuTich.summary(Profile.data()), "2/53,moi:2", "mở màn: sync thêm Lao Đồng")
-	var tb := _button(c, "Tôm Binh")
-	t.check(tb != null, "ô Tôm Binh có tên")
-	t.check(_button(c, "Cáo Lửa") == null, "trang chưa mở không lộ tên")
+	t.eq(c.find_children("O_*", "Button", true, false).size(), 12, "12 ô")
+	t.eq(ThuTich.summary(Profile.data()), "1/12,moi:1", "mở màn: 1 trang đã mở")
+	var tb := _button(c, "Lốc Lửa")
+	t.check(tb != null, "ô Lốc Lửa có tên")
+	t.check(_button(c, "Quạ Khói") == null, "trang chưa mở không lộ tên")
 	tb.pressed.emit()
 	t.check(c.is_page_open(), "mở trang")
-	t.eq(c.selected_text(), "quai_tom_binh:mo,nhan=sang_tao", "trang Tôm Binh")
+	t.eq(c.selected_text(), "quai_loc_lua:mo,nhan=sang_tao", "trang Lốc Lửa")
 	t.check(c.find_child("NhanNguon", true, false) != null, "có nhãn nguồn")
-	t.check(not ThuTich.is_new(Profile.data(), "quai_tom_binh"), "đã xem: bỏ mới")
+	t.check(not ThuTich.is_new(Profile.data(), "quai_loc_lua"), "đã xem: bỏ mới")
 	t.check(FileAccess.file_exists(Profile.path()), "lưu hồ sơ")
 	var back := [0]
 	c.back_requested.connect(func() -> void: back[0] += 1)
 	c.go_back()
 	t.check(not c.is_page_open() and back[0] == 0, "Back: đóng trang, chưa về Làng")
-	_button(c, "quai_cao_lua").pressed.emit()
-	t.eq(c.selected_text(), "quai_cao_lua:khoa,nhan=sang_tao", "trang chưa mở (chương 2 đã ký, M3)")
+	_button(c, "quai_qua_khoi").pressed.emit()
+	t.eq(c.selected_text(), "quai_qua_khoi:khoa,nhan=sang_tao", "trang chưa mở")
 	var hint := c.find_child("GoiY", true, false) as Label
-	t.check(hint != null and hint.text == "Gặp quái này lần đầu (chương 2)", "gợi ý cách mở")
+	t.check(hint != null and hint.text == "Gặp quái này lần đầu (chương 5)", "gợi ý cách mở")
 	c.close_page()
-	_button(c, "quai_nam_doc").pressed.emit()
-	t.eq(c.selected_text(), "quai_nam_doc:khoa,nhan=sang_tao", "trang chưa mở (chương 3 đã ký, M4)")
+	_button(c, "quai_moi_dat").pressed.emit()
+	t.eq(c.selected_text(), "quai_moi_dat:khoa,nhan=sang_tao", "trang chưa mở (Mối Đất)")
 	var grp := c.find_child("TenNhom", true, false) as Label
 	t.check(grp != null and grp.text == "Quái thường", "tên nhóm")
 	_button(c, "Đóng").pressed.emit()
@@ -195,7 +189,7 @@ func test_man_thu_tich(t: Object) -> bool:
 	c.close_page()
 	c.go_back()
 	t.eq(back[0], 1, "Back ở lưới → Làng")
-	for id: String in ["quai_tom_binh", "trum_ngu_tinh", "trum_phu_thuong_luong", "vu_khi_lao_dong", "van_hoa_oc_tien"]:
+	for id: String in ["quai_loc_lua", "trum_yeu_khoi_binh", "trum_phu_chau_chau_chua", "van_hoa_thanh_giong", "van_hoa_tre_nga"]:
 		t.check(Codex.page_texture(ThuTich.page(id)) != null, "%s: có hình" % id)
 	(t as SceneTree).root.remove_child(c)
 	c.free()
@@ -205,10 +199,10 @@ func test_man_thu_tich(t: Object) -> bool:
 
 ## Làng: có trang mới → chấm đỏ ở biển Thư Tịch; xem hết → không chấm.
 func test_lang_cham_do_thu_tich(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 1})
+	var old := _with_profile({"so_luot": 1, "thu_tich": ["quai_loc_lua"], "thu_tich_moi": ["quai_loc_lua"]})
 	var v := Village.new()
 	_add(t, v)
-	t.check(v.find_child("ChamDo_thu_tich", true, false) != null, "Lao Đồng mới mở → chấm đỏ")
+	t.check(v.find_child("ChamDo_thu_tich", true, false) != null, "có trang mới → chấm đỏ")
 	(t as SceneTree).root.remove_child(v)
 	v.free()
 	Profile.data()["thu_tich_moi"] = []
@@ -224,25 +218,23 @@ func test_lang_cham_do_thu_tich(t: Object) -> bool:
 ## Chơi thử story 005 (người A, lỗi 6): sau lượt chương 2 Hồ Ly / Yêu Binh / Hồ Tinh vẫn "?". Lượt đó là bot (`--tu-dong`) → không lưu,
 ## không ghi Thư Tịch (có chủ ý, như so_luot — main.gd::run_saves). Ở đây kiểm luật mở trang cho mọi quái / trùm chương 1–2 khớp đúng sự
 ## kiện lõi phát ra, và một lượt thật chương 2 phòng 20 (World headless) hạ Hồ Tinh → mở trang trum_ho_tinh.
-func test_trang_chuong_2_mo_theo_su_kien_loi(t: Object) -> bool:
+func test_trang_chuong_5_mo_theo_su_kien(t: Object) -> bool:
 	var chuong: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chuong.json"))
 	var quai: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/quai.json"))
 	for q: Dictionary in quai["quai"]:
-		if int(q.get("chuong", 0)) > 2 or str(q["id"]) == "oc_con":
-			continue
+		if str(q["id"]) == "rom_chay":
+			continue   # quái phụ (minion) không có trang — như oc_con ở bản gốc
 		var got := ThuTich.event_ids({"type": Events.ENEMY_SPAWN_STARTED, "uid": 1, "kind": str(q["id"]), "elite": false, "boss": false})
 		t.eq(",".join(got), "quai_%s" % q["id"], "gặp %s mở trang quái" % q["id"])
 	for c: Dictionary in chuong["chuong"]:
-		if int(c["id"]) > 2:
-			continue
 		var sub := ThuTich.event_ids({"type": Events.BOSS_DEFEATED, "uid": 1, "kind": str(c["trum_phu"]), "sub_boss": true})
 		t.eq(",".join(sub), "trum_phu_%s" % c["trum_phu"], "hạ trùm phụ chương %d" % int(c["id"]))
 		var boss := ThuTich.event_ids({"type": Events.BOSS_DEFEATED, "uid": 1, "kind": str(c["trum"]), "sub_boss": false})
 		t.eq(",".join(boss), "trum_%s" % c["trum"], "hạ trùm chương %d" % int(c["id"]))
-	# Lượt thật: chương 2 vào thẳng phòng 20 (như --phong=20 trum_ho_tinh.txt), bất tử, bot demo đánh tới khi hạ Hồ Tinh.
+	# Lượt thật: chương 5 vào thẳng phòng 20, bất tử, bot demo đánh tới khi hạ Yêu Khói Binh.
 	var st := RunState.new()
 	st.seed_value = 5
-	st.chapter = 2
+	st.chapter = 5
 	st.debug = {"bat_tu": true, "phong_dau": 20, "ky_nang": "tr_toc_danh,tr_toc_danh,tr_toc_danh,tr_chi_mang,tr_chi_mang,tr_chi_mang," +
 		"tr_tram_yeu,kim_da_tia,kim_da_tia,kim_xuyen_giap,kim_lien_xa,hoa_lua_thieu"}
 	var w := World.new()
@@ -250,8 +242,8 @@ func test_trang_chuong_2_mo_theo_su_kien_loi(t: Object) -> bool:
 	var p := _profile()
 	var opened := ThuTich.record_events(p, w.take_events())
 	var pilot := DemoPilot.new()
-	for i in 60 * 400:
-		if w.is_over() or opened.has("trum_ho_tinh"):
+	for i in 60 * 600:   # Yêu Khói Binh 7.000 máu + pha khói nửa đòn: pilot cần ~430 s (đo thật: 400 s còn 112 máu)
+		if w.is_over() or opened.has("trum_yeu_khoi_binh"):
 			break
 		if w.is_awaiting():
 			var d := pilot.poll_decision(w)
@@ -260,5 +252,5 @@ func test_trang_chuong_2_mo_theo_su_kien_loi(t: Object) -> bool:
 			opened.append_array(ThuTich.record_events(p, w.take_events()))
 			continue
 		opened.append_array(ThuTich.record_events(p, w.step(pilot.next_frame(w))))
-	t.check(opened.has("trum_ho_tinh"), "lượt thật hạ Hồ Tinh mở trang trum_ho_tinh (%s, %d s)" % [",".join(opened), w.step_index / 60])
+	t.check(opened.has("trum_yeu_khoi_binh"), "lượt thật hạ Yêu Khói Binh mở trang trum_yeu_khoi_binh (%s, %d s)" % [",".join(opened), w.step_index / 60])
 	return true
