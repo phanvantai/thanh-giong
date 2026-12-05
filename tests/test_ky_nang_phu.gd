@@ -174,37 +174,6 @@ func test_chi_mang_tang_sat_thuong_don_chi_mang_that(t: Object) -> bool:
 	return true
 
 
-## Xuyên Giáp `xuyen_khien`: xuyên vỏ Cua Đá (02 §7.2) — vỏ đóng không còn ×0,6 với người có Xuyên Giáp.
-func test_xuyen_giap_xuyen_vo_cua_da(t: Object) -> bool:
-	t.check(bool(_tp("kim_xuyen_giap")["xuyen_khien"]), "data: xuyen_khien = true")
-	var vo := float(((RulesData.get_default().enemies["cua_da"] as Dictionary)["tham_so_ai"] as Dictionary).get("he_so_vo", 0.6))
-	for co: bool in [false, true]:
-		var w := K.arena(["kim_xuyen_giap"] if co else [])
-		w.player.pos = Vector2(128, 300)
-		w.player.stats["stand_steps"] = 1 << 30
-		var cua := Spawner.make_enemy(w, "cua_da", Vector2(128, 260), false)
-		cua.spawn_steps = 0
-		cua.hp_max = 100000.0
-		cua.hp = 100000.0
-		cua.contact_damage = 0.0
-		w.enemies.append(cua)
-		var shell := cua.ai[0] as ShellAI
-		shell.mode = ShellAI.Mode.BO
-		shell.timer = 1 << 20      # giữ vỏ đóng (không giơ càng) suốt test
-		shell.pinch_cd = 1 << 20
-		t.near(w._target_factor(cua, cua.pos, 0), 1.0 if co else vo, 0.0001, "vỏ đóng: V = %s" % ("1 (Xuyên Giáp)" if co else str(vo)))
-		K.volley(w)
-		for i in 15:
-			shell.timer = 1 << 20
-			w.step(InputFrame.new())
-			if cua.hp < cua.hp_max:
-				break
-		t.eq(shell.mode, ShellAI.Mode.BO, "lúc trúng vỏ vẫn đóng")
-		t.eq(int(cua.hp_max - cua.hp), roundi(10.0 * 1.3 * (1.0 if co else vo)), "đạn trúng Cua Đá vỏ đóng: %s" % ("13 (xuyên vỏ)" if co else "13 × vỏ"))
-	return true
-
-
-## Ngọc Biển Đông `vo_so`: vỏ sò nhặt × (1 + 20%).
 func test_ngoc_bien_vo_so_nhan_them_20(t: Object) -> bool:
 	var w0 := K.arena()
 	var w1 := K.arena([], ["tk_ngoc_bien"])

@@ -214,7 +214,7 @@ func test_stat_skills(t: Object) -> bool:
 	w = arena(["tr_toc_danh", "tr_toc_danh"])
 	t.near(float(w.player.stats["attack_speed"]), 1.2 * 0.85 * 1.3, 0.0001, "Tốc Đánh ×2: 1,2 × 0,85 × 1,30 = 1,326 đòn/s")
 	w = arena(["tr_buoc_nhanh"])
-	t.near(float(w.player.stats["move_speed"]), 72.0 * 1.15, 0.0001, "Bước Nhanh +15%")
+	t.near(float(w.player.stats["move_speed"]), 84.0 * 1.15, 0.0001, "Bước Nhanh +15% (Gióng 84)")
 	w = arena(["tr_chi_mang"], [], 1, {}, false)
 	t.near(float(w.player.stats["crit_chance"]), 0.15, 0.0001, "Chí Mạng: 5% + 10%")
 	t.near(float(w.player.stats["crit_bonus"]), 0.25, 0.0001, "Chí Mạng: +25% sát thương chí mạng")
@@ -547,16 +547,16 @@ func test_tram_yeu(t: Object) -> bool:
 
 func test_vay_rong(t: Object) -> bool:
 	var w := arena([], ["tk_vay_rong"])
-	t.eq(w.player.hp_max, 120, "Vảy Rồng Mẹ: +20 máu tối đa")
-	t.eq(w.player.hp, 120, "phần máu mới đầy")
+	t.eq(w.player.hp_max, 100, "Vảy Rồng Mẹ: +20 máu tối đa (80 + 20)")
+	t.eq(w.player.hp, 100, "phần máu mới đầy")
 	w.damage_player(10.0, "dan", w.player.pos)
-	t.eq(w.player.hp, 112, "giảm 20% sát thương nhận: 10 → 8")
+	t.eq(w.player.hp, 92, "giảm 20% sát thương nhận: 10 → 8")
 	# Qua lưu đầu phòng: máu tối đa giữ, không cộng lần nữa.
 	w.state.room_index = 2
 	w._enter_room(w.step_index)
 	var w2 := World.new()
 	w2.restore(str_to_var(var_to_str(w.room_snapshot)))
-	t.eq(w2.player.hp_max, 120, "tải lại: máu tối đa 120 (không cộng đôi)")
+	t.eq(w2.player.hp_max, 100, "tải lại: máu tối đa 100 (không cộng đôi)")
 	t.near(float(w2.player.stats["reduce_pct"]), 0.2, 0.0001, "tải lại: giảm 20%")
 	return true
 

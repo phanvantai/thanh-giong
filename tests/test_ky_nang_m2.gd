@@ -83,29 +83,29 @@ func test_hoi_xuan(t: Object) -> bool:
 		var w := K.arena(ids)
 		w.player.hp = 20
 		w.skill_effects.call("on_room_clear", w)
-		t.eq(w.player.hp, 20 + roundi(100.0 * 0.06 * n), "Hồi Xuân ×%d: sạch phòng hồi %d%%" % [n, 6 * n])
+		t.eq(w.player.hp, 20 + roundi(80.0 * 0.06 * n), "Hồi Xuân ×%d: sạch phòng hồi %d%%" % [n, 6 * n])
 	return true
 
 
 func test_mau_cay_va_nui_vung(t: Object) -> bool:
 	var w := K.arena(["moc_mau_cay"])
-	t.eq(w.player.hp_max, 120, "Máu Cây: +20% máu gốc")
-	t.eq(w.player.hp, 120, "hồi đúng lượng đó")
+	t.eq(w.player.hp_max, 96, "Máu Cây: +20% máu gốc (80 × 20% = 16)")
+	t.eq(w.player.hp, 96, "hồi đúng lượng đó")
 	w = K.arena(["moc_mau_cay", "moc_mau_cay", "tho_nui_vung"])
-	t.eq(w.player.hp_max, 100 + 20 + 20 + 40, "Máu Cây ×2 + Núi Vững: +40 +40")
-	# Máu gốc + Mặt Trống (Thân Rồng cấp 2 = +15, 28/10 lượt 2): +20% × 115 = 23.
+	t.eq(w.player.hp_max, 80 + 16 + 16 + 40, "Máu Cây ×2 + Núi Vững: +32 +40")
+	# Máu gốc + Mặt Trống (Thân Rồng cấp 2 = +15, 28/10 lượt 2): +20% × 95 = 19.
 	w = K.arena([], [], 1, _ho_so({"mt_mau": 2}))
 	var before := w.player.hp_max
 	w.skills.add("moc_mau_cay")
 	w.skill_effects.call("on_pick", w, "moc_mau_cay")
-	t.eq(w.player.hp_max - before, 23, "Máu Cây tính trên máu gốc + Mặt Trống (115 × 20%)")
+	t.eq(w.player.hp_max - before, 19, "Máu Cây tính trên máu gốc + Mặt Trống (95 × 20%)")
 	# Tải lại đầu phòng: không cộng lần nữa.
 	w = K.arena(["moc_mau_cay"])
 	w.state.room_index = 2
 	w._enter_room(w.step_index)
 	var w2 := World.new()
 	w2.restore(str_to_var(var_to_str(w.room_snapshot)))
-	t.eq(w2.player.hp_max, 120, "tải lại: máu tối đa 120")
+	t.eq(w2.player.hp_max, 96, "tải lại: máu tối đa 96")
 	return true
 
 
@@ -133,13 +133,13 @@ func test_hut_nhua(t: Object) -> bool:
 	w.player.hp = 50
 	var e := K.dummy(w, Vector2(128, 150), 1.0)
 	w.kill_enemy(e)
-	t.eq(w.player.hp, 50 + roundi(1.5), "Hút Nhựa ×1: hạ quái hồi 1,5% (làm tròn 2)")
+	t.eq(w.player.hp, 50 + 1, "Hút Nhựa ×1: hạ quái hồi 1,5% của 80 = 1,2 → 1")
 	for i in 20:
 		w.kill_enemy(K.dummy(w, Vector2(128, 150), 1.0))
-	t.eq(w.player.hp, 50 + 15, "mỗi phòng tối đa 15%")
+	t.eq(w.player.hp, 50 + 12, "mỗi phòng tối đa 15% (của 80 = 12)")
 	w.skill_effects.call("on_room_start", w)
 	w.kill_enemy(K.dummy(w, Vector2(128, 150), 1.0))
-	t.eq(w.player.hp, 65 + 2, "phòng mới: trần đặt lại")
+	t.eq(w.player.hp, 62 + 1, "phòng mới: trần đặt lại")
 	var b := K.dummy(w, Vector2(128, 150), 1.0)
 	b.boss = true
 	var hp1 := w.player.hp
@@ -148,7 +148,7 @@ func test_hut_nhua(t: Object) -> bool:
 	w = K.arena(["moc_hut_nhua", "moc_hut_nhua"])
 	w.player.hp = 50
 	w.kill_enemy(K.dummy(w, Vector2(128, 150), 1.0))
-	t.eq(w.player.hp, 50 + roundi(2.5), "Hút Nhựa ×2: 2,5%")
+	t.eq(w.player.hp, 50 + 2, "Hút Nhựa ×2: 2,5% của 80 = 2")
 	return true
 
 
@@ -187,7 +187,7 @@ func test_re_troi(t: Object) -> bool:
 func test_khien_dat(t: Object) -> bool:
 	var w := K.arena(["tho_khien_dat"])
 	t.check(not w.damage_player(10.0, "dan", w.player.pos), "khiên chặn trọn đòn đầu")
-	t.eq(w.player.hp, 100, "không mất máu")
+	t.eq(w.player.hp, 80, "không mất máu (đầy 80)")
 	w.player.invuln_steps = 0
 	t.check(w.damage_player(10.0, "dan", w.player.pos), "khiên đã vỡ: đòn sau trúng")
 	K.dummy(w, Vector2(128, 60))   # còn quái → khiên hồi theo giờ
@@ -211,7 +211,7 @@ func test_da_dong(t: Object) -> bool:
 	var w := K.arena(["tho_da_dong", "tho_da_dong", "tho_da_dong"])
 	t.near(float(w.player.stats["reduce_pct"]), 0.3, 0.0001, "Da Đồng ×3: giảm 30% (20/10: 10% mỗi lần, từ 8%)")
 	w.damage_player(50.0, "dan", w.player.pos)
-	t.eq(w.player.hp, 100 - 35, "50 × 0,70 = 35")
+	t.eq(w.player.hp, 80 - 35, "50 × 0,70 = 35")
 	return true
 
 
@@ -377,7 +377,7 @@ func test_giap_dong(t: Object) -> bool:
 	w = K.arena(["sk_tho_kim", "tho_khien_dat"])
 	before = w.player_bullets.count
 	w.damage_player(10.0, "dan", w.player.pos)
-	t.eq(w.player.hp, 100, "khiên chặn")
+	t.eq(w.player.hp, 80, "khiên chặn (đầy 80)")
 	t.eq(w.player_bullets.count - before, 8, "khiên chặn đòn → vẫn tỏa mảnh")
 	return true
 
@@ -403,17 +403,17 @@ func test_chieng_dong(t: Object) -> bool:
 
 func test_long_chim_lac_ngoc_bien(t: Object) -> bool:
 	var w := K.arena(["tr_buoc_nhanh", "tr_hoi_rong"], ["tk_long_chim_lac"])
-	t.near(float(w.player.stats["move_speed"]), 72.0 * (1.0 + 0.15 + 0.15), 0.0001, "Bước Nhanh + Lông Chim Lạc cộng (Σ%tốc_chạy)")
+	t.near(float(w.player.stats["move_speed"]), 84.0 * (1.0 + 0.15 + 0.15), 0.0001, "Bước Nhanh + Lông Chim Lạc cộng (Σ%tốc_chạy)")
 	t.near(float(w.player.stats["lk_mult"]), 1.0 + 0.4 + 0.5, 0.0001, "Hơi Rồng + Lông Chim Lạc: Long Khí ×1,9")
 	w = K.arena([], ["tk_ngoc_bien"])
 	t.near(float(w.player.stats["shell_pct"]), 0.2, 0.0001, "Ngọc Biển Đông: vỏ sò +20%")
 	w.player.hp = 50
 	w.room.room_type = "chien_dau"
 	w.skill_effects.call("on_room_clear", w)
-	t.eq(w.player.hp, 58, "sạch phòng chiến đấu hồi 8%")
+	t.eq(w.player.hp, 56, "sạch phòng chiến đấu hồi 8% (của 80 = 6,4 → 6)")
 	w.room.room_type = "phu"
 	w.skill_effects.call("on_room_clear", w)
-	t.eq(w.player.hp, 58, "phòng trùm phụ: không hồi")
+	t.eq(w.player.hp, 56, "phòng trùm phụ: không hồi")
 	return true
 
 
