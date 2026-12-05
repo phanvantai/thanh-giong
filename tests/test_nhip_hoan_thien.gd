@@ -48,7 +48,7 @@ func test_luat_dot_ke_theo_phong_va_mac_dinh(t: Object) -> bool:
 ## Data thật: mọi hàng chia_dot_theo_phong khớp số đợt của phòng đó ở mọi chương (không thì hàng vô tác dụng, im lặng).
 func test_data_chia_dot_khop_so_dot_chuong(t: Object) -> bool:
 	var r := RulesData.get_default()
-	for ch: int in [1, 2, 3]:
+	for ch: int in [5]:
 		var waves: Array = r.chapter(ch).get("so_dot", [])
 		var rows: Array = (r.budget.get("chia_dot_theo_phong", []) as Array) + (r.chapter(ch).get("chia_dot_theo_phong", []) as Array)
 		for row: Array in rows:
@@ -64,11 +64,15 @@ func test_dot_ke_cho_theo_so_quai_con(t: Object) -> bool:
 	var at := {}
 	for n: int in [3, 0]:
 		var r := rules_with({"dot_ke_theo_phong": [[2, 2, n, 30.0]], "chia_dot_theo_phong": [[2, 2, [0.6, 0.6]]]})
-		(r.chapters[1] as Dictionary)["so_dot"] = [1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0]
+		(r.chapters[5] as Dictionary)["so_dot"] = [1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0]
 		var w := World.new()
-		w.start(CoreT.header(5, {"go_loi": {"phong_dau": 2}}), r)
+		w.start(CoreT.header(5, {"go_loi": {"phong_dau": 2, "bat_tu": true}}), r)
 		var spawned := -1
 		for i in 3600:
+			if i == 30:
+				for e: Enemy in w.enemies.duplicate():
+					if e.alive:
+						w.kill_enemy(e)   # dọn sóng 1: ca N=0 phải chờ tới đây, ca N=3 (còn 2 quái ≤ 3) hiện ngay từ đầu
 			var ev := w.step(InputFrame.new())
 			for e in ev:
 				if e["type"] == Events.WAVE_SPAWNED and int(e.get("wave", 0)) == 2:
@@ -84,13 +88,17 @@ func test_dot_ke_cho_theo_so_quai_con(t: Object) -> bool:
 ## Nghỉ G giây giữa hai đợt (dot_ke_theo_phong cột 5): hết quái đợt 1 → đợt 2 hiện sau đúng G giây, phòng chưa "sạch" trong lúc nghỉ.
 func test_nghi_giua_hai_dot(t: Object) -> bool:
 	var r := rules_with({"dot_ke_theo_phong": [[2, 2, 0, 60.0, 2.0]], "chia_dot_theo_phong": [[2, 2, [0.6, 0.6]]]})
-	(r.chapters[1] as Dictionary)["so_dot"] = [1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0]
+	(r.chapters[5] as Dictionary)["so_dot"] = [1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 0]
 	var w := World.new()
-	w.start(CoreT.header(5, {"go_loi": {"phong_dau": 2}}), r)
+	w.start(CoreT.header(5, {"go_loi": {"phong_dau": 2, "bat_tu": true}}), r)
 	var empty_at := -1
 	var spawned := -1
 	var cleared_early := false
 	for i in 5400:
+		if i == 30:
+			for e: Enemy in w.enemies.duplicate():
+				if e.alive:
+					w.kill_enemy(e)   # dọn sóng 1 ở mốc cố định để đo đúng 2 s nghỉ
 		var ev := w.step(InputFrame.new())
 		if empty_at < 0 and w.room.wave_index == 1 and w.alive_enemy_count(false) == 0:
 			empty_at = i
@@ -221,29 +229,8 @@ func test_rong_lao_cu_cuoi_ve_trum(t: Object) -> bool:
 	return true
 
 
-func test_ma_troi_tinh_anh_cho_truoc_khi_ban(t: Object) -> bool:
-	var res := {}
-	for elite: bool in [false, true]:
-		var w := sandbox(3, {"chuong": 2})
-		var e := Spawner.make_enemy(w, "ma_troi", Vector2(128, 120), elite)
-		w.add_enemy(e)
-		var appear := -1
-		var shot := -1
-		for i in 900:
-			var before := w.enemy_bullets.count
-			var ev := w.step(InputFrame.new())
-			for x in ev:
-				if x["type"] == Events.ENEMY_ACTION and str(x.get("action", "")) == "hien" and appear < 0:
-					appear = i
-			if appear >= 0 and w.enemy_bullets.count > before and shot < 0:
-				shot = i
-			if shot >= 0:
-				break
-		res[elite] = shot - appear if appear >= 0 and shot >= 0 else -1
-	t.eq(int(res[false]), 0, "quái thường: bắn ngay bước hiện")
-	t.eq(int(res[true]), World.steps(0.25), "Tinh Anh: bắn sau 0,25 s (15 bước)")
-	return true
-
+## ĐÃ GỠ (fork ngày 1): test "Ma Trơi Tinh Anh chờ 0,25 s trước khi bắn" — cơ chế tre_ban_tinh_anh
+## chỉ có ở Ma Trơi (đã cắt); quái AmbushAI còn lại của fork (Mối Đất) có dan = null, không bắn viên nào.
 
 class CoreT:
 	static func header(seed_v: int, extra: Dictionary = {}) -> Dictionary:
