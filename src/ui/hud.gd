@@ -44,18 +44,6 @@ const HINT_TEXTS := {
 	"mieu": ["ui.goi_y.mieu", "Miếu — đi tới bàn thờ để dâng hương"],
 	"tinh_anh": ["ui.goi_y.tinh_anh", "Quái viền son là Tinh Anh: khỏe hơn, rơi nhiều sò hơn"],
 	"trum_phu": ["ui.goi_y.trum_phu", "Trùm phụ: né vạch son, đánh lúc nó trồi lên"],
-	"sat_nung": ["ui.goi_y.sat_nung", "Nhặt sắt nung ở lò, ném vào miệng Ngư Tinh!"],
-	"trum_ngu_tinh": ["ui.goi_y.trum_ngu_tinh", "Ngư Tinh hở đầu khi trườn lên bờ hay há miệng — đánh vào miệng há gấp ba"],
-	"trum_ngu_tinh_pha_2": ["ui.goi_y.trum_ngu_tinh_pha_2", "Sàn đỏ chừa một khe xanh — vào khe trước khi sóng quét; tù và rúc là Cá Kiếm tới"],
-	"trum_cao_ba_duoi": ["ui.goi_y.trum_cao_ba_duoi", "Bản thật có lửa ở 3 chóp đuôi — đánh bản giả là nổ lửa"],
-	"trum_ho_tinh": ["ui.goi_y.trum_ho_tinh", "Lửa cáo đuổi theo nhưng quay chậm — chạy vòng, dụ nó đâm cột"],
-	"trum_ho_tinh_pha_2": ["ui.goi_y.trum_ho_tinh_pha_2", "Bản thật có lửa cáo sau lưng — áp sát nó; bắn bản giả là hồi máu cho Hồ Tinh"],
-	"trum_ho_tinh_pha_3": ["ui.goi_y.trum_ho_tinh_pha_3", "Đứng trong nước đánh nhanh hơn — dụ Hồ Tinh xuống nước: nó chậm và nhận thêm đòn"],
-	"trum_ret_tinh": ["ui.goi_y.trum_ret_tinh", "Rết rẽ là 3 đốt cuối bắn ngang — đứng dọc theo thân; thấy vòng đỏ thì chạy ra"],
-	"trum_moc_tinh": ["ui.goi_y.trum_moc_tinh", "Đánh đủ bốn trống đồng để phá giáp Mộc Tinh!"],
-	"trum_moc_tinh_pha_3": ["ui.goi_y.trum_moc_tinh_pha_3", "Mộc Tinh đuổi theo — chạy vòng quanh trống; đủ bốn trống nó choáng 3 s"],
-	"trum_giao_long": ["ui.goi_y.trum_giao_long", "Giao Long lặn chỉ chịu nửa đòn — chạm chum mực đang sáng để mang Hình Rồng!"],
-	"trum_giao_long_pha_3": ["ui.goi_y.trum_giao_long_pha_3", "Rắn Suối kéo tới — chum mực sáng lại nhanh hơn, giữ Hình Rồng"],
 	"trum_yeu_khoi_binh": ["ui.goi_y.trum_yeu_khoi_binh", "Tới bụi tre đang sáng để nhổ Tre Ngà — có Tre Ngà, Yêu Khói Binh chịu đòn gấp rưỡi!"],
 	"trum_yeu_khoi_binh_pha_2": ["ui.goi_y.trum_yeu_khoi_binh_pha_2", "Khói dày — Yêu Khói Binh chỉ chịu nửa đòn, trừ khi có Tre Ngà"],
 	"trum_yeu_khoi_binh_pha_3": ["ui.goi_y.trum_yeu_khoi_binh_pha_3", "Lốc Lửa kéo tới — bụi tre sáng lại nhanh hơn, giữ Tre Ngà"],
@@ -64,8 +52,8 @@ const HINT_TEXTS := {
 ## Story 007 (chơi thử chương 2 lượt 2 A lỗi 1): gợi ý pha 2 Hồ Tinh "Bản thật có lửa cáo sau lưng…" xếp sau dải "Hồ Tinh nổi giận!"
 ## nên hiện lúc bản giả đã tan. Gợi ý trong HINT_ON_ACTION hiện ở `enemy_action` đó (bản giả vừa hiện) thay vì lúc đổi pha; gợi ý trong
 ## HINT_NEEDS_KIND đang hiện mà không còn quái loại đó thì tắt sớm.
-const HINT_ON_ACTION := {"trum_ho_tinh_pha_2": "hoa_nguoi"}
-const HINT_NEEDS_KIND := {"trum_ho_tinh_pha_2": "ho_tinh_gia"}
+const HINT_ON_ACTION := {}
+const HINT_NEEDS_KIND := {}
 ## Gợi ý theo trùm (05 §7.3; chơi thử story 005: Cáo Ba Đuôi hiện câu "trồi lên" của Thuồng Luồng): `assets/data/meo.json` › `goi_y_trum`
 ## › <loại trùm> › `mo_dau` (trùm hiện) / `pha_<N>` (sang pha N) = id trong HINT_TEXTS. Trùm không có mục thì không gợi ý.
 const TIPS_PATH := "res://assets/data/meo.json"

@@ -323,7 +323,7 @@ func test_khoa_dung_khi_chay_co_trong_csv(t: Object) -> bool:
 			total += 1
 			t.check(keys.has(k), "khóa động %s (mẫu '%s') không có trong chuoi.csv" % [k, pattern])
 	t.check(total > 300, "liệt kê được khóa động (%d)" % total)
-	t.check((table["<ten_pha>"] as Array).size() >= 9, "đọc được ten_pha của 3 trùm chương")
+	t.check((table["<ten_pha>"] as Array).size() >= 3, "đọc được ten_pha của trùm chương 5 (Yêu Khói Binh 3 pha)")
 	return true
 
 
@@ -404,7 +404,7 @@ func test_du_lieu_vi_en_day_du(t: Object) -> bool:
 			var inline: Variant = (e as Dictionary).get(str(field))
 			var ok := keys.has(str(kh[field])) or (inline is Dictionary and not _blank(inline.get("vi")) and not _blank(inline.get("en")))
 			t.check(ok, "truyen.json %s.khoa.%s = '%s': không có trong csv và không có chữ tại chỗ" % [e.get("id", "?"), field, kh[field]])
-	t.check(refs >= 26, "truyen.json: 13 mục × khoa ten / loi (%d)" % refs)
+	t.check(refs >= 10, "truyen.json: 5 mục × khoa ten / loi (%d)" % refs)
 	return true
 
 
