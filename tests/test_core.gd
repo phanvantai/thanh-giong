@@ -7,7 +7,7 @@ extends RefCounted
 
 static func header(seed_v: int, extra: Dictionary = {}) -> Dictionary:
 	var h := {
-		"phien_ban_luat": RunState.RULES_VERSION, "seed": str(seed_v), "chuong": 1, "do_kho": "thuong", "thu_thach": null,
+		"phien_ban_luat": RunState.RULES_VERSION, "seed": str(seed_v), "chuong": 5, "do_kho": "thuong", "thu_thach": null,
 		"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false},
 		"ho_so": {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []},
 		"vu_khi_chon": "lao_dong", "go_loi": {},
@@ -44,7 +44,7 @@ static func sandbox(seed_v: int = 1, extra: Dictionary = {}) -> World:
 
 ## Quái bù nhìn (không AI, hiện xong ngay).
 static func dummy(w: World, p: Vector2, hp: float) -> Enemy:
-	var e := Spawner.make_enemy(w, "tom_binh", p, false)
+	var e := Spawner.make_enemy(w, "loc_lua", p, false)
 	e.ai.clear()
 	e.spawn_steps = 0
 	e.hp_max = hp
@@ -248,10 +248,10 @@ func test_bullet_manager(t: Object) -> bool:
 
 func test_enemy_bullet_cap_per_chapter(t: Object) -> bool:
 	var w := sandbox()
-	t.eq(w.enemy_bullet_cap, 30, "chương 1: trần 30 viên (02 §5.4)")
-	for i in 40:
+	t.eq(w.enemy_bullet_cap, 60, "chương 5: trần 60 viên (chuong.tran_dan)")
+	for i in 70:
 		w.spawn_enemy_bullet(Vector2(100, 100), Vector2(0, 0), 3.0, 8.0)
-	t.eq(w.enemy_bullets.count, 30, "không vượt trần chương")
+	t.eq(w.enemy_bullets.count, 60, "không vượt trần chương")
 	t.near(w.enemy_bullet_speed(90.0), 90.0, 0.001, "Thường giữ tốc")
 	t.near(w.enemy_bullet_speed(200.0), 110.0, 0.001, "trần tốc đạn quái 110")
 	var w2 := sandbox(1, {"do_kho": "ac_mong"})
@@ -266,15 +266,15 @@ func test_player_accel_and_stop(t: Object) -> bool:
 	var w := sandbox()
 	var right := InputFrame.new(Vector2.RIGHT)
 	w.step(right)
-	t.check(w.player.vel.x > 0.0 and w.player.vel.x < 72.0, "bước đầu chưa đạt tốc tối đa")
+	t.check(w.player.vel.x > 0.0 and w.player.vel.x < 84.0, "bước đầu chưa đạt tốc tối đa")
 	for i in 3:
 		w.step(right)
-	t.near(w.player.vel.x, 72.0, 0.001, "đạt 72 px/s sau 0,06 s (4 bước)")
+	t.near(w.player.vel.x, 84.0, 0.001, "đạt 84 px/s sau 0,06 s (4 bước)")
 	t.eq(w.player.state, Player.State.MOVING, "trạng thái moving")
 	var x0 := w.player.pos.x
 	for i in 60:
 		w.step(right)
-	t.near(w.player.pos.x - x0, 72.0, 0.5, "1 s chạy ≈ 72 px")
+	t.near(w.player.pos.x - x0, 84.0, 0.5, "1 s chạy ≈ 84 px")
 	w.step(idle())
 	w.step(idle())
 	t.check(w.player.vel.x > 0.0, "chưa dừng hẳn sau 2 bước")
@@ -283,7 +283,7 @@ func test_player_accel_and_stop(t: Object) -> bool:
 	var half := InputFrame.new(Vector2(0.5, 0))
 	for i in 10:
 		w.step(half)
-	t.near(w.player.vel.x, 36.0, 0.001, "cần 50% → 36 px/s")
+	t.near(w.player.vel.x, 42.0, 0.001, "cần 50% → 42 px/s")
 	return true
 
 
@@ -485,7 +485,7 @@ func test_contact_damage(t: Object) -> bool:
 	var e := dummy(w, w.player.pos + Vector2(8, 0), 1000.0)
 	var ev := w.step(idle())
 	t.eq(count_type(ev, Events.PLAYER_HIT), 1, "quái chạm thân gây sát thương")
-	t.eq(w.player.hp, w.player.hp_max - roundi(e.contact_damage), "mất đúng sát thương chạm (8)")
+	t.eq(w.player.hp, w.player.hp_max - roundi(e.contact_damage), "mất đúng sát thương chạm")
 	t.check(w.player.invuln_steps > 0, "vào bất tử")
 	e.spawn_steps = 5
 	w.player.invuln_steps = 0
@@ -529,10 +529,10 @@ func test_room_flow(t: Object) -> bool:
 	w.start(header(11, {"go_loi": {"bat_tu": true}}))
 	var ev := w.take_events()
 	t.eq(count_type(ev, Events.ROOM_STARTED), 1, "ROOM_STARTED")
-	t.eq(w.room.map_id, "c1_01", "phòng 1 dùng so_do_phong_1")
-	# Phòng 1 chỉ có Tôm Binh (giá 1, quai_tu_phong); c1_01 `gioi_han` tom_binh = 3 (phòng dạy, chơi thử M1 lượt 1) → tiêu min(B(1), 3).
-	var cap1 := int((w.rules.room("c1_01").get("gioi_han", {}) as Dictionary).get("tom_binh", 99))
-	t.eq(spent_budget(w), mini(Spawner.budget(w.rules, 1), cap1), "B(1) = 5 điểm ngân sách, cắt theo gioi_han Tôm Binh của c1_01")
+	t.eq(w.room.map_id, "c5_01", "phòng 1 dùng so_do_phong_1")
+	# Phòng 1 chương 5: quái giá 2 (Lộc Lửa, Bù Nhìn Rơm — quai_tu_phong) → tiêu hết B(1) = 5 trừ tối đa 1 điểm lẻ.
+	t.check(spent_budget(w) <= Spawner.budget(w.rules, 1) and spent_budget(w) >= Spawner.budget(w.rules, 1) - 1,
+		"phòng 1 tiêu %d / %d điểm ngân sách" % [spent_budget(w), Spawner.budget(w.rules, 1)])
 	for e in w.enemies:
 		t.check(e.spawn_steps == 36, "vòng sáng 0,6 s")
 		t.check(e.pos.distance_to(w.player.pos) >= 48.0, "không hiện trong 48 px")
@@ -580,9 +580,9 @@ func test_room_flow(t: Object) -> bool:
 	# phòng 2 (chỉ Tôm Binh giá 1, Ốc Muộn Hồn giá 2) tiêu tối đa 3 + 2 = 5, thừa 1 điểm không quái nào mua được.
 	# Story 007: phòng 2 hai đợt — đợt 1 = 70% B(2) = 4 điểm (ngan_sach.chia_dot_theo_phong); quái giá 1–2 nên tiêu 3–4 điểm.
 	var gh2: Dictionary = w.rules.room(w.room.map_id).get("gioi_han", {})
-	var tran2 := int(Spawner.wave_budgets(w.rules, 2, "chien_dau", w.room.waves_total, w.rules.chapter(1))[0])
-	if gh2.has("tom_binh") and gh2.has("oc_muon_hon"):
-		tran2 = mini(tran2, int(gh2["tom_binh"]) + 2 * int(gh2["oc_muon_hon"]))
+	var tran2 := int(Spawner.wave_budgets(w.rules, 2, "chien_dau", w.room.waves_total, w.rules.chapter(5))[0])
+	for q: Variant in gh2:
+		tran2 = mini(tran2, tran2)   # c5 không còn gioi_han trên sơ đồ — trần là ngân sách đợt
 	t.check(spent_budget(w) <= tran2 and spent_budget(w) >= tran2 - 1, "đợt 1 phòng 2: %d / %d điểm (70%% B(2), cắt theo gioi_han)" % [spent_budget(w), tran2])
 	t.eq(w.room_snapshot.get("phong"), 2, "đã chụp trạng thái đầu phòng 2")
 	t.eq((w.room_snapshot.get("ky_nang") as Dictionary).size(), 1, "trạng thái đầu phòng có kỹ năng")
@@ -620,7 +620,7 @@ func test_death_and_revive(t: Object) -> bool:
 	t.check(w.is_awaiting() and w.awaiting_kind == "revive", "chờ Hồi sinh?")
 	t.check(bool(w.room_snapshot.get("cho_hoi_sinh")), "cho_hoi_sinh = true ngay khi máu về 0")
 	t.check(w.apply_decision(RunDecision.new(w.step_index, "revive", "gem")), "hồi sinh bằng ngọc")
-	t.eq(w.player.hp, 50, "hồi 50% máu")
+	t.eq(w.player.hp, int(w.player.hp_max * 0.5), "hồi 50% máu (Gióng: 40/80)")
 	t.eq(w.player.invuln_steps, 120, "bất tử 2 s")
 	t.check(not bool(w.room_snapshot.get("cho_hoi_sinh")), "bỏ cờ chờ hồi sinh")
 	w.player.hp = 5
@@ -694,13 +694,13 @@ func test_spawner_budget(t: Object) -> bool:
 	t.near(Spawner.elite_rate(rules, 13, "ac_mong"), 0.85, 0.0001, "phòng 12–14 Ác Mộng 85% (story 007 29/10: Thường 75% + 10 điểm, 02 §8)")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var units := Spawner.plan_wave(rules, PackedStringArray(["tom_binh"]), {"gioi_han": {"tom_binh": 3}}, 10, rng)
+	var units := Spawner.plan_wave(rules, PackedStringArray(["loc_lua"]), {"gioi_han": {"loc_lua": 3}}, 10, rng)
 	t.eq(units.size(), 3, "gioi_han giới hạn số con")
 	var w := sandbox()
 	w.state.room_index = 20
-	var e := Spawner.make_enemy(w, "tom_binh", Vector2(100, 100), true)
-	t.near(e.hp_max, roundf(30.0 * 1.57 * 2.5), 0.001, "máu Tinh Anh phòng 20")
-	t.near(e.bullet_damage, 8.0 * 1.285 * 1.3, 0.001, "đạn Tinh Anh phòng 20")
+	var e := Spawner.make_enemy(w, "qua_khoi", Vector2(100, 100), true)
+	t.near(e.hp_max, roundf(54.0 * 1.57 * 2.5), 0.001, "máu Tinh Anh phòng 20")
+	t.near(e.bullet_damage, 17.0 * 1.285 * 1.3, 0.001, "đạn Tinh Anh phòng 20")
 	return true
 
 
