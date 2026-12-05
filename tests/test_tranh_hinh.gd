@@ -5,9 +5,8 @@ extends RefCounted
 ## Lời kết (`ket`) không có hình (hinh = null, thẻ chữ của story_viewer).
 
 const CO := Vector2i(1024, 768)
-const CO_HINH: PackedStringArray = ["t1_len_bo", "t2_ba_khuc", "t3_hang_cao", "t4_dam_xac_cao", "t5_cay_quy", "t6_chieng_trong",
-		"t7_day_dan", "t8_au_co", "t9_chia_con", "t10_phong_chau", "t11_ben_yen", "t12_xam_minh"]   # t9–t12: bản 1.1, kgd_tranh_c4.py
-const MAU_IMPORT := "res://assets/tranh/t1_len_bo.png.import"
+const CO_HINH: PackedStringArray = ["t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]   # 4 tranh chương 5 của fork
+const MAU_IMPORT := "res://assets/tranh/t13_ong_lao.png.import"
 const KHOA_IMPORT: PackedStringArray = ["compress/mode", "mipmaps/generate", "process/fix_alpha_border", "detect_3d/compress_to"]
 
 
@@ -20,7 +19,7 @@ func _hang(path: String) -> Dictionary:
 	return out
 
 
-func test_tranh_t1_t8_co_hinh_dung_co_va_dang_ky(t: Object) -> bool:
+func test_tranh_t13_t16_co_hinh_dung_co_va_dang_ky(t: Object) -> bool:
 	var truyen: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/truyen.json"))
 	var khung: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/khung_hinh.json"))
 	t.check(truyen is Dictionary and khung is Dictionary, "đọc được truyen.json và khung_hinh.json")
@@ -30,7 +29,7 @@ func test_tranh_t1_t8_co_hinh_dung_co_va_dang_ky(t: Object) -> bool:
 	for e: Variant in (truyen as Dictionary).get("tranh", []):
 		if e is Dictionary:
 			hinh[str(e.get("id", ""))] = str(e.get("hinh", ""))
-	t.check((truyen as Dictionary).get("ket", {}).get("hinh", "x") == null, "lời kết ket: hinh = null (thẻ chữ, không tranh)")
+	t.check((truyen as Dictionary).get("ket_3", {}).get("hinh", "x") == null, "lời kết ket_3: hinh = null (thẻ chữ, không tranh)")
 	var mau := _hang(MAU_IMPORT)
 	for id: String in CO_HINH:
 		var rel: String = hinh.get(id, "")
@@ -46,5 +45,5 @@ func test_tranh_t1_t8_co_hinh_dung_co_va_dang_ky(t: Object) -> bool:
 		t.eq(str(k.get("loi", "")), "khac_go_hd", "%s: lõi Khắc gỗ HD" % id)
 		var imp := _hang(p + ".import")
 		for key: String in KHOA_IMPORT:
-			t.eq(imp.get(key, "?"), mau.get(key, "!"), "%s: .import %s giống t1" % [id, key])
+			t.eq(imp.get(key, "?"), mau.get(key, "!"), "%s: .import %s giống t13" % [id, key])
 	return true

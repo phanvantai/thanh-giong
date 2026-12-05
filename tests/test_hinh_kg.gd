@@ -16,7 +16,7 @@ const DAN_B: String = "B8FF2E"
 ## Tờ HD của luồng D (cỡ khung px texture).
 const TO_D: PackedStringArray = [
 	"nhan_vat/long_quan.png", "nhan_vat/vu_khi_tay.png", "fx/vong_nguoi_choi.png",
-	"quai/c1_tom_binh.png", "quai/c1_cua_da.png", "quai/c1_sua_lua.png", "quai/c1_ca_kiem.png", "quai/c1_oc_muon_hon.png", "quai/c1_oc_con.png",
+	"quai/loc_lua.png", "quai/bu_nhin_rom.png", "quai/chau_chau_lua.png", "quai/qua_khoi.png", "quai/moi_dat.png", "quai/rom_chay.png",
 	"dan/dan_dich_a.png", "dan/dan_dich_b.png", "dan/lao.png", "dan/lao_sat_nung.png",
 	"fx/trung.png", "fx/chet.png", "fx/no.png", "fx/long_khi.png", "fx/nhat.png", "fx/song_nuoc.png", "fx/vet_nuoc.png", "fx/bong_lan.png",
 	"fx/bao_truoc.png", "fx/gach_son.png", "fx/dau_trang_thai.png", "fx/xoay_nuoc.png", "vat_pham/vo_so.png", "ho_ve/ran_nuoc.png", "ho_ve/chim_lac.png",
@@ -25,15 +25,9 @@ const TO_D: PackedStringArray = [
 	"vat_the/lo_ren.png", "dan/sat_nung.png", "dan/no.png", "dan/no_sat_nung.png", "dan/manh_dong.png", "ho_ve/rua_vang.png",
 	"fx/khien_dat.png", "fx/rung_dat.png", "fx/hoi_mau.png", "fx/re_troi.png", "fx/mua_bac.png", "fx/dung_nham.png", "fx/hut.png",
 	"fx/song_quet.png", "fx/gach_cham.png", "fx/chem.png",
-	# M3 (luồng D): quái chương 2 + bóng giả Hồ Ly, Rìu Xéo bay (chi tiết: tests/test_hinh_c2.gd)
-	"quai/c2_cao_lua.png", "quai/c2_ma_troi.png", "quai/c2_doi_dem.png", "quai/c2_ho_ly.png", "quai/c2_ho_ly_gia.png", "quai/c2_yeu_binh.png",
-	"dan/riu.png",
-	# M4 (luồng D, story 006): quái chương 3 + Mầm Gỗ, trống đồng trên giá, dùi, Long Châu bay (chi tiết: tests/test_hinh_c3.gd)
-	"quai/c3_nam_doc.png", "quai/c3_re_quy.png", "quai/c3_ong_vo_ve.png", "quai/c3_khi_nem.png", "quai/c3_moc_nhan.png", "quai/c3_mam_go.png",
-	"vat_the/trong_dong.png", "nhan_vat/dui_trong.png", "dan/long_chau.png",
+	"dan/riu.png", "dan/long_chau.png",
 ]
-const CHUOI_D: PackedStringArray = ["trum/thuong_luong.png", "nhan_vat/rong_nuoc.png", "trum/ngu_tinh.png", "trum/cao_ba_duoi.png", "trum/ho_tinh.png",
-	"trum/ret_tinh.png", "trum/moc_tinh.png"]
+const CHUOI_D: PackedStringArray = ["trum/chau_chau_chua.png", "nhan_vat/rong_nuoc.png", "trum/yeu_khoi_binh.png"]
 ## Thư mục asset của luồng D: mọi PNG trong đó phải có mục khung_hinh.json (06: mọi hình sinh bằng code — mục json do mã sinh ghi).
 const THU_MUC_D: PackedStringArray = ["nhan_vat", "quai", "trum", "dan", "fx", "ho_ve", "vat_pham"]
 ## Thư mục nén VRAM (khớp tools/sinh_hinh/kg_import.py NEN_VRAM_THU_MUC; dan/ để nguyên — view cắt khung, màu lõi đạn dành riêng).
@@ -166,8 +160,8 @@ func test_quai_hd_neo(t: Object) -> bool:
 	if rules is Dictionary:
 		for q: Variant in (rules as Dictionary).get("quai", []) as Array:
 			quai[str((q as Dictionary).get("id", ""))] = q
-	for id: String in ["tom_binh", "cua_da", "sua_lua", "ca_kiem", "oc_muon_hon", "oc_con"]:
-		var rel := "quai/c1_%s.png" % id
+	for id: String in ["loc_lua", "bu_nhin_rom", "chau_chau_lua", "qua_khoi", "moi_dat", "rom_chay"]:
+		var rel := "quai/%s.png" % id
 		var e: Dictionary = k.get(rel, {}) as Dictionary
 		var img: Image = _anh(rel)
 		if e.is_empty() or img == null:
@@ -227,12 +221,11 @@ func test_chuoi_mot_huong(t: Object) -> bool:
 			var o: Image = img.get_region(r)
 			t.check(not o.is_invisible(), "%s %s rỗng" % [rel, ten])
 			t.check(not _cham_mep(o), "%s %s chạm mép" % [rel, ten])
-	var tl: Dictionary = k.get("trum/thuong_luong.png", {}) as Dictionary
-	t.eq(tl.get("ban_kinh_goi_y", {}), {"dau": 9.0, "dot": 6.0, "duoi": 5.0}, "Thuồng Luồng: hb gợi ý khớp assets/data/trum (B)")
-	for ten: String in ["dau_ngam", "dau_ha", "dot", "duoi"]:
-		t.check((tl.get("manh", {}) as Dictionary).has(ten), "Thuồng Luồng: có mảnh %s" % ten)
-	var dau_tl := _v2(((tl.get("manh", {}) as Dictionary).get("dau_ngam", {"khung": [0, 0]}) as Dictionary)["khung"])
-	t.check(float(dau_tl.y) * TI_LE >= 72.0, "Thuồng Luồng: đầu + mào ≥ 72 logic (×1,3 — chơi thử lượt 2): %.0f" % (float(dau_tl.y) * TI_LE))
+	for brel: String in ["trum/chau_chau_chua.png", "trum/yeu_khoi_binh.png"]:
+		var bm: Dictionary = (k.get(brel, {}) as Dictionary).get("manh", {}) as Dictionary
+		t.check(bm.size() >= 5, "%s: có ≥ 5 mảnh thân (có %d)" % [brel, bm.size()])
+		for ten: String in ["than_di_a", "than_vo", "duoi_goc"]:
+			t.check(bm.has(ten), "%s: có mảnh %s" % [brel, ten])
 	var rg: Dictionary = k.get("nhan_vat/rong_nuoc.png", {}) as Dictionary
 	t.eq(int(rg.get("ban_kinh_cham", 0)), 14, "rồng: bán kính chạm 14 (02 §3)")
 	var rm: Dictionary = rg.get("manh", {}) as Dictionary
@@ -465,68 +458,6 @@ func test_nen_phong_vram_giai(t: Object) -> bool:
 	return true
 
 
-## Ngư Tinh (03 §3.3, M2): đủ mảnh 3 pha (đầu khép / hé / há / báo trước C, choáng, đốt chân rết 2 khung, đuôi) + Ác Mộng G; bí danh cho
-## ChainView; pha khác nhau NHÌN THẤY (≥ 8% điểm ảnh đặc của đầu khép đổi giữa các pha); hình KHỚP HITBOX lõi (review chéo M2 / tồn M1 "hình to
-## hơn hitbox"): ≥ 60% mảng mực đặc của đầu nằm trong hb đầu, ≥ 70% của đốt / đuôi trong hb 12 (hb đọc từ assets/data/trum/ngu_tinh.json); hợp đồng B/F.
-func test_ngu_tinh(t: Object) -> bool:
-	var k: Dictionary = _khung()
-	var e: Dictionary = k.get("trum/ngu_tinh.png", {}) as Dictionary
-	t.check(not e.is_empty(), "thiếu trum/ngu_tinh.png (python3 tools/sinh_hinh/kg_ngu_tinh.py)")
-	if e.is_empty():
-		return true
-	var manh: Dictionary = e["manh"] as Dictionary
-	for h: String in ["", "_p2", "_p3"]:
-		for g: String in ["dau_khep", "dau_he", "dau_ha", "dau_ha_bao", "dau_choang", "dot_a", "dot_b", "duoi"]:
-			t.check(manh.has(g + h), "Ngư Tinh: thiếu mảnh %s%s" % [g, h])
-	for ten: String in ["dau_choang", "dot_nhay", "dau_ngam", "dot"]:
-		t.check(manh.has(ten), "Ngư Tinh: thiếu mảnh %s" % ten)
-	t.eq((e.get("ti_ve_dot", []) as Array).size(), 10, "Ngư Tinh: ti_ve_dot cho 10 đốt (03)")
-	t.eq((e.get("mieng_logic", []) as Array).size(), 2, "Ngư Tinh: mieng_logic (điểm yếu miệng ×3)")
-	var img: Image = _anh("trum/ngu_tinh.png")
-	if img == null:
-		return true
-	var dau := _v2((manh["dau_khep"] as Dictionary)["khung"])
-	t.eq((e.get("mieng_khung", {}) as Dictionary).get("bao_c", ""), "dau_ha_bao", "Ngư Tinh: mieng_khung.bao_c (báo trước C ≠ dau_ha)")
-	var hb := _hb_ngu_tinh(e)
-	for ten: String in ["dau_khep", "dau_khep_p2", "dau_khep_p3", "dau_ha", "dau_ha_p3"]:
-		var tl := _mang_trong_hb(img, manh[ten] as Dictionary, hb.x)
-		t.check(tl >= 0.6, "Ngư Tinh: %s chỉ %.0f%% mảng mực đặc trong hitbox đầu r %.0f (cần ≥ 60%%)" % [ten, 100.0 * tl, hb.x])
-	for ten: String in ["dot_a", "dot_a_p3", "duoi"]:
-		var tl := _mang_trong_hb(img, manh[ten] as Dictionary, hb.y)
-		t.check(tl >= 0.7, "Ngư Tinh: %s chỉ %.0f%% mảng mực đặc trong hitbox r %.0f (cần ≥ 70%%)" % [ten, 100.0 * tl, hb.y])
-	var goc: Image = img.get_region(Rect2i(int(manh["dau_khep"]["x"]), int(manh["dau_khep"]["y"]), dau.x, dau.y))
-	for h: String in ["_p2", "_p3"]:
-		var m: Dictionary = manh["dau_khep" + h] as Dictionary
-		var co := _v2(m["khung"])
-		var o: Image = img.get_region(Rect2i(int(m["x"]), int(m["y"]), co.x, co.y))
-		var khac := 0
-		var dac := 0
-		var tx := int((manh["dau_khep"]["tam"] as Array)[0]) - int((m["tam"] as Array)[0])
-		var ty := int((manh["dau_khep"]["tam"] as Array)[1]) - int((m["tam"] as Array)[1])
-		for y in range(0, co.y, 3):
-			for x in range(0, co.x, 3):
-				var c := o.get_pixel(x, y)
-				if c.a < 0.5:
-					continue
-				dac += 1
-				var gx := x + tx
-				var gy := y + ty
-				var c0 := goc.get_pixel(gx, gy) if gx >= 0 and gy >= 0 and gx < dau.x and gy < dau.y else Color(0, 0, 0, 0)
-				if c0.a < 0.5 or absf(c.r - c0.r) + absf(c.g - c0.g) + absf(c.b - c0.b) > 0.25:
-					khac += 1
-		t.check(dac > 0 and float(khac) / float(dac) >= 0.08, "Ngư Tinh: pha %s khác pha 1 chưa đủ (%.1f%%)" % [h, 100.0 * khac / maxf(1.0, dac)])
-	var lr: Dictionary = k.get("vat_the/lo_ren.png", {}) as Dictionary
-	for ten: String in ["nguoi", "chay", "hoi"]:
-		t.check((lr.get("hoat_canh", {}) as Dictionary).has(ten), "lò rèn: hoat_canh.%s" % ten)
-	var sn: Dictionary = k.get("dan/sat_nung.png", {}) as Dictionary
-	for ten: String in ["mang", "bay", "tan"]:
-		t.check((sn.get("hoat_canh", {}) as Dictionary).has(ten), "khối sắt nung: hoat_canh.%s" % ten)
-	var vk: Dictionary = k.get("nhan_vat/vu_khi_tay.png", {}) as Dictionary
-	t.eq((vk.get("vu_khi", []) as Array).slice(0, 2), ["lao_dong", "no_dong"], "vu_khi_tay: hàng 0 lao, hàng 1 nỏ (M3 thêm hàng 2 riu_xeo)")
-	return true
-
-
-## Bán kính hitbox (đầu, đốt) của Ngư Tinh theo lõi (assets/data/trum/ngu_tinh.json, luồng B); thiếu thì theo gợi ý trong tờ.
 func _hb_ngu_tinh(e: Dictionary) -> Vector2:
 	var goi_y: Dictionary = e.get("ban_kinh_goi_y", {}) as Dictionary
 	var hb := Vector2(float(goi_y.get("dau", 20)), float(goi_y.get("dot", 12)))
@@ -651,33 +582,6 @@ func test_fx_dac_va_nhu_sang(t: Object) -> bool:
 	return true
 
 
-## 03 §2 cua_da: khung giơ càng (mất giáp 1 s) là tín hiệu duy nhất — càng dựng cao hơn khung đi ≥ 8 px logic (review 19/10 mục 6).
-func test_cua_da_gio_cang(t: Object) -> bool:
-	var e: Dictionary = _khung().get("quai/c1_cua_da.png", {}) as Dictionary
-	var img: Image = _anh("quai/c1_cua_da.png")
-	if e.is_empty() or img == null:
-		t.check(false, "thiếu quai/c1_cua_da.png")
-		return true
-	var co := _v2(e["khung_px"])
-	var cot: int = int(e["cot"])
-	var dinh: Array[int] = []
-	for i in cot:
-		var o := _o(img, co, cot, i)
-		var y0: int = co.y
-		for y in co.y:
-			for x in range(0, co.x, 2):
-				if o.get_pixel(x, y).a > 0.1:
-					y0 = y
-					break
-			if y0 < co.y:
-				break
-		dinh.append(y0)
-	var di: int = mini(dinh[0], dinh[1])
-	var ra: int = dinh[int(((e["hoat_canh"] as Dictionary)["ra_don"] as Array)[0])]
-	t.check(di - ra >= 32, "Cua Đá: đỉnh khung giơ càng (y %d) phải cao hơn khung đi (y %d) ≥ 8 logic = 32 px texture" % [ra, di])
-	return true
-
-
 func test_shader_khac_go(t: Object) -> bool:
 	var ta: Shader = load("res://assets/shaders/tinh_anh.gdshader") as Shader
 	var ct: Shader = load("res://assets/shaders/chop_trang.gdshader") as Shader
@@ -779,5 +683,5 @@ func test_mat_na_che_khop(t: Object) -> bool:
 		t.eq(str(bm.get_meta("md5", "")), FileAccess.get_md5(png), "%s: mặt nạ che khớp md5 dao_cu.png" % d)
 		var tex := load(png) as Texture2D
 		t.eq(bm.get_size(), Vector2i(tex.get_size()), "%s: mặt nạ che cùng cỡ tờ" % d)
-	t.check(dem > 40, "có tờ mảnh đạo cụ để kiểm (%d)" % dem)
+	t.check(dem >= 10, "có tờ mảnh đạo cụ để kiểm (%d; bản fork giữ nền phòng chương 5 + dùng chung)" % dem)
 	return true

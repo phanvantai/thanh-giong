@@ -356,24 +356,3 @@ func test_phong_so_msdf(t: Object) -> bool:
 			t.check(ls.outline_color.get_luminance() < 0.15, "%s: viền màu mực" % ten)
 	return true
 
-
-## Rết Tinh Ác Mộng D (story 006): vệt độc của lõi (`poison_pts`) thành vũng vẽ được ở WorldView (lớp Shadows) — bò A trong Ác Mộng
-## phải ra ≥ 1 vũng có k > 0; Thường thì 0.
-func test_vet_doc_ret_tinh_thanh_vung(t: Object) -> bool:
-	for am: bool in [true, false]:
-		var st := RunState.new()
-		st.seed_value = 5
-		st.chapter = 3
-		st.difficulty = "ac_mong" if am else "thuong"
-		st.debug = {"phong_dau": 10, "bat_tu": true}
-		var w := World.new()
-		w.start(st.to_header(), RulesData.load_dir(RulesData.DATA_DIR))
-		var nhieu := 0
-		for i in World.steps(12.0):
-			w.step(InputFrame.new())
-			nhieu = maxi(nhieu, WorldView.poison_blobs(w).size())
-		if am:
-			t.check(nhieu >= 4, "Ác Mộng: Rết Tinh bò để lại vũng độc (%d)" % nhieu)
-		else:
-			t.eq(nhieu, 0, "Thường: không vũng độc")
-	return true
