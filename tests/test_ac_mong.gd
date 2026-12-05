@@ -52,17 +52,24 @@ func _dem_ke_thua(n: Node) -> int:
 	return k
 
 
-func test_thuong_khong_gan_shader(t: Object) -> bool:
+## Chương 5 là chương duy nhất của fork và hàng của nó có khóa `nhuom`: lượt Thường VẪN nhuộm nhẹ theo bộ `nhuom`
+## (không phải bộ `ac_mong`) — kiểm đúng khóa + thông số, và Tinh Anh không nhuộm (ap_quai của nhuom = false).
+func test_thuong_chuong_5_nhuom_nhe_khoa_nhuom(t: Object) -> bool:
 	var rc := _make_run(t)
 	if rc == null:
 		t.check(false, "dựng được run.tscn")
 		return true
-	_start(rc, "thuong", 1)
+	_start(rc, "thuong", 5)
 	var wv := rc.get_node("WorldView") as WorldView
 	var am := rc.get_node("WorldView/AcMong") as AcMong
-	t.check(not am.bat, "Thường: AcMong tắt")
-	t.check(wv.material == null, "Thường: WorldView không có material")
-	t.eq(_dem_ke_thua(wv), 0, "Thường: không nút nào bật use_parent_material (pixel như cũ)")
+	var row: Dictionary = RulesData.get_default().chapters.get(5, {})
+	t.check(am.bat and am.khoa == "nhuom", "Thường chương 5: nhuộm nhẹ khóa 'nhuom' (được bat=%s khoa=%s)" % [am.bat, am.khoa])
+	var ts := AcMong.thong_so(row, "nhuom")
+	var m := wv.material as ShaderMaterial
+	t.check(m != null and m.shader != null and m.shader.resource_path == AcMong.SHADER_PATH, "WorldView mang ac_mong.gdshader")
+	if m != null:
+		t.near(float(m.get_shader_parameter("giam_bao_hoa")), float(ts["giam_bao_hoa"]), 1e-6, "giảm bão hòa theo bộ nhuom")
+		t.check((m.get_shader_parameter("nhan") as Color).is_equal_approx(ts["nhan"]), "màu nhân theo bộ nhuom")
 	if wv._elite_mat != null:
 		var g: Variant = wv._elite_mat.get_shader_parameter("ac_mong_giam")
 		t.check(g == null or is_zero_approx(float(g)), "Thường: Tinh Anh không nhuộm")
@@ -70,45 +77,9 @@ func test_thuong_khong_gan_shader(t: Object) -> bool:
 	return true
 
 
-func test_ac_mong_chuong_1_phu_nen_va_quai_khong_phu_dan_bao_truoc_hud(t: Object) -> bool:
-	var rc := _make_run(t)
-	if rc == null:
-		t.check(false, "dựng được run.tscn")
-		return true
-	_start(rc, "ac_mong", 1)
-	var wv := rc.get_node("WorldView") as WorldView
-	var am := rc.get_node("WorldView/AcMong") as AcMong
-	t.check(am.bat and am.chuong == 1, "Ác Mộng chương 1: AcMong bật")
-	var m := wv.material as ShaderMaterial
-	t.check(m != null and m.shader != null and m.shader.resource_path == AcMong.SHADER_PATH, "WorldView mang ac_mong.gdshader")
-	for ten: String in ["Backdrop", "Legacy", "RoomArt", "RoomArt/Nen", "RoomArt/Trieu", "Floor", "Entities", "Chains", "Chains/Normal", "VachDuoi"]:
-		var n := wv.get_node_or_null(ten) as CanvasItem
-		t.check(n != null and n.use_parent_material, "lớp nền %s dùng material Ác Mộng" % ten)
-	var fl := wv.get_node_or_null("Chains/Flash") as CanvasItem
-	t.check(fl != null and not fl.use_parent_material and fl.material != null, "Chains/Flash giữ chớp trắng riêng")
-	for ten in KHONG_NHUOM:
-		var n := wv.get_node_or_null(ten) as CanvasItem
-		t.check(n != null and _dem_ke_thua(n) == 0, "%s (và con) không nhuộm" % ten)
-	var pl := wv.get_node_or_null("Entities/Player") as CanvasItem
-	t.check(pl != null and _dem_ke_thua(pl) == 0, "Long Quân + lao không nhuộm")
-	# Đạn địch: CanvasLayer riêng (không phải CanvasItem → không kế thừa material từ WorldView).
-	var lop := wv.get_node_or_null("LopDanDich")
-	t.check(lop is CanvasLayer and _dem_ke_thua(lop) == 0, "đạn địch (LopDanDich) không nhuộm")
-	t.check(wv.paper is CanvasLayer, "giấy là CanvasLayer riêng")
-	t.check(rc.get_node("HUD") is CanvasLayer and _dem_ke_thua(rc.get_node("HUD")) == 0, "HUD không nhuộm")
-	# Bể quái: sprite có material riêng (chớp) thì không kế thừa (use_parent_material đè material riêng).
-	var co_quai := false
-	for s in wv._enemy_sprites:
-		t.check(s.use_parent_material == (s.material == null), "sprite quái: use_parent_material ⇔ không có material riêng")
-		co_quai = co_quai or s.visible
-	t.check(co_quai, "phòng có quái hiện (để kiểm bể sprite)")
-	_free_run(t, rc)
-	return true
-
-
 func test_ac_mong_thong_so_theo_chuong_tu_du_lieu(t: Object) -> bool:
 	var rules := RulesData.get_default()
-	for n: int in [1, 2]:
+	for n: int in [5]:
 		var row: Dictionary = rules.chapters.get(n, {})
 		t.check(row.get("ac_mong") is Dictionary, "chuong.json chương %d có khóa ac_mong" % n)
 		var rc := _make_run(t)
@@ -150,7 +121,7 @@ func test_ac_mong_khop_kiem_mau_va_06(t: Object) -> bool:
 	t.check(kq is Dictionary, "kiem_mau.py --ac-mong in JSON")
 	if not (kq is Dictionary):
 		return true
-	for n: int in [1, 2]:
+	for n: int in [5]:
 		var ts := AcMong.thong_so(RulesData.get_default().chapters.get(n, {}))
 		var km_n: Variant = (kq as Dictionary).get(str(n))
 		t.check(km_n is Dictionary, "kiem_mau kiểm Ác Mộng chương %d" % n)
@@ -163,30 +134,29 @@ func test_ac_mong_khop_kiem_mau_va_06(t: Object) -> bool:
 	return true
 
 
-## 06 §0.2 (chương 2 "ánh sáng chỉ nhân vào nền, tối nhất 0,5"; duyệt mỹ thuật 28/10 mục 1): Ác Mộng chương 2 không làm sàn tối hơn
+## 06 §0.2 ("ánh sáng chỉ nhân vào nền, tối nhất 0,5"): Ác Mộng chương 5 (chương duy nhất của fork, cùng kiểu chương 2 gốc) không làm sàn tối hơn
 ## một nửa (độ sáng Y của màu nhân sau giảm bão hòa ≥ 0,5) và chỉ nhuộm nền — quái, trùm (Chains), Tinh Anh giữ màu in.
-func test_ac_mong_chuong_2_chi_nhuom_nen_khong_toi_qua_nua(t: Object) -> bool:
-	var ts := AcMong.thong_so(RulesData.get_default().chapters.get(2, {}))
+func test_ac_mong_chuong_5_chi_nhuom_nen_khong_toi_qua_nua(t: Object) -> bool:
+	var ts := AcMong.thong_so(RulesData.get_default().chapters.get(5, {}))
 	var c: Color = ts["nhan"]
-	t.check(0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b >= 0.5, "chương 2: màu nhân Ác Mộng có Y ≥ 0,5 (06 §0.2)")
-	t.check(not bool(ts["ap_quai"]), "chương 2: ap_quai = false (chỉ nhuộm nền)")
-	t.check(bool(AcMong.thong_so(RulesData.get_default().chapters.get(1, {}))["ap_quai"]), "chương 1: vẫn nhuộm cả quái (không đổi)")
+	t.check(0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b >= 0.5, "chương 5: màu nhân Ác Mộng có Y ≥ 0,5 (06 §0.2)")
+	t.check(not bool(ts["ap_quai"]), "chương 5: ap_quai = false (chỉ nhuộm nền)")
 	var rc := _make_run(t)
 	if rc == null:
 		t.check(false, "dựng được run.tscn")
 		return true
-	_start(rc, "ac_mong", 2)
+	_start(rc, "ac_mong", 5)
 	var wv := rc.get_node("WorldView") as WorldView
 	for ten: String in ["Backdrop", "RoomArt", "Floor", "VachDuoi"]:
 		var n := wv.get_node_or_null(ten) as CanvasItem
-		t.check(n != null and n.use_parent_material, "chương 2: lớp nền %s nhuộm" % ten)
-	t.eq(_dem_ke_thua(wv.get_node("Chains")), 0, "chương 2: Chains (trùm) không nhuộm")
+		t.check(n != null and n.use_parent_material, "chương 5: lớp nền %s nhuộm" % ten)
+	t.eq(_dem_ke_thua(wv.get_node("Chains")), 0, "chương 5: Chains (trùm) không nhuộm")
 	var co_quai := false
 	for s in wv._enemy_sprites:
-		t.check(not s.use_parent_material, "chương 2: sprite quái không nhuộm")
+		t.check(not s.use_parent_material, "chương 5: sprite quái không nhuộm")
 		co_quai = co_quai or s.visible
 	t.check(co_quai, "phòng có quái hiện (để kiểm bể sprite)")
 	if wv._elite_mat != null:
-		t.near(float(wv._elite_mat.get_shader_parameter("ac_mong_giam")), 0.0, 1e-6, "chương 2: Tinh Anh không nhuộm")
+		t.near(float(wv._elite_mat.get_shader_parameter("ac_mong_giam")), 0.0, 1e-6, "chương 5: Tinh Anh không nhuộm")
 	_free_run(t, rc)
 	return true
