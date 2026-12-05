@@ -47,10 +47,10 @@ static func idle() -> InputFrame:
 static func custom_rules() -> RulesData:
 	var r := RulesData.load_dir(RulesData.DATA_DIR)
 	# Trùm giả có id riêng (không có src/core/boss/<id>.gd của luồng B → AI lớp nền, trùm đứng yên).
-	var ch: Dictionary = r.chapter(1).duplicate(true)
+	var ch: Dictionary = r.chapter(5).duplicate(true)
 	ch["trum_phu"] = "trum_thu_phu"
 	ch["trum"] = "trum_thu"
-	r.chapters[1] = ch
+	r.chapters[5] = ch
 	r.bosses["trum_thu_phu"] = {"id": "trum_thu_phu", "mau": 1200, "nguong_pha": [],
 		"manh": [{"id": "dau", "loai": "chinh", "hb": 10, "he_so_nhan": 1.0, "cham": 12}]}
 	r.bosses["trum_thu"] = {"id": "trum_thu", "mau": 7500, "nguong_pha": [0.66, 0.33], "ten_pha": [null, "pha_ngu_tinh_2", "pha_ngu_tinh_3"],
@@ -490,7 +490,7 @@ func test_shrine_heal_and_door_trigger(t: Object) -> bool:
 	t.eq(str(da.get("requested", "")), "relic", "decision_applied.requested = giá trị gửi")
 	w.strict = true
 	t.eq(w.state.relics.size(), 2, "không thêm Thần khí")
-	t.eq(w.player.hp, 30 + 40, "hồi 40% máu tối đa (100 → +40)")
+	t.eq(w.player.hp, 30 + 32, "hồi 40% máu tối đa (80 × 40% = 32)")
 	t.check(not w.is_awaiting(), "xong Miếu")
 	w.step(InputFrame.new(Vector2.UP))
 	w.step(InputFrame.new(Vector2.UP))
@@ -532,7 +532,7 @@ func test_sub_boss_room_flow(t: Object) -> bool:
 	t.eq(int(app.get("uid", -1)), b.uid, "BOSS_APPEARED cho HUD")
 	if not w.grid.boss_points.is_empty():
 		t.near(b.pos.distance_to(Grid.cell_center(w.grid.boss_points[0])), 0.0, 0.01, "trùm hiện ở điểm B")
-	var minion := Spawner.make_enemy(w, "tom_binh", Vector2(60, 300), false, true)
+	var minion := Spawner.make_enemy(w, "loc_lua", Vector2(60, 300), false, true)
 	minion.spawn_steps = 0
 	w.add_enemy(minion)
 	w.player.hp = 50
@@ -541,11 +541,11 @@ func test_sub_boss_room_flow(t: Object) -> bool:
 	t.eq(count_type(ev, Events.ENEMY_VANISHED), 1, "trùm chết → quái phụ tan")
 	t.check(not first_of(ev, Events.ROOM_CLEARED).is_empty(), "trùm chết là sạch phòng")
 	t.check(w.grid.door_open, "trùm phụ chết → mở cửa")
-	t.eq(w.player.hp, 50 + 20, "hồi 20% máu tối đa")
+	t.eq(w.player.hp, 50 + 16, "hồi 20% máu tối đa (80 × 20% = 16)")
 	t.check(not first_of(ev, Events.PICKUPS_ATTRACTED).is_empty(), "vỏ sò bay về")
 	for i in 40:
 		w.step(idle())
-	t.eq(w.state.shells, 25, "trùm phụ rơi 25 vỏ sò (chương 1 Thường)")
+	t.eq(w.state.shells, 60, "trùm phụ rơi 25 × hệ số chương 5 (2,4) = 60 vỏ sò")
 	return true
 
 
@@ -598,7 +598,7 @@ func test_boss_phases(t: Object) -> bool:
 			t.eq(i >= 85 and i <= 95, true, "thắng lượt ~1,5 s sau khi hạ trùm (bước %d)" % i)
 			break
 	t.check(won and w.result == "thang", "hạ trùm chương → thắng lượt")
-	t.eq(w.state.shells, 60, "trùm chương rơi 60 vỏ sò")
+	t.eq(w.state.shells, 144, "trùm chương rơi 60 × hệ số chương 5 (2,4) = 144 vỏ sò")
 	return true
 
 
@@ -653,7 +653,7 @@ func test_chain_boss_one_target(t: Object) -> bool:
 	var ev2 := w.step(idle())
 	var ph := first_of(ev2, Events.PLAYER_HIT)
 	t.eq(int(ph.get("amount", 0)), 10, "chạm đốt gây sát thương chạm của đốt")
-	t.eq(str(ph.get("owner_kind", "")), "tom_binh", "player_hit.owner_kind")
+	t.eq(str(ph.get("owner_kind", "")), "loc_lua", "player_hit.owner_kind")
 	return true
 
 
@@ -769,8 +769,8 @@ func test_shell_drop_and_pickup(t: Object) -> bool:
 				got += int(e["amount"])
 		if w.pickups.count < 3:
 			break
-	t.eq(got, 1, "đi qua là nhặt (PICKUP_COLLECTED amount = 1)")
-	t.eq(w.state.shells, 1, "vỏ sò trong lượt")
+	t.eq(got, 2, "đi qua là nhặt (1 vỏ × hệ số chương 5 = 2,4 → 2)")
+	t.eq(w.state.shells, 2, "vỏ sò trong lượt (sau hệ số)")
 	# Hút về khi sạch phòng
 	w.attract_pickups()
 	var ev := w.take_events()
@@ -780,7 +780,7 @@ func test_shell_drop_and_pickup(t: Object) -> bool:
 		w.step(idle())
 		steps_to += 1
 	t.eq(steps_to, 36, "bay về trong 0,6 s")
-	t.eq(w.state.shells, 1 + 6 + 1, "nhặt đủ")
+	t.eq(w.state.shells, 19, "nhặt đủ: (1 + 6 + 1) vỏ × 2,4 hệ số = 19,2 → 19")
 	return true
 
 
@@ -789,18 +789,19 @@ func test_shell_multipliers(t: Object) -> bool:
 	# 29/10 (story 006 AC5, 04 §2.1): Ác Mộng ×1,5 → ×1,25 — đọc data, không chép số.
 	var am := float(((w.rules.budget["do_kho"] as Dictionary)["ac_mong"] as Dictionary)["vo_so"])
 	t.near(am, 1.25, 0.0001, "ngan_sach.json: Ác Mộng vỏ sò ×1,25 (04 §2.1)")
-	t.near(w.shell_mult(), am, 0.0001, "Ác Mộng × hệ số data")
+	var hs := float(w.rules.chapter(5).get("he_so_so", 1.0))
+	t.near(w.shell_mult(), hs * am, 0.0001, "Ác Mộng × hệ số chương × hệ số độ khó")
 	w.player.stats["shell_pct"] = 0.2
-	t.near(w.shell_mult(), am * 1.2, 0.0001, "% nhặt thêm nhân sau (Ngọc Biển Đông +20%)")
+	t.near(w.shell_mult(), hs * am * 1.2, 0.0001, "% nhặt thêm nhân sau (Ngọc Biển Đông +20%)")
 	w.player.stats["shell_pct"] = 0.0
 	for i in 3:
 		w.drop_shells(w.player.pos, 1)
 	for i in 2:
 		w.step(idle())
-	t.eq(w.state.shells, 3, "3 × 1 × 1,25 = 3,75 → HUD 3")
-	t.eq(w.state.shells_milli, 3750, "giữ phần lẻ (×1000)")
+	t.eq(w.state.shells, 9, "3 × 1 × 2,4 × 1,25 = 9 → HUD 9")
+	t.eq(w.state.shells_milli, 9000, "giữ phần lẻ (×1000)")
 	var snap := w.state.to_dict()
-	t.eq(RunState.from_dict(snap).shells_milli, 3750, "phần lẻ qua lưu/tải")
+	t.eq(RunState.from_dict(snap).shells_milli, 9000, "phần lẻ qua lưu/tải")
 	return true
 
 
@@ -832,9 +833,9 @@ func test_room_clear_bonus_and_card_after_attract(t: Object) -> bool:
 
 func test_elite_scaling(t: Object) -> bool:
 	var w := sandbox()
-	var n := Spawner.make_enemy(w, "tom_binh", Vector2(100, 100), false)
-	var e := Spawner.make_enemy(w, "tom_binh", Vector2(100, 100), true)
-	var mi := Spawner.make_enemy(w, "tom_binh", Vector2(100, 100), true, true)
+	var n := Spawner.make_enemy(w, "loc_lua", Vector2(100, 100), false)
+	var e := Spawner.make_enemy(w, "loc_lua", Vector2(100, 100), true)
+	var mi := Spawner.make_enemy(w, "loc_lua", Vector2(100, 100), true, true)
 	t.near(e.hp_max, roundf(n.hp_max * 2.5), 1.0, "Tinh Anh máu ×2,5")
 	t.near(e.bullet_damage, n.bullet_damage * 1.3, 0.001, "sát thương ×1,3")
 	t.near(e.contact_damage, n.contact_damage * 1.3, 0.001, "chạm ×1,3")
@@ -975,7 +976,7 @@ func test_feel_events(t: Object) -> bool:
 		for ev in w.step(idle()):
 			if ev["type"] == Events.PLAYER_HIT:
 				ph = ev
-	t.eq(str(ph.get("owner_kind", "")), "tom_binh", "player_hit.owner_kind (Bị hạ bởi)")
+	t.eq(str(ph.get("owner_kind", "")), "loc_lua", "player_hit.owner_kind (Bị hạ bởi)")
 	t.eq(str(ph.get("attack", "")), "ban_thang", "player_hit.attack (id đòn)")
 	var hit := w.damage_enemy(shooter, 3.0, true, "dan", shooter.pos)
 	t.check(hit != null and hit.crit, "Hit.crit")
@@ -1027,10 +1028,10 @@ func test_script_input_hold_idle_and_shrine(t: Object) -> bool:
 
 func test_spawn_kinds_by_room_and_water_points(t: Object) -> bool:
 	var rules := RulesData.get_default()
-	var ch := {"quai": ["tom_binh"], "quai_tu_phong": {"tom_binh": 3}}
+	var ch := {"quai": ["loc_lua"], "quai_tu_phong": {"loc_lua": 3}}
 	t.eq(Spawner.allowed_kinds(rules, ch, {}, 2), PackedStringArray(), "quai_tu_phong: chưa tới phòng giới thiệu thì không rút")
-	t.eq(Spawner.allowed_kinds(rules, ch, {}, 3), PackedStringArray(["tom_binh"]), "từ phòng giới thiệu thì rút")
-	t.eq(Spawner.allowed_kinds(rules, ch, {}), PackedStringArray(["tom_binh"]), "không truyền phòng: không lọc")
+	t.eq(Spawner.allowed_kinds(rules, ch, {}, 3), PackedStringArray(["loc_lua"]), "từ phòng giới thiệu thì rút")
+	t.eq(Spawner.allowed_kinds(rules, ch, {}), PackedStringArray(["loc_lua"]), "không truyền phòng: không lọc")
 	var T: GDScript = load(CORE)
 	var rows: Array = T.call("open_rows")
 	rows[10] = "#...~~~........#"
@@ -1387,7 +1388,7 @@ func test_het_lat_cat_dung_o_phong_trum(t: Object) -> bool:
 	w2.player.hp = 50
 	kill_now(w2, w2.get_boss())
 	w2.step(idle())
-	t.eq(w2.player.hp, 70, "không có het_sau: vẫn hồi 20%")
+	t.eq(w2.player.hp, 66, "không có het_sau: vẫn hồi 20% (50 + 16)")
 	t.check(w2.grid.door_open, "không có het_sau: mở cửa")
 	return true
 
@@ -1462,7 +1463,7 @@ func test_mieu_mo_khi_dung_tren_dia(t: Object) -> bool:
 func test_door_opened_next_boss(t: Object) -> bool:
 	var rules := RulesData.get_default()
 	var w := world_at(9, rules, {"bat_tu": true})
-	t.eq(RoomRunner.predict_next_boss(w), str(rules.chapter(1).get("trum_phu", "")), "phòng 9 → trùm phụ phòng 10")
+	t.eq(RoomRunner.predict_next_boss(w), str(rules.chapter(5).get("trum_phu", "")), "phòng 9 → trùm phụ phòng 10")
 	var w8 := world_at(8, rules, {"bat_tu": true})
 	t.eq(RoomRunner.predict_next_boss(w8), "", "phòng 8 → phòng 9 không có trùm")
 	w.take_events()
@@ -1479,7 +1480,7 @@ func test_door_opened_next_boss(t: Object) -> bool:
 		if not d.is_empty():
 			nb = str(d.get("next_boss", "?"))
 			break
-	t.eq(nb, "thuong_luong", "door_opened.next_boss")
+	t.eq(nb, "chau_chau_chua", "door_opened.next_boss")
 	var cut := world_at(10, rules, {}, {"cai_dat_luat": {"hoa_rong_tu_dong": false, "luot_dau_tien": false, "het_sau": 10}})
 	t.eq(RoomRunner.predict_next_map(cut), "", "phòng cuối lát cắt: không đoán sơ đồ kế")
 	return true
