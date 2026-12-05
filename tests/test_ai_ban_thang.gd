@@ -144,14 +144,15 @@ func test_muzzle_matches_frame_sheet(t: Object) -> bool:
 	t.check(sheet is Dictionary, "đọc được assets/khung_hinh.json")
 	if not (sheet is Dictionary):
 		return true
-	var fr: Dictionary = (sheet as Dictionary).get("quai/c1_tom_binh.png", {})
-	var ps: Dictionary = TOM_BINH_ROW["tham_so_ai"]
+	# Fork: Tôm Binh đã cắt — dùng Quạ Khói (quái bắn còn lại) với hàng dữ liệu thật.
+	var fr: Dictionary = (sheet as Dictionary).get("quai/qua_khoi.png", {})
+	var ps: Dictionary = (RulesData.get_default().enemies["qua_khoi"] as Dictionary)["tham_so_ai"]
 	t.eq(ps.get("neo_ban"), fr.get("neo_ban"), "neo_ban khớp khung_hinh.json")
 	t.eq(ps.get("tam"), fr.get("tam"), "tam khớp khung_hinh.json")
 	t.eq(ps.get("khung"), fr.get("khung"), "khung khớp khung_hinh.json")
 	t.eq(str(fr.get("huong_ve", "")), "phai", "khung vẽ nhìn phải")
-	t.eq(AIKit.frame_offset([14, 1], [8, 9], [16, 16], false), Vector2(6, -8), "nhìn phải: (14,1) − (8,9)")
-	t.eq(AIKit.frame_offset([14, 1], [8, 9], [16, 16], true), Vector2(-7, -8), "nhìn trái: x_lật = 15 − 14 = 1")
+	t.eq(AIKit.frame_offset([8, 8], [8, 8], [16, 16], false), Vector2(0, 0), "nhìn phải: (8,8) − (8,8)")
+	t.eq(AIKit.frame_offset([8, 8], [8, 8], [16, 16], true), Vector2(-1, 0), "nhìn trái: x_lật = 15 − 8 = 7")
 	return true
 
 
