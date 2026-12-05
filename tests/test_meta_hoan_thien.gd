@@ -17,27 +17,27 @@ func _p(extra: Dictionary = {}) -> Dictionary:
 ## thuộc 1 trong 8 nhóm biểu tượng.
 func test_thanh_tuu_du_28_tong_535_ngoc(t: Object) -> bool:
 	var ids := ThanhTuu.ids()
-	t.eq(ids.size(), 31, "31 thành tựu")
+	t.eq(Array(ids), ["tt01", "tt08", "tt10", "tt11", "tt12", "tt13", "tt14", "tt15", "tt16", "tt17", "tt18", "tt19",
+		"tt20", "tt21", "tt22", "tt23", "tt24", "tt25", "tt29", "tt30", "tt31"], "21 thành tựu của fork (giữ số gốc)")
 	var sum := 0
 	var groups: Array = ThanhTuu.data().get("nhom", [])
 	t.eq(groups.size(), 8, "8 nhóm biểu tượng")
-	for i in 31:
-		t.eq(ids[i], "tt%02d" % (i + 1), "id thứ %d" % (i + 1))
-		sum += ThanhTuu.gems(ids[i])
-		t.check(groups.has(ThanhTuu.group(ids[i])), "%s có nhóm hợp lệ" % ids[i])
-	t.eq(sum, 615, "tổng ngọc thành tựu 615 (455 của 1.0 + 80 của 1.1 + 80 của 1.2)")
+	for id: String in ids:
+		sum += ThanhTuu.gems(id)
+		t.check(groups.has(ThanhTuu.group(id)), "%s có nhóm hợp lệ" % id)
+	t.eq(sum, 370, "tổng ngọc thành tựu 370")
 	return true
 
 
 ## Theo hồ sơ: hướng dẫn xong, thắng chương, đếm cộng dồn, vũ khí — sync xong đúng cái; Nhận cộng ngọc một lần.
 func test_thanh_tuu_theo_ho_so_va_nhan(t: Object) -> bool:
-	var p := _p({"huong_dan_xong": true, "chuong_thang": [1], "vu_khi": {"lao_dong": 5, "no_dong": 1, "riu_xeo": 1, "long_chau": 1}})
+	var p := _p({"huong_dan_xong": true, "chuong_thang": [5], "vu_khi": {"lao_dong": 5, "no_dong": 1, "riu_xeo": 1, "long_chau": 1}})
 	p["dem"]["quai_ha"] = 1000
 	p["dem"]["hoa_rong"] = 49
 	var got := ThanhTuu.sync(p)
-	for id: String in ["tt01", "tt02", "tt16", "tt20", "tt21"]:
+	for id: String in ["tt01", "tt29", "tt16", "tt20", "tt21"]:
 		t.check(got.has(id), "sync xong %s" % id)
-	for id: String in ["tt03", "tt13", "tt17", "tt08"]:
+	for id: String in ["tt30", "tt13", "tt17", "tt08"]:
 		t.check(not got.has(id), "chưa xong %s" % id)
 	t.eq(ThanhTuu.progress(p, "tt13"), [49, 50], "tiến độ Long hóa 49/50")
 	t.eq(ThanhTuu.progress(p, "tt17"), [1000, 10000], "tiến độ Nghìn yêu")
@@ -46,9 +46,9 @@ func test_thanh_tuu_theo_ho_so_va_nhan(t: Object) -> bool:
 	t.eq(ThanhTuu.claim(p, "tt01"), 10, "Nhận Lên bờ: 10 ngọc")
 	t.eq(int(p["ngoc_trai"]), 10, "ngọc vào hồ sơ")
 	t.eq(ThanhTuu.claim(p, "tt01"), 0, "Nhận lại: 0")
-	t.eq(ThanhTuu.claim(p, "tt03"), 0, "chưa xong: không nhận được")
+	t.eq(ThanhTuu.claim(p, "tt17"), 0, "chưa xong: không nhận được")
 	t.eq(p["thanh_tuu"]["tt01"], {"xong": true, "nhan": true}, "lược đồ 04 §8 {xong, nhan}")
-	t.check(ThanhTuu.summary(p).begins_with("xong:5/31,nhan:1,cho:"), "kiem thanh_tuu: %s" % ThanhTuu.summary(p))
+	t.check(ThanhTuu.summary(p).begins_with("xong:5/21,nhan:1,cho:"), "kiem thanh_tuu: %s" % ThanhTuu.summary(p))
 	return true
 
 
@@ -102,7 +102,7 @@ func test_theo_doi_luot_tong_ket(t: Object) -> bool:
 	ev.append(_e(Events.BOSS_DEFEATED, {"kind": "ho_tinh", "sub_boss": false}))
 	tr.feed(ev)
 	var st := RunState.new()
-	st.chapter = 2
+	st.chapter = 5
 	var tk := tr.tong_ket(st, "thang")
 	t.eq(int(tk["dem"]["quai_ha"]), 1, "quái phụ không tính")
 	t.eq(int(tk["dem"]["ne"]), 2, "2 Né!")
@@ -116,7 +116,7 @@ func test_theo_doi_luot_tong_ket(t: Object) -> bool:
 	t.eq(tk["trum_gap"], PackedStringArray(["ho_tinh"]), "trùm đã gặp")
 	var p := _p()
 	var got := ThanhTuu.record_run(p, tk)
-	for id: String in ["tt09", "tt12", "tt15"]:
+	for id: String in ["tt12", "tt15"]:
 		t.check(got.has(id), "trong lượt xong %s" % id)
 	t.check(not got.has("tt14"), "2 Né! chưa đủ 100")
 	# Hồ Tinh trúng đòn ở pha 3 → không.
@@ -127,16 +127,16 @@ func test_theo_doi_luot_tong_ket(t: Object) -> bool:
 	return true
 
 
-## Một lao (chương 1, Lao Đồng, không Kim) và Không cần phúc (không hồi sinh, Thần khí ở cả hai Miếu) chỉ khi THẮNG.
+## Một lao (chương 5, Lao Đồng, không Kim) và Không cần phúc (không hồi sinh, Thần khí ở cả hai Miếu) chỉ khi THẮNG.
 func test_theo_doi_luot_mot_lao_khong_can_phuc(t: Object) -> bool:
 	var tr := TheoDoiLuot.new()
 	var relic := {"kind": RunDecision.SHRINE, "value": "relic"}
 	tr.feed([_e(Events.DECISION_APPLIED, relic), _e(Events.DECISION_APPLIED, relic)])
 	var st := RunState.new()
-	st.chapter = 1
+	st.chapter = 5
 	st.weapon_id = "lao_dong"
 	var won := tr.tong_ket(st, "thang")
-	t.check(bool(won["co"]["mot_lao"]), "thắng chương 1 bằng Lao Đồng, không Kim")
+	t.check(bool(won["co"]["mot_lao"]), "thắng chương 5 bằng Lao Đồng, không Kim")
 	t.check(bool(won["co"]["khong_can_phuc"]), "2 Thần khí Miếu, không hồi sinh")
 	t.check(not bool(tr.tong_ket(st, "thua")["co"]["mot_lao"]), "thua: không")
 	tr.feed([_e(Events.PLAYER_REVIVED, {"how": "gem"})])
@@ -158,12 +158,10 @@ func test_thu_thach_tat_dinh_theo_ngay(t: Object) -> bool:
 		t.check(ThuThach.pool().has(id), "luật %s trong pool có hiệu lực" % id)
 	t.eq(ThuThach.all_rule_ids().size(), 10, "10 luật (02 §9)")
 	var trong := _p()
-	# Tổng chữ số: 20261028 → 21 (%3 = 0) chương 1; 20261029 → 22 (%3 = 1) chương 2; 20261030 → 14 (%3 = 2) chương 3.
-	t.eq(ThuThach.chapter_for(trong, "20261028"), 1, "seed%3=0 → chương 1")
-	t.eq(ThuThach.chapter_for(trong, "20261029"), 1, "chương 2 chưa mở → chương 1")
-	t.eq(ThuThach.chapter_for(_p({"chuong_thang": [1]}), "20261029"), 2, "đã mở → chương 2")
-	t.eq(ThuThach.chapter_for(_p({"chuong_thang": [1]}), "20261030"), 2, "chương 3 chưa mở → cao nhất đã mở (2)")
-	t.eq(ThuThach.chapter_for(_p({"chuong_thang": [1, 2]}), "20261030"), 3, "đã mở → chương 3")
+	# Fork một chương: ngày nào hồ sơ nào cũng là chương 5.
+	for ngay: String in ["20261028", "20261029", "20261030"]:
+		t.eq(ThuThach.chapter_for(trong, ngay), 5, "%s → chương 5" % ngay)
+		t.eq(ThuThach.chapter_for(_p({"chuong_thang": [5]}), ngay), 5, "%s (đã thắng) → chương 5" % ngay)
 	t.eq(ThuThach.element_for("20261029"), ThuThach.element_for("20261029"), "hành tất định")
 	t.check(ThuThach.ELEMENTS.has(ThuThach.element_for("20261101")), "hành hợp lệ")
 	var h := ThuThach.header_patch(trong, "20261029", "lao_dong")
@@ -284,30 +282,30 @@ func test_lich_ngay_gia(t: Object) -> bool:
 
 ## 02 §9: chỉ trùm đã gặp; tiêu đề vào thẳng phòng trùm, 8 / 16 kỹ năng tất định theo seed, Long Khí 50; trùm phụ hết lượt khi hạ.
 func test_luyen_trum_tieu_de(t: Object) -> bool:
-	var p := _p({"trum_da_gap": ["thuong_luong"], "trum_da_ha": ["ngu_tinh"]})
+	var p := _p({"trum_da_gap": ["chau_chau_chua"], "trum_da_ha": ["yeu_khoi_binh"]})
 	var av := LuyenTrum.available(p)
-	t.check(av.has("thuong_luong") and av.has("ngu_tinh"), "gặp / hạ → Luyện được")
-	t.check(not av.has("ho_tinh"), "chưa gặp Hồ Tinh")
-	t.eq(LuyenTrum.kind_of_page("trum_ngu_tinh"), "ngu_tinh", "trang trùm → trùm")
-	t.eq(LuyenTrum.kind_of_page("quai_tom_binh"), "", "trang quái → không")
+	t.check(av.has("chau_chau_chua") and av.has("yeu_khoi_binh"), "gặp / hạ → Luyện được")
+	t.check(not av.has("thuong_luong"), "trùm đã cắt không có trong Luyện trùm")
+	t.eq(LuyenTrum.kind_of_page("trum_yeu_khoi_binh"), "yeu_khoi_binh", "trang trùm → trùm")
+	t.eq(LuyenTrum.kind_of_page("quai_loc_lua"), "", "trang quái → không")
 	var rp := {"mat_trong": {}, "vu_khi": {"lao_dong": 1}, "ky_nang_mo": []}
-	var sub := LuyenTrum.make_header(rp, "thuong_luong", 7, "lao_dong")
-	var b := LuyenTrum.boss("thuong_luong")
+	var sub := LuyenTrum.make_header(rp, "chau_chau_chua", 7, "lao_dong")
+	var b := LuyenTrum.boss("chau_chau_chua")
 	t.eq(int(sub["go_loi"]["phong_dau"]), int(b["phong"]), "vào thẳng phòng trùm phụ")
 	t.eq(int(sub["cai_dat_luat"]["het_sau"]), int(b["phong"]), "hạ trùm phụ là hết lượt")
-	t.eq(str(sub["cai_dat_luat"]["luyen_trum"]), "thuong_luong", "đánh dấu Luyện trùm")
+	t.eq(str(sub["cai_dat_luat"]["luyen_trum"]), "chau_chau_chua", "đánh dấu Luyện trùm")
 	t.eq(str(sub["go_loi"]["ky_nang"]).split(",", false).size(), LuyenTrum.SKILLS_SUB, "8 kỹ năng")
 	t.eq(float(sub["go_loi"]["long_khi"]), 50.0, "Long Khí 50")
-	t.eq(var_to_str(LuyenTrum.make_header(rp, "thuong_luong", 7, "lao_dong")), var_to_str(sub), "tất định theo seed")
-	var boss := LuyenTrum.make_header(rp, "ngu_tinh", 7, "lao_dong")
-	t.eq(int(boss["go_loi"]["phong_dau"]), int(LuyenTrum.boss("ngu_tinh")["phong"]), "phòng trùm chương")
+	t.eq(var_to_str(LuyenTrum.make_header(rp, "chau_chau_chua", 7, "lao_dong")), var_to_str(sub), "tất định theo seed")
+	var boss := LuyenTrum.make_header(rp, "yeu_khoi_binh", 7, "lao_dong")
+	t.eq(int(boss["go_loi"]["phong_dau"]), int(LuyenTrum.boss("yeu_khoi_binh")["phong"]), "phòng trùm chương")
 	t.check(not (boss["cai_dat_luat"] as Dictionary).has("het_sau"), "trùm chương: thắng là hết lượt tự nhiên")
 	t.eq(str(boss["go_loi"]["ky_nang"]).split(",", false).size(), LuyenTrum.SKILLS_BOSS, "16 kỹ năng")
 	t.check(LuyenTrum.is_practice(boss), "is_practice")
 	# Lượt thật dựng được, vào đúng phòng, có trùm.
 	var w := World.new()
 	w.start(boss)
-	t.eq(w.state.room_index, int(LuyenTrum.boss("ngu_tinh")["phong"]), "World vào phòng trùm")
+	t.eq(w.state.room_index, int(LuyenTrum.boss("yeu_khoi_binh")["phong"]), "World vào phòng trùm")
 	t.eq(w.player.hp, w.player.hp_max, "máu đầy")
 	return true
 
@@ -352,10 +350,9 @@ func test_ket_thuc_luot_du_tru_va_moc_thu_tich(t: Object) -> bool:
 	t.eq(int(p["doi_the_du_tru"]), 1, "dùng 1 → còn 1")
 	var pages: Array = []
 	for pg: Variant in ThuTich.pages():
-		if pages.size() < 21:
-			pages.append(str((pg as Dictionary)["id"]))
+		pages.append(str((pg as Dictionary)["id"]))
 	p["thu_tich"] = pages
-	t.eq(KetThucLuot.codex_milestones(p), 60, "21 trang: 2 mốc × 30")
+	t.eq(KetThucLuot.codex_milestones(p), 30, "12 trang: 1 mốc × 30")
 	t.eq(KetThucLuot.codex_milestones(p), 0, "không trả lại")
 	return true
 
