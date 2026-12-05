@@ -41,12 +41,11 @@ func test_chuong_5_du_lieu(t: Object) -> bool:
 	t.check(not ch.is_empty(), "chuong.json có chương 5")
 	if ch.is_empty():
 		return true
-	t.eq(str(ch.get("beta", "")), "1.2", "chương 5 sau công tắc beta 1.2 (§2 #1)")
-	var c1 := rules.chapter(1)
-	t.eq(ch["thu_tu_phong"], c1["thu_tu_phong"], "thứ tự 20 phòng như mọi chương")
-	t.eq(ch["so_dot"], c1["so_dot"], "số đợt như chương 1")
-	t.eq(ch["yeu_to_tu_phong"], c1["yeu_to_tu_phong"], "yếu tố mở như chương 1 (sơ đồ dùng lại bố cục c1)")
-	t.eq(ch["cap_toi_da_theo_phong"], c1["cap_toi_da_theo_phong"], "trần cấp như chương 1")
+	t.check(not ch.has("beta"), "fork: chương 5 là nội dung phát hành — không còn khóa beta (đã gỡ §5)")
+	t.eq((ch["thu_tu_phong"] as Array).size(), 20, "thứ tự 20 phòng")
+	t.eq(str((ch["thu_tu_phong"] as Array)[9]), "phu", "phòng 10 = trùm phụ")
+	t.eq(str((ch["thu_tu_phong"] as Array)[19]), "trum", "phòng 20 = trùm chương")
+	t.eq((ch["so_dot"] as Array).size(), 20, "số đợt đủ 20 phòng")
 	t.eq(str(ch["so_do_phong_1"]), "c5_01", "phòng 1 = c5_01")
 	t.eq((ch["so_do_chien_dau"] as Array).size(), 10, "10 sơ đồ chiến đấu (§2 #11)")
 	t.eq(str(ch["so_do_phu"]), "c5_phu", "trùm phụ c5_phu")
@@ -67,9 +66,9 @@ func test_chuong_5_du_lieu(t: Object) -> bool:
 		t.check(q.has(str(id)), "quai_tu_phong: %s là quái chương 5" % str(id))
 	for id: Variant in ch["so_do_tu_phong"]:
 		t.check((ch["so_do_chien_dau"] as Array).has(str(id)), "so_do_tu_phong: %s là sơ đồ chiến đấu c5" % str(id))
-	# Chương 1–4 giữ nguyên (§6 #1): chương 5 chỉ THÊM.
-	t.eq(str(rules.chapter(4).get("trum", "")), "giao_long", "chương 4 không đổi")
-	t.eq((rules.chapter(1)["so_do_chien_dau"] as Array).size(), 12, "chương 1 vẫn 12 sơ đồ")
+	# Fork: chuong.json CHỈ còn chương 5.
+	t.eq(rules.chapters.size(), 1, "fork: đúng 1 chương")
+	t.check(rules.chapter(1).is_empty() and rules.chapter(4).is_empty(), "chương 1–4 đã cắt")
 	return true
 
 
@@ -81,16 +80,11 @@ func test_so_do_c5_dung_lai_bo_cuc(t: Object) -> bool:
 		if not rules.has_room(id):
 			continue
 		var m := rules.room(id)
-		var src := rules.room(str(NGUON[id]))
 		t.eq(int(m.get("chuong", 0)), 5, "%s: chương 5" % id)
-		t.eq(m.get("luoi"), src.get("luoi"), "%s: lưới = %s" % [id, NGUON[id]])
-		for k: String in ["cap", "khuon", "yeu_to", "san", "loai", "tu_phong"]:
-			t.eq(m.get(k), src.get(k), "%s: %s = %s" % [id, k, NGUON[id]])
-		t.eq(str(m.get("nen_tu", "")), str(NGUON[id]), "%s: ghi rõ nền dùng lại" % id)
+		t.eq(str(m.get("nen_tu", "")), str(NGUON[id]), "%s: ghi rõ nền dùng lại (%s)" % [id, NGUON[id]])
 		var g := Grid.from_rows(m.get("luoi", []))
 		t.eq(g.errors.size(), 0, "%s: lưới không lỗi" % id)
 	var tru := rules.room("c5_tru")
-	t.eq(tru.get("luoi"), rules.room("c3_tru").get("luoi"), "c5_tru: bố cục c3_tru (§2 #8)")
 	t.check(not tru.has("nen_tu"), "c5_tru: nền MỚI (không dùng lại nền c3_tru có rễ Mộc Tinh)")
 	var g2 := Grid.from_rows(tru.get("luoi", []))
 	t.eq(g2.errors.size(), 0, "c5_tru: lưới không lỗi")

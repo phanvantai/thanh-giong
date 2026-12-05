@@ -64,7 +64,7 @@ static func run_hash(seed_v: int, extra: Dictionary, n: int) -> String:
 
 func test_chuong_5_la_thanh_giong(t: Object) -> bool:
 	t.eq(RunState.nhan_vat_cho_chuong(5), RunState.THANH_GIONG, "chương 5 = Thánh Gióng")
-	t.eq(RunState.nhan_vat_cho_chuong(4), RunState.AU_CO, "chương 4 vẫn Âu Cơ")
+	t.eq(RunState.nhan_vat_cho_chuong(4), RunState.LAC_LONG_QUAN, "chương 4 đã cắt khỏi fork → mặc định Long Quân")
 	for ch: int in [1, 2, 3]:
 		t.eq(RunState.nhan_vat_cho_chuong(ch), RunState.LAC_LONG_QUAN, "chương %d = Long Quân" % ch)
 	var h := header(1)
@@ -88,7 +88,7 @@ func test_luu_nap_lon_bong_chi_khi_giong(t: Object) -> bool:
 	var g2 := RunState.from_dict(str_to_var(var_to_str(d)))
 	t.eq(g2.nhan_vat, RunState.THANH_GIONG, "nạp lại Gióng")
 	t.eq(g2.lon_bong, 14, "nạp lại Lớn Bổng")
-	for extra: Dictionary in [{}, AU_CO]:
+	for extra: Dictionary in [{"nhan_vat": "lac_long_quan"}, AU_CO]:
 		var o := RunState.from_header(header(3, extra))
 		o.lon_bong = 9
 		t.check(not o.to_dict().has("lon_bong"), "%s: to_dict không có lon_bong" % o.nhan_vat)
@@ -102,21 +102,21 @@ func test_bam_long_quan_va_au_co_khong_doi(t: Object) -> bool:
 	var a := World.new()
 	a.start(header(5))
 	var b := World.new()
-	b.start(header(5, {"nhan_vat": "lac_long_quan"}))
-	t.eq(a.state_hash(), b.state_hash(), "ghi khóa lac_long_quan không đổi băm")
+	b.start(header(5, GIONG))
+	t.eq(a.state_hash(), b.state_hash(), "ghi khóa thanh_giong tường minh không đổi băm (mặc định chương 5 đã là Gióng)")
 	var c := World.new()
-	c.start(header(5, GIONG))
-	t.check(a.state_hash() != c.state_hash(), "Gióng có băm khác")
+	c.start(header(5, {"nhan_vat": "lac_long_quan"}))
+	t.check(a.state_hash() != c.state_hash(), "Long Quân có băm khác")
 	# lon_bong của Long Quân / Âu Cơ (không bao giờ đổi trong lõi) không vào băm.
-	for extra: Dictionary in [{}, AU_CO]:
+	for extra: Dictionary in [{"nhan_vat": "lac_long_quan"}, AU_CO]:
 		var w := World.new()
 		w.start(header(5, extra))
 		var h0 := w.state_hash()
 		w.state.lon_bong = 7
 		t.eq(w.state_hash(), h0, "%s: lon_bong không vào băm" % w.state.nhan_vat)
-	var h1 := c.state_hash()
-	c.state.lon_bong = 2
-	t.check(c.state_hash() != h1, "Gióng: lon_bong vào băm")
+	var h1 := a.state_hash()
+	a.state.lon_bong = 2
+	t.check(a.state_hash() != h1, "Gióng: lon_bong vào băm")
 	return true
 
 
@@ -215,7 +215,7 @@ func test_lon_bong_cong_2_moi_phong_chien_dau_tran_30(t: Object) -> bool:
 	var hp0 := p.hp
 	t.eq(p.lon_bong(w, "chien_dau"), 0, "chạm trần: không thêm máu tối đa")
 	t.eq(p.hp, mini(p.hp_max, hp0 + 2), "chạm trần: vẫn hồi 2")
-	var lq := sandbox(1)
+	var lq := sandbox(1, {"nhan_vat": "lac_long_quan"})
 	t.eq(lq.player.lon_bong(lq, "chien_dau"), 0, "Long Quân không có Lớn Bổng")
 	t.eq(lq.player.hp_max, 100, "Long Quân giữ 100")
 	return true
@@ -232,7 +232,7 @@ func test_lon_bong_theo_su_kien_sach_phong(t: Object) -> bool:
 	w.push_event(Events.ROOM_CLEARED, {"room": 5, "room_type": "mieu"})
 	t.eq(w.player.hp_max, 82, "Miếu không lớn")
 	# Nhịp chương: 8 phòng chiến đấu trước phòng 10 → 96 (docs/11 §2 #4).
-	var order: Array = w.rules.chapter(1).get("thu_tu_phong", [])
+	var order: Array = w.rules.chapter(5).get("thu_tu_phong", [])
 	var g := sandbox(2, GIONG)
 	for r in 9:
 		g.push_event(Events.ROOM_CLEARED, {"room": r + 1, "room_type": str(order[r])})
@@ -299,7 +299,7 @@ func test_view_chon_to_giong_va_tan_muc(t: Object) -> bool:
 	var w := sandbox(1, GIONG)
 	t.eq(v.player_sheet_key(w.player), WorldView.KEY_THANH_GIONG, "Gióng → tờ thanh_giong.png")
 	t.eq(v.player_sheet_key(sandbox(1, AU_CO).player), WorldView.KEY_AU_CO, "Âu Cơ giữ tờ au_co.png")
-	t.eq(v.player_sheet_key(sandbox(1).player), WorldView.KEY_PLAYER, "Long Quân giữ tờ long_quan.png")
+	t.eq(v.player_sheet_key(sandbox(1, {"nhan_vat": "lac_long_quan"}).player), WorldView.KEY_PLAYER, "Long Quân giữ tờ long_quan.png")
 	t.near(WorldView.muc_tan_level(0.0), 0.0, 1e-6, "mới thua: chưa tan")
 	t.near(WorldView.muc_tan_level(WorldView.MUC_TAN_S * 0.5), 0.5, 1e-6, "nửa chừng")
 	t.near(WorldView.muc_tan_level(99.0), 1.0, 1e-6, "tan hẳn")
