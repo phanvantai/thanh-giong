@@ -157,34 +157,33 @@ func test_nang_lao_dong_tru_vo_so(t: Object) -> bool:
 
 ## 02 §6: Nỏ Đồng mở khi thắng chương 1 (Thường), miễn phí, cấp 1; chưa thắng thì khóa; Rìu Xéo (story 005) khóa tới khi thắng chương 2;
 ## Long Châu chưa có dữ liệu → sắp có.
-func test_mo_no_dong_khi_thang_chuong_1(t: Object) -> bool:
+func test_mo_no_dong_khi_thang_chuong_5(t: Object) -> bool:
 	var p := _profile({"vo_so": 5000})
-	t.eq(LoDuc.state(p, "no_dong"), LoDuc.LOCKED, "chưa thắng chương 1: khóa")
+	t.eq(LoDuc.state(p, "no_dong"), LoDuc.LOCKED, "chưa thắng chương 5: khóa")
 	t.check(not LoDuc.unlock(p, "no_dong"), "không mở được")
 	t.check(not LoDuc.upgrade(p, "no_dong"), "không nâng vũ khí chưa mở")
-	p["ac_mong_thang"] = [1]
+	p["ac_mong_thang"] = [5]
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.LOCKED, "thắng Ác Mộng không thay cho Thường (mo_khoa.do_kho)")
-	p["chuong_thang"] = [1]
-	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 1: mở được")
-	t.check(Unlocks.forge_open(_profile({"chuong_thang": [1]})), "Nỏ mở được → Lò Đúc hiện ở Làng (05 §7.2)")
+	p["chuong_thang"] = [5]
+	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 5 Thường: mở được")
+	t.check(Unlocks.forge_open(_profile({"chuong_thang": [5]})), "Nỏ mở được → Lò Đúc hiện ở Làng (05 §7.2)")
 	t.check(LoDuc.unlock(p, "no_dong"), "mở Nỏ")
 	t.eq(int(p["vo_so"]), 5000, "mở không tốn vỏ sò (không bán)")
 	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ cấp 1")
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UPGRADE, "Nỏ nâng được")
-	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "Rìu: khóa (chưa thắng chương 2)")
-	t.eq(LoDuc.state(p, "long_chau"), LoDuc.LOCKED, "Long Châu: khóa (chưa thắng chương 3 — story 006 đã có vu_khi.json)")
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.CAN_UNLOCK, "Rìu: mở được (ac_mong_thang [5] đã set ở trên — remap fork)")
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.LOCKED, "Long Châu: khóa (chưa có thành tựu tt31)")
 	t.eq(LoDuc.summary(p), "lao_dong:1,no_dong:1", "tóm tắt")
 	return true
 
 
 ## 02 §6 / 04 §4: Rìu Xéo mở khi thắng chương 2 ở Thường (Ác Mộng không thay), miễn phí, cấp 1, nâng theo gia_nang.
-func test_mo_riu_xeo_khi_thang_chuong_2(t: Object) -> bool:
-	var p := _profile({"vo_so": 5000, "chuong_thang": [1]})
-	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "thắng chương 1 chưa đủ")
-	p["ac_mong_thang"] = [2]
-	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "thắng Ác Mộng chương 2 không thay cho Thường")
-	p["chuong_thang"] = [1, 2]
-	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.CAN_UNLOCK, "thắng chương 2 Thường: mở được")
+func test_mo_riu_xeo_khi_thang_chuong_5_ac_mong(t: Object) -> bool:
+	var p := _profile({"vo_so": 5000, "chuong_thang": [5]})
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.LOCKED, "thắng chương 5 Thường chưa đủ (Rìu cần Ác Mộng — remap fork)")
+	p["chuong_thang"] = []
+	p["ac_mong_thang"] = [5]
+	t.eq(LoDuc.state(p, "riu_xeo"), LoDuc.CAN_UNLOCK, "thắng chương 5 Ác Mộng: mở được")
 	t.check(LoDuc.unlock(p, "riu_xeo"), "mở Rìu")
 	t.eq(int(p["vo_so"]), 5000, "mở không tốn vỏ sò")
 	t.eq(LoDuc.level(p, "riu_xeo"), 1, "Rìu cấp 1")
@@ -208,7 +207,7 @@ func test_cap_vu_khi_ap_vao_luot_sau(t: Object) -> bool:
 	t.eq(int(w2.player.stats["weapon_level"]), 2, "stats.weapon_level 2")
 	t.near(w2.player.attack_value() / w1.player.attack_value(), 1.08 / 1.0, 0.02, "ATK tăng theo he_so_moi_cap (%.2f → %.2f)" % [
 		w1.player.attack_value(), w2.player.attack_value()])
-	p["chuong_thang"] = [1]
+	p["chuong_thang"] = [5]
 	LoDuc.unlock(p, "no_dong")
 	var w3 := _world_from(p, "no_dong")
 	t.eq(w3.state.weapon_id, "no_dong", "lượt với Nỏ")
@@ -221,11 +220,11 @@ func test_ghi_thang_chuong(t: Object) -> bool:
 	var old := SaveIO.base_dir
 	SaveIO.base_dir = HO_SO_DIR
 	Profile.reset()
-	Profile.record_chapter_win(1, "thuong")
-	Profile.record_chapter_win(1, "thuong")
-	Profile.record_chapter_win(1, "ac_mong")
-	t.eq(Profile.data()["chuong_thang"], [1], "chuong_thang [1], không trùng")
-	t.eq(Profile.data()["ac_mong_thang"], [1], "ac_mong_thang [1]")
+	Profile.record_chapter_win(5, "thuong")
+	Profile.record_chapter_win(5, "thuong")
+	Profile.record_chapter_win(5, "ac_mong")
+	t.eq(Profile.data()["chuong_thang"], [5], "chuong_thang [5], không trùng")
+	t.eq(Profile.data()["ac_mong_thang"], [5], "ac_mong_thang [5]")
 	Profile.reset()
 	Profile.unload()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(HO_SO_DIR))
@@ -307,7 +306,7 @@ func test_man_mat_trong_khac_o(t: Object) -> bool:
 
 ## Màn Lò Đúc: Nâng Lao Đồng (trừ 600, lưu); Nỏ (đã thắng chương 1) → Mở (miễn phí); Rìu sắp có (nút tắt).
 func test_man_lo_duc_nang_va_mo(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 3, "vo_so": 700, "chuong_thang": [1]})
+	var old := _with_profile({"so_luot": 3, "vo_so": 700, "chuong_thang": [5]})
 	var f := Forge.new()
 	_add(t, f)
 	t.eq(f.selected_text(), "lao_dong:cap=1/5,gia=600,trang_thai=nang_duoc", "Lao chọn sẵn")

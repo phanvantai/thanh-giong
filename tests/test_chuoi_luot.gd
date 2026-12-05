@@ -9,24 +9,13 @@ func _kq(shells: int, ket: String, ch: int, dk: String = "thuong", trum: Array =
 
 ## Chọn chương: Thường cao nhất chưa thắng → Ác Mộng thấp nhất chưa thắng → Ác Mộng chương 3.
 func test_chon_chuong_theo_tien_do(t: Object) -> bool:
+	# Fork: chỉ còn chương 5 — tiến độ = Thường 5 → Ác Mộng 5 → giữ Ác Mộng 5.
 	var p := ChuoiLuot.new_profile()
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 1, "do_kho": "thuong"}, "hồ sơ trống: chương 1 Thường")
-	p["chuong_thang"] = [1]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 2, "do_kho": "thuong"}, "thắng 1: chương 2")
-	p["chuong_thang"] = [1, 2, 3]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 4, "do_kho": "thuong"}, "thắng 1–3 Thường: chương 4 (1.1, docs/10 §4 #3)")
-	p["chuong_thang"] = [1, 2, 3, 4]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "thuong"}, "thắng 1–4 Thường: chương 5 (1.2, docs/11 §2 #10)")
-	p["chuong_thang"] = [1, 2, 3, 4, 5]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 1, "do_kho": "ac_mong"}, "phá đảo Thường: Ác Mộng chương 1")
-	p["ac_mong_thang"] = [1, 3]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 2, "do_kho": "ac_mong"}, "Ác Mộng thấp nhất chưa thắng")
-	p["ac_mong_thang"] = [1, 2, 3]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 4, "do_kho": "ac_mong"}, "Ác Mộng 1–3 xong: Ác Mộng chương 4")
-	p["ac_mong_thang"] = [1, 2, 3, 4]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "ac_mong"}, "Ác Mộng 1–4 xong: Ác Mộng chương 5")
-	p["ac_mong_thang"] = [1, 2, 3, 4, 5]
-	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "ac_mong"}, "xong hết: Ác Mộng chương cuối")
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "thuong"}, "hồ sơ trống: chương 5 Thường")
+	p["chuong_thang"] = [5]
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "ac_mong"}, "thắng 5 Thường: Ác Mộng chương 5")
+	p["ac_mong_thang"] = [5]
+	t.eq(ChuoiLuot.pick_mode(p), {"chuong": 5, "do_kho": "ac_mong"}, "xong hết: Ác Mộng chương 5")
 	return true
 
 
@@ -44,17 +33,18 @@ func test_vo_so_va_quang_cao(t: Object) -> bool:
 ## Thắng chương ghi đúng bảng (Thường / Ác Mộng), mở Nỏ ở Lò Đúc; trùm hạ lần đầu mở kỹ năng `mo_khoa` = id trùm.
 func test_thang_mo_chuong_vu_khi_ky_nang(t: Object) -> bool:
 	var p := ChuoiLuot.new_profile()
-	ChuoiLuot.apply_run(p, _kq(600, "thang", 1, "thuong", [{"kind": "thuong_luong", "thang": true}, {"kind": "ngu_tinh", "thang": true}]),
+	ChuoiLuot.apply_run(p, _kq(600, "thang", 5, "thuong", [{"kind": "chau_chau_chua", "thang": true}, {"kind": "yeu_khoi_binh", "thang": true}]),
 		"khong")
-	t.eq(p["chuong_thang"], [1], "thắng chương 1 Thường")
-	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ mở khi thắng chương 1")
-	t.check((p["ky_nang_mo"] as Array).has("thuy_nuoc_xoay"), "hạ Thuồng Luồng mở Nước Xoáy")
-	t.check((p["ky_nang_mo"] as Array).has("hoa_sat_nung"), "hạ Ngư Tinh mở Sắt Nung")
-	ChuoiLuot.apply_run(p, _kq(10, "thua", 2, "thuong", [{"kind": "cao_ba_duoi", "thang": false}]), "khong")
-	t.check(not (p["ky_nang_mo"] as Array).has("hoa_lua_lan"), "trùm chưa hạ thì chưa mở")
-	ChuoiLuot.apply_run(p, _kq(10, "thang", 1, "ac_mong"), "khong")
-	t.eq(p["ac_mong_thang"], [1], "thắng Ác Mộng ghi riêng")
-	t.eq(p["chuong_thang"], [1], "không ghi trùng")
+	t.eq(p["chuong_thang"], [5], "thắng chương 5 Thường")
+	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ mở khi thắng chương 5 Thường (remap fork)")
+	# Fork hiện tại: 6 kỹ năng "hạ trùm mở khóa" đều gắn trùm chương 1–4 đã cắt
+	# (mo_khoa trong ky_nang.json) — hạ trùm chương 5 chưa mở kỹ năng nào.
+	# Đây là khoảng trống thiết kế đã ghi vào báo cáo ngày 1 cho CEO/Tai quyết (remap mo_khoa?).
+	t.check((p["ky_nang_mo"] as Array).is_empty(), "hạ trùm chương 5: chưa mở kỹ năng (mo_khoa còn gắn trùm đã cắt)")
+	ChuoiLuot.apply_run(p, _kq(10, "thang", 5, "ac_mong"), "khong")
+	t.eq(p["ac_mong_thang"], [5], "thắng Ác Mộng ghi riêng")
+	t.eq(p["chuong_thang"], [5], "không ghi trùng")
+	t.eq(LoDuc.level(p, "riu_xeo"), 1, "Rìu mở khi thắng chương 5 Ác Mộng (remap fork)")
 	return true
 
 
