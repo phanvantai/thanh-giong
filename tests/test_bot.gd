@@ -711,72 +711,7 @@ func test_bot_sim_map_and_stuck_stats(t: Object) -> bool:
 ## Ngư Tinh há miệng (C, 03 §3.3): bot đọc lực hút (`pulling`, tâm = đầu, giây còn lại) và cộng trôi vào quỹ đạo dự đoán → đứng gần mép
 ## biển lúc há thì bot `trung_binh` (tắt lơ đãng) chạy ra khỏi tầm cắn, không bị miệng cắn (`ha_mieng`). Trước khi có mô hình này,
 ## `ngu_tinh:ha_mieng` là đòn kết liễu số 1 của bot trong mô phỏng chương 1 (bao-cao/2026-10-20-m2-can-bang.md).
-func test_bot_ngu_tinh_pull(t: Object) -> bool:
-	var NT := load("res://tests/test_ngu_tinh.gd")
-	var w: World = NT.boss_world(10)
-	w.player.pos = Vector2(128, 200)
-	var ai: NguTinhAI = NT.boss_ai(w)
-	var b := w.get_boss()
-	var guard := 0
-	while ai.stage != NguTinhAI.Stage.HA and guard < 60 * 60:
-		w.step(InputFrame.new())
-		guard += 1
-	t.eq(ai.stage, NguTinhAI.Stage.HA, "tới lúc há miệng")
-	var brain := BotBrain.new(BotProfiles.make("trung_binh"), 5)
-	brain._update_pull(w)
-	t.near(brain._pull_speed, ai.pulling, 0.001, "bot đọc lực hút (px/s)")
-	t.check(brain._pull_head.distance_to(ai.head_pos(b)) < 0.01, "tâm hút = đầu")
-	t.check(brain._pull_left > 0.0 and brain._pull_left <= brain.profile.lookahead_s + 0.001,
-		"giây còn hút trong tầm nhìn (%.2f)" % brain._pull_left)
-	# Cả đòn C từ đầu, cùng chỗ đứng sát mép biển: bot chạy được, không bị cắn.
-	var w2: World = NT.boss_world(10)
-	w2.player.pos = Vector2(128, 200)
-	t.check(not (NT.run_until_attack(w2, "C") as Array).is_empty(), "tới đòn C")
-	var bot := sharp(w2, "trung_binh")
-	var bitten := 0
-	for i in 60 * 5:
-		for e in w2.step(bot.next_frame(w2)):
-			if e["type"] == Events.PLAYER_HIT and str(e.get("attack", "")) == "ha_mieng":
-				bitten += 1
-	t.eq(bitten, 0, "bot trung_binh không bị miệng Ngư Tinh cắn khi đứng sát mép biển lúc há")
-	# Không có trùm hút → không trôi.
-	var w3 := sandbox(3)
-	brain._update_pull(w3)
-	t.eq(brain._pull_speed, 0.0, "không có trùm hút → 0")
-	return true
-
-
-## Khối Sắt Nung (Ngư Tinh pha 3, 03 §3.3; cơ chế ở AI trùm của B): bot `trung_binh` (tắt lơ đãng, bất tử để đo cơ chế) tự đi lấy sắt ở lò
 ## rồi ném trúng miệng lúc há trong 40 s (02 §13: bot ném trúng ≥ 1 lần ở ≥ 60% trận tới pha 3). Bot `de` không dùng (người mới).
-func test_bot_ngu_tinh_iron(t: Object) -> bool:
-	var NT := load("res://tests/test_ngu_tinh.gd")
-	for level: String in ["trung_binh", "de"]:
-		var w: World = NT.boss_world(31, false, true)
-		NT.to_phase(w, 3)
-		NT.arm(w)
-		var ai: NguTinhAI = NT.boss_ai(w)
-		t.check(ai.forge_lit, "%s: pha 3 bật lò" % level)
-		t.check(BotBrain._iron_ai(w) == ai, "%s: bot tìm thấy AI giữ sắt nung" % level)
-		var bot := sharp(w, level)
-		var picked := 0
-		var hits := 0
-		for i in 60 * 40:
-			for e in w.step(bot.next_frame(w)):
-				if str(e["type"]) == "iron_picked":
-					picked += 1
-				elif str(e["type"]) == "iron_hit":
-					hits += 1
-			if w.is_over() or hits > 0:
-				break
-		if level == "de":
-			t.eq(picked, 0, "de: không đi lấy sắt (use_iron = false)")
-		else:
-			t.check(picked >= 1, "trung_binh: nhặt sắt ở lò (%d)" % picked)
-			t.check(hits >= 1, "trung_binh: ném trúng miệng (%d)" % hits)
-	return true
-
-
-## Hồ sơ mẫu (tests/ho_so/, 02 §11.1, §13): đọc được, Mặt Trống / vũ khí / kỹ năng mở vào lượt, bot chơi được (lượt ngắn bất tử, không
 ## lỗi, phát lại cùng băm). Hồ sơ trống = mặc định (test_sample_profile_trong).
 func test_sample_profiles_progress(t: Object) -> bool:
 	var names := ["trong", "mo_15_m1", "vong1_day", "sau_c1", "giua_game", "day_du"]

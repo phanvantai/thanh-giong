@@ -5,7 +5,6 @@ extends RefCounted
 ## giờ bị phá; pha 3 gọi Lốc Lửa ≤ 3; hết máu tan thành khói). Số đọc từ assets/data/trum/.
 
 const BT := preload("res://tests/test_ai_ban_thang.gd")
-const C4 := preload("res://tests/test_trum_c4.gd")
 
 
 static func world_at(room: int, seed_v: int = 1, nightmare: bool = false, invincible: bool = true) -> World:
@@ -26,6 +25,19 @@ static func world_at(room: int, seed_v: int = 1, nightmare: bool = false, invinc
 
 
 # ---------------------------------------------------------------- Châu Chấu Chúa
+
+static func boss_ai(w: World) -> BossBase:
+	var b := w.get_boss()
+	return b.ai[0] as BossBase if b != null and not b.ai.is_empty() else null
+
+
+static func owned_telegraphs(w: World, uid: int) -> Array[Telegraph]:
+	var out: Array[Telegraph] = []
+	for t in w.telegraphs:
+		if t.owner_uid == uid:
+			out.append(t)
+	return out
+
 
 func test_chau_chau_chua_vao_tran(t: Object) -> bool:
 	var w := world_at(10)
@@ -68,7 +80,7 @@ func test_chau_chau_chua_ba_don(t: Object) -> bool:
 		if ai.current != "":
 			seen[ai.current] = true
 		if ai.current == "A" and ai.stage == CaoChungAI.Stage.VACH and ai.stage_steps == 0:
-			for tl in C4.owned_telegraphs(w, b.uid):
+			for tl in owned_telegraphs(w, b.uid):
 				if tl.time_left + World.DT >= 0.6 - 0.02:
 					tele_ok = true
 		for ev in evs:
@@ -212,7 +224,7 @@ func test_yeu_khoi_binh_don_co_bao_truoc(t: Object) -> bool:
 		if float(d[id].get("st", 0)) > 15.0:
 			t.check(float(d[id].get("bao_truoc", 0)) >= 0.6 - 0.0001, "đòn %s > 15 báo ≥ 0,6 s" % id)
 	var w := world_at(20, 3)
-	var ai := C4.boss_ai(w)
+	var ai := boss_ai(w)
 	var seen := {}
 	for i in 60 * 90:
 		var a := float(i) * 0.013

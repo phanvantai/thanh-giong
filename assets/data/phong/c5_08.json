@@ -86,17 +86,7 @@
     "################"
   ],
   "quai_cho_phep": [],
-  "gioi_han": {
-    "cua_da": 2
-  },
-  "uu_tien": {
-    "sua_lua": {
-      "trong_so": 3,
-      "diem": "b"
-    },
-    "ca_kiem": {
-      "trong_so": 2
-    }
-  },
+  "gioi_han": {},
+  "uu_tien": {},
   "nen_tu": "c1_10"
 }

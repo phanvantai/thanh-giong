@@ -352,18 +352,18 @@ func test_bui_tre_va_tre_nga(t: Object) -> bool:
 	t.check(WorldView.tre_ai(w) == null and not WorldView.tre_nga_on(w), "không trùm → không bụi tre")
 	var e := dummy(w, w.player.pos + Vector2(0, -150), 1000.0)
 	e.kind = WorldView.TRE_BOSS_ID
-	var ai := GiaoLongAI.new()   # AI có cùng trường drum_* (luồng A dùng chung khuôn chum mực)
+	var ai := YeuKhoiBinhAI.new()   # AI trùm bụi tre thật (trường drum_* = 4 bụi tre của c5_tru)
 	ai.drum_cells = [Vector2i(3, 20), Vector2i(8, 20), Vector2i(12, 20)]
-	ai.drum_until = PackedInt32Array([0, GiaoLongAI.LIT, 0])
-	ai.chum_lit = 1
+	ai.drum_until = PackedInt32Array([0, YeuKhoiBinhAI.LIT, 0])
+	ai.tre_lit = 1
 	e.ai.append(ai)
 	t.check(WorldView.tre_ai(w) == ai, "tìm được AI bụi tre theo id trùm")
 	t.check(WorldView.giao_long_ai(w) == null, "không vẽ chum / Hình Rồng cho trùm bụi tre")
 	t.eq(WorldView.tre_lit_index(ai), 1, "bụi đang sáng")
 	t.eq(WorldView.tre_state(w, Vector2i(8, 20)), "sang", "bụi sáng")
 	t.eq(WorldView.tre_state(w, Vector2i(3, 20)), "tat", "bụi khác tắt")
-	ai.hinh_rong_until = w.step_index + 60
-	ai.chum_last = 0
+	ai.tre_nga_until = w.step_index + 60
+	ai.tre_last = 0
 	t.check(WorldView.tre_nga_on(w), "đang Tre Ngà")
 	t.check(WorldView.tre_nga_left(w) > 0.0, "còn giây Tre Ngà")
 	t.eq(WorldView.tre_state(w, Vector2i(3, 20)), "nho", "bụi vừa nhổ")

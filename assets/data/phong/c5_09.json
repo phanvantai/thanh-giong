@@ -73,20 +73,7 @@
   ],
   "chu_de_san": "vet_cua",
   "quai_cho_phep": [],
-  "gioi_han": {
-    "ca_kiem": 2
-  },
-  "uu_tien": {
-    "sua_lua": {
-      "trong_so": 3,
-      "diem": "b"
-    },
-    "cua_da": {
-      "trong_so": 3
-    },
-    "oc_muon_hon": {
-      "trong_so": 2
-    }
-  },
+  "gioi_han": {},
+  "uu_tien": {},
   "nen_tu": "c1_11"
 }

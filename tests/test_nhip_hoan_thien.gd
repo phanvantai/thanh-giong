@@ -205,25 +205,10 @@ func test_bay_kep_loe_khi_gan(t: Object) -> bool:
 
 # ------------------------------------------------------------------ lõi đánh đấm
 
-func test_cho_dap_tranh_mieng_ngu_tinh(t: Object) -> bool:
-	var w := sandbox(1)
-	var ai := NguTinhAI.new()
-	ai.params = RulesData.get_default().boss("ngu_tinh")
-	var e := Enemy.new()
-	e.alive = true
-	e.pos = Vector2(128, 60)
-	e.facing = Vector2.DOWN
-	t.check(ai.landing_unsafe(e, w, Vector2(128, 150)), "ngay trước miệng 76 px: không an toàn")
-	t.check(not ai.landing_unsafe(e, w, Vector2(40, 150)), "lệch 88 px ngang: an toàn")
-	t.check(not ai.landing_unsafe(e, w, Vector2(128, 260)), "xa 186 px: an toàn")
-	t.check(not ai.landing_unsafe(e, w, Vector2(128, 20)), "sau đầu: an toàn")
-	return true
-
-
 func test_rong_lao_cu_cuoi_ve_trum(t: Object) -> bool:
 	var w := sandbox(1)
 	var p := w.player
-	var b := Spawner.make_enemy(w, "tom_binh", Vector2(128, 80), false)
+	var b := Spawner.make_enemy(w, "loc_lua", Vector2(128, 80), false)
 	b.boss = true
 	b.spawn_steps = 0
 	w.enemies.append(b)

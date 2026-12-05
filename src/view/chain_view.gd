@@ -667,7 +667,7 @@ static func _mouth_piece(e: Enemy, meta: Dictionary) -> String:
 		elif m >= 2:
 			key = "ha" if e.weak_open else "bao_c"
 		elif m == 1:
-			key = "bao_c" if a.get("stage") == NguTinhAI.Stage.GAM else "he"
+			key = "bao_c" if a.get("stage") == CaoChungAI.Stage.VACH else "he"
 		return str(mk.get(key, ""))
 	return ""
 

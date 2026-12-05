@@ -13,7 +13,6 @@ extends RefCounted
 ## - Bot: --nhan-vat ép nhân vật trong tiêu đề lượt; chuỗi lượt đi chương 5 sau chương 4.
 
 const DIR := "user://test_mo_khoa_c5/"
-const C4 := preload("res://tests/test_mo_khoa_c4.gd")
 ## §2 #15 — quét TOÀN BỘ chữ người chơi thấy, khớp cả từ.
 const TU_CAM_12_TOAN_BO: PackedStringArray = ["người tàu", "giặc tàu", "bọn tàu", "quân tàu", "ba tàu", "khựa", "chệt", "chink",
 	"gióng chết", "gióng tử trận", "gióng ngã xuống", "gióng dies", "gióng died", "北賊", "北兵"]
@@ -64,6 +63,35 @@ func _restore(old: String) -> void:
 
 
 # --- Mở chương 5 -------------------------------------------------------------------------------------------
+
+static func _la_chu(c: String) -> bool:
+	return c != "" and c.to_lower() != c.to_upper()
+
+
+## true nếu `s` chứa `tu` như một từ (ký tự liền trước / sau không phải chữ cái; chữ Hán khớp chuỗi con).
+static func co_tu_cam(s: String, tu: String) -> bool:
+	var low := s.to_lower()
+	var i := low.find(tu)
+	while i >= 0:
+		var truoc := low.substr(i - 1, 1) if i > 0 else ""
+		var sau := low.substr(i + tu.length(), 1)
+		if not _la_chu(tu.substr(0, 1)) or (not _la_chu(truoc) and not _la_chu(sau)):
+			return true
+		i = low.find(tu, i + 1)
+	return false
+
+
+func _chu_trong(v: Variant, out: PackedStringArray) -> void:
+	if v is String:
+		out.append(v)
+	elif v is Dictionary:
+		for k: Variant in v:
+			if not str(k).begins_with("_"):
+				_chu_trong((v as Dictionary)[k], out)
+	elif v is Array:
+		for x: Variant in v:
+			_chu_trong(x, out)
+
 
 func test_chuong_5_mo_sau_chuong_4_hoac_khi_da_thang(t: Object) -> bool:
 	var old := _with_built([1, 2, 3, 4, 5])
@@ -347,12 +375,12 @@ func test_tre_nga_cung_ten_su_kien_voi_events(t: Object) -> bool:
 # --- Từ cấm 1.2 ---------------------------------------------------------------------------------------------------
 
 func test_tu_cam_1_2_khop_ca_tu(t: Object) -> bool:
-	t.check(C4.co_tu_cam("Bọn giặc Tàu kéo tới", "giặc tàu"), "'giặc Tàu' trúng")
-	t.check(C4.co_tu_cam("thuyền Tàu", "tàu"), "'Tàu' đứng một mình trúng (danh sách chương 5)")
-	t.check(not C4.co_tu_cam("con tàu thủy", "người tàu"), "'tàu' không trúng 'người tàu'")
-	t.check(not C4.co_tu_cam("Northwest", "north"), "'Northwest' không trúng 'north'")
-	t.check(not C4.co_tu_cam("Yinyang", "yin"), "khớp cả từ")
-	t.check(C4.co_tu_cam("三年之後，北賊將來", "北賊"), "北賊 trúng")
+	t.check(co_tu_cam("Bọn giặc Tàu kéo tới", "giặc tàu"), "'giặc Tàu' trúng")
+	t.check(co_tu_cam("thuyền Tàu", "tàu"), "'Tàu' đứng một mình trúng (danh sách chương 5)")
+	t.check(not co_tu_cam("con tàu thủy", "người tàu"), "'tàu' không trúng 'người tàu'")
+	t.check(not co_tu_cam("Northwest", "north"), "'Northwest' không trúng 'north'")
+	t.check(not co_tu_cam("Yinyang", "yin"), "khớp cả từ")
+	t.check(co_tu_cam("三年之後，北賊將來", "北賊"), "北賊 trúng")
 	return true
 
 
@@ -360,17 +388,17 @@ func _chu_cua(d: Variant, out: PackedStringArray, chi_12: bool) -> void:
 	if d is Array:
 		for x: Variant in d:
 			if not chi_12 or (x is Dictionary and str((x as Dictionary).get("beta", "")) == "1.2"):
-				C4.new()._chu_trong(x, out)
+				_chu_trong(x, out)
 	elif d is Dictionary:
 		if not chi_12 or str((d as Dictionary).get("beta", "")) == "1.2":
-			C4.new()._chu_trong(d, out)
+			_chu_trong(d, out)
 
 
 func _quet(chu: PackedStringArray, ds: PackedStringArray) -> PackedStringArray:
 	var trung := PackedStringArray()
 	for s in chu:
 		for tu in ds:
-			if C4.co_tu_cam(s, tu):
+			if co_tu_cam(s, tu):
 				trung.append("%s ← %s" % [tu, s.left(60)])
 	return trung
 

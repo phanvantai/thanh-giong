@@ -64,13 +64,7 @@
     "~~~~############"
   ],
   "quai_cho_phep": [],
-  "gioi_han": {
-    "ca_kiem": 1,
-    "cua_da": 1
-  },
-  "uu_tien": {
-    "tom_binh": 2,
-    "cua_da": 2
-  },
+  "gioi_han": {},
+  "uu_tien": {},
   "nen_tu": "c1_04"
 }

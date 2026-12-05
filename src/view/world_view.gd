@@ -2746,9 +2746,6 @@ func update_flood_state(w: World) -> void:
 	if w == null or w.grid == null or _pending:
 		return
 	_sync_risen(w.grid)
-	var b := w.get_boss()
-	if b != null and b.alive and not b.ai.is_empty() and b.ai[0] is HoTinhAI:
-		flood_warn_drawn = (b.ai[0] as HoTinhAI).flood_warn_col()
 
 
 func _is_wet_or_wall(g: Grid, c: Vector2i) -> bool:
