@@ -358,7 +358,7 @@ func test_lang_bien_ten_nha_bam_duoc(t: Object) -> bool:
 ## Duyệt RC 30/10 N13: Nhận xong, danh sách Thành tựu đổi chỗ ngay dưới ngón (ô đã nhận tụt xuống) → cú chạm thứ hai rơi vào ô khác.
 ## Thứ tự giữ nguyên tới khi mở lại màn; mở lại thì ô chờ nhận lên đầu như cũ.
 func test_thanh_tuu_nhan_khong_doi_cho(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 3, "huong_dan_xong": true, "chuong_thang": [1]})
+	var old := _with_profile({"so_luot": 3, "huong_dan_xong": true, "chuong_thang": [5]})
 	var a := Achievements.new()
 	_add(t, a)
 	var rows := func(n: Node) -> PackedStringArray:
@@ -368,7 +368,7 @@ func test_thanh_tuu_nhan_khong_doi_cho(t: Object) -> bool:
 				out.append(str(c.name))
 		return out
 	var before: PackedStringArray = rows.call(a)
-	t.check(before.size() >= 2 and before[0] == "TT_tt01" and before[1] == "TT_tt02", "mở màn: hai ô chờ nhận ở đầu (%s)" % ", ".join(before.slice(0, 3)))
+	t.check(before.size() >= 2 and before[0] == "TT_tt01" and before[1] == "TT_tt29", "mở màn: hai ô chờ nhận ở đầu (%s)" % ", ".join(before.slice(0, 3)))
 	var nb := _button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt01")]))
 	t.check(nb != null, "có nút Nhận tt01")
 	if nb != null:
@@ -376,12 +376,12 @@ func test_thanh_tuu_nhan_khong_doi_cho(t: Object) -> bool:
 		a.call("_refresh")
 		var after: PackedStringArray = rows.call(a)
 		t.eq(after, before, "Nhận xong: thứ tự hàng không đổi")
-		t.check(_button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt02")])) != null, "ô thứ hai vẫn còn nút Nhận ở chỗ cũ")
+		t.check(_button(a, UiKit.trf("ui.thanh_tuu.nhan_tt", "Nhận %s", [ThanhTuu.title("tt29")])) != null, "ô thứ hai vẫn còn nút Nhận ở chỗ cũ")
 	_free(t, a)
 	var b := Achievements.new()
 	_add(t, b)
 	var reopened: PackedStringArray = rows.call(b)
-	t.eq(reopened[0], "TT_tt02", "mở lại màn: ô còn chờ nhận lên đầu")
+	t.eq(reopened[0], "TT_tt29", "mở lại màn: ô còn chờ nhận lên đầu")
 	_free(t, b)
 	_restore(old)
 	return true
@@ -406,21 +406,21 @@ func test_giam_chuyen_dong_mui_ten_lang(t: Object) -> bool:
 # --- Thư Tịch › Luyện trùm ----------------------------------------------------------------------------------------
 
 func test_thu_tich_luyen_trum_chi_trum_da_gap(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 2, "trum_da_gap": ["thuong_luong"], "trum_da_ha": []})
+	var old := _with_profile({"so_luot": 2, "trum_da_gap": ["chau_chau_chua"], "trum_da_ha": []})
 	var c := Codex.new()
 	_add(t, c)
-	c.open_page("trum_phu_thuong_luong")
+	c.open_page("trum_phu_chau_chau_chua")
 	var got: Array = []
 	c.practice_requested.connect(func(k: String) -> void: got.append(k))
 	var b := c.find_child("NutLuyenTrum", true, false) as Button
-	t.check(b != null, "đã gặp Thuồng Luồng (chưa hạ): có Luyện trùm")
+	t.check(b != null, "đã gặp Châu Chấu Chúa (chưa hạ): có Luyện trùm")
 	t.check(c.find_child("KhongThuong", true, false) != null, "dòng Không nhận thưởng")
 	if b != null:
 		b.pressed.emit()
-	t.eq(got, ["thuong_luong"], "→ practice_requested")
-	c.open_page("trum_ngu_tinh")
-	t.check(c.find_child("NutLuyenTrum", true, false) == null, "chưa gặp Ngư Tinh: không")
-	c.open_page("quai_tom_binh")
+	t.eq(got, ["chau_chau_chua"], "→ practice_requested")
+	c.open_page("trum_yeu_khoi_binh")
+	t.check(c.find_child("NutLuyenTrum", true, false) == null, "chưa gặp Yêu Khói Binh: không")
+	c.open_page("quai_loc_lua")
 	t.check(c.find_child("NutLuyenTrum", true, false) == null, "trang quái: không")
 	_free(t, c)
 	_restore(old)
@@ -431,29 +431,24 @@ func test_thu_tich_luyen_trum_chi_trum_da_gap(t: Object) -> bool:
 
 ## 02 §9, 05 §4.3: công tắc Ác Mộng hiện ở MỌI chương đã thắng Thường, và chỉ chương đó.
 func test_ac_mong_moi_chuong_sau_khi_thang(t: Object) -> bool:
-	var old := _with_profile({"so_luot": 9, "chuong_thang": [1, 2]})
+	# Fork một chương: công tắc Ác Mộng của chương 5 hiện sau khi thắng chương 5.
+	var old := _with_profile({"so_luot": 9, "chuong_thang": []})
 	var cs := ChapterSelect.new()
 	_add(t, cs)
 	var toggle := cs.find_child("CongTac", true, false) as Control
-	for n: int in [1, 2, 3]:
-		cs.set_index(n - 1)
-		var expect: bool = n <= 2 and Unlocks.chapter_state(Profile.data(), n) == "mo"
-		t.eq(toggle.visible, expect, "chương %d: công tắc %s" % [n, "hiện" if expect else "ẩn"])
+	t.check(not toggle.visible, "chưa thắng chương 5: công tắc ẩn")
 	_free(t, cs)
-	Profile.data()["chuong_thang"] = [1, 2, 3]
+	Profile.data()["chuong_thang"] = [5]
 	cs = ChapterSelect.new()
 	_add(t, cs)
 	toggle = cs.find_child("CongTac", true, false) as Control
-	cs.set_index(2)
-	t.check(toggle.visible, "thắng chương 3: công tắc chương 3")
+	t.check(toggle.visible, "thắng chương 5: công tắc chương 5")
 	(cs.find_child("NutCongTac", true, false) as Button).pressed.emit()
-	t.check(cs.choice_text().contains("do_kho=ac_mong"), "chọn Ác Mộng chương 3: %s" % cs.choice_text())
+	t.check(cs.choice_text().contains("do_kho=ac_mong"), "chọn Ác Mộng chương 5: %s" % cs.choice_text())
 	_free(t, cs)
 	_restore(old)
 	return true
 
-
-# --- Lượt Luyện trùm có hình: không Hồi sinh?, không ghi hồ sơ ----------------------------------------------------
 
 func test_luot_luyen_trum_khong_hoi_sinh_khong_ghi_ho_so(t: Object) -> bool:
 	var old := _with_profile({"so_luot": 4, "trum_da_gap": ["thuong_luong"], "vo_so": 5})
