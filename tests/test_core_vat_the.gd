@@ -215,8 +215,8 @@ func test_vo_dau_chay_no_lan(t: Object) -> bool:
 	w.player.invuln_steps = 0
 	ev = run(w, 40)
 	t.eq(count_type(ev, Events.PROP_EXPLODED) >= 1, true, "nổ")
-	t.eq(hp0 - w.player.hp, 14, "người chơi trong vòng mất 14")
-	t.near(near.hp, 140.0, 0.001, "quái trong vòng mất 60")
+	t.eq(hp0 - w.player.hp, 21, "người chơi trong vòng mất 14 × hệ số chương 5 (1,5) = 21")
+	t.near(near.hp, 110.0, 0.001, "quái trong vòng mất 60 × 1,5 = 90")
 	t.near(far.hp, 200.0, 0.001, "quái ngoài vòng không mất")
 	t.eq(w.grid.tile(Vector2i(6, 8)), Grid.OIL_JAR, "vò dầu cách 32 px (> 28) không bắt lửa")
 	t.eq(w.grid.tile(Vector2i(12, 8)), Grid.OIL_JAR, "vò dầu xa không bắt lửa")
@@ -416,12 +416,12 @@ func test_luoi_cham_va_rong_xe(t: Object) -> bool:
 	run(w, 20, up)
 	var y0 := w.player.pos.y
 	run(w, 30, up)
-	t.near((y0 - w.player.pos.y) / 0.5, 72.0 * 0.6, 1.0, "trên lưới người chơi chạy 60% tốc")
+	t.near((y0 - w.player.pos.y) / 0.5, 84.0 * 0.6, 1.0, "trên lưới người chơi chạy 60% tốc (Gióng 84)")
 	var e := dummy(w, Grid.cell_center(Vector2i(3, 10)), 50.0)
 	run(w, 1)
 	t.near(e.terrain_mult, 0.6, 0.001, "quái đi bộ trên lưới: terrain_mult 0,6")
 	t.near(e.speed_mult(), 0.6, 0.001, "speed_mult nhân địa hình")
-	var fly := dummy(w, Grid.cell_center(Vector2i(5, 10)), 50.0, "sua_lua")
+	var fly := dummy(w, Grid.cell_center(Vector2i(5, 10)), 50.0, "chau_chau_lua")
 	fly.ai.clear()
 	run(w, 1)
 	t.near(fly.terrain_mult, 1.0, 0.001, "quái bay không chậm")
@@ -453,7 +453,7 @@ func test_nuoc_nong_cham_va_danh_nhanh(t: Object) -> bool:
 	run(w, 20, up)
 	var y0 := w.player.pos.y
 	run(w, 30, up)
-	t.near((y0 - w.player.pos.y) / 0.5, 72.0 * 0.75, 1.0, "nước nông: người chơi chạy 75% tốc")
+	t.near((y0 - w.player.pos.y) / 0.5, 84.0 * 0.75, 1.0, "nước nông: người chơi chạy 75% tốc (Gióng 84)")
 	var e := dummy(w, Grid.cell_center(Vector2i(8, 15)), 5000.0)
 	run(w, 1)
 	t.near(e.terrain_mult, 1.0, 0.001, "chương 1: quái biển không chậm trong nước nông")
@@ -557,7 +557,7 @@ func test_gai_lam_mat_mau_quai_di_bo(t: Object) -> bool:
 	var w := sandbox_rows(rows_with({10: "#^^^^^^^^^^^^^^#"}))
 	w.props.spike_enemy_on = true   # mặc định (`gai.bat_quai` = 1) — gán lại cho rõ
 	var walker := dummy(w, Grid.cell_center(Vector2i(4, 10)), 100.0)
-	var flyer := dummy(w, Grid.cell_center(Vector2i(8, 10)), 100.0, "sua_lua")
+	var flyer := dummy(w, Grid.cell_center(Vector2i(8, 10)), 100.0, "chau_chau_lua")
 	flyer.ai.clear()
 	w.player.pos = Grid.cell_center(Vector2i(8, 24))
 	w.player.cooldown = 1.0e6   # không tự đánh (đo riêng gai)
@@ -578,15 +578,15 @@ func test_gai_lam_mat_mau_quai_di_bo(t: Object) -> bool:
 
 func test_gioi_han_ca_phong_qua_cac_dot(t: Object) -> bool:
 	var rules := RulesData.get_default()
-	var row := {"gioi_han": {"tom_binh": 2}}
-	var kinds := PackedStringArray(["tom_binh"])
+	var row := {"gioi_han": {"loc_lua": 2}}
+	var kinds := PackedStringArray(["loc_lua"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var a := Spawner.plan_wave(rules, kinds, row, 10, rng)
-	t.eq(a.size(), 2, "đợt 1: tối đa 2 Tôm Binh")
-	var b := Spawner.plan_wave(rules, kinds, row, 10, rng, {"tom_binh": 2})
+	t.eq(a.size(), 2, "đợt 1: tối đa 2 Lốc Lửa")
+	var b := Spawner.plan_wave(rules, kinds, row, 10, rng, {"loc_lua": 2})
 	t.eq(b.size(), 0, "đợt 2 (đã có 2 trong phòng): không rút thêm")
-	var c := Spawner.plan_wave(rules, kinds, row, 10, rng, {"tom_binh": 1})
+	var c := Spawner.plan_wave(rules, kinds, row, 10, rng, {"loc_lua": 1})
 	t.eq(c.size(), 1, "đợt 2 (đã có 1): rút thêm đúng 1")
 	return true
 
@@ -628,9 +628,9 @@ func test_cua_lech_va_so_do_mau_chay_that(t: Object) -> bool:
 	var rows := open_rows()
 	rows[0] = "#DDD############"
 	r.rooms["thu_lech"] = {"id": "thu_lech", "loai": "chien_dau", "luoi": rows}
-	var ch: Dictionary = r.chapter(1).duplicate(true)
+	var ch: Dictionary = r.chapter(5).duplicate(true)
 	ch["so_do_phong_1"] = "thu_lech"
-	r.chapters[1] = ch
+	r.chapters[5] = ch
 	var w := World.new()
 	w.start(header(4, {"go_loi": {"bat_tu": true}}), r)
 	t.eq(w.grid.door_cells, [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)] as Array[Vector2i], "cửa ở cột 1–3")

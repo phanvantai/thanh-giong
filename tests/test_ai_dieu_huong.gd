@@ -1,12 +1,12 @@
 extends RefCounted
 ## Test tìm đường + va tường của AI quái (luồng B, docs/07 §8, 02 §4.2, THIET_KE_MAN §7.3): AI đi theo trường dòng của lõi (`world.nav`),
 ## quái không kẹt sau đá/hồ/cọc, không lấn vào tường, đạn quái không
-## sinh trong tường và không lọt qua tường (kể cả khe chéo giữa hai ô đá chạm góc) — trên mọi sơ đồ chiến đấu chương 1 + c1_phu.
+## sinh trong tường và không lọt qua tường (kể cả khe chéo giữa hai ô đá chạm góc) — trên mọi sơ đồ chiến đấu chương 5 + c5_phu.
 
 const BT := preload("res://tests/test_ai_ban_thang.gd")
 const QA := preload("res://tests/test_ai_quai.gd")
 
-const CHASERS: PackedStringArray = ["oc_con", "oc_muon_hon", "cua_da", "ca_kiem", "sua_lua"]
+const CHASERS: PackedStringArray = ["rom_chay", "bu_nhin_rom", "loc_lua", "moi_dat", "chau_chau_lua"]
 
 
 static func map_ids() -> PackedStringArray:
@@ -84,7 +84,7 @@ func test_bo_dem_tim_duong_khong_doi_dien_bien(t: Object) -> bool:
 
 
 static func _chase_world() -> World:
-	var w := on_map("c1_08", 3)
+	var w := on_map("c5_08", 3)
 	for i in CHASERS.size():
 		var e := QA.spawn(w, CHASERS[i], Grid.cell_center(w.grid.spawn_ground[i % w.grid.spawn_ground.size()]))
 		e.hp = 50.0
@@ -130,7 +130,7 @@ static func _chase(map_id: String, kind: String, from: Vector2, goal: Vector2) -
 	w.player.pos = goal
 	var e := QA.spawn(w, kind, from)
 	var reach := e.radius + 4.0 + 3.0
-	if kind == "sua_lua":
+	if kind == "chau_chau_lua":
 		reach = 40.0 + 14.0  # lơ lửng cách ~40 px (bay.gd `gan`)
 	var limit := 60 * 40
 	for a in e.ai:
@@ -150,29 +150,29 @@ static func _chase(map_id: String, kind: String, from: Vector2, goal: Vector2) -
 
 # ---------------------------------------------------------------- đạn không xuyên tường
 
-## Mọi sơ đồ chương 1 (+ c1_phu với Thuồng Luồng): quái bắn thật trong 40 s, người chơi chạy vòng (bất tử). Mỗi viên đạn địch:
+## Mọi sơ đồ chương 5 (+ c5_phu với Châu Chấu Chúa): quái bắn thật trong 40 s, người chơi chạy vòng (bất tử). Mỗi viên đạn địch:
 ## (a) sinh ở ô không chặn đạn và có đường thẳng từ tâm chủ (không bắn từ sau tường); (b) mỗi bước, ô cũ → ô mới là cùng ô hoặc kề
 ## cạnh, hoặc kề chéo mà ít nhất một ô cạnh góc trống (không lọt khe chéo giữa hai ô đá); (c) không bao giờ đứng trong ô chặn đạn sau va chạm.
 func test_dan_khong_xuyen_tuong(t: Object) -> bool:
 	var bad := 0
 	var bullets := 0
 	var maps := map_ids()
-	maps.append("c1_phu")
+	maps.append("c5_phu")
 	for map_id in maps:
 		var w := on_map(map_id, 7)
 		w.state.debug = {"bat_tu": true}
-		if map_id == "c1_phu":
-			w.room.map_id = map_id   # Thuồng Luồng đọc vòng bơi `duong_boi` của sơ đồ đang chơi (hồ chữ S, 19/10)
-			var b := Spawner.make_boss(w, "thuong_luong", Grid.cell_center(w.grid.boss_points[0]), true)
+		if map_id == "c5_phu":
+			w.room.map_id = map_id
+			var b := Spawner.make_boss(w, "chau_chau_chua", Grid.cell_center(w.grid.boss_points[0]), true)
 			w.add_enemy(b)
 			b.spawn_steps = 0
 			b.hp = 1.0e7
 			b.hp_max = 1.0e7
 		else:
 			var pts := w.grid.spawn_ground
-			var kinds := ["tom_binh", "cua_da", "sua_lua", "tom_binh", "cua_da", "sua_lua"]
+			var kinds := ["qua_khoi", "moi_dat", "qua_khoi", "moi_dat", "qua_khoi", "moi_dat"]
 			for i in kinds.size():
-				var flying: bool = kinds[i] == "sua_lua"
+				var flying: bool = kinds[i] == "qua_khoi"
 				var src: Array[Vector2i] = w.grid.spawn_air if flying and not w.grid.spawn_air.is_empty() else pts
 				var e := QA.spawn(w, kinds[i], Grid.cell_center(src[(i * 3) % src.size()]), i >= 3)
 				e.hp = 1.0e6
