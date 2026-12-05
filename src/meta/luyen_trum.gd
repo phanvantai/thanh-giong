@@ -79,7 +79,7 @@ static func make_header(run_profile: Dictionary, kind: String, seed_value: int, 
 	var b := boss(kind, rules)
 	var st := RunState.new()
 	st.seed_value = seed_value
-	st.chapter = int(b.get("chuong", 1))
+	st.chapter = int(b.get("chuong", 5))
 	st.difficulty = "thuong"
 	st.weapon_id = weapon
 	st.profile = run_profile.duplicate(true)

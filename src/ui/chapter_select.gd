@@ -42,7 +42,7 @@ const CARD_REUSE := {5: [0, Color(1.0, 0.84, 0.66)]}
 const SLOT := Vector2(44, 44)
 
 var safe_top: float = 0.0
-var choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
+var choice: Dictionary = {"chuong": 5, "do_kho": "thuong", "vu_khi": "lao_dong"}
 
 var _index: int = 0                     # chương đang ở giữa − 1
 var _cards: Array[Button] = []
@@ -75,7 +75,7 @@ func _ready() -> void:
 	choice = choice.duplicate()
 	if Unlocks.chapter_state(Profile.data(), int(choice.get("chuong", 1))) != "mo":
 		choice["chuong"] = 1
-	_index = maxi(0, Unlocks.card_chapters().find(int(choice.get("chuong", 1))))
+	_index = maxi(0, Unlocks.card_chapters().find(int(choice.get("chuong", 5))))
 	_build_top(vp)
 	_card_y = safe_top + 44.0 + roundf(maxf(0.0, vp.y - safe_top - 480.0) * 0.35)   # máy dài: dời khối xuống, bớt khoảng trống trên VÀO
 	_build_cards(vp)

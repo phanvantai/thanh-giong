@@ -102,7 +102,7 @@ static func apply_run(p: Dictionary, r: Dictionary, ads: String, rules: RulesDat
 		gain += floori(float(shells) * 0.5)
 	p["vo_so"] = int(p.get("vo_so", 0)) + gain
 	p["so_luot"] = int(p.get("so_luot", 0)) + 1
-	var ch := int(r.get("chuong", 1))
+	var ch := int(r.get("chuong", 5))
 	if str(r.get("ket_qua", "")) == "thang":
 		var key := "ac_mong_thang" if str(r.get("do_kho", "thuong")) == "ac_mong" else "chuong_thang"
 		if not _won(p, key, ch):

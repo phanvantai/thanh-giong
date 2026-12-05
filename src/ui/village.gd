@@ -378,7 +378,7 @@ func _build_continue(vp: Vector2) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	p.add_child(row)
-	var txt := continue_text(int(saved_run_info.get("chuong", 1)), int(saved_run_info.get("phong", 1)))
+	var txt := continue_text(int(saved_run_info.get("chuong", 5)), int(saved_run_info.get("phong", 1)))
 	var go := UiKit.button(txt, Vector2(minf(168.0, vp.x - 104.0), 40))
 	go.name = "NutTiepTuc"
 	go.tooltip_text = UiKit.tr_or("ui.tam_dung.tiep_tuc", "Tiếp tục")

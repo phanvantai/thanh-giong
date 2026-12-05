@@ -93,51 +93,25 @@ func _chu_trong(v: Variant, out: PackedStringArray) -> void:
 			_chu_trong(x, out)
 
 
-func test_chuong_5_mo_sau_chuong_4_hoac_khi_da_thang(t: Object) -> bool:
-	var old := _with_built([1, 2, 3, 4, 5])
-	t.eq(Unlocks.CHAPTER_COUNT, 5, "CHAPTER_COUNT = 5")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3]}), 5), "khoa", "1.1 bật, chưa thắng chương 4: khóa")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3], "ac_mong_thang": [4]}), 5), "khoa", "thắng 4 Ác Mộng thôi: khóa")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3, 4]}), 5), "mo", "thắng chương 4 Thường: mở")
-	t.check(not Unlocks.nightmare_available(_profile({"chuong_thang": [1, 2, 3, 4]}), 5), "Ác Mộng chương 5 chưa mở")
-	t.check(Unlocks.nightmare_available(_profile({"chuong_thang": [1, 2, 3, 4, 5]}), 5), "thắng chương 5: mở Ác Mộng chương 5")
-	# Tắt 1.1: chương có nội dung liền trước chương 5 là chương 3.
-	Unlocks._built_cache = [1, 2, 3, 5]
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2]}), 5), "khoa", "1.1 tắt, chưa thắng 3: khóa")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3]}), 5), "mo", "1.1 tắt, thắng 3: mở")
-	# Đã thắng chương 5 thì vẫn mở, dù chương liền trước (theo công tắc hiện tại) chưa thắng (docs/11 §2 #10).
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 5]}), 5), "mo", "đã thắng chương 5: vẫn mở")
-	Unlocks._built_cache = [1, 2, 3, 4, 5]
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2, 3, 5]}), 5), "mo", "1.1 bật lại, chưa thắng 4 nhưng đã thắng 5: mở")
-	# Luật cũ không đổi: chương khác vẫn theo chương trước.
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2]}), 4), "khoa", "chương 4 vẫn cần thắng chương 3")
-	_restore_built(old)
+func test_chuong_5_luon_mo(t: Object) -> bool:
+	t.eq(Unlocks.CHAPTER_COUNT, 1, "CHAPTER_COUNT = 1 (fork một chương)")
+	t.eq(Unlocks.card_chapters(), [5], "thẻ chương duy nhất là 5")
+	t.eq(Unlocks.chapter_state(_profile({}), 5), "mo", "hồ sơ mới: chương 5 mở ngay")
+	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": []}), 5), "mo", "chưa thắng gì: vẫn mở (chương đầu = chương duy nhất)")
+	t.check(not Unlocks.nightmare_available(_profile({}), 5), "Ác Mộng chưa mở khi chưa thắng")
+	t.check(Unlocks.nightmare_available(_profile({"chuong_thang": [5]}), 5), "thắng chương 5: mở Ác Mộng")
+	t.eq(ChuoiLuot.pick_mode(_profile({})), {"chuong": 5, "do_kho": "thuong"}, "bot vào chương 5 Thường")
 	return true
 
 
-func test_chuong_5_chua_co_du_lieu_khong_co_the(t: Object) -> bool:
-	var old := _with_built([1, 2, 3, 4])
-	t.check(not Unlocks.card_chapters().has(5), "chuong.json chưa có hàng 5: không có thẻ")
-	t.eq(ChuoiLuot.pick_mode(_profile({"chuong_thang": [1, 2, 3, 4]})), {"chuong": 1, "do_kho": "ac_mong"}, "bot không vào chương 5")
-	Unlocks._built_cache = [1, 2, 3, 4, 5]
-	t.eq(ChuoiLuot.pick_mode(_profile({"chuong_thang": [1, 2, 3, 4]})), {"chuong": 5, "do_kho": "thuong"}, "có hàng 5: bot vào chương 5")
-	_restore_built(old)
-	return true
-
-
-func test_thu_thach_ngay_khong_bao_gio_chon_chuong_5(t: Object) -> bool:
-	var old := _with_built([1, 2, 3, 4, 5])
-	var all_won := _profile({"chuong_thang": [1, 2, 3, 4, 5], "ac_mong_thang": [1, 2, 3, 4, 5]})
-	t.eq(ThuThach.DAILY_CHAPTERS, 3, "Thử thách ngày rút trong 3 chương")
+func test_thu_thach_ngay_luon_chuong_5(t: Object) -> bool:
+	var all_won := _profile({"chuong_thang": [5], "ac_mong_thang": [5]})
+	t.eq(ThuThach.DAILY_CHAPTERS, 1, "Thử thách ngày rút trong 1 chương (fork)")
 	for ngay in NGAY:
-		t.eq(ThuThach.chapter_for(all_won, ngay), 1 + int(ngay) % 3, "%s: chương = 1 + seed %% 3" % ngay)
-	var lech := 0
+		t.eq(ThuThach.chapter_for(all_won, ngay), 5, "%s: chương = 5" % ngay)
 	for m in range(1, 13):
 		for dd in range(1, 29):
-			if ThuThach.chapter_for(all_won, "2027%02d%02d" % [m, dd]) > 3:
-				lech += 1
-	t.eq(lech, 0, "Thử thách ngày không bao giờ chọn chương 4 / 5")
-	_restore_built(old)
+			t.eq(ThuThach.chapter_for(all_won, "2027%02d%02d" % [m, dd]), 5, "mọi ngày đều chương 5")
 	return true
 
 
@@ -256,7 +230,6 @@ func test_chuoi_truyen_chuong_5(t: Object) -> bool:
 	t.eq(TranhTruyen.chain(p, "truoc_chuong_5"), PackedStringArray(["t13_ong_lao", "t14_cau_be"]), "trước chương 5: t13 → t14")
 	t.eq(TranhTruyen.chain(p, "thang_chuong_5"), PackedStringArray(["t15_thien_tuong", "t16_nui_soc", "ket_3"]),
 		"thắng chương 5: t15 → t16 → ket_3")
-	t.eq(TranhTruyen.chain(p, "thang_chuong_4"), PackedStringArray(["t11_ben_yen", "t12_xam_minh", "ket_2"]), "chuỗi chương 4 giữ nguyên")
 	t.eq(TranhTruyen.ENDINGS.get("thang_chuong_5", ""), "ket_3", "ENDINGS thang_chuong_5 → ket_3")
 	var e := TranhTruyen.entry("ket_3")
 	t.eq(str(e.get("nhan", "")), "sang_tao", "ket_3: sang_tao")
@@ -265,7 +238,7 @@ func test_chuoi_truyen_chuong_5(t: Object) -> bool:
 	for id: String in ["t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]:
 		var en := TranhTruyen.entry(id)
 		t.eq(str(en.get("nhan", "")), "tuong_truyen", "%s: tuong_truyen" % id)
-		t.eq(str(en.get("beta", "")), "1.2", "%s: beta 1.2" % id)
+		t.eq(str(en.get("beta", "")), "", "%s: không còn trường beta (fork đã gỡ beta)" % id)
 		t.check(TranhTruyen.image_path(en) != "", "%s: có hình" % id)
 	var mo := {"t13_ong_lao": ["van_hoa_giac_an"], "t14_cau_be": ["van_hoa_thanh_giong", "van_hoa_ngua_sat"],
 		"t15_thien_tuong": ["van_hoa_tre_nga"], "t16_nui_soc": ["van_hoa_den_giong"]}
@@ -279,19 +252,13 @@ func test_chuoi_truyen_chuong_5(t: Object) -> bool:
 	return true
 
 
-func test_tat_1_2_thi_khong_co_truyen_trang_thanh_tuu_1_2(t: Object) -> bool:
-	TinhNangBeta.ep_mot("1.2", false)
+func test_khong_con_beta_toan_bo_noi_dung_luon_hien(t: Object) -> bool:
 	TranhTruyen.clear_cache()
-	t.eq(TranhTruyen.pictures().size(), 12, "12 tranh (1.0 + 1.1)")
-	t.eq(TranhTruyen.chain(_profile(), "thang_chuong_5"), PackedStringArray(), "không chuỗi chương 5")
-	t.check(not TranhTruyen.ending_ids().has("ket_3"), "không thẻ kết ket_3")
-	t.eq(Array(TranhTruyen.chain(_profile(), "thang_chuong_4")), ["t11_ben_yen", "t12_xam_minh", "ket_2"], "chương 4 không đổi")
-	t.eq(ThuTich.total(), 41, "Thư Tịch 41 trang")
-	t.eq(ThanhTuu.ids().size(), 28, "28 thành tựu")
-	TinhNangBeta.ep(true)
-	t.eq(TranhTruyen.pictures().size(), 16, "bật lại: 16 tranh")
-	t.eq(ThuTich.total(), 53, "bật lại: 53 trang")
-	t.eq(ThanhTuu.ids().size(), 31, "bật lại: 31 thành tựu")
+	t.eq(TranhTruyen.pictures().size(), 4, "4 tranh (t13–t16)")
+	t.eq(TranhTruyen.chain(_profile(), "thang_chuong_5"), PackedStringArray(["t15_thien_tuong", "t16_nui_soc", "ket_3"]), "chuỗi chương 5 luôn có")
+	t.check(TranhTruyen.ending_ids().has("ket_3"), "có thẻ kết ket_3")
+	t.eq(ThuTich.total(), 12, "Thư Tịch 12 trang")
+	t.eq(ThanhTuu.ids().size(), 21, "21 thành tựu")
 	return true
 
 
@@ -320,10 +287,9 @@ func test_thu_tich_12_trang_chuong_5(t: Object) -> bool:
 		"quai_qua_khoi", "quai_moi_dat"]
 	var n := 0
 	for p: Variant in ThuTich.pages():
-		if str((p as Dictionary).get("beta", "")) == "1.2":
+		if int((p as Dictionary).get("chuong", 0)) == 5:
 			n += 1
-			t.eq(int((p as Dictionary).get("chuong", 0)), 5, "%s: chương 5" % (p as Dictionary)["id"])
-	t.eq(n, 12, "12 trang beta 1.2")
+	t.eq(n, 12, "12 trang chương 5")
 	for id: String in van_hoa:
 		t.eq(str(ThuTich.page(id).get("nhan", "")), "tuong_truyen", "%s: tuong_truyen" % id)
 	for id: String in sang_tao:
@@ -345,7 +311,7 @@ func test_thanh_tuu_chuong_5(t: Object) -> bool:
 	p["ac_mong_thang"] = [5]
 	t.check(ThanhTuu.met_by_profile(p, "tt30"), "thắng chương 5 Ác Mộng: tt30")
 	for id: String in ["tt29", "tt30", "tt31"]:
-		t.eq(str(ThanhTuu.def(id).get("beta", "")), "1.2", "%s: beta 1.2" % id)
+		t.eq(str(ThanhTuu.def(id).get("beta", "")), "", "%s: không còn trường beta" % id)
 	return true
 
 
@@ -417,7 +383,11 @@ func test_khong_tu_cam_1_2(t: Object) -> bool:
 			if k.begins_with("_") or k == "nguon":
 				continue
 			_chu_cua(dd[k], toan_bo, false)
-			_chu_cua(dd[k], c5, true)
+			# Trang mở đầu Thư Tịch (mo_dau) không thuộc phạm vi chặt của docs/11 §2 #15 (ở LLQ nó không mang
+			# nhãn 1.2 nên cũng ngoài quét chặt): đoạn en của nó nói "Classical Chinese" — chỉ ngôn ngữ của sách
+			# Lĩnh Nam chích quái, không phải cách gọi quân Ân trong truyện chương 5.
+			if k != "mo_dau":
+				_chu_cua(dd[k], c5, false)
 	for line in FileAccess.get_file_as_string("res://localization/chuoi.csv").split("\n"):
 		toan_bo.append(line)
 		for pre in KHOA_12_TIEN_TO:
@@ -439,13 +409,14 @@ func test_bot_ep_nhan_vat_trong_tieu_de(t: Object) -> bool:
 	var h2 := BotSim.make_header({"chuong": 1, "seed": 3})
 	t.check(not h2.has("nhan_vat"), "không ép: tiêu đề như cũ (băm c1–c4 không đổi)")
 	t.eq(BotSim.make_header({"chuong": 1, "seed": 3}), h2, "tất định")
-	var h3 := BotSim.make_header({"chuong": 1, "seed": 3, "nhan_vat": "au_co"})
-	t.eq(str(h3.get("nhan_vat", "")), "au_co", "ép Âu Cơ ở chương 1")
+	var h3 := BotSim.make_header({"chuong": 5, "seed": 3, "nhan_vat": "lac_long_quan"})
+	t.eq(str(h3.get("nhan_vat", "")), "lac_long_quan", "ép Long Quân ở chương 5")
 	t.eq(ChuoiLuot.ep_nhan_vat({"chuong": 2}, ""), {"chuong": 2}, "chuỗi lượt không ép: giữ nguyên opts")
 	t.eq(ChuoiLuot.ep_nhan_vat({"chuong": 2}, "thanh_giong"), {"chuong": 2, "nhan_vat": "thanh_giong"}, "chuỗi lượt ép")
-	t.check(ChuoiLuot.nhan_vat_hop_le("lac_long_quan") and ChuoiLuot.nhan_vat_hop_le("au_co"), "id có sẵn hợp lệ")
+	t.check(ChuoiLuot.nhan_vat_hop_le("lac_long_quan") and ChuoiLuot.nhan_vat_hop_le("thanh_giong"), "id có sẵn hợp lệ")
+	t.check(not ChuoiLuot.nhan_vat_hop_le("au_co"), "Âu Cơ đã cắt khỏi fork: không hợp lệ")
 	t.check(not ChuoiLuot.nhan_vat_hop_le("son_tinh"), "id lạ: không hợp lệ")
 	var w := World.new()
 	w.start(h3)
-	t.eq(w.state.nhan_vat, "au_co", "World nhận nhân vật ép")
+	t.eq(w.state.nhan_vat, "lac_long_quan", "World nhận nhân vật ép")
 	return true

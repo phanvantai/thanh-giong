@@ -55,7 +55,7 @@ static func apply(profile: Dictionary, tong_ket: Dictionary, ctx: Dictionary, ru
 			if str((rd.skills[sid] as Dictionary).get("mo_khoa", "")) == kind and not opened.has(str(sid)):
 				opened.append(str(sid))
 				(out["ky_nang"] as Array).append(str(sid))
-	var ch := int(ctx.get("chuong", 1))
+	var ch := int(ctx.get("chuong", 5))
 	var won := str(ctx.get("ket_qua", "")) == "thang"
 	if mode == "thuong" and won and str(ctx.get("do_kho", "thuong")) == "ac_mong" and not Unlocks.nightmare_won(profile, ch):
 		gems += GEMS_NIGHTMARE

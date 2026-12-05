@@ -20,7 +20,7 @@ const NHAN_VAT_HOP_LE: PackedStringArray = [AU_CO, THANH_GIONG]
 # --- Tiêu đề lượt (bất biến trong lượt; nằm trong bản phát lại) ---
 var rules_version: int = RULES_VERSION
 var seed_value: int = 0
-var chapter: int = 1
+var chapter: int = 5
 var difficulty: String = "thuong"      # thuong | ac_mong
 var challenge: Variant = null          # null hoặc "YYYYMMDD" (thử thách ngày, M4)
 var rule_settings: Dictionary = {"hoa_rong_tu_dong": false, "luot_dau_tien": false}
@@ -159,7 +159,7 @@ static func from_header(h: Dictionary) -> RunState:
 	s.rules_version = int(h.get("phien_ban_luat", RULES_VERSION))
 	var sd: Variant = h.get("seed", "0")
 	s.seed_value = str(sd).to_int() if sd is String else int(sd)
-	s.chapter = int(h.get("chuong", 1))
+	s.chapter = int(h.get("chuong", 5))
 	s.difficulty = str(h.get("do_kho", "thuong"))
 	s.challenge = h.get("thu_thach", null)
 	var rs: Variant = h.get("cai_dat_luat", {})
@@ -243,7 +243,7 @@ static func from_dict(d: Dictionary) -> RunState:
 	var s := new()
 	s.rules_version = int(d.get("phien_ban_luat", RULES_VERSION))
 	s.seed_value = int(d.get("seed", 0))
-	s.chapter = int(d.get("chuong", 1))
+	s.chapter = int(d.get("chuong", 5))
 	s.difficulty = str(d.get("do_kho", "thuong"))
 	s.challenge = d.get("thu_thach", null)
 	s.rule_settings = (d.get("cai_dat_luat", {}) as Dictionary).duplicate(true)
