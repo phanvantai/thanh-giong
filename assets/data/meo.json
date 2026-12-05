@@ -1295,36 +1295,6 @@
     }
   },
   "goi_y_trum": {
-    "thuong_luong": {
-      "mo_dau": "trum_phu"
-    },
-    "ngu_tinh": {
-      "mo_dau": "trum_ngu_tinh",
-      "pha_2": "trum_ngu_tinh_pha_2",
-      "pha_3": "sat_nung"
-    },
-    "cao_ba_duoi": {
-      "mo_dau": "trum_cao_ba_duoi"
-    },
-    "ho_tinh": {
-      "mo_dau": "trum_ho_tinh",
-      "pha_2": "trum_ho_tinh_pha_2",
-      "pha_3": "trum_ho_tinh_pha_3"
-    },
-    "ret_tinh": {
-      "mo_dau": "trum_ret_tinh"
-    },
-    "moc_tinh": {
-      "mo_dau": "trum_moc_tinh",
-      "pha_3": "trum_moc_tinh_pha_3"
-    },
-    "ngac_ngu": {
-      "mo_dau": "trum_phu"
-    },
-    "giao_long": {
-      "mo_dau": "trum_giao_long",
-      "pha_3": "trum_giao_long_pha_3"
-    },
     "chau_chau_chua": {
       "mo_dau": "trum_phu"
     },

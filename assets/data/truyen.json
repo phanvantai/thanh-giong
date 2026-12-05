@@ -19,322 +19,215 @@
   },
   "tranh": [
     {
-      "id": "t1_len_bo",
-      "thu_tu": 1,
-      "luc_hien": "khoi_dong",
-      "hinh": "tranh/t1_len_bo.png",
-      "ten": {"vi": "Lên bờ", "en": "Ashore"},
-      "loi": {
-        "vi": "Lạc Long Quân quen ở thủy phủ. Biển Đông có Ngư Tinh dài hơn năm mươi trượng, chân như rết, hại thuyền, ăn người. Long Quân thương dân, đi trừ yêu.",
-        "en": "Lạc Long Quân dwelt in the Water Palace. An East Sea Fish Demon, centipede-legged and over fifty trượng long, wrecked boats and ate people. He went to slay it."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t1.ten", "loi": "truyen.t1.loi"},
-      "mo_trang": "van_hoa_lac_long_quan",
-      "nguon": ["n1_hong_bang", "n1_ngu_tinh", "n2_hong_bang", "n2_ngu_tinh", "n3_ngu_tinh"],
-      "doi_chieu": "§3 dòng 1–5, 11; §4"
-    },
-    {
-      "id": "t2_ba_khuc",
-      "thu_tu": 2,
-      "luc_hien": "thang_chuong_1",
-      "hinh": "tranh/t2_ba_khuc.png",
-      "ten": {"vi": "Ba khúc", "en": "Three Pieces"},
-      "loi": {
-        "vi": "Long Quân ném sắt nung đỏ vào miệng Ngư Tinh, chặt đuôi, phủ da lên núi, nay gọi Bạch Long Vĩ. Đầu hóa chó, bị chém, thành núi Cẩu Đầu; thân trôi tới Mạn Cầu.",
-        "en": "Long Quân fed the demon red-hot iron, cut off its tail, laid its skin on a mountain, now Bạch Long Vĩ. Its head became Mount Cẩu Đầu; its body drifted to Mạn Cầu."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t2.ten", "loi": "truyen.t2.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_ngu_tinh", "n2_ngu_tinh", "n3_ngu_tinh"],
-      "doi_chieu": "§3 dòng 6–10; §4"
-    },
-    {
-      "id": "t3_hang_cao",
-      "thu_tu": 3,
-      "luc_hien": "truoc_chuong_2",
-      "hinh": "tranh/t3_hang_cao.png",
-      "ten": {"vi": "Hang cáo", "en": "The Fox's Cave"},
-      "loi": {
-        "vi": "Ở đất Long Biên, phía tây thành, cáo chín đuôi hơn nghìn năm sống trong hang đá. Nó hóa người áo trắng, cùng dân hát ca, dụ trai gái về hang. Long Quân bèn ra tay.",
-        "en": "In Long Biên, west of the citadel, a nine-tailed fox of a thousand years lived in a cave. As a man in white it joined the songs, luring youths away. Long Quân stepped in."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t3.ten", "loi": "truyen.t3.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_ho_tinh", "n2_ngu_tinh", "n3_ho_tinh"],
-      "doi_chieu": "§8 bảng 8.1, 8.3"
-    },
-    {
-      "id": "t4_dam_xac_cao",
-      "thu_tu": 4,
-      "luc_hien": "thang_chuong_2",
-      "hinh": "tranh/t4_dam_xac_cao.png",
-      "ten": {"vi": "Đầm Xác Cáo", "en": "Fox Corpse Marsh"},
-      "loi": {
-        "vi": "Long Quân sai quân thủy phủ dâng nước phá hang, bắt Hồ Tinh. Hang vỡ thành vực sâu, gọi là Đầm Xác Cáo, nay là Hồ Tây. Người ta lập đền ở đó để trấn yêu.",
-        "en": "Long Quân's Water Palace troops flooded the cave and caught the fox. The cave became the Fox Corpse Marsh, now West Lake. A temple was raised to hold it down."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t4.ten", "loi": "truyen.t4.loi"},
-      "mo_trang": "van_hoa_ho_tay",
-      "nguon": ["n1_ho_tinh", "n2_ngu_tinh", "n3_ho_tinh"],
-      "doi_chieu": "§8 bảng 8.1, 8.3"
-    },
-    {
-      "id": "t5_cay_quy",
-      "thu_tu": 5,
-      "luc_hien": "truoc_chuong_3",
-      "hinh": "tranh/t5_cay_quy.png",
-      "ten": {"vi": "Cây quỷ", "en": "The Demon Tree"},
-      "loi": {
-        "vi": "Thuở xưa, đất Phong Châu có cây chiên đàn cao vút, hạc về làm tổ nên gọi là Bạch Hạc. Mấy nghìn năm sau cây mục, hóa yêu, hay giết người. Long Quân vào rừng trừ yêu.",
-        "en": "Long ago, cranes nested in a great chiên đàn tree in Phong Châu, hence the name Bạch Hạc. Ages later it rotted into a man-killing demon. Long Quân went to end it."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t5.ten", "loi": "truyen.t5.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_moc_tinh", "n2_ngu_tinh", "n3_moc_tinh", "n6_con_rong_chau_tien"],
-      "doi_chieu": "§9 bảng 9.2 dòng 1–4, 9"
-    },
-    {
-      "id": "t6_chieng_trong",
-      "thu_tu": 6,
-      "luc_hien": "thang_chuong_3",
-      "hinh": "tranh/t6_chieng_trong.png",
-      "ten": {"vi": "Chiêng trống", "en": "Gongs and Drums"},
-      "loi": {
-        "vi": "Bốn trống đồng cùng rền vang. Mộc Tinh khiếp tiếng trống, tự nhổ gốc, bỏ chạy khỏi Rừng Thiêng, lá rụng theo vệt chạy. Rừng lại yên.",
-        "en": "The four bronze drums boomed as one. Terrified, the Tree Demon tore up its roots and fled the Sacred Forest, shedding leaves. The forest was quiet again."
-      },
-      "nhan": "sang_tao",
-      "khoa": {"ten": "truyen.t6.ten", "loi": "truyen.t6.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_moc_tinh", "n2_ngu_tinh", "n3_moc_tinh"],
-      "doi_chieu": "§9 bảng 9.2 dòng 5–8"
-    },
-    {
-      "id": "t7_day_dan",
-      "thu_tu": 7,
-      "luc_hien": "sau_t6",
-      "hinh": "tranh/t7_day_dan.png",
-      "ten": {"vi": "Dạy dân", "en": "Teaching the People"},
-      "loi": {
-        "vi": "Yêu đã trừ, Long Quân dạy dân cày cấy, trồng dâu, cách ăn ở, rồi về thủy phủ. Hễ dân có việc, gọi to: “Bố ơi!”, là Ngài hiện về ngay.",
-        "en": "With the demons gone, Long Quân taught the people to farm, grow mulberry and live well, then returned to the Water Palace. When they cried “Father!”, he came at once."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t7.ten", "loi": "truyen.t7.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
-      "doi_chieu": "§9 bảng 9.2 dòng 9–11"
-    },
-    {
-      "id": "t8_au_co",
-      "thu_tu": 8,
-      "luc_hien": "sau_t7",
-      "hinh": "tranh/t8_au_co.png",
-      "ten": {"vi": "Gặp Âu Cơ", "en": "Meeting Âu Cơ"},
-      "loi": {
-        "vi": "Nàng Âu Cơ từ phương Bắc tới phương Nam, nơi nhiều hoa thơm cỏ lạ. Long Quân hóa làm chàng trai tuấn tú, ca hát, đánh trống đến đón. Hai người nên vợ chồng.",
-        "en": "Âu Cơ came from the North to the South, a land of rare flowers. As a handsome youth, Long Quân came singing and drumming to greet her. They were wed."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t8.ten", "loi": "truyen.t8.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
-      "doi_chieu": "§9 bảng 9.2 dòng 12–15"
-    },
-    {
-      "id": "t9_chia_con", "beta": "1.1",
-      "thu_tu": 9,
-      "luc_hien": "truoc_chuong_4",
-      "hinh": "tranh/t9_chia_con.png",
-      "ten": {"vi": "Chia con", "en": "The Parting"},
-      "loi": {
-        "vi": "Long Quân nói: “Ta nòi rồng, nàng giống tiên, khó ở cùng nhau lâu.” Năm mươi con theo cha xuống biển, năm mươi con theo mẹ lên núi.",
-        "en": "Long Quân said: “I am of dragon kind, you of fairy kind; we cannot stay together long.” Fifty sons went with him to the sea, fifty with her to the mountains."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t9.ten", "loi": "truyen.t9.loi"},
-      "mo_trang": "van_hoa_chia_con",
-      "nguon": ["n1_hong_bang_11", "n2_hong_bang", "n6_con_rong_chau_tien"],
-      "doi_chieu": "§10 bảng 10.2 dòng 1–3"
-    },
-    {
-      "id": "t10_phong_chau", "beta": "1.1",
-      "thu_tu": 10,
-      "luc_hien": "sau_t9",
-      "hinh": "tranh/t10_phong_chau.png",
-      "ten": {"vi": "Phong Châu", "en": "Phong Châu"},
-      "loi": {
-        "vi": "Âu Cơ cùng các con về Phong Châu. Con trưởng làm vua, hiệu Hùng Vương, đặt tên nước là Văn Lang. Dân chân núi xuống nước bắt cá, hay bị giao long hại.",
-        "en": "Âu Cơ took her sons to Phong Châu. The eldest became king, Hùng Vương, and named the land Văn Lang. But flood dragons often harmed those who fished."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t10.ten", "loi": "truyen.t10.loi"},
-      "mo_trang": "van_hoa_van_lang",
-      "nguon": ["n1_hong_bang_11", "n2_hong_bang"],
-      "doi_chieu": "§10 bảng 10.2 dòng 4–6"
-    },
-    {
-      "id": "t11_ben_yen", "beta": "1.1",
-      "thu_tu": 11,
-      "luc_hien": "thang_chuong_4",
-      "hinh": "tranh/t11_ben_yen.png",
-      "ten": {"vi": "Bến yên", "en": "Safe Waters"},
-      "loi": {
-        "vi": "Bến nước đã yên. Giao long khiếp hình rồng, lặn sâu bỏ đi. Dân lại xuống nước bắt cá.",
-        "en": "The landing was safe. Fearing the dragon image, the flood dragon sank into the deep. The people fished again."
-      },
-      "nhan": "sang_tao",
-      "khoa": {"ten": "truyen.t11.ten", "loi": "truyen.t11.loi"},
-      "mo_trang": null,
-      "nguon": ["n1_hong_bang_11"],
-      "doi_chieu": "§10 bảng 10.2 dòng 7"
-    },
-    {
-      "id": "t12_xam_minh", "beta": "1.1",
-      "thu_tu": 12,
-      "luc_hien": "sau_t11",
-      "hinh": "tranh/t12_xam_minh.png",
-      "ten": {"vi": "Xăm mình", "en": "Ink Marks"},
-      "loi": {
-        "vi": "Hùng Vương bảo dân lấy mực châm lên mình hình Long Quân và hình thủy quái. Từ đó giao long không hại người nữa.",
-        "en": "Hùng Vương had the people prick ink into their skin: the Dragon Lord's form and water beasts. After that, flood dragons harmed no one."
-      },
-      "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t12.ten", "loi": "truyen.t12.loi"},
-      "mo_trang": "van_hoa_xam_minh",
-      "nguon": ["n1_hong_bang_11", "n2_hong_bang"],
-      "doi_chieu": "§10 bảng 10.2 dòng 8–9"
-    },
-    {
-      "id": "t13_ong_lao", "beta": "1.2",
+      "id": "t13_ong_lao",
+      "beta": "1.2",
       "thu_tu": 13,
       "luc_hien": "truoc_chuong_5",
       "hinh": "tranh/t13_ong_lao.png",
-      "ten": {"vi": "Ông lão", "en": "The Old Man"},
+      "ten": {
+        "vi": "Ông lão",
+        "en": "The Old Man"
+      },
       "loi": {
         "vi": "Vua Hùng lập đàn cầu Long Quân. Một ông lão hiện ra báo: ba năm nữa giặc tới, hãy tìm người tài. Nói xong bay lên trời — ấy là Long Quân.",
         "en": "King Hùng prayed to the Dragon Lord. An old man appeared: in three years raiders would come; find someone gifted. Then he rose into the sky — it was Long Quân."
       },
       "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t13.ten", "loi": "truyen.t13.loi"},
+      "khoa": {
+        "ten": "truyen.t13.ten",
+        "loi": "truyen.t13.loi"
+      },
       "mo_trang": "van_hoa_giac_an",
-      "nguon": ["n1_dong_thien_vuong"],
+      "nguon": [
+        "n1_dong_thien_vuong"
+      ],
       "doi_chieu": "§11 bảng 11.2 dòng 1–3"
     },
     {
-      "id": "t14_cau_be", "beta": "1.2",
+      "id": "t14_cau_be",
+      "beta": "1.2",
       "thu_tu": 14,
       "luc_hien": "sau_t13",
       "hinh": "tranh/t14_cau_be.png",
-      "ten": {"vi": "Cậu bé làng Đổng", "en": "The Boy of Đổng Village"},
+      "ten": {
+        "vi": "Cậu bé làng Đổng",
+        "en": "The Boy of Đổng Village"
+      },
       "loi": {
         "vi": "Ở làng Đổng có cậu bé lên ba chưa biết nói. Nghe sứ giả tới, cậu bỗng cất tiếng: “Mẹ gọi sứ giả vào!” Vua đúc ngựa sắt, nón sắt; xóm giềng góp cơm nuôi cậu lớn bổng.",
         "en": "A boy of three in Đổng had never spoken. Hearing of the envoy, he cried: “Mother, call him in!” The king cast an iron horse and hat; fed by neighbours, he grew tall."
       },
       "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t14.ten", "loi": "truyen.t14.loi"},
+      "khoa": {
+        "ten": "truyen.t14.ten",
+        "loi": "truyen.t14.loi"
+      },
       "mo_trang": "van_hoa_thanh_giong",
-      "nguon": ["n1_dong_thien_vuong", "n7_nguyen_dong_chi"],
+      "nguon": [
+        "n1_dong_thien_vuong",
+        "n7_nguyen_dong_chi"
+      ],
       "doi_chieu": "§11 bảng 11.2 dòng 4–7"
     },
     {
-      "id": "t15_thien_tuong", "beta": "1.2",
+      "id": "t15_thien_tuong",
+      "beta": "1.2",
       "thu_tu": 15,
       "luc_hien": "thang_chuong_5",
       "hinh": "tranh/t15_thien_tuong.png",
-      "ten": {"vi": "Thiên Tướng", "en": "The Heavenly General"},
+      "ten": {
+        "vi": "Thiên Tướng",
+        "en": "The Heavenly General"
+      },
       "loi": {
         "vi": "Giặc kéo tới chân núi Trâu Sơn. Cậu vươn mình đứng dậy, hô: “Ta là Thiên Tướng!”, cưỡi ngựa sắt xông lên. Giặc tan chạy, kẻ còn lại quỳ xin hàng.",
         "en": "Raiders reached Mount Trâu Sơn. The boy rose tall — “I am a heavenly general!” — and charged on the iron horse. The raiders fled; the rest knelt and surrendered."
       },
       "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t15.ten", "loi": "truyen.t15.loi"},
+      "khoa": {
+        "ten": "truyen.t15.ten",
+        "loi": "truyen.t15.loi"
+      },
       "mo_trang": "van_hoa_tre_nga",
-      "nguon": ["n1_dong_thien_vuong"],
+      "nguon": [
+        "n1_dong_thien_vuong"
+      ],
       "doi_chieu": "§11 bảng 11.2 dòng 8–10"
     },
     {
-      "id": "t16_nui_soc", "beta": "1.2",
+      "id": "t16_nui_soc",
+      "beta": "1.2",
       "thu_tu": 16,
       "luc_hien": "sau_t15",
       "hinh": "tranh/t16_nui_soc.png",
-      "ten": {"vi": "Núi Sóc", "en": "Mount Sóc"},
+      "ten": {
+        "vi": "Núi Sóc",
+        "en": "Mount Sóc"
+      },
       "loi": {
         "vi": "Tới núi Sóc, Gióng cởi áo, cưỡi ngựa bay về trời. Vua nhớ công, tôn là Phù Đổng Thiên Vương, lập đền thờ ở quê nhà.",
         "en": "At Mount Sóc, Gióng shed his tunic and rode his horse into the sky. The king named him Phù Đổng Thiên Vương and built him a shrine in his village."
       },
       "nhan": "tuong_truyen",
-      "khoa": {"ten": "truyen.t16.ten", "loi": "truyen.t16.loi"},
+      "khoa": {
+        "ten": "truyen.t16.ten",
+        "loi": "truyen.t16.loi"
+      },
       "mo_trang": "van_hoa_den_giong",
-      "nguon": ["n1_dong_thien_vuong"],
+      "nguon": [
+        "n1_dong_thien_vuong"
+      ],
       "doi_chieu": "§11 bảng 11.2 dòng 11–13"
     }
   ],
-  "ket": {
-    "id": "ket",
-    "hinh": null,
-    "ten": {"vi": "Lời kết", "en": "Epilogue"},
-    "loi": {
-      "vi": "Từ cuộc gặp ấy mà có bọc trăm trứng, nở ra trăm người con, nên người Việt vẫn tự gọi mình là con Rồng cháu Tiên. Truyện còn tiếp ở chương 4: Phong Châu.",
-      "en": "From that meeting came a hundred eggs and a hundred sons, so the Vietnamese call themselves children of the Dragon and the Fairy. Continued in Chapter 4: Phong Châu."
-    },
-    "nhan": "tuong_truyen",
-    "khoa": {"ten": "truyen.ket.ten", "loi": "truyen.ket.loi"},
-    "mo_trang": null,
-    "nguon": ["n1_hong_bang", "n2_hong_bang", "n6_con_rong_chau_tien"],
-    "doi_chieu": "§9 bảng 9.2 dòng 16–17"
-  },
-  "ket_2": {
-    "id": "ket_2",
-    "luc_hien": "thang_chuong_4",
-    "hinh": null,
-    "ten": {"vi": "Lời kết", "en": "Epilogue"},
-    "loi": {
-      "vi": "Truyện họ Hồng Bàng xin tạm dừng ở đây.",
-      "en": "Here the tale of the Hồng Bàng clan pauses."
-    },
-    "nhan": "sang_tao",
-    "khoa": {"ten": "truyen.ket_2.ten", "loi": "truyen.ket_2.loi"},
-    "khoa_cam_on": "ui.ket.cam_on_2",
-    "mo_trang": null,
-    "nguon": ["n1_hong_bang_11"],
-    "doi_chieu": "§10 bảng 10.2 dòng 10"
-  },
   "ket_3": {
-    "id": "ket_3", "beta": "1.2",
+    "id": "ket_3",
+    "beta": "1.2",
     "luc_hien": "thang_chuong_5",
     "hinh": null,
-    "ten": {"vi": "Lời kết", "en": "Epilogue"},
+    "ten": {
+      "vi": "Lời kết",
+      "en": "Epilogue"
+    },
     "loi": {
       "vi": "Truyện Thánh Gióng xin dừng ở đây.",
       "en": "Here the tale of Saint Gióng pauses."
     },
     "nhan": "sang_tao",
-    "khoa": {"ten": "truyen.ket_3.ten", "loi": "truyen.ket_3.loi"},
+    "khoa": {
+      "ten": "truyen.ket_3.ten",
+      "loi": "truyen.ket_3.loi"
+    },
     "khoa_cam_on": "ui.ket.cam_on_3",
     "mo_trang": null,
-    "nguon": ["n1_dong_thien_vuong"],
+    "nguon": [
+      "n1_dong_thien_vuong"
+    ],
     "doi_chieu": "§11 bảng 11.2 dòng 14"
   },
   "nguon": {
-    "n1_hong_bang": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳", "phien_ban": "133455", "truy_cap": "2026-10-20"},
-    "n1_ngu_tinh": {"ten": "嶺南摭怪 卷之一・魚精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/魚精傳", "phien_ban": "133458", "truy_cap": "2026-10-20"},
-    "n1_ho_tinh": {"ten": "嶺南摭怪 卷之一・狐精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/狐精傳", "phien_ban": "133459", "truy_cap": "2026-10-20"},
-    "n1_moc_tinh": {"ten": "嶺南摭怪 卷之一・木精傳, chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳", "phien_ban": "133457", "truy_cap": "2026-10-29"},
-    "n1_loi_tua": {"ten": "嶺南摭怪列傳序 (Vũ Quỳnh, 1492), chữ Hán", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/嶺南摭怪列傳序", "phien_ban": "345271", "truy_cap": "2026-10-20"},
-    "n2_hong_bang": {"ten": "Lĩnh Nam Chích Quái – Truyện họ Hồng Bàng", "nguoi_dich": "Nguyễn Hữu Vinh (theo Việt Nam Hán văn tiểu thuyết tùng san, Trần Khánh Hạo chủ biên, Học Sinh Thư Cục, Đài Bắc, 1992)", "url": "https://dotchuoinon.com/2010/02/26/linh-nam-chich-quai-truyện-họ-hồng-bang/", "truy_cap": "2026-10-20"},
-    "n2_ngu_tinh": {"ten": "Lĩnh Nam Chích Quái – Cá tinh, Chồn tinh và Cây tinh", "nguoi_dich": "Nguyễn Hữu Vinh", "url": "https://dotchuoinon.com/2010/03/05/linh-nam-chich-quai-ca-tinh-chồn-tinh-va-cay-tinh/", "truy_cap": "2026-10-20"},
-    "n3_ngu_tinh": {"ten": "Plucked-up Tales, Book Three: 1. The Tale of the Fish Demon (LNCQ Narrative 2), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "544–546", "truy_cap": "2026-10-20"},
-    "n3_ho_tinh": {"ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "546–548", "truy_cap": "2026-10-28"},
-    "n3_moc_tinh": {"ten": "Plucked-up Tales, Book Three: 3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳), Rising Asia Journal 6(2), 2026", "nguoi_dich": "Eric Henry", "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf", "trang": "549–551", "truy_cap": "2026-10-29"},
-    "n1_hong_bang_11": {"ten": "嶺南摭怪 卷之一・鴻龐氏傳, chữ Hán — bản raw Wikisource tải cho bản 1.1 (đoạn chia con 「我是龍種…仙種」, Phong Châu 「峰州…雄王…文郎國」, giao long 「以墨刺畫其身，為龍君之形、水怪之狀」)", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳?action=raw", "truy_cap": "2026-11-04"},
-    "n6_con_rong_chau_tien": {"ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến; chép lại ở trang dưới (R chưa đối chiếu bản in)", "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html", "truy_cap": "2026-10-29"},
-    "n1_dong_thien_vuong": {"ten": "嶺南摭怪 卷之一・董天王傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán — bản raw Wikisource tải cho bản 1.2", "url": "https://zh.wikisource.org/wiki/嶺南摭怪/董天王傳?action=raw", "truy_cap": "2026-11-04"},
-    "n7_nguyen_dong_chi": {"ten": "Nguyễn Đổng Chi, Kho tàng truyện cổ tích Việt Nam — truyện Thánh Gióng (bản kể phổ biến); đọc qua bản chép ở vi.wikipedia “Thánh Gióng”, mục “Ghi chép của Nguyễn Đổng Chi” (chưa đối chiếu bản in)", "url": "https://vi.wikipedia.org/wiki/Thánh_Gióng", "truy_cap": "2026-11-04"}
+    "n1_hong_bang": {
+      "ten": "嶺南摭怪 卷之一・鴻龐氏傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳",
+      "phien_ban": "133455",
+      "truy_cap": "2026-10-20"
+    },
+    "n1_ngu_tinh": {
+      "ten": "嶺南摭怪 卷之一・魚精傳, chữ Hán",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/魚精傳",
+      "phien_ban": "133458",
+      "truy_cap": "2026-10-20"
+    },
+    "n1_ho_tinh": {
+      "ten": "嶺南摭怪 卷之一・狐精傳, chữ Hán",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/狐精傳",
+      "phien_ban": "133459",
+      "truy_cap": "2026-10-20"
+    },
+    "n1_moc_tinh": {
+      "ten": "嶺南摭怪 卷之一・木精傳, chữ Hán",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/木精傳",
+      "phien_ban": "133457",
+      "truy_cap": "2026-10-29"
+    },
+    "n1_loi_tua": {
+      "ten": "嶺南摭怪列傳序 (Vũ Quỳnh, 1492), chữ Hán",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/嶺南摭怪列傳序",
+      "phien_ban": "345271",
+      "truy_cap": "2026-10-20"
+    },
+    "n2_hong_bang": {
+      "ten": "Lĩnh Nam Chích Quái – Truyện họ Hồng Bàng",
+      "nguoi_dich": "Nguyễn Hữu Vinh (theo Việt Nam Hán văn tiểu thuyết tùng san, Trần Khánh Hạo chủ biên, Học Sinh Thư Cục, Đài Bắc, 1992)",
+      "url": "https://dotchuoinon.com/2010/02/26/linh-nam-chich-quai-truyện-họ-hồng-bang/",
+      "truy_cap": "2026-10-20"
+    },
+    "n2_ngu_tinh": {
+      "ten": "Lĩnh Nam Chích Quái – Cá tinh, Chồn tinh và Cây tinh",
+      "nguoi_dich": "Nguyễn Hữu Vinh",
+      "url": "https://dotchuoinon.com/2010/03/05/linh-nam-chich-quai-ca-tinh-chồn-tinh-va-cay-tinh/",
+      "truy_cap": "2026-10-20"
+    },
+    "n3_ngu_tinh": {
+      "ten": "Plucked-up Tales, Book Three: 1. The Tale of the Fish Demon (LNCQ Narrative 2), Rising Asia Journal 6(2), 2026",
+      "nguoi_dich": "Eric Henry",
+      "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
+      "trang": "544–546",
+      "truy_cap": "2026-10-20"
+    },
+    "n3_ho_tinh": {
+      "ten": "Plucked-up Tales, Book Three: 2. The Tale of the Fox Demon (LNCQ Narrative 3, 狐精傳), Rising Asia Journal 6(2), 2026",
+      "nguoi_dich": "Eric Henry",
+      "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
+      "trang": "546–548",
+      "truy_cap": "2026-10-28"
+    },
+    "n3_moc_tinh": {
+      "ten": "Plucked-up Tales, Book Three: 3. The Tale of the Tree Demon (LNCQ Narrative 4, 木精傳), Rising Asia Journal 6(2), 2026",
+      "nguoi_dich": "Eric Henry",
+      "url": "https://www.rajraf.org/10282/uploads/article/1262/5_Eric_Henry_final_2.pdf",
+      "trang": "549–551",
+      "truy_cap": "2026-10-29"
+    },
+    "n1_hong_bang_11": {
+      "ten": "嶺南摭怪 卷之一・鴻龐氏傳, chữ Hán — bản raw Wikisource tải cho bản 1.1 (đoạn chia con 「我是龍種…仙種」, Phong Châu 「峰州…雄王…文郎國」, giao long 「以墨刺畫其身，為龍君之形、水怪之狀」)",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/鴻龐氏傳?action=raw",
+      "truy_cap": "2026-11-04"
+    },
+    "n6_con_rong_chau_tien": {
+      "ten": "Truyền thuyết “Con Rồng cháu Tiên”, văn bản trong sách giáo khoa Ngữ văn 6, tập một (NXB Giáo dục), bản kể phổ biến; chép lại ở trang dưới (R chưa đối chiếu bản in)",
+      "url": "https://loigiaihay.com/con-rong-chau-tien-truyen-co-tich-viet-nam-a186466.html",
+      "truy_cap": "2026-10-29"
+    },
+    "n1_dong_thien_vuong": {
+      "ten": "嶺南摭怪 卷之一・董天王傳 (bản Vũ Quỳnh hiệu chính, Kiều Phú san định), chữ Hán — bản raw Wikisource tải cho bản 1.2",
+      "url": "https://zh.wikisource.org/wiki/嶺南摭怪/董天王傳?action=raw",
+      "truy_cap": "2026-11-04"
+    },
+    "n7_nguyen_dong_chi": {
+      "ten": "Nguyễn Đổng Chi, Kho tàng truyện cổ tích Việt Nam — truyện Thánh Gióng (bản kể phổ biến); đọc qua bản chép ở vi.wikipedia “Thánh Gióng”, mục “Ghi chép của Nguyễn Đổng Chi” (chưa đối chiếu bản in)",
+      "url": "https://vi.wikipedia.org/wiki/Thánh_Gióng",
+      "truy_cap": "2026-11-04"
+    }
   }
 }

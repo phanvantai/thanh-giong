@@ -20,60 +20,6 @@
       }
     },
     {
-      "id": "tt02",
-      "nhom": "truyen",
-      "ngoc": 20,
-      "dieu_kien": {
-        "loai": "thang_chuong",
-        "chuong": 1
-      }
-    },
-    {
-      "id": "tt03",
-      "nhom": "truyen",
-      "ngoc": 20,
-      "dieu_kien": {
-        "loai": "thang_chuong",
-        "chuong": 2
-      }
-    },
-    {
-      "id": "tt04",
-      "nhom": "truyen",
-      "ngoc": 30,
-      "dieu_kien": {
-        "loai": "thang_chuong",
-        "chuong": 3
-      }
-    },
-    {
-      "id": "tt05",
-      "nhom": "ac_mong",
-      "ngoc": 20,
-      "dieu_kien": {
-        "loai": "thang_ac_mong",
-        "chuong": 1
-      }
-    },
-    {
-      "id": "tt06",
-      "nhom": "ac_mong",
-      "ngoc": 25,
-      "dieu_kien": {
-        "loai": "thang_ac_mong",
-        "chuong": 2
-      }
-    },
-    {
-      "id": "tt07",
-      "nhom": "ac_mong",
-      "ngoc": 30,
-      "dieu_kien": {
-        "loai": "thang_ac_mong",
-        "chuong": 3
-      }
-    },
-    {
       "id": "tt08",
       "nhom": "trum",
       "ngoc": 15,
@@ -81,15 +27,6 @@
         "loai": "trong_luot",
         "dem": "sat_trung",
         "can": 3
-      }
-    },
-    {
-      "id": "tt09",
-      "nhom": "trum",
-      "ngoc": 20,
-      "dieu_kien": {
-        "loai": "trong_luot",
-        "co": "ho_tinh_pha3_sach"
       }
     },
     {
@@ -212,7 +149,7 @@
       "ngoc": 20,
       "dieu_kien": {
         "loai": "thu_tich",
-        "can": 30
+        "can": 10
       }
     },
     {
@@ -244,35 +181,8 @@
       }
     },
     {
-      "id": "tt26", "beta": "1.1",
-      "nhom": "truyen",
-      "ngoc": 30,
-      "dieu_kien": {
-        "loai": "thang_chuong",
-        "chuong": 4
-      }
-    },
-    {
-      "id": "tt27", "beta": "1.1",
-      "nhom": "ac_mong",
-      "ngoc": 30,
-      "dieu_kien": {
-        "loai": "thang_ac_mong",
-        "chuong": 4
-      }
-    },
-    {
-      "id": "tt28", "beta": "1.1",
-      "nhom": "trum",
-      "ngoc": 20,
-      "dieu_kien": {
-        "loai": "trong_luot",
-        "dem": "hinh_rong",
-        "can": 3
-      }
-    },
-    {
-      "id": "tt29", "beta": "1.2",
+      "id": "tt29",
+      "beta": "1.2",
       "nhom": "truyen",
       "ngoc": 30,
       "dieu_kien": {
@@ -281,7 +191,8 @@
       }
     },
     {
-      "id": "tt30", "beta": "1.2",
+      "id": "tt30",
+      "beta": "1.2",
       "nhom": "ac_mong",
       "ngoc": 30,
       "dieu_kien": {
@@ -290,7 +201,8 @@
       }
     },
     {
-      "id": "tt31", "beta": "1.2",
+      "id": "tt31",
+      "beta": "1.2",
       "nhom": "trum",
       "ngoc": 20,
       "dieu_kien": {
