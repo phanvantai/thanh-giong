@@ -93,7 +93,7 @@ func test_khoa_dich(t: Object) -> bool:
 		t.check(keys.has("kn.%s.ten" % id), "thiếu tên kỹ năng kn.%s.ten" % id)
 	t.check(keys.has("kn.%s.ten" % Skills.HEAL_CARD), "thiếu tên thẻ hồi máu")
 	for k: String in ["ui.hud.phong", "ui.chon_the.tieu_de", "ui.chon_the.doi", "ui.tam_dung.tiep_tuc", "ui.hoi_sinh.thoi",
-			"ui.ket_qua.thua", "ui.ket_qua.choi_lai", "ui.kiem_chu.mau", "quai.tom_binh.ten"]:
+			"ui.ket_qua.thua", "ui.ket_qua.choi_lai", "ui.kiem_chu.mau", "quai.loc_lua.ten"]:
 		t.check(keys.has(k), "thiếu khóa %s" % k)
 	for h: String in ["kim", "thuy", "moc", "hoa", "tho", "trung_tinh"]:
 		t.check(keys.has("hanh." + h), "thiếu khóa hanh.%s" % h)
@@ -659,6 +659,10 @@ func test_hud_lon_bong_giong(t: Object) -> bool:
 	var rq := _make_run(t)
 	if rq != null:
 		rq.start_new(_header(5))
+		# Fork: nhân vật suy từ chương (5 → Gióng) — gán thẳng state để kiểm nửa Long Quân.
+		rq.world.state.nhan_vat = RunState.LAC_LONG_QUAN
+		rq.world.state.lon_bong = 0
+		_frame(rq)
 		_frame(rq)
 		t.eq((rq.get_node("HUD") as Hud).lon_bong_rect().size.x, 0.0, "Long Quân: không có chữ Lớn Bổng")
 		_free_run(t, rq)

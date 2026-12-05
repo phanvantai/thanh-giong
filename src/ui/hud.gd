@@ -29,7 +29,7 @@ const GAP := 4.0
 const BANNER_TIME := 2.5
 const BANNER_BIG_TIME := 2.0
 ## Gợi ý cần đọc lâu hơn BANNER_TIME (giây) — mẹo phòng 1 (lượt 4 story 001: 2,5 s rồi "sau_da" xếp sau đè mất, chưa kịp đọc).
-const HINT_TIME := {"phong_1": 5.0, "sat_nung": 3.0}   # sat_nung: "dải chữ 3 s" (03 §3.3)
+const HINT_TIME := {"phong_1": 5.0}
 const DENY_TIME := 0.15
 ## Chương có dòng phụ riêng ở băng tuyệt chiêu (`ui.hoa_rong.phu_c<n>` / `phu_trum_c<n>`); chương khác dùng khóa gốc (subtitle_key).
 const SUBTITLE_CHAPTERS: Array[int] = [2, 3, 4, 5]
@@ -575,7 +575,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 				if rt != "huong_dan":
 					tutorial_strip.clear()
 				# Mẹo phòng 1 (đề xuất lượt 3 T5b): chỉ lượt đầu đời hồ sơ (`luot_dau_tien`, main.gd), xếp trước "sau_da".
-				if str(e.get("map_id", "")) == "c1_01" and rc != null and rc.world != null and rc.world.state != null \
+				if int(e.get("room", 0)) == 1 and rc != null and rc.world != null and rc.world.state != null \
 						and bool(rc.world.state.rule_settings.get("luot_dau_tien", false)):
 					hint_once("phong_1", UiKit.tr_or("ui.goi_y.phong_1", "Thả tay là phóng lao. Kéo để chạy, né đạn hồng."))
 				if rt == "mieu":

@@ -193,8 +193,8 @@ func test_nguoi_choi_bi_che_nhin_xuyen(t: Object) -> bool:
 	t.check(not wv.player_ghost_visible(), "không quái nào che → tắt")
 	# Ô P đầu phòng có thể nằm sát hàng đá đáy (y 409,5): quái +6 px sẽ bị kẹp lại trên người chơi → kéo người chơi lên trước.
 	w.player.pos.y = minf(w.player.pos.y, 380.0)
-	# Chân sprite Long Quân HD mới (D, 272 px) thấp hơn tâm hitbox ~17 px, Cua Đá ~11 px → đặt cua 12 px dưới để chân cua thấp hơn.
-	var e := Spawner.make_enemy(w, "cua_da", w.player.pos + Vector2(0, 12), false)
+	# Chân sprite người chơi thấp hơn tâm hitbox; Lốc Lửa (khung hiển thị 62×58 như Cua Đá cũ) đặt 12 px dưới để chân nó thấp hơn.
+	var e := Spawner.make_enemy(w, "loc_lua", w.player.pos + Vector2(0, 12), false)
 	e.spawn_steps = 0
 	e.hp = 1.0e9
 	e.hp_max = 1.0e9
@@ -205,12 +205,12 @@ func test_nguoi_choi_bi_che_nhin_xuyen(t: Object) -> bool:
 	wv._update_see_through()
 	var cov := wv.player_cover()
 	var es := wv._enemy_sprites[0]
-	t.check(cov >= WorldView.XUYEN_RATIO, "Cua Đá sát dưới chân che ≥ 30%% (%.2f; người %s %s, cua %s %s hiện=%s)" % [cov,
+	t.check(cov >= WorldView.XUYEN_RATIO, "Lốc Lửa sát dưới chân che ≥ 30%% (%.2f; người %s %s, quái %s %s hiện=%s)" % [cov,
 		wv._player.position, WorldView._sprite_rect(wv._player), es.position, WorldView._sprite_rect(es), es.visible])
-	t.check(wv.player_ghost_visible(), "bản nhìn xuyên Long Quân bật")
+	t.check(wv.player_ghost_visible(), "bản nhìn xuyên người chơi bật")
 	if wv.player_ghost_visible():
 		t.check(wv._player_ghost.get_parent().get_index() > wv._entities.get_index(), "vẽ trên Entities")
-		t.check(wv._player_ghost.texture == wv._player.texture and wv._player_ghost.frame == wv._player.frame, "chép đúng khung Long Quân")
+		t.check(wv._player_ghost.texture == wv._player.texture and wv._player_ghost.frame == wv._player.frame, "chép đúng khung người chơi")
 	e.pos = w.player.pos + Vector2(0, -70)
 	wv._update_enemies(w, 0.0)
 	wv._update_see_through()
@@ -493,7 +493,7 @@ func test_vo_dau_chay_tren_nguoi_choi(t: Object) -> bool:
 	if rc == null:
 		t.check(false, "dựng được run.tscn")
 		return true
-	rc.start_new(_header(5, {"bat_tu": true, "phong_dau": 3}))
+	rc.start_new(_header(1, {"bat_tu": true, "phong_dau": 3}))
 	rc.override_source = StandStill.new()
 	var wv := rc.get_node("WorldView") as WorldView
 	_frame(rc)
