@@ -22,12 +22,12 @@ extends RefCounted
 ##   TranhTruyen.mark_seen(Profile.data(), "t1_len_bo")    # true (mới ghi) — người gọi Profile.save()
 
 const PATH := "res://assets/data/truyen.json"
-const ENDING_ID := "ket"
-## Chương có lời kết `ket` của bản 1.0 (giữ nguyên ở 1.1 — docs/10 §4 #10).
-const LAST_CHAPTER := 3
+const ENDING_ID := "ket_3"
+## Chương có lời kết trong fork Thánh Gióng: chỉ chương 5 (`ket_3`); `ket`/`ket_2` của LLQ đã cắt cùng chương 1–4.
+const LAST_CHAPTER := 5
 ## Thời điểm → thẻ lời kết nối vào cuối chuỗi (khóa ở gốc truyen.json, chỉ hiện lần đầu như tranh). Thứ tự = thứ tự chương (hàng
-## "Tranh truyện" ở Thư Tịch). Thẻ kết mang khóa "beta" chỉ nối vào chuỗi khi bản đó bật (`ending_enabled`).
-const ENDINGS := {"thang_chuong_3": "ket", "thang_chuong_4": "ket_2", "thang_chuong_5": "ket_3"}
+## "Tranh truyện" ở Thư Tịch).
+const ENDINGS := {"thang_chuong_5": "ket_3"}
 const LABELS: PackedStringArray = ["tuong_truyen", "khao_co", "sang_tao", "chua_doi_chieu"]
 
 static var _data: Dictionary = {}

@@ -108,7 +108,7 @@ var daily: Control                 # DailyChallenge
 var chest: Control                 # DailyChest
 var settings: Control              # Settings
 var _ending_music: bool = false     # nhạc kết (nh_ket) đã bật trong chuỗi tranh này
-var _choice: Dictionary = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng)
+var _choice: Dictionary = {"chuong": 5, "do_kho": "thuong", "vu_khi": "lao_dong"}   # lựa chọn ở Chọn chương (giữ khi về Làng); fork Gióng: chương duy nhất là 5
 var _menu_acc: float = 0.0          # đồng hồ kịch bản ở màn ngoài lượt (giây × tốc)
 var _fade: ColorRect
 ## Lượt kế bắt đầu ở phòng 0 hướng dẫn (05 §7.1): chỉ đặt ở đường mở app lần đầu (`_boot_player`), `_make_header` dùng rồi xóa.
@@ -1412,7 +1412,7 @@ func _show_menu_screen(id: String) -> void:
 				UiKit.clear_cache()
 				go_to("cai_dat"))
 			settings.data_cleared.connect(func() -> void:
-				_choice = {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}
+				_choice = {"chuong": 5, "do_kho": "thuong", "vu_khi": "lao_dong"}
 				go_to("mo_app"))
 	n.connect("back_requested", func() -> void: go_to("lang"))
 	add_child(n)

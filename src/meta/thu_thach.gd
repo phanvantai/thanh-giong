@@ -15,9 +15,9 @@ extends RefCounted
 
 const PATH := "res://assets/data/thu_thach.json"
 const ELEMENTS: PackedStringArray = ["kim", "thuy", "moc", "hoa", "tho"]
-## Số chương Thử thách ngày rút trong đó: GIỮ 3 ở bản 1.1 (docs/10 §4 #3) — chương của mỗi ngày phải giống hệt 1.0, nên không theo
-## Unlocks.CHAPTER_COUNT (= 4). Chương 4 không vào Thử thách ngày.
-const DAILY_CHAPTERS := 3
+## Số chương Thử thách ngày rút trong đó. Fork Thánh Gióng (05/12/2026): game chỉ có chương 5 → DAILY_CHAPTERS = 1
+## và `chapter_for()` luôn trả chương 5 (xem dưới). Giữ hằng số vì test/tool còn đọc.
+const DAILY_CHAPTERS := 1
 
 static var _data: Dictionary = {}
 
@@ -97,15 +97,15 @@ static func element_for(ngay: String) -> String:
 	return str(hs[int(_stream(ngay, 2, 1)[0]) % hs.size()])
 
 
-## Chương của ngày: 1 + seed % 3 (DAILY_CHAPTERS); chưa mở (02 §9) hoặc chưa có nội dung → chương cao nhất đã mở trong 1–3.
+## Chương của ngày: fork Thánh Gióng chỉ có chương 5 → luôn là chương 5 ("chương cao nhất đã mở" = 5, checklist fork §4).
+## Nếu chương 5 chưa ở trạng thái "mo" (hồ sơ lạ) thì lùi về chương đã mở cao nhất trong các chương có nội dung.
 static func chapter_for(profile: Dictionary, ngay: String) -> int:
-	var c := 1 + seed_for(ngay) % DAILY_CHAPTERS
-	if Unlocks.chapter_state(profile, c) == "mo":
-		return c
-	var best := 1
-	for n in range(1, DAILY_CHAPTERS + 1):
-		if Unlocks.chapter_state(profile, n) == "mo":
-			best = n
+	if Unlocks.chapter_state(profile, 5) == "mo":
+		return 5
+	var best := 5
+	for n: Variant in Unlocks.card_chapters():
+		if Unlocks.chapter_state(profile, int(n)) == "mo":
+			best = int(n)
 	return best
 
 

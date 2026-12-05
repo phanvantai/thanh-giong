@@ -10,9 +10,9 @@ extends RefCounted
 ##   Unlocks.boot_target(Profile.data(), SaveIO.has_run())   # "luot" (lần mở đầu tiên, 05 §7.1) | "lang"
 
 const CHAPTERS_PATH := "res://assets/data/chuong.json"
-## Số chương tối đa (bản 1.1: 4 — chương 4 "Phong Châu", docs/10 §4 #3; bản 1.2: 5 — chương 5 "Vũ Ninh", docs/11 §2 #1). Số thẻ thật
-## ở Chọn chương = `chapter_count()` (tính năng beta tắt → 3). Chương chưa có hàng trong chuong.json → "sap_co".
-const CHAPTER_COUNT := 5
+## Số chương tối đa. Fork Thánh Gióng (05/12/2026): game chỉ có 1 chương (id 5, giữ nguyên id theo quyết định CEO 03/12)
+## nên CHAPTER_COUNT = 1. Số thẻ thật ở Chọn chương = `chapter_count()` (theo `built_chapters()`).
+const CHAPTER_COUNT := 1
 const LO_DUC_SHELLS := 600          # 05 §7.2: "Lần đầu có thể nâng vũ khí (mở Nỏ, hoặc có ≥ 600 sò)" — giá nâng cấp 2 (04 §4)
 
 ## Tính năng của Làng theo thứ tự hiện (nhà trong cảnh trước, ô lưới dưới sau) và số lượt đã chơi cần có (05 §7.2).
@@ -100,12 +100,12 @@ static func previous_chapter(n: int) -> int:
 	return prev
 
 
-## Luật mở chương (02 §9): chương 1 có sẵn, mỗi chương mở khi thắng ở Thường chương CÓ NỘI DUNG liền trước (beta tắt bản 1.1
-## mà bật 1.2 → chương 5 mở khi thắng chương 3; docs/10 §11) (chương 4: thắng chương 3 Thường; Ác Mộng
-## chương 4 mở khi thắng chương 4 — `nightmare_available`, docs/10 §4 #3). Bản 1.2 (docs/11 §2 #10): chương ĐÃ THẮNG thì luôn mở — tắt
-## bản 1.1 sau khi đã thắng chương 5 qua chương 4 vẫn giữ chương 5 mở (hai bản bật / tắt độc lập).
+## Luật mở chương (02 §9): chương đầu tiên có nội dung luôn mở, mỗi chương sau mở khi thắng ở Thường chương CÓ NỘI DUNG
+## liền trước. Fork Thánh Gióng: `built_chapters()` = [5] → chương 5 là chương đầu tiên → luôn mở (bản gốc LLQ dùng
+## `n <= 1` vì chương đầu là chương 1; ở fork luật đó sẽ khóa nhầm chương duy nhất — checklist fork §4).
 static func chapter_unlocked(profile: Dictionary, n: int) -> bool:
-	if n <= 1 or chapter_won(profile, n):
+	var cards := card_chapters()
+	if (not cards.is_empty() and n == int(cards[0])) or chapter_won(profile, n):
 		return true
 	var prev := previous_chapter(n)
 	if prev == 0 or not built_chapters().has(n):

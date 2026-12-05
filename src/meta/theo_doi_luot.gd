@@ -146,7 +146,7 @@ func tong_ket(state: RunState, result: String) -> Dictionary:
 		"co": {
 			"song_ky": song_ky,
 			"ho_tinh_pha3_sach": _ho_tinh_sach,
-			"mot_lao": thang and chapter == 1 and weapon == "lao_dong" and not lay_kim,
+			"mot_lao": thang and chapter == 5 and weapon == "lao_dong" and not lay_kim,
 			"khong_can_phuc": thang and hoi_sinh == 0 and than_khi_mieu >= 2,
 		},
 		"trum_gap": trum_gap.duplicate(),
