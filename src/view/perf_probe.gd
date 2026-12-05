@@ -65,7 +65,7 @@ func setup_scene() -> void:
 	w.enemies.clear()
 	w.enemy_bullet_cap = World.ENEMY_BULLET_CAP
 	for i in 12:
-		var e := Spawner.make_enemy(w, "tom_binh", Vector2(32 + (i % 6) * 38, 60 + int(i / 6.0) * 60), false)
+		var e := Spawner.make_enemy(w, "qua_khoi", Vector2(32 + (i % 6) * 38, 60 + int(i / 6.0) * 60), false)
 		e.spawn_steps = 0
 		e.hp = 1.0e9
 		e.hp_max = 1.0e9

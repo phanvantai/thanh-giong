@@ -4,12 +4,12 @@ extends RefCounted
 ## (sơ đồ `chuong.so_do_huong_dan`, mặc định `c0_huong_dan`); RoomRunner giữ một Tutorial và gọi `tick` mỗi bước. Mở dần từng yếu tố:
 ##
 ##   `di`        — dải chữ "Kéo ở đâu cũng được để đi"; đi đủ `di_px` (64 px) → bước kế.
-##   `ban`       — 3 Tôm Binh (máu `tom_binh.mau` 10, đạn `tom_binh.dan` 4). "Thả tay ra để tự đánh". Lần đầu một viên đạn địch chạm **đá / vật trong
+##   `ban`       — 3 Quạ Khói (số liệu đè: máu 10, đạn 4 — như Tôm Binh của bản gốc). "Thả tay ra để tự đánh". Lần đầu một viên đạn địch chạm **đá / vật trong
 ##                 phòng** (không tính tường bao, `is_rock_block`): một lần "Đứng sau đá để chặn đạn". Hạ hết → chọn thẻ **bộ cố định** `the` (Đa Tia · Tốc Đánh · Máu Cây; không đổi thẻ).
-##   `vach_do`   — 1 Cá Kiếm (máu 20, chạm 4, vạch đỏ `ca_kiem.bao_truoc` 1,0 s). Vạch đỏ đầu tiên: "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!"
-##                 + `pause` 0,3 s (RunController đứng hình thật, mô phỏng không đổi). Cá Kiếm **không chết** (`hp_floor` 1) tới khi người chơi
+##   `vach_do`   — 1 Lốc Lửa (số liệu đè: máu 20, chạm 4, vạch đỏ 1,0 s — như Cá Kiếm của bản gốc). Vạch đỏ đầu tiên: "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!"
+##                 + `pause` 0,3 s (RunController đứng hình thật, mô phỏng không đổi). Lốc Lửa **không chết** (`hp_floor` 1) tới khi người chơi
 ##                 né thành công 1 cú húc (húc xong mà không trúng); trúng thì cá húc lại, tối đa `ne_toi_da` (3) lần trúng rồi cho qua. Hạ cá → bước kế.
-##   `hoa_rong`  — Long Khí đầy, 4 Ốc Con. "Chạm nhanh hai lần để Hóa Rồng". Ốc Con giữ 1 máu (`hp_floor`) tới khi rồng hiện (story 007:
+##   `hoa_rong`  — Long Khí đầy, 4 Rơm Cháy. "Chạm nhanh hai lần để Hóa Rồng". Rơm Cháy giữ 1 máu (`hp_floor`) tới khi rồng hiện (story 007:
 ##                 tự đánh không được bỏ bước). Hóa Rồng xong (hoặc rồng hạ hết) → quái còn lại tan, cửa mở. Duyệt RC 30/10 N2 (máu 100 → 1
 ##                 trong ~3 s lúc chờ chạm đúp): vào bước này máu hồi đầy và quái KHÔNG gây sát thương suốt bước (`protects_player`).
 ##   `ra_cua`    — "Vào Biển Đông"; chạm cửa → phòng 1 (World._exit_room: Long Khí về 0 (+ Rồng Thức), máu đầy, kỹ năng mang theo).
@@ -27,9 +27,9 @@ const HINTS := {
 }
 const DEFAULTS := {
 	"di_px": 64.0,
-	"tom_binh": {"so": 3, "mau": 10, "dan": 4},
-	"ca_kiem": {"mau": 20, "cham": 4, "bao_truoc": 1.0},
-	"oc_con": {"so": 4},
+	"qua_khoi": {"so": 3, "mau": 10, "dan": 4},
+	"loc_lua": {"mau": 20, "cham": 4, "bao_truoc": 1.0},
+	"rom_chay": {"so": 4},
 	"ne_toi_da": 3,
 	"dung_vach": 0.3,
 	"the": ["kim_da_tia", "tr_toc_danh", "moc_mau_cay"],
@@ -81,11 +81,11 @@ func _advance(world: World) -> void:
 	step += 1
 	match step_name():
 		"ban":
-			_spawn(world, "tom_binh", cfg(world, "tom_binh"))
+			_spawn(world, "qua_khoi", cfg(world, "qua_khoi"))
 			_hint(world, "ban")
 		"vach_do":
-			var ck: Dictionary = cfg(world, "ca_kiem")
-			var e := _spawn_one(world, "ca_kiem", ck, Vector2(Grid.W * Grid.TILE * 0.5, 96.0))
+			var ck: Dictionary = cfg(world, "loc_lua")
+			var e := _spawn_one(world, "loc_lua", ck, Vector2(Grid.W * Grid.TILE * 0.5, 96.0))
 			if e != null:
 				fish_uid = e.uid
 				e.hp_floor = 1.0
@@ -94,9 +94,9 @@ func _advance(world: World) -> void:
 			p.hp = p.hp_max
 			p.long_khi = float(p.stats.get("lk_max", 100.0))
 			world.push_event(Events.LONG_KHI_FULL)
-			_spawn(world, "oc_con", cfg(world, "oc_con"))
+			_spawn(world, "rom_chay", cfg(world, "rom_chay"))
 			for e in world.enemies:
-				if e.alive and e.kind == "oc_con":
+				if e.alive and e.kind == "rom_chay":
 					e.hp_floor = 1.0
 			_hint(world, "hoa_rong")
 		"ra_cua":
@@ -113,7 +113,7 @@ func protects_player() -> bool:
 
 
 ## `bullet_blocked` là đạn chạm đá / vật TRONG phòng (05 §7.1 "lần đầu một viên đạn chạm ĐÁ"): ô chặn không nằm trên viền lưới (tường bao,
-## cửa) — Tôm Binh bắn trượt thì đạn chạm tường bao trước, không được hiện câu nhắc lúc đó. Sự kiện không mang `cell` (chặn do kỹ năng) → không.
+## cửa) — quái bắn trượt thì đạn chạm tường bao trước, không được hiện câu nhắc lúc đó. Sự kiện không mang `cell` (chặn do kỹ năng) → không.
 static func is_rock_block(ev: Dictionary) -> bool:
 	var c: Variant = ev.get("cell")
 	if not (c is Vector2i):
@@ -157,8 +157,8 @@ func tick(world: World) -> bool:
 					_release_snails(world)
 				elif ev["type"] == Events.DRAGON_ENDED:
 					dragon_done = true
-			# Story 007 (chơi thử trọn game 29/10 lỗi 5): tự đánh hạ hết Ốc Con trong ~2 s thì bước này bị qua khi người chơi chưa
-			# Hóa Rồng — Ốc Con giữ 1 máu (`hp_floor`) tới lúc rồng hiện, nên bước chỉ qua khi đã Hóa Rồng.
+			# Story 007 (chơi thử trọn game 29/10 lỗi 5): tự đánh hạ hết quái lao trong ~2 s thì bước này bị qua khi người chơi chưa
+			# Hóa Rồng — Rơm Cháy giữ 1 máu (`hp_floor`) tới lúc rồng hiện, nên bước chỉ qua khi đã Hóa Rồng.
 			if dragon_done or (world.player.state == Player.State.DRAGON and world.alive_enemy_count(true) == 0):
 				_advance(world)
 		"ra_cua":
@@ -166,10 +166,10 @@ func tick(world: World) -> bool:
 	return false
 
 
-## Rồng đã hiện: Ốc Con chết được (bỏ `hp_floor` của bước `hoa_rong`).
+## Rồng đã hiện: Rơm Cháy chết được (bỏ `hp_floor` của bước `hoa_rong`).
 func _release_snails(world: World) -> void:
 	for e in world.enemies:
-		if e.kind == "oc_con":
+		if e.kind == "rom_chay":
 			e.hp_floor = 0.0
 
 
@@ -182,7 +182,7 @@ func _tick_fish(world: World) -> void:
 					fish_hint = true
 					_hint(world, "vach_do", float(cfg(world, "dung_vach")))
 			Events.PLAYER_HIT:
-				if str(ev.get("owner_kind", "")) == "ca_kiem":
+				if str(ev.get("owner_kind", "")) == "loc_lua":
 					dash_hit = true
 	if fish != null and fish.alive:
 		var dashing := false

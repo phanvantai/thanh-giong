@@ -283,8 +283,8 @@ func test_cho_mua_ban(t: Object) -> bool:
 	t.check(w.grid.door_open, "Chợ: cửa mở sẵn")
 	t.eq(w.alive_enemy_count(true), 0, "không quái")
 	t.check(w.room.market_pos.is_finite(), "có thúng C")
-	w.state.shells_milli = 200 * 1000
-	w.state.shells = 200
+	w.state.shells_milli = 400 * 1000
+	w.state.shells = 400
 	w.player.hp = 50
 	w.player.pos = w.room.market_pos + Vector2(0, 30)
 	var ev := w.step(idle())
@@ -293,13 +293,13 @@ func test_cho_mua_ban(t: Object) -> bool:
 	t.eq(opts, PackedStringArray(["ky_nang_quy", "hoi_mau", "doi_the", "leave"]), "món bày (không Chợ Lớn)")
 	var dn := first_of(ev, Events.DECISION_NEEDED)
 	t.eq((dn.get("items", []) as Array).size(), 3, "sự kiện có items")
-	t.eq(Market.price(w, "ky_nang_quy"), 60, "giá kỹ năng Quý 60")
-	t.eq(Market.price(w, "hoi_mau"), 40, "giá hồi máu 40")
-	t.eq(Market.price(w, "doi_the"), 30, "giá đổi thẻ 30")
+	t.eq(Market.price(w, "ky_nang_quy"), 144, "giá kỹ năng Quý 60 × hệ số chương 2,4 = 144")
+	t.eq(Market.price(w, "hoi_mau"), 96, "giá hồi máu 40 × 2,4 = 96")
+	t.eq(Market.price(w, "doi_the"), 72, "giá đổi thẻ 30 × 2,4 = 72")
 	# Hồi máu.
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "hoi_mau")), "mua hồi máu")
-	t.eq(w.state.shells, 160, "trừ 40 vỏ sò")
-	t.eq(w.player.hp, 80, "hồi 30% máu tối đa")
+	t.eq(w.state.shells, 304, "trừ 96 vỏ sò")
+	t.eq(w.player.hp, 74, "hồi 30% máu tối đa (50 + 24)")
 	t.check(w.is_awaiting() and w.awaiting_kind == RunDecision.MARKET, "vẫn ở Chợ")
 	t.check(not (w.awaiting_options as PackedStringArray).has("hoi_mau"), "món đã mua không bày lại")
 	t.check(not w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "hoi_mau")), "không mua lần 2")
@@ -308,7 +308,7 @@ func test_cho_mua_ban(t: Object) -> bool:
 	var free0 := w.state.rerolls_free
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "doi_the")), "mua đổi thẻ")
 	t.eq(w.state.rerolls_free, free0 + 1, "+1 lượt đổi miễn phí")
-	t.eq(w.state.shells, 130, "trừ 30")
+	t.eq(w.state.shells, 232, "trừ 72")
 	# Kỹ năng Quý → chờ thẻ 2 thẻ Quý → quay lại Chợ.
 	var before := w.skills.stacks.size()
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "ky_nang_quy")), "mua kỹ năng Quý")
@@ -321,7 +321,7 @@ func test_cho_mua_ban(t: Object) -> bool:
 	t.eq(w.skills.stacks.size(), before + 1, "có kỹ năng mới")
 	t.check(w.is_awaiting() and w.awaiting_kind == RunDecision.MARKET, "quay lại Chợ")
 	t.eq(w.awaiting_options, PackedStringArray(["leave"]), "hết món, chỉ còn Đi tiếp")
-	t.eq(w.state.shells_spent, 130, "đã tiêu 130")
+	t.eq(w.state.shells_spent, 312, "đã tiêu 96 + 72 + 144 = 312")
 	t.eq(w.state.market_bought, ["hoi_mau", "doi_the", "ky_nang_quy"], "ghi món đã mua")
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "leave")), "rời Chợ")
 	t.check(not w.is_awaiting(), "trận chạy tiếp")
@@ -335,23 +335,23 @@ func test_cho_mua_ban(t: Object) -> bool:
 
 func test_cho_thieu_tien_cua_va_gia_he_so(t: Object) -> bool:
 	var w := world_at(11)
-	w.state.shells_milli = 35 * 1000
-	w.state.shells = 35
+	w.state.shells_milli = 80 * 1000
+	w.state.shells = 80
 	# Chạm cửa khi chưa ghé → mở Chợ.
 	w.player.pos = Grid.cell_center(w.grid.door_cells[1])
 	w.step(idle())
 	t.check(w.is_awaiting() and w.awaiting_kind == RunDecision.MARKET, "chạm cửa chưa ghé → mở Chợ")
 	w.strict = false
 	t.check(not w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "ky_nang_quy")), "thiếu tiền → từ chối")
-	t.eq(w.state.shells, 35, "không trừ")
+	t.eq(w.state.shells, 80, "không trừ")
 	w.strict = true
-	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "doi_the")), "đủ tiền món 30")
+	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "doi_the")), "đủ tiền món 72 (30 × 2,4)")
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.MARKET, "leave")), "rời")
 	w.step(idle())
 	t.eq(w.state.room_index, 12, "đang ở cửa → sang phòng (Chợ đã ghé)")
-	# Ác Mộng × Bạn Chài cấp 2: 60 × 1,25 × 0,7 = 52,5 → 53 (29/10 story 006 AC5: Ác Mộng vỏ sò ×1,5 → ×1,25; giá Chợ nhân cùng hệ số).
+	# Ác Mộng × Bạn Chài cấp 2 × hệ số chương 5: 60 × 2,4 × 1,25 × 0,7 = 126 (29/10 story 006 AC5: Ác Mộng vỏ sò ×1,5 → ×1,25; giá Chợ nhân cùng hệ số).
 	var w2 := world_at(11, {"mt_cho_re": 2}, {"do_kho": "ac_mong"})
-	t.eq(Market.price(w2, "ky_nang_quy"), 53, "giá = gốc × Ác Mộng 1,25 × (1 − 30%)")
+	t.eq(Market.price(w2, "ky_nang_quy"), 126, "giá = gốc × chương 2,4 × Ác Mộng 1,25 × (1 − 30%)")
 	# Chợ Lớn: món thứ 4 Thần khí 120.
 	var w3 := world_at(11, {"mt_cho_them": 1})
 	w3.state.shells_milli = 500 * 1000
@@ -360,7 +360,7 @@ func test_cho_thieu_tien_cua_va_gia_he_so(t: Object) -> bool:
 	w3.step(idle())
 	var o3: PackedStringArray = w3.awaiting_options
 	t.check(o3.has("than_khi"), "Chợ Lớn có món Thần khí")
-	t.eq(Market.price(w3, "than_khi"), 120, "giá Thần khí 120")
+	t.eq(Market.price(w3, "than_khi"), 288, "giá Thần khí 120 × hệ số chương 2,4 = 288")
 	var relic := w3.room.market_relic
 	t.check(relic != "", "đã rút Thần khí của Chợ")
 	t.check(w3.apply_decision(RunDecision.new(w3.step_index, RunDecision.MARKET, "than_khi")), "mua Thần khí")
@@ -380,7 +380,7 @@ func test_mat_trong_chi_so(t: Object) -> bool:
 	var w := world_at(1, drum)
 	var s := w.player.stats
 	var b := base.player.stats
-	t.eq(w.player.hp_max, roundi((100.0 + 20.0) * 1.15), "máu tối đa (100 + 20) × 1,15 (Thân Rồng cấp 3 = +20, 28/10 lượt 2)")
+	t.eq(w.player.hp_max, roundi((80.0 + 20.0) * 1.15), "máu tối đa (80 + 20) × 1,15 (Thân Rồng cấp 3 = +20, 28/10 lượt 2)")
 	t.eq(w.player.hp, w.player.hp_max, "đầy máu")
 	t.near(float(s["atk_pct"]) - float(b["atk_pct"]), 0.04 + 0.10, 0.0001, "Σ%công +4% +10% (Mũi Đồng 2%/cấp, 28/10 lượt 2)")
 	t.near(float(s["attack_speed"]) / float(b["attack_speed"]), 1.02, 0.0001, "tốc đánh ×1,02 (Tay Nhanh 2%/cấp)")
@@ -407,7 +407,7 @@ func test_mat_trong_chi_so(t: Object) -> bool:
 func test_mat_trong_trong_luot(t: Object) -> bool:
 	# Hương Khói, Nghỉ Chân, Săn Yêu, Hơi Biển, Bốn Phương, Trống Hộ Mệnh, Rùa Che, Long Huyết.
 	var w := world_at(5, {"mt_phuc_mieu": 2})
-	t.eq(w.shrine_heal_amount(), 60, "Miếu hồi 40% + 20% = 60")
+	t.eq(w.shrine_heal_amount(), 48, "Miếu hồi 40% + 20% = 60% × 80 = 48")
 	var st := world_at(1, {"mt_hoi_trum_phu": 1, "mt_tinh_anh_so": 1, "mt_hoi_phong": 2})
 	t.near(MetaEffects.sub_boss_heal_pct(st.rules, st.state, 0.2), 0.5, 0.0001, "trùm phụ hồi 20% + 30%")
 	var el := dummy(st, Vector2(100, 100), 10.0)
@@ -461,25 +461,25 @@ func test_long_mach_va_hoi_sinh(t: Object) -> bool:
 	w.damage_player(50.0, "dan", w.player.pos)
 	var ev := w.take_events()
 	t.check(not w.is_awaiting(), "Long Mạch: không hiện bảng Hồi sinh?")
-	t.eq(w.player.hp, 40, "hồi 40% máu")
+	t.eq(w.player.hp, 32, "hồi 40% máu (80 × 40% = 32)")
 	t.eq(w.player.invuln_steps, 90, "bất tử 1,5 s")
 	t.eq(w.enemy_bullets.count, 0, "sóng xóa mọi đạn địch")
 	t.eq(str(first_of(ev, Events.PLAYER_REVIVED).get("how", "")), "long_mach", "player_revived how long_mach")
 	t.check(w.state.revive_free_used, "đã dùng Long Mạch")
 	t.check(bool(w.room_snapshot.get("hoi_sinh_long_mach_da_dung", false)), "bản lưu mang quyền đã dùng")
 	# Tắt app ngay sau hồi sinh (04 §8): bản lưu đầu phòng không được mang máu đầu phòng (100) — giữ min(đầu phòng, sau hồi sinh).
-	t.eq(int(w.room_snapshot.get("mau", -1)), 40, "bản lưu: máu = 40 (sau Long Mạch), không phải máu đầu phòng")
+	t.eq(int(w.room_snapshot.get("mau", -1)), 32, "bản lưu: máu = 32 (sau Long Mạch), không phải máu đầu phòng")
 	var w_lm := World.new()
 	w_lm.restore(w.room_snapshot)
-	t.eq(w_lm.player.hp, 40, "tắt app sau Long Mạch, mở lại: đầu phòng với 40 máu")
+	t.eq(w_lm.player.hp, 32, "tắt app sau Long Mạch, mở lại: đầu phòng với 32 máu")
 	t.eq(w_lm.state.room_index, 3, "mở lại: đúng phòng 3")
 	# Lần 2: bảng Hồi sinh? (quảng cáo / ngọc), 1 lần.
 	w.player.invuln_steps = 0
 	w.damage_player(500.0, "dan", w.player.pos)
 	t.check(w.is_awaiting() and w.awaiting_kind == RunDecision.REVIVE, "lần 2 → bảng Hồi sinh?")
 	t.check(w.apply_decision(RunDecision.new(w.step_index, RunDecision.REVIVE, "gem")), "hồi sinh bằng ngọc")
-	t.eq(w.player.hp, 50, "hồi 50%")
-	t.eq(int(w.room_snapshot.get("mau", -1)), 40, "bản lưu sau hồi sinh ngọc (50): giữ min(40, 50)")
+	t.eq(w.player.hp, 40, "hồi 50% (80 × 50% = 40)")
+	t.eq(int(w.room_snapshot.get("mau", -1)), 32, "bản lưu sau hồi sinh ngọc (40): giữ min(32, 40)")
 	w.player.invuln_steps = 0
 	w.damage_player(500.0, "dan", w.player.pos)
 	t.check(w.is_over() and w.result == "thua", "lần 3 → thua (tối đa 2 lần hồi sinh)")
@@ -600,8 +600,8 @@ func test_luong_chuong_20_phong(t: Object) -> bool:
 				room19 += 1
 				if bool(e.get("elite", false)):
 					elites += 1
-	t.eq(w.result, "thang", "DemoPilot bất tử thắng chương 1 (phòng 20)")
-	var expect: Array = w.rules.chapter(1).get("thu_tu_phong", [])
+	t.eq(w.result, "thang", "DemoPilot bất tử thắng chương 5 (phòng 20)")
+	var expect: Array = w.rules.chapter(5).get("thu_tu_phong", [])
 	for r in range(1, 21):
 		t.eq(str(types.get(r, "")), str(expect[r - 1]), "phòng %d loại %s" % [r, str(expect[r - 1])])
 	for r: int in [12, 16, 19]:
@@ -622,7 +622,7 @@ func _note(e: Dictionary, w: World, types: Dictionary, waves: Dictionary) -> voi
 ## Lọc sơ đồ M2: cấp ≤ `cap_toi_da_theo_phong`, không cùng `khuon` với phòng chiến đấu liền trước (khi bể cho phép).
 func test_rut_so_do_cap_va_khuon(t: Object) -> bool:
 	var rules := RulesData.get_default()
-	var ch := rules.chapter(1)
+	var ch := rules.chapter(5)
 	var caps: Array = ch.get("cap_toi_da_theo_phong", [])
 	var order: Array = ch.get("thu_tu_phong", [])
 	var bad_cap := 0
@@ -671,11 +671,11 @@ func test_phong_0_huong_dan(t: Object) -> bool:
 	for i in 90:
 		w.step(InputFrame.new(Vector2.UP))
 	t.eq(w.room.tutorial.step_name(), "ban", "đi đủ → bước bắn")
-	t.eq(w.alive_enemy_count(true), 3, "3 Tôm Binh")
+	t.eq(w.alive_enemy_count(true), 3, "3 Quạ Khói")
 	for e in w.enemies:
-		t.eq(e.hp_max, 10.0, "Tôm Binh máu 10")
+		t.eq(e.hp_max, 10.0, "Quạ Khói (số đè) máu 10")
 		t.eq(e.bullet_damage, 4.0, "đạn 4")
-	# Đứng bắn tới khi hết quái (Tôm Binh 10 máu) → bộ thẻ cố định.
+	# Đứng bắn tới khi hết quái (Quạ Khói 10 máu) → bộ thẻ cố định.
 	t.check(run_until_awaiting(w, RunDecision.CARD, 3600), "hạ hết → chọn thẻ")
 	t.eq(w.awaiting_options, PackedStringArray(["kim_da_tia", "tr_toc_danh", "moc_mau_cay"]), "bộ thẻ cố định Đa Tia · Tốc Đánh · Máu Cây")
 	w.strict = false
@@ -685,10 +685,10 @@ func test_phong_0_huong_dan(t: Object) -> bool:
 	w.step(idle())
 	t.eq(w.room.tutorial.step_name(), "vach_do", "bước vạch đỏ")
 	var fish := w.find_enemy(w.room.tutorial.fish_uid)
-	t.check(fish != null, "1 Cá Kiếm")
+	t.check(fish != null, "1 Lốc Lửa")
 	if fish == null:
 		return true
-	t.eq(fish.hp_max, 20.0, "Cá Kiếm máu 20")
+	t.eq(fish.hp_max, 20.0, "Lốc Lửa (số đè) máu 20")
 	t.eq(fish.contact_damage, 4.0, "chạm 4")
 	# Né: khi vạch đỏ hiện thì chạy ngang khỏi vạch; xong thì đứng bắn.
 	var paused_hint := false
@@ -713,9 +713,9 @@ func test_phong_0_huong_dan(t: Object) -> bool:
 			break
 	t.check(paused_hint, "có dải chữ vạch đỏ")
 	t.check(w.room.tutorial.dodged, "đã qua bước né (né thành công hoặc 3 lần trúng)")
-	t.eq(w.room.tutorial.step_name(), "hoa_rong", "hạ Cá Kiếm → bước Hóa Rồng")
+	t.eq(w.room.tutorial.step_name(), "hoa_rong", "hạ Lốc Lửa → bước Hóa Rồng")
 	t.check(LongKhi.is_full(w.player), "Long Khí đầy")
-	t.eq(w.alive_enemy_count(true), 4, "4 Ốc Con")
+	t.eq(w.alive_enemy_count(true), 4, "4 Rơm Cháy")
 	w.step(InputFrame.new(Vector2.ZERO, true))
 	t.eq(w.player.state, Player.State.DRAGON, "Hóa Rồng")
 	for i in 400:
@@ -746,11 +746,11 @@ func test_phong_0_hoa_rong_khong_bo_qua_khi_tu_danh(t: Object) -> bool:
 	tu.step = 2
 	tu._advance(w)
 	t.eq(tu.step_name(), "hoa_rong", "vào bước Hóa Rồng")
-	t.eq(w.alive_enemy_count(true), 4, "4 Ốc Con")
+	t.eq(w.alive_enemy_count(true), 4, "4 Rơm Cháy")
 	for i in 600:
 		w.step(idle())
 	t.eq(tu.step_name(), "hoa_rong", "đứng tự đánh 10 s: vẫn bước Hóa Rồng")
-	t.eq(w.alive_enemy_count(true), 4, "Ốc Con chưa chết (giữ 1 máu)")
+	t.eq(w.alive_enemy_count(true), 4, "Rơm Cháy chưa chết (giữ 1 máu)")
 	w.step(InputFrame.new(Vector2.ZERO, true))
 	t.eq(w.player.state, Player.State.DRAGON, "chạm đúp → Hóa Rồng")
 	for i in 600:
@@ -779,7 +779,7 @@ func test_phong_0_buoc_hoa_rong_khong_mat_mau(t: Object) -> bool:
 			if str(e["type"]) == Events.PLAYER_HIT:
 				hits += 1
 	t.eq(tu.step_name(), "hoa_rong", "vẫn chờ chạm đúp")
-	t.eq(w.player.hp, w.player.hp_max, "đứng 6 s giữa Ốc Con: không mất máu")
+	t.eq(w.player.hp, w.player.hp_max, "đứng 6 s giữa Rơm Cháy: không mất máu")
 	t.eq(hits, 0, "không sự kiện player_hit")
 	t.check(not w.damage_player(50.0, "dan", w.player.pos), "đòn bất kỳ trong bước: bị bỏ")
 	tu.step = 3

@@ -289,7 +289,9 @@ func test_regenerate_after_rule_change(t: Object) -> bool:
 	var rec := RunRecorder.load_json(PHAT_LAI_DIR + "/m0b_c1.json")
 	t.check(rec.get("tao_boi") is Dictionary, "m0b_c1.json có tao_boi (tham số sinh)")
 	var changed := RulesData.load_dir(RulesData.DATA_DIR)
-	changed.player["toc_chay"] = 90.0
+	# Nhân vật của fork là Thánh Gióng: tốc chạy nằm ở khóa ghi đè nhan_vat.thanh_giong (không phải gốc Long Quân).
+	(changed.player["nhan_vat"] as Dictionary)["thanh_giong"] = ((changed.player["nhan_vat"] as Dictionary)["thanh_giong"] as Dictionary).duplicate()
+	((changed.player["nhan_vat"] as Dictionary)["thanh_giong"] as Dictionary)["toc_chay"] = 90.0
 	var old := RunRecorder.replay(rec, changed)
 	t.check(not bool(old["ok"]), "luật đổi → bản ghi cũ lệch (cần --ghi-lai)")
 	var g: Dictionary = rec.get("tao_boi", {})

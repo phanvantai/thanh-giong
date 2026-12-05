@@ -93,7 +93,7 @@ func setup_scene() -> void:
 		"rong":
 			_clear_room(w)
 			for i in 8:
-				var e := Spawner.make_enemy(w, "tom_binh", Vector2(60 + (i % 4) * 46, 110 + int(i / 4.0) * 50), false)
+				var e := Spawner.make_enemy(w, "qua_khoi", Vector2(60 + (i % 4) * 46, 110 + int(i / 4.0) * 50), false)
 				e.spawn_steps = 0
 				w.add_enemy(e)
 			src.ult_at = w.step_index + 30
@@ -102,7 +102,7 @@ func setup_scene() -> void:
 			_boss = _fake_boss(w)
 		"bao_truoc":
 			_clear_room(w)
-			_boss = Spawner.make_enemy(w, "ca_kiem", Vector2(200, 120), true)
+			_boss = Spawner.make_enemy(w, "loc_lua", Vector2(200, 120), true)
 			_boss.spawn_steps = 0
 			_boss.hp = 1.0e6
 			_boss.hp_max = 1.0e6
@@ -151,7 +151,7 @@ func _kinds_with_art(w: World) -> Array:
 		if ResourceLoader.exists("res://assets/quai/c1_%s.png" % k):
 			out.append(k)
 	if out.is_empty():
-		out.append("tom_binh")
+		out.append("qua_khoi")
 	return out
 
 
