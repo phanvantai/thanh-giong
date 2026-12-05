@@ -29,16 +29,17 @@ func _free(n: Node) -> void:
 # --- Luật lúc hiện ---------------------------------------------------------------------------------------------
 
 ## 05 §7.1 bước 1: lần mở đầu tiên → t1; đã xem → không hiện lại; xem t1 mở trang văn hóa Lạc Long Quân (mo_trang).
-func test_khoi_dong_t1_mot_lan_va_mo_trang(t: Object) -> bool:
+func test_truoc_chuong_5_mot_lan_va_mo_trang(t: Object) -> bool:
 	TranhTruyen.clear_cache()
 	var p := _profile()
-	t.eq(Array(TranhTruyen.chain(p, "khoi_dong")), ["t1_len_bo"], "hồ sơ trống: t1")
-	t.check(TranhTruyen.mark_seen(p, "t1_len_bo"), "ghi đã xem")
-	t.check(not TranhTruyen.mark_seen(p, "t1_len_bo"), "ghi lần hai: không đổi")
-	t.eq(Array(p["tranh_da_xem"]), ["t1_len_bo"], "tranh_da_xem")
-	t.check(ThuTich.is_unlocked(p, "van_hoa_lac_long_quan"), "mở trang Thư Tịch văn hóa Lạc Long Quân")
-	t.eq(TranhTruyen.chain(p, "khoi_dong").size(), 0, "đã xem: không hiện lại")
-	t.eq(TranhTruyen.summary(p), "t1_len_bo", "kiem tranh_da_xem")
+	t.eq(TranhTruyen.chain(p, "khoi_dong").size(), 0, "fork: không có tranh khởi động (chuỗi bắt đầu ở truoc_chuong_5)")
+	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_5")), ["t13_ong_lao", "t14_cau_be"], "hồ sơ trống: t13 → t14")
+	t.check(TranhTruyen.mark_seen(p, "t13_ong_lao"), "ghi đã xem")
+	t.check(not TranhTruyen.mark_seen(p, "t13_ong_lao"), "ghi lần hai: không đổi")
+	t.eq(Array(p["tranh_da_xem"]), ["t13_ong_lao"], "tranh_da_xem")
+	t.check(ThuTich.is_unlocked(p, "van_hoa_giac_an"), "mở trang Thư Tịch văn hóa Giặc Ân")
+	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_5")), ["t14_cau_be"], "đã xem t13: chỉ còn t14")
+	t.eq(TranhTruyen.summary(p), "t13_ong_lao", "kiem tranh_da_xem")
 	t.eq(TranhTruyen.summary(_profile()), "-", "chưa xem: -")
 	return true
 
@@ -47,34 +48,31 @@ func test_khoi_dong_t1_mot_lan_va_mo_trang(t: Object) -> bool:
 func test_chuoi_theo_thoi_diem(t: Object) -> bool:
 	TranhTruyen.clear_cache()
 	var p := _profile()
-	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_1")), ["t2_ba_khuc"], "thắng chương 1")
-	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_1")), [], "trước chương 1: không (t1 ở khởi động)")
-	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_2")), ["t3_hang_cao"], "trước chương 2")
-	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_2")), ["t4_dam_xac_cao"], "thắng chương 2 (không lời kết)")
-	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_3")), ["t5_cay_quy"], "trước chương 3")
-	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_3")), ["t6_chieng_trong", "t7_day_dan", "t8_au_co", "ket"], "thắng chương 3 + lời kết")
-	p["tranh_da_xem"] = ["t7_day_dan"]
-	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_3")), ["t6_chieng_trong", "t8_au_co", "ket"], "đã xem t7: bỏ t7, giữ chuỗi")
-	p["tranh_da_xem"] = ["t6_chieng_trong", "t7_day_dan", "t8_au_co", "ket"]
-	t.eq(TranhTruyen.chain(p, "thang_chuong_3").size(), 0, "thắng lần hai: không hiện")
-	t.check(TranhTruyen.is_ending_part("t7_day_dan") and TranhTruyen.is_ending_part("ket"), "t7 / ket là lời kết (nhạc kết)")
-	t.check(not TranhTruyen.is_ending_part("t6_chieng_trong"), "t6 không phải lời kết")
-	t.eq(str(TranhTruyen.entry("ket").get("id", "")), "ket", "entry ket luôn có id")
+	t.eq(TranhTruyen.chain(p, "thang_chuong_1").size(), 0, "thắng chương 1: không có tranh (đã cắt)")
+	t.eq(Array(TranhTruyen.chain(p, "truoc_chuong_5")), ["t13_ong_lao", "t14_cau_be"], "trước chương 5")
+	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_5")), ["t15_thien_tuong", "t16_nui_soc", "ket_3"], "thắng chương 5 + lời kết")
+	p["tranh_da_xem"] = ["t16_nui_soc"]
+	t.eq(Array(TranhTruyen.chain(p, "thang_chuong_5")), ["t15_thien_tuong", "ket_3"], "đã xem t16: bỏ t16, giữ chuỗi")
+	p["tranh_da_xem"] = ["t15_thien_tuong", "t16_nui_soc", "ket_3"]
+	t.eq(TranhTruyen.chain(p, "thang_chuong_5").size(), 0, "thắng lần hai: không hiện")
+	t.check(TranhTruyen.is_ending_part("t16_nui_soc") and TranhTruyen.is_ending_part("ket_3"), "t16 / ket_3 là lời kết (nhạc kết)")
+	t.check(not TranhTruyen.is_ending_part("t15_thien_tuong"), "t15 không phải lời kết")
+	t.eq(str(TranhTruyen.entry("ket_3").get("id", "")), "ket_3", "entry ket_3 luôn có id")
 	return true
 
 
 ## Hình chưa có (t5–t8 họa sĩ vẽ sau) → image_path rỗng → thẻ chữ. Lời kết thiếu khóa `ket` → vẫn có mục rỗng.
 func test_thieu_hinh_va_thieu_ket(t: Object) -> bool:
 	TranhTruyen.use_data({"tranh": [
-		{"id": "t1_len_bo", "thu_tu": 1, "luc_hien": "khoi_dong", "hinh": "tranh/t1_len_bo.png", "nhan": "tuong_truyen"},
-		{"id": "t9_mau", "thu_tu": 2, "luc_hien": "thang_chuong_3", "hinh": "tranh/khong_co_hinh.png", "nhan": "chua_doi_chieu",
+		{"id": "t13_ong_lao", "thu_tu": 1, "luc_hien": "truoc_chuong_5", "hinh": "tranh/t13_ong_lao.png", "nhan": "tuong_truyen"},
+		{"id": "t9_mau", "thu_tu": 2, "luc_hien": "thang_chuong_5", "hinh": "tranh/khong_co_hinh.png", "nhan": "chua_doi_chieu",
 			"ten": {"vi": "Mẫu"}, "loi": {"vi": "Lời mẫu."}}]})
-	t.eq(TranhTruyen.image_path(TranhTruyen.entry("t1_len_bo")), "res://assets/tranh/t1_len_bo.png", "t1 có hình")
+	t.eq(TranhTruyen.image_path(TranhTruyen.entry("t13_ong_lao")), "res://assets/tranh/t13_ong_lao.png", "t13 có hình")
 	t.eq(TranhTruyen.image_path(TranhTruyen.entry("t9_mau")), "", "không có tệp → thẻ chữ")
-	t.check(not TranhTruyen.has_ending_entry(), "không có khóa ket")
-	t.eq(Array(TranhTruyen.chain(_profile(), "thang_chuong_3")), ["t9_mau", "ket"], "lời kết vẫn hiện khi thiếu khóa")
+	t.check(not TranhTruyen.has_ending_entry(), "không có khóa ket_3")
+	t.eq(Array(TranhTruyen.chain(_profile(), "thang_chuong_5")), ["t9_mau", "ket_3"], "lời kết vẫn hiện khi thiếu khóa")
 	var v := StoryViewer.new()
-	v.ids = PackedStringArray(["t9_mau", "ket"])
+	v.ids = PackedStringArray(["t9_mau", "ket_3"])
 	_add(t, v)
 	t.eq(v.state_text(), "t9_mau:1/2,nhan=chua_doi_chieu,hinh=khong", "kiem tranh: thẻ chữ")
 	t.check(v.find_child("TheChu", true, false) != null, "thẻ chữ: tên tranh trong khung")
@@ -169,20 +167,20 @@ func test_viewer_cham_the_cuoi_bao_nhan_ngay(t: Object) -> bool:
 	return true
 
 
-func test_viewer_t1_co_hinh_nhan_nguon(t: Object) -> bool:
+func test_viewer_t13_co_hinh_nhan_nguon(t: Object) -> bool:
 	TranhTruyen.clear_cache()
 	_loc = TranslationServer.get_locale()
 	TranslationServer.set_locale("vi")
 	var v := StoryViewer.new()
-	v.ids = PackedStringArray(["t1_len_bo"])
+	v.ids = PackedStringArray(["t13_ong_lao"])
 	_add(t, v)
-	t.eq(v.state_text(), "t1_len_bo:1/1,nhan=tuong_truyen,hinh=co", "kiem tranh t1")
-	t.check(v.find_child("HinhTranh", true, false) != null, "t1 có hình")
+	t.eq(v.state_text(), "t13_ong_lao:1/1,nhan=tuong_truyen,hinh=co", "kiem tranh t13")
+	t.check(v.find_child("HinhTranh", true, false) != null, "t13 có hình")
 	var tag := v.find_child("NhanNguon", true, false) as Label
 	t.check(tag != null and tag.text == "Tương truyền", "nhãn của chính tranh: Tương truyền")
 	t.check(v.skip_button().visible and v.skip_button().text == "Bỏ qua", "nút Bỏ qua")
 	var cap := v.find_child("LoiTranh", true, false) as Label
-	t.check(cap != null and cap.text.begins_with("Lạc Long Quân"), "lời dưới tranh")
+	t.check(cap != null and cap.text.begins_with("Vua Hùng"), "lời dưới tranh")
 	_free(v)
 	TranslationServer.set_locale(_loc)
 	return true
@@ -197,21 +195,21 @@ func test_thu_tich_hang_tranh_xem_lai(t: Object) -> bool:
 	var old := SaveIO.base_dir
 	SaveIO.base_dir = HO_SO_DIR
 	Profile.reset()
-	Profile.data().merge({"so_luot": 1, "tranh_da_xem": ["t1_len_bo", "ket"]}, true)
+	Profile.data().merge({"so_luot": 1, "tranh_da_xem": ["t13_ong_lao", "ket_3"]}, true)
 	var c := Codex.new()
 	var asked: Array = []
 	c.story_requested.connect(func(id: String) -> void: asked.append(id))
 	_add(t, c)
-	var b1 := c.find_child("Tranh_t1_len_bo", true, false) as Button
-	var b2 := c.find_child("Tranh_t2_ba_khuc", true, false) as Button
-	var bk := c.find_child("Tranh_ket", true, false) as Button
-	t.check(b1 != null and not b1.disabled and b1.tooltip_text == "Lên bờ", "t1 đã xem: bấm được, tooltip tên tranh")
-	t.check(b2 != null and b2.disabled, "t2 chưa xem: tắt")
+	var b1 := c.find_child("Tranh_t13_ong_lao", true, false) as Button
+	var b2 := c.find_child("Tranh_t14_cau_be", true, false) as Button
+	var bk := c.find_child("Tranh_ket_3", true, false) as Button
+	t.check(b1 != null and not b1.disabled and b1.tooltip_text == "Ông lão", "t13 đã xem: bấm được, tooltip tên tranh")
+	t.check(b2 != null and b2.disabled, "t14 chưa xem: tắt")
 	t.check(bk != null and not bk.disabled, "lời kết đã xem: có ô")
 	b1.pressed.emit()
-	t.eq(asked, ["t1_len_bo"], "chạm ô → story_requested")
+	t.eq(asked, ["t13_ong_lao"], "chạm ô → story_requested")
 	var head := c.find_child("TieuDeTranh", true, false) as Label
-	t.check(head != null and head.text == "Tranh truyện · 1/16", "tiêu đề hàng: 1/16 (bản 1.1: t1–t12, bản 1.2: t13–t16)")
+	t.check(head != null and head.text == "Tranh truyện · 1/4", "tiêu đề hàng: 1/4 (4 tranh chương 5)")
 	_free(c)
 	Profile.reset()
 	Profile.unload()
@@ -234,9 +232,3 @@ func test_lat_cat_nguoi_choi_du_20_phong(t: Object) -> bool:
 	t.eq(int(main.call("slice_end_for", {"het-sau": "15"}, false)), 15, "--het-sau=15")
 	return true
 
-
-func test_chuong_3_mo_sau_khi_thang_chuong_2(t: Object) -> bool:
-	t.check(Unlocks.built_chapters().has(3), "chuong.json có chương 3")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1]}), 3), "khoa", "chưa thắng chương 2: khóa")
-	t.eq(Unlocks.chapter_state(_profile({"chuong_thang": [1, 2]}), 3), "mo", "thắng chương 2: chương 3 mở (không còn Sắp có)")
-	return true
