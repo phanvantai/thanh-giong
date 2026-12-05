@@ -152,7 +152,7 @@ func _main(args: Dictionary) -> int:
 	var check_replay := args.has("kiem-phat-lai")
 	var quiet := args.has("im")
 	var opts := {
-		"chuong": int(str(args.get("chuong", "1"))),
+		"chuong": int(str(args.get("chuong", "5"))),
 		"do_kho": str(args.get("do-kho", "thuong")),
 		"vu_khi": str(args.get("vu-khi", "lao_dong")),
 		"bat_tu": args.has("bat-tu"),

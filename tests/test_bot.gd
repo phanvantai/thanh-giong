@@ -569,7 +569,7 @@ static func jar_scene(seed_v: int, at: Vector2) -> World:
 	w.enemies.clear()
 	var jc := Grid.cell_center(Vector2i(8, 8))
 	for off: Vector2 in [Vector2(-16, -10), Vector2(16, -10)]:
-		var e := Spawner.make_enemy(w, "tom_binh", jc + off, false)
+		var e := Spawner.make_enemy(w, "bu_nhin_rom", jc + off, false)
 		e.ai.clear()
 		e.spawn_steps = 0
 		e.hp_max = 1.0e6
@@ -687,7 +687,7 @@ func test_bot_sim_map_and_stuck_stats(t: Object) -> bool:
 	rows[10] = "#..########....#"
 	w.grid = Grid.from_rows(rows)
 	w.enemies.clear()
-	var e := Spawner.make_enemy(w, "oc_con", Vector2(80, 120), false)
+	var e := Spawner.make_enemy(w, "bu_nhin_rom", Vector2(80, 120), false)
 	e.ai.clear()
 	e.spawn_steps = 0
 	w.enemies.append(e)
