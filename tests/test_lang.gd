@@ -33,17 +33,14 @@ func test_lo_duc_mo_khi_nang_duoc_vu_khi(t: Object) -> bool:
 
 ## 02 §9: chương 1 có sẵn, chương n+1 mở khi thắng chương n (Thường); đã mở mà chưa có nội dung (chuong.json) → "sap_co".
 func test_mo_chuong_theo_chuong_thang(t: Object) -> bool:
+	# Fork: chương duy nhất (5) luôn mở (checklist §4 — khóa chương gỡ).
 	var trong := _profile(0)
-	t.eq(Unlocks.chapter_state(trong, 1), "mo", "chương 1 có sẵn")
-	t.eq(Unlocks.chapter_state(trong, 2), "khoa", "chương 2 khóa khi chưa thắng chương 1")
-	t.eq(Unlocks.chapter_state(trong, 3), "khoa", "chương 3 khóa")
-	t.check(not Unlocks.nightmare_available(trong, 1), "chưa thắng → không có công tắc Ác Mộng")
-	var sau_c1 := _profile(4, {"chuong_thang": [1]})
-	var c2 := "mo" if Unlocks.built_chapters().has(2) else "sap_co"
-	t.eq(Unlocks.chapter_state(sau_c1, 2), c2, "thắng chương 1 → chương 2 mở theo luật (%s)" % c2)
-	t.eq(Unlocks.chapter_state(sau_c1, 3), "khoa", "chương 3 vẫn khóa")
-	t.check(Unlocks.nightmare_available(sau_c1, 1), "thắng chương 1 → công tắc Ác Mộng chương 1")
-	t.check(Unlocks.built_chapters().has(1), "chuong.json có chương 1")
+	t.eq(Unlocks.chapter_state(trong, 5), "mo", "chương 5 có sẵn (luôn mở)")
+	t.check(not Unlocks.nightmare_available(trong, 5), "chưa thắng → không có công tắc Ác Mộng")
+	var sau_c5 := _profile(4, {"chuong_thang": [5]})
+	t.eq(Unlocks.chapter_state(sau_c5, 5), "mo", "thắng chương 5 → vẫn mở")
+	t.check(Unlocks.nightmare_available(sau_c5, 5), "thắng chương 5 → công tắc Ác Mộng chương 5")
+	t.check(Unlocks.built_chapters().has(5) and Unlocks.built_chapters().size() == 1, "chuong.json chỉ có chương 5")
 	return true
 
 
@@ -167,12 +164,9 @@ func test_chon_chuong_khoa_va_vao(t: Object) -> bool:
 	var cs := ChapterSelect.new()
 	_add(t, cs)
 	var go := cs.find_child("NutVao", true, false) as Button
-	t.check(go != null and not go.disabled, "chương 1: VÀO bật")
+	t.check(go != null and not go.disabled, "chương 5: VÀO bật")
 	t.check(not (cs.find_child("CongTac", true, false) as Control).visible, "chưa thắng: không công tắc Ác Mộng")
-	cs.set_index(1)
-	t.check(go.disabled, "thẻ chương 2 (khóa): VÀO tắt")
-	t.eq(cs.choice_text(), "the=2:khoa,do_kho=thuong,vu_khi=lao_dong", "lua_chon thẻ 2")
-	cs.set_index(0)
+	t.eq(cs.choice_text(), "the=5:mo,do_kho=thuong,vu_khi=lao_dong", "lua_chon thẻ 5 (thẻ duy nhất của fork)")
 	(cs.find_child("VuKhi_no_dong", true, false) as Button).pressed.emit()
 	t.eq(str(cs.choice["vu_khi"]), "lao_dong", "Nỏ chưa mở: không chọn được")
 	t.check((cs.find_child("MoTaVuKhi", true, false) as Label).text.contains(ChapterSelect.weapon_name("no_dong")), "mô tả nói Nỏ")
@@ -181,16 +175,16 @@ func test_chon_chuong_khoa_va_vao(t: Object) -> bool:
 	go.pressed.emit()
 	t.eq(got.size(), 1, "VÀO → start_requested")
 	if not got.is_empty():
-		t.eq(got[0], {"chuong": 1, "do_kho": "thuong", "vu_khi": "lao_dong"}, "lựa chọn gửi đi")
+		t.eq(got[0], {"chuong": 5, "do_kho": "thuong", "vu_khi": "lao_dong"}, "lựa chọn gửi đi")
 	_free(t, cs)
-	Profile.data()["chuong_thang"] = [1]
+	Profile.data()["chuong_thang"] = [5]
 	Profile.data()["vu_khi"] = {"lao_dong": 2, "no_dong": 1}
 	cs = ChapterSelect.new()
 	_add(t, cs)
-	t.check((cs.find_child("CongTac", true, false) as Control).visible, "thắng chương 1: có công tắc")
+	t.check((cs.find_child("CongTac", true, false) as Control).visible, "thắng chương 5: có công tắc")
 	(cs.find_child("NutCongTac", true, false) as Button).pressed.emit()
 	(cs.find_child("VuKhi_no_dong", true, false) as Button).pressed.emit()
-	t.eq(cs.choice_text(), "the=1:mo,do_kho=ac_mong,vu_khi=no_dong", "Ác Mộng + Nỏ Đồng")
+	t.eq(cs.choice_text(), "the=5:mo,do_kho=ac_mong,vu_khi=no_dong", "Ác Mộng + Nỏ Đồng")
 	t.check(cs.find_child("Tick_thuong", true, false) != null, "dấu ✓ đã thắng Thường")
 	_free(t, cs)
 	_restore(old)
@@ -221,13 +215,14 @@ func test_lang_mui_ten_buoc_6_chi_mat_trong_sau_luot_dau(t: Object) -> bool:
 ## Story 009: chạm vũ khí chưa mở ở Chọn chương — đã đủ điều kiện thì chỉ tới Lò Đúc (mở bằng tay, miễn phí), chưa đủ thì nói điều kiện.
 func test_chon_chuong_goi_y_mo_vu_khi(t: Object) -> bool:
 	var p := Profile.defaults()
-	t.check(ChapterSelect.locked_weapon_hint(p, "no_dong").contains("1"), "chưa thắng chương 1: nói điều kiện chương 1")
+	t.check(ChapterSelect.locked_weapon_hint(p, "no_dong").contains("5"), "chưa thắng chương 5: nói điều kiện chương 5")
 	t.check(not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Lò Đúc") and not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Forge"),
 		"chưa đủ điều kiện: không chỉ tới Lò Đúc")
-	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("2"), "Rìu: chương 2")
-	p["chuong_thang"] = [1]
-	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 1: Nỏ mở được")
+	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("5"), "Rìu: chương 5 (Ác Mộng)")
+	p["chuong_thang"] = [5]
+	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 5: Nỏ mở được")
 	var h := ChapterSelect.locked_weapon_hint(p, "no_dong")
-	t.check(h.contains("Lò Đúc") or h.contains("Forge"), "thắng chương 1: chỉ tới Lò Đúc (%s)" % h)
-	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("2"), "Rìu vẫn chờ chương 2")
+	t.check(h.contains("Lò Đúc") or h.contains("Forge"), "thắng chương 5: chỉ tới Lò Đúc (%s)" % h)
+	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("5"), "Rìu vẫn chờ chương 5 Ác Mộng")
 	return true
+
