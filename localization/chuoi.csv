@@ -258,6 +258,34 @@ ui.lo_duc.toi_da,Cấp tối đa,Max level
 ui.lo_duc.chua_mo,Chưa mở,Locked
 ui.lo_duc.dieu_kien,Thắng chương %d (Thường) để mở,Win chapter %d (Normal) to unlock
 ui.lo_duc.dieu_kien_thanh_tuu,Hoàn thành thành tựu “%s” để mở,Complete the “%s” achievement to unlock
+ui.goi_banh.tieu_de,Gói bánh — Prototype,Wrap the cake — Prototype
+ui.goi_banh.chon_muc,Chọn mức khó để bắt đầu,Choose a difficulty to start
+ui.goi_banh.muc_ten_1,Mức 1 · Bánh đầu tay,Level 1 · First cake
+ui.goi_banh.muc_ten_2,Mức 2 · Bánh thành thạo,Level 2 · Skilled cake
+ui.goi_banh.muc_ten_3,Mức 3 · Bánh khéo tay,Level 3 · Masterful cake
+ui.goi_banh.mau,Mẫu:,Pattern:
+ui.goi_banh.la_dai,Lá dài,Long leaf
+ui.goi_banh.la_vua,Lá vừa,Medium leaf
+ui.goi_banh.la_ngan,Lá ngắn,Short leaf
+ui.goi_banh.la_khuyet,Lá khuyết,Torn leaf
+ui.goi_banh.hd_dat_la,"Xếp lá theo mẫu: dài trước, ngắn sau. Lá khuyết thì bỏ qua.","Place leaves as shown: long first, short last. Skip torn leaves."
+ui.goi_banh.hd_gap_goc,Gấp góc %s.,Fold the %s corner.
+ui.goi_banh.goc_tren_trai,trên-trái,top-left
+ui.goi_banh.goc_tren_phai,trên-phải,top-right
+ui.goi_banh.goc_duoi_trai,dưới-trái,bottom-left
+ui.goi_banh.goc_duoi_phai,dưới-phải,bottom-right
+ui.goi_banh.tie_so,Lạt %d/%d,Tie %d/%d
+ui.goi_banh.buoc,Giữ để buộc,Hold to tie
+ui.goi_banh.hd_buoc_lat,Giữ nút để buộc — thả tay trong vùng xanh.,Hold the button to tie — release inside the green zone.
+ui.goi_banh.phan_hoi_tot,Chặt vừa — tốt!,Just right — good!
+ui.goi_banh.phan_hoi_long,Quá lỏng — bánh bung!,Too loose — the cake comes apart!
+ui.goi_banh.phan_hoi_chat,Quá chặt — lá nứt!,Too tight — the leaf tears!
+ui.goi_banh.ket_qua,Xong! Tay nghề %d/100 · %d giây · %d lỗi,Done! Craft %d/100 · %d seconds · %d mistakes
+ui.goi_banh.hd_xong,Xong! Bánh vuông — xem điểm tay nghề.,Done! A square cake — see your craft score.
+ui.goi_banh.hong,Bánh hỏng — gói lại từ đầu!,Cake ruined — wrap a new one!
+ui.goi_banh.choi_lai,Chơi lại,Play again
+ui.goi_banh.doi_muc,Đổi mức,Change level
+ui.goi_banh.trang_thai,Lỗi: %d · Lần thử: %d · Tay nghề: %d,Mistakes: %d · Attempt: %d · Craft: %d
 ui.lo_duc.cap,Cấp %d/%d · +%d%% sát thương mỗi cấp,Lv %d/%d · +%d%% damage per level
 vk.lao_dong.cap3,Cấp 3: xuyên 2 quái,Lv 3: pierces 2 foes
 vk.lao_dong.cap5,Cấp 5: chí mạng +50% sát thương,Lv 5: critical hits +50% damage
