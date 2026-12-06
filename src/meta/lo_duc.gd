@@ -1,7 +1,8 @@
 class_name LoDuc
 extends RefCounted
 ## Luật Lò Đúc (docs/04 §4, 02 §6) trên hồ sơ — hàm tĩnh thuần trên Dictionary hồ sơ + RulesData (`assets/data/vu_khi.json`:
-## `gia_nang` = giá lên cấp 2..5, `mo_khoa` = null (có sẵn) | {thang_chuong, do_kho}). Vũ khí mở bằng cách chơi, **không bán**: mở là
+## `gia_nang` = giá lên cấp 2..5, `mo_khoa` = null (có sẵn) | {thang_chuong, do_kho} | {thanh_tuu: id} (fork Gióng 06/12: Long Châu
+## mở khi xong thành tựu tt31 "Tre đằng ngà", thay thắng chương 3 đã cắt). Vũ khí mở bằng cách chơi, **không bán**: mở là
 ## miễn phí khi đủ điều kiện (Nỏ Đồng: thắng chương 1 ở Thường), cấp 1. Nâng bằng vỏ sò. Cấp vũ khí vào lượt qua
 ## `Profile.run_profile().vu_khi` → `RunState.weapon_level()` (lõi: `he_so_moi_cap`, `cap3`, `cap5`). Hàm không ghi đĩa.
 ##
@@ -40,7 +41,7 @@ static func next_cost(profile: Dictionary, id: String, rules: RulesData = null) 
 	return int(prices[lv - 1])
 
 
-## Điều kiện mở `mo_khoa` (02 §6): {thang_chuong: n, do_kho: "thuong"|"ac_mong"}; {} = có sẵn.
+## Điều kiện mở `mo_khoa` (02 §6): {thang_chuong: n, do_kho: "thuong"|"ac_mong"} hoặc {thanh_tuu: id} (xong thành tựu id); {} = có sẵn.
 static func unlock_rule(id: String, rules: RulesData = null) -> Dictionary:
 	var v: Variant = (_rules(rules).weapons.get(id, {}) as Dictionary).get("mo_khoa")
 	return v if v is Dictionary else {}
@@ -50,12 +51,24 @@ static func unlock_met(profile: Dictionary, id: String, rules: RulesData = null)
 	var c := unlock_rule(id, rules)
 	if c.is_empty():
 		return true
+	if c.has("thanh_tuu"):
+		return ThanhTuu.is_done(profile, str(c.get("thanh_tuu", "")))
 	var n := int(c.get("thang_chuong", 1))
 	var key := "ac_mong_thang" if str(c.get("do_kho", "thuong")) == "ac_mong" else "chuong_thang"
 	for v: Variant in profile.get(key, []):
 		if int(v) == n:
 			return true
 	return false
+
+
+## Điều kiện mở dạng chữ để UI hiển thị (02 §6): thắng chương n (Thường) hoặc hoàn thành thành tựu <tên>.
+static func unlock_hint(id: String, rules: RulesData = null) -> String:
+	var c := unlock_rule(id, rules)
+	if c.has("thanh_tuu"):
+		return UiKit.trf("ui.lo_duc.dieu_kien_thanh_tuu", "Hoàn thành thành tựu “%s” để mở",
+			[ThanhTuu.title(str(c.get("thanh_tuu", "")))])
+	var n := int(c.get("thang_chuong", 1))
+	return UiKit.trf("ui.lo_duc.dieu_kien", "Thắng chương %d (Thường) để mở", [n])
 
 
 static func state(profile: Dictionary, id: String, rules: RulesData = null) -> String:

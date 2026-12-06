@@ -219,6 +219,13 @@ func test_chon_chuong_goi_y_mo_vu_khi(t: Object) -> bool:
 	t.check(not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Lò Đúc") and not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Forge"),
 		"chưa đủ điều kiện: không chỉ tới Lò Đúc")
 	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("5"), "Rìu: chương 5 (Ác Mộng)")
+	# Fork Gióng 06/12: Long Châu mở theo thành tựu tt31 — gợi ý nói tên thành tựu, không nói chương 3 đã cắt.
+	var hl := ChapterSelect.locked_weapon_hint(p, "long_chau")
+	t.check(hl.contains("Tre đằng ngà") or hl.contains("Ivory Bamboo"), "Long Châu: nói thành tựu tt31 (%s)" % hl)
+	t.check(not hl.contains("chương 3") and not hl.contains("chapter 3"), "Long Châu: không nhắc chương 3 đã cắt")
+	p["thanh_tuu"] = {"tt31": {"xong": true, "nhan": false}}
+	var hl2 := ChapterSelect.locked_weapon_hint(p, "long_chau")
+	t.check(hl2.contains("Lò Đúc") or hl2.contains("Forge"), "xong tt31: chỉ tới Lò Đúc (%s)" % hl2)
 	p["chuong_thang"] = [5]
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.CAN_UNLOCK, "thắng chương 5: Nỏ mở được")
 	var h := ChapterSelect.locked_weapon_hint(p, "no_dong")

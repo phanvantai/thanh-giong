@@ -425,11 +425,16 @@ static func chapter_name(n: int) -> String:
 
 
 ## Dòng mô tả khi chạm vũ khí chưa mở. Đã đủ điều kiện (LoDuc "mo_duoc") thì chỉ tới Lò Đúc — vũ khí mở bằng tay ở đó, miễn phí
-## (story 009: người chơi thắng chương 1 mà không biết mở Nỏ ở đâu); chưa đủ thì nói điều kiện (Nỏ: thắng chương 1, Rìu: 2, Long Châu: 3 — 02 §6).
+## (story 009: người chơi thắng chương 1 mà không biết mở Nỏ ở đâu); chưa đủ thì nói điều kiện (Nỏ: thắng chương 1, Rìu: 2, Long Châu: 3 — 02 §6;
+## fork Gióng: Long Châu mở khi xong thành tựu tt31 "Tre đằng ngà", không còn theo chương).
 static func locked_weapon_hint(profile: Dictionary, id: String) -> String:
 	if LoDuc.state(profile, id) == LoDuc.CAN_UNLOCK:
 		return UiKit.trf("ui.chon_chuong.vk_mo_duoc", "%s · vào Lò Đúc ở Làng để mở", [weapon_name(id)])
-	var n := int(LoDuc.unlock_rule(id).get("thang_chuong", maxi(1, Unlocks.WEAPONS.find(id))))
+	var c := LoDuc.unlock_rule(id)
+	if c.has("thanh_tuu"):
+		return UiKit.trf("ui.chon_chuong.vk_khoa_thanh_tuu", "%s · hoàn thành thành tựu “%s” để mở",
+			[weapon_name(id), ThanhTuu.title(str(c.get("thanh_tuu", "")))])
+	var n := int(c.get("thang_chuong", maxi(1, Unlocks.WEAPONS.find(id))))
 	return UiKit.trf("ui.chon_chuong.vk_khoa", "%s · thắng chương %d (Thường) để mở", [weapon_name(id), n])
 
 

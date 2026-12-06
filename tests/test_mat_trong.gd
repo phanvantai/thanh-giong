@@ -156,7 +156,7 @@ func test_nang_lao_dong_tru_vo_so(t: Object) -> bool:
 
 
 ## 02 §6: Nỏ Đồng mở khi thắng chương 1 (Thường), miễn phí, cấp 1; chưa thắng thì khóa; Rìu Xéo (story 005) khóa tới khi thắng chương 2;
-## Long Châu chưa có dữ liệu → sắp có.
+## (fork Gióng: Nỏ ← thắng chương 5 Thường, Rìu ← thắng chương 5 Ác Mộng; Long Châu ← xong thành tựu tt31 — xem test_mo_long_chau_khi_xong_tt31).
 func test_mo_no_dong_khi_thang_chuong_5(t: Object) -> bool:
 	var p := _profile({"vo_so": 5000})
 	t.eq(LoDuc.state(p, "no_dong"), LoDuc.LOCKED, "chưa thắng chương 5: khóa")
@@ -194,6 +194,30 @@ func test_mo_riu_xeo_khi_thang_chuong_5_ac_mong(t: Object) -> bool:
 	t.eq(w.state.weapon_id, "riu_xeo", "lượt với Rìu")
 	t.near(float(w.player.stats["w_dmg"]), 1.1, 0.0001, "Rìu ×1,1 sát thương")
 	t.eq(int(w.player.stats["bullet_kind"]), 2, "đạn Rìu (dan.hinh 2)")
+	return true
+
+
+## Fork Gióng 06/12: Long Châu mở khi xong thành tựu tt31 "Tre đằng ngà" (nhổ Tre Ngà 3 lần trong một lượt) — thay thắng chương 3
+## đã cắt (02 §6 gốc). Thắng chương 5 (Thường hay Ác Mộng) KHÔNG mở Long Châu.
+func test_mo_long_chau_khi_xong_tt31(t: Object) -> bool:
+	var p := _profile({"vo_so": 5000, "chuong_thang": [5], "ac_mong_thang": [5]})
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.LOCKED, "thắng chương 5 không mở Long Châu")
+	t.check(not LoDuc.unlock(p, "long_chau"), "không mở được khi chưa xong tt31")
+	p["thanh_tuu"] = {"tt31": {"xong": false, "nhan": false}}
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.LOCKED, "tt31 chưa xong: khóa")
+	(p["thanh_tuu"] as Dictionary)["tt31"] = {"xong": true, "nhan": false}
+	t.eq(LoDuc.state(p, "long_chau"), LoDuc.CAN_UNLOCK, "xong tt31: mở được")
+	var hint := LoDuc.unlock_hint("long_chau")
+	t.check(hint.contains("Tre đằng ngà") or hint.contains("Ivory Bamboo"), "gợi ý điều kiện nói tên thành tựu tt31 (%s)" % hint)
+	t.check(not hint.contains("chương 3") and not hint.contains("chapter 3"), "gợi ý không nhắc chương 3 đã cắt")
+	t.check(LoDuc.unlock(p, "long_chau"), "mở Long Châu")
+	t.eq(int(p["vo_so"]), 5000, "mở không tốn vỏ sò")
+	t.eq(LoDuc.level(p, "long_chau"), 1, "Long Châu cấp 1")
+	t.eq(LoDuc.next_cost(p, "long_chau"), 600, "giá lên cấp 2 = 600 (04 §4)")
+	var w := _world_from(p, "long_chau")
+	t.eq(w.state.weapon_id, "long_chau", "lượt với Long Châu")
+	t.near(float(w.player.stats["w_dmg"]), 0.8, 0.0001, "Long Châu ×0,8 sát thương")
+	t.eq(int(w.player.stats["bullet_kind"]), 3, "đạn Long Châu (dan.hinh 3)")
 	return true
 
 

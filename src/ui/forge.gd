@@ -263,8 +263,7 @@ func _refresh() -> void:
 	if st == LoDuc.SOON:
 		_level.text = UiKit.tr_or("ui.chon_chuong.sap_co", "Sắp có")
 	elif lv <= 0:
-		_level.text = UiKit.trf("ui.lo_duc.dieu_kien", "Thắng chương %d (Thường) để mở",
-			[int(LoDuc.unlock_rule(id).get("thang_chuong", 1))])
+		_level.text = LoDuc.unlock_hint(id)
 	else:
 		var pct := roundi(float(RulesData.get_default().weapon_meta.get("he_so_moi_cap", 0.08)) * 100.0)
 		_level.text = UiKit.trf("ui.lo_duc.cap", "Cấp %d/%d · +%d%% sát thương mỗi cấp", [lv, LoDuc.max_level(id), pct])

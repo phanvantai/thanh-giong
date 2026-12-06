@@ -228,6 +228,7 @@ ui.chon_chuong.vao,VÀO,GO
 ui.chon_chuong.quay_lai,Quay lại,Back
 ui.chon_chuong.cap,Cấp %d,Lv %d
 ui.chon_chuong.vk_khoa,%s · thắng chương %d (Thường) để mở,%s · win chapter %d (Normal) to unlock
+ui.chon_chuong.vk_khoa_thanh_tuu,%s · hoàn thành thành tựu “%s” để mở,%s · complete the “%s” achievement to unlock
 ui.chon_chuong.vk_mo_duoc,%s · vào Lò Đúc ở Làng để mở,%s · unlock it at the Forge in the village
 ui.chuong.so,Chương %d,Chapter %d
 vk.lao_dong.ten,Lao Đồng,Bronze Javelin
@@ -256,6 +257,7 @@ ui.lo_duc.mo,Mở,Unlock
 ui.lo_duc.toi_da,Cấp tối đa,Max level
 ui.lo_duc.chua_mo,Chưa mở,Locked
 ui.lo_duc.dieu_kien,Thắng chương %d (Thường) để mở,Win chapter %d (Normal) to unlock
+ui.lo_duc.dieu_kien_thanh_tuu,Hoàn thành thành tựu “%s” để mở,Complete the “%s” achievement to unlock
 ui.lo_duc.cap,Cấp %d/%d · +%d%% sát thương mỗi cấp,Lv %d/%d · +%d%% damage per level
 vk.lao_dong.cap3,Cấp 3: xuyên 2 quái,Lv 3: pierces 2 foes
 vk.lao_dong.cap5,Cấp 5: chí mạng +50% sát thương,Lv 5: critical hits +50% damage
