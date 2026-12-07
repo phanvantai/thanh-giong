@@ -219,6 +219,16 @@ func test_chon_chuong_goi_y_mo_vu_khi(t: Object) -> bool:
 	t.check(not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Lò Đúc") and not ChapterSelect.locked_weapon_hint(p, "no_dong").contains("Forge"),
 		"chưa đủ điều kiện: không chỉ tới Lò Đúc")
 	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("5"), "Rìu: chương 5 (Ác Mộng)")
+	# Fork Gióng 07/12: Rìu mở khi thắng chương 5 Ác Mộng — gợi ý phải nói Ác Mộng, không ghi (Thường) sai như trước;
+	# Nỏ mở khi thắng Thường nên vẫn ghi (Thường).
+	t.check(ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("Ác Mộng") or ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("Nightmare"),
+		"Rìu: nói Ác Mộng (%s)" % ChapterSelect.locked_weapon_hint(p, "riu_xeo"))
+	t.check(not ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("(Thường)") and not ChapterSelect.locked_weapon_hint(p, "riu_xeo").contains("(Normal)"),
+		"Rìu: không ghi (Thường) sai")
+	t.check(LoDuc.unlock_hint("riu_xeo").contains("Ác Mộng") or LoDuc.unlock_hint("riu_xeo").contains("Nightmare"),
+		"Lò Đúc: Rìu nói Ác Mộng (%s)" % LoDuc.unlock_hint("riu_xeo"))
+	t.check(LoDuc.unlock_hint("no_dong").contains("(Thường)") or LoDuc.unlock_hint("no_dong").contains("(Normal)"),
+		"Lò Đúc: Nỏ vẫn (Thường) (%s)" % LoDuc.unlock_hint("no_dong"))
 	# Fork Gióng 06/12: Long Châu mở theo thành tựu tt31 — gợi ý nói tên thành tựu, không nói chương 3 đã cắt.
 	var hl := ChapterSelect.locked_weapon_hint(p, "long_chau")
 	t.check(hl.contains("Tre đằng ngà") or hl.contains("Ivory Bamboo"), "Long Châu: nói thành tựu tt31 (%s)" % hl)

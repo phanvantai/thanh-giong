@@ -671,9 +671,10 @@ func test_phong_0_huong_dan(t: Object) -> bool:
 	for i in 90:
 		w.step(InputFrame.new(Vector2.UP))
 	t.eq(w.room.tutorial.step_name(), "ban", "đi đủ → bước bắn")
-	t.eq(w.alive_enemy_count(true), 3, "3 Quạ Khói")
+	t.eq(w.alive_enemy_count(true), 3, "3 Binh Khói")
 	for e in w.enemies:
-		t.eq(e.hp_max, 10.0, "Quạ Khói (số đè) máu 10")
+		t.eq(e.kind, "binh_khoi", "Binh Khói (entry mới clone ban_thang, fork 07/12)")
+		t.eq(e.hp_max, 10.0, "Binh Khói (số đè) máu 10")
 		t.eq(e.bullet_damage, 4.0, "đạn 4")
 	# Đứng bắn tới khi hết quái (Quạ Khói 10 máu) → bộ thẻ cố định.
 	t.check(run_until_awaiting(w, RunDecision.CARD, 3600), "hạ hết → chọn thẻ")

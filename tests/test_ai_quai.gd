@@ -1,7 +1,9 @@
 extends RefCounted
 ## Test AI quái của fork (chương 5): các lớp AI theo dữ liệu quai.json — Lốc Lửa (`huc`), Bù Nhìn Rơm (`tach`),
-## Rơm Cháy (`lao`), Châu Chấu Lửa (`bay`), Quạ Khói (`bay` + `ban_toa`), Mối Đất (`don_tho`); Chậm/Trói cho mọi AI; tất định.
-## (Test hành vi riêng từng loài chương 1 đã gỡ cùng nội dung bị cắt; hành vi loài chương 5 do test_chuong_5/test_trum_c5 phủ.)
+## Rơm Cháy (`lao`), Châu Chấu Lửa (`bay`), Quạ Khói (`bay` + `ban_toa`), Mối Đất (`don_tho`), Binh Khói (`ban_thang`,
+## chỉ Phòng 0); Chậm/Trói cho mọi AI; tất định.
+## (Test hành vi riêng từng loài chương 1 đã gỡ cùng nội dung bị cắt; hành vi loài chương 5 do test_chuong_5/test_trum_c5 phủ
+## một phần — test_ai_quai này phủ nốt hành vi chi tiết từng loài: tỏa 8 viên, bay vòng rồi lao, lao thẳng, bắn 1 viên.)
 
 const BT := preload("res://tests/test_ai_ban_thang.gd")
 
@@ -53,7 +55,7 @@ static func telegraphs_of(w: World, uid: int) -> Array[Telegraph]:
 
 func test_ai_loaded(t: Object) -> bool:
 	var w := BT.sandbox()
-	var cls := {"loc_lua": [ChargeAI], "bu_nhin_rom": [SplitAI], "rom_chay": [RushAI], "chau_chau_lua": [FlyAI], "qua_khoi": [FlyAI, BurstAI], "moi_dat": [AmbushAI]}
+	var cls := {"loc_lua": [ChargeAI], "bu_nhin_rom": [SplitAI], "rom_chay": [RushAI], "chau_chau_lua": [FlyAI], "qua_khoi": [FlyAI, BurstAI], "moi_dat": [AmbushAI], "binh_khoi": [ShooterAI]}
 	for id: String in cls:
 		var e := Spawner.make_enemy(w, id, Vector2(100, 100), false)
 		t.eq(e.ai.size(), (cls[id] as Array).size(), "%s số AI" % id)
@@ -178,4 +180,96 @@ func test_hoi_cham_rieng_tung_con(t: Object) -> bool:
 	t.check(b.contact_enabled, "con kia vẫn chạm được")
 	BT.run(w, World.steps(0.8) + 1)
 	t.check(a.contact_enabled, "hết 0,8 s thì chạm lại được")
+	return true
+
+
+# ---------------------------------------------------------------- hành vi chi tiết từng loài c5 (fork ngày 3, 07/12)
+
+## Binh Khói (Phòng 0) — clone ban_thang của Tôm Binh: ngắm 0,5 s có vạch mờ rồi bắn ĐÚNG 1 viên thẳng vào người
+## chơi (90 px/s, sát thương 8, phòng 1); 6 s = 3 loạt, mỗi loạt 1 viên — không tỏa như Quạ Khói.
+func test_binh_khoi_ban_thang_mot_vien(t: Object) -> bool:
+	var w := vulnerable(51)
+	var e := spawn(w, "binh_khoi", w.player.pos + Vector2(-60, -60))
+	(ai_of(e, ShooterAI) as ShooterAI).timer = 0
+	w.step(BT.idle())
+	t.eq(w.telegraphs.size(), 1, "một vạch ngắm")
+	if w.telegraphs.size() == 1:
+		t.eq(w.telegraphs[0].kind, Telegraph.LINE, "vạch ngắm thẳng (không phải vòng)")
+		t.check(w.telegraphs[0].soft, "vạch mờ")
+	var evs := BT.run(w, 30)
+	t.eq(w.enemy_bullets.count, 1, "bắn 1 viên sau 0,5 s")
+	if w.enemy_bullets.count == 1:
+		t.near(w.enemy_bullets.vel[0].length(), 90.0, 0.001, "90 px/s")
+		t.near(w.enemy_bullets.damage[0], 8.0, 0.001, "sát thương 8")
+		t.eq(w.enemy_bullets.kind[0], 0, "đạn loại A")
+		t.check(w.enemy_bullets.vel[0].normalized().dot((w.player.pos - e.pos).normalized()) > 0.99, "đạn bay về phía người chơi")
+	evs.append_array(BT.run(w, 60 * 6 - 31))
+	var shots := BT.of_type(evs, Events.BULLET_SPAWNED, "enemy")
+	t.eq(shots.size(), 3, "6 s: 3 loạt, mỗi loạt 1 viên (không tỏa)")
+	return true
+
+
+## Quạ Khói: sáng 0,6 s (vòng mờ quanh thân) rồi nổ đúng 8 viên đều quanh vòng tròn (khe 45°), tốc 80 px/s,
+## sát thương 17 (phòng 1).
+func test_qua_khoi_ban_toa_tam_vien(t: Object) -> bool:
+	var w := vulnerable(52)
+	var e := spawn(w, "qua_khoi", w.player.pos + Vector2(0, -90))
+	(ai_of(e, BurstAI) as BurstAI).timer = 0
+	var evs := BT.run(w, 40)
+	var tel := BT.of_type(evs, Events.TELEGRAPH_STARTED)
+	t.check(tel.size() >= 1, "có báo trước khi nổ")
+	if tel.size() >= 1:
+		t.eq(str(tel[0].get("kind", "")), Telegraph.RING, "vòng mờ quanh thân")
+		t.eq(int(tel[0].get("owner", -1)), e.uid, "chủ là Quạ Khói")
+		t.eq(int(tel[0].get("step", -1)), 0, "sáng ngay khi hồi xong")
+	t.eq(w.enemy_bullets.count, 8, "nổ 8 viên sau 0,6 s sáng")
+	if w.enemy_bullets.count == 8:
+		var angs: Array[float] = []
+		for i in 8:
+			t.near(w.enemy_bullets.vel[i].length(), 80.0, 0.001, "viên %d: 80 px/s" % i)
+			t.near(w.enemy_bullets.damage[i], 17.0, 0.001, "viên %d: sát thương 17" % i)
+			angs.append(w.enemy_bullets.vel[i].angle())
+		angs.sort()
+		for i in 8:
+			var gap := rad_to_deg(fposmod(angs[(i + 1) % 8] - angs[i], TAU))
+			t.near(gap, 45.0, 0.5, "khe giữa viên %d và %d là 45° (được %.1f°)" % [i, (i + 1) % 8, gap])
+	return true
+
+
+## Châu Chấu Lửa: bay vòng quanh người chơi bán kính 60 px (tốc 70), rồi nháy 0,45 s (vạch dài) và lao 120 px/s
+## theo hướng đã khóa — tốc lao gấp ~1,7 lần tốc bay vòng.
+func test_chau_chau_lua_bay_vong_roi_lao(t: Object) -> bool:
+	var w := vulnerable(53)
+	var e := spawn(w, "chau_chau_lua", w.player.pos + Vector2(0, -100))
+	var ai := ai_of(e, FlyAI) as FlyAI
+	var vmax := 0.0
+	var saw_dash := false
+	var saw_line := false
+	for i in 60 * 15:
+		var evs := w.step(BT.idle())
+		vmax = maxf(vmax, e.vel.length())
+		if ai.orbit_mode == FlyAI.Orbit.LAO:
+			saw_dash = true
+		for ev in evs:
+			if ev["type"] == Events.TELEGRAPH_STARTED and int(ev.get("owner", -1)) == e.uid:
+				saw_line = true
+	t.check(saw_line, "có vạch báo trước cú lao")
+	t.check(saw_dash, "vào pha lao (LAO)")
+	t.check(vmax >= 115.0, "tốc lao ~120 px/s (đạt %.1f)" % vmax)
+	return true
+
+
+## Rơm Cháy: lao thẳng về người chơi ở tốc 45 px/s, chạm 7 — đứng yên thì bị chạm trúng trong ~2–3 s.
+func test_rom_chay_lao_thang_ve_nguoi_choi(t: Object) -> bool:
+	var w := vulnerable(54)
+	w.player.pos = Vector2(136, 300)
+	var e := spawn(w, "rom_chay", Vector2(136, 200))
+	var d0 := e.pos.distance_to(w.player.pos)
+	var evs := BT.run(w, 60 * 4)
+	var hits := BT.of_type(evs, Events.PLAYER_HIT)
+	t.check(e.pos.distance_to(w.player.pos) < d0, "tiến về người chơi (%.1f → %.1f)" % [d0, e.pos.distance_to(w.player.pos)])
+	t.check(hits.size() >= 1, "đứng yên thì bị chạm trúng (%d lần)" % hits.size())
+	if hits.size() >= 1:
+		t.eq(str(hits[0].get("source", "")), "cham:rom_chay", "nguồn chạm Rơm Cháy")
+		t.eq(int(hits[0].get("amount", 0)), 7, "chạm 7 (phòng 1)")
 	return true

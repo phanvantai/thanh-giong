@@ -435,6 +435,8 @@ static func locked_weapon_hint(profile: Dictionary, id: String) -> String:
 		return UiKit.trf("ui.chon_chuong.vk_khoa_thanh_tuu", "%s · hoàn thành thành tựu “%s” để mở",
 			[weapon_name(id), ThanhTuu.title(str(c.get("thanh_tuu", "")))])
 	var n := int(c.get("thang_chuong", maxi(1, Unlocks.WEAPONS.find(id))))
+	if str(c.get("do_kho", "thuong")) == "ac_mong":
+		return UiKit.trf("ui.chon_chuong.vk_khoa_ac_mong", "%s · thắng chương %d (Ác Mộng) để mở", [weapon_name(id), n])
 	return UiKit.trf("ui.chon_chuong.vk_khoa", "%s · thắng chương %d (Thường) để mở", [weapon_name(id), n])
 
 

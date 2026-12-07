@@ -144,9 +144,9 @@ func test_muzzle_matches_frame_sheet(t: Object) -> bool:
 	t.check(sheet is Dictionary, "đọc được assets/khung_hinh.json")
 	if not (sheet is Dictionary):
 		return true
-	# Fork: Tôm Binh đã cắt — dùng Quạ Khói (quái bắn còn lại) với hàng dữ liệu thật.
-	var fr: Dictionary = (sheet as Dictionary).get("quai/qua_khoi.png", {})
-	var ps: Dictionary = (RulesData.get_default().enemies["qua_khoi"] as Dictionary)["tham_so_ai"]
+	# Fork 07/12: có hàng thật dùng ban_thang (Binh Khói, Phòng 0) — Tôm Binh đã cắt, Quạ Khói bắn tỏa không dùng neo_ban này.
+	var fr: Dictionary = (sheet as Dictionary).get("quai/binh_khoi.png", {})
+	var ps: Dictionary = (RulesData.get_default().enemies["binh_khoi"] as Dictionary)["tham_so_ai"]
 	t.eq(ps.get("neo_ban"), fr.get("neo_ban"), "neo_ban khớp khung_hinh.json")
 	t.eq(ps.get("tam"), fr.get("tam"), "tam khớp khung_hinh.json")
 	t.eq(ps.get("khung"), fr.get("khung"), "khung khớp khung_hinh.json")

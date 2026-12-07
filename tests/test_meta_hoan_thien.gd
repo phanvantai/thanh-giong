@@ -352,7 +352,7 @@ func test_ket_thuc_luot_du_tru_va_moc_thu_tich(t: Object) -> bool:
 	for pg: Variant in ThuTich.pages():
 		pages.append(str((pg as Dictionary)["id"]))
 	p["thu_tich"] = pages
-	t.eq(KetThucLuot.codex_milestones(p), 30, "12 trang: 1 mốc × 30")
+	t.eq(KetThucLuot.codex_milestones(p), 30, "13 trang: 1 mốc × 30")
 	t.eq(KetThucLuot.codex_milestones(p), 0, "không trả lại")
 	return true
 

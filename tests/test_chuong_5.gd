@@ -22,6 +22,7 @@ const BANG_C5: Dictionary = {
 	"chau_chau_lua": [23, 14, null, 70, 2, "bay", true],
 	"qua_khoi": [54, 12, 17, 34, 2, ["bay", "ban_toa"], true],
 	"moi_dat": [84, 10, null, 0, 3, "don_tho", false],
+	"binh_khoi": [30, 8, 8, 30, 1, "ban_thang", false],
 }
 
 
@@ -152,6 +153,12 @@ func test_quai_chuong_5_dung_bang(t: Object) -> bool:
 	t.eq(str(_ps("moi_dat")["kieu"]), "chui_dat", "Mối Đất: AI chui đất có sẵn (Rễ Quỷ)")
 	t.check(float(_ps("moi_dat")["bao_truoc"]) >= 0.6 - 0.0001, "Mối Đất vòng đỏ ≥ 0,6 s")
 	t.near(float(_ps("moi_dat")["st_troi"]), 30.0, 0.001, "trồi lên 30 (§3 khởi điểm 25, cân bằng 04/11)")
+	# Fork 07/12: Binh Khói (chỉ Phòng 0) — clone đúng tham số ban_thang của Tôm Binh (không nằm trong `quai` chương 5
+	# vì không rút vào phòng chiến đấu; xem test_chuong_5_du_lieu — danh sách 5 quái phòng giữ nguyên).
+	t.eq(str(_ps("binh_khoi")["khoang_cach"]), str([64.0, 120.0]), "Binh Khói giữ khoảng cách như Tôm Binh")
+	t.near(float(_ps("binh_khoi")["ngam"]), 0.5, 0.001, "Binh Khói ngắm 0,5 s")
+	t.near(float(_ps("binh_khoi")["toc_dan"]), 90.0, 0.001, "Binh Khói đạn 90 px/s")
+	t.eq(int(_ps("binh_khoi")["so_vien"]), 1, "Binh Khói bắn 1 viên (không tỏa như Quạ Khói)")
 	return true
 
 

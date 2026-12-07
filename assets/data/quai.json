@@ -275,6 +275,59 @@
           16
         ]
       }
+    },
+    {
+      "id": "binh_khoi",
+      "chuong": 5,
+      "nhan": "sang_tao",
+      "hinh": [
+        16,
+        16
+      ],
+      "hb": 6,
+      "mau": 30,
+      "cham": 8,
+      "dan": 8,
+      "toc": 30,
+      "gia": 1,
+      "ai": "ban_thang",
+      "bay": false,
+      "tham_so_ai": {
+        "khoang_cach": [
+          64.0,
+          120.0
+        ],
+        "ngam": 0.5,
+        "toc_dan": 90,
+        "nghi": 2.0,
+        "ban_kinh_dan": 3,
+        "so_vien": 1,
+        "cach_vien": 0,
+        "goc_quat": 12,
+        "loai_dan": 0,
+        "tam_ban": 200,
+        "hoi_dau": [
+          1.0,
+          2.0
+        ],
+        "di_ngang": 0.4,
+        "ra_don": 0.2,
+        "dai_vach_toi_da": 240,
+        "vo_gan": 28,
+        "ban_vo": 0.5,
+        "neo_ban": [
+          12,
+          8
+        ],
+        "tam": [
+          8,
+          8
+        ],
+        "khung": [
+          16,
+          16
+        ]
+      }
     }
   ]
 }

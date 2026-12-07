@@ -68,6 +68,8 @@ static func unlock_hint(id: String, rules: RulesData = null) -> String:
 		return UiKit.trf("ui.lo_duc.dieu_kien_thanh_tuu", "Hoàn thành thành tựu “%s” để mở",
 			[ThanhTuu.title(str(c.get("thanh_tuu", "")))])
 	var n := int(c.get("thang_chuong", 1))
+	if str(c.get("do_kho", "thuong")) == "ac_mong":
+		return UiKit.trf("ui.lo_duc.dieu_kien_ac_mong", "Thắng chương %d (Ác Mộng) để mở", [n])
 	return UiKit.trf("ui.lo_duc.dieu_kien", "Thắng chương %d (Thường) để mở", [n])
 
 

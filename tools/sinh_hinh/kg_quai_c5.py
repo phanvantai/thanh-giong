@@ -467,6 +467,36 @@ def qua_khoi(tr, cx, cy, k=K, khung=0, seed=0):
     H.in_len(tr)
 
 
+# ---------------------------------------------------------------- Binh Khói (ban_thang, Phòng 0 fork Gióng)
+
+def binh_khoi(tr, cx, cy, k=K, khung=0, seed=0):
+    """Binh Khói: lính khói nhỏ clone Tôm Binh cho bước `ban` Phòng 0 — thân ba cuộn khói mực, hai mắt son, giáo ngắn
+    cầm tay, đầu giáo ở neo_ban. 0/1 = trôi (cuộn lệch pha, nhích lên); 2 = ngắm (chúi tới, giáo ngang)."""
+    T = Bien(cx, cy, k)
+    H = Hinh(T, VIEN, seed=seed)
+    ngam = khung == 2
+    bob = (0.0, 0.5, 0.0)[khung]
+    lean = 1.2 if ngam else 0.0
+    oy = -8.0 - bob
+    # thân: ba cuộn khói chồng (dưới to, trên nhỏ)
+    _cuon_khoi(H, -1.5 + lean, oy + 2.5, 3.4, chieu=1)
+    _cuon_khoi(H, 0.5 + lean, oy + 0.5, 3.0, chieu=-1)
+    _cuon_khoi(H, -0.5 + lean, oy - 2.0, 2.4, chieu=1)
+    # mắt son trên cuộn giữa (nhìn phải)
+    mat_son(H, 1.2 + lean, oy - 0.2, 0.9)
+    mat_son(H, 3.4 + lean, oy - 0.4, 0.9)
+    # giáo ngắn: cán gỗ từ tay tới trước mặt, mũi mực ở neo_ban (ngắm thì giáo ngang, thẳng về phía trước)
+    if ngam:
+        can = [(1.0 + lean, oy + 1.0), (5.6 + lean, oy - 0.4), (5.9 + lean, oy + 0.2), (1.3 + lean, oy + 1.6)]
+        mui = [(5.6 + lean, oy - 0.4), (6.6 + lean, oy - 0.4), (5.9 + lean, oy + 0.2)]
+    else:
+        can = [(1.0 + lean, oy + 1.0), (5.2 + lean, oy - 1.2), (5.5 + lean, oy - 0.6), (1.3 + lean, oy + 1.6)]
+        mui = [(5.2 + lean, oy - 1.2), (6.8 + lean, oy - 2.0), (5.5 + lean, oy - 0.6)]
+    H.phan(can, GO, vien=0.35)
+    H.phan(mui, MUC, vien=0.35)
+    H.in_len(tr)
+
+
 # ---------------------------------------------------------------- Mối Đất (chui đất)
 
 def _moi(H, lift, ha, rau_g, troi=False):
@@ -559,6 +589,10 @@ QUAI_C5 = [
      "Mối Đất (don_tho chui_dat như Rễ Quỷ): khung 0/1 = đứng trên mặt, khung 2 = trồi (vòng đỏ ≥ 0,6 s trước, sát thương bán kính 12) "
      "/ bắn từ neo_ban = hàm; khung 3 = CHUI (ụ đất nứt + chóp râu, chóp hàm): view vẽ khi ẩn và lúc chui xuống",
      {"di": [0, 1], "ra_don": [2], "chui": [3]}, None, None, 1.15),
+    ("binh_khoi", binh_khoi, 3, (0.0, -8.0), dict(tam=[8, 8], khung=[16, 16], neo_ban=[12, 8]), ("muc", "son"),
+     "Binh Khói (ban_thang, Phòng 0 fork Gióng — clone Tôm Binh): lính khói nhỏ, khung 0/1 = trôi, khung 2 = ngắm "
+     "(chúi tới, giáo ngang); bắn 1 viên thẳng từ neo_ban = đầu giáo",
+     None, {"di": 5}, None, 1.15),
 ]
 MAU_HEX = {"son": SON, "muc": MUC, "nghe_nhat": NGHE_NHAT, "giay_toi": GIAY_TOI, "lua_cao": LUA_CAO, "go": GO, "go_sang": GO_SANG}
 PAD = KQU.PAD

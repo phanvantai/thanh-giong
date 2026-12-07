@@ -13,7 +13,7 @@ const TRANH: PackedStringArray = ["t13_ong_lao", "t14_cau_be", "t15_thien_tuong"
 const TRANH_C1: PackedStringArray = ["t13_ong_lao", "t14_cau_be", "t15_thien_tuong", "t16_nui_soc"]
 ## Số trang mỗi nhóm (04 §5.1).
 ## Bản 1.1 (docs/10 §4 #11): +5 quái, +1 trùm phụ, +1 trùm, +4 văn hóa. Bản 1.2 (docs/11 §2 #13): +5 quái, +1, +1, +5 văn hóa.
-const SO_TRANG_NHOM: Dictionary = {"quai": 5, "trum_phu": 1, "trum": 1, "vu_khi": 0, "van_hoa": 5}
+const SO_TRANG_NHOM: Dictionary = {"quai": 6, "trum_phu": 1, "trum": 1, "vu_khi": 0, "van_hoa": 5}
 const CHU_TOI_DA_TRANH: int = 40
 ## Bản en / bản vi theo số ký tự: 05 §9 cho phép tiếng Anh dài hơn tới 30%.
 const TI_LE_EN_TOI_DA: float = 1.30
@@ -136,7 +136,7 @@ func test_thu_tich_chu(t: Object) -> bool:
 		nhom_ids.append(str((g as Dictionary).get("id", "")))
 	t.eq(nhom_ids, Array(SO_TRANG_NHOM.keys()), "5 nhóm đúng thứ tự 04 §5.1")
 	var trang: Array = d.get("trang", [])
-	t.eq(trang.size(), 12, "Thư Tịch có 12 trang (chương 5 của fork)")
+	t.eq(trang.size(), 13, "Thư Tịch có 13 trang (chương 5 của fork + Binh Khói)")
 	var dem: Dictionary = {}
 	var thay: Dictionary = {}
 	for x: Variant in trang:

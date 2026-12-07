@@ -228,6 +228,7 @@ ui.chon_chuong.vao,VÀO,GO
 ui.chon_chuong.quay_lai,Quay lại,Back
 ui.chon_chuong.cap,Cấp %d,Lv %d
 ui.chon_chuong.vk_khoa,%s · thắng chương %d (Thường) để mở,%s · win chapter %d (Normal) to unlock
+ui.chon_chuong.vk_khoa_ac_mong,%s · thắng chương %d (Ác Mộng) để mở,%s · win chapter %d (Nightmare) to unlock
 ui.chon_chuong.vk_khoa_thanh_tuu,%s · hoàn thành thành tựu “%s” để mở,%s · complete the “%s” achievement to unlock
 ui.chon_chuong.vk_mo_duoc,%s · vào Lò Đúc ở Làng để mở,%s · unlock it at the Forge in the village
 ui.chuong.so,Chương %d,Chapter %d
@@ -257,6 +258,7 @@ ui.lo_duc.mo,Mở,Unlock
 ui.lo_duc.toi_da,Cấp tối đa,Max level
 ui.lo_duc.chua_mo,Chưa mở,Locked
 ui.lo_duc.dieu_kien,Thắng chương %d (Thường) để mở,Win chapter %d (Normal) to unlock
+ui.lo_duc.dieu_kien_ac_mong,Thắng chương %d (Ác Mộng) để mở,Win chapter %d (Nightmare) to unlock
 ui.lo_duc.dieu_kien_thanh_tuu,Hoàn thành thành tựu “%s” để mở,Complete the “%s” achievement to unlock
 ui.goi_banh.tieu_de,Gói bánh — Prototype,Wrap the cake — Prototype
 ui.goi_banh.chon_muc,Chọn mức khó để bắt đầu,Choose a difficulty to start
@@ -703,6 +705,7 @@ quai.rom_chay.ten,Rơm Cháy,Burning Straw
 quai.chau_chau_lua.ten,Châu Chấu Lửa,Fire Locust
 quai.qua_khoi.ten,Quạ Khói,Smoke Crow
 quai.moi_dat.ten,Mối Đất,Earth Termite
+quai.binh_khoi.ten,Binh Khói,Smoke Soldier
 quai.chau_chau_chua.ten,Châu Chấu Chúa,Locust King
 quai.yeu_khoi_binh.ten,Yêu Khói Binh,War Smoke Demon
 don.quat_lua,quạt lửa,fire fan

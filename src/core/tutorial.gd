@@ -4,7 +4,8 @@ extends RefCounted
 ## (sơ đồ `chuong.so_do_huong_dan`, mặc định `c0_huong_dan`); RoomRunner giữ một Tutorial và gọi `tick` mỗi bước. Mở dần từng yếu tố:
 ##
 ##   `di`        — dải chữ "Kéo ở đâu cũng được để đi"; đi đủ `di_px` (64 px) → bước kế.
-##   `ban`       — 3 Quạ Khói (số liệu đè: máu 10, đạn 4 — như Tôm Binh của bản gốc). "Thả tay ra để tự đánh". Lần đầu một viên đạn địch chạm **đá / vật trong
+##   `ban`       — 3 Binh Khói (số liệu đè: máu 10, đạn 4 — như Tôm Binh của bản gốc; clone `ban_thang`, bắn 1 viên thẳng
+##                 có vạch ngắm — fork 07/12 thay Quạ Khói: đạn tỏa 8 viên làm loãng bài học "Đứng sau đá"). "Thả tay ra để tự đánh". Lần đầu một viên đạn địch chạm **đá / vật trong
 ##                 phòng** (không tính tường bao, `is_rock_block`): một lần "Đứng sau đá để chặn đạn". Hạ hết → chọn thẻ **bộ cố định** `the` (Đa Tia · Tốc Đánh · Máu Cây; không đổi thẻ).
 ##   `vach_do`   — 1 Lốc Lửa (số liệu đè: máu 20, chạm 4, vạch đỏ 1,0 s — như Cá Kiếm của bản gốc). Vạch đỏ đầu tiên: "Vạch đỏ là đòn sắp tới — chạy khỏi vạch!"
 ##                 + `pause` 0,3 s (RunController đứng hình thật, mô phỏng không đổi). Lốc Lửa **không chết** (`hp_floor` 1) tới khi người chơi
@@ -27,7 +28,7 @@ const HINTS := {
 }
 const DEFAULTS := {
 	"di_px": 64.0,
-	"qua_khoi": {"so": 3, "mau": 10, "dan": 4},
+	"binh_khoi": {"so": 3, "mau": 10, "dan": 4},
 	"loc_lua": {"mau": 20, "cham": 4, "bao_truoc": 1.0},
 	"rom_chay": {"so": 4},
 	"ne_toi_da": 3,
@@ -81,7 +82,7 @@ func _advance(world: World) -> void:
 	step += 1
 	match step_name():
 		"ban":
-			_spawn(world, "qua_khoi", cfg(world, "qua_khoi"))
+			_spawn(world, "binh_khoi", cfg(world, "binh_khoi"))
 			_hint(world, "ban")
 		"vach_do":
 			var ck: Dictionary = cfg(world, "loc_lua")

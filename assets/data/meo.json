@@ -1308,6 +1308,32 @@
           ]
         }
       }
+    },
+    "binh_khoi": {
+      "vi": [
+        "Binh Khói ngắm nửa giây rồi bắn một viên thẳng — đứng sau đá, hoặc bước ngang ngay khi nó bắn."
+      ],
+      "en": [
+        "A Smoke Soldier aims for half a second, then fires one straight shot — stand behind a rock, or sidestep as it fires."
+      ],
+      "don": {
+        "ban": {
+          "vi": [
+            "Binh Khói ngắm nửa giây rồi bắn một viên thẳng về chỗ em đứng — bước ngang một chút là trượt, hoặc nấp sau đá."
+          ],
+          "en": [
+            "A Smoke Soldier aims for half a second, then fires straight at where you stand — one step sideways dodges it, or hide behind a rock."
+          ]
+        },
+        "cham": {
+          "vi": [
+            "Binh Khói chạm vào cũng mất máu — nó giữ khoảng cách để bắn, đừng lao vào sát nó."
+          ],
+          "en": [
+            "Touching a Smoke Soldier hurts — it keeps its distance to shoot, so don't run into it."
+          ]
+        }
+      }
     }
   },
   "goi_y_trum": {

@@ -201,6 +201,32 @@
       ]
     },
     {
+      "id": "quai_binh_khoi",
+      "nhom": "quai",
+      "chuong": 5,
+      "ten": {
+        "vi": "Binh Khói",
+        "en": "Smoke Soldier"
+      },
+      "chu": {
+        "vi": "Binh Khói là lính khói nhỏ sinh từ khói lửa binh đao, do game dựng nên. Nó ngắm nửa giây rồi bắn một viên thẳng về phía người chơi. Thấy vạch ngắm mờ thì bước ngang, hoặc nấp sau đá.",
+        "en": "Smoke Soldiers are small soldiers born of war smoke, made for this game. One aims for half a second, then fires one straight shot at you. When you see the faint aim line, sidestep — or hide behind a rock."
+      },
+      "nhan": "sang_tao",
+      "mo_khi": {
+        "loai": "gap_quai",
+        "id": "binh_khoi"
+      },
+      "goi_y": {
+        "vi": "Gặp quái này lần đầu (Phòng 0)",
+        "en": "Meet this monster for the first time (Room 0)"
+      },
+      "hinh": "quai/binh_khoi.png",
+      "nguon": [
+        "docs/11 §3"
+      ]
+    },
+    {
       "id": "trum_phu_chau_chau_chua",
       "nhom": "trum_phu",
       "chuong": 5,

@@ -8,7 +8,7 @@ extends RefCounted
 ## - Chọn chương: thẻ V mượn hình thẻ I nhuộm ấm (CARD_REUSE[5]), số "V" kể cả khi 1.1 tắt.
 ## - HUD: subtitle_key tổng quát (chương 5 có câu riêng); Gióng: tên tuyệt chiêu NGỰA SẮT; Kết quả khi Gióng thua: "Trận chưa thành".
 ## - Truyện: truoc_chuong_5 = t13 → t14, thang_chuong_5 = t15 → t16 → ket_3; tắt 1.2 thì không có tranh / thẻ kết của 1.2.
-## - Thư Tịch +12 trang, thành tựu tt29–tt31 (tt31 đếm sự kiện nhổ Tre Ngà).
+## - Thư Tịch +13 trang (12 chương 5 + Binh Khói Phòng 0), thành tựu tt29–tt31 (tt31 đếm sự kiện nhổ Tre Ngà).
 ## - Từ cấm 1.2 (§2 #15): danh sách quét toàn bộ chữ + danh sách chỉ quét chữ của chương 5 (mục `beta: "1.2"`, khóa dịch 1.2).
 ## - Bot: --nhan-vat ép nhân vật trong tiêu đề lượt; chuỗi lượt đi chương 5 sau chương 4.
 
@@ -257,7 +257,7 @@ func test_khong_con_beta_toan_bo_noi_dung_luon_hien(t: Object) -> bool:
 	t.eq(TranhTruyen.pictures().size(), 4, "4 tranh (t13–t16)")
 	t.eq(TranhTruyen.chain(_profile(), "thang_chuong_5"), PackedStringArray(["t15_thien_tuong", "t16_nui_soc", "ket_3"]), "chuỗi chương 5 luôn có")
 	t.check(TranhTruyen.ending_ids().has("ket_3"), "có thẻ kết ket_3")
-	t.eq(ThuTich.total(), 12, "Thư Tịch 12 trang")
+	t.eq(ThuTich.total(), 13, "Thư Tịch 13 trang")
 	t.eq(ThanhTuu.ids().size(), 21, "21 thành tựu")
 	return true
 
@@ -281,15 +281,15 @@ func test_viewer_ket_3_la_the_loi_ket(t: Object) -> bool:
 
 # --- Thư Tịch + thành tựu --------------------------------------------------------------------------------------
 
-func test_thu_tich_12_trang_chuong_5(t: Object) -> bool:
+func test_thu_tich_13_trang_chuong_5(t: Object) -> bool:
 	var van_hoa := ["van_hoa_thanh_giong", "van_hoa_ngua_sat", "van_hoa_tre_nga", "van_hoa_giac_an", "van_hoa_den_giong"]
 	var sang_tao := ["trum_yeu_khoi_binh", "trum_phu_chau_chau_chua", "quai_loc_lua", "quai_bu_nhin_rom", "quai_chau_chau_lua",
-		"quai_qua_khoi", "quai_moi_dat"]
+		"quai_qua_khoi", "quai_moi_dat", "quai_binh_khoi"]
 	var n := 0
 	for p: Variant in ThuTich.pages():
 		if int((p as Dictionary).get("chuong", 0)) == 5:
 			n += 1
-	t.eq(n, 12, "12 trang chương 5")
+	t.eq(n, 13, "13 trang chương 5")
 	for id: String in van_hoa:
 		t.eq(str(ThuTich.page(id).get("nhan", "")), "tuong_truyen", "%s: tuong_truyen" % id)
 	for id: String in sang_tao:

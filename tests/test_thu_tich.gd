@@ -16,10 +16,10 @@ func _profile(extra: Dictionary = {}) -> Dictionary:
 
 ## 04 §5.1: 30 trang, 5 nhóm 15/3/3/4/5, trang mở đầu không đánh số; chương 1–3 đã ký (có chữ, nhãn khác chua_doi_chieu;
 ## chương 3 ký ở M4, doi-chieu-lncq.md §9); mọi trang có gợi ý.
-func test_du_lieu_12_trang_4_nhom(t: Object) -> bool:
-	t.eq(ThuTich.pages().size(), 12, "12 trang (chương 5 của fork, docs/11 §2 #13)")
-	t.eq(ThuTich.total(), 12, "total() theo dữ liệu")
-	var want := {"quai": 5, "trum_phu": 1, "trum": 1, "van_hoa": 5, "vu_khi": 0}
+func test_du_lieu_13_trang_4_nhom(t: Object) -> bool:
+	t.eq(ThuTich.pages().size(), 13, "13 trang (chương 5 của fork + Binh Khói Phòng 0, docs/11 §2 #13)")
+	t.eq(ThuTich.total(), 13, "total() theo dữ liệu")
+	var want := {"quai": 6, "trum_phu": 1, "trum": 1, "van_hoa": 5, "vu_khi": 0}
 	t.eq(ThuTich.groups().size(), 5, "5 nhóm định nghĩa (nhóm vũ khí không còn trang nào)")
 	for g: String in want:
 		t.eq(ThuTich.group_pages(g).size(), want[g], "nhóm %s: %d trang" % [g, want[g]])
@@ -58,7 +58,7 @@ func test_nhan_nguon(t: Object) -> bool:
 func test_mo_theo_ho_so(t: Object) -> bool:
 	var p := _profile()
 	t.eq(ThuTich.sync(p), PackedStringArray(), "hồ sơ trống: chưa mở trang nào (fork không có trang vũ khí)")
-	t.eq(ThuTich.summary(p), "0/12,moi:0", "0/12, 0 mới")
+	t.eq(ThuTich.summary(p), "0/13,moi:0", "0/13, 0 mới")
 	(p["tranh_da_xem"] as Array).append("t14_cau_be")
 	var got := ThuTich.sync(p)
 	t.check(got.has("van_hoa_thanh_giong"), "xem tranh t14 → Thánh Gióng")
@@ -88,7 +88,7 @@ func test_mo_theo_su_kien(t: Object) -> bool:
 	t.eq(ThuTich.record_events(p, [{"type": Events.SKILL_TAKEN, "id": "hoa_chim_lac", "stacks": 1}]),
 		PackedStringArray(), "kỹ năng không mở trang nào trong fork")
 	t.eq(ThuTich.record_events(p, ev), PackedStringArray(), "lặp lại: không mở thêm")
-	t.eq(ThuTich.summary(p), "3/12,moi:3", "3 trang, 3 mới")
+	t.eq(ThuTich.summary(p), "3/13,moi:3", "3 trang, 3 mới")
 	t.check(ThuTich.mark_seen(p, "quai_loc_lua"), "xem trang → bỏ mới")
 	t.check(not ThuTich.mark_seen(p, "quai_loc_lua"), "xem lần 2: không đổi")
 	t.check(ThuTich.is_unlocked(p, "quai_loc_lua") and not ThuTich.is_new(p, "quai_loc_lua"), "vẫn mở, hết mới")
@@ -158,8 +158,8 @@ func test_man_thu_tich(t: Object) -> bool:
 	var c := Codex.new()
 	_add(t, c)
 	t.check(c.find_child("TrangMoDau", true, false) != null, "có trang mở đầu")
-	t.eq(c.find_children("O_*", "Button", true, false).size(), 12, "12 ô")
-	t.eq(ThuTich.summary(Profile.data()), "1/12,moi:1", "mở màn: 1 trang đã mở")
+	t.eq(c.find_children("O_*", "Button", true, false).size(), 13, "13 ô")
+	t.eq(ThuTich.summary(Profile.data()), "1/13,moi:1", "mở màn: 1 trang đã mở")
 	var tb := _button(c, "Lốc Lửa")
 	t.check(tb != null, "ô Lốc Lửa có tên")
 	t.check(_button(c, "Quạ Khói") == null, "trang chưa mở không lộ tên")
