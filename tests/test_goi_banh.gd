@@ -167,3 +167,19 @@ func test_banh_hong_khi_3_loi(t: Object) -> bool:
 	_free(t, g)
 	_clean()
 	return true
+
+
+## Tiêu đề không tràn mép viewport (hồi quy lỗi phát hiện 07/12 khi Producer quay clip:
+## PRESET_CENTER_TOP + position.x = 10 đẩy nhãn 250 px tới 145–395 px, tràn mép phải viewport 270 px).
+func test_tieu_de_khong_tran_viewport(t: Object) -> bool:
+	var g := _new(t)
+	var vw := float(ProjectSettings.get_setting("display/window/size/viewport_width"))
+	var title: Label = g._title
+	# PRESET_CENTER_TOP: anchor x = 0.5 → mép trái = vw/2 + position.x.
+	var left := vw / 2.0 + title.position.x
+	var right := left + title.size.x
+	t.check(left >= 0.0, "tiêu đề không tràn mép trái (mép trái %.1f)" % left)
+	t.check(right <= vw, "tiêu đề không tràn mép phải (mép phải %.1f / viewport %.1f)" % [right, vw])
+	t.eq(left, 10.0, "tiêu đề căn giữa với lề 10 px như các nhãn khác")
+	_free(t, g)
+	return true

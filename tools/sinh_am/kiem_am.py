@@ -197,7 +197,16 @@ def kiem_tat_ca(thu_muc: str = THU_MUC_AM) -> tuple[list[dict], list[str]]:
 
 
 def main() -> int:
-    ket_qua, loi = kiem_tat_ca()
+    try:
+        ket_qua, loi = kiem_tat_ca()
+    except FileNotFoundError as e:
+        if "oggdec" not in str(e):
+            raise
+        # oggdec chưa cài trên máy này (VM/CI mới) — không phải lỗi âm thanh.
+        # Thoát mã 2 để test_kiem_am_python bỏ qua có cảnh báo (đúng ý đồ đã ghi
+        # trong test_am_thanh.gd:179: "thiếu thì bỏ qua"), thay vì đỏ suite.
+        print("BO QUA kiem_am: thieu oggdec (cai vorbis-tools de kiem tra am thanh)")
+        return 2
     if "--json" in sys.argv:
         print(json.dumps({"ket_qua": ket_qua, "loi": loi}, ensure_ascii=False, indent=1))
     else:

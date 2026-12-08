@@ -78,7 +78,10 @@ func _build() -> void:
 	add_child(bg)
 	_title = UiKit.label(UiKit.tr_or("ui.goi_banh.tieu_de", "Gói bánh — Prototype"), 13, UiKit.GIAY, true)
 	_title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_title.position = Vector2(10, 8)
+	# PRESET_CENTER_TOP: anchor x = 0.5 → position.x là độ lệch so với giữa viewport (270 px);
+	# nhãn rộng 250 px nên x = -125 để mép trái ở 10 px, mép phải ở 260 px (x = 10 cũ đẩy nhãn
+	# tới 145–395 px, tràn mép phải — lỗi phát hiện khi Producer quay clip 07/12).
+	_title.position = Vector2(-125, 8)
 	_title.size = Vector2(250, 20)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_title)
