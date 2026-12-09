@@ -37,10 +37,18 @@ func test_thang_mo_chuong_vu_khi_ky_nang(t: Object) -> bool:
 		"khong")
 	t.eq(p["chuong_thang"], [5], "thắng chương 5 Thường")
 	t.eq(LoDuc.level(p, "no_dong"), 1, "Nỏ mở khi thắng chương 5 Thường (remap fork)")
-	# Fork hiện tại: 6 kỹ năng "hạ trùm mở khóa" đều gắn trùm chương 1–4 đã cắt
-	# (mo_khoa trong ky_nang.json) — hạ trùm chương 5 chưa mở kỹ năng nào.
-	# Đây là khoảng trống thiết kế đã ghi vào báo cáo ngày 1 cho CEO/Tai quyết (remap mo_khoa?).
-	t.check((p["ky_nang_mo"] as Array).is_empty(), "hạ trùm chương 5: chưa mở kỹ năng (mo_khoa còn gắn trùm đã cắt)")
+	# Remap mo_khoa (phương án A, Tai chốt 08/12): Châu Chấu Chúa mở 3 kỹ năng,
+	# Yêu Khói Binh mở 3 kỹ năng còn lại — hạ cả 2 trùm chương 5 mở đủ 6 kỹ năng quý.
+	t.eq((p["ky_nang_mo"] as Array).size(), 6, "hạ 2 trùm chương 5: mở đủ 6 kỹ năng quý")
+	for sid: String in ["thuy_nuoc_xoay", "moc_re_troi", "tho_rung_dat", "hoa_sat_nung", "hoa_lua_lan", "tr_tram_yeu"]:
+		t.check((p["ky_nang_mo"] as Array).has(sid), "mở kỹ năng %s" % sid)
+	# Chỉ hạ trùm phụ (phòng 10) thì chỉ mở 3 kỹ năng của Châu Chấu Chúa.
+	var q := ChuoiLuot.new_profile()
+	ChuoiLuot.apply_run(q, _kq(300, "thua", 5, "thuong", [{"kind": "chau_chau_chua", "thang": true}]), "khong")
+	t.eq((q["ky_nang_mo"] as Array).size(), 3, "chỉ hạ trùm phụ: mở 3 kỹ năng")
+	for sid: String in ["thuy_nuoc_xoay", "moc_re_troi", "tho_rung_dat"]:
+		t.check((q["ky_nang_mo"] as Array).has(sid), "trùm phụ mở %s" % sid)
+	t.check(not (q["ky_nang_mo"] as Array).has("tr_tram_yeu"), "chưa hạ trùm cuối: chưa mở Trảm Yêu")
 	ChuoiLuot.apply_run(p, _kq(10, "thang", 5, "ac_mong"), "khong")
 	t.eq(p["ac_mong_thang"], [5], "thắng Ác Mộng ghi riêng")
 	t.eq(p["chuong_thang"], [5], "không ghi trùng")

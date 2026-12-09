@@ -316,21 +316,21 @@ func test_luyen_trum_tieu_de(t: Object) -> bool:
 func test_ket_thuc_luot_thuong_va_luyen_trum(t: Object) -> bool:
 	var rd := RulesData.get_default()
 	var p := _p()
-	var tk := {"dem": {"quai_ha": 40, "hoa_rong": 3}, "co": {}, "trum_gap": ["thuong_luong", "ngu_tinh"],
-		"trum_ha": [{"kind": "thuong_luong", "sub_boss": true}, {"kind": "ngu_tinh", "sub_boss": false}], "khong_xuoc_lien": 4}
-	var practice := KetThucLuot.apply(p, tk, {"che_do": "luyen_trum", "ket_qua": "thang", "chuong": 1})
+	var tk := {"dem": {"quai_ha": 40, "hoa_rong": 3}, "co": {}, "trum_gap": ["chau_chau_chua", "yeu_khoi_binh"],
+		"trum_ha": [{"kind": "chau_chau_chua", "sub_boss": true}, {"kind": "yeu_khoi_binh", "sub_boss": false}], "khong_xuoc_lien": 4}
+	var practice := KetThucLuot.apply(p, tk, {"che_do": "luyen_trum", "ket_qua": "thang", "chuong": 5})
 	t.eq(int(practice["ngoc"]), 0, "Luyện trùm: 0 ngọc")
 	t.eq(int(p["dem"]["quai_ha"]), 0, "Luyện trùm: không đếm")
 	t.eq((p["trum_da_ha"] as Array).size(), 0, "Luyện trùm: không lần đầu hạ trùm")
-	var r := KetThucLuot.apply(p, tk, {"che_do": "thuong", "ket_qua": "thang", "chuong": 1, "do_kho": "thuong"}, rd)
-	t.eq(int(r["ngoc"]), 70, "lần đầu hạ Thuồng Luồng 20 + Ngư Tinh 50")
+	var r := KetThucLuot.apply(p, tk, {"che_do": "thuong", "ket_qua": "thang", "chuong": 5, "do_kho": "thuong"}, rd)
+	t.eq(int(r["ngoc"]), 70, "lần đầu hạ Châu Chấu Chúa 20 + Yêu Khói Binh 50")
 	t.eq(int(p["ngoc_trai"]), 70, "ngọc vào hồ sơ")
 	t.eq(int(p["dem"]["quai_ha"]), 40, "đếm quái hạ")
 	t.eq(int(p["dem"]["khong_xuoc_lien"]), 4, "chuỗi phòng sạch")
-	t.check((p["trum_da_gap"] as Array).has("ngu_tinh"), "trùm đã gặp")
+	t.check((p["trum_da_gap"] as Array).has("yeu_khoi_binh"), "trùm đã gặp")
 	var unlocked := 0
 	for sid: String in rd.skills:
-		if str((rd.skills[sid] as Dictionary).get("mo_khoa", "")) in ["thuong_luong", "ngu_tinh"]:
+		if str((rd.skills[sid] as Dictionary).get("mo_khoa", "")) in ["chau_chau_chua", "yeu_khoi_binh"]:
 			unlocked += 1
 			t.check((p["ky_nang_mo"] as Array).has(sid), "mở kỹ năng %s" % sid)
 	t.eq((r["ky_nang"] as Array).size(), unlocked, "báo kỹ năng mới")

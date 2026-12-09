@@ -28,6 +28,19 @@ func _wait(game_s: float) -> void:
 	await create_timer(game_s).timeout
 
 
+## Chờ tới khi `cond` đúng (kiểm tra sau mỗi khung, khi tween đã chạy bước của khung đó),
+## tối đa `toi_da_khung` khung. Thay cho chờ cố định sau fade: máy bận thì timer
+## (xử lý trước tween trong cùng khung) có thể phát trước bước tween cuối, đo sai giữa chừng
+## (đã thấy lop2_bat đo −11,63 dB ngày 08/12). Hết khung mà chưa đúng thì trả false để test
+## fail với đúng giá trị đo được — không chờ vô hạn, không che lỗi thật.
+func _cho_den_khi(cond: Callable, toi_da_khung: int = 60) -> bool:
+	for i: int in toi_da_khung:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()
+
+
 func _music_bus_db() -> float:
 	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(AudioDirector.BUS_MUSIC))
 
@@ -107,11 +120,12 @@ func _run() -> void:
 			await process_frame
 		_ok(lech < 0.05, "lop2_cung_vi_tri", "lệch %.3f s" % lech)
 		a.set_boss_layer(true)
-		await _wait(AudioDirector.LAYER_FADE + 0.3)
-		_ok(a.is_boss_layer_on() and is_equal_approx(lop.volume_db, 0.0), "lop2_bat", "lop2 volume_db = %.2f" % lop.volume_db)
+		# Cứng hoá 09/12: chờ tới khi fade xong thay vì chờ cố định LAYER_FADE + 0,3 s (xem _cho_den_khi).
+		var lop2_bat: bool = await _cho_den_khi(func() -> bool: return is_equal_approx(lop.volume_db, 0.0))
+		_ok(a.is_boss_layer_on() and lop2_bat, "lop2_bat", "lop2 volume_db = %.2f" % lop.volume_db)
 		a.set_boss_layer(false)
-		await _wait(AudioDirector.LAYER_FADE + 0.3)
-		_ok(lop.volume_db <= AudioDirector.SILENT_DB + 0.01, "lop2_tat", "lop2 volume_db = %.2f" % lop.volume_db)
+		var lop2_tat: bool = await _cho_den_khi(func() -> bool: return lop.volume_db <= AudioDirector.SILENT_DB + 0.01)
+		_ok(lop2_tat, "lop2_tat", "lop2 volume_db = %.2f" % lop.volume_db)
 
 	# --- Ác Mộng: mọi lớp nhạc cùng hạ cao độ, bật lọc thông thấp ---
 	a.set_nightmare(true)
